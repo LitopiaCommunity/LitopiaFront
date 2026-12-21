@@ -1,0 +1,122 @@
+import { PLATFORM_ID } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { provideHttpClient } from '@angular/common/http';
+import {
+  HttpTestingController,
+  provideHttpClientTesting,
+} from '@angular/common/http/testing';
+import { RuntimeConfig, RuntimeConfigService } from './runtime-config.service';
+import { environment } from '../environments/environment';
+
+type ConfigWindow = Window & {
+  __LITOPIA_RUNTIME_CONFIG__?: Partial<RuntimeConfig>;
+};
+type ProcessGlobal = {
+  process?: { env?: Record<string, string | undefined> };
+};
+
+describe('RuntimeConfigService', () => {
+  let httpMock: HttpTestingController;
+  const configWindow = window as ConfigWindow;
+  const processGlobal = globalThis as ProcessGlobal;
+  const originalProcess = processGlobal.process;
+
+  function createService(platform: 'browser' | 'server' = 'browser') {
+    TestBed.configureTestingModule({
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        { provide: PLATFORM_ID, useValue: platform },
+      ],
+    });
+    httpMock = TestBed.inject(HttpTestingController);
+    return TestBed.inject(RuntimeConfigService);
+  }
+
+  afterEach(() => {
+    httpMock.verify();
+    delete configWindow.__LITOPIA_RUNTIME_CONFIG__;
+    processGlobal.process = originalProcess;
+  });
+
+  it('part des valeurs de l’environnement de build', () => {
+    const service = createService();
+    expect(service.apiBasePath).toBe(environment.apiBasePath);
+    expect(service.blueMapUrl).toBe(environment.blueMapUrl);
+  });
+
+  describe('côté serveur', () => {
+    it('lit API_BASE_PATH et BLUE_MAP_URL dans l’environnement du processus', async () => {
+      processGlobal.process = {
+        env: {
+          API_BASE_PATH: 'https://api.example.test',
+          BLUE_MAP_URL: 'https://map.example.test',
+        },
+      };
+      const service = createService('server');
+      await service.load();
+
+      expect(service.apiBasePath).toBe('https://api.example.test');
+      expect(service.blueMapUrl).toBe('https://map.example.test');
+      httpMock.expectNone('/runtime-config.json');
+    });
+
+    it('garde les valeurs de build si les variables sont absentes ou vides', async () => {
+      processGlobal.process = { env: { API_BASE_PATH: '' } };
+      const service = createService('server');
+      await service.load();
+
+      expect(service.apiBasePath).toBe(environment.apiBasePath);
+      expect(service.blueMapUrl).toBe(environment.blueMapUrl);
+    });
+  });
+
+  describe('dans le navigateur', () => {
+    it('reprend la configuration injectée dans la page par le serveur', async () => {
+      configWindow.__LITOPIA_RUNTIME_CONFIG__ = {
+        apiBasePath: 'https://api.example.test',
+        blueMapUrl: 'https://map.example.test',
+      };
+      const service = createService();
+      await service.load();
+
+      expect(service.apiBasePath).toBe('https://api.example.test');
+      expect(service.blueMapUrl).toBe('https://map.example.test');
+      httpMock.expectNone('/runtime-config.json');
+    });
+
+    it('ne remplace que les valeurs fournies', async () => {
+      configWindow.__LITOPIA_RUNTIME_CONFIG__ = {
+        blueMapUrl: 'https://map.example.test',
+      };
+      const service = createService();
+      await service.load();
+
+      expect(service.apiBasePath).toBe(environment.apiBasePath);
+      expect(service.blueMapUrl).toBe('https://map.example.test');
+    });
+
+    it('sans configuration injectée, lit /runtime-config.json', async () => {
+      const service = createService();
+      const loaded = service.load();
+      httpMock
+        .expectOne('/runtime-config.json')
+        .flush({ apiBasePath: 'https://api.example.test' });
+      await loaded;
+
+      expect(service.apiBasePath).toBe('https://api.example.test');
+      expect(service.blueMapUrl).toBe(environment.blueMapUrl);
+    });
+
+    it('démarre quand même si /runtime-config.json est introuvable', async () => {
+      const service = createService();
+      const loaded = service.load();
+      httpMock
+        .expectOne('/runtime-config.json')
+        .flush(null, { status: 404, statusText: 'Not Found' });
+
+      await expectAsync(loaded).toBeResolved();
+      expect(service.apiBasePath).toBe(environment.apiBasePath);
+    });
+  });
+});

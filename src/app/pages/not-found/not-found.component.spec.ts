@@ -1,32 +1,23 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { MatButtonModule } from '@angular/material/button';
-import { NoopAnimationsModule } from '@angular/platform-browser/animations';
-import { RouterTestingModule } from '@angular/router/testing';
-
-import { FooterComponent } from '../../layout/footer/footer.component';
 import { NotFoundComponent } from './not-found.component';
+import { AppTestingModule } from '../../../testing/app-testing.module';
 
 describe('NotFoundComponent', () => {
-  let component: NotFoundComponent;
   let fixture: ComponentFixture<NotFoundComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [NotFoundComponent],
-      imports: [
-        RouterTestingModule,
-        MatButtonModule,
-        NoopAnimationsModule,
-        FooterComponent,
-      ],
+      imports: [AppTestingModule],
     }).compileComponents();
 
     fixture = TestBed.createComponent(NotFoundComponent);
-    component = fixture.componentInstance;
     fixture.detectChanges();
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
+  it('propose de revenir à l’accueil', () => {
+    const links = Array.from(
+      (fixture.nativeElement as HTMLElement).querySelectorAll('a'),
+    ).map((link) => link.getAttribute('href'));
+    expect(links).toContain('/');
   });
 });

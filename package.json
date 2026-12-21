@@ -11,6 +11,7 @@
     "analyze:bundle": "npm run build:analyze && npm run analyze:main",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
+    "test:ci": "ng test --watch=false --progress=false --browsers=ChromeHeadlessCI",
     "dev:ssr": "ng serve",
     "build:ssr": "ng build",
     "serve:ssr": "node dist/LitopiaFront/server/server.mjs",
