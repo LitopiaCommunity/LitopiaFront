@@ -3,13 +3,5 @@
     "target": "https://litopia.fr",
     "secure": true,
     "changeOrigin": true
-  },
-  "/proxy/mcapi": {
-    "target": "https://api.mojang.com/",
-    "secure": true,
-    "changeOrigin": true,
-    "pathRewrite": {
-      "^/proxy/mcapi": ""
-    }
   }
 }
