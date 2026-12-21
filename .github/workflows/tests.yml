@@ -1,21 +1,36 @@
 name: Tests and builds app
+
+# Sur main et sur les tags, ce workflow est appelé par docker-image.yml avant
+# la construction de l'image (workflow_call) : pas de déclencheur push ici,
+# pour ne pas tout lancer deux fois.
 on:
-  push:
-    branches: ["main"]
   pull_request:
     branches: ["main"]
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
 jobs:
   build:
     runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        node-version: [22.x]
     steps:
       - uses: actions/checkout@v4
-      - name: Use Node.js ${{ matrix.node-version }}
+
+      - name: Use Node.js 22
         uses: actions/setup-node@v4
         with:
-          node-version: ${{ matrix.node-version }}
+          node-version: 22.x
           cache: "npm"
-      - run: npm install
-      - run: npm run build:ssr
+
+      - run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Tests (Chrome sans fenêtre)
+        run: npm run test:ci
+
+      - name: Build SSR
+        run: npm run build:ssr

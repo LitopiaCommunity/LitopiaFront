@@ -18,9 +18,7 @@
     "build:ssr": "ng build",
     "serve:ssr": "node dist/LitopiaFront/server/server.mjs",
     "prebuild": "npm run images:generate",
-    "openAPIGenerator": "openapi-generator-cli generate -i http://localhost:8000/api-json -g typescript-angular -o ./src/app/apis/litopia-api",
-    "pm2:stop": "pm2 stop litopia-front",
-    "pm2:start": "pm2 start dist/LitopiaFront/server/server.mjs --name litopia-front"
+    "openAPIGenerator": "openapi-generator-cli generate -i http://localhost:8000/api-json -g typescript-angular -o ./src/app/apis/litopia-api"
   },
   "private": true,
   "dependencies": {

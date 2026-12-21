@@ -11,7 +11,12 @@ permissions:
   packages: write
 
 jobs:
+  # Lint, tests et build SSR : l'image n'est construite et poussée que s'ils passent.
+  checks:
+    uses: ./.github/workflows/tests.yml
+
   build-and-push:
+    needs: checks
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
