@@ -1,4 +1,4 @@
-import { Inject, Injectable, PLATFORM_ID } from '@angular/core';
+import { Inject, Injectable, OnDestroy, PLATFORM_ID } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { BehaviorSubject, firstValueFrom, Observable } from 'rxjs';
 import { User } from './auth-user';
@@ -16,8 +16,9 @@ type WindowWithIdleCallback = Window & {
 @Injectable({
   providedIn: 'root',
 })
-export class AuthenticationService {
+export class AuthenticationService implements OnDestroy {
   private currentUserSubject: BehaviorSubject<Partial<User>>;
+  private loginChannel?: BroadcastChannel;
   public currentUserObs: Observable<Partial<User>>;
 
   constructor(
@@ -44,14 +45,23 @@ export class AuthenticationService {
    */
   private listenForLogin() {
     try {
-      const channel = new BroadcastChannel('litopia-auth');
-      channel.onmessage = () => this.updateUserStatus();
-    } catch (e) {}
-    this.windows?.addEventListener?.('storage', (event: StorageEvent) => {
-      if (event.key === 'litopia-auth') {
-        this.updateUserStatus();
-      }
-    });
+      this.loginChannel = new BroadcastChannel('litopia-auth');
+      this.loginChannel.onmessage = () => this.updateUserStatus();
+    } catch {
+      // BroadcastChannel absent : le signal passe par l'événement storage ci-dessous
+    }
+    this.windows?.addEventListener?.('storage', this.onStorage);
+  }
+
+  private readonly onStorage = (event: StorageEvent) => {
+    if (event.key === 'litopia-auth') {
+      this.updateUserStatus();
+    }
+  };
+
+  ngOnDestroy() {
+    this.loginChannel?.close();
+    this.windows?.removeEventListener?.('storage', this.onStorage);
   }
 
   private scheduleInitialUserStatusUpdate() {
