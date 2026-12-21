@@ -49,7 +49,9 @@ export class RuntimeConfigService {
       .then((cfg) => {
         this.applyConfig(cfg);
       })
-      .catch(() => {});
+      .catch(() => {
+        // Pas de configuration publiée : on garde les valeurs du build
+      });
   }
 
   private getInlineRuntimeConfig(): Partial<RuntimeConfig> | null {

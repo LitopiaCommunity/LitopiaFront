@@ -1,4 +1,4 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input } from '@angular/core';
 import { PictureContentDeliveryComponent } from '../../utils/picture-content-delivery/picture-content-delivery.component';
 
 @Component({
@@ -8,14 +8,10 @@ import { PictureContentDeliveryComponent } from '../../utils/picture-content-del
   templateUrl: './page-header.component.html',
   styleUrls: ['./page-header.component.scss'],
 })
-export class PageHeaderComponent implements OnInit {
+export class PageHeaderComponent {
   @Input() title!: string;
   @Input() img!: string;
   @Input() imgAlt!: string;
   @Input() profilePicture!: string;
   @Input() compact = false;
-
-  constructor() {}
-
-  ngOnInit(): void {}
 }

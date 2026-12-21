@@ -1,4 +1,4 @@
-import { Component, Inject, OnInit } from '@angular/core';
+import { Component, Inject } from '@angular/core';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 
 export interface AuthPopupData {
@@ -11,8 +11,8 @@ export interface AuthPopupData {
   templateUrl: './auth-popup.component.html',
   styleUrls: ['./auth-popup.component.scss'],
 })
-export class AuthPopupComponent implements OnInit {
-  notDisplayAnymore: boolean = false;
+export class AuthPopupComponent {
+  notDisplayAnymore = false;
 
   constructor(
     public dialogRef: MatDialogRef<AuthPopupComponent>,
@@ -26,8 +26,6 @@ export class AuthPopupComponent implements OnInit {
       );
     });
   }
-
-  ngOnInit(): void {}
 
   clickOk() {
     this.data.canLogin = true;

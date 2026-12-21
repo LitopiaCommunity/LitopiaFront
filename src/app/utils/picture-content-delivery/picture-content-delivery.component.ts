@@ -1,5 +1,5 @@
 import { NgClass } from '@angular/common';
-import { Component, Input, OnInit, ViewEncapsulation } from '@angular/core';
+import { Component, Input, ViewEncapsulation } from '@angular/core';
 
 @Component({
   selector: 'app-picture-content-delivery[alt][name]',
@@ -9,18 +9,15 @@ import { Component, Input, OnInit, ViewEncapsulation } from '@angular/core';
   styleUrls: ['./picture-content-delivery.component.scss'],
   encapsulation: ViewEncapsulation.None,
 })
-export class PictureContentDeliveryComponent implements OnInit {
+export class PictureContentDeliveryComponent {
   @Input() alt!: string;
   @Input() name!: string;
-  @Input() fullScreenImg: boolean = false;
+  @Input() fullScreenImg = false;
   @Input() classNames: string[] = [];
 
   AVAILABLE_WIDTH = [256, 512, 1024, 1920, 2048];
   SCREEN_SIZE = [512, 1024, 1920, 2048];
   FORMAT = ['avif', 'webp', 'jpeg'];
-  constructor() {}
-
-  ngOnInit(): void {}
 
   getWithBaseOnScreenSize(screenIndex: number) {
     if (this.fullScreenImg) {

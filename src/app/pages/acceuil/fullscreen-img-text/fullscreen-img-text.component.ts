@@ -12,8 +12,6 @@ import { Component } from '@angular/core';
 export class FullscreenImgTextComponent {
   appearSet = new Set<string>();
 
-  constructor() {}
-
   isAppear(title: string) {
     return this.appearSet.has(title);
   }

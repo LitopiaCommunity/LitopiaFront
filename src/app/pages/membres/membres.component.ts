@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit } from '@angular/core';
+import { Component } from '@angular/core';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
@@ -43,7 +43,7 @@ export enum SortType {
   templateUrl: './membres.component.html',
   styleUrls: ['./membres.component.scss'],
 })
-export class MembresComponent implements OnInit {
+export class MembresComponent {
   membersObs = new ReplaySubject<UserEntity[]>(1);
   membersFinalObs!: Observable<UserEntity[]>;
   uniqueGodObs!: Observable<UserEntity[]>;
@@ -65,8 +65,6 @@ export class MembresComponent implements OnInit {
   private isBrowser(): boolean {
     return typeof window !== 'undefined';
   }
-
-  ngOnInit(): void {}
 
   private initializeSeo() {
     this.seo.generateTags({
@@ -174,7 +172,7 @@ export class MembresComponent implements OnInit {
         );
       case SortType.PLAYER_NAME:
         return a.discordNickname.localeCompare(b.discordNickname);
-      case SortType.PLAYER_ROLE:
+      case SortType.PLAYER_ROLE: {
         const order = [
           'litogod',
           'unique-god',
@@ -185,6 +183,7 @@ export class MembresComponent implements OnInit {
           'inactive-litopien',
         ];
         return order.indexOf(a.role) - order.indexOf(b.role);
+      }
       default:
         return 0;
     }

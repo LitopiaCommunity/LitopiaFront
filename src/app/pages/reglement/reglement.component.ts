@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit } from '@angular/core';
+import { Component } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { RouterLink } from '@angular/router';
@@ -21,7 +21,7 @@ import { SeoService } from '../../utils/seo.service';
   templateUrl: './reglement.component.html',
   styleUrls: ['./reglement.component.scss'],
 })
-export class ReglementComponent implements OnInit {
+export class ReglementComponent {
   constructor(private seo: SeoService) {
     this.seo.generateTags({
       title: 'Litopia - Nous rejoindre reglement',
@@ -29,6 +29,4 @@ export class ReglementComponent implements OnInit {
       //image: 'https://litopia.fr/uneimageàmettre'
     });
   }
-
-  ngOnInit(): void {}
 }

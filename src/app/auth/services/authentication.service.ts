@@ -22,7 +22,7 @@ export class AuthenticationService implements OnDestroy {
   public currentUserObs: Observable<Partial<User>>;
 
   constructor(
-    @Inject(PLATFORM_ID) private platformId: any,
+    @Inject(PLATFORM_ID) private platformId: object,
     @Inject('WINDOWS') private windows: WindowWithIdleCallback,
     private readonly http: HttpClient,
     private readonly dialog: MatDialog,
@@ -133,7 +133,9 @@ export class AuthenticationService implements OnDestroy {
   public async logout() {
     try {
       await firstValueFrom(this.http.get('/api/auth/logout'));
-    } catch (e) {}
+    } catch {
+      // Déjà déconnecté ou back injoignable : le statut relu ci-dessous fait foi
+    }
     this.updateUserStatus();
   }
 

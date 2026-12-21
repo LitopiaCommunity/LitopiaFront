@@ -11,6 +11,9 @@ import {
 import { isPlatformBrowser } from '@angular/common';
 
 @Directive({
+  // Le sélecteur porte le nom de la sortie (appear)="…" : le préfixer obligerait à renommer
+  // la sortie dans tous les gabarits.
+  // eslint-disable-next-line @angular-eslint/directive-selector
   selector: '[appear]',
   standalone: true,
 })

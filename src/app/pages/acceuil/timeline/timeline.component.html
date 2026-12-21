@@ -12,8 +12,8 @@
         [displayDate]="article.displayDate"
         [description]="article.description"
         [image]="article.image"
-        [align]="index%2==1?'left':'right'"
-        class="timeline-item-container" [class.left]="index%2==1" [class.right]="index%2==0">
+        [align]="index % 2 === 1 ? 'left' : 'right'"
+        class="timeline-item-container" [class.left]="index % 2 === 1" [class.right]="index % 2 === 0">
       </app-timeline-item>
     }
     <div class="end-flag-container">

@@ -11,9 +11,9 @@ import { environment } from '../environments/environment';
 type ConfigWindow = Window & {
   __LITOPIA_RUNTIME_CONFIG__?: Partial<RuntimeConfig>;
 };
-type ProcessGlobal = {
+interface ProcessGlobal {
   process?: { env?: Record<string, string | undefined> };
-};
+}
 
 describe('RuntimeConfigService', () => {
   let httpMock: HttpTestingController;

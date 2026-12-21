@@ -12,8 +12,6 @@ import { rightFadeInAnimation } from '../../../animations/right-fade-in.animatio
 export class SeasonPresentationsComponent {
   appearSet = new Set<string>();
 
-  constructor() {}
-
   appear(title: string) {
     this.appearSet.add(title);
   }

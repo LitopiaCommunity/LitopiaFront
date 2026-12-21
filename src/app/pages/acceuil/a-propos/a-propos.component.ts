@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewEncapsulation } from '@angular/core';
+import { Component, ViewEncapsulation } from '@angular/core';
 import { leftFadeInAnimation } from '../../../animations/left-fade-in.animation';
 import { rightFadeInAnimation } from '../../../animations/right-fade-in.animation';
 
@@ -10,11 +10,8 @@ import { rightFadeInAnimation } from '../../../animations/right-fade-in.animatio
   encapsulation: ViewEncapsulation.None,
   animations: [leftFadeInAnimation, rightFadeInAnimation],
 })
-export class AProposComponent implements OnInit {
+export class AProposComponent {
   appearSet = new Set<string>();
-  constructor() {}
-
-  ngOnInit(): void {}
 
   appear(appearName: string) {
     this.appearSet.add(appearName);

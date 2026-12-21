@@ -132,11 +132,18 @@
             "styles": ["src/styles.scss"],
             "scripts": []
           }
+        },
+        "lint": {
+          "builder": "@angular-eslint/builder:lint",
+          "options": {
+            "lintFilePatterns": ["src/**/*.ts", "src/**/*.html", "server.ts"]
+          }
         }
       }
     }
   },
   "cli": {
-    "analytics": "dc62718b-5e51-4e42-9959-500aa8c5b91a"
+    "analytics": "dc62718b-5e51-4e42-9959-500aa8c5b91a",
+    "schematicCollections": ["angular-eslint"]
   }
 }

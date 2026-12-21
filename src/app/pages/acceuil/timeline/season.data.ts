@@ -33,7 +33,7 @@ export const articles : TimelineArticle[] = [
     title: "Saison oubliée",
     displayDate: "Unknown 2019",
     datetime: "2019-03-17 14:21:46",
-    description: "CONFIDENTIEL : Saison lancée pendant ~~^[\~{#~\, organisée autour du thème #@`\#~[ `@`#~[`\@#~ #~|~^|[^#~`! élue meilleure saison par 50l4R1U5",
+    description: "CONFIDENTIEL : Saison lancée pendant ~~^[~{#~, organisée autour du thème #@`#~[ `@`#~[`@#~ #~|~^|[^#~`! élue meilleure saison par 50l4R1U5",
     image: ""
   },
   {

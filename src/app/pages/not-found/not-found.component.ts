@@ -1,22 +1,22 @@
 import { Component } from '@angular/core';
 import { Router } from '@angular/router';
 
-type AmbientPixel = {
+interface AmbientPixel {
   top: string;
   left: string;
   size: string;
   duration: string;
   delay: string;
   opacity: number;
-};
+}
 
-type FloatingBlock = {
+interface FloatingBlock {
   top: string;
   left: string;
   size: string;
   delay: string;
   variant: 'grass' | 'stone' | 'ore' | 'log';
-};
+}
 
 @Component({
   selector: 'app-not-found',

@@ -1,4 +1,4 @@
-import { Component, Input, OnInit, ViewEncapsulation } from '@angular/core';
+import { Component, Input, ViewEncapsulation } from '@angular/core';
 import { rightFadeInAnimation } from '../../../../animations/right-fade-in.animation';
 import { leftFadeInAnimation } from '../../../../animations/left-fade-in.animation';
 
@@ -13,7 +13,7 @@ import { leftFadeInAnimation } from '../../../../animations/left-fade-in.animati
   encapsulation: ViewEncapsulation.None,
   animations: [rightFadeInAnimation, leftFadeInAnimation],
 })
-export class TimelineItemComponent implements OnInit {
+export class TimelineItemComponent {
   @Input() title!: string;
   @Input() displayDate!: string;
   @Input() datetime!: string;
@@ -21,10 +21,6 @@ export class TimelineItemComponent implements OnInit {
   @Input() image!: string;
   @Input() align!: 'left' | 'right';
   appear = false;
-
-  constructor() {}
-
-  ngOnInit(): void {}
 
   setAppear(event: boolean) {
     console.log(this.title + 'just appear ? ', event);

@@ -29,7 +29,7 @@ import {
 })
 export class ProfilComponent implements OnInit {
   memberObs!: Observable<UserEntity>;
-  descriptionField: string = '';
+  descriptionField = '';
 
   constructor(
     private route: ActivatedRoute,
@@ -60,7 +60,7 @@ export class ProfilComponent implements OnInit {
       const rawHtml = await marked.parse(candidature);
       this.descriptionField =
         this.sanitizer.sanitize(SecurityContext.HTML, rawHtml) ?? candidature;
-    } catch (_error) {
+    } catch {
       this.descriptionField = candidature;
     }
   }

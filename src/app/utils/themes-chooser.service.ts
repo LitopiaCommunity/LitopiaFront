@@ -24,8 +24,8 @@ export class ThemesChooserService {
 
   constructor(
     private overlay: OverlayContainer,
-    @Inject(PLATFORM_ID) private platformId: any,
-    @Inject('LOCALSTORAGE') private localStorage: any,
+    @Inject(PLATFORM_ID) private platformId: object,
+    @Inject('LOCALSTORAGE') private localStorage: Storage,
     @Inject('PREFERSCOLOR') private prefersColorSchemeDark: MediaQueryList,
     @Inject(DOCUMENT) private document: Document,
     rendererFactory: RendererFactory2,

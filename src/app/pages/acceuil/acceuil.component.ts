@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component } from '@angular/core';
 import { upFadeInAnimation } from '../../animations/up-fade-in.animation';
 import { SeoService } from '../../utils/seo.service';
 
@@ -9,7 +9,7 @@ import { SeoService } from '../../utils/seo.service';
   styleUrls: ['./acceuil.component.scss'],
   animations: [upFadeInAnimation],
 })
-export class AcceuilComponent implements OnInit {
+export class AcceuilComponent {
   appearSet = new Set<string>();
 
   constructor(private seo: SeoService) {
@@ -20,8 +20,6 @@ export class AcceuilComponent implements OnInit {
       //image: 'https://litopia.fr/uneimageàmettre'
     });
   }
-
-  ngOnInit(): void {}
 
   appear(appearName: string) {
     this.appearSet.add(appearName);
