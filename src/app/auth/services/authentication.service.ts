@@ -31,8 +31,27 @@ export class AuthenticationService {
     });
     this.currentUserObs = this.currentUserSubject.asObservable();
     if (isPlatformBrowser(this.platformId)) {
+      this.listenForLogin();
       this.scheduleInitialUserStatusUpdate();
     }
+  }
+
+  /**
+   * The login popup tells the site it is done through BroadcastChannel (and localStorage as a
+   * fallback). We can't wait for the popup to close: Discord's login page sends a
+   * Cross-Origin-Opener-Policy header that cuts the popup off, and `child.closed` becomes true
+   * as soon as Discord is shown, long before the user has logged in.
+   */
+  private listenForLogin() {
+    try {
+      const channel = new BroadcastChannel('litopia-auth');
+      channel.onmessage = () => this.updateUserStatus();
+    } catch (e) {}
+    this.windows?.addEventListener?.('storage', (event: StorageEvent) => {
+      if (event.key === 'litopia-auth') {
+        this.updateUserStatus();
+      }
+    });
   }
 
   private scheduleInitialUserStatusUpdate() {
@@ -75,12 +94,11 @@ export class AuthenticationService {
       const continueLogin = await this.infoLoginPopup();
       if (!continueLogin) return;
       const child = this.popupCenter('/api/auth/login', 1000, 700);
-      const timer = setInterval(() => {
-        if (child && child.closed) {
-          this.updateUserStatus();
-          clearInterval(timer);
-        }
-      }, 500);
+      if (!child) {
+        // Popup blocked: log in in this window, the back comes back to the home page
+        this.windows.location.href = '/api/auth/login';
+      }
+      // The popup itself says when the login is done (see listenForLogin)
     }
   }
 
