@@ -14,6 +14,7 @@
     "test:ci": "ng test --watch=false --progress=false --browsers=ChromeHeadlessCI",
     "lint": "ng lint",
     "dev:ssr": "ng serve",
+    "prebuild:ssr": "npm run images:generate",
     "build:ssr": "ng build",
     "serve:ssr": "node dist/LitopiaFront/server/server.mjs",
     "prebuild": "npm run images:generate",
