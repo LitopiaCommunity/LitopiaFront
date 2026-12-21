@@ -1,10 +1,34 @@
-FROM node:22
-WORKDIR usr/src/app
-COPY package*.json ./
-RUN npm install
-# Copy local angular/nest code to the container
+# syntax=docker/dockerfile:1
+
+# --- Étape de build : toutes les dépendances (Angular CLI, sharp pour les images) ---
+FROM node:22-bookworm-slim AS build
+WORKDIR /usr/src/app
+
+COPY package.json package-lock.json ./
+RUN npm ci --no-audit --no-fund
+
 COPY . .
-# Build production app
+# prebuild:ssr génère d'abord src/assets/images/compressed (sharp), puis ng build
 RUN npm run build:ssr
+
+# --- Étape finale : Node et le bundle SSR ---
+# dist/LitopiaFront/server/server.mjs embarque express, compression et Angular :
+# il démarre sans node_modules, l'image n'en contient donc pas.
+FROM node:22-bookworm-slim
+
+# wget sert au healthcheck d'EpiceaInfra (wget --no-verbose --tries=1 --spider)
+RUN apt-get update \
+  && apt-get install -y --no-install-recommends wget \
+  && rm -rf /var/lib/apt/lists/*
+
+ENV NODE_ENV=production \
+    PORT=4000
+WORKDIR /usr/src/app
+
+COPY --from=build /usr/src/app/dist ./dist
+
+# Utilisateur sans privilèges fourni par l'image node ; les fichiers restent à root, en lecture seule pour lui
+USER node
+
 EXPOSE 4000
-CMD ["npm", "run", "serve:ssr"]
+CMD ["node", "dist/LitopiaFront/server/server.mjs"]

@@ -72,6 +72,9 @@ export function app(): express.Express {
     allowedHosts: getConfiguredAllowedHosts(),
   });
 
+  // La table de types d'express 4 ne connaît pas .avif (servi sinon en application/octet-stream)
+  express.static.mime.define({ 'image/avif': ['avif'] });
+
   server.set('view engine', 'html');
   server.set('views', browserDistFolder);
   server.use(compression());
@@ -111,9 +114,19 @@ function run(): void {
 
   // Start up the Node server
   const server = app();
-  server.listen(port, () => {
+  const httpServer = server.listen(port, () => {
     console.log(`Node Express server listening on http://localhost:${port}`);
   });
+
+  // Dans l'image Docker, node est le processus 1 : sans écouteur, il ignore SIGTERM et
+  // `docker stop` attend 10 s avant de le tuer.
+  for (const signal of ['SIGTERM', 'SIGINT'] as const) {
+    process.once(signal, () => {
+      httpServer.close(() => process.exit(0));
+      // Les connexions keep-alive peuvent retarder close() : on n'attend pas plus de 5 s.
+      setTimeout(() => process.exit(0), 5000).unref();
+    });
+  }
 }
 
 run();
