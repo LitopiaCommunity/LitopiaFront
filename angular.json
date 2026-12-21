@@ -58,6 +58,35 @@
                   "type": "anyComponentStyle",
                   "maximumWarning": "2kb",
                   "maximumError": "34kb"
+                },
+                {
+                  "type": "anyScript",
+                  "maximumWarning": "550kb"
+                },
+                {
+                  "type": "bundle",
+                  "name": "archives-component",
+                  "maximumWarning": "150kb"
+                },
+                {
+                  "type": "bundle",
+                  "name": "membres-component",
+                  "maximumWarning": "150kb"
+                },
+                {
+                  "type": "bundle",
+                  "name": "profil-component",
+                  "maximumWarning": "150kb"
+                },
+                {
+                  "type": "bundle",
+                  "name": "reglement-component",
+                  "maximumWarning": "150kb"
+                },
+                {
+                  "type": "bundle",
+                  "name": "marked-esm",
+                  "maximumWarning": "150kb"
                 }
               ],
               "fileReplacements": [
@@ -79,6 +108,35 @@
                   "type": "anyComponentStyle",
                   "maximumWarning": "2kb",
                   "maximumError": "34kb"
+                },
+                {
+                  "type": "anyScript",
+                  "maximumWarning": "550kb"
+                },
+                {
+                  "type": "bundle",
+                  "name": "archives-component",
+                  "maximumWarning": "150kb"
+                },
+                {
+                  "type": "bundle",
+                  "name": "membres-component",
+                  "maximumWarning": "150kb"
+                },
+                {
+                  "type": "bundle",
+                  "name": "profil-component",
+                  "maximumWarning": "150kb"
+                },
+                {
+                  "type": "bundle",
+                  "name": "reglement-component",
+                  "maximumWarning": "150kb"
+                },
+                {
+                  "type": "bundle",
+                  "name": "marked-esm",
+                  "maximumWarning": "150kb"
                 }
               ],
               "fileReplacements": [
