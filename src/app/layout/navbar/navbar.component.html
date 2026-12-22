@@ -35,15 +35,18 @@
         }
         @if (user.logged) {
           <div>
-            <button mat-icon-button>
+            <button
+              mat-icon-button
+              [matMenuTriggerFor]="menu"
+              aria-label="Mon compte"
+            >
               <img
                 class="pp"
                 src="https://cdn.discordapp.com/avatars/{{ user.discordID }}/{{
                   user.discordAvatar
                 }}.png"
                 referrerpolicy="no-referrer"
-                [matMenuTriggerFor]="menu"
-                alt="avatar"
+                alt=""
               />
             </button>
             <mat-menu #menu="matMenu">
