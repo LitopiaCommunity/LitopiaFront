@@ -54,6 +54,7 @@ jobs:
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
-          # Kept in the registry: a tag cannot read the Actions cache of another tag
-          cache-from: type=registry,ref=ghcr.io/${{ github.repository_owner }}/litopia-front:buildcache
-          cache-to: type=registry,ref=ghcr.io/${{ github.repository_owner }}/litopia-front:buildcache,mode=max
+          # Kept in the registry: a tag cannot read the Actions cache of another tag.
+          # The name is written in full: a Docker reference must be lowercase
+          cache-from: type=registry,ref=ghcr.io/litopiacommunity/litopia-front:buildcache
+          cache-to: type=registry,ref=ghcr.io/litopiacommunity/litopia-front:buildcache,mode=max
