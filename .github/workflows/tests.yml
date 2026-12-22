@@ -1,12 +1,15 @@
 name: Tests and builds app
 
-# Sur main et sur les tags, ce workflow est appelé par docker-image.yml avant
-# la construction de l'image (workflow_call) : pas de déclencheur push ici,
-# pour ne pas tout lancer deux fois.
+# Pull requests, et les tags de version (appelé par docker-image.yml avant
+# la construction de l'image).
 on:
   pull_request:
     branches: ["main"]
   workflow_call:
+    inputs:
+      skip-build:
+        type: boolean
+        default: false
   workflow_dispatch:
 
 permissions:
@@ -33,4 +36,5 @@ jobs:
         run: npm run test:ci
 
       - name: Build SSR
+        if: ${{ !inputs.skip-build }}
         run: npm run build:ssr

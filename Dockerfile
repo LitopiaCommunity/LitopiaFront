@@ -1,15 +1,24 @@
 # syntax=docker/dockerfile:1
 
-# --- Étape de build : toutes les dépendances (Angular CLI, sharp pour les images) ---
-FROM node:22-bookworm-slim AS build
+# --- Dépendances : toutes (Angular CLI, sharp pour les images) ---
+FROM node:22-bookworm-slim AS deps
 WORKDIR /usr/src/app
 
 COPY package.json package-lock.json ./
 RUN npm ci --no-audit --no-fund
 
+# --- Images responsives : plusieurs minutes, refaites seulement si une image change ---
+FROM deps AS images
+COPY tools/generate-images.mjs ./tools/
+COPY src/assets/images ./src/assets/images
+RUN npm run images:generate
+
+# --- Build de l'application ---
+FROM deps AS build
 COPY . .
-# prebuild:ssr génère d'abord src/assets/images/compressed (sharp), puis ng build
-RUN npm run build:ssr
+COPY --from=images /usr/src/app/src/assets/images/compressed ./src/assets/images/compressed
+# "ng build" directement : "npm run build:ssr" regénérerait les images
+RUN npm run ng -- build
 
 # --- Étape finale : Node et le bundle SSR ---
 # dist/LitopiaFront/server/server.mjs embarque express, compression et Angular :
