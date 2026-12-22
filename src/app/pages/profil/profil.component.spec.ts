@@ -41,7 +41,9 @@ describe('ProfilComponent', () => {
 
   it('dit qu’un pseudo inconnu n’existe pas', () => {
     answer(null);
-    expect(content()).toContain('Profil introuvable');
+    expect(
+      (fixture.nativeElement as HTMLElement).querySelector('app-not-found'),
+    ).not.toBeNull();
   });
 
   it('annonce qu’une candidature en attente sera publique une fois acceptée', () => {

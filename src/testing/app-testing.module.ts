@@ -71,7 +71,6 @@ const APP_DECLARATIONS = [
   NavbarComponent,
   ThemeChooserComponent,
   AcceuilComponent,
-  NotFoundComponent,
   FullscreenImgTextComponent,
   SeasonPresentationsComponent,
   TimelineComponent,
@@ -89,6 +88,7 @@ const APP_DECLARATIONS = [
 @NgModule({
   declarations: APP_DECLARATIONS,
   imports: [
+    NotFoundComponent,
     NoopAnimationsModule,
     RouterModule,
     FooterComponent,

@@ -19,6 +19,7 @@ import {
 import { UserEntity, UsersService } from '../../apis/litopia-api';
 import { AuthenticationService } from '../../auth/services/authentication.service';
 import { FooterComponent } from '../../layout/footer/footer.component';
+import { NotFoundComponent } from '../not-found/not-found.component';
 import { PageHeaderComponent } from '../../layout/page-header/page-header.component';
 import { SeoService } from '../../utils/seo.service';
 import { injectPageStatus } from '../../utils/ssr-response';
@@ -41,6 +42,7 @@ export type ProfileState =
     CommonModule,
     FooterComponent,
     MatTooltipModule,
+    NotFoundComponent,
     PageHeaderComponent,
   ],
   templateUrl: './profil.component.html',
@@ -102,12 +104,15 @@ export class ProfilComponent {
   private describe(nickname: string, state: ProfileState) {
     this.descriptionField = '';
     if (state.status !== 'found') {
-      this.setPageStatus(state.status === 'missing' ? 404 : 503);
-      this.seo.generateTags({
-        title: 'Litopia - Profil introuvable',
-        description: 'Ce profil n’existe pas.',
-        noindex: true,
-      });
+      // An unknown member gets the 404 page, which sets its own status and tags
+      if (state.status === 'error') {
+        this.setPageStatus(503);
+        this.seo.generateTags({
+          title: 'Litopia - Profil introuvable',
+          description: 'Impossible de charger ce profil pour le moment.',
+          noindex: true,
+        });
+      }
       return;
     }
 

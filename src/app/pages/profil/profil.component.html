@@ -59,6 +59,8 @@
     </section>
     <app-footer></app-footer>
   </ng-container>
+  } @else if (state.status === "missing") {
+    <app-not-found></app-not-found>
   } @else {
     <section>
       <app-page-header
@@ -70,15 +72,9 @@
       >
       </app-page-header>
     </section>
-    @if (state.status !== "loading") {
+    @if (state.status === "error") {
       <section class="profile-container">
-        <p>
-          {{
-            state.status === "missing"
-              ? "Aucun Litopien ne porte ce pseudo."
-              : "Impossible de charger ce profil pour le moment."
-          }}
-        </p>
+        <p>Impossible de charger ce profil pour le moment.</p>
       </section>
       <app-footer></app-footer>
     }

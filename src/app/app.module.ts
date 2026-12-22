@@ -52,7 +52,6 @@ import { RuntimeConfigService } from './runtime-config.service';
     NavbarComponent,
     ThemeChooserComponent,
     AcceuilComponent,
-    NotFoundComponent,
     FullscreenImgTextComponent,
     SeasonPresentationsComponent,
     TimelineComponent,
@@ -63,6 +62,7 @@ import { RuntimeConfigService } from './runtime-config.service';
   bootstrap: [AppComponent],
   exports: [MatCheckboxModule],
   imports: [
+    NotFoundComponent,
     BrowserModule,
     BrowserAnimationsModule,
     AppRoutingModule,

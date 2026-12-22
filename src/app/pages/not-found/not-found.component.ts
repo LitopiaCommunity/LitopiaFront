@@ -1,5 +1,7 @@
 import { Component } from '@angular/core';
-import { Router } from '@angular/router';
+import { MatButtonModule } from '@angular/material/button';
+import { Router, RouterLink } from '@angular/router';
+import { FooterComponent } from '../../layout/footer/footer.component';
 import { SeoService } from '../../utils/seo.service';
 import { injectPageStatus } from '../../utils/ssr-response';
 
@@ -22,7 +24,8 @@ interface FloatingBlock {
 
 @Component({
   selector: 'app-not-found',
-  standalone: false,
+  standalone: true,
+  imports: [FooterComponent, MatButtonModule, RouterLink],
   templateUrl: './not-found.component.html',
   styleUrls: ['./not-found.component.scss'],
 })
