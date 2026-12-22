@@ -5,7 +5,13 @@ import {
   NgModule,
   PLATFORM_ID,
 } from '@angular/core';
-import { BrowserModule, DomSanitizer } from '@angular/platform-browser';
+import {
+  BrowserModule,
+  DomSanitizer,
+  provideClientHydration,
+  withHttpTransferCacheOptions,
+} from '@angular/platform-browser';
+import { FRESH_REQUEST } from './pages/profil/fresh-request';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 
 import { AppRoutingModule } from './app-routing.module';
@@ -94,6 +100,11 @@ import { RuntimeConfigService } from './runtime-config.service';
       multi: false,
     },
     provideHttpClient(withInterceptorsFromDi(), withFetch()),
+    provideClientHydration(
+      withHttpTransferCacheOptions({
+        filter: (request) => !request.context.get(FRESH_REQUEST),
+      }),
+    ),
   ],
 })
 export class AppModule {

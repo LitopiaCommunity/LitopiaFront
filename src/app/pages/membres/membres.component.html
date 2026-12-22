@@ -9,7 +9,7 @@
 <div class="members-container">
   <div class="admin">
     <section class="card card-manager">
-      <h1 class="members-section-title">Unique Dieux</h1>
+      <h2 class="members-section-title">Unique Dieux</h2>
       @if (uniqueGodObs | async; as uniqueGodList) {
         <article class="admin__section">
           @for (admin of uniqueGodList; track admin) {
@@ -17,7 +17,7 @@
           }
         </article>
       }
-      <h1 class="members-section-title">Litodieux</h1>
+      <h2 class="members-section-title">Litodieux</h2>
       @if (litogodObs | async; as litogodList) {
         <article class="admin__section">
           @for (litoGod of litogodList; track litoGod) {
@@ -30,9 +30,9 @@
   <section class="litopien">
     <article class="card card-manager litopien__container">
       <div class="litopien__header">
-        <h1 class="litopien__header__title members-section-title">
+        <h2 class="litopien__header__title members-section-title">
           Membres du serveur
-        </h1>
+        </h2>
         <mat-form-field appearance="outline">
           <mat-label>Tri</mat-label>
           <mat-select [formControl]="sortControl">

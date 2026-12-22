@@ -44,7 +44,7 @@ const routes: Routes = [
     pathMatch: 'full',
   },
   {
-    title: 'Litopia - Réglement',
+    title: 'Litopia - Règlement',
     path: 'reglement',
     loadComponent: () =>
       import('./pages/reglement/reglement.component').then(

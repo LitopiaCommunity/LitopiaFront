@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
 import { upFadeInAnimation } from '../../animations/up-fade-in.animation';
-import { SeoService } from '../../utils/seo.service';
+import { SeoService, SITE_URL } from '../../utils/seo.service';
 
 @Component({
   selector: 'app-acceuil',
@@ -16,8 +16,24 @@ export class AcceuilComponent {
     this.seo.generateTags({
       title: "Litopia - L'Ultime Saison (2016-2026)",
       description:
-        "Litopia célèbre 10 ans d'aventure. Ultime Saison v26.2, carte éternelle. Serveur UHC Vanilla privé. Zéro reset.",
-      //image: 'https://litopia.fr/uneimageàmettre'
+        "Litopia, serveur Minecraft privé ouvert en 2016. Dix ans de saisons, une Ultime Saison sans reset et les cartes à télécharger.",
+      jsonLd: {
+        '@context': 'https://schema.org',
+        '@graph': [
+          {
+            '@type': 'Organization',
+            name: 'Litopia',
+            url: SITE_URL,
+            foundingDate: '2016',
+            description: 'Communauté et serveur Minecraft privé francophone.',
+            sameAs: [
+              'https://discord.gg/DTtDnSqg7X',
+              'https://github.com/LitopiaCommunity',
+            ],
+          },
+          { '@type': 'WebSite', name: 'Litopia', url: SITE_URL, inLanguage: 'fr' },
+        ],
+      },
     });
   }
 

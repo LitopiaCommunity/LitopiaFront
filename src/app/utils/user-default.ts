@@ -31,13 +31,13 @@ export function getRole(user: UserEntity | undefined) {
     case "inactive-litopien":
       return "🛌 Litopien Inactif";
     case "ban":
-      return "🚫 Bani";
+      return "🚫 Banni";
     case "refuse":
       return "❌ Refusé";
     case "litogod":
-      return "👼 Litodieux";
+      return "👼 Litodieu";
     case "unique-god":
-      return "🔱 Unique Dieux";
+      return "🔱 Unique Dieu";
     default:
       return "❓ Unknown Role";
   }

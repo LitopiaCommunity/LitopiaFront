@@ -298,7 +298,8 @@ $dark-mode: (
 
 @include mat.typography-hierarchy($dark-theme, $back-compat: true);
 
-h1.big-title {
+h1.big-title,
+h2.big-title {
   margin: 0 0 16px;
   font-size: 22px;
   line-height: 32px;
@@ -306,7 +307,8 @@ h1.big-title {
 }
 
 h1.underline-title,
-h1.article-title {
+h1.article-title,
+h3.underline-title.article-title {
   margin: 0 0 16px;
   font-size: 22px;
   line-height: 33px;
@@ -398,4 +400,15 @@ body {
   transition:
     background-color 0.3s ease-in-out,
     border 0.3s ease-in-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

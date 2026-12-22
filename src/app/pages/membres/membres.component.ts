@@ -70,7 +70,6 @@ export class MembresComponent {
     this.seo.generateTags({
       title: 'Litopia - Membres',
       description: 'Retrouvez la liste des membres de Litopia',
-      //image: 'https://litopia.fr/uneimageàmettre'
     });
   }
 

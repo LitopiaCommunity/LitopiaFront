@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join, resolve } from 'node:path';
 import AppServerModule from './src/main.server';
 import { environment } from './src/environments/environment';
+import { SSR_RESPONSE } from './src/app/utils/ssr-response';
 
 const DEFAULT_SSR_ALLOWED_HOSTS = [
   'localhost',
@@ -61,6 +62,18 @@ function injectRuntimeConfig(html: string): string {
     : `${runtimeConfigScript}${html}`;
 }
 
+const SECURITY_HEADERS = {
+  'Content-Security-Policy':
+    "base-uri 'self'; object-src 'none'; frame-ancestors 'self'",
+  'Strict-Transport-Security': 'max-age=31536000',
+  'X-Content-Type-Options': 'nosniff',
+  'X-Frame-Options': 'SAMEORIGIN',
+  'Referrer-Policy': 'strict-origin-when-cross-origin',
+};
+
+// Files whose name carries a fingerprint of their content never change
+const FINGERPRINTED = /-[A-Z0-9]{8}\.(js|css)$/;
+
 // The Express app is exported so that it can be used by serverless Functions.
 export function app(): express.Express {
   const server = express();
@@ -75,6 +88,18 @@ export function app(): express.Express {
   // La table de types d'express 4 ne connaît pas .avif (servi sinon en application/octet-stream)
   express.static.mime.define({ 'image/avif': ['avif'] });
 
+  server.disable('x-powered-by');
+  server.use((req, res, next) => {
+    res.set(SECURITY_HEADERS);
+    // One address per page: /archives/ goes to /archives
+    if (req.path.length > 1 && req.path.endsWith('/')) {
+      const path = '/' + req.path.replace(/^[/\\]+|\/+$/g, '');
+      res.redirect(301, path + req.originalUrl.slice(req.path.length));
+      return;
+    }
+    next();
+  });
+
   server.set('view engine', 'html');
   server.set('views', browserDistFolder);
   server.use(compression());
@@ -85,8 +110,15 @@ export function app(): express.Express {
   server.get(
     '*.*',
     express.static(browserDistFolder, {
-      maxAge: '1y',
       index: false,
+      setHeaders: (res, path) => {
+        res.setHeader(
+          'Cache-Control',
+          FINGERPRINTED.test(path)
+            ? 'public, max-age=31536000, immutable'
+            : 'public, max-age=86400',
+        );
+      },
     }),
   );
 
@@ -100,7 +132,10 @@ export function app(): express.Express {
         documentFilePath: indexHtml,
         url: getRequestUrl(req),
         publicPath: browserDistFolder,
-        providers: [{ provide: APP_BASE_HREF, useValue: baseUrl }],
+        providers: [
+          { provide: APP_BASE_HREF, useValue: baseUrl },
+          { provide: SSR_RESPONSE, useValue: res },
+        ],
       })
       .then((html: string) => res.send(injectRuntimeConfig(html)))
       .catch((err: unknown) => next(err));

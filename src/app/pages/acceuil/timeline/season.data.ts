@@ -26,7 +26,7 @@ export const articles : TimelineArticle[] = [
     title: "Litopia saison Pirate",
     displayDate: "Juillet 2018",
     datetime: "2018-07-01 00:00",
-    description: "Ça y est, on lance la saison 3. 1 ans aprés la saison 2. Au programme, nouveau discord, nouveau site, nouveau logo. Pour une saison Pirate",
+    description: "Ça y est, on lance la saison 3. 1 an après la saison 2. Au programme, nouveau discord, nouveau site, nouveau logo. Pour une saison Pirate",
     image: ""
   },
   {
@@ -54,7 +54,7 @@ export const articles : TimelineArticle[] = [
     title: "Litopia saison 4",
     displayDate: "Juillet 2020",
     datetime: "2020-07-10 00:00",
-    description: "On a refait une vraie saison comme à la bonne époque et se fut absolument génial",
+    description: "On a refait une vraie saison comme à la bonne époque et ce fut absolument génial",
     image:""
   },
   {
@@ -74,14 +74,14 @@ export const articles : TimelineArticle[] = [
   {
     title: "Litopia saison 6",
     displayDate: "Septembre 2022",
-    datetime: "2022-05-09 16:00",
+    datetime: "2022-09-05 16:00",
     description: "Cette saison a été marquée par une génération incroyable, mais également par une importante propagande de waifus et la création d'une principauté alliée avec tous. Elle représente aussi l'apogée de la Likorp, ayant remporté la bataille économique contre l'Union Litopiste.",
     image:""
   },
   {
     title: "Litopia saison 7",
     displayDate: "Juin 2023",
-    datetime: "2023-10-06 16:00",
+    datetime: "2023-06-10 16:00",
     description: "La saison 7 a été marquée par la reconstruction d'un spawn déchu et la création d'une immense ville japonaise. C'est également une saison riche en événements, certains offrant même la possibilité de gagner de véritables lots !",
     image:""
   },

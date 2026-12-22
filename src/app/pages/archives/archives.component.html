@@ -40,7 +40,7 @@
     >
       <div class="section-header">
         <h2>Survie</h2>
-        <p class="darkerText">Maps des saison de Litopia en mode survie</p>
+        <p class="darkerText">Maps des saisons de Litopia en mode survie</p>
       </div>
     </article>
 
@@ -57,7 +57,7 @@
               {{ season.name }}
               @if (!season.available) {
                 <mat-chip class="unavailable-chip" color="warn">
-                  Perdue
+                  {{ season.pending ? "Bientôt" : "Perdue" }}
                 </mat-chip>
               }
             </mat-card-title>
@@ -79,7 +79,11 @@
             @if (!season.available) {
               <p class="unavailable-notice">
                 <mat-icon>sentiment_very_dissatisfied</mat-icon>
-                Cette map a été perdue dans les méandres du temps... RIP 😢
+                {{
+                  season.pending
+                    ? "Cette carte n'est pas encore en ligne."
+                    : "Cette map a été perdue dans les méandres du temps... RIP 😢"
+                }}
               </p>
             }
           </mat-card-content>
@@ -87,7 +91,7 @@
             <a
               mat-flat-button
               color="primary"
-              [href]="season.downloadUrl"
+              [attr.href]="season.available ? season.downloadUrl : null"
               target="_blank"
               [disabled]="!season.available"
             >
@@ -112,7 +116,7 @@
       <div class="section-header">
         <h2>Créatif</h2>
         <p class="darkerText">
-          Maps en mode créatif là ou les Litopien préparaient leurs oeuvres
+          Maps en mode créatif là où les Litopiens préparaient leurs œuvres
         </p>
       </div>
     </article>
@@ -130,7 +134,7 @@
               {{ season.name }}
               @if (!season.available) {
                 <mat-chip class="unavailable-chip" color="warn">
-                  Perdue
+                  {{ season.pending ? "Bientôt" : "Perdue" }}
                 </mat-chip>
               }
             </mat-card-title>
@@ -152,7 +156,11 @@
             @if (!season.available) {
               <p class="unavailable-notice">
                 <mat-icon>sentiment_very_dissatisfied</mat-icon>
-                Cette map a été perdue dans les méandres du temps... RIP 😢
+                {{
+                  season.pending
+                    ? "Cette carte n'est pas encore en ligne."
+                    : "Cette map a été perdue dans les méandres du temps... RIP 😢"
+                }}
               </p>
             }
           </mat-card-content>
@@ -160,7 +168,7 @@
             <a
               mat-flat-button
               color="primary"
-              [href]="season.downloadUrl"
+              [attr.href]="season.available ? season.downloadUrl : null"
               target="_blank"
               [disabled]="!season.available"
             >

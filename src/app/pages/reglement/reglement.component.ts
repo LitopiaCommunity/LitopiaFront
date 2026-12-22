@@ -24,8 +24,9 @@ import { SeoService } from '../../utils/seo.service';
 export class ReglementComponent {
   constructor(private seo: SeoService) {
     this.seo.generateTags({
-      title: 'Litopia - Nous rejoindre reglement',
-      description: 'venez rejoindre le server de litopia youpi',
+      title: 'Litopia - Règlement',
+      description:
+        'Les règles du serveur Minecraft Litopia : respect, constructions, triche et absences.',
       //image: 'https://litopia.fr/uneimageàmettre'
     });
   }

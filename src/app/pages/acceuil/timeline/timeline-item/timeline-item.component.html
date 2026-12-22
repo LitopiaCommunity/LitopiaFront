@@ -3,10 +3,10 @@
     class="card-container-row time-item"
     [@rightFadeInAnimation]="isAppearRight()"
     [@leftFadeInAnimation]="isAppearLeft()"
-    (appear)="setAppear($event)"
+    (appear)="setAppear()"
   >
     <header>
-      <h1 class="article-title underline-title">{{ title }}</h1>
+      <h3 class="article-title underline-title">{{ title }}</h3>
       <time class="mat-body-1" [dateTime]="datetime">{{ displayDate }}</time>
     </header>
     <p>{{ description }}</p>

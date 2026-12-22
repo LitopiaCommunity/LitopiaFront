@@ -1,32 +1,86 @@
-import { Injectable } from '@angular/core';
-import {Meta, Title} from "@angular/platform-browser";
-import {Router} from "@angular/router";
+import { DOCUMENT } from '@angular/common';
+import { inject, Injectable } from '@angular/core';
+import { Meta, Title } from '@angular/platform-browser';
+import { Router } from '@angular/router';
+
+export const SITE_URL = 'https://litopia.fr';
+const DEFAULT_IMAGE = `${SITE_URL}/assets/images/compressed/litopia-s4-lac-asia-1-1024.jpeg`;
+
+export interface PageSeo {
+  title: string;
+  description?: string;
+  image?: string;
+  noindex?: boolean;
+  /** Structured data (schema.org) of the page. */
+  jsonLd?: object;
+}
+
+function shorten(text: string, max: number): string {
+  return text.length > max ? text.slice(0, max - 1) + '…' : text;
+}
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class SeoService {
+  private readonly title = inject(Title);
+  private readonly meta = inject(Meta);
+  private readonly router = inject(Router);
+  private readonly document = inject(DOCUMENT);
 
-  constructor(private title: Title, private meta: Meta, private router: Router) { }
+  generateTags(page: PageSeo) {
+    const title = shorten(page.title, 65);
+    const description = shorten(page.description ?? '', 155);
+    const image = page.image ?? DEFAULT_IMAGE;
+    const url = SITE_URL + this.router.url.split(/[?#]/)[0];
 
-  generateTags({ title = '', description = '', image = '' }) {
-    if (title.length>65){
-      throw new Error("Title should not have a length of more than 65 character")
-    }
-    if(description.length>155){
-      throw new Error("Description should not have a length of more than 155 character")
-    }
     this.title.setTitle(title);
-    this.meta.addTags([
-      { name: 'dеѕсrірtіоn', content:description},
-      // Open Graph
-      { name: 'og:url', content: `https://litopia.fr${this.router.url}` },
-      { name: 'og:title', content: title },
-      { name: 'og:description', content: description },
-      { name: 'og:image', content: image },
-      // Twitter Card
-      { name: 'twitter:card', content: 'summary' },
-      { name: 'twitter:site', content: '@litopia' },
-    ]);
+    this.meta.updateTag({ name: 'description', content: description });
+    const openGraph = {
+      'og:type': 'website',
+      'og:site_name': 'Litopia',
+      'og:locale': 'fr_FR',
+      'og:url': url,
+      'og:title': title,
+      'og:description': description,
+      'og:image': image,
+    };
+    for (const [property, content] of Object.entries(openGraph)) {
+      this.meta.updateTag({ property, content }, `property="${property}"`);
+    }
+    this.meta.updateTag({ name: 'twitter:card', content: 'summary_large_image' });
+    if (page.noindex) {
+      this.meta.updateTag({ name: 'robots', content: 'noindex' });
+    } else {
+      this.meta.removeTag('name="robots"');
+    }
+    this.setCanonical(page.noindex ? null : url);
+    this.setJsonLd(page.jsonLd);
+  }
+
+  private setCanonical(url: string | null) {
+    let link = this.document.head.querySelector('link[rel="canonical"]');
+    if (!url) {
+      link?.remove();
+      return;
+    }
+    if (!link) {
+      link = this.document.createElement('link');
+      link.setAttribute('rel', 'canonical');
+      this.document.head.appendChild(link);
+    }
+    link.setAttribute('href', url);
+  }
+
+  private setJsonLd(data: object | undefined) {
+    this.document.getElementById('json-ld')?.remove();
+    if (!data) {
+      return;
+    }
+    const script = this.document.createElement('script');
+    script.id = 'json-ld';
+    script.type = 'application/ld+json';
+    script.textContent = JSON.stringify(data).replace(/</g, '\\u003c');
+    this.document.head.appendChild(script);
   }
 }

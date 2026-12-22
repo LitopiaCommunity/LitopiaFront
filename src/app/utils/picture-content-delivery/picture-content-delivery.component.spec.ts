@@ -16,27 +16,31 @@ describe('PictureContentDeliveryComponent', () => {
     element = fixture.nativeElement as HTMLElement;
   });
 
-  it('propose avif, webp et jpeg pour chaque taille d’écran, avec un PNG de secours', () => {
+  it('propose avif, webp et jpeg dans toutes les largeurs', () => {
     fixture.detectChanges();
 
     const sources = element.querySelectorAll('source');
-    expect(sources.length).toBe(3 * 4);
+    expect(sources.length).toBe(2);
     expect(sources[0].getAttribute('type')).toBe('image/avif');
-    expect(sources[0].getAttribute('srcset')).toBe(
-      'assets/images/compressed/spawn-256.avif',
+    expect(sources[0].getAttribute('srcset')).toContain(
+      'assets/images/compressed/spawn-256.avif 256w',
     );
+    expect(sources[0].getAttribute('srcset')).toContain('spawn-2048.avif 2048w');
 
     const img = element.querySelector('img');
-    expect(img?.getAttribute('src')).toBe('/assets/images/spawn.png');
+    expect(img?.getAttribute('src')).toBe(
+      'assets/images/compressed/spawn-1024.jpeg',
+    );
+    expect(img?.getAttribute('loading')).toBe('lazy');
     expect(img?.getAttribute('alt')).toBe('Le spawn');
   });
 
-  it('prend la taille au-dessus pour les images plein écran', () => {
+  it('charge tout de suite les images plein écran', () => {
     fixture.componentRef.setInput('fullScreenImg', true);
     fixture.detectChanges();
 
-    expect(element.querySelector('source')?.getAttribute('srcset')).toBe(
-      'assets/images/compressed/spawn-512.avif',
-    );
+    const img = element.querySelector('img');
+    expect(img?.getAttribute('loading')).toBe('eager');
+    expect(img?.getAttribute('sizes')).toContain('100vw');
   });
 });

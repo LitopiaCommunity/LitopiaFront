@@ -86,7 +86,8 @@ $colors: (
   background-color: var(--litopia-primary);
 }
 
-h1.underline-title {
+h1.underline-title,
+h3.underline-title.article-title {
   margin: 0 0 16px;
   font-size: 22px;
   line-height: 33px;

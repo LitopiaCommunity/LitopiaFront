@@ -1,5 +1,7 @@
 import { Component } from '@angular/core';
 import { Router } from '@angular/router';
+import { SeoService } from '../../utils/seo.service';
+import { injectPageStatus } from '../../utils/ssr-response';
 
 interface AmbientPixel {
   top: string;
@@ -121,7 +123,17 @@ export class NotFoundComponent {
     },
   ];
 
-  constructor(private readonly router: Router) {}
+  constructor(
+    private readonly router: Router,
+    seo: SeoService,
+  ) {
+    injectPageStatus()(404);
+    seo.generateTags({
+      title: 'Litopia - Page introuvable',
+      description: 'Cette page n’existe pas.',
+      noindex: true,
+    });
+  }
 
   get currentRoute(): string {
     return this.router.url || '/';

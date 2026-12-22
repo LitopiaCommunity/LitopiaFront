@@ -1,6 +1,6 @@
 <header>
-  <mat-toolbar class="navbar-container-lg" role="heading" aria-level="1">
-    <h1 class="litopia-title">LITOPIA</h1>
+  <mat-toolbar class="navbar-container-lg">
+    <span class="litopia-title">LITOPIA</span>
     <nav>
       <ul>
         <li class="nav-link" [class.selected]="checkUrl('/')">
@@ -52,7 +52,7 @@
               </p>
               <button mat-menu-item (click)="logout()">
                 <mat-icon>exit_to_app</mat-icon>
-                <span>Déconnection</span>
+                <span>Déconnexion</span>
               </button>
             </mat-menu>
           </div>
@@ -62,21 +62,48 @@
     <app-theme-chooser></app-theme-chooser>
   </mat-toolbar>
 
-  <mat-toolbar class="topbar-container-sm" role="heading" aria-level="2">
-    <h1 class="litopia-title">LITOPIA</h1>
+  <mat-toolbar class="topbar-container-sm">
+    <span class="litopia-title">LITOPIA</span>
     <div class="flex-stretch"></div>
-    <button
-      mat-stroked-button
-      style="font-size: 13px"
-      color="primary"
-      (click)="login()"
-    >
-      Se connecter
-    </button>
-    <app-theme-chooser></app-theme-chooser>
+    @if (authObs() | async; as user) {
+      @if (!user.logged) {
+        <button
+          mat-stroked-button
+          style="font-size: 13px"
+          color="primary"
+          (click)="login()"
+        >
+          Se connecter
+        </button>
+      }
+      <app-theme-chooser></app-theme-chooser>
+      <button mat-icon-button [matMenuTriggerFor]="more" aria-label="Plus">
+        <mat-icon>more_vert</mat-icon>
+      </button>
+      <mat-menu #more="matMenu">
+        <a mat-menu-item [attr.href]="blueMapUrl">
+          <mat-icon>map</mat-icon>
+          <span>Bluemap</span>
+        </a>
+        <a mat-menu-item href="https://www.paypal.me/litopia">
+          <mat-icon>favorite</mat-icon>
+          <span>Nous Soutenir</span>
+        </a>
+        <a mat-menu-item routerLink="/reglement">
+          <mat-icon>gavel</mat-icon>
+          <span>Règlement</span>
+        </a>
+        @if (user.logged) {
+          <button mat-menu-item (click)="logout()">
+            <mat-icon>exit_to_app</mat-icon>
+            <span>Déconnexion</span>
+          </button>
+        }
+      </mat-menu>
+    }
   </mat-toolbar>
 
-  <mat-toolbar class="navbar-container-sm" role="heading" aria-level="1">
+  <mat-toolbar class="navbar-container-sm">
     <nav>
       <ul class="nav-sub-container">
         <li class="nav-link" [class.selected]="checkUrl('/')">

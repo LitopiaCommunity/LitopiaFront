@@ -1,4 +1,6 @@
-@if (memberObs | async; as member) {
+@if (state$ | async; as state) {
+  @if (state.status === "found") {
+    @let member = state.member;
   <ng-container xmlns="http://www.w3.org/1999/html">
     <section>
       <app-page-header
@@ -18,14 +20,14 @@
             alt="Avatar de {{ getUserName(member) }}"
             [src]="getMnecraftFullSkin(member)"
           />
-          <h1>{{ getUserName(member) }}</h1>
-          <h2
+          <h2>{{ getUserName(member) }}</h2>
+          <p
             class="role"
-            matTooltip="Rôle de du Litopien"
+            matTooltip="Rôle du Litopien"
             [ngClass]="'role-' + member!.role"
           >
             {{ getRole(member) }}
-          </h2>
+          </p>
           <p matTooltip="Date de proposition de candidature">
             <span role="img" aria-label="calendar">📅</span>
             {{ member.candidatureProposalAt | date: "dd MMM yyyy à hh:mm" }}
@@ -42,20 +44,43 @@
       </article>
       <article class="candidature">
         <section class="card card-manager">
-          <h1>Candidature</h1>
-          <div [innerHTML]="descriptionField"></div>
+          <h2>Candidature</h2>
+          @if (member.candidature) {
+            <div [innerHTML]="descriptionField"></div>
+          } @else if (
+            member.role === "candidate" || member.role === "pre-accepted"
+          ) {
+            <p>Cette candidature sera visible par tous une fois acceptée.</p>
+          } @else {
+            <p>Aucune candidature à afficher.</p>
+          }
         </section>
       </article>
     </section>
     <app-footer></app-footer>
   </ng-container>
-} @else {
-  <section>
-    <app-page-header
-      [title]="'Profil de ...'"
-      [img]="'litopia-comunity'"
-      [imgAlt]="'Membres de litopia en chute libre'"
-    >
-    </app-page-header>
-  </section>
+  } @else {
+    <section>
+      <app-page-header
+        [title]="
+          state.status === 'loading' ? 'Profil de ...' : 'Profil introuvable'
+        "
+        [img]="'litopia-comunity'"
+        [imgAlt]="'Membres de litopia en chute libre'"
+      >
+      </app-page-header>
+    </section>
+    @if (state.status !== "loading") {
+      <section class="profile-container">
+        <p>
+          {{
+            state.status === "missing"
+              ? "Aucun Litopien ne porte ce pseudo."
+              : "Impossible de charger ce profil pour le moment."
+          }}
+        </p>
+      </section>
+      <app-footer></app-footer>
+    }
+  }
 }

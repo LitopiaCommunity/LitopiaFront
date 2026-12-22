@@ -1,0 +1,11 @@
+# Litopia
+
+> Serveur Minecraft privé francophone, ouvert en 2016. Avant lui, le serveur Kraftopia (2015).
+> L'Ultime Saison (2026) se joue sans reset ; le serveur est réservé aux membres historiques.
+
+## Pages
+
+- [Accueil](https://litopia.fr/) : présentation et frise des saisons
+- [Archives](https://litopia.fr/archives) : cartes des saisons passées à télécharger
+- [Membres](https://litopia.fr/membres) : les joueurs de la communauté
+- [Règlement](https://litopia.fr/reglement) : les règles du serveur

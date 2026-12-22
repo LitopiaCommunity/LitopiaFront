@@ -1,19 +1,38 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit, SecurityContext } from '@angular/core';
-import { MatTooltipModule } from '@angular/material/tooltip';
+import { HttpContext } from '@angular/common/http';
+import { Component, inject, SecurityContext } from '@angular/core';
+import { DomSanitizer } from '@angular/platform-browser';
 import { ActivatedRoute } from '@angular/router';
-import { UsersService, UserEntity } from '../../apis/litopia-api';
-import { first, Observable } from 'rxjs';
+import { MatTooltipModule } from '@angular/material/tooltip';
+import {
+  catchError,
+  combineLatest,
+  distinctUntilChanged,
+  map,
+  Observable,
+  of,
+  shareReplay,
+  startWith,
+  switchMap,
+  tap,
+} from 'rxjs';
+import { UserEntity, UsersService } from '../../apis/litopia-api';
+import { AuthenticationService } from '../../auth/services/authentication.service';
 import { FooterComponent } from '../../layout/footer/footer.component';
 import { PageHeaderComponent } from '../../layout/page-header/page-header.component';
 import { SeoService } from '../../utils/seo.service';
-import { DomSanitizer } from '@angular/platform-browser';
+import { injectPageStatus } from '../../utils/ssr-response';
 import {
   getMnecraftFullSkin,
   getProfilePicture,
   getRole,
   getUserName,
 } from '../../utils/user-default';
+import { FRESH_REQUEST } from './fresh-request';
+
+export type ProfileState =
+  | { status: 'loading' | 'missing' | 'error' }
+  | { status: 'found'; member: UserEntity };
 
 @Component({
   selector: 'app-profil',
@@ -27,31 +46,80 @@ import {
   templateUrl: './profil.component.html',
   styleUrls: ['./profil.component.scss'],
 })
-export class ProfilComponent implements OnInit {
-  memberObs!: Observable<UserEntity>;
+export class ProfilComponent {
+  private readonly route = inject(ActivatedRoute);
+  private readonly seo = inject(SeoService);
+  private readonly userService = inject(UsersService);
+  private readonly sanitizer = inject(DomSanitizer);
+  private readonly auth = inject(AuthenticationService);
+  private readonly setPageStatus = injectPageStatus();
+
   descriptionField = '';
 
-  constructor(
-    private route: ActivatedRoute,
-    private seo: SeoService,
-    private userService: UsersService,
-    private sanitizer: DomSanitizer,
-  ) {}
+  private readonly nickname$ = this.route.paramMap.pipe(
+    map((params) => params.get('id') ?? ''),
+    distinctUntilChanged(),
+  );
+  private readonly logged$ = this.auth.currentUserObs.pipe(
+    map((user) => !!user.logged),
+    distinctUntilChanged(),
+  );
 
-  ngOnInit(): void {
-    const id = this.route.snapshot.params['id'];
-    this.memberObs = this.userService.usersControllerGetUserByNickname(id);
-    this.memberObs.pipe(first()).subscribe((user) => {
-      if (user?.candidature) {
-        void this.renderCandidature(user.candidature);
-      }
-    });
+  readonly state$: Observable<ProfileState> = combineLatest([
+    this.nickname$,
+    this.logged$,
+  ]).pipe(
+    switchMap(([nickname, logged]) => this.load(nickname, logged)),
+    shareReplay({ bufferSize: 1, refCount: true }),
+  );
 
+  protected readonly getUserName = getUserName;
+  protected readonly getProfilePicture = getProfilePicture;
+  protected readonly getMnecraftFullSkin = getMnecraftFullSkin;
+  protected readonly getRole = getRole;
+
+  /** Once logged in, a member may read more: the profile is asked again. */
+  private load(nickname: string, logged: boolean): Observable<ProfileState> {
+    const options = logged
+      ? { context: new HttpContext().set(FRESH_REQUEST, true) }
+      : undefined;
+    const request = this.userService
+      .usersControllerGetUserByNickname(nickname, 'body', false, options)
+      .pipe(
+        map((member): ProfileState =>
+          member ? { status: 'found', member } : { status: 'missing' },
+        ),
+        catchError(() => of<ProfileState>({ status: 'error' })),
+        tap((state) => this.describe(nickname, state)),
+      );
+
+    // After a login, the page already shown stays while the new answer arrives
+    return logged
+      ? request
+      : request.pipe(startWith<ProfileState>({ status: 'loading' }));
+  }
+
+  private describe(nickname: string, state: ProfileState) {
+    this.descriptionField = '';
+    if (state.status !== 'found') {
+      this.setPageStatus(state.status === 'missing' ? 404 : 503);
+      this.seo.generateTags({
+        title: 'Litopia - Profil introuvable',
+        description: 'Ce profil n’existe pas.',
+        noindex: true,
+      });
+      return;
+    }
+
+    const name = getUserName(state.member);
     this.seo.generateTags({
-      title: 'Litopia - ' + id,
-      description: 'Profile de ' + id + ' sur Litopia',
-      image: 'https://mc-heads.net/head/' + id + '/100.png',
+      title: 'Litopia - ' + name,
+      description: `Profil de ${name} sur Litopia`,
+      image: getProfilePicture(state.member),
     });
+    if (state.member.candidature) {
+      void this.renderCandidature(state.member.candidature);
+    }
   }
 
   private async renderCandidature(candidature: string) {
@@ -59,14 +127,10 @@ export class ProfilComponent implements OnInit {
       const { marked } = await import('marked');
       const rawHtml = await marked.parse(candidature);
       this.descriptionField =
-        this.sanitizer.sanitize(SecurityContext.HTML, rawHtml) ?? candidature;
+        this.sanitizer.sanitize(SecurityContext.HTML, rawHtml) ?? '';
     } catch {
-      this.descriptionField = candidature;
+      this.descriptionField =
+        this.sanitizer.sanitize(SecurityContext.HTML, candidature) ?? '';
     }
   }
-
-  protected readonly getUserName = getUserName;
-  protected readonly getProfilePicture = getProfilePicture;
-  protected readonly getMnecraftFullSkin = getMnecraftFullSkin;
-  protected readonly getRole = getRole;
 }

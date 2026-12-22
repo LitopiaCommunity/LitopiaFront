@@ -18,6 +18,8 @@ export interface SeasonDownload {
   downloadUrl: string;
   description: string;
   available: boolean;
+  /** The world exists but is not online yet: it is not lost. */
+  pending?: boolean;
   // type indique si la map est créative ou survie
   type?: 'creative' | 'survival';
   // année utilisée pour trier (valeur approximative extraite de la description)
@@ -136,23 +138,24 @@ export class ArchivesComponent {
     },
     {
       name: 'Saison Better Minecraft',
-      version: '1.17.x (Modpack)',
-      size: '~4.8 GB',
-      downloadUrl: '#',
+      version: '1.17 (Modpack Better Minecraft v4)',
+      size: '3.9 GB',
+      // Fichier LitopiaS5.zip : malgré son nom, c'est le monde de la saison Better Minecraft
+      downloadUrl: 'https://cloud.louisvolat.fr/index.php/s/Mg8YBg3yTXHtX6q',
       description:
         'Saison mod pack Better Minecraft en attendant la 1.18 (Juin 2021)',
-      available: false,
+      available: true,
       type: 'survival',
       year: 2021,
     },
     {
       name: 'Litopia Saison 5',
       version: '1.18.x',
-      size: '3.9 GB',
-      downloadUrl: 'https://cloud.louisvolat.fr/index.php/s/Mg8YBg3yTXHtX6q',
+      size: '~? GB',
+      downloadUrl: '#',
       description:
         'Rivalité entre Licorp et Union Litopiste. Guerre froide dans les montagnes (Décembre 2021)',
-      available: true,
+      available: false,
       type: 'survival',
       year: 2021,
     },
@@ -175,6 +178,7 @@ export class ArchivesComponent {
       description:
         'Version complète avec spawn reconstruit et immense ville japonaise (Archive en cours)',
       available: false,
+      pending: true,
       type: 'survival',
       year: 2023,
     },
@@ -217,18 +221,36 @@ export class ArchivesComponent {
       size: '228 MB',
       downloadUrl: 'https://cloud.louisvolat.fr/index.php/s/nReeWFy9Jf4nwce',
       description:
-        'Monde créatif des dernières saison un peut moins actif que les autres (2023-2026)',
+        'Monde créatif des dernières saisons, un peu moins actif que les autres (2023-2026)',
       available: true,
       type: 'creative',
       year: 2026,
     },
   ];
 
-  constructor(private seo: SeoService) {
-    this.seo.generateTags({
+  constructor(seo: SeoService) {
+    const available = this.seasons.filter((season) => season.available);
+    const creative = available.filter((season) => season.type === 'creative');
+    const survival = available.length - creative.length;
+    seo.generateTags({
       title: 'Litopia - Archives & Téléchargements',
-      description:
-        'Téléchargez les maps historiques de Litopia (2015-2026). 8 maps disponibles + 2 mondes créatifs.',
+      description: `Téléchargez les cartes de Litopia (2015-2026) : ${survival} saisons de survie et ${creative.length} mondes créatifs.`,
+      jsonLd: {
+        '@context': 'https://schema.org',
+        '@type': 'ItemList',
+        name: 'Cartes des saisons de Litopia',
+        itemListElement: available.map((season, index) => ({
+          '@type': 'ListItem',
+          position: index + 1,
+          item: {
+            '@type': 'CreativeWork',
+            name: season.name,
+            description: season.description,
+            version: season.version,
+            url: season.downloadUrl,
+          },
+        })),
+      },
     });
   }
 

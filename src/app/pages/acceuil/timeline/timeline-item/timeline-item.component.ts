@@ -22,8 +22,7 @@ export class TimelineItemComponent {
   @Input() align!: 'left' | 'right';
   appear = false;
 
-  setAppear(event: boolean) {
-    console.log(this.title + 'just appear ? ', event);
+  setAppear() {
     this.appear = true;
   }
 
