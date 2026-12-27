@@ -73,12 +73,15 @@ a {
         surfaces.veil(0%)
       ),
       linear-gradient(0deg, surfaces.veil(65%), surfaces.veil(0%) 45%),
-      linear-gradient(
-        180deg,
-        surfaces.veil(80%),
-        surfaces.veil(65%) 3.5rem,
-        surfaces.veil(20%) 7rem,
-        surfaces.veil(0%) 11rem
+      var(
+        --veil-at-the-top,
+        linear-gradient(
+          180deg,
+          #{surfaces.veil(80%)},
+          #{surfaces.veil(65%)} 3.5rem,
+          #{surfaces.veil(20%)} 7rem,
+          #{surfaces.veil(0%)} 11rem
+        )
       );
   }
 

@@ -1,0 +1,16 @@
+<h3>
+  Et aussi <app-badge>{{ counted(count(), "événement") }}</app-badge>
+</h3>
+@if (events(); as events) {
+  <app-event-list compact [events]="events" [max]="maxEvents" />
+} @else if (loading()) {
+  <p>Chargement…</p>
+} @else {
+  <!-- Without JavaScript, before the visitor comes near, or when the archive does not answer -->
+  <p>
+    <a [routerLink]="path()"
+      >Lire ces événements sur la fiche
+      {{ ofWorld(chapter().id, chapter().shortName) }}</a
+    >
+  </p>
+}

@@ -1,4 +1,10 @@
-import { Component, computed, input, linkedSignal } from '@angular/core';
+import {
+  booleanAttribute,
+  Component,
+  computed,
+  input,
+  linkedSignal,
+} from '@angular/core';
 import { Media } from '../../../apis/archive-api';
 import { injectArchiveFile } from '../../archive-file';
 import { typeset } from '../../french-text';
@@ -20,6 +26,8 @@ import { injectWantsOriginal } from './wants-original';
 export class BannerImageComponent {
   /** The first image is the banner. A click on « Voir l’image » opens the viewer on all of them. */
   readonly media = input.required<readonly Media[]>();
+  /** For a picture further down the page: it only loads when the visitor comes near it. */
+  readonly lazy = input(false, { transform: booleanAttribute });
 
   readonly images = computed(() =>
     this.media().filter(({ kind }) => kind === 'image'),

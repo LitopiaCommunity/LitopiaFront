@@ -1,0 +1,22 @@
+<nav aria-label="Saisons">
+  <ul #list>
+    @for (section of chapters(); track section.chapter().id) {
+      <li [style.--season-color]="colorOf(section.chapter().id)">
+        <a
+          [routerLink]="[]"
+          [fragment]="section.chapter().id"
+          queryParamsHandling="preserve"
+          [attr.aria-current]="section === current() ? 'true' : null"
+        >
+          <span class="name">{{ section.chapter().shortName }}</span>
+          <span class="count" aria-hidden="true">{{
+            section.chapter().eventCount
+          }}</span>
+          <span class="cdk-visually-hidden"
+            >, {{ counted(section.chapter().eventCount, "événement") }}</span
+          >
+        </a>
+      </li>
+    }
+  </ul>
+</nav>
