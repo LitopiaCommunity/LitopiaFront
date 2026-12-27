@@ -1,34 +1,142 @@
 @if (fiche(); as fiche) {
   <app-fiche-layout
+    [banner]="fiche.isOpeningLarge ? fiche.media : undefined"
     [title]="fiche.place.name"
     [kicker]="fiche.type"
     tone="place"
+    [subtitle]="fiche.world"
     [trail]="fiche.trail"
     [sentence]="fiche.sentence"
+    [season]="fiche.place.season"
   >
-    <app-archive-image
-      ficheImage
-      [path]="fiche.image"
-      [alt]="fiche.place.name"
-      [season]="fiche.place.season"
-      [fallback]="fiche.type + ' : ' + fiche.place.name"
-      [eager]="true"
-    />
-    <app-infobox ficheInfobox [facts]="fiche.facts" />
-
     @if (fiche.place.description; as text) {
-      <app-fiche-section anchor="description" title="Description">
-        <app-rich-text [text]="text" [refs]="fiche.table" />
+      <app-rich-text
+        ficheIntro
+        class="description"
+        [text]="text"
+        [refs]="fiche.table"
+        [foldAfter]="fiche.foldAfter"
+      />
+    }
+    @if (fiche.hasCover && !fiche.isOpeningLarge) {
+      <app-cover-image
+        ficheImage
+        [media]="fiche.media"
+        [name]="fiche.place.name"
+      />
+    }
+    <!-- A construction of a creative server only has the picture that located it -->
+    @if (!fiche.hasCover && fiche.place.vignette) {
+      <app-archive-image
+        ficheImage
+        [path]="fiche.place.vignette"
+        [alt]="fiche.place.name"
+        [season]="fiche.place.season"
+        [fallback]="fiche.place.name"
+        [eager]="true"
+      />
+    }
+    <app-infobox ficheInfobox [facts]="fiche.facts">
+      @if (fiche.mapUrl; as url) {
+        <a class="live-map" [href]="url">Voir sur la carte 3D</a>
+      }
+    </app-infobox>
+
+    @if (fiche.versionCards.length > 0) {
+      <app-fiche-section anchor="versions" [title]="fiche.versionsTitle">
+        <app-place-cards [cards]="fiche.versionCards" />
+      </app-fiche-section>
+    }
+    @if (fiche.childCards.length > 0) {
+      <app-fiche-section
+        anchor="sur-place"
+        title="On y trouve"
+        [badge]="formatNumber(fiche.childCards.length)"
+      >
+        <app-place-cards [cards]="fiche.childCards" />
+      </app-fiche-section>
+    }
+    @if (fiche.roads.length > 0) {
+      <app-fiche-section anchor="chemins" title="Chemins">
+        <ul class="roads">
+          @for (road of fiche.roads; track road.id) {
+            <li>
+              <strong>{{ road.name }}</strong>
+              <span class="detail">{{ road.detail }}</span>
+              @if (road.destinations.length > 0) {
+                <p>
+                  Vers
+                  @for (place of road.destinations; track place.id) {
+                    <app-fiche-link [fiche]="place" />{{ $last ? "" : ", " }}
+                  }
+                </p>
+              }
+            </li>
+          }
+        </ul>
+      </app-fiche-section>
+    }
+    @if (fiche.inhabitantRefs.length > 0) {
+      <app-fiche-section
+        anchor="habitants"
+        [title]="
+          fiche.ownerRefs.length > 0
+            ? 'Bâtisseurs et habitants'
+            : 'Ils y ont participé'
+        "
+      >
+        @if (fiche.ownerRefs.length > 0) {
+          <h3>À l’origine du lieu</h3>
+          <app-player-list [players]="fiche.ownerRefs" />
+          <h3>Ils y ont vécu ou participé</h3>
+        }
+        <app-player-list [players]="fiche.inhabitantRefs" />
       </app-fiche-section>
     }
     @if (fiche.events.length > 0) {
-      <app-fiche-section anchor="chronologie" title="Ce qui s’y est passé">
-        <app-event-list [events]="fiche.events" />
+      <app-fiche-section
+        plain
+        anchor="chronologie"
+        title="Ce qui s’y est passé"
+        [badge]="
+          fiche.otherEvents.length > 0
+            ? formatNumber(fiche.events.length)
+            : undefined
+        "
+      >
+        @if (fiche.moments.length > 0) {
+          <app-moment-list [events]="fiche.moments" />
+        }
+        @if (fiche.otherEvents.length > 0) {
+          <div class="events">
+            <app-event-list
+              [compact]="fiche.isOpeningLarge"
+              [events]="fiche.otherEvents"
+              [max]="maxFirstEvents"
+              [seasons]="fiche.eventSeasons"
+            />
+          </div>
+        }
       </app-fiche-section>
     }
-    @if (fiche.media.length > 0) {
-      <app-fiche-section anchor="galerie" title="Galerie">
-        <app-gallery [media]="fiche.media" />
+    @if (fiche.gallery.length > 0) {
+      <app-fiche-section
+        anchor="galerie"
+        title="Galerie"
+        [badge]="formatNumber(fiche.gallery.length)"
+      >
+        <app-gallery [media]="fiche.gallery" />
+      </app-fiche-section>
+    }
+    @if (fiche.neighbourCards.length > 0) {
+      <app-fiche-section
+        anchor="voisins"
+        [title]="fiche.isNearby ? 'Lieux voisins' : 'D’autres lieux'"
+      >
+        <app-place-cards [cards]="fiche.neighbourCards" />
+        <a class="all-places" [routerLink]="worldPath(fiche.place.season)">
+          Tous les lieux {{ fiche.ofWorld }}
+        </a>
       </app-fiche-section>
     }
     @if (fiche.citing.length > 0) {
