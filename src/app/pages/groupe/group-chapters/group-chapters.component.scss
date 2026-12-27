@@ -128,7 +128,24 @@ summary {
   clip-path: inset(50%);
 }
 
+button {
+  display: none;
+}
+
 @media screen and (max-width: 750px) {
+  // Without JavaScript, the button would not answer: all of them are shown
+  @media (scripting: enabled) {
+    ol > .folded-on-phone {
+      display: none;
+    }
+
+    button {
+      @include surfaces.pill-button;
+
+      margin-top: 1rem;
+    }
+  }
+
   ol {
     gap: 1rem;
   }

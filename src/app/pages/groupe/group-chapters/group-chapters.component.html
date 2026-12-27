@@ -1,6 +1,9 @@
 <ol>
   @for (chapter of chapters(); track chapter.season.id) {
-    <li [style.--season-color]="colorOf(chapter.season)">
+    <li
+      [class.folded-on-phone]="isFolded() && $index >= maxOnPhone"
+      [style.--season-color]="colorOf(chapter.season)"
+    >
       <div class="text">
         <h3><app-fiche-link [fiche]="chapter.season" /></h3>
         @if (chapter.summary) {
@@ -65,3 +68,8 @@
     </li>
   }
 </ol>
+@if (isFolded()) {
+  <button type="button" (click)="unfold(expanded)">
+    Voir les {{ chapters().length - maxOnPhone }} autres saisons
+  </button>
+}

@@ -71,7 +71,7 @@ describe('la liste des groupes', () => {
     expect(page.querySelector('app-group-card img')).toBeNull();
     // Without any member, only the events are counted
     expect(page.querySelector('.counts')?.textContent?.trim()).toBe(
-      '1 événement',
+      '1\u00a0événement',
     );
   });
 });

@@ -1,5 +1,10 @@
 @if (view(); as view) {
-  <app-fiche-layout [title]="title" [trail]="trail" [lead]="description">
+  <app-fiche-layout
+    [title]="title"
+    [trail]="trail"
+    [lead]="description"
+    barContents
+  >
     <app-type-filter
       ficheIntro
       label="Type de groupe"
@@ -20,7 +25,7 @@
       >
         <ul class="groups">
           @for (group of shelf.groups; track group.id) {
-            <li [class.pictured]="group.thumb">
+            <li>
               <app-group-card [group]="group" />
             </li>
           }

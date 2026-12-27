@@ -1,4 +1,5 @@
 import {
+  booleanAttribute,
   Component,
   computed,
   contentChildren,
@@ -54,6 +55,8 @@ export class FicheLayoutComponent {
   readonly subtitle = input<string>();
   /** The images of the fiche: the first one opens the page. Without any, the opening is lower. */
   readonly banner = input<readonly Media[]>();
+  /** For a list, that needs the whole width: the table of contents is a bar, as under a banner. */
+  readonly barContents = input(false, { transform: booleanAttribute });
   /** A few words that make one want to read on: the summary of the fiche. */
   readonly lead = input<string | null>();
   /** The fact sentence. */
@@ -76,6 +79,9 @@ export class FicheLayoutComponent {
     return season && SEASON_COLORS[season];
   });
 
+  protected readonly isWide = computed(
+    () => !!this.banner() || this.barContents(),
+  );
   protected readonly typeset = typeset;
 
   /** « Retour » is a link to the parent list; it goes back when there is a page to go back to. */

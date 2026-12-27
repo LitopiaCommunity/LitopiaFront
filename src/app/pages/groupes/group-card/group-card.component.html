@@ -12,13 +12,6 @@
   @if (group().summary; as text) {
     <p class="summary">{{ typeset(text) }}</p>
   }
-  @if (group().seasonRefs.length > 1) {
-    <ul>
-      @for (season of group().seasonRefs; track season.id) {
-        <li [style.--season-color]="colorOf(season.id)">{{ season.name }}</li>
-      }
-    </ul>
-  }
   @if (counts(); as text) {
     <p class="counts">{{ text }}</p>
   }
