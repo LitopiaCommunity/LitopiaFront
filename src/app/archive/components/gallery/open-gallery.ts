@@ -1,5 +1,7 @@
 import { inject } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
+import { NavigationStart, Router } from '@angular/router';
+import { filter, takeUntil } from 'rxjs';
 import { Media } from '../../../apis/archive-api';
 import type { GalleryViewerData } from './gallery-viewer/gallery-viewer.component';
 
@@ -9,6 +11,7 @@ import type { GalleryViewerData } from './gallery-viewer/gallery-viewer.componen
  */
 export function injectGalleryOpener() {
   const dialog = inject(MatDialog);
+  const router = inject(Router);
 
   return async (event: MouseEvent, media: readonly Media[], index: number) => {
     if (event.ctrlKey || event.metaKey || event.shiftKey) {
@@ -17,12 +20,19 @@ export function injectGalleryOpener() {
     event.preventDefault();
     const { GalleryViewerComponent } =
       await import('./gallery-viewer/gallery-viewer.component');
-    dialog.open(GalleryViewerComponent, {
+    const viewer = dialog.open(GalleryViewerComponent, {
       data: { media, index } satisfies GalleryViewerData,
       ariaLabel: 'Galerie',
       width: '100vw',
       maxWidth: '1200px',
       maxHeight: '100dvh',
     });
+    // The search palette can open above it, and lead to another page
+    router.events
+      .pipe(
+        filter((routed) => routed instanceof NavigationStart),
+        takeUntil(viewer.afterClosed()),
+      )
+      .subscribe(() => viewer.close());
   };
 }

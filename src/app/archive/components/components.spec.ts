@@ -275,12 +275,15 @@ describe('les images', () => {
     const link = element.querySelector('a')!;
     expect(link.getAttribute('href')).toContain(media[0].src);
 
-    const open = vi
-      .spyOn(TestBed.inject(MatDialog), 'open')
-      .mockReturnValue(null!);
+    const dialog = TestBed.inject(MatDialog);
+    const open = vi.spyOn(dialog, 'open');
     link.click();
     await vi.waitFor(() => expect(open).toHaveBeenCalledOnce());
     expect(open.mock.calls[0][1]!.data).toMatchObject({ index: 0 });
+
+    // From the search palette, that opens above it
+    await TestBed.inject(Router).navigateByUrl('/?page=2');
+    await vi.waitFor(() => expect(dialog.openDialogs).toHaveLength(0));
   });
 
   it('nomment la fiche quand il n’y a pas d’image principale', () => {
