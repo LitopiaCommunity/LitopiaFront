@@ -1,0 +1,19 @@
+@let anecdote = shown();
+<section aria-label="Le saviez-vous ?" #card>
+  <app-archive-image
+    [path]="anecdote.thumb"
+    [season]="anecdote.season"
+    icon="event"
+  />
+  <div class="text" aria-live="polite">
+    <p class="date">
+      <strong>Le saviez-vous&nbsp;?</strong> {{ typeset(ficheDate(anecdote)) }}
+    </p>
+    <a [routerLink]="path()">{{ typeset(anecdote.title) }}</a>
+    <p>{{ typeset(anecdote.summary ?? '') }}</p>
+  </div>
+</section>
+<button type="button" (click)="next()">
+  <mat-icon aria-hidden="true" #die>casino</mat-icon>
+  Une autre histoire
+</button>

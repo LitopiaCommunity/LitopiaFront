@@ -1,4 +1,6 @@
+@use "sass:list";
 @use "src/app/archive/surfaces" as surfaces;
+@use "src/app/motion/motion" as motion;
 
 :host {
   display: block;
@@ -84,6 +86,81 @@ a {
 
   a {
     right: max(1rem, 50% - 584px);
-    bottom: 1.75rem;
+    bottom: 2.75rem;
+  }
+}
+
+// On a computer, the picture lives: the original comes in blocks, like a world that loads, and both go
+// down a little slower than the page
+@mixin quadrants($names...) {
+  $all: (
+    a: conic-gradient(#000 25%, transparent 0),
+    b: conic-gradient(transparent 50%, #000 0 75%, transparent 0),
+    c: conic-gradient(transparent 25%, #000 0 50%, transparent 0),
+    d: conic-gradient(transparent 75%, #000 0),
+  );
+  $images: ();
+  @each $name, $image in $all {
+    // The others keep their place in the list, empty
+    @if not list.index($names, $name) {
+      $image: linear-gradient(transparent, transparent);
+    }
+    $images: list.append($images, $image, comma);
+  }
+  mask-image: $images;
+}
+
+@include motion.on-computer {
+  @include motion.allowed {
+    .original.loaded {
+      // Whole at once: the mask does the rest
+      transition: none;
+      animation: load-blocks var(--motion-slow) step-end;
+      mask-size: 128px 128px;
+    }
+
+    @keyframes load-blocks {
+      0% {
+        @include quadrants(a);
+      }
+
+      30% {
+        @include quadrants(a, b);
+      }
+
+      65% {
+        @include quadrants(a, b, c);
+      }
+    }
+  }
+
+  @include motion.on-scroll {
+    img {
+      // Room for the way down
+      inset: -6% 0 0;
+      height: 106%;
+    }
+
+    img:not(.original.loaded) {
+      animation: sink linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 100vh;
+    }
+
+    .original.loaded {
+      animation:
+        load-blocks var(--motion-slow) step-end,
+        sink linear both;
+      animation-timeline: auto, scroll(root);
+      animation-range:
+        normal,
+        0 100vh;
+    }
+
+    @keyframes sink {
+      to {
+        transform: translateY(6%);
+      }
+    }
   }
 }

@@ -25,6 +25,8 @@ export class FicheSectionComponent {
   readonly badge = input<string>();
   /** Without the panel, for what already brings its own. */
   readonly plain = input(false, { transform: booleanAttribute });
+  /** On the colour of the season: breaks a long row of panels that look the same. */
+  readonly tinted = input(false, { transform: booleanAttribute });
 
   readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 }

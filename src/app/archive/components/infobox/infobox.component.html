@@ -3,7 +3,10 @@
     @for (figure of figures(); track figure.label) {
       <li>
         <a [routerLink]="[]" [fragment]="figure.anchor">
-          <strong>{{ formatNumber(figure.count) }}</strong> {{ figure.label }}
+          <strong [appCountUp]="figure.count" [countFormat]="formatNumber">{{
+            formatNumber(figure.count)
+          }}</strong>
+          {{ figure.label }}
           @if (figure.detail) {
             <small>{{ figure.detail }}</small>
           }
@@ -19,7 +22,7 @@
       <dd [class.copied]="fact.copy">
         {{ fact.text && typeset(fact.text) }}
         @for (fiche of fact.fiches; track fiche.id) {
-          <app-fiche-link class="alone" [fiche]="fiche" />{{ $last ? "" : "," }}
+          <app-fiche-link class="alone" [fiche]="fiche" />{{ $last ? '' : ',' }}
         }
         @if (fact.copy) {
           <app-copy-button [text]="fact.copy" />
@@ -35,7 +38,7 @@
     [attr.aria-expanded]="expanded()"
     (click)="expanded.set(!expanded())"
   >
-    {{ expanded() ? "Réduire" : "Tout voir" }}
+    {{ expanded() ? 'Réduire' : 'Tout voir' }}
   </button>
 }
 <ng-content />

@@ -1,0 +1,23 @@
+<ul>
+  @for (item of shown(); track item.id) {
+    <li>
+      <a [href]="archiveFile(item.src)" (click)="open($event, all(), $index)">
+        @if (item.kind === 'image') {
+          <img
+            [src]="archiveFile(item.thumb ?? item.src)"
+            [alt]="typeset(item.caption ?? 'Image sans légende')"
+            loading="lazy"
+            decoding="async"
+            referrerpolicy="no-referrer"
+          />
+        }
+        @if (item.caption; as text) {
+          <!-- Already said by the image -->
+          <span class="caption" [attr.aria-hidden]="item.kind === 'image'"
+            ><span>{{ typeset(text) }}</span></span
+          >
+        }
+      </a>
+    </li>
+  }
+</ul>

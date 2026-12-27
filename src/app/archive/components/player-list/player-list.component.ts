@@ -1,5 +1,6 @@
 import { Component, computed, input, linkedSignal } from '@angular/core';
 import { FicheRef } from '../../../apis/archive-api';
+import { RevealDirective } from '../../../motion/reveal.directive';
 import { counted, simplified } from '../../french-text';
 import { FicheLinkComponent } from '../fiche-link/fiche-link.component';
 import { PlayerHeadComponent } from '../player-head/player-head.component';
@@ -11,11 +12,13 @@ const FILTER_FROM = 24;
 const FOLD_FROM = 32;
 const MAX_SHOWN = 24;
 const MAX_ON_PHONE = 12;
+/** The first heads come one after the other, the others with the last of them. */
+const MAX_WAVE = 8;
 
 /** Players side by side, with their heads. All of them are in the page. */
 @Component({
   selector: 'app-player-list',
-  imports: [FicheLinkComponent, PlayerHeadComponent],
+  imports: [FicheLinkComponent, PlayerHeadComponent, RevealDirective],
   templateUrl: './player-list.component.html',
   styleUrl: './player-list.component.scss',
 })
@@ -58,6 +61,7 @@ export class PlayerListComponent {
 
   protected readonly filterFrom = FILTER_FROM;
   protected readonly maxShown = MAX_SHOWN;
+  protected readonly maxWave = MAX_WAVE;
   protected readonly maxOnPhone = MAX_ON_PHONE;
   protected readonly unfold = injectUnfold();
 }

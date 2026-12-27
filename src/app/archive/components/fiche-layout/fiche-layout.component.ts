@@ -2,6 +2,8 @@ import {
   Component,
   computed,
   contentChildren,
+  DestroyRef,
+  effect,
   inject,
   input,
 } from '@angular/core';
@@ -11,6 +13,7 @@ import { Media, PlaceSeason } from '../../../apis/archive-api';
 import { FooterComponent } from '../../../layout/footer/footer.component';
 import { VisitedPages } from '../../../utils/visited-pages.service';
 import { typeset } from '../../french-text';
+import { PageSeason } from '../../season-cards.service';
 import { SEASON_COLORS } from '../../season-colors';
 import { Trail } from '../../trail';
 import { BadgeComponent, BadgeTone } from '../badge/badge.component';
@@ -76,6 +79,13 @@ export class FicheLayoutComponent {
   });
 
   protected readonly typeset = typeset;
+
+  constructor() {
+    // The ribbon of the seasons, out of the page, shows where it is
+    const pageSeason = inject(PageSeason);
+    effect(() => pageSeason.set(this.season()));
+    inject(DestroyRef).onDestroy(() => pageSeason.clear(this.season()));
+  }
 
   /** « Retour » is a link to the parent list; it goes back when there is a page to go back to. */
   protected goBack(event: MouseEvent) {

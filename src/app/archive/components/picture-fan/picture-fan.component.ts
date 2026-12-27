@@ -1,0 +1,31 @@
+import { Component, computed, input } from '@angular/core';
+import { Media } from '../../../apis/archive-api';
+import { injectArchiveFile } from '../../archive-file';
+import { typeset } from '../../french-text';
+import { galleryMedia } from '../gallery/gallery.component';
+import { injectGalleryOpener } from '../gallery/open-gallery';
+
+/** With fewer pictures, there is nothing to open. */
+export const MIN_FAN = 4;
+
+/**
+ * The first pictures of a gallery, standing side by side like books: the one under the mouse, or that has
+ * the focus, opens. On a phone, a band that slides under the finger. A click shows them in large.
+ */
+@Component({
+  selector: 'app-picture-fan',
+  templateUrl: './picture-fan.component.html',
+  styleUrl: './picture-fan.component.scss',
+})
+export class PictureFanComponent {
+  /** Those of the gallery, whole: the viewer goes on after the ones of the fan. */
+  readonly media = input.required<readonly Media[]>();
+  readonly count = input(7);
+
+  readonly all = computed(() => galleryMedia(this.media()));
+  readonly shown = computed(() => this.all().slice(0, this.count()));
+
+  protected readonly archiveFile = injectArchiveFile();
+  protected readonly open = injectGalleryOpener();
+  protected readonly typeset = typeset;
+}

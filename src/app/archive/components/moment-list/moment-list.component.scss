@@ -1,4 +1,5 @@
 @use "src/app/archive/surfaces" as surfaces;
+@use "src/app/motion/motion" as motion;
 
 ol,
 p,
@@ -140,5 +141,169 @@ li:hover .more {
 
   h3 {
     font-size: 1.2rem;
+  }
+}
+
+// The thread, on the left of the moments
+@media screen and (min-width: 751px) {
+  $gutter: 2.75rem;
+  $thread: 6px;
+  $dot: 18px;
+  // Where one reads: the thread is filled down to there
+  $reading-line: 62%;
+
+  .threaded {
+    position: relative;
+    padding-left: $gutter;
+
+    &::before,
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0.5rem auto 0.5rem 0.75rem;
+      width: $thread;
+      background-color: var(--litopia-divider);
+    }
+
+    &::after {
+      background-color: var(--season-color, var(--litopia-primary));
+      transform-origin: top;
+    }
+
+    li {
+      // The picture has the round corners, so that the dot can come out of the card
+      overflow: visible;
+    }
+
+    app-archive-image {
+      overflow: hidden;
+      border-radius: surfaces.$radius 0 0 surfaces.$radius;
+    }
+
+    li:nth-child(even of .pictured) app-archive-image {
+      border-radius: 0 surfaces.$radius surfaces.$radius 0;
+    }
+
+    // A block on the thread
+    li::before {
+      content: "";
+      box-sizing: border-box;
+      position: absolute;
+      top: calc(50% - #{$dot} / 2);
+      left: calc(0.75rem + #{$thread} / 2 - #{$dot} / 2 - #{$gutter} - 1px);
+      z-index: 1;
+      width: $dot;
+      height: $dot;
+      border: 4px solid var(--season-color);
+      background-color: var(--season-color);
+      box-shadow: 0 0 0 4px var(--litopia-background);
+    }
+
+    // Two on a row: one dot
+    .half + .half::before {
+      content: none;
+    }
+
+    .major::before {
+      border-color: var(--litopia-gold);
+    }
+
+    // The first one opens the chapter
+    li:first-child {
+      background-color: color-mix(
+        in srgb,
+        var(--season-color) 14%,
+        var(--litopia-card)
+      );
+
+      h3 {
+        font-size: 1.8rem;
+      }
+
+      .summary {
+        font-size: 1.1rem;
+      }
+    }
+  }
+
+  @include motion.on-scroll {
+    .threaded::after {
+      animation: fill linear both;
+      animation-timeline: view(block $reading-line (99% - $reading-line));
+    }
+
+    .threaded li::before {
+      animation: light linear both;
+      animation-timeline: view(block $reading-line (99% - $reading-line));
+    }
+  }
+}
+
+@keyframes fill {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+@keyframes light {
+  from {
+    background-color: var(--litopia-background);
+  }
+}
+
+// A memory that comes back: the picture finds its colours again
+@include motion.on-computer {
+  @include motion.on-scroll {
+    .threaded .major app-archive-image {
+      position: relative;
+      isolation: isolate;
+
+      &::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background-color: #808080;
+        mix-blend-mode: saturation;
+        opacity: 0;
+        animation: recall linear both;
+        animation-timeline: view();
+        animation-range: cover 15% cover 42%;
+      }
+    }
+  }
+}
+
+@keyframes recall {
+  from {
+    opacity: 1;
+  }
+}
+
+@media screen and (max-width: 750px) {
+  .threaded {
+    display: flex;
+    gap: 0.75rem;
+    // Up to the edges of the screen
+    margin: 0 -1rem;
+    padding: 0.25rem 1rem 0.75rem;
+    overflow-x: auto;
+    scroll-padding: 0 1rem;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+
+    li {
+      flex: 0 0 84%;
+      box-sizing: border-box;
+      scroll-snap-align: start;
+    }
+
+    .text {
+      flex: 1;
+      justify-content: flex-start;
+    }
+
+    .more {
+      margin-top: auto;
+    }
   }
 }

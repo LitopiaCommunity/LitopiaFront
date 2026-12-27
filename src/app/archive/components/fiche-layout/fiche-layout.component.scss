@@ -5,11 +5,16 @@
   display: flex;
   flex-direction: column;
   flex: 1;
-  background: linear-gradient(
-      color-mix(in srgb, var(--season-color, transparent) 22%, transparent),
-      transparent
-    )
-    top / 100% 26rem no-repeat;
+  // What comes from the side does not widen the page
+  overflow-x: clip;
+  // …then a tint of it down to the end of the page
+  background:
+    linear-gradient(
+        color-mix(in srgb, var(--season-color, transparent) 22%, transparent),
+        transparent
+      )
+      top / 100% 26rem no-repeat,
+    color-mix(in srgb, var(--season-color, transparent) 5%, transparent);
   font-size: 1rem;
   line-height: 1.6;
 }
@@ -90,7 +95,19 @@ h1 {
     flex-direction: column;
     position: relative;
     height: clamp(24rem, 62vh, 42rem);
-    border-bottom: 3px solid var(--season-color, var(--litopia-primary));
+
+    // The ground of the season, in blocks, under the picture
+    &::after {
+      content: "";
+      position: absolute;
+      inset: auto 0 0;
+      z-index: 1;
+      height: 24px;
+      background-color: var(--season-color, var(--litopia-primary));
+      mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 3' shape-rendering='crispEdges'%3E%3Cpath d='M0 3V2h3V1h2V0h1v1h4v1h5v.5h4V1h1V0h3v1h2v1h6v.5h3V2h2V1h2v1h2v1z'/%3E%3C/svg%3E")
+        bottom left / 320px 24px repeat-x;
+      pointer-events: none;
+    }
 
     app-banner-image {
       position: absolute;
@@ -106,7 +123,7 @@ h1 {
     header {
       margin-top: auto;
       // Beside « Voir l’image »
-      padding: 0 11rem 1.75rem 1rem;
+      padding: 0 11rem 2.75rem 1rem;
       // The button is under it
       pointer-events: none;
     }

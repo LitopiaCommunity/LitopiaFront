@@ -1,0 +1,44 @@
+<div class="chart" role="group" aria-label="Choisir un mois">
+  @for (bar of bars(); track bar.month.id) {
+    <div class="column" [class.new-year]="bar.month.year">
+      @if (bar.month.events.length > 0) {
+        <button
+          type="button"
+          [attr.aria-pressed]="bar.month.id === month()"
+          [attr.aria-label]="bar.label"
+          [title]="bar.label"
+          (click)="toggle(bar.month)"
+        >
+          <span class="count" aria-hidden="true">
+            @if (bar.diamonds) {
+              <span class="diamonds">{{ bar.diamonds }}</span>
+            }
+            {{ bar.month.events.length }}
+          </span>
+          <span
+            class="bar"
+            appReveal="grow"
+            [revealOrder]="$index"
+            [style.height.%]="bar.height"
+          ></span>
+        </button>
+      } @else {
+        <span class="silence"></span>
+      }
+      <span class="month" aria-hidden="true">{{ bar.month.initial }}</span>
+      <span class="year" aria-hidden="true">{{ bar.month.year }}</span>
+    </div>
+  }
+</div>
+<p class="legend">
+  <span role="status">
+    @if (chosen(); as bar) {
+      <strong>{{ bar.label }}</strong>
+    } @else {
+      Ce que l’archive raconte, mois par mois. Un mois se choisit d’un clic.
+    }
+  </span>
+  @if (chosen()) {
+    <button type="button" (click)="month.set(null)">Toute la saison</button>
+  }
+</p>

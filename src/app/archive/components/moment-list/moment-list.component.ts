@@ -1,6 +1,7 @@
-import { Component, computed, input } from '@angular/core';
+import { booleanAttribute, Component, computed, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { EventCard } from '../../../apis/archive-api';
+import { RevealDirective } from '../../../motion/reveal.directive';
 import { ficheDate, machineDate } from '../../dates';
 import { fichePath } from '../../fiche-path';
 import { typeset } from '../../french-text';
@@ -11,12 +12,17 @@ import { BadgeComponent } from '../badge/badge.component';
 /** A few events told one after the other, each with its large picture, on one side then on the other. */
 @Component({
   selector: 'app-moment-list',
-  imports: [ArchiveImageComponent, BadgeComponent, RouterLink],
+  imports: [ArchiveImageComponent, BadgeComponent, RevealDirective, RouterLink],
   templateUrl: './moment-list.component.html',
   styleUrl: './moment-list.component.scss',
 })
 export class MomentListComponent {
   readonly events = input.required<readonly EventCard[]>();
+  /**
+   * Along a thread of the colour of the season, that fills as the visitor goes down. On a phone, side by
+   * side instead: they slide under the finger. For the main moments of a page, that take its whole width.
+   */
+  readonly threaded = input(false, { transform: booleanAttribute });
 
   /** Two moments without a picture that follow each other share a row. */
   readonly halves = computed(() => {

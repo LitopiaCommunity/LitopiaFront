@@ -2,9 +2,12 @@
   <p>Une sélection de {{ shown().length }} images sur {{ total() }}.</p>
 }
 <ul>
-  @for (item of shown(); track item.id) {
+  @for (item of listed(); track item.id) {
     <li [class.folded]="isFolded() && $index >= maxShown">
-      <a [href]="archiveFile(item.src)" (click)="open($event, shown(), $index)">
+      <a
+        [href]="archiveFile(item.src)"
+        (click)="open($event, shown(), skip() + $index)"
+      >
         <app-archive-image
           [path]="thumbOf(item)"
           [alt]="item.caption ?? 'Image sans légende'"

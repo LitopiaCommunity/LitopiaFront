@@ -1,6 +1,7 @@
 import { Component, computed, input, linkedSignal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { FicheRef } from '../../../apis/archive-api';
+import { CountUpDirective } from '../../../motion/count-up.directive';
 import { formatNumber, typeset } from '../../french-text';
 import { CopyButtonComponent } from '../copy-button/copy-button.component';
 import { FicheLinkComponent } from '../fiche-link/fiche-link.component';
@@ -31,7 +32,12 @@ const FIRST_FACTS = 3;
 /** The short facts of a fiche. What is written between the tags comes under them. */
 @Component({
   selector: 'app-infobox',
-  imports: [CopyButtonComponent, FicheLinkComponent, RouterLink],
+  imports: [
+    CopyButtonComponent,
+    CountUpDirective,
+    FicheLinkComponent,
+    RouterLink,
+  ],
   templateUrl: './infobox.component.html',
   styleUrl: './infobox.component.scss',
 })

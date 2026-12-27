@@ -1,7 +1,9 @@
-<ol>
+<ol [class.threaded]="threaded()">
   @for (event of events(); track event.id) {
     <li
+      [appReveal]="$even ? 'left' : 'right'"
       [class.pictured]="event.thumb"
+      [class.major]="event.level === 1"
       [class.half]="halves().has(event)"
       [style.--season-color]="colors[event.season]"
     >

@@ -1,0 +1,97 @@
+@use "src/app/archive/surfaces" as surfaces;
+
+:host {
+  display: block;
+}
+
+section {
+  @include surfaces.soft-card;
+
+  --image-radius: 0;
+  --image-height: 100%;
+
+  display: flex;
+  // The card keeps its height from a story to the next one: the page does not move
+  min-height: 10.75rem;
+  overflow: hidden;
+  background-color: color-mix(
+    in srgb,
+    var(--season-color, transparent) 13%,
+    var(--litopia-card-soft)
+  );
+}
+
+app-archive-image {
+  flex: 0 0 13rem;
+  // It fills the card, whose height the text gives
+  contain: size;
+}
+
+.text {
+  flex: 1;
+  min-width: 0;
+  padding: 0.9rem 1.15rem;
+}
+
+p {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+.date {
+  color: var(--litopia-text-soft);
+  font-size: 0.8rem;
+
+  strong {
+    margin-right: 0.35rem;
+    color: var(--litopia-text);
+    font-weight: 600;
+  }
+}
+
+a {
+  display: block;
+  margin: 0.15rem 0 0.25rem;
+  color: var(--litopia-link-event);
+  font-size: 1.1rem;
+  font-weight: 600;
+  line-height: 1.35;
+  text-decoration: none;
+  text-wrap: balance;
+
+  &:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+}
+
+button {
+  @include surfaces.pill-button;
+
+  gap: 0.5rem;
+  margin-top: 0.6rem;
+  padding: 0.4rem 1.25rem 0.4rem 0.9rem;
+
+  // Nobody would answer
+  @media (scripting: none) {
+    display: none;
+  }
+}
+
+@media screen and (max-width: 1000px) {
+  app-archive-image {
+    flex-basis: 9rem;
+  }
+}
+
+@media screen and (max-width: 750px) {
+  section {
+    flex-direction: column;
+    min-height: 23rem;
+  }
+
+  app-archive-image {
+    flex: 0 0 8rem;
+  }
+}

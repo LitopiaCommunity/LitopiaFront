@@ -75,7 +75,7 @@ a {
       &[aria-current] {
         background-color: color-mix(
           in srgb,
-          var(--litopia-primary) 18%,
+          var(--season-color, var(--litopia-primary)) 28%,
           transparent
         );
       }

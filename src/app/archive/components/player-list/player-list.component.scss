@@ -70,6 +70,17 @@ app-player-head {
   font-size: 1rem;
 }
 
+// The small jump that says hello in the game
+li:hover app-player-head {
+  animation: hop calc(2 * var(--motion-fast)) var(--motion-ease);
+}
+
+@keyframes hop {
+  50% {
+    transform: translateY(-7px);
+  }
+}
+
 button {
   @include surfaces.pill-button;
 
