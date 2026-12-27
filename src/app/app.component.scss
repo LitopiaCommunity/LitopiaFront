@@ -4,12 +4,14 @@ main {
   position: relative;
   margin-top: 80px;
   min-height: calc(100vh - 80px);
+  min-height: calc(100dvh - 80px); // 100vh ignores the address bar of phones
 }
 
 @media screen and (max-width: 750px) {
   main {
     margin-top: 60px;
     min-height: calc(100vh - 60px * 2);
+    min-height: calc(100dvh - 60px * 2);
     margin-bottom: 60px;
   }
 }
