@@ -8,7 +8,9 @@
 }
 <p class="sentence">
   <span role="status">{{ typeset(sentence()) }}</span>
-  @if (choices().length > 0) {
+  @if (season()) {
+    Chacun porte son groupe de cette saison-là.
+  } @else if (choices().length > 0) {
     Chacun porte le groupe qu’il a suivi le plus longtemps ; l’équipe du serveur
     passe après les autres.
   }

@@ -213,7 +213,7 @@ text {
   font-size: 0.85rem;
   line-height: 1.4;
   pointer-events: none;
-  transform: translate(-50%, calc(-100% - 0.5rem));
+  transform: translate(calc(-1 * var(--before)), calc(-100% - 0.5rem));
 
   strong {
     display: block;

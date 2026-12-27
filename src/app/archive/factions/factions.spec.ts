@@ -5,9 +5,9 @@ import { FACTIONS, GROUPS, LISTS } from '../../../testing/archive/views';
 import { Group, GroupRelation, PlayerCards } from '../../apis/archive-api';
 import { FactionsLoader } from './factions-loader.service';
 import { FactionsView } from './factions-view';
-import { shortGroupName } from './group-names';
+import { shortGroupName } from './short-group-name';
 import { groupPageNetwork } from './group-page-network';
-import { tiesOf } from './group-ties';
+import { distinctTies, tiesOf } from './group-ties';
 
 function fiche(
   id: string,
@@ -49,7 +49,7 @@ describe('les relations entre groupes', () => {
         type: 'allie',
         directed: false,
         seasons: ['s4', 's5'],
-        notes: [{ text: 'Oui.', seasons: ['s4'] }],
+        notes: [{ text: 'Oui.', seasons: ['s4'], toldBy: ['a'] }],
         events: [],
       },
     ]);
@@ -75,6 +75,26 @@ describe('les relations entre groupes', () => {
     expect(others).toEqual([]);
   });
 
+  it('ne garde que la filiale quand un groupe est aussi dit membre de l’autre', () => {
+    const between = (one: string, other: string) =>
+      distinctTies(FACTIONS.ties).filter(({ from, to }) =>
+        [from, to].every((id) => [one, other].includes(id)),
+      );
+    const [branch, ...others] = between('likorp', 'royaume-de-la-montagne');
+    expect(others).toEqual([]);
+    expect(branch).toMatchObject({
+      type: 'filiale',
+      from: 'likorp',
+      to: 'royaume-de-la-montagne',
+      directed: true,
+    });
+    expect(branch.notes.flatMap(({ toldBy }) => toldBy).sort()).toEqual([
+      'likorp',
+      'royaume-de-la-montagne',
+    ]);
+    expect(between('culte-du-prince', 'xilidia')).toHaveLength(1);
+  });
+
   it('n’invente pas de sens quand rien ne le dit', () => {
     const [tie] = tiesOf([
       fiche('a', [
@@ -97,7 +117,7 @@ describe('les relations entre groupes', () => {
 
   it('préfère ce que l’archive prépare', () => {
     const ties = FACTIONS.ties.slice(0, 1);
-    expect(groupPageNetwork({ ...GROUPS.rich, ties }).ties).toBe(ties);
+    expect(groupPageNetwork({ ...GROUPS.rich, ties }).ties).toEqual(ties);
   });
 });
 
@@ -119,7 +139,7 @@ describe('les données des groupes', () => {
   it('viennent de leur vue', () => {
     const { factions, seen } = load();
     factions.flush(FACTIONS);
-    expect(seen.view?.ties).toEqual(FACTIONS.ties);
+    expect(seen.view?.ties).toEqual(distinctTies(FACTIONS.ties));
     // Neither the summaries nor the pictures: the page would carry them twice
     expect(Object.keys(seen.view!)).toEqual(['groups', 'players', 'ties']);
     expect(seen.view?.groups[0]).not.toHaveProperty('summary');

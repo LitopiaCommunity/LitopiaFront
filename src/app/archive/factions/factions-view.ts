@@ -67,4 +67,6 @@ export interface GroupTie {
 export interface GroupTieNote {
   text: string;
   seasons: PlaceSeason[];
+  /** The groups whose fiche says it. */
+  toldBy: string[];
 }

@@ -45,12 +45,41 @@ export function tiesOf(groups: readonly Group[]): GroupTie[] {
     tie.seasons = [...new Set([...tie.seasons, ...seasons])];
     const text = note && printed(note);
     if (text && speaker === tie.speaker) {
-      tie.notes.push({ text, seasons: [...seasons] });
+      tie.notes.push({ text, seasons: [...seasons], toldBy: [speaker] });
     }
   }
-  return withDirections([...ties.values()], [...general, ...detailed]).map(
-    toTie,
+  return distinctTies(
+    withDirections([...ties.values()], [...general, ...detailed]).map(toTie),
   );
+}
+
+/**
+ * A branch is often said to be « membre de » its parent company too: it is the same tie, told once. If
+ * need be, « membre de » tells which of the two is the branch.
+ */
+export function distinctTies(ties: readonly GroupTie[]): GroupTie[] {
+  const isBranchOf = (tie: GroupTie, member: GroupTie) =>
+    tie.type === 'filiale' &&
+    member.type === 'membre-de' &&
+    pairOf(tie.from, tie.to) === pairOf(member.from, member.to);
+  return ties
+    .filter((member) => !ties.some((tie) => isBranchOf(tie, member)))
+    .map((tie) => {
+      const member = ties.find((one) => isBranchOf(tie, one));
+      if (!member) {
+        return tie;
+      }
+      const { from, to } = tie.directed ? tie : member;
+      return {
+        ...tie,
+        from,
+        to,
+        directed: true,
+        seasons: [...new Set([...tie.seasons, ...member.seasons])],
+        notes: [...tie.notes, ...member.notes],
+        events: [...new Set([...tie.events, ...member.events])],
+      };
+    });
 }
 
 function generalStatements(groups: readonly Group[]): Statement[] {
@@ -100,33 +129,23 @@ function withoutTold(
   );
 }
 
-/**
- * A branch is often said to be « membre de » its parent company too: it is the same tie, and this one
- * tells which of the two is the branch.
- */
+/** The fiche of a branch often says elsewhere that it is « membre de » its parent company. */
 function withDirections(
   ties: readonly GatheredTie[],
   statements: readonly Statement[],
 ): GatheredTie[] {
-  const isPair = (tie: GroupTie, one: string, other: string) =>
-    pairOf(tie.from, tie.to) === pairOf(one, other);
-  const branches = ties.filter(({ type }) => type === 'filiale');
-  return ties
-    .filter(
-      ({ type, from, to }) =>
-        type !== 'membre-de' || !branches.some((tie) => isPair(tie, from, to)),
-    )
-    .map((tie) => {
-      const member =
-        tie.type === 'filiale' &&
-        statements.find(
-          ({ type, speaker, other }) =>
-            type === 'membre-de' && isPair(tie, speaker, other),
-        );
-      return member
-        ? { ...tie, from: member.speaker, to: member.other, directed: true }
-        : tie;
-    });
+  return ties.map((tie) => {
+    const member =
+      tie.type === 'filiale' &&
+      statements.find(
+        ({ type, speaker, other }) =>
+          type === 'membre-de' &&
+          pairOf(tie.from, tie.to) === pairOf(speaker, other),
+      );
+    return member
+      ? { ...tie, from: member.speaker, to: member.other, directed: true }
+      : tie;
+  });
 }
 
 function toTie(tie: GatheredTie): GroupTie {

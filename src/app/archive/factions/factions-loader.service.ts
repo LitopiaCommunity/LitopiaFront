@@ -8,6 +8,7 @@ import {
 import { freshRequest } from '../../utils/fresh-request';
 import { factionsFromCards } from './factions-from-cards';
 import { FactionsView } from './factions-view';
+import { distinctTies } from './group-ties';
 
 /**
  * v1/pages/factions.json. As long as the archive does not have it, the lists of the groups and of the
@@ -56,7 +57,41 @@ function lightened({ groups, players, ties }: FactionsView): FactionsView {
         eventCount,
       })),
     })),
-    players,
-    ties,
+    players: players.map(
+      ({
+        id,
+        slug,
+        name,
+        mcUuid,
+        seasons,
+        eventCount,
+        mainGroup,
+        groupBySeason,
+      }) => ({
+        id,
+        slug,
+        name,
+        mcUuid,
+        seasons,
+        eventCount,
+        mainGroup,
+        groupBySeason,
+      }),
+    ),
+    ties: distinctTies(ties).map(
+      ({ from, to, type, directed, seasons, notes, events }) => ({
+        from,
+        to,
+        type,
+        directed,
+        seasons,
+        notes: notes.map(({ text, seasons, toldBy }) => ({
+          text,
+          seasons,
+          toldBy,
+        })),
+        events,
+      }),
+    ),
   };
 }

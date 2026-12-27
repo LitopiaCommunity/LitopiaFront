@@ -29,12 +29,15 @@ export const WEB: Format = { ...WIDE, width: 680 };
 /** The hexagon is above the name, and the ordinate of a group is the one of its hexagon. */
 const HEXAGON = 40;
 const LINE_HEIGHT = 17;
-/** The small line under the name: « allié ». */
+/** The small lines under the name: « allié ». */
 const DETAIL_HEIGHT = 16;
+const DETAIL_LETTER = 7;
 
 export interface LaidGroup {
   id: string;
   name: string;
+  /** Under the name. */
+  detail?: string;
 }
 
 /** A place in pixels, for the width of the format. */
@@ -51,12 +54,15 @@ export interface Sized extends LaidGroup {
 }
 
 export function sizeOf(group: LaidGroup, format: Format): Sized {
-  const textHeight = linesOf(group.name, format) * LINE_HEIGHT;
+  const { nodeWidth, letter } = format;
+  const nameHeight = linesOf(group.name, nodeWidth, letter) * LINE_HEIGHT;
+  const detailHeight =
+    linesOf(group.detail ?? '', nodeWidth, DETAIL_LETTER) * DETAIL_HEIGHT;
   return {
     ...group,
-    width: format.nodeWidth,
+    width: nodeWidth,
     above: HEXAGON / 2,
-    below: HEXAGON / 2 + textHeight + DETAIL_HEIGHT,
+    below: HEXAGON / 2 + nameHeight + detailHeight,
   };
 }
 
@@ -76,11 +82,11 @@ export function overlap(
 }
 
 /** As the browser cuts them: between two words, or inside one that is too long. */
-function linesOf(name: string, { nodeWidth, letter }: Format): number {
-  const max = Math.floor(nodeWidth / letter);
+function linesOf(text: string, width: number, letter: number): number {
+  const max = Math.floor(width / letter);
   let lines = 1;
   let length = 0;
-  for (const word of name.split(/[ \u200b-]+/)) {
+  for (const word of text.split(/[ \u200b-]+/)) {
     if (length > 0 && length + 1 + word.length > max) {
       lines++;
       length = 0;

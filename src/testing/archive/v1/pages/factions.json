@@ -148,11 +148,7 @@
           "eventCount": 4,
           "summary": "La Litopian ImproV Corporation de Kirova51, matricule LIT0000015, première incarnation de la Likorp."
         },
-        {
-          "season": "bettermc",
-          "eventCount": 0,
-          "summary": null
-        },
+        { "season": "bettermc", "eventCount": 0, "summary": null },
         {
           "season": "s5",
           "eventCount": 9,
@@ -838,7 +834,8 @@
       "notes": [
         {
           "text": "Les Litodieux font entrer Litopia dans l'alliance comme serveur ami en mars 2023, puis y annoncent les ouvertures de saison et les events.",
-          "seasons": ["s6", "s7", "s8", "ultime"]
+          "seasons": ["s6", "s7", "s8", "ultime"],
+          "toldBy": ["alliance-d-elendil", "litodieux"]
         }
       ],
       "events": ["j45", "c287", "x-s6-s7-02", "x-trous-06"]
@@ -852,7 +849,8 @@
       "notes": [
         {
           "text": "Era_Heathers mène les deux entreprises, et RehArk, patron de la poste, dessine avec elle La chaumière du chat noir.",
-          "seasons": ["s4"]
+          "seasons": ["s4"],
+          "toldBy": ["black-stone-industries", "entreprise-steam"]
         }
       ],
       "events": []
@@ -866,11 +864,13 @@
       "notes": [
         {
           "text": "La confrérie est une branche de la LiKorp : son sanctuaire se cache à Nouvelle Venise, base de la LiKorp construite par Kirova et Eadenn.",
-          "seasons": ["s8"]
+          "seasons": ["s8"],
+          "toldBy": ["confrerie-de-la-patoune"]
         },
         {
           "text": "Confrérie créée par Kirova dans Nouvelle Venise, dernière base de la Likorp.",
-          "seasons": ["s8"]
+          "seasons": ["s8"],
+          "toldBy": ["likorp"]
         }
       ],
       "events": ["j54", "x-revue-23", "x-trous-29"]
@@ -884,11 +884,13 @@
       "notes": [
         {
           "text": "La Forge des Commères et la librairie de Racailles Corps se disputent la clientèle des enchantements à coups de baisses de prix pendant l'été 2020.",
-          "seasons": ["s4"]
+          "seasons": ["s4"],
+          "toldBy": ["confrerie-des-commeres"]
         },
         {
           "text": "La Forge des Commères renvoie d'abord ses clients vers la librairie, puis brade à son tour les livres enchantés pendant la guerre des prix d'août 2020.",
-          "seasons": ["s4"]
+          "seasons": ["s4"],
+          "toldBy": ["racailles-corps"]
         }
       ],
       "events": ["c118", "c172", "j27", "c134", "c137"]
@@ -902,11 +904,13 @@
       "notes": [
         {
           "text": "Aragorn et Undred sont chargés de la planification de la Principauté de Xilidia et y ouvrent une ambassade.",
-          "seasons": ["s4"]
+          "seasons": ["s4"],
+          "toldBy": ["crew-lag"]
         },
         {
           "text": "Aragorn et Undred, les terraformeurs du Crew-Lag, reçoivent la charge de la planification de la principauté.",
-          "seasons": ["s4"]
+          "seasons": ["s4"],
+          "toldBy": ["xilidia"]
         }
       ],
       "events": []
@@ -920,7 +924,8 @@
       "notes": [
         {
           "text": "Le 12 octobre 2020, Ixil_ fait de Donnla le Grand électeur chargé de la religion de Xilidia, et le culte tient le monopole religieux de la principauté.",
-          "seasons": ["s4"]
+          "seasons": ["s4"],
+          "toldBy": ["culte-de-raptor-jesus"]
         }
       ],
       "events": ["x-s4-archive-04", "c184", "x-s4-archive-06", "c200"]
@@ -934,11 +939,13 @@
       "notes": [
         {
           "text": "À partir de fin octobre 2020, l'église dénonce l'expansionnisme de Xilidia et boycotte ses produits ; la principauté lui retire le monopole religieux en décembre.",
-          "seasons": ["s4"]
+          "seasons": ["s4"],
+          "toldBy": ["culte-de-raptor-jesus"]
         },
         {
           "text": "Querelle religieuse : l'église veut être religion d'État, menace de boycotter les produits xilidiens, puis perd son monopole au profit du culte du Prince.",
-          "seasons": ["s4"]
+          "seasons": ["s4"],
+          "toldBy": ["xilidia"]
         }
       ],
       "events": ["x-s4-archive-04", "c184", "x-s4-archive-06", "c200"]
@@ -952,11 +959,13 @@
       "notes": [
         {
           "text": "En décembre 2020, le Culte du Prince prend la place de Raptor Jesus comme religion de Xilidia.",
-          "seasons": ["s4"]
+          "seasons": ["s4"],
+          "toldBy": ["culte-de-raptor-jesus"]
         },
         {
           "text": "Le 19 décembre 2020, Xilidia retire son monopole religieux au culte de Raptor Jesus au profit du culte du Prince.",
-          "seasons": ["s4"]
+          "seasons": ["s4"],
+          "toldBy": ["culte-du-prince"]
         }
       ],
       "events": ["x-s4-archive-06"]
@@ -970,11 +979,13 @@
       "notes": [
         {
           "text": "À la proclamation de l'Empire Quadrilla, l'église demande à s'assurer de ses intentions pacifiques : de la méfiance, sans conflit.",
-          "seasons": ["s4"]
+          "seasons": ["s4"],
+          "toldBy": ["culte-de-raptor-jesus"]
         },
         {
           "text": "Donnla, pour Raptor Jesus, se méfie de ce nouveau dieu infernal et demande des gages de paix ; Baldus_Maximus répond « Deus vult ».",
-          "seasons": ["s4"]
+          "seasons": ["s4"],
+          "toldBy": ["empire-quadrilla"]
         }
       ],
       "events": ["c184"]
@@ -988,7 +999,8 @@
       "notes": [
         {
           "text": "Le culte du Prince est la religion d'État de la principauté de Xilidia, proclamée par son prince Ixil_.",
-          "seasons": ["s4"]
+          "seasons": ["s4"],
+          "toldBy": ["culte-du-prince"]
         }
       ],
       "events": ["x-s4-archive-06"]
@@ -1002,11 +1014,13 @@
       "notes": [
         {
           "text": "Le soir de la proclamation, Ixil_ reconnaît au nom de Xilidia la souveraineté d'Era sur l'Empire Quadrilla.",
-          "seasons": ["s4"]
+          "seasons": ["s4"],
+          "toldBy": ["empire-quadrilla"]
         },
         {
           "text": "Xilidia reconnaît la souveraineté d'Era_Heathers sur l'Empire Quadrilla dès sa proclamation.",
-          "seasons": ["s4"]
+          "seasons": ["s4"],
+          "toldBy": ["xilidia"]
         }
       ],
       "events": ["c184"]
@@ -1020,11 +1034,13 @@
       "notes": [
         {
           "text": "Deux sociétés de Miette : le Shoglin brade ses livres Agilité des âmes pour accompagner l'ouverture du chemin de la SNCE.",
-          "seasons": ["s4"]
+          "seasons": ["s4"],
+          "toldBy": ["golden-apple"]
         },
         {
           "text": "Deux sociétés de Miette : le Shoglin de la Golden Apple brade les livres Agilité des âmes III pour accompagner le chemin en sable des âmes de la SNCE.",
-          "seasons": ["s4"]
+          "seasons": ["s4"],
+          "toldBy": ["snce"]
         }
       ],
       "events": ["c158"]
@@ -1038,7 +1054,8 @@
       "notes": [
         {
           "text": "La LICorp naît dans le fief montagnard de Kirova, que Kirova range parmi les bases de la Likorp.",
-          "seasons": ["s4"]
+          "seasons": ["s4"],
+          "toldBy": ["likorp"]
         }
       ],
       "events": ["j29", "c155", "c159"]
@@ -1052,11 +1069,13 @@
       "notes": [
         {
           "text": "Capitalistes contre communistes : guerre froide de jeu de rôle, trône de l'Union sous le volcan et reddition de Solarius.",
-          "seasons": ["s5"]
+          "seasons": ["s5"],
+          "toldBy": ["likorp"]
         },
         {
           "text": "Communistes contre capitalistes : la guerre froide de la Saison 5 culmine avec le trône de l'Union bâti en secret sous le volcan de la LiKorp, puis la reddition du guide.",
-          "seasons": ["s5"]
+          "seasons": ["s5"],
+          "toldBy": ["union-litopiste"]
         }
       ],
       "events": ["c250", "x-bettermc-s5-01", "j39", "c257"]
@@ -1070,11 +1089,13 @@
       "notes": [
         {
           "text": "La rivalité ne survit plus qu'en blague, « communiste » contre « likorpiste ».",
-          "seasons": ["s6"]
+          "seasons": ["s6"],
+          "toldBy": ["likorp"]
         },
         {
           "text": "La LiKorp a gagné la bataille économique : l'Union ne lui oppose plus que grèves pour rire et vannes de camarades.",
-          "seasons": ["s6"]
+          "seasons": ["s6"],
+          "toldBy": ["union-litopiste"]
         }
       ],
       "events": []
@@ -1088,15 +1109,18 @@
       "notes": [
         {
           "text": "Ixil prend la défense de la LiKorp contre le « dictateur Solarius ».",
-          "seasons": ["s5", "ultime"]
+          "seasons": ["s5", "ultime"],
+          "toldBy": ["likorp"]
         },
         {
           "text": "La principauté renaissante remercie la LiKorp pour son « aimable présent ».",
-          "seasons": ["ultime"]
+          "seasons": ["ultime"],
+          "toldBy": ["likorp"]
         },
         {
           "text": "La LiKorp équipe le prince ruiné et Xilidia la soutient contre le « dictateur Solarius » ; en 2026, la principauté la remercie pour un présent.",
-          "seasons": ["s5", "ultime"]
+          "seasons": ["s5", "ultime"],
+          "toldBy": ["xilidia"]
         }
       ],
       "events": ["x-bettermc-s5-03", "c257", "c334"]
@@ -1109,12 +1133,9 @@
       "seasons": ["s7"],
       "notes": [
         {
-          "text": "Kirova quitte le commerce de la LiKorp pour fonder un village en autarcie.",
-          "seasons": ["s7"]
-        },
-        {
           "text": "Kirova quitte le commerce de la LiKorp pour fonder un village en autarcie, sans transaction ni automatisation.",
-          "seasons": ["s7"]
+          "seasons": ["s7"],
+          "toldBy": ["village-de-kirova"]
         }
       ],
       "events": ["j50", "j48"]
@@ -1128,7 +1149,8 @@
       "notes": [
         {
           "text": "En décembre 2021, les usines privées de la LiKorp divisent le staff, partagé entre libre choix et esprit de partage.",
-          "seasons": ["s5"]
+          "seasons": ["s5"],
+          "toldBy": ["likorp", "litodieux"]
         }
       ],
       "events": ["x-bettermc-s5-01", "c249"]
@@ -1142,7 +1164,8 @@
       "notes": [
         {
           "text": "Après un vote de la communauté, les Litodieux font entrer Litopia dans l'Alliance d'Elendil comme serveur ami en mars 2023.",
-          "seasons": ["s6", "s7", "s8"]
+          "seasons": ["s6", "s7", "s8"],
+          "toldBy": ["litodieux"]
         }
       ],
       "events": ["j45", "c287", "x-s6-s7-02", "x-trous-06"]
@@ -1156,7 +1179,8 @@
       "notes": [
         {
           "text": "L'Union Litopiste suit Solarius et l'idéal de partage de la saison de Noël ; en Saison 6, les annonces du staff se signent « Ici la commune ».",
-          "seasons": ["noel", "s5", "s6"]
+          "seasons": ["noel", "s5", "s6"],
+          "toldBy": ["litodieux", "union-litopiste"]
         }
       ],
       "events": ["j22", "x-bettermc-s5-01", "x-oubliee-03", "c269"]
@@ -1170,11 +1194,13 @@
       "notes": [
         {
           "text": "Solarius crée en juin 2021 l'organisation GitHub du site et y invite des membres du staff.",
-          "seasons": ["s4"]
+          "seasons": ["s4"],
+          "toldBy": ["litodieux"]
         },
         {
           "text": "LitopiaCommunity est l'atelier technique ouvert par Solarius, un des Litodieux, pour le site du serveur : c'est elle la branche de l'équipe fondatrice.",
-          "seasons": ["s4"]
+          "seasons": ["s4"],
+          "toldBy": ["litopiacommunity"]
         }
       ],
       "events": ["c219"]
@@ -1188,11 +1214,13 @@
       "notes": [
         {
           "text": "Le Tribunal de Litopia poursuit LlamaDream™ dans le premier procès de jeu de rôle du serveur, faute de marquage CL sur Rocco.",
-          "seasons": ["s4"]
+          "seasons": ["s4"],
+          "toldBy": ["llamadream"]
         },
         {
           "text": "Le tribunal ouvre l'enquête « ManègeEnSueur » contre LlamaDream™ et son manège Rocco, jugé non conforme : c'est le premier procès de Litopia.",
-          "seasons": ["s4"]
+          "seasons": ["s4"],
+          "toldBy": ["tribunal-de-litopia"]
         }
       ],
       "events": ["c193"]
@@ -1206,7 +1234,8 @@
       "notes": [
         {
           "text": "À la rentrée 2024, les joueurs du Royaume de l'AMOGUS ouvrent leurs commerces au spawn sous le nom de SuS Society, qui prend la suite du royaume.",
-          "seasons": ["s8"]
+          "seasons": ["s8"],
+          "toldBy": ["royaume-de-l-amogus"]
         }
       ],
       "events": ["c328"]
@@ -1220,11 +1249,13 @@
       "notes": [
         {
           "text": "Ixil déclare la guerre à la Montagne après la mort du golem Daniel ; la Montagne refuse les excuses du prince, puis la rivalité se poursuit en farces malgré une ambassade.",
-          "seasons": ["s4"]
+          "seasons": ["s4"],
+          "toldBy": ["royaume-de-la-montagne"]
         },
         {
           "text": "Le prince déclare la guerre à la Montagne après la mort de Daniel ; ses excuses sont refusées et la guerre tourne à la guerre froide, ce qui n'empêche pas Kirova d'achever son ambassade à Xilidia.",
-          "seasons": ["s4"]
+          "seasons": ["s4"],
+          "toldBy": ["xilidia"]
         }
       ],
       "events": [
@@ -1239,13 +1270,14 @@
     {
       "from": "likorp",
       "to": "royaume-de-la-montagne",
-      "directed": false,
+      "directed": true,
       "type": "filiale",
       "seasons": ["s4"],
       "notes": [
         {
           "text": "Kirova fonde la Litopian ImproV Corporation au lendemain de l'achèvement de la Montagne, qui en est la première base.",
-          "seasons": ["s4"]
+          "seasons": ["s4"],
+          "toldBy": ["royaume-de-la-montagne"]
         }
       ],
       "events": ["j29", "c155", "c159"]
@@ -1259,7 +1291,8 @@
       "notes": [
         {
           "text": "La SuS Society est la branche commerciale du Royaume de l'AMOGUS : mêmes joueurs, même thème Among Us, et le royaume continue d'exister pendant qu'elle tient ses boutiques.",
-          "seasons": ["s8"]
+          "seasons": ["s8"],
+          "toldBy": ["sus-society"]
         }
       ],
       "events": ["c328"]
@@ -1273,11 +1306,13 @@
       "notes": [
         {
           "text": "En janvier 2022, Ixil_ dénonce le « Dicatateur Solarius » et ses partisans défendent le régime : une joute de jeu de rôle.",
-          "seasons": ["s5"]
+          "seasons": ["s5"],
+          "toldBy": ["union-litopiste"]
         },
         {
           "text": "Campagne de presse de la Principauté contre le « dictateur Solarius », guide de l'Union, au profit de la LiKorp.",
-          "seasons": ["s5"]
+          "seasons": ["s5"],
+          "toldBy": ["xilidia"]
         }
       ],
       "events": ["c257"]
@@ -1291,7 +1326,8 @@
       "notes": [
         {
           "text": "À la Saison 8, Kirova et Eadenn quittent le Village pour Nouvelle Venise, où Kirova fonde la Confrérie de la Patoune.",
-          "seasons": ["s8"]
+          "seasons": ["s8"],
+          "toldBy": ["village-de-kirova"]
         }
       ],
       "events": []
@@ -1305,7 +1341,8 @@
       "notes": [
         {
           "text": "Le culte du Prince est le culte d'État proclamé par Xilidia en décembre 2020.",
-          "seasons": ["s4"]
+          "seasons": ["s4"],
+          "toldBy": ["xilidia"]
         }
       ],
       "events": ["x-s4-archive-06"]
@@ -1319,11 +1356,13 @@
       "notes": [
         {
           "text": "Kardi_ et Kirova51 rejoignent les Litodieux pour la Saison 7.",
-          "seasons": ["s6"]
+          "seasons": ["s6"],
+          "toldBy": ["likorp"]
         },
         {
           "text": "Les fondateurs de la LiKorp siègent parmi les Litodieux.",
-          "seasons": ["s7"]
+          "seasons": ["s7"],
+          "toldBy": ["litodieux"]
         }
       ],
       "events": ["x-s6-s7-01"]
@@ -1337,11 +1376,13 @@
       "notes": [
         {
           "text": "Yorvska, premier client.",
-          "seasons": ["ultime"]
+          "seasons": ["ultime"],
+          "toldBy": ["likorp"]
         },
         {
           "text": "Relation commerciale : Yorvska premier client de la LiKorp renaissante.",
-          "seasons": ["ultime"]
+          "seasons": ["ultime"],
+          "toldBy": ["sus-society"]
         }
       ],
       "events": ["j59"]
@@ -1607,10 +1648,7 @@
       "eventCount": 57,
       "seasons": ["bettermc", "s5", "s6", "s7", "s8", "ultime"],
       "mainGroup": "union-litopiste",
-      "groupBySeason": {
-        "s5": "union-litopiste",
-        "s6": "alliance-d-elendil"
-      }
+      "groupBySeason": { "s5": "union-litopiste", "s6": "alliance-d-elendil" }
     },
     {
       "id": "lechatonsouscoke",
@@ -1631,10 +1669,7 @@
         "ultime"
       ],
       "mainGroup": "union-litopiste",
-      "groupBySeason": {
-        "s4": "litopiacommunity",
-        "s5": "union-litopiste"
-      }
+      "groupBySeason": { "s4": "litopiacommunity", "s5": "union-litopiste" }
     },
     {
       "id": "willox79",
@@ -1676,10 +1711,7 @@
         "ultime"
       ],
       "mainGroup": "litodieux",
-      "groupBySeason": {
-        "pirate": "litodieux",
-        "oubliee": "litodieux"
-      }
+      "groupBySeason": { "pirate": "litodieux", "oubliee": "litodieux" }
     },
     {
       "id": "jsepacoa",
@@ -1704,9 +1736,7 @@
       "eventCount": 47,
       "seasons": ["pirate", "oubliee", "noel", "s4", "s5", "s6", "s8"],
       "mainGroup": "racailles-corps",
-      "groupBySeason": {
-        "s4": "racailles-corps"
-      }
+      "groupBySeason": { "s4": "racailles-corps" }
     },
     {
       "id": "megastunt",
@@ -1724,10 +1754,7 @@
         "s8"
       ],
       "mainGroup": "litopiacommunity",
-      "groupBySeason": {
-        "litorona": "litodieux",
-        "s4": "litopiacommunity"
-      }
+      "groupBySeason": { "litorona": "litodieux", "s4": "litopiacommunity" }
     },
     {
       "id": "rehark",
@@ -1767,9 +1794,7 @@
       "eventCount": 43,
       "seasons": ["litorona", "s4", "bettermc", "s8", "ultime"],
       "mainGroup": "xilidia",
-      "groupBySeason": {
-        "s4": "xilidia"
-      }
+      "groupBySeason": { "s4": "xilidia" }
     },
     {
       "id": "skizuno",
@@ -1809,9 +1834,7 @@
       "eventCount": 41,
       "seasons": ["pirate", "oubliee", "litorona", "s4", "bettermc", "s5"],
       "mainGroup": "racailles-corps",
-      "groupBySeason": {
-        "s4": "racailles-corps"
-      }
+      "groupBySeason": { "s4": "racailles-corps" }
     },
     {
       "id": "era-heathers",
@@ -1821,9 +1844,7 @@
       "eventCount": 39,
       "seasons": ["oubliee", "litorona", "s4", "bettermc", "s6", "s8"],
       "mainGroup": "empire-quadrilla",
-      "groupBySeason": {
-        "s4": "empire-quadrilla"
-      }
+      "groupBySeason": { "s4": "empire-quadrilla" }
     },
     {
       "id": "xevilior",
@@ -1833,10 +1854,7 @@
       "eventCount": 35,
       "seasons": ["pirate", "oubliee", "s4", "bettermc", "s5", "s7", "s8"],
       "mainGroup": "team-ronron",
-      "groupBySeason": {
-        "s4": "litodieux",
-        "s8": "team-ronron"
-      }
+      "groupBySeason": { "s4": "litodieux", "s8": "team-ronron" }
     },
     {
       "id": "barbanice",
@@ -1846,9 +1864,7 @@
       "eventCount": 32,
       "seasons": ["pirate", "oubliee", "noel", "s4"],
       "mainGroup": "barba-go-industries",
-      "groupBySeason": {
-        "s4": "barba-go-industries"
-      }
+      "groupBySeason": { "s4": "barba-go-industries" }
     },
     {
       "id": "ialion",
@@ -1858,10 +1874,7 @@
       "eventCount": 32,
       "seasons": ["s7", "s8", "ultime"],
       "mainGroup": "sus-society",
-      "groupBySeason": {
-        "s8": "sus-society",
-        "ultime": "sus-society"
-      }
+      "groupBySeason": { "s8": "sus-society", "ultime": "sus-society" }
     },
     {
       "id": "sekori",
@@ -1871,10 +1884,7 @@
       "eventCount": 30,
       "seasons": ["s2", "pirate", "oubliee", "litorona", "s4"],
       "mainGroup": "litodieux",
-      "groupBySeason": {
-        "s2": "litodieux",
-        "pirate": "litodieux"
-      }
+      "groupBySeason": { "s2": "litodieux", "pirate": "litodieux" }
     },
     {
       "id": "supernovaad",
@@ -1903,10 +1913,7 @@
       "eventCount": 28,
       "seasons": ["s4", "bettermc", "s6", "s7", "s8", "ultime"],
       "mainGroup": "likorp",
-      "groupBySeason": {
-        "s7": "village-de-kirova",
-        "s8": "likorp"
-      }
+      "groupBySeason": { "s7": "village-de-kirova", "s8": "likorp" }
     },
     {
       "id": "shaevelgo",
@@ -1916,9 +1923,7 @@
       "eventCount": 27,
       "seasons": ["pirate", "litorona", "s4", "s8", "ultime"],
       "mainGroup": "barba-go-industries",
-      "groupBySeason": {
-        "s4": "barba-go-industries"
-      }
+      "groupBySeason": { "s4": "barba-go-industries" }
     },
     {
       "id": "tanyuom",
@@ -1938,9 +1943,7 @@
         "s8"
       ],
       "mainGroup": "confrerie-des-commeres",
-      "groupBySeason": {
-        "s4": "confrerie-des-commeres"
-      }
+      "groupBySeason": { "s4": "confrerie-des-commeres" }
     },
     {
       "id": "akraft1",
@@ -1981,9 +1984,7 @@
       "eventCount": 26,
       "seasons": ["s4", "s7"],
       "mainGroup": "turtle-inc",
-      "groupBySeason": {
-        "s4": "turtle-inc"
-      }
+      "groupBySeason": { "s4": "turtle-inc" }
     },
     {
       "id": "donnla",
@@ -1993,9 +1994,7 @@
       "eventCount": 25,
       "seasons": ["s4", "s8"],
       "mainGroup": "xilidia",
-      "groupBySeason": {
-        "s4": "xilidia"
-      }
+      "groupBySeason": { "s4": "xilidia" }
     },
     {
       "id": "wehttam1024",
@@ -2005,9 +2004,7 @@
       "eventCount": 23,
       "seasons": ["s4", "bettermc", "s5", "s6", "s8"],
       "mainGroup": "xilidia",
-      "groupBySeason": {
-        "s4": "xilidia"
-      }
+      "groupBySeason": { "s4": "xilidia" }
     },
     {
       "id": "yorvska",
@@ -2017,10 +2014,7 @@
       "eventCount": 23,
       "seasons": ["s7", "s8", "ultime"],
       "mainGroup": "sus-society",
-      "groupBySeason": {
-        "s8": "sus-society",
-        "ultime": "sus-society"
-      }
+      "groupBySeason": { "s8": "sus-society", "ultime": "sus-society" }
     },
     {
       "id": "drfloflo",
@@ -2030,9 +2024,7 @@
       "eventCount": 20,
       "seasons": ["s2", "pirate", "s8"],
       "mainGroup": "litodieux",
-      "groupBySeason": {
-        "s2": "litodieux"
-      }
+      "groupBySeason": { "s2": "litodieux" }
     },
     {
       "id": "abeegillr",
@@ -2042,10 +2034,7 @@
       "eventCount": 19,
       "seasons": ["s4", "bettermc", "s5", "s6", "s7", "s8"],
       "mainGroup": "union-litopiste",
-      "groupBySeason": {
-        "s5": "union-litopiste",
-        "s6": "union-litopiste"
-      }
+      "groupBySeason": { "s5": "union-litopiste", "s6": "union-litopiste" }
     },
     {
       "id": "derneos",
@@ -2055,10 +2044,7 @@
       "eventCount": 17,
       "seasons": ["s2", "pirate"],
       "mainGroup": "litodieux",
-      "groupBySeason": {
-        "s2": "litodieux",
-        "pirate": "litodieux"
-      }
+      "groupBySeason": { "s2": "litodieux", "pirate": "litodieux" }
     },
     {
       "id": "kloela",
@@ -2068,9 +2054,7 @@
       "eventCount": 17,
       "seasons": ["s4"],
       "mainGroup": "racailles-corps",
-      "groupBySeason": {
-        "s4": "racailles-corps"
-      }
+      "groupBySeason": { "s4": "racailles-corps" }
     },
     {
       "id": "whiterod",
@@ -2080,10 +2064,7 @@
       "eventCount": 17,
       "seasons": ["s2", "pirate", "litorona", "s4", "s8"],
       "mainGroup": "trois-exiles",
-      "groupBySeason": {
-        "s2": "trois-exiles",
-        "pirate": "litodieux"
-      }
+      "groupBySeason": { "s2": "trois-exiles", "pirate": "litodieux" }
     },
     {
       "id": "towatchdaero",
@@ -2093,9 +2074,7 @@
       "eventCount": 16,
       "seasons": ["s4", "bettermc"],
       "mainGroup": "llamadream",
-      "groupBySeason": {
-        "s4": "llamadream"
-      }
+      "groupBySeason": { "s4": "llamadream" }
     },
     {
       "id": "vxmillennium",
@@ -2105,10 +2084,7 @@
       "eventCount": 16,
       "seasons": ["s4", "bettermc", "s6"],
       "mainGroup": "team-tardis",
-      "groupBySeason": {
-        "s4": "team-tardis",
-        "bettermc": "team-tardis"
-      }
+      "groupBySeason": { "s4": "team-tardis", "bettermc": "team-tardis" }
     },
     {
       "id": "ssiizz",
@@ -2128,9 +2104,7 @@
       "eventCount": 13,
       "seasons": ["s7", "s8", "ultime"],
       "mainGroup": "royaume-de-l-amogus",
-      "groupBySeason": {
-        "s8": "royaume-de-l-amogus"
-      }
+      "groupBySeason": { "s8": "royaume-de-l-amogus" }
     },
     {
       "id": "itsvmade",
@@ -2140,9 +2114,7 @@
       "eventCount": 13,
       "seasons": ["s4", "bettermc", "s5", "s6"],
       "mainGroup": "xilidia",
-      "groupBySeason": {
-        "s4": "xilidia"
-      }
+      "groupBySeason": { "s4": "xilidia" }
     },
     {
       "id": "baldus-maximus",
@@ -2225,9 +2197,7 @@
       "eventCount": 9,
       "seasons": ["s7", "s8", "ultime"],
       "mainGroup": "royaume-de-l-amogus",
-      "groupBySeason": {
-        "s8": "royaume-de-l-amogus"
-      }
+      "groupBySeason": { "s8": "royaume-de-l-amogus" }
     },
     {
       "id": "f0xerr",
@@ -2237,10 +2207,7 @@
       "eventCount": 9,
       "seasons": ["s2", "pirate", "litorona", "s4"],
       "mainGroup": "litodieux",
-      "groupBySeason": {
-        "s2": "litodieux",
-        "litorona": "litodieux"
-      }
+      "groupBySeason": { "s2": "litodieux", "litorona": "litodieux" }
     },
     {
       "id": "neburfa",
@@ -2250,9 +2217,7 @@
       "eventCount": 9,
       "seasons": ["s4"],
       "mainGroup": "burfa",
-      "groupBySeason": {
-        "s4": "burfa"
-      }
+      "groupBySeason": { "s4": "burfa" }
     },
     {
       "id": "voldufrelon",
@@ -2272,9 +2237,7 @@
       "eventCount": 7,
       "seasons": ["s4"],
       "mainGroup": "xilidia",
-      "groupBySeason": {
-        "s4": "xilidia"
-      }
+      "groupBySeason": { "s4": "xilidia" }
     },
     {
       "id": "jul505",
@@ -2284,9 +2247,7 @@
       "eventCount": 7,
       "seasons": ["s4"],
       "mainGroup": "golden-apple",
-      "groupBySeason": {
-        "s4": "golden-apple"
-      }
+      "groupBySeason": { "s4": "golden-apple" }
     },
     {
       "id": "wait4",
@@ -2316,9 +2277,7 @@
       "eventCount": 6,
       "seasons": ["s7", "s8"],
       "mainGroup": "empire-liponia",
-      "groupBySeason": {
-        "s7": "empire-liponia"
-      }
+      "groupBySeason": { "s7": "empire-liponia" }
     },
     {
       "id": "lisasarha",
@@ -2338,9 +2297,7 @@
       "eventCount": 6,
       "seasons": ["s7", "s8", "ultime"],
       "mainGroup": "royaume-de-l-amogus",
-      "groupBySeason": {
-        "s8": "royaume-de-l-amogus"
-      }
+      "groupBySeason": { "s8": "royaume-de-l-amogus" }
     },
     {
       "id": "rampaj",
@@ -2350,9 +2307,7 @@
       "eventCount": 6,
       "seasons": ["s4"],
       "mainGroup": "volkindustries",
-      "groupBySeason": {
-        "s4": "volkindustries"
-      }
+      "groupBySeason": { "s4": "volkindustries" }
     },
     {
       "id": "canardidou",
@@ -2412,9 +2367,7 @@
       "eventCount": 4,
       "seasons": ["s4"],
       "mainGroup": "xilidia",
-      "groupBySeason": {
-        "s4": "xilidia"
-      }
+      "groupBySeason": { "s4": "xilidia" }
     },
     {
       "id": "undred12",
@@ -2424,9 +2377,7 @@
       "eventCount": 4,
       "seasons": ["s4"],
       "mainGroup": "xilidia",
-      "groupBySeason": {
-        "s4": "xilidia"
-      }
+      "groupBySeason": { "s4": "xilidia" }
     },
     {
       "id": "autaka",
@@ -2476,9 +2427,7 @@
       "eventCount": 3,
       "seasons": ["s4"],
       "mainGroup": "leatitia-and-co",
-      "groupBySeason": {
-        "s4": "leatitia-and-co"
-      }
+      "groupBySeason": { "s4": "leatitia-and-co" }
     },
     {
       "id": "plasma-chan",
@@ -2498,9 +2447,7 @@
       "eventCount": 3,
       "seasons": ["s7"],
       "mainGroup": "empire-liponia",
-      "groupBySeason": {
-        "s7": "empire-liponia"
-      }
+      "groupBySeason": { "s7": "empire-liponia" }
     },
     {
       "id": "amjd92",
@@ -2870,9 +2817,7 @@
       "eventCount": 1,
       "seasons": ["s4"],
       "mainGroup": "les-plus-de-10",
-      "groupBySeason": {
-        "s4": "les-plus-de-10"
-      }
+      "groupBySeason": { "s4": "les-plus-de-10" }
     },
     {
       "id": "tim-el-ricard-hombre",

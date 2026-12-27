@@ -13,7 +13,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { Observable } from 'rxjs';
+import { Observable, Subscription } from 'rxjs';
 import { EventCard, PlaceSeason } from '../../../apis/archive-api';
 import { GroupTie, NamedGroup } from '../../factions/factions-view';
 import { counted, typeset } from '../../french-text';
@@ -61,6 +61,7 @@ const MAX_EVENTS = 3;
   imports: [FicheLinkComponent, NgTemplateOutlet, TypeFilterComponent],
   templateUrl: './group-network.component.html',
   styleUrl: './group-network.component.scss',
+  host: { '(click)': 'pin($event)' },
 })
 export class GroupNetworkComponent {
   /** The id of the group in the middle. Null: all the groups, without any choice. */
@@ -74,8 +75,6 @@ export class GroupNetworkComponent {
   readonly seasons = input.required<readonly SeasonCard[]>();
   /** Where to find all the groups, when the visitor asks for them. Without it, there is no choice. */
   readonly loadWhole = input<(() => Observable<WholeNetwork>) | null>(null);
-  /** To turn off when the page already tells the same ties. */
-  readonly withList = input(true);
 
   // The page of another group starts again around it
   readonly mode = linkedSignal<Mode>(() =>
@@ -89,10 +88,19 @@ export class GroupNetworkComponent {
     source: () => [this.centre(), this.mode(), this.season()],
     computation: () => null,
   });
+  /** Once a line has been touched, what it tells stays in sight, wherever the drawing is. */
+  readonly isPinned = linkedSignal<unknown, boolean>({
+    source: () => [this.centre(), this.mode(), this.season()],
+    computation: () => false,
+  });
   private readonly whole = signal<WholeNetwork | null>(null);
   /** Once the visitor has chosen something: the groups then glide to their new places. */
   readonly isGliding = signal(false);
-  readonly loading = signal<'no' | 'pending' | 'failed'>('no');
+  /** The page of another group neither waits for the answer nor tells that it failed. */
+  readonly loading = linkedSignal<string | null, 'no' | 'pending' | 'failed'>({
+    source: this.centre,
+    computation: () => 'no',
+  });
 
   private readonly network = computed<WholeNetwork>(() => {
     const given = { groups: this.groups(), ties: this.ties() };
@@ -129,7 +137,11 @@ export class GroupNetworkComponent {
     if (ties.length === 0) {
       return null;
     }
-    const named = groups.map(({ group, name }) => ({ id: group.id, name }));
+    const named = groups.map(({ group, name, detail }) => ({
+      id: group.id,
+      name,
+      detail,
+    }));
     const [narrow, wide] = isStar
       ? [NARROW, WIDE].map((format) =>
           starLayout(
@@ -173,7 +185,7 @@ export class GroupNetworkComponent {
           wide: places[1][rank],
         }));
       }),
-      sentences: tieSentences(ties, groups, this.seasons()),
+      sentences: tieSentences(ties, groups, this.seasons(), centre),
       neighbours: groups.filter(({ events }) => events.length > 0),
       legend: [...new Set(ties.map(({ type }) => type))]
         .sort((a, b) => tieRank(a) - tieRank(b))
@@ -215,6 +227,7 @@ export class GroupNetworkComponent {
   protected readonly counted = counted;
   protected readonly eventRef = eventRef;
   protected readonly maxEvents = MAX_EVENTS;
+  private request: Subscription | null = null;
   private readonly destroyRef = inject(DestroyRef);
   private readonly injector = inject(Injector);
   private readonly frame = viewChild<ElementRef<HTMLElement>>('frame');
@@ -239,6 +252,15 @@ export class GroupNetworkComponent {
     }
   }
 
+  /** A click, and not the first touch: a finger that only scrolls the page passes over the lines too. */
+  protected pin(event: Event) {
+    const target = event.target instanceof Element ? event.target : null;
+    if (target?.closest('.canvas')) {
+      this.point(event);
+      this.isPinned.set(!!target.closest('[data-pair]'));
+    }
+  }
+
   /** A finger that lifts leaves the drawing too: what it touched stays to be read. */
   protected leave({ pointerType }: PointerEvent) {
     if (pointerType === 'mouse') {
@@ -249,6 +271,7 @@ export class GroupNetworkComponent {
   protected show(mode: Mode) {
     const load = this.loadWhole();
     if (mode === 'neighbours' || this.whole() || !load) {
+      this.loading.set('no');
       this.showNow(mode);
       return;
     }
@@ -256,21 +279,31 @@ export class GroupNetworkComponent {
       return;
     }
     this.loading.set('pending');
-    load()
+    this.request?.unsubscribe();
+    this.request = load()
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (whole) => {
           // The neighbours are better than an empty drawing
           if (whole.ties.length === 0) {
-            this.loading.set('failed');
+            this.fail();
             return;
           }
           this.whole.set(whole);
-          this.loading.set('no');
-          this.showNow('whole');
+          if (this.loading() === 'pending') {
+            this.loading.set('no');
+            this.showNow('whole');
+          }
         },
-        error: () => this.loading.set('failed'),
+        error: () => this.fail(),
       });
+  }
+
+  /** Only told to those who still wait. */
+  private fail() {
+    if (this.loading() === 'pending') {
+      this.loading.set('failed');
+    }
   }
 
   protected chooseSeason(season: PlaceSeason | null) {

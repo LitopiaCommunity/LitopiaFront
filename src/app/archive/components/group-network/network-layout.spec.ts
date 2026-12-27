@@ -58,6 +58,7 @@ describe('la place des groupes liés', () => {
         const groups = Array.from({ length: count + 1 }, (_, index) => ({
           id: `g${index}`,
           name: LONG_NAME,
+          detail: 'maison mère, prédécesseur',
         }));
         const lines = groups.slice(1).map(({ id }) => ({ from: 'g0', to: id }));
         const layout = starLayout(groups, lines, [], format);

@@ -4,16 +4,23 @@ import { TestBed } from '@angular/core/testing';
 import { AppTestingModule } from '../../../testing/app-testing.module';
 import { FACTIONS, GROUPS, LISTS } from '../../../testing/archive/views';
 import { FactionPlayer, GroupTie } from '../factions/factions-view';
+import { distinctTies } from '../factions/group-ties';
 import { seasonCards } from '../season-cards.service';
 import { arcRows, busiestOf, filteredGroups } from './group-arcs/arcs';
 import { GroupArcsComponent } from './group-arcs/group-arcs.component';
 import { GroupNetworkComponent } from './group-network/group-network.component';
-import { neighbourhood, WholeNetwork } from './group-network/network';
+import {
+  neighbourhood,
+  notesToTell,
+  WholeNetwork,
+} from './group-network/network';
 import { WhoWasWhereComponent } from './who-was-where/who-was-where.component';
-import { playersOf, seasonChoices } from './who-was-where/who';
+import { playersOf, seasonChoices, whoSentence } from './who-was-where/who';
 
 const SEASONS = seasonCards(LISTS.worlds);
-const { groups, players, ties } = FACTIONS;
+const { groups, players } = FACTIONS;
+// As the loader gives them
+const ties = distinctTies(FACTIONS.ties);
 
 function render<T>(component: Type<T>, inputs: Record<string, unknown>) {
   const fixture = TestBed.createComponent(component);
@@ -113,6 +120,19 @@ describe('les groupes au fil des saisons', () => {
     expect(links()).toHaveLength(9);
   });
 
+  it('montre tous les groupes quand aucun n’a duré, et rien sans groupe', () => {
+    const short = groups.filter(({ seasons }) => seasons.length === 1);
+    const { fixture, element } = render(GroupArcsComponent, {
+      groups: short,
+      seasons: SEASONS,
+    });
+    expect(element.querySelectorAll('.rows > li')).toHaveLength(short.length);
+
+    fixture.componentRef.setInput('groups', []);
+    fixture.detectChanges();
+    expect(clean(element.textContent)).toBe('');
+  });
+
   it('garde les mêmes couleurs quand un filtre retire des groupes', () => {
     const lasting = filteredGroups(groups, { type: 'nation', lasting: true });
     const [xilidia] = arcRows(lasting, SEASONS, busiestOf(groups));
@@ -146,6 +166,13 @@ describe('qui était où', () => {
     }));
     expect(seasonChoices(unknown, SEASONS)).toEqual([]);
     expect(seasonChoices(players, SEASONS)).toHaveLength(14);
+  });
+
+  it('ne dit pas que ce sont tous les joueurs de l’archive', () => {
+    const all = playersOf(players, groups, null);
+    expect(whoSentence(all, null)).toMatch(
+      /^203 joueurs dont au moins une saison est connue ; \d+ ont eu un groupe\.$/,
+    );
   });
 
   it('montre une saison, puis tous ses joueurs', () => {
@@ -196,11 +223,59 @@ describe('les alliances d’un groupe', () => {
       ['litodieux', 'allié, rival'],
       ['xilidia', 'allié'],
       ['sus-society', 'allié'],
-      ['royaume-de-la-montagne', 'membre, filiale'],
       ['confrerie-de-la-patoune', 'filiale'],
+      ['royaume-de-la-montagne', 'maison mère'],
       ['village-de-kirova', 'scission'],
       ['union-litopiste', 'rival, ennemi'],
     ]);
+  });
+
+  it('dit ce que chacun est pour l’autre, selon le sens de la relation', () => {
+    const roleOf = (centre: string, neighbour: string, list = ties) =>
+      neighbourhood(centre, { groups, ties: list }, [], null).find(
+        ({ group }) => group.id === neighbour,
+      )?.detail;
+
+    expect(roleOf('sus-society', 'royaume-de-l-amogus')).toBe(
+      'maison mère, prédécesseur',
+    );
+    expect(roleOf('royaume-de-l-amogus', 'sus-society')).toBe(
+      'filiale, successeur',
+    );
+    expect(roleOf('village-de-kirova', 'likorp')).toBe('groupe d’origine');
+    expect(roleOf('likorp', 'village-de-kirova')).toBe('scission');
+    expect(roleOf('litodieux', 'alliance-d-elendil')).toBe(
+      'allié, l’a pour membre',
+    );
+    expect(roleOf('alliance-d-elendil', 'litodieux')).toBe('allié, membre');
+
+    const unknown = ties.map((tie) => ({ ...tie, directed: false }));
+    expect(roleOf('confrerie-de-la-patoune', 'likorp', unknown)).toBe(
+      'lié (filiale)',
+    );
+  });
+
+  it('ne raconte pas deux fois ce que les deux fiches disent', () => {
+    const note = (text: string, season: 's4' | 's5', teller: string) => ({
+      text,
+      seasons: [season],
+      toldBy: [teller],
+    });
+    const tie: GroupTie = {
+      ...ties[0],
+      from: 'a',
+      to: 'b',
+      notes: [
+        note('Selon a.', 's4', 'a'),
+        note('Selon b.', 's4', 'b'),
+        note('Plus tard, selon b.', 's5', 'b'),
+      ],
+    };
+    const told = (centre: string | null) =>
+      notesToTell(tie, centre).map(({ text }) => text);
+    expect(told('b')).toEqual(['Selon b.', 'Plus tard, selon b.']);
+    expect(told('a')).toEqual(['Selon a.', 'Plus tard, selon b.']);
+    expect(told(null)).toEqual(told('a'));
   });
 
   it('dessine de vrais liens, et redit tout dans une liste', () => {
@@ -218,9 +293,9 @@ describe('les alliances d’un groupe', () => {
         `.events a[href="/evenements/${events[0].slug}"]`,
       ),
     ).toHaveLength(1);
-    expect(element.querySelectorAll('.list > [data-type]')).toHaveLength(10);
+    expect(element.querySelectorAll('.list > [data-type]')).toHaveLength(9);
     expect(texts(element, '.list .names')).toContain(
-      'LICorp · membre de · Royaume de la Montagne S4',
+      'LICorp · filiale de · Royaume de la Montagne S4',
     );
     // Without a way to load them, there is no choice
     expect(element.querySelector('.modes')).toBeNull();
@@ -257,6 +332,77 @@ describe('les alliances d’un groupe', () => {
     expect(
       element.querySelector('g:not(.faded)')?.getAttribute('data-type'),
     ).toBe('scission');
+  });
+
+  it('garde à l’écran l’histoire du trait touché', () => {
+    const { fixture, element } = render(GroupNetworkComponent, inputs);
+    const press = (target: Element) => {
+      target.dispatchEvent(new Event('click', { bubbles: true }));
+      fixture.detectChanges();
+    };
+    const isPinned = () => !!element.querySelector('.story.pinned');
+    const line = element.querySelector('[data-type="scission"] .touch')!;
+
+    press(line);
+    expect(isPinned()).toBe(true);
+    expect(clean(element.querySelector('.story')?.textContent)).toContain(
+      'Village de Kirova · issu d’une scission de · LICorp',
+    );
+
+    press(buttonOf(element, 'Fermer'));
+    expect(isPinned()).toBe(false);
+    press(line);
+    press(element.querySelector('.canvas')!);
+    expect(isPinned()).toBe(false);
+  });
+
+  it('obéit au dernier choix quand le réseau arrive tard', () => {
+    const answers: Subject<WholeNetwork>[] = [];
+    const { fixture, element } = render(GroupNetworkComponent, {
+      ...inputs,
+      loadWhole: () => {
+        answers.push(new Subject());
+        return answers.at(-1)!;
+      },
+    });
+    const choose = (name: string) => {
+      buttonOf(element, name).click();
+      fixture.detectChanges();
+    };
+    const state = () => clean(element.querySelector('.state')?.textContent);
+
+    choose('Tout le réseau');
+    expect(state()).toBe('Chargement…');
+    choose('Voisinage');
+    expect(state()).toBe('');
+    answers[0].next({ groups, ties });
+    fixture.detectChanges();
+    expect(names(element)).toHaveLength(8);
+
+    // It is there now: no need to ask again
+    choose('Tout le réseau');
+    expect(names(element)).toHaveLength(23);
+    expect(answers).toHaveLength(1);
+  });
+
+  it('n’attend plus rien sur la fiche d’un autre groupe', () => {
+    const answer = new Subject<WholeNetwork>();
+    const { fixture, element } = render(GroupNetworkComponent, {
+      ...inputs,
+      loadWhole: () => answer,
+    });
+    buttonOf(element, 'Tout le réseau').click();
+    fixture.componentRef.setInput('centre', 'sus-society');
+    fixture.detectChanges();
+    expect(clean(element.querySelector('.state')?.textContent)).toBe('');
+
+    answer.next({ groups, ties });
+    fixture.detectChanges();
+    expect(names(element)).toEqual([
+      'SuS Society',
+      'LICorp',
+      'Royaume de l’AMOGUS',
+    ]);
   });
 
   it('charge tout le réseau à la demande, une seule fois', () => {
@@ -298,6 +444,10 @@ describe('les alliances d’un groupe', () => {
     expect(element.querySelector('.state')?.textContent).toContain(
       'n’est pas disponible',
     );
+
+    buttonOf(element, 'Voisinage').click();
+    fixture.detectChanges();
+    expect(clean(element.querySelector('.state')?.textContent)).toBe('');
   });
 
   it('montre tous les groupes liés quand aucun n’est au centre', () => {

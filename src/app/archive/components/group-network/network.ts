@@ -1,15 +1,15 @@
+import { EventCard, PlaceSeason } from '../../../apis/archive-api';
 import {
-  EventCard,
-  GroupRelationType,
-  PlaceSeason,
-} from '../../../apis/archive-api';
-import { GroupTie, NamedGroup } from '../../factions/factions-view';
-import { shortGroupName } from '../../factions/group-names';
+  GroupTie,
+  GroupTieNote,
+  NamedGroup,
+} from '../../factions/factions-view';
+import { shortGroupName } from '../../factions/short-group-name';
 import { enumerate } from '../../french-text';
 import { groupType } from '../../labels';
 import { SeasonCard } from '../../season-cards.service';
 import { TypeChoice } from '../type-filter/type-filter.component';
-import { tieName, tieRank, tieVerb } from './tie-words';
+import { tieRank, tieRole, tieVerb } from './tie-words';
 
 /** All the groups that are linked to another one, and their ties. */
 export interface WholeNetwork {
@@ -36,6 +36,8 @@ export interface TieSentence {
   verb: string;
   /** « S5 et Ultime » */
   seasons: string;
+  /** What happened, without telling it twice. */
+  notes: GroupTieNote[];
 }
 
 /** With only what is told of this season. */
@@ -66,26 +68,19 @@ export function neighbourhood(
   }
   const cards = new Map(events.map((event) => [event.id, event]));
   const neighbours = groups
-    .map((group) => ({
-      group,
-      types: typesBetween(centre, group.id, ties),
-      shared: new Set(
-        ties
-          .filter((tie) => touches(tie, centre) && touches(tie, group.id))
-          .flatMap((tie) => tie.events),
-      ),
-    }))
-    .filter(({ group, types }) => group.id !== centre && types.length > 0)
+    .filter(({ id }) => id !== centre)
+    .map((group) => ({ group, own: tiesOfPair(centre, group.id, ties) }))
+    .filter(({ own }) => own.length > 0)
     .sort(
       (a, b) =>
-        tieRank(a.types[0]) - tieRank(b.types[0]) ||
+        tieRank(a.own[0].type) - tieRank(b.own[0].type) ||
         a.group.name.localeCompare(b.group.name, 'fr'),
     )
-    .map(({ group, types, shared }) => ({
+    .map(({ group, own }) => ({
       group,
       name: drawnName(group),
-      detail: types.map(tieName).join(', '),
-      events: [...shared]
+      detail: [...new Set(own.map((tie) => tieRole(tie, group.id)))].join(', '),
+      events: [...new Set(own.flatMap(({ events }) => events))]
         .map((id) => cards.get(id))
         .filter((event) => event !== undefined)
         .filter((event) => !season || event.season === season),
@@ -119,15 +114,15 @@ function drawnName({ name }: NamedGroup): string {
     .replace(/(?<=\p{Ll}{3})(?=\p{Lu}\p{Ll})/gu, '\u200b');
 }
 
-function typesBetween(
+/** What links two groups, the closest ties first. */
+function tiesOfPair(
   one: string,
   other: string,
   ties: readonly GroupTie[],
-): GroupRelationType[] {
-  const types = ties
+): GroupTie[] {
+  return ties
     .filter((tie) => touches(tie, one) && touches(tie, other))
-    .map(({ type }) => type);
-  return [...new Set(types)].sort((a, b) => tieRank(a) - tieRank(b));
+    .sort((a, b) => tieRank(a.type) - tieRank(b.type));
 }
 
 export function touches({ from, to }: GroupTie, group: string): boolean {
@@ -143,11 +138,33 @@ export function tiesBetween(
   return ties.filter(({ from, to }) => drawn.has(from) && drawn.has(to));
 }
 
+/**
+ * Both fiches often tell the same episode, each in its own words: only those of the group in the middle
+ * are kept, or else of the one the tie starts from. The other one is heard for the seasons left out.
+ */
+export function notesToTell(
+  { from, to, notes }: GroupTie,
+  centre: string | null,
+): GroupTieNote[] {
+  const teller = [centre, from, to].find((id) =>
+    notes.some(({ toldBy }) => id && toldBy.includes(id)),
+  );
+  if (!teller) {
+    return notes;
+  }
+  const isOwn = ({ toldBy }: GroupTieNote) => toldBy.includes(teller);
+  const told = new Set(notes.filter(isOwn).flatMap(({ seasons }) => seasons));
+  return notes.filter(
+    (note) => isOwn(note) || note.seasons.some((season) => !told.has(season)),
+  );
+}
+
 /** As sentences, the closest ties first. */
 export function tieSentences(
   ties: readonly GroupTie[],
   groups: readonly NetworkGroup[],
   seasons: readonly SeasonCard[],
+  centre: string | null,
 ): TieSentence[] {
   const table = new Map(
     groups.map(({ group }) => [
@@ -164,7 +181,16 @@ export function tieSentences(
         .filter(({ id }) => tie.seasons.includes(id))
         .map(({ label }) => label);
       return from && to
-        ? [{ tie, from, to, verb: tieVerb(tie), seasons: enumerate(names) }]
+        ? [
+            {
+              tie,
+              from,
+              to,
+              verb: tieVerb(tie),
+              seasons: enumerate(names),
+              notes: notesToTell(tie, centre),
+            },
+          ]
         : [];
     });
 }

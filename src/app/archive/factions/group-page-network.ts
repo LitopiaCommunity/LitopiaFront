@@ -1,6 +1,6 @@
 import { EventCard, GroupPage, GroupType } from '../../apis/archive-api';
 import { GroupTie, NamedGroup } from './factions-view';
-import { tiesOf } from './group-ties';
+import { distinctTies, tiesOf } from './group-ties';
 
 /** All that the drawing of the ties of a group needs. */
 export interface GroupPageNetwork {
@@ -35,7 +35,7 @@ export function groupPageNetwork(
           { id: group.id, slug: group.id, name: group.name, type: group.type },
           ...groups,
         ],
-    ties: page.ties ?? tiesOf([group]),
+    ties: page.ties ? distinctTies(page.ties) : tiesOf([group]),
     events,
   };
 }

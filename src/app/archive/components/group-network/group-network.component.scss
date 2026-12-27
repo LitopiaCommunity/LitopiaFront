@@ -54,30 +54,31 @@ app-type-filter {
   margin-bottom: 0.75rem;
 }
 
-// The colour and the stroke of each tie. The words under the names say it too.
+// The colour and the stroke of each tie. The words under the names say it too. The colours are those of
+// the ties between players; until the site has them, each one has its own value here.
 [data-type="allie"] {
-  --tie-color: #4caf6d;
+  --tie-color: var(--litopia-tie-ami, light-dark(#3a8a3a, #3f9f52));
 }
 
 [data-type="membre-de"],
 [data-type="filiale"] {
-  --tie-color: #5b9bd8;
+  --tie-color: var(--litopia-tie-coequipier, light-dark(#2478c4, #3d8fe0));
 }
 
 [data-type="successeur"] {
-  --tie-color: #9a8fd0;
+  --tie-color: var(--litopia-tie-famille, light-dark(#6a4bc8, #9a72e8));
 }
 
 [data-type="scission"] {
-  --tie-color: #c99a5b;
+  --tie-color: light-dark(#0f7f83, #2fa5a8);
 }
 
 [data-type="rival"] {
-  --tie-color: #e0913a;
+  --tie-color: var(--litopia-tie-rival, light-dark(#b57a00, #c48a10));
 }
 
 [data-type="ennemi"] {
-  --tie-color: #d9534f;
+  --tie-color: var(--litopia-tie-ennemi, light-dark(#b3202c, #dc4c42));
 }
 
 .tie {
@@ -189,6 +190,12 @@ g {
   pointer-events: stroke;
 }
 
+// With this rule, a browser knows that a finger may aim at a line, and not at the event next to it
+.canvas .tie:hover,
+.touch:hover {
+  cursor: pointer;
+}
+
 .groups > li {
   @include group-types.colors;
 
@@ -298,7 +305,7 @@ g {
   flex-wrap: wrap;
   justify-content: center;
   gap: 0.25rem 1.1rem;
-  margin-top: 0.75rem;
+  margin: 0.75rem 0;
   color: var(--litopia-text-soft);
   font-size: 0.85rem;
 
@@ -339,6 +346,22 @@ g {
   strong {
     font-weight: 600;
   }
+
+  // At the bottom of the window as long as the drawing is there, without moving what is around
+  &.pinned {
+    position: sticky;
+    bottom: calc(var(--bottom-nav-height) + 0.5rem);
+    z-index: 2;
+    border: 1px solid var(--litopia-outline);
+    box-shadow: surfaces.$floating-shadow;
+  }
+
+  button {
+    @include surfaces.pill-button;
+
+    float: right;
+    margin: 0 0 0.4rem 0.75rem;
+  }
 }
 
 .note {
@@ -346,7 +369,7 @@ g {
 }
 
 .hint {
-  margin: 0.75rem 0 0.4rem;
+  margin: 0 0 0.4rem;
 }
 
 .seasons,

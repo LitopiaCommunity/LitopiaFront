@@ -32,6 +32,8 @@ interface PointedBlock {
   label: string;
   x: number;
   y: number;
+  /** How much of the bubble goes to the left of `x`, in percents: it never goes past the edges. */
+  before: number;
 }
 
 /**
@@ -58,7 +60,11 @@ export class GroupArcsComponent {
 
   /** The groups that the choice of a type is about. */
   private readonly aged = computed(() =>
-    filteredGroups(this.groups(), { type: null, lasting: this.lasting() }),
+    filteredGroups(this.groups(), {
+      type: null,
+      // When none did, there would be nothing left, nor any way to get them back
+      lasting: this.lasting() && this.lastingCount() > 0,
+    }),
   );
   readonly choices = computed(() =>
     countTypes(
@@ -148,10 +154,12 @@ export class GroupArcsComponent {
       return;
     }
     const frame = this.element.getBoundingClientRect();
+    const x = chart.left - frame.left + (index + 0.5) * width;
     this.pointed.set({
       name: row.name,
       label: block.label,
-      x: chart.left - frame.left + (index + 0.5) * width,
+      x,
+      before: (x / frame.width) * 100,
       y: chart.top - frame.top,
     });
   }

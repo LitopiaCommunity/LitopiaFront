@@ -1,6 +1,6 @@
 import { PlaceSeason } from '../../../apis/archive-api';
 import { FactionGroup, FactionPlayer } from '../../factions/factions-view';
-import { shortGroupName } from '../../factions/group-names';
+import { shortGroupName } from '../../factions/short-group-name';
 import { counted } from '../../french-text';
 import { theWorld } from '../../labels';
 import { SeasonCard } from '../../season-cards.service';
@@ -47,8 +47,13 @@ export function whoSentence(
   season: SeasonCard | null,
 ): string {
   const tagged = players.filter(({ group }) => group).length;
-  const during = season ? ` pendant ${theWorld(season.id, season.name)}` : '';
-  return `${counted(players.length, 'joueur')}${during}, dont ${tagged} dans un groupe.`;
+  const count = counted(players.length, 'joueur');
+  if (season) {
+    return `${count} pendant ${theWorld(season.id, season.name)}, dont ${tagged} dans un groupe.`;
+  }
+  // The view of the archive leaves out the players without any known season: this is not all of them
+  const areDated = players.every(({ player }) => player.seasons.length > 0);
+  return `${count}${areDated ? ' dont au moins une saison est connue' : ''} ; ${tagged} ont eu un groupe.`;
 }
 
 /** The seasons when someone played, with the number of players. Empty when nobody knows their groups. */

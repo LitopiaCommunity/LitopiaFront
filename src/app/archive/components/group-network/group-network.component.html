@@ -56,6 +56,9 @@
     }
   </svg>
 
+  <p class="hint" aria-hidden="true">
+    Survoler ou toucher un trait raconte son histoire.
+  </p>
   <div class="frame" #frame>
     <div
       class="canvas"
@@ -64,7 +67,6 @@
       [style.--narrow-height.px]="drawn.narrow.height"
       [style.--wide-height.px]="drawn.wide.height"
       (pointerover)="point($event)"
-      (pointerdown)="point($event)"
       (focusin)="point($event)"
       (pointerleave)="leave($event)"
     >
@@ -149,11 +151,13 @@
     }
   </ul>
 
-  <p class="hint" aria-hidden="true">
-    Survoler ou toucher un trait raconte son histoire.
-  </p>
   <!-- For the mouse and the finger: the list has the same sentences for everyone -->
-  <div class="story" aria-hidden="true">
+  <div class="story" [class.pinned]="isPinned()" aria-hidden="true">
+    @if (isPinned()) {
+      <button type="button" tabindex="-1" (click)="isPinned.set(false)">
+        Fermer
+      </button>
+    }
     @if (story(); as story) {
       @for (sentence of story.sentences; track $index) {
         <p>
@@ -161,7 +165,7 @@
           · {{ sentence.verb }} ·
           <strong>{{ typeset(sentence.to.name) }}</strong>
           &ngsp;<span class="seasons">{{ sentence.seasons }}</span>
-          @if (sentence.tie.notes[0]; as note) {
+          @if (sentence.notes[0]; as note) {
             <span class="note">{{ typeset(note.text) }}</span>
           }
         </p>
@@ -175,48 +179,46 @@
     }
   </div>
 
-  @if (withList()) {
-    <details>
-      <summary>
-        Lire en liste :
-        {{ counted(drawn.sentences.length, "relation") }}
-      </summary>
-      <ul class="list">
-        @for (sentence of drawn.sentences; track $index) {
-          <li [attr.data-type]="sentence.tie.type">
-            <p class="names">
-              <app-fiche-link [fiche]="asFiche(sentence.from)" />
-              · {{ sentence.verb }} ·
-              <app-fiche-link [fiche]="asFiche(sentence.to)" />
-              &ngsp;<span class="seasons">{{ sentence.seasons }}</span>
-            </p>
-            @for (note of sentence.tie.notes; track $index) {
-              <p>{{ typeset(note.text) }}</p>
+  <details>
+    <summary>
+      Lire en liste :
+      {{ counted(drawn.sentences.length, "relation") }}
+    </summary>
+    <ul class="list">
+      @for (sentence of drawn.sentences; track $index) {
+        <li [attr.data-type]="sentence.tie.type">
+          <p class="names">
+            <app-fiche-link [fiche]="asFiche(sentence.from)" />
+            · {{ sentence.verb }} ·
+            <app-fiche-link [fiche]="asFiche(sentence.to)" />
+            &ngsp;<span class="seasons">{{ sentence.seasons }}</span>
+          </p>
+          @for (note of sentence.notes; track $index) {
+            <p>{{ typeset(note.text) }}</p>
+          }
+        </li>
+      }
+      @for (one of drawn.neighbours; track one.group.id) {
+        <li>
+          <p class="names">
+            {{
+              counted(
+                one.events.length,
+                "événement en commun",
+                "événements en commun"
+              )
+            }}
+            avec {{ typeset(one.name) }}
+          </p>
+          <ul class="common">
+            @for (event of one.events.slice(0, maxEvents); track event.id) {
+              <li><app-fiche-link [fiche]="eventRef(event)" /></li>
             }
-          </li>
-        }
-        @for (one of drawn.neighbours; track one.group.id) {
-          <li>
-            <p class="names">
-              {{
-                counted(
-                  one.events.length,
-                  "événement en commun",
-                  "événements en commun"
-                )
-              }}
-              avec {{ typeset(one.name) }}
-            </p>
-            <ul class="common">
-              @for (event of one.events.slice(0, maxEvents); track event.id) {
-                <li><app-fiche-link [fiche]="eventRef(event)" /></li>
-              }
-            </ul>
-          </li>
-        }
-      </ul>
-    </details>
-  }
+          </ul>
+        </li>
+      }
+    </ul>
+  </details>
 }
 
 <ng-template #drawing let-line="line" let-at="at">

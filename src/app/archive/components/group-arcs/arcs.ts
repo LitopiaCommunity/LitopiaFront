@@ -1,6 +1,6 @@
 import { GroupType } from '../../../apis/archive-api';
 import { FactionGroup, GroupSeasonCount } from '../../factions/factions-view';
-import { shortGroupName } from '../../factions/group-names';
+import { shortGroupName } from '../../factions/short-group-name';
 import { capitalized, counted, enumerate } from '../../french-text';
 import { groupType, theWorld } from '../../labels';
 import { SeasonCard } from '../../season-cards.service';
