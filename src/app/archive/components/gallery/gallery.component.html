@@ -1,3 +1,6 @@
+@if (total() > shown().length) {
+  <p>Une sélection de {{ shown().length }} images sur {{ total() }}.</p>
+}
 <ul>
   @for (item of shown(); track item.id) {
     <li>
@@ -5,12 +8,14 @@
         <app-archive-image
           [path]="thumbOf(item)"
           [alt]="item.caption ?? 'Image sans légende'"
-          [fallback]="
-            item.kind === 'image'
-              ? 'Image indisponible'
-              : 'Vidéo : ' + (item.caption ?? 'sans légende')
-          "
+          [fallback]="item.kind === 'image' ? 'Image indisponible' : '▶ Vidéo'"
         />
+        @if (item.caption) {
+          <!-- Already said by the image -->
+          <span class="caption" aria-hidden="true">
+            <span>{{ item.caption }}</span>
+          </span>
+        }
       </a>
     </li>
   }

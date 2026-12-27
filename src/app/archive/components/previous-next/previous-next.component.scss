@@ -1,0 +1,60 @@
+:host {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  margin-top: 3.5rem;
+}
+
+div {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  position: relative;
+  padding: 0.75rem;
+  border-radius: 10px;
+  background-color: var(--litopia-card);
+
+  &:hover {
+    background-color: var(--litopia-step-10);
+  }
+}
+
+.next {
+  flex-direction: row-reverse;
+  grid-column: 2;
+  text-align: right;
+}
+
+app-archive-image {
+  flex: 0 0 7rem;
+}
+
+p {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  margin: 0;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.label,
+.detail {
+  color: var(--litopia-text-soft);
+  font-size: 0.85rem;
+  font-weight: 400;
+}
+
+@media screen and (max-width: 750px) {
+  .previous,
+  .next {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 0.5rem;
+  }
+
+  app-archive-image {
+    flex: none;
+  }
+}

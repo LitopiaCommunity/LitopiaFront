@@ -1,0 +1,21 @@
+<nav aria-label="Sommaire">
+  <button
+    type="button"
+    [attr.aria-expanded]="open()"
+    (click)="open.set(!open())"
+  >
+    Sommaire
+  </button>
+  <ul [class.open]="open()">
+    @for (section of sections(); track section.anchor()) {
+      <li>
+        <a
+          [routerLink]="[]"
+          [fragment]="section.anchor()"
+          [attr.aria-current]="section === current() ? 'true' : null"
+          >{{ section.title() }}</a
+        >
+      </li>
+    }
+  </ul>
+</nav>

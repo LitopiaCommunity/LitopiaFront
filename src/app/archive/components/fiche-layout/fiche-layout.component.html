@@ -16,34 +16,26 @@
   </div>
 
   <article>
-    <div class="aside image"><ng-content select="[ficheImage]" /></div>
     <header>
       @if (kicker()) {
         <p class="kicker">{{ kicker() }}</p>
       }
       <h1>{{ title() }}</h1>
+      @if (lead(); as text) {
+        <p class="lead">{{ withNoBreakSpaces(text) }}</p>
+      }
       @if (sentence()) {
         <p class="sentence">{{ sentence() }}</p>
       }
     </header>
-    <div class="aside"><ng-content select="[ficheInfobox]" /></div>
 
-    @if (sections().length > 1) {
-      <nav class="contents" aria-label="Sommaire">
-        <details>
-          <summary>Sommaire</summary>
-          <ul>
-            @for (section of sections(); track section.anchor()) {
-              <li>
-                <a [routerLink]="[]" [fragment]="section.anchor()">{{
-                  section.title()
-                }}</a>
-              </li>
-            }
-          </ul>
-        </details>
-      </nav>
-    }
+    <div class="aside">
+      <div class="image"><ng-content select="[ficheImage]" /></div>
+      <div><ng-content select="[ficheInfobox]" /></div>
+      @if (sections().length > 1) {
+        <app-fiche-contents [sections]="sections()" />
+      }
+    </div>
 
     <div class="content"><ng-content /></div>
   </article>

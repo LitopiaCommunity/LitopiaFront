@@ -1,0 +1,15 @@
+<ul>
+  @for (fiche of first(); track fiche.id) {
+    <li><app-fiche-card [fiche]="fiche" /></li>
+  }
+</ul>
+@if (others().length > 0) {
+  <details>
+    <summary>Et {{ counted(others().length, "autre") }}</summary>
+    <ul>
+      @for (fiche of others(); track fiche.id) {
+        <li><app-fiche-card [fiche]="fiche" /></li>
+      }
+    </ul>
+  </details>
+}

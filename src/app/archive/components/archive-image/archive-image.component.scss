@@ -22,9 +22,11 @@ img {
   aspect-ratio: 4 / 3;
   padding: 0.5rem;
   overflow: hidden;
-  background-color: #b6c2b6;
-  // The colours of the seasons are light in both themes
-  color: #181e24;
+  background-color: color-mix(
+    in srgb,
+    var(--season-color, #b6c2b6) 35%,
+    var(--litopia-card)
+  );
   font-weight: 500;
   text-align: center;
 }

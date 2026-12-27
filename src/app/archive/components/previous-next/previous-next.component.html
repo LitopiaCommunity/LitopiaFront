@@ -1,0 +1,15 @@
+@for (side of sides(); track side.label) {
+  <div [class]="side.className">
+    @if (side.fiche.thumb) {
+      <app-archive-image
+        [path]="side.fiche.thumb"
+        [season]="side.fiche.season"
+      />
+    }
+    <p>
+      <span class="label">{{ side.label }}</span>
+      <app-fiche-link class="stretched" [fiche]="side.fiche" />
+      <span class="detail">{{ refDetail(side.fiche) }}</span>
+    </p>
+  </div>
+}

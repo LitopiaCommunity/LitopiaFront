@@ -31,6 +31,16 @@ export function capitalized(text: string): string {
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
+/** The first letter or figure of a name, in the place of its picture: « A » for « _Alexiis_ ». */
+export function initialOf(name: string): string {
+  return /[\p{L}\p{N}]/u.exec(name)?.[0].toUpperCase() ?? '?';
+}
+
+/** To compare what a visitor types with a name: without accents nor capitals. */
+export function simplified(text: string): string {
+  return text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim();
+}
+
 /** In French quotation marks. Those that the name already holds become “inner” ones. */
 export function quoted(name: string): string {
   if (/^«[^«]*»$/.test(name)) {
@@ -38,6 +48,14 @@ export function quoted(name: string): string {
   }
   const inner = name.replace(/«\s*/g, '“').replace(/\s*»/g, '”');
   return `«${NO_BREAK_SPACE}${inner}${NO_BREAK_SPACE}»`;
+}
+
+/** Never ends a line inside « 5 000 », after « or before a mark that takes a space (» : ; ! ?). */
+export function withNoBreakSpaces(text: string): string {
+  return text
+    .replace(/« /g, `«${NO_BREAK_SPACE}`)
+    .replace(/ (?=[»:;!?])/g, NO_BREAK_SPACE)
+    .replace(/(?<=\d) (?=\d{3}(?!\d))/g, NO_BREAK_SPACE);
 }
 
 /** The text of a Markdown story, without its links nor its formatting. */

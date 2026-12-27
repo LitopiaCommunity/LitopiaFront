@@ -1,4 +1,15 @@
-<dl [class.expanded]="expanded()">
+@if (figures().length > 0) {
+  <ul class="figures">
+    @for (figure of figures(); track figure.label) {
+      <li>
+        <a [routerLink]="[]" [fragment]="figure.anchor">
+          <strong>{{ formatNumber(figure.count) }}</strong> {{ figure.label }}
+        </a>
+      </li>
+    }
+  </ul>
+}
+<dl [class.folded]="hasMore() && !expanded()">
   @for (fact of knownFacts(); track fact.label) {
     <div [class.more]="$index >= firstFacts">
       <dt>{{ fact.label }}</dt>

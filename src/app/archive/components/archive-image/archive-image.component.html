@@ -1,5 +1,5 @@
 @if (failed()) {
-  <div class="banner" [style.background-color]="bannerColor()">
+  <div class="banner" [style.--season-color]="seasonColor()">
     <span>{{ fallback() }}</span>
   </div>
 } @else {

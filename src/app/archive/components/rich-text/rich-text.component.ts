@@ -1,5 +1,6 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, input } from '@angular/core';
+import { withNoBreakSpaces } from '../../french-text';
 import { RefTable } from '../../refs';
 import { FicheLinkComponent } from '../fiche-link/fiche-link.component';
 import { parseRichText } from './rich-text-nodes';
@@ -17,4 +18,6 @@ export class RichTextComponent {
   readonly refs = input.required<RefTable>();
 
   readonly nodes = computed(() => parseRichText(this.text(), this.refs()));
+
+  protected readonly withNoBreakSpaces = withNoBreakSpaces;
 }

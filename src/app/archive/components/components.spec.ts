@@ -13,6 +13,8 @@ import { FicheSectionComponent } from './fiche-section/fiche-section.component';
 import { GalleryComponent } from './gallery/gallery.component';
 import { InfoboxComponent } from './infobox/infobox.component';
 import { PlayerHeadComponent } from './player-head/player-head.component';
+import { PlayerListComponent } from './player-list/player-list.component';
+import { PreviousNextComponent } from './previous-next/previous-next.component';
 
 function render<T>(
   component: Type<T>,
@@ -84,6 +86,16 @@ describe('InfoboxComponent', () => {
     expect(texts(element, 'dd')).toEqual(['Base', 'Saison 4, Saison 6']);
     expect(element.querySelector('.toggle')).toBeNull();
   });
+
+  it('mène de chaque chiffre à la section qu’il compte', () => {
+    const { element } = render(InfoboxComponent, {
+      facts: [],
+      figures: [{ count: 1652, label: 'lieux', anchor: 'lieux' }],
+    });
+    const figure = element.querySelector('.figures a')!;
+    expect(figure.textContent).toMatch(/1\s652 lieux/);
+    expect(figure.getAttribute('href')).toMatch(/#lieux$/);
+  });
 });
 
 describe('CitedInComponent', () => {
@@ -104,6 +116,69 @@ describe('CitedInComponent', () => {
     expect(texts(element, 'h3')).toEqual(['Saisons', 'Événements']);
     expect(texts(element, 'summary')).toEqual(['Et 2 autres']);
     expect(element.querySelectorAll('a').length).toBe(15);
+  });
+});
+
+describe('PlayerListComponent', () => {
+  const players = refsOf(SEASONS.rich.players, refTable(SEASONS.rich.refs));
+  const shown = (element: HTMLElement) =>
+    texts(element, 'li:not(.folded) app-fiche-link');
+
+  it('replie les joueurs au-delà des premiers, sans les retirer de la page', () => {
+    const { fixture, element } = render(PlayerListComponent, { players });
+    expect(element.querySelectorAll('li').length).toBe(players.length);
+    expect(shown(element).length).toBe(24);
+
+    element.querySelector('button')!.click();
+    fixture.detectChanges();
+    expect(shown(element).length).toBe(players.length);
+    expect(element.querySelector('button')).toBeNull();
+  });
+
+  it('filtre par pseudo, sans accent ni majuscule', () => {
+    const { fixture, element } = render(PlayerListComponent, { players });
+    const search = (text: string) => {
+      const input = element.querySelector('input')!;
+      input.value = text;
+      input.dispatchEvent(new Event('input'));
+      fixture.detectChanges();
+    };
+
+    search('DRÉID');
+    expect(shown(element)).toEqual(['Dreidro']);
+    expect(texts(element, '[role=status]')).toEqual([
+      `1 sur ${players.length}`,
+    ]);
+
+    search('personne');
+    expect(shown(element)).toEqual([]);
+    expect(texts(element, '[role=status]')).toEqual(['Aucun joueur de ce nom']);
+
+    search('');
+    expect(shown(element).length).toBe(24);
+  });
+
+  it('n’a pas de filtre pour quelques joueurs', () => {
+    const { element } = render(PlayerListComponent, {
+      players: players.slice(0, 3),
+    });
+    expect(element.querySelector('input')).toBeNull();
+    expect(element.querySelector('button')).toBeNull();
+  });
+});
+
+describe('PreviousNextComponent', () => {
+  it('n’a qu’un côté pour la première fiche', () => {
+    const [season] = refsOf(['bettermc'], refTable(SEASONS.rich.refs));
+    const { element } = render(PreviousNextComponent, {
+      previous: null,
+      next: season,
+      nextLabel: 'Saison suivante',
+    });
+    expect(texts(element, '.label')).toEqual(['Saison suivante']);
+    expect(element.querySelector('a')!.getAttribute('href')).toBe(
+      '/saisons/bettermc',
+    );
   });
 });
 
@@ -142,6 +217,21 @@ describe('les images', () => {
       '/api/archive/' + media[0].src,
     );
   });
+
+  it('disent quand la galerie n’en montre qu’une partie', () => {
+    const { media, mediaCount } = SEASONS.rich;
+    const { fixture, element } = render(GalleryComponent, {
+      media,
+      total: mediaCount,
+    });
+    expect(texts(element, 'p')).toEqual([
+      `Une sélection de 24 images sur ${mediaCount}.`,
+    ]);
+
+    fixture.componentRef.setInput('total', media.length);
+    fixture.detectChanges();
+    expect(element.querySelector('p')).toBeNull();
+  });
 });
 
 @Component({
@@ -166,7 +256,7 @@ class TestFicheComponent {
 describe('FicheLayoutComponent', () => {
   it('fait son sommaire à partir des sections', () => {
     const { element } = render(TestFicheComponent);
-    const links = [...element.querySelectorAll('.contents a')];
+    const links = [...element.querySelectorAll('app-fiche-contents a')];
     expect(links.map((link) => link.textContent)).toEqual([
       'Histoire',
       'Galerie',

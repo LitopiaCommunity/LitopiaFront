@@ -1,5 +1,6 @@
 import { Component, computed, input, linkedSignal } from '@angular/core';
 import { playerHead } from '../../../utils/user-default';
+import { initialOf } from '../../french-text';
 import { ImageErrorDirective } from '../archive-image/image-error.directive';
 
 /** The Minecraft head of a player, or the first letter of his name. Always next to the name itself. */
@@ -18,7 +19,5 @@ export class PlayerHeadComponent {
     computation: (mcUuid) => mcUuid === null,
   });
   readonly src = computed(() => playerHead(this.mcUuid() ?? ''));
-  readonly initial = computed(
-    () => /[\p{L}\p{N}]/u.exec(this.name())?.[0].toUpperCase() ?? '?',
-  );
+  readonly initial = computed(() => initialOf(this.name()));
 }

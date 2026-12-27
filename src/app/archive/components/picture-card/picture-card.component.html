@@ -1,0 +1,14 @@
+@if (thumb() || !summary()) {
+  <app-archive-image
+    [path]="thumb()"
+    [season]="season()"
+    [fallback]="initial()"
+  />
+}
+<div class="text">
+  <span class="detail">{{ detail() }}</span>
+  <app-fiche-link class="stretched" [fiche]="fiche()" />
+  @if (!thumb() && summary()) {
+    <p>{{ summary() }}</p>
+  }
+</div>

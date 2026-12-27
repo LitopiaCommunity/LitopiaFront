@@ -1,9 +1,13 @@
-$aside-width: 20rem;
-
+// A light halo of the colour of the season, behind the title
 :host {
   display: flex;
   flex-direction: column;
   flex: 1;
+  background: linear-gradient(
+      color-mix(in srgb, var(--season-color, transparent) 22%, transparent),
+      transparent
+    )
+    top / 100% 26rem no-repeat;
 }
 
 .page {
@@ -12,7 +16,7 @@ $aside-width: 20rem;
   width: 100%;
   max-width: 1200px;
   margin: 0 auto;
-  padding: 1rem;
+  padding: 1rem 1rem 4rem;
   font-size: 1rem;
   line-height: 1.6;
 }
@@ -27,6 +31,7 @@ a {
   flex-wrap: wrap;
   align-items: center;
   gap: 0 1.5rem;
+  margin-bottom: 1rem;
   font-size: 0.9rem;
   line-height: 44px;
 
@@ -43,22 +48,35 @@ a {
     margin: 0 0.5rem;
     color: var(--litopia-text-soft);
   }
+
+  a:not(:hover) {
+    text-decoration: none;
+  }
 }
 
 .back {
   font-weight: 600;
-  text-decoration: none;
 }
 
-// The image, then the infobox, stay on the right of the text, whatever their heights
+// The second row takes the free height: the sections stay just under the title
 article {
-  display: flow-root;
+  display: grid;
+  grid-template: auto 1fr / minmax(0, 1fr) 20rem;
+  column-gap: 3rem;
+
+  // Nothing to put on the side
+  &:not(:has(> .aside > :not(:empty))) {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 .aside {
-  float: right;
-  clear: right;
-  width: $aside-width;
+  grid-column: 2;
+  grid-row: 1 / 3;
+}
+
+.aside > * {
+  display: block;
   margin-bottom: 1rem;
 
   &:empty {
@@ -66,59 +84,85 @@ article {
   }
 }
 
-article:has(> .aside:not(:empty)) > :is(header, .contents, .content) {
-  margin-right: $aside-width + 2rem;
-}
-
 .kicker {
-  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 0 0.25rem;
   color: var(--litopia-text-soft);
+  font-weight: 500;
+
+  &::before {
+    content: "";
+    width: 0.75rem;
+    height: 0.75rem;
+    border-radius: 50%;
+    background-color: var(--season-color, var(--litopia-primary));
+  }
 }
 
 h1 {
   margin: 0;
-  font-size: clamp(1.75rem, 4vw, 2.5rem);
-  line-height: 1.2;
+  font-size: clamp(2rem, 5vw, 3rem);
+  line-height: 1.15;
   font-weight: 600;
-  overflow-wrap: anywhere;
+  letter-spacing: -0.01em;
+  overflow-wrap: break-word;
+  text-wrap: balance;
+}
+
+.lead {
+  max-width: 60ch;
+  margin: 1.25rem 0 0;
+  font-size: 1.2rem;
+  line-height: 1.6;
 }
 
 .sentence {
   max-width: 70ch;
-  margin: 0.75rem 0 0;
+  margin: 1rem 0 0;
   color: var(--litopia-text-soft);
 }
 
-.contents {
-  margin-top: 1rem;
+// Under the infobox, then always in sight
+app-fiche-contents {
+  position: sticky;
+  top: 100px;
+}
 
-  summary {
-    min-height: 44px;
-    line-height: 44px;
-    font-weight: 600;
-    cursor: pointer;
-  }
-
-  ul {
-    margin: 0;
-    padding-left: 1.25rem;
-  }
-
-  li {
-    line-height: 2.25rem;
+@media screen and (max-width: 1000px) {
+  article {
+    grid-template-columns: minmax(0, 1fr) 16rem;
+    column-gap: 2rem;
   }
 }
 
+// One column: the image, the title, the infobox, the table of contents, the text
 @media screen and (max-width: 750px) {
-  .aside {
-    float: none;
-    width: auto;
-    margin-top: 1rem;
+  .top {
+    margin-bottom: 0.25rem;
   }
 
-  .contents a {
-    display: block;
-    line-height: 44px;
+  article {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .aside {
+    display: contents;
+  }
+
+  .aside > .image {
+    order: -1;
+  }
+
+  header {
+    margin-bottom: 1.5rem;
+  }
+
+  .lead {
+    margin-top: 1rem;
+    font-size: 1.1rem;
   }
 
   // The title is just below
@@ -126,7 +170,8 @@ h1 {
     display: none;
   }
 
-  article:has(> .aside:not(:empty)) > :is(header, .contents, .content) {
-    margin-right: 0;
+  app-fiche-contents {
+    position: static;
+    margin: 0;
   }
 }

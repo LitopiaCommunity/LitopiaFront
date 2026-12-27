@@ -6,7 +6,7 @@ import { ImageErrorDirective } from './image-error.directive';
 
 /**
  * An image of the archive. Its room is kept while it loads. Without an image, or if it cannot be
- * read, a banner of the colour of the season takes its place.
+ * read, a banner of the colour of the season takes its place: `season`, or else the one of the page.
  */
 @Component({
   selector: 'app-archive-image',
@@ -39,7 +39,7 @@ export class ArchiveImageComponent {
     const height = this.height();
     return width && height ? `${width} / ${height}` : '4 / 3';
   });
-  readonly bannerColor = computed(() => {
+  readonly seasonColor = computed(() => {
     const season = this.season();
     return season && SEASON_COLORS[season];
   });

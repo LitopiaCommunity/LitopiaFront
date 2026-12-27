@@ -20,7 +20,7 @@ describe('RichTextComponent', () => {
     );
 
     expect(element.textContent?.trim()).toBe(
-      '« La base de Loff, près du lac ».',
+      '«\u00a0La base de Loff, près du lac\u00a0».',
     );
     const link = element.querySelector('a');
     expect(link?.getAttribute('href')).toBe('/membre/loffguerrier');

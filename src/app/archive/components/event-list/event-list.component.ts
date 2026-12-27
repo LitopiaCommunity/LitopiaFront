@@ -3,7 +3,7 @@ import { RouterLink } from '@angular/router';
 import { EventCard } from '../../../apis/archive-api';
 import { ficheDate, machineDate } from '../../dates';
 import { fichePath } from '../../fiche-path';
-import { counted } from '../../french-text';
+import { counted, withNoBreakSpaces } from '../../french-text';
 import { isShownAt, Level } from '../../level';
 import { RefTable } from '../../refs';
 import { SEASON_COLORS } from '../../season-colors';
@@ -38,6 +38,7 @@ export class EventListComponent {
   protected readonly colors = SEASON_COLORS;
   protected readonly ficheDate = ficheDate;
   protected readonly machineDate = machineDate;
+  protected readonly withNoBreakSpaces = withNoBreakSpaces;
 
   protected pathOf(event: EventCard): string {
     return fichePath('event', event.slug);

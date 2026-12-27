@@ -14,6 +14,8 @@ import { ArchiveImageComponent } from '../archive-image/archive-image.component'
 })
 export class GalleryComponent {
   readonly media = input.required<readonly Media[]>();
+  /** The mediaCount of a view that only gives the best ones: « 24 images sur 385 ». */
+  readonly total = input(0);
 
   readonly shown = computed(() =>
     this.media().filter(({ kind }) => kind === 'image' || kind === 'video'),

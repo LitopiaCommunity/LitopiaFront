@@ -1,0 +1,79 @@
+:host {
+  display: block;
+  padding: 0.5rem 0 0 1rem;
+  font-size: 0.95rem;
+}
+
+// On a wide screen, only a title
+button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--litopia-text-soft);
+  font: inherit;
+  pointer-events: none;
+}
+
+ul {
+  margin: 0.25rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+a {
+  display: block;
+  padding-left: 0.75rem;
+  border-left: 3px solid var(--litopia-divider);
+  color: var(--litopia-text);
+  line-height: 2.25rem;
+  text-decoration: none;
+
+  &:hover {
+    border-color: var(--litopia-outline);
+    text-decoration: underline;
+  }
+
+  &[aria-current] {
+    border-color: var(--litopia-primary);
+    font-weight: 600;
+  }
+}
+
+@media screen and (max-width: 750px) {
+  :host {
+    padding: 0 1rem;
+    border-radius: 10px;
+    background-color: var(--litopia-card);
+  }
+
+  button {
+    width: 100%;
+    min-height: 44px;
+    color: var(--litopia-text);
+    font-weight: 600;
+    text-align: left;
+    pointer-events: auto;
+    cursor: pointer;
+
+    &::after {
+      content: "+";
+      float: right;
+    }
+
+    &[aria-expanded="true"]::after {
+      content: "−";
+    }
+  }
+
+  ul {
+    padding-bottom: 0.75rem;
+
+    &:not(.open) {
+      display: none;
+    }
+  }
+
+  a {
+    line-height: 44px;
+  }
+}

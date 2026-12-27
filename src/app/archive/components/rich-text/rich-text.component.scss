@@ -9,6 +9,11 @@ ul {
   margin: 0 0 1em;
 }
 
+p:last-child,
+ul:last-child {
+  margin-bottom: 0;
+}
+
 ul {
   padding-left: 1.25rem;
 }

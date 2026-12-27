@@ -1,0 +1,41 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  border-radius: 10px;
+  overflow: hidden;
+  background-color: var(--litopia-card);
+
+  &:hover {
+    background-color: var(--litopia-step-10);
+  }
+}
+
+app-archive-image {
+  overflow: hidden;
+  border-radius: 10px;
+  // The initial of a fiche without image
+  font-size: 2rem;
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  padding: 0.75rem;
+  font-weight: 500;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.detail,
+p {
+  color: var(--litopia-text-soft);
+  font-size: 0.85rem;
+  font-weight: 400;
+}
+
+p {
+  margin: 0.25rem 0 0;
+  line-height: 1.5;
+}

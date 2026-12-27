@@ -1,0 +1,27 @@
+@if (players().length > filterFrom) {
+  <div class="filter">
+    <input
+      type="search"
+      placeholder="Filtrer par pseudo"
+      aria-label="Filtrer par pseudo"
+      autocomplete="off"
+      [value]="search()"
+      (input)="search.set(searchBox.value)"
+      #searchBox
+    />
+    <span role="status">{{ result() }}</span>
+  </div>
+}
+<ul>
+  @for (player of found(); track player.id) {
+    <li [class.folded]="isFolded() && $index >= maxShown">
+      <app-player-head [name]="player.name" [mcUuid]="player.mcUuid" />
+      <app-fiche-link class="stretched" [fiche]="player" />
+    </li>
+  }
+</ul>
+@if (isFolded()) {
+  <button type="button" (click)="expanded.set(true)">
+    Voir les {{ players().length }} joueurs
+  </button>
+}

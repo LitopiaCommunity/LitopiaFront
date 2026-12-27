@@ -15,6 +15,8 @@
 
 app-archive-image {
   flex: 0 0 5rem;
+  // The initial of a fiche without image
+  font-size: 1.5rem;
 }
 
 app-player-head {
@@ -25,6 +27,7 @@ app-player-head {
   display: flex;
   flex-direction: column;
   min-width: 0;
+  line-height: 1.4;
   overflow-wrap: anywhere;
 }
 

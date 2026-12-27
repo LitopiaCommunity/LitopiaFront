@@ -1,4 +1,11 @@
-import { counted, enumerate, plainText, quoted } from './french-text';
+import {
+  counted,
+  enumerate,
+  plainText,
+  quoted,
+  simplified,
+  withNoBreakSpaces,
+} from './french-text';
 
 describe('les textes français', () => {
   it('accorde les nombres', () => {
@@ -30,5 +37,25 @@ describe('les textes français', () => {
     expect(
       plainText('La **base** de [_Alexiis_](alexiis),\n\n*face* à la `mer`.'),
     ).toBe('La base de _Alexiis_, face à la mer.');
+  });
+});
+
+describe('withNoBreakSpaces', () => {
+  it('garde les guillemets et la ponctuation avec leurs mots', () => {
+    expect(withNoBreakSpaces('il a dit : « Venez ! » et ils sont venus')).toBe(
+      'il a dit\u00a0: «\u00a0Venez\u00a0!\u00a0» et ils sont venus',
+    );
+  });
+
+  it('ne coupe pas un nombre, ni ne touche aux dates', () => {
+    expect(withNoBreakSpaces('de 5 000 à 40 000 blocs, le 28 06 2020')).toBe(
+      'de 5\u00a0000 à 40\u00a0000 blocs, le 28 06 2020',
+    );
+  });
+});
+
+describe('simplified', () => {
+  it('retire les accents et les majuscules', () => {
+    expect(simplified(' Mégà_Stunt ')).toBe('mega_stunt');
   });
 });
