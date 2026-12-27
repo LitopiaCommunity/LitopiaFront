@@ -45,7 +45,7 @@ describe('la fiche d’une saison', () => {
     const { page } = await render(SEASONS.rich);
 
     expect(texts(page, 'h2')).toEqual([
-      'Grands moments',
+      'Temps forts',
       'Histoire',
       'Chronologie',
       'Ils y étaient',
@@ -152,7 +152,7 @@ describe('la fiche d’une saison', () => {
     ]);
     expect(page.querySelector('blockquote')).toBeNull();
     expect(texts(page, 'h2')).toEqual([
-      'Grands moments',
+      'Temps forts',
       'Chronologie',
       'Ils y étaient',
       'Lieux',

@@ -12,7 +12,7 @@ import { isShownAt } from '../../archive/level';
 import { theWorld } from '../../archive/labels';
 import { freshRequest } from '../../utils/fresh-request';
 import { injectTransferred } from '../../utils/transferred';
-import { greatMoments } from './great-moments';
+import { greatMoments } from '../../archive/great-moments';
 import {
   publicProfile,
   SiteProfile,

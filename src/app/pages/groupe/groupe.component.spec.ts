@@ -49,7 +49,7 @@ describe('la fiche d’un groupe', () => {
     expect(texts(page, 'h2')).toEqual([
       'Présentation',
       'Membres',
-      'Grands moments',
+      'Temps forts',
       'Saison par saison',
       'Alliances et rivalités',
       'Chronologie',
@@ -83,7 +83,7 @@ describe('la fiche d’un groupe', () => {
 
     expect(texts(page, 'h2')).toEqual([
       'Présentation',
-      'Grand moment',
+      'Temps fort',
       'Chronologie',
       'Lieux',
       'Cité dans',

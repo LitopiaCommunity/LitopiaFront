@@ -55,7 +55,7 @@ import { picturedPlaces } from './buildings/pictured-places';
 import { CandidatureComponent } from './candidature/candidature.component';
 import { circleOf } from './circle';
 import { CircleComponent } from './circle/circle.component';
-import { greatMoments } from './great-moments';
+import { greatMoments } from '../../archive/great-moments';
 import { GroupsComponent } from './groups/groups.component';
 import { HeadlineComponent } from './headline/headline.component';
 import { MemberBannerComponent } from './member-banner/member-banner.component';

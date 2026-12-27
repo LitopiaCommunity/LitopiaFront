@@ -1,13 +1,12 @@
-import { EventCard } from '../../apis/archive-api';
+import { EventCard } from '../apis/archive-api';
 
 const MAX_MOMENTS = 4;
 /** Essential, or important. */
 const LAST_LEVEL = 2;
 
 /**
- * The few events of a player that are worth a large picture, by date. He took part in many great
- * events of the server: they are taken from as many seasons as possible, from his first one to his
- * last one, so that they tell his whole time on it.
+ * The few events of a player or a group that are worth a large picture, by date. They are taken from as
+ * many seasons as possible, from the first one to the last one, so that they tell a whole life.
  */
 export function greatMoments(events: readonly EventCard[]): EventCard[] {
   const candidates = events

@@ -6,7 +6,7 @@ import {
   withoutContacts,
 } from './candidature/candidature-html';
 import { circleOf } from './circle';
-import { greatMoments } from './great-moments';
+import { greatMoments } from '../../archive/great-moments';
 import { playerGroups } from './memberships';
 import {
   hasSeasonChart,

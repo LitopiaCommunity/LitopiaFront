@@ -51,7 +51,7 @@ import { RecentViews } from '../../archive/recent-views.service';
 import { refDetail, RefTable, refsOf, refTable } from '../../archive/refs';
 import { groupTrail } from '../../archive/trail';
 import { RevealDirective } from '../../motion/reveal.directive';
-import { greatMoments } from '../membre/great-moments';
+import { greatMoments } from '../../archive/great-moments';
 import { chaptersOf } from './group-chapters/group-chapters';
 import { GroupChaptersComponent } from './group-chapters/group-chapters.component';
 import { memberCards } from './group-members/group-members';
@@ -373,10 +373,10 @@ function firstLevelOf(
     : 'detaille';
 }
 
-/** « Grands moments » is not for minor events. */
+/** « Temps forts » is not for minor events. */
 function momentsTitleOf(moments: readonly EventCard[]): string {
   const name = moments.some(({ level }) => level <= 2)
-    ? ['Grand moment', 'Grands moments']
+    ? ['Temps fort', 'Temps forts']
     : ['Événement', 'Événements'];
   return name[moments.length === 1 ? 0 : 1];
 }
