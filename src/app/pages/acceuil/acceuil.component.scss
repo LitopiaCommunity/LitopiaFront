@@ -1,0 +1,4 @@
+// Its sections come in from the side: the page must not become wider meanwhile
+.page-content-container {
+  overflow-x: clip;
+}
