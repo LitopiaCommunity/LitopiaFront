@@ -51,7 +51,7 @@ const ALL_TABS: readonly NavTab[] = [
         path: '/archives',
         folders: ['archives'],
       },
-      { label: 'BlueMap', path: null, folders: [] },
+      { label: 'Carte 3D', path: null, folders: [] },
     ],
   },
   {

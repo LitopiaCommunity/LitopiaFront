@@ -181,6 +181,11 @@ article {
     grid-template: auto auto 1fr / minmax(0, 1fr) 22rem;
     padding-top: 1.25rem;
 
+    // As high as its text: beside a long infobox, the rest would be an empty panel
+    .intro {
+      align-self: start;
+    }
+
     .aside {
       grid-row: 1;
     }
@@ -221,11 +226,6 @@ article {
   &:empty {
     display: none;
   }
-}
-
-.wide .facts {
-  box-sizing: border-box;
-  height: 100%;
 }
 
 .lead {

@@ -139,7 +139,7 @@ describe('NavbarComponent', () => {
     ];
     const item = (text: string) =>
       items.find(({ textContent }) => textContent?.includes(text));
-    expect(item('BlueMap')?.getAttribute('href')).toBe(
+    expect(item('Carte 3D')?.getAttribute('href')).toBe(
       TestBed.inject(RuntimeConfigService).blueMapUrl,
     );
     item('Déconnexion')!.click();

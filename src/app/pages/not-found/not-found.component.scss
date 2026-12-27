@@ -1,8 +1,7 @@
 :host {
   display: block;
-  height: calc(100vh - 80px);
-  height: calc(100dvh - 80px);
-  overflow: hidden;
+  // The main box gives at least the height of the window: the page grows with its text
+  flex: 1;
   --not-found-sky-top: #101811;
   --not-found-sky-bottom: #1f2731;
   --not-found-sun: rgba(223, 155, 53, 0.9);
@@ -87,8 +86,7 @@
 .not-found-layout {
   position: relative;
   display: grid;
-  grid-template-rows: minmax(0, 1fr) auto;
-  height: 100%;
+  grid-template-rows: 1fr auto;
   min-height: 100%;
   overflow: hidden;
   background:
@@ -113,8 +111,6 @@
   position: relative;
   display: grid;
   place-items: center;
-  height: 100%;
-  min-height: 0;
   padding: clamp(16px, 3vw, 32px);
   overflow: hidden;
   isolation: isolate;
@@ -253,8 +249,6 @@
   align-items: start;
   gap: clamp(24px, 4vw, 56px);
   width: min(1260px, 100%);
-  height: 100%;
-  min-height: 0;
   padding: clamp(10px, 1.5vw, 18px) clamp(12px, 2vw, 24px) clamp(6px, 1vh, 12px);
 }
 
@@ -365,6 +359,7 @@
   --mat-filled-button-container-shape: 16px;
   --mat-outlined-button-container-shape: 16px;
   min-width: 0;
+  margin: 0;
   box-shadow: var(--not-found-shadow);
   transition:
     transform 0.2s ease,
@@ -1097,7 +1092,7 @@
 
 .status-board {
   position: absolute;
-  right: -50px;
+  right: 0;
   bottom: 68px;
   width: min(320px, 74%);
   padding: 18px 20px;
@@ -1176,13 +1171,6 @@
 }
 
 // The phone has a bar at the top and one at the bottom (see app.component.scss)
-@media screen and (max-width: 750px) {
-  :host {
-    height: calc(100vh - 120px);
-    height: calc(100dvh - 120px);
-  }
-}
-
 @media screen and (max-width: 1020px) {
   .not-found-page__shell {
     grid-template-columns: 1fr;
