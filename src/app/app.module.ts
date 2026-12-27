@@ -48,6 +48,7 @@ import { MatDialogModule } from '@angular/material/dialog';
 import { RuntimeConfigService } from './runtime-config.service';
 import { provideArchiveApi } from './apis/archive-api.provider';
 import { provideFrenchLocale } from './utils/french-locale';
+import { provideSearch } from './recherche/search.provider';
 
 @NgModule({
   declarations: [
@@ -104,6 +105,7 @@ import { provideFrenchLocale } from './utils/french-locale';
     },
     provideArchiveApi(),
     provideFrenchLocale(),
+    provideSearch(),
     provideHttpClient(withInterceptorsFromDi(), withFetch()),
     provideClientHydration(
       withHttpTransferCacheOptions({

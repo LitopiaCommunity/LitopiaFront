@@ -1,0 +1,44 @@
+:host {
+  --image-radius: 6px;
+
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+app-archive-image,
+app-player-head {
+  --image-height: 2.5rem;
+
+  flex: 0 0 4rem;
+}
+
+// As wide as the pictures, so that the names stay aligned
+app-player-head {
+  box-sizing: border-box;
+  height: 2.5rem;
+  padding-inline: 0.75rem;
+  font-size: 1rem;
+}
+
+.text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.name {
+  font-weight: 500;
+}
+
+.detail {
+  color: var(--litopia-text-soft);
+  font-size: 0.85rem;
+}
+
+app-badge {
+  flex: none;
+}

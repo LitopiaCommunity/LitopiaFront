@@ -1,0 +1,131 @@
+<div class="field">
+  <svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM16 16l5 5" />
+  </svg>
+  <input
+    type="text"
+    role="combobox"
+    aria-label="Rechercher dans l’archive"
+    aria-autocomplete="list"
+    aria-controls="search-options"
+    [attr.aria-expanded]="optionCount() > 0"
+    [attr.aria-activedescendant]="
+      optionCount() > 0 ? 'search-option-' + active() : null
+    "
+    placeholder="Joueur, lieu, saison, groupe…"
+    autocomplete="off"
+    autocapitalize="off"
+    spellcheck="false"
+    enterkeyhint="go"
+    cdkFocusInitial
+    [value]="query()"
+    (input)="query.set(field.value)"
+    (keydown)="onKeydown($event)"
+    #field
+  />
+  <button type="button" class="close" aria-label="Fermer" mat-dialog-close>
+    <svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M6 6l12 12M18 6L6 18" />
+    </svg>
+  </button>
+</div>
+
+<div class="results">
+  @if (failed()) {
+    <div class="message">
+      <p>L’archive ne répond pas pour le moment.</p>
+      <button type="button" class="retry" (click)="load(); field.focus()">
+        Réessayer
+      </button>
+    </div>
+  } @else if (index() && isSearching() && optionCount() === 0) {
+    <div class="message">
+      <p>
+        Aucune fiche ne correspond à
+        <strong>{{ quoted(query().trim()) }}</strong>.
+      </p>
+      <p class="hint">Un mot de moins ou une autre orthographe peut suffire.</p>
+    </div>
+  }
+
+  <!-- The mouse does not take the focus away from the field -->
+  <div
+    id="search-options"
+    role="listbox"
+    aria-label="Fiches"
+    tabindex="-1"
+    (mousedown)="$event.preventDefault()"
+  >
+    @for (section of sections(); track section.key) {
+      <div role="group" [attr.aria-labelledby]="'search-' + section.key">
+        <div class="heading" [id]="'search-' + section.key">
+          <app-badge [tone]="section.tone">{{ section.title }}</app-badge>
+          @if (section.count) {
+            <span class="count">{{ section.count }}</span>
+          }
+        </div>
+        @for (fiche of section.fiches; track fiche.path) {
+          <a
+            class="option"
+            role="option"
+            tabindex="-1"
+            [id]="'search-option-' + fiche.index"
+            [attr.aria-selected]="fiche.index === active()"
+            [routerLink]="fiche.path"
+            (click)="onFollow($event)"
+            (mousemove)="active.set(fiche.index)"
+            #option
+          >
+            <app-search-row
+              [row]="fiche"
+              [showType]="section.key === 'recent'"
+            />
+          </a>
+        }
+        @if (section.more; as more) {
+          <button
+            type="button"
+            class="option action"
+            role="option"
+            tabindex="-1"
+            [id]="'search-option-' + more.index"
+            [attr.aria-selected]="more.index === active()"
+            (click)="showMore(section.key)"
+            (mousemove)="active.set(more.index)"
+            #option
+          >
+            {{ more.label }}
+          </button>
+        }
+      </div>
+    }
+    @if (randomIndex() !== null) {
+      <button
+        type="button"
+        class="option action die"
+        role="option"
+        tabindex="-1"
+        [id]="'search-option-' + randomIndex()"
+        [attr.aria-selected]="randomIndex() === active()"
+        (click)="openRandomFiche()"
+        (mousemove)="active.set(randomIndex()!)"
+        #option
+      >
+        <svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path
+            d="M7 4h10a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3zM8.5 8.5h.01M15.5 8.5h.01M12 12h.01M8.5 15.5h.01M15.5 15.5h.01"
+          />
+        </svg>
+        Une fiche au hasard
+      </button>
+    }
+  </div>
+</div>
+
+<footer>
+  <span role="status">{{ status() }}</span>
+  <span class="keys" aria-hidden="true">
+    <kbd>↑</kbd><kbd>↓</kbd> choisir <kbd>Entrée</kbd> ouvrir
+    <kbd>Échap</kbd> fermer
+  </span>
+</footer>
