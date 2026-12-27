@@ -1,6 +1,7 @@
 import {
   Inject,
   Injectable,
+  NgZone,
   OnDestroy,
   PLATFORM_ID,
   Signal,
@@ -35,6 +36,7 @@ export class AuthenticationService implements OnDestroy {
     @Inject('WINDOWS') private windows: WindowWithIdleCallback,
     private readonly http: HttpClient,
     private readonly dialog: MatDialog,
+    private readonly zone: NgZone,
   ) {
     this.currentUserSubject = new BehaviorSubject<Partial<User>>({
       logged: false,
@@ -91,7 +93,10 @@ export class AuthenticationService implements OnDestroy {
     }
 
     this.windows?.addEventListener?.('load', startUpdate, { once: true });
-    this.windows?.setTimeout?.(startUpdate, 1500);
+    // Outside Angular: a pending timer would make the router ignore the jumps to a section
+    this.zone.runOutsideAngular(() =>
+      this.windows?.setTimeout?.(() => this.zone.run(startUpdate), 1500),
+    );
   }
 
   private deferUserStatusUpdate() {

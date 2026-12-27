@@ -1,5 +1,5 @@
 import type { Mock } from "vitest";
-import { PLATFORM_ID } from '@angular/core';
+import { NgZone, PLATFORM_ID } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient, withXhr } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting, } from '@angular/common/http/testing';
@@ -85,7 +85,7 @@ describe('AuthenticationService', () => {
             ],
         });
         httpMock = TestBed.inject(HttpTestingController);
-        return TestBed.inject(AuthenticationService);
+        return TestBed.inject(NgZone).run(() => TestBed.inject(AuthenticationService));
     }
 
     /** Attend qu'une requête vers `url` soit émise (les messages BroadcastChannel sont asynchrones). */
@@ -148,6 +148,15 @@ describe('AuthenticationService', () => {
             fakeWindow.runTimers();
             httpMock.expectOne('/api/auth/status').flush(discordUser);
             expect(service.currentUserValue.logged).toBe(true);
+        });
+
+        it('garde le filet de sécurité hors d’Angular, que le routeur attendrait', () => {
+            const setTimeout = vi.spyOn(fakeWindow, 'setTimeout').mockImplementation(() => {
+                expect(NgZone.isInAngularZone()).toBe(false);
+                return 0;
+            });
+            createService();
+            expect(setTimeout).toHaveBeenCalledOnce();
         });
 
         it('passe par requestIdleCallback quand la page est déjà chargée', () => {
