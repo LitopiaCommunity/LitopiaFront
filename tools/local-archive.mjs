@@ -5,7 +5,9 @@
  * Il ne peut rien écrire en production : seules les lectures (GET et HEAD) sont relayées,
  * et sans les cookies du navigateur.
  *
- *   node tools/local-archive.mjs <dossier>      http://localhost:4341 (ou PORT)
+ *   node tools/local-archive.mjs <dossier>             http://localhost:4341 (ou PORT)
+ *   node tools/local-archive.mjs <dossier> --offline   sans réseau : une archive réduite au dossier,
+ *                                                      un site sans aucun membre
  */
 import { readdirSync } from "node:fs";
 import { readFile } from "node:fs/promises";
@@ -25,11 +27,18 @@ const RELAYED_RESPONSE_HEADERS = [
   "location",
 ];
 
+/** Ce que répond LitopiaBack quand il ne connaît personne : une réponse 200, même pour un inconnu. */
+const OFFLINE_ANSWERS = new Map([
+  ["/api/users/by-roles", "[]"],
+  ["/api/users/by-nickname", ""],
+]);
+
 const port = Number(process.env.PORT || 4341);
-const [, , folderArgument] = process.argv;
+const [, , folderArgument, option] = process.argv;
+const offline = option === "--offline";
 
 if (!folderArgument) {
-  console.error("Usage : node tools/local-archive.mjs <dossier>");
+  console.error("Usage : node tools/local-archive.mjs <dossier> [--offline]");
   process.exit(1);
 }
 
@@ -62,6 +71,15 @@ async function sendLocalFile(file, res) {
     "Content-Length": content.length,
   });
   res.end(content);
+}
+
+function answerOffline(url, res) {
+  const answer = OFFLINE_ANSWERS.get(url.pathname);
+  if (answer === undefined) {
+    res.writeHead(404).end();
+    return;
+  }
+  res.writeHead(200, { "Content-Type": "application/json" }).end(answer);
 }
 
 async function relayToProduction(req, url, res) {
@@ -113,6 +131,8 @@ async function answer(req, res) {
   const file = localFileOf(url.pathname);
   if (file) {
     await sendLocalFile(file, res);
+  } else if (offline) {
+    answerOffline(url, res);
   } else {
     await relayToProduction(req, url, res);
   }
@@ -133,5 +153,9 @@ server.listen(port, "localhost", () => {
   console.log(
     `${localFiles.size} fichiers de ${folder} sur http://localhost:${port}${ARCHIVE_PREFIX}`,
   );
-  console.log(`Le reste de /api/ est lu sur ${PRODUCTION}.`);
+  console.log(
+    offline
+      ? "Aucune requête vers la production."
+      : `Le reste de /api/ est lu sur ${PRODUCTION}.`,
+  );
 });

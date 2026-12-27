@@ -1,0 +1,260 @@
+/**
+ * Contrôle le site construit : codes de réponse, redirections, cache, sitemaps, contenu des pages,
+ * et ce qu'il répond quand l'API est coupée. Sans réseau : l'archive est lue dans un dossier.
+ *
+ *   npm run build:ssr
+ *   node tools/check-site.mjs                        avec les données d'essai du dépôt
+ *   node tools/check-site.mjs <dossier>              avec d'autres vues de l'archive
+ *   node tools/check-site.mjs <dossier> --sitemap    et toutes les adresses des sitemaps
+ */
+import { spawn } from "node:child_process";
+import { existsSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { parseArgs } from "node:util";
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
+const SITE_SCRIPT = join(ROOT, "dist/LitopiaFront/server/server.mjs");
+const ARCHIVE_SCRIPT = join(ROOT, "tools/local-archive.mjs");
+const TEST_FOLDER = join(ROOT, "src/testing/archive");
+
+const ARCHIVE = "http://localhost:4351";
+const SITE = "http://localhost:4352";
+const SITE_WITHOUT_API = "http://localhost:4353";
+/** Personne n'écoute à cette adresse. */
+const NO_API = "http://localhost:4354";
+
+/** L'adresse publique, celle des liens canoniques et des sitemaps. */
+const PUBLIC_SITE = "https://litopia.fr";
+const START_TIMEOUT = 20_000;
+const MAX_PAGE_SIZE = 350 * 1024;
+
+const PAGES = ["/", "/archives", "/membres", "/reglement"];
+
+/** Adresse demandée → adresse de la page, en une seule redirection. */
+const REDIRECTS = {
+  "/archives/": "/archives",
+  "/evenements/c011": "/evenements/c011-a-qui-appartient-cette-ile",
+  "/evenements/c011/": "/evenements/c011-a-qui-appartient-cette-ile",
+  "/evenements/c011-ancien-titre":
+    "/evenements/c011-a-qui-appartient-cette-ile",
+  "/evenements/c055": "/evenements/c011-a-qui-appartient-cette-ile",
+  "/lieux/s2-maison-de-hobbit-de-mumix": "/lieux/s2-chez-mumix",
+  "/membre/miche-2-pain": "/membre/miette-2-pain",
+  "/membre/bushimizo": "/membre/wehttam1024",
+  "/membre/Dreidro": "/membre/dreidro",
+  "/membres/profile/Dreidro": "/membre/dreidro",
+  "/membres/profile/PEWI7": "/membre/PEWI7",
+  "/chroniques?niveau=tout": "/chroniques/recit?niveau=tout",
+  "/saisons": "/chroniques/recit",
+  "/evenements": "/chroniques/recit",
+  "/membre": "/membres",
+  "/communaute": "/membres",
+  "/nous-rejoindre": "/archives",
+  "/nous-rejoindre/1": "/archives",
+  "/nous-rejoindre/2": "/archives",
+  "/nous-rejoindre/3": "/archives",
+};
+
+const problems = [];
+
+function check(isRight, problem) {
+  if (!isRight) {
+    problems.push(problem);
+  }
+}
+
+function ask(url) {
+  return fetch(url, { redirect: "manual" });
+}
+
+// ---------- les contrôles ----------
+
+async function checkPage(path) {
+  const response = await ask(SITE + path);
+  const html = await response.text();
+  check(response.status === 200, `${path} répond ${response.status}`);
+  if (response.status !== 200) {
+    return;
+  }
+
+  const titles = html.match(/<h1[\s>]/g) ?? [];
+  check(titles.length === 1, `${path} a ${titles.length} titres h1`);
+
+  const canonical = /<link rel="canonical" href="([^"]*)"/.exec(html)?.[1];
+  check(
+    canonical === PUBLIC_SITE + path,
+    `${path} a pour adresse canonique ${canonical}`,
+  );
+
+  const jsonLd = /<script id="json-ld"[^>]*>(.*?)<\/script>/s.exec(html)?.[1];
+  check(!jsonLd || isJson(jsonLd), `${path} a un JSON-LD illisible`);
+
+  const size = Buffer.byteLength(html);
+  check(
+    size <= MAX_PAGE_SIZE,
+    `${path} pèse ${Math.round(size / 1024)} Ko, plus de ${MAX_PAGE_SIZE / 1024}`,
+  );
+}
+
+function isJson(text) {
+  try {
+    JSON.parse(text);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+async function checkCache(path) {
+  const response = await ask(SITE + path + "?une=autre-visite");
+  const cache = response.headers.get("x-page-cache");
+  check(cache === "HIT", `${path} est rendue une seconde fois`);
+}
+
+async function checkRedirect(from, to) {
+  const response = await ask(SITE + from);
+  const location = response.headers.get("location");
+  check(
+    response.status === 301 && location === to,
+    `${from} répond ${response.status} vers ${location}, au lieu de 301 vers ${to}`,
+  );
+  const target = await ask(SITE + to);
+  check(target.status !== 301, `${from} demande plus d'une redirection`);
+}
+
+async function checkMissingPage(path) {
+  const { status } = await ask(SITE + path);
+  check(status === 404, `${path} répond ${status} au lieu de 404`);
+}
+
+/** Toutes les adresses des sitemaps. */
+async function readSitemaps() {
+  const files = await readLocations("/sitemap.xml");
+  const paths = [];
+  for (const file of files) {
+    paths.push(...(await readLocations(file)));
+  }
+  check(
+    new Set(paths).size === paths.length,
+    "une adresse est deux fois dans les sitemaps",
+  );
+  return paths;
+}
+
+async function readLocations(sitemap) {
+  const response = await ask(SITE + sitemap);
+  const xml = await response.text();
+  const locations = [...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map(([, url]) => url);
+  check(
+    response.status === 200 && locations.length > 0,
+    `${sitemap} répond ${response.status}, avec ${locations.length} adresses`,
+  );
+  check(
+    locations.every((url) => url.startsWith(PUBLIC_SITE + "/")),
+    `${sitemap} a une adresse hors de ${PUBLIC_SITE}`,
+  );
+  return locations.map((url) => url.slice(PUBLIC_SITE.length));
+}
+
+/** Une panne n'est pas une absence : 503, jamais 404 ni page vide. */
+async function checkWithoutApi() {
+  for (const path of ["/evenements/c011", "/membres", "/sitemap.xml"]) {
+    const response = await ask(SITE_WITHOUT_API + path);
+    check(
+      response.status === 503 && response.headers.has("retry-after"),
+      `API coupée : ${path} répond ${response.status} au lieu de 503 avec Retry-After`,
+    );
+  }
+  const home = await ask(SITE_WITHOUT_API + "/");
+  check(home.status === 200, `API coupée : / répond ${home.status}`);
+}
+
+// ---------- les serveurs ----------
+
+const servers = [];
+
+function start(script, args, env) {
+  const server = spawn(process.execPath, [script, ...args], {
+    env: { ...process.env, ...env },
+    stdio: ["ignore", "ignore", "inherit"],
+  });
+  servers.push(server);
+}
+
+async function waitFor(url) {
+  const deadline = Date.now() + START_TIMEOUT;
+  while (Date.now() < deadline) {
+    try {
+      await ask(url);
+      return;
+    } catch {
+      await new Promise((resolve) => setTimeout(resolve, 200));
+    }
+  }
+  throw new Error(`${url} ne démarre pas`);
+}
+
+function portOf(url) {
+  return new URL(url).port;
+}
+
+async function startServers(folder) {
+  start(ARCHIVE_SCRIPT, [folder, "--offline"], { PORT: portOf(ARCHIVE) });
+  await waitFor(ARCHIVE);
+  start(SITE_SCRIPT, [], { PORT: portOf(SITE), API_BASE_PATH: ARCHIVE });
+  start(SITE_SCRIPT, [], {
+    PORT: portOf(SITE_WITHOUT_API),
+    API_BASE_PATH: NO_API,
+  });
+  await waitFor(SITE + "/robots.txt");
+  await waitFor(SITE_WITHOUT_API + "/robots.txt");
+}
+
+// ---------- le déroulé ----------
+
+async function checkSite(checkEverySitemapPage) {
+  for (const path of PAGES) {
+    await checkPage(path);
+    await checkCache(path);
+  }
+  for (const [from, to] of Object.entries(REDIRECTS)) {
+    await checkRedirect(from, to);
+  }
+  await checkMissingPage("/evenements/inconnu");
+  await checkMissingPage("/sitemaps/inconnu.xml");
+
+  const sitemapPaths = await readSitemaps();
+  if (checkEverySitemapPage) {
+    for (const path of sitemapPaths) {
+      await checkPage(path);
+    }
+  }
+  console.log(`${sitemapPaths.length} adresses dans les sitemaps.`);
+
+  await checkWithoutApi();
+}
+
+const { values, positionals } = parseArgs({
+  allowPositionals: true,
+  options: { sitemap: { type: "boolean", default: false } },
+});
+
+if (!existsSync(SITE_SCRIPT)) {
+  console.error("Le site n'est pas construit : npm run build:ssr");
+  process.exit(1);
+}
+
+try {
+  await startServers(positionals[0] ?? TEST_FOLDER);
+  await checkSite(values.sitemap);
+} finally {
+  servers.forEach((server) => server.kill());
+}
+
+if (problems.length > 0) {
+  console.error(`${problems.length} problèmes :\n- ${problems.join("\n- ")}`);
+  process.exitCode = 1;
+} else {
+  console.log("Le site construit répond comme prévu.");
+}

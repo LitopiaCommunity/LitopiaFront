@@ -38,3 +38,7 @@ jobs:
       - name: Build SSR
         if: ${{ !inputs.skip-build }}
         run: npm run build:ssr
+
+      - name: Check the built site
+        if: ${{ !inputs.skip-build }}
+        run: npm run check-site

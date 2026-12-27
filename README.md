@@ -40,8 +40,21 @@ Avec le site construit : `API_BASE_PATH=http://localhost:4341 npm run serve:ssr`
 npm run lint
 npm run test:ci
 npm run build:ssr
+npm run check-site        # contrôle le site construit, sans réseau
 npm run serve:ssr         # http://localhost:4000
 ```
+
+`check-site` vérifie les codes de réponse, les redirections, le cache, les sitemaps, et ce que répond le site quand l'API est coupée. Il lit les données d'essai de `src/testing/archive` ; `npm run check-site -- <dossier> --sitemap` contrôle toutes les pages avec d'autres données.
+
+## Le serveur
+
+`server.ts` assemble les modules de `src/server/`. `ng serve` ne passe pas par lui : pour les essayer, il faut le site construit.
+
+- **Index de l'archive** : `search.json`, gardé en mémoire et relu quand l'archive change (vérifié toutes les 5 minutes).
+- **Redirections** : une ancienne adresse, un identifiant seul ou un pseudo mènent en une 301 à l'adresse de la fiche.
+- **Cache** : une page rendue sert 10 minutes, ou jusqu'au prochain changement de l'archive. L'en-tête `X-Page-Cache` dit si elle en vient. Le serveur ne voit donc jamais les paramètres (`?…`) : ils ne s'appliquent que dans le navigateur.
+- **Panne** : une page qui n'a pas pu lire l'API répond 503, jamais 404, et n'est pas gardée.
+- **Sitemaps** : `/sitemap.xml` et `/sitemaps/<type>.xml`, écrits depuis l'index.
 
 ## Publier
 

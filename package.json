@@ -10,6 +10,7 @@
     "analyze:main": "node tools/analyze-stats.mjs main",
     "analyze:bundle": "npm run build:analyze && npm run analyze:main",
     "local-archive": "node tools/local-archive.mjs",
+    "check-site": "node tools/check-site.mjs",
     "start:local-archive": "ng serve --proxy-config proxy.local-archive.conf.json",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
