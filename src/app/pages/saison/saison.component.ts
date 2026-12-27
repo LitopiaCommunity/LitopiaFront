@@ -9,6 +9,10 @@ import {
   SeasonPage,
 } from '../../apis/archive-api';
 import { foundView, injectFichePage } from '../../archive/archive-page';
+import { activityOf } from '../../archive/components/activity-chart/activity';
+import { ActivityChartComponent } from '../../archive/components/activity-chart/activity-chart.component';
+import { AnecdoteCardComponent } from '../../archive/components/anecdote-card/anecdote-card.component';
+import { anecdotesOf } from '../../archive/components/anecdote-card/anecdotes';
 import { CitedInComponent } from '../../archive/components/cited-in/cited-in.component';
 import { CoverImageComponent } from '../../archive/components/cover-image/cover-image.component';
 import { EventListComponent } from '../../archive/components/event-list/event-list.component';
@@ -16,7 +20,10 @@ import { FicheChipsComponent } from '../../archive/components/fiche-chips/fiche-
 import { FicheFallbackComponent } from '../../archive/components/fiche-fallback/fiche-fallback.component';
 import { FicheLayoutComponent } from '../../archive/components/fiche-layout/fiche-layout.component';
 import { FicheSectionComponent } from '../../archive/components/fiche-section/fiche-section.component';
-import { GalleryComponent } from '../../archive/components/gallery/gallery.component';
+import {
+  GalleryComponent,
+  galleryMedia,
+} from '../../archive/components/gallery/gallery.component';
 import {
   Fact,
   Figure,
@@ -24,9 +31,13 @@ import {
 } from '../../archive/components/infobox/infobox.component';
 import { LevelSwitchComponent } from '../../archive/components/level-switch/level-switch.component';
 import { MomentListComponent } from '../../archive/components/moment-list/moment-list.component';
+import { NextChapterComponent } from '../../archive/components/next-chapter/next-chapter.component';
 import { PictureCardComponent } from '../../archive/components/picture-card/picture-card.component';
+import {
+  MIN_FAN,
+  PictureFanComponent,
+} from '../../archive/components/picture-fan/picture-fan.component';
 import { PlayerListComponent } from '../../archive/components/player-list/player-list.component';
-import { PreviousNextComponent } from '../../archive/components/previous-next/previous-next.component';
 import { RichTextComponent } from '../../archive/components/rich-text/rich-text.component';
 import { seasonPeriod, seasonYears } from '../../archive/dates';
 import { seasonSentence } from '../../archive/fact-sentence';
@@ -42,6 +53,7 @@ import { ofWorld, placeType } from '../../archive/labels';
 import { countAt, isShownAt, Level } from '../../archive/level';
 import { RefTable, refsOf, refTable } from '../../archive/refs';
 import { seasonTrail } from '../../archive/trail';
+import { RevealDirective } from '../../motion/reveal.directive';
 import { SeasonMapComponent } from './season-map/season-map.component';
 
 /** Up to this number of events, they are all shown, without a choice of level. */
@@ -56,6 +68,8 @@ const OPENING_CHOICES = 4;
 const MAX_FIRST_EVENTS = 12;
 /** Two rows of three. The others are on the page of the places of the season. */
 const MAX_PLACES = 6;
+/** The pictures that open the gallery, side by side. */
+const MAX_FAN = 7;
 
 /**
  * The page of a season, as a chapter: a large picture, the essential in one screen, the great
@@ -64,6 +78,8 @@ const MAX_PLACES = 6;
 @Component({
   selector: 'app-saison',
   imports: [
+    ActivityChartComponent,
+    AnecdoteCardComponent,
     CitedInComponent,
     CoverImageComponent,
     EventListComponent,
@@ -75,9 +91,11 @@ const MAX_PLACES = 6;
     InfoboxComponent,
     LevelSwitchComponent,
     MomentListComponent,
+    NextChapterComponent,
     PictureCardComponent,
+    PictureFanComponent,
     PlayerListComponent,
-    PreviousNextComponent,
+    RevealDirective,
     RichTextComponent,
     RouterLink,
     SeasonMapComponent,
@@ -109,6 +127,7 @@ export class SaisonComponent {
     );
     const pictures = openingFirst(view.media, moments);
     const storyImage = storyImageOf(pictures, moments);
+    const imageCount = galleryMedia(view.media).length;
     return {
       ...view,
       table: refs,
@@ -126,6 +145,9 @@ export class SaisonComponent {
         pictures[storyImage]?.thumb,
         ...moments.map(({ thumb }) => thumb),
       ]),
+      fanSize: imageCount < MIN_FAN ? 0 : Math.min(MAX_FAN, imageCount),
+      anecdotes: anecdotesOf(view.events),
+      months: hasTimeline ? activityOf(view.events) : [],
       timeline: hasTimeline ? undatedLast(view.events) : [],
       hasLevels: view.events.length > FEW_EVENTS,
       firstLevel: isDetailUseful ? ('detaille' as const) : ('tout' as const),
@@ -145,6 +167,16 @@ export class SaisonComponent {
   // Another season starts again with its own level
   readonly level = linkedSignal<Level>(
     () => this.fiche()?.firstLevel ?? 'detaille',
+  );
+
+  /** The month chosen on the chart. Another level, or another season, shows them all again. */
+  readonly month = linkedSignal<unknown, string | null>({
+    source: () => [this.fiche(), this.level()],
+    computation: () => null,
+  });
+  /** All its events, whatever their level: that is what its bar counts. */
+  readonly monthEvents = computed(
+    () => this.fiche()?.months.find(({ id }) => id === this.month())?.events,
   );
 
   protected readonly formatNumber = formatNumber;

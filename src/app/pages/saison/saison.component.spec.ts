@@ -75,7 +75,7 @@ describe('la fiche d’une saison', () => {
     expect(page.querySelector('.all-places')!.getAttribute('href')).toBe(
       '/lieux/monde/s4',
     );
-    expect(texts(page, 'app-previous-next a')).toEqual([
+    expect(texts(page, 'app-next-chapter a')).toEqual([
       'LitoronaVirus',
       'Better MC',
     ]);
@@ -94,6 +94,34 @@ describe('la fiche d’une saison', () => {
     page.querySelector<HTMLButtonElement>('app-level-switch button')!.click();
     harness.detectChanges();
     expect(counts()).toEqual([6, 200]);
+  });
+
+  it('ne montre que les événements du mois choisi, de tous les niveaux', async () => {
+    const { harness, page } = await render(SEASONS.rich);
+    const shown = () => page.querySelectorAll('.timeline li').length;
+    page
+      .querySelectorAll<HTMLButtonElement>(
+        'app-activity-chart .column button',
+      )[1]
+      .click();
+    harness.detectChanges();
+    expect(shown()).toBe(41);
+    expect(page.querySelector('app-event-list details')).toBeNull();
+
+    page
+      .querySelector<HTMLButtonElement>('app-activity-chart .legend button')!
+      .click();
+    harness.detectChanges();
+    expect(shown()).toBe(23);
+  });
+
+  it('se passe de graphique et d’anecdotes quand elle a peu d’événements', async () => {
+    const { page } = await render({
+      ...SEASONS.rich,
+      events: SEASONS.rich.events.slice(0, 12),
+    });
+    expect(page.querySelector('app-activity-chart')).toBeNull();
+    expect(page.querySelector('app-anecdote-card')).toBeNull();
   });
 
   it('sans histoire ni résumé, commence par la description', async () => {
@@ -146,7 +174,10 @@ describe('la fiche d’une saison', () => {
     // The gallery does not begin with it again
     const first = page.querySelector('app-gallery a')!.getAttribute('href');
     expect(first).not.toContain(media[1].src);
-    expect(page.querySelectorAll('app-gallery li').length).toBe(media.length);
+    // The fan has the first pictures, the grid the others
+    const count = (list: string) => page.querySelectorAll(`${list} li`).length;
+    expect(count('app-picture-fan')).toBe(7);
+    expect(count('app-gallery')).toBe(media.length - 7);
   });
 
   it('garde l’image de la saison quand on ignore la taille des autres', async () => {

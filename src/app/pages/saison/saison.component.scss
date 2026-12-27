@@ -50,6 +50,14 @@ h3 {
   }
 }
 
+app-anecdote-card {
+  margin: 1.5rem 0;
+}
+
+app-picture-fan:has(+ app-gallery li) {
+  margin-bottom: 1.25rem;
+}
+
 .places {
   display: grid;
   grid-template-columns: repeat(3, 1fr);

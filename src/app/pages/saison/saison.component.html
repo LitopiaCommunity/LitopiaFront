@@ -17,6 +17,9 @@
         <figcaption>Sa présentation d’époque, sur le site</figcaption>
       </figure>
     }
+    @if (fiche.anecdotes.length > 0) {
+      <app-anecdote-card ficheIntro [anecdotes]="fiche.anecdotes" />
+    }
     <app-infobox ficheInfobox [figures]="fiche.figures" [facts]="fiche.facts">
       @if (fiche.season.map; as map) {
         <app-season-map [map]="map" [mcVersion]="fiche.season.mcVersion" />
@@ -25,7 +28,7 @@
 
     @if (fiche.moments.length > 0) {
       <app-fiche-section plain anchor="moments" title="Grands moments">
-        <app-moment-list [events]="fiche.moments" />
+        <app-moment-list threaded [events]="fiche.moments" />
       </app-fiche-section>
     }
     @if (fiche.season.story; as text) {
@@ -47,20 +50,29 @@
       </app-fiche-section>
     }
     @if (fiche.timeline.length > 0) {
-      <app-fiche-section anchor="chronologie" title="Chronologie">
+      <app-fiche-section tinted anchor="chronologie" title="Chronologie">
         @if (fiche.hasLevels) {
+          <!-- A month shows all its events, whatever their level -->
           <app-level-switch
             sectionTool
+            [style.visibility]="month() ? 'hidden' : null"
             [(level)]="level"
             [levelCounts]="fiche.levelCounts"
           />
         }
-        <app-event-list
-          compact
-          [events]="fiche.timeline"
-          [level]="fiche.hasLevels ? level() : 'tout'"
-          [max]="fiche.maxEvents"
-        />
+        @if (fiche.months.length > 0) {
+          <app-activity-chart [months]="fiche.months" [(month)]="month" />
+        }
+        @if (monthEvents(); as events) {
+          <app-event-list compact [events]="events" />
+        } @else {
+          <app-event-list
+            compact
+            [events]="fiche.timeline"
+            [level]="fiche.hasLevels ? level() : 'tout'"
+            [max]="fiche.maxEvents"
+          />
+        }
       </app-fiche-section>
     }
     @if (fiche.playerRefs.length > 0) {
@@ -87,7 +99,7 @@
       >
         <ul class="places">
           @for (place of fiche.placeRefs; track place.id) {
-            <li>
+            <li appReveal [revealOrder]="$index % 3">
               <app-picture-card
                 [fiche]="place"
                 [thumb]="place.thumb"
@@ -106,11 +118,19 @@
     }
     @if (fiche.media.length > 0) {
       <app-fiche-section
+        tinted
         anchor="galerie"
         title="Galerie"
         [badge]="formatNumber(fiche.mediaCount)"
       >
-        <app-gallery [media]="fiche.gallery" [total]="fiche.mediaCount" />
+        @if (fiche.fanSize > 0) {
+          <app-picture-fan [media]="fiche.gallery" [count]="fiche.fanSize" />
+        }
+        <app-gallery
+          [media]="fiche.gallery"
+          [skip]="fiche.fanSize"
+          [total]="fiche.mediaCount"
+        />
       </app-fiche-section>
     }
     @if (fiche.citing.length > 0) {
@@ -118,11 +138,10 @@
         <app-cited-in [fiches]="fiche.citing" />
       </app-fiche-section>
     }
-    <app-previous-next
-      previousLabel="Saison précédente"
-      nextLabel="Saison suivante"
+    <app-next-chapter
       [previous]="fiche.previousRef"
       [next]="fiche.nextRef"
+      [players]="fiche.playerRefs"
     />
   </app-fiche-layout>
 } @else {
