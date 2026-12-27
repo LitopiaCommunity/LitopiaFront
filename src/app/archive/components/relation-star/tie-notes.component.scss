@@ -1,0 +1,26 @@
+:host {
+  display: grid;
+  gap: 0.5rem;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+p {
+  margin: 0;
+}
+
+.kind {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 0.4rem;
+}
+
+strong {
+  font-weight: 600;
+}
+
+.seasons {
+  color: var(--litopia-text-soft);
+  font-size: 0.85rem;
+}

@@ -1,0 +1,145 @@
+<div class="legend" role="group" aria-label="Type de lien">
+  @for (choice of types(); track choice.type) {
+    <button
+      type="button"
+      [style.--type]="'var(--litopia-tie-' + choice.type + ')'"
+      [attr.aria-pressed]="filter()?.type === choice.type"
+      (click)="toggleType(choice.type)"
+    >
+      <app-tie-icon [type]="choice.type" />
+      {{ choice.label }} <span>{{ choice.count }}</span>
+    </button>
+  }
+  @if (hasGuesses()) {
+    <p class="guess">Lien probable</p>
+  }
+</div>
+@if (seasons().length > 0) {
+  <app-type-filter
+    label="Saison"
+    [choices]="seasons()"
+    [total]="people().length"
+    [type]="chosen()"
+    (typeChange)="chooseSeason($event)"
+  />
+}
+
+<div
+  class="star"
+  appStarEntrance
+  [style.--wide-width.px]="wide().maxWidth"
+  [style.--wide-height.px]="wide().height"
+  [style.--wide-label.px]="wide().maxLabel"
+  [style.--narrow-width.px]="narrow().maxWidth"
+  [style.--narrow-height.px]="narrow().height"
+  [style.--narrow-label.px]="narrow().maxLabel"
+>
+  <svg
+    class="lines wide"
+    aria-hidden="true"
+    preserveAspectRatio="none"
+    [attr.viewBox]="wide().viewBox"
+  >
+    @for (line of wide().lines; track line.person + line.type) {
+      <line
+        [class.guess]="line.isGuess"
+        [class.active]="line.person === active()"
+        [class.faded]="isLineFaded(line)"
+        [attr.data-type]="line.type"
+        [attr.x1]="line.x1"
+        [attr.y1]="line.y1"
+        [attr.x2]="line.x2"
+        [attr.y2]="line.y2"
+      />
+    }
+  </svg>
+  <svg
+    class="lines narrow"
+    aria-hidden="true"
+    preserveAspectRatio="none"
+    [attr.viewBox]="narrow().viewBox"
+  >
+    @for (line of narrow().lines; track line.person + line.type) {
+      <line
+        [class.guess]="line.isGuess"
+        [class.active]="line.person === active()"
+        [class.faded]="isLineFaded(line)"
+        [attr.data-type]="line.type"
+        [attr.x1]="line.x1"
+        [attr.y1]="line.y1"
+        [attr.x2]="line.x2"
+        [attr.y2]="line.y2"
+      />
+    }
+  </svg>
+
+  <div class="centre">
+    <app-player-head
+      [name]="relations().player.name"
+      [mcUuid]="relations().player.mcUuid"
+    />
+    <strong>{{ relations().player.name }}</strong>
+  </div>
+
+  <ul #list [attr.aria-label]="'Les relations de ' + relations().player.name">
+    @for (node of nodes(); track node.person.player.id) {
+      <li
+        [style]="node.style"
+        [class.wide-above]="node.wide.labelAbove"
+        [class.narrow-above]="node.narrow?.labelAbove"
+        [class.left-out]="!node.narrow"
+        [class.faded]="isFaded(node.person)"
+        [class.active]="node.person.player.id === active()"
+        [attr.data-person]="node.person.player.id"
+        (mouseenter)="pointed.set(node.person.player.id)"
+        (mouseleave)="pointed.set(null)"
+        (focusin)="pointed.set(node.person.player.id)"
+        (focusout)="pointed.set(null)"
+      >
+        <a
+          [routerLink]="node.path"
+          [appFichePreview]="node.person.player"
+          [previewTies]="node.person.ties"
+          [attr.aria-description]="node.sentence"
+          (pointerdown)="onPointerDown($event)"
+        >
+          <span class="head">
+            <app-player-head
+              [name]="node.person.player.name"
+              [mcUuid]="node.person.player.mcUuid"
+            />
+            <span class="icons">
+              @for (type of node.types; track type) {
+                <app-tie-icon [type]="type" />
+              }
+            </span>
+          </span>
+          <span class="name">{{ node.person.player.name }}</span>
+        </a>
+      </li>
+    }
+  </ul>
+</div>
+@if (leftOut() > 0) {
+  <button type="button" class="others" (click)="showAll.emit()">
+    et {{ counted(leftOut(), "autre") }}
+  </button>
+}
+
+<div class="touched" aria-live="polite">
+  @if (touchedPerson(); as person) {
+    <div>
+      <p>{{ person.player.name }}</p>
+      <app-tie-notes [ties]="person.ties" />
+      <a [routerLink]="pathOf(person)">Voir sa fiche</a>
+    </div>
+  }
+</div>
+<p class="caption">
+  Plus une tête est grande, plus
+  {{
+    countsEvents()
+      ? "les événements partagés sont nombreux."
+      : "les saisons partagées sont nombreuses."
+  }}
+</p>

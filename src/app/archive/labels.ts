@@ -174,6 +174,16 @@ export const PLAYER_LINKS: Record<PlayerLinkType, string> = {
   ennemi: 'Ennemis',
 };
 
+/** What someone is for a player. */
+export const PLAYER_TIES: Record<PlayerLinkType, string> = {
+  coequipier: 'Coéquipier',
+  ami: 'Ami',
+  amour: 'Amour',
+  famille: 'Famille',
+  rival: 'Rival',
+  ennemi: 'Ennemi',
+};
+
 /**
  * The titles of the lists of linked groups. The archive often writes the same link on both fiches
  * (« filiale » on the company and on its branch): these words do not say which one came first.

@@ -4,6 +4,8 @@ import { SEASONS } from '../../../../testing/archive/views';
 import { FicheRef } from '../../../apis/archive-api';
 import { eventRef, refTable } from '../../refs';
 import { FicheLinkComponent } from '../fiche-link/fiche-link.component';
+import { Tie } from '../relation-star/relations';
+import { FichePreviewService } from './fiche-preview.service';
 
 const REFS = refTable(SEASONS.rich.refs);
 const PLACE = REFS.get('s4-spawn')!;
@@ -37,6 +39,25 @@ afterEach(() => {
 });
 
 describe('l’aperçu d’une fiche', () => {
+  it('dit ce qui lie deux joueurs', () => {
+    const link = document.createElement('a');
+    const tie: Tie = {
+      type: 'ami',
+      seasonIds: ['s4'],
+      seasonNames: ['Saison 4'],
+      note: 'Voisins depuis le premier jour.',
+      isGuess: false,
+    };
+    TestBed.inject(FichePreviewService).openSoon(link, {
+      fiche: PLAYER,
+      ties: [tie],
+    });
+    vi.advanceTimersByTime(400);
+    expect(text()).toContain('AmiSaison 4');
+    expect(text()).toContain('Voisins depuis le premier jour.');
+    TestBed.inject(FichePreviewService).close();
+  });
+
   it('s’ouvre quand la souris reste sur le lien, et se ferme quand elle part', () => {
     const { link } = renderLink(PLACE);
     point(link, 'pointerenter');
