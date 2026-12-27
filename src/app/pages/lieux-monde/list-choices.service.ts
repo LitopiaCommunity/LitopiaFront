@@ -4,8 +4,10 @@ import { Injectable } from '@angular/core';
 export interface ListChoices {
   type: string | null;
   search: string;
-  /** The number of cards shown. */
-  shown: number;
+  /** How many times he asked for more cards. */
+  steps: number;
+  /** Whether he asked for all the sets, and not only for the first ones. */
+  allSets: boolean;
   /** How far down the page he was when he left it. */
   leftAt?: number;
 }

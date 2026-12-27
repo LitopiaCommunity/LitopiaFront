@@ -5,24 +5,30 @@ import { RouterTestingHarness } from '@angular/router/testing';
 import { AppTestingModule } from '../../../testing/app-testing.module';
 import { WORLDS } from '../../../testing/archive/views';
 import { WorldPage } from '../../apis/archive-api';
+import { PlaceTree } from '../../archive/place-tree';
 import { ARCHIVE_ROUTES } from '../../archive/archive.routes';
 
-function flush(view: WorldPage) {
-  TestBed.inject(HttpTestingController)
+/** The tree is asked for once by world: a second visit already has it. */
+function flush(view: WorldPage, tree: PlaceTree = {}) {
+  const http = TestBed.inject(HttpTestingController);
+  http
+    .match(({ url }) => url.startsWith('/arborescences/'))
+    .forEach((request) => request.flush(tree));
+  http
     .expectOne((request) => request.url.includes('/v1/pages/worlds/'))
     .flush(view);
 }
 
-async function render(view: WorldPage) {
+async function render(view: WorldPage, tree?: PlaceTree) {
   const harness = await RouterTestingHarness.create(
     `/lieux/monde/${view.world.id}`,
   );
-  flush(view);
+  flush(view, tree);
   harness.detectChanges();
   return { harness, page: harness.routeNativeElement! };
 }
 
-/** Sixty places, one out of three being a farm. */
+/** Sixty places, one out of three being a farm, and a village. */
 function largeWorld(): WorldPage {
   const [model] = WORLDS.rich.refs;
   const refs = Array.from({ length: 60 }, (_, index) => ({
@@ -30,13 +36,21 @@ function largeWorld(): WorldPage {
     id: `lieu-${index}`,
     slug: `lieu-${index}`,
     name: `Lieu ${index}`,
-    kind: index % 3 === 0 ? 'ferme' : 'base',
+    kind: index === 1 ? 'village' : index % 3 === 0 ? 'ferme' : 'base',
   }));
   return { ...WORLDS.rich, refs, places: refs.map(({ id }) => id) };
 }
 
+/** A village with a district, and two bases with annexes. */
+const TREE: PlaceTree = {
+  'lieu-1': ['lieu-10', 'lieu-11'],
+  'lieu-10': ['lieu-13'],
+  'lieu-4': ['lieu-14', 'lieu-16'],
+  'lieu-7': ['lieu-17'],
+};
+
 const cardCount = (page: HTMLElement) =>
-  page.querySelectorAll('.cards li').length;
+  page.querySelectorAll('.cards li, .small-cards li').length;
 
 const button = (page: HTMLElement, text: string) =>
   [...page.querySelectorAll('button')].find((found) =>
@@ -107,6 +121,48 @@ describe('les lieux d’un monde', () => {
     flush(largeWorld());
     harness.detectChanges();
     expect(cardCount(harness.routeNativeElement!)).toBe(20);
+  });
+
+  it('sépare les ensembles des lieux isolés', async () => {
+    const { harness, page } = await render(largeWorld(), TREE);
+    const titles = (selector: string) =>
+      [...page.querySelectorAll(`${selector} app-place-set-card a`)].map(
+        (link) => link.textContent,
+      );
+
+    // The village is kept apart from the bases, the largest set comes first
+    expect(titles('#villes')).toEqual(['Lieu 1']);
+    expect(titles('#ensembles')).toEqual(['Lieu 4', 'Lieu 7']);
+    expect(page.querySelector('#villes .count')!.textContent).toContain('3');
+    // 60 places, less three sets and the six that they hold
+    expect(page.querySelector('#isoles app-badge')!.textContent).toBe('51');
+    expect(cardCount(page)).toBe(12);
+
+    button(page, 'Voir 24 lieux de plus').click();
+    harness.detectChanges();
+    expect(cardCount(page)).toBe(36);
+  });
+
+  it('cherche aussi dans les ensembles, et dit lequel', async () => {
+    const { harness, page } = await render(largeWorld(), TREE);
+    const search = page.querySelector('input')!;
+    search.value = 'lieu 13';
+    search.dispatchEvent(new Event('input'));
+    harness.detectChanges();
+
+    expect(cardCount(page)).toBe(1);
+    expect(page.querySelector('.results .detail')!.textContent).toBe(
+      'Base · Lieu 10',
+    );
+    expect(page.querySelector('#villes, #isoles')).toBeNull();
+  });
+
+  it('range tous les noms sous leur ensemble', async () => {
+    const { page } = await render(largeWorld(), TREE);
+
+    expect(page.querySelectorAll('details li').length).toBe(60);
+    const inner = [...page.querySelectorAll('details li li li a')];
+    expect(inner.map((link) => link.textContent)).toEqual(['Lieu 13']);
   });
 
   it('ne propose pas de fiche pour un serveur créatif', async () => {

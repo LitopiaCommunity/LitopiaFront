@@ -1,26 +1,11 @@
-import { FicheRef, PlaceType } from '../../apis/archive-api';
+import { FicheRef } from '../../apis/archive-api';
 import {
   countTypes,
   TypeChoice,
 } from '../../archive/components/type-filter/type-filter.component';
 import { simplified } from '../../archive/french-text';
-import { placeType } from '../../archive/labels';
+import { placeTypePlural } from '../../archive/labels';
 import { picturedFirst } from '../../archive/refs';
-
-const PLACE_TYPES_PLURAL: Record<PlaceType, string> = {
-  base: 'Bases',
-  ville: 'Villes',
-  village: 'Villages',
-  shop: 'Boutiques',
-  'quartier-commercant': 'Quartiers commerçants',
-  monument: 'Monuments',
-  ferme: 'Fermes',
-  infrastructure: 'Infrastructures',
-  spawn: 'Spawns',
-  'lieu-event': 'Lieux d’événement',
-  naturel: 'Lieux naturels',
-  autre: 'Autres',
-};
 
 /** What a visitor looks for first in a world: where the players gathered, then what they built. */
 const FIRST_TYPES: readonly (string | null)[] = [
@@ -46,7 +31,7 @@ export function mainPlacesFirst(places: readonly FicheRef[]): FicheRef[] {
 export function typeChoices(places: readonly FicheRef[]): TypeChoice[] {
   return countTypes(
     places.map(({ kind }) => kind ?? 'autre'),
-    (type) => PLACE_TYPES_PLURAL[type as PlaceType] ?? placeType(type).label,
+    placeTypePlural,
   );
 }
 

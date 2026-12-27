@@ -6,6 +6,14 @@ summary {
   @include surfaces.pill-button;
 }
 
+// As the layout does for the picture that it puts there itself
+@media screen and (min-width: 751px) {
+  app-banner-image {
+    position: absolute;
+    inset: 0;
+  }
+}
+
 .season {
   align-self: start;
   margin-top: 1rem;
@@ -19,49 +27,43 @@ ul {
 
 .cards {
   @include surfaces.picture-grid;
+}
 
+.small-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+  gap: 0.75rem;
+
+  .cards + & {
+    margin-top: 1rem;
+  }
+}
+
+.sets {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+  gap: 1.25rem 1rem;
+}
+
+.main {
+  grid-column: 1 / -1;
+}
+
+app-place-filters,
+.results {
   margin-top: 1.25rem;
 }
 
-app-place-filters {
-  margin-top: 1.25rem;
-}
-
-app-picture-card {
+app-picture-card,
+app-place-set-card,
+app-fiche-card {
+  box-sizing: border-box;
   height: 100%;
 }
 
-.next {
-  margin-top: 1.25rem;
-}
-
+.next,
 details {
   margin-top: 1.25rem;
-
-  ul {
-    @include surfaces.panel;
-
-    columns: 3;
-    column-gap: 2rem;
-    margin-top: 1rem;
-    padding: 1.25rem 1.5rem;
-  }
-
-  li {
-    break-inside: avoid;
-    padding: 0.2rem 0;
-    line-height: 1.5;
-    overflow-wrap: anywhere;
-  }
-
-  a {
-    color: var(--litopia-link-place);
-    text-underline-offset: 0.2em;
-
-    &:not(:hover) {
-      text-decoration: none;
-    }
-  }
 }
 
 // The small triangle of Safari
@@ -73,27 +75,18 @@ summary::-webkit-details-marker {
   .cards {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-
-  details ul {
-    columns: 2;
-  }
 }
 
 @media screen and (max-width: 750px) {
+  .sets {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+
   .next,
   summary {
     justify-content: center;
     width: 100%;
-  }
-
-  details ul {
-    columns: 1;
-    padding: 0.5rem 1rem;
-  }
-
-  // Easier to touch
-  details a {
-    display: block;
-    padding: 0.55rem 0;
+    text-align: center;
   }
 }

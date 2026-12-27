@@ -1,0 +1,39 @@
+<ng-template #names let-branches>
+  <ul>
+    @for (branch of branches; track branch.place.id) {
+      <li>
+        <a [routerLink]="fichePath('place', branch.place.slug)">{{
+          typeset(branch.place.name)
+        }}</a>
+        @if (branch.branches.length > 0) {
+          <span class="count">{{ formatNumber(branch.count) }}</span>
+          <ng-container
+            [ngTemplateOutlet]="names"
+            [ngTemplateOutletContext]="{ $implicit: branch.branches }"
+          />
+        }
+      </li>
+    }
+  </ul>
+</ng-template>
+
+<div class="sets">
+  <ng-container
+    [ngTemplateOutlet]="names"
+    [ngTemplateOutletContext]="{ $implicit: sets() }"
+  />
+</div>
+@if (alone().length > 0) {
+  @if (sets().length > 0) {
+    <h3>Lieux isolés</h3>
+  }
+  <ul class="alone">
+    @for (place of alone(); track place.id) {
+      <li>
+        <a [routerLink]="fichePath('place', place.slug)">{{
+          typeset(place.name)
+        }}</a>
+      </li>
+    }
+  </ul>
+}

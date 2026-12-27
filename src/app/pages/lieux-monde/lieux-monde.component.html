@@ -1,20 +1,32 @@
 @if (fiche(); as fiche) {
   <app-fiche-layout
+    barContents
+    [banner]="fiche.banner"
+    kicker="Lieux"
+    tone="place"
     [title]="fiche.title"
     [trail]="fiche.trail"
     [lead]="fiche.sentence"
     [season]="fiche.season"
   >
+    @if (fiche.hasMosaic) {
+      <app-place-mosaic ficheBanner [places]="fiche.byName" />
+    } @else {
+      <app-banner-image ficheBanner [media]="fiche.banner" />
+    }
     @if (fiche.seasonPath; as path) {
       <a ficheIntro class="season" [routerLink]="path">
         Découvrir {{ fiche.seasonName }}
       </a>
     }
+    @if (fiche.figures.length > 0) {
+      <app-infobox ficheInfobox [figures]="fiche.figures" [facts]="[]" />
+    }
 
     @if (fiche.types.length > 0) {
       <app-place-filters
         [types]="fiche.types"
-        [total]="fiche.places.length"
+        [total]="fiche.byName.length"
         [found]="found().length"
         [type]="choices().type"
         [search]="choices().search"
@@ -22,36 +34,116 @@
       />
     }
 
-    <ul class="cards">
-      @for (place of shown(); track place.id) {
-        <li>
-          <app-picture-card
-            [fiche]="place"
-            [thumb]="place.thumb"
-            [season]="place.season"
-            [detail]="placeType(place.kind).label"
-          />
-        </li>
+    @if (isFiltering()) {
+      <!-- Wherever they are: each one says which place holds it -->
+      <div class="results">
+        <ng-container [ngTemplateOutlet]="cards" />
+      </div>
+    } @else {
+      @if (fiche.towns.length > 0) {
+        <app-fiche-section
+          plain
+          anchor="villes"
+          [title]="fiche.townsTitle"
+          [badge]="formatNumber(fiche.towns.length)"
+        >
+          <ul class="sets">
+            @for (set of fiche.towns; track set.place.id) {
+              <li
+                appReveal
+                [revealOrder]="$index % 3"
+                [class.main]="$first && fiche.hasMainTown"
+              >
+                <app-place-set-card
+                  [set]="set"
+                  [large]="$first && fiche.hasMainTown"
+                  [seen]="fiche.banner[0]?.thumb"
+                />
+              </li>
+            }
+          </ul>
+        </app-fiche-section>
       }
-    </ul>
-    @if (nextCount() > 0) {
-      <button type="button" class="next" (click)="showMore()">
-        Voir {{ nextCount() }} lieux de plus
-      </button>
+      @if (fiche.otherSets.length > 0) {
+        <app-fiche-section
+          plain
+          anchor="ensembles"
+          [title]="fiche.otherSetsTitle"
+          [badge]="formatNumber(fiche.otherSets.length)"
+        >
+          <ul class="sets">
+            @for (set of shownSets(); track set.place.id) {
+              <li appReveal [revealOrder]="$index % 3">
+                <app-place-set-card
+                  [set]="set"
+                  [seen]="fiche.banner[0]?.thumb"
+                />
+              </li>
+            }
+          </ul>
+          @if (shownSets().length < fiche.otherSets.length) {
+            <button type="button" class="next" (click)="showAllSets()">
+              Voir les {{ fiche.otherSets.length }} ensembles
+            </button>
+          }
+        </app-fiche-section>
+      }
+      @if (fiche.alone.length > 0) {
+        <app-fiche-section
+          anchor="isoles"
+          [title]="fiche.hasSets ? 'Lieux isolés' : 'Tous les lieux'"
+          [badge]="formatNumber(fiche.alone.length)"
+        >
+          <ng-container [ngTemplateOutlet]="cards" />
+        </app-fiche-section>
+      }
     }
 
-    @if (fiche.hasIndex) {
-      <details>
-        <summary>Tous les noms, de A à Z</summary>
-        <ul>
-          @for (place of fiche.byName; track place.id) {
-            <li>
-              <a [routerLink]="fichePath('place', place.slug)">{{
-                typeset(place.name)
-              }}</a>
+    <ng-template #cards>
+      @if (pictured().length > 0) {
+        <ul class="cards">
+          @for (place of pictured(); track place.id) {
+            <li appReveal [revealOrder]="$index % 3">
+              <app-picture-card
+                [fiche]="place"
+                [thumb]="place.thumb"
+                [season]="place.season"
+                [detail]="detailOf(place)"
+              />
             </li>
           }
         </ul>
+      }
+      @if (plain().length > 0) {
+        <ul class="small-cards">
+          @for (place of plain(); track place.id) {
+            <li>
+              <app-fiche-card [fiche]="place" [detail]="detailOf(place)" />
+            </li>
+          }
+        </ul>
+      }
+      @if (nextCount() > 0) {
+        <button type="button" class="next" (click)="showMore()">
+          Voir {{ counted(nextCount(), "lieu", "lieux") }} de plus
+        </button>
+      }
+    </ng-template>
+
+    @if (fiche.hasIndex) {
+      <details>
+        <summary>
+          {{
+            fiche.hasSets
+              ? "Toute l’arborescence, nom par nom"
+              : "Tous les noms, de A à Z"
+          }}
+        </summary>
+        <app-place-forest
+          [forest]="fiche.forest"
+          [tree]="fiche.tree"
+          [refs]="fiche.table"
+        />
       </details>
     }
   </app-fiche-layout>

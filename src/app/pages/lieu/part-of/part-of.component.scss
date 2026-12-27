@@ -1,0 +1,68 @@
+@use "src/app/archive/surfaces" as surfaces;
+@use "src/app/motion/motion" as motion;
+
+:host {
+  @include surfaces.soft-card;
+  @include surfaces.lifted-on-hover;
+
+  // The frame has the round corners
+  --image-radius: 0;
+  --image-height: 100%;
+
+  display: flex;
+  align-self: start;
+  align-items: stretch;
+  position: relative;
+  box-sizing: border-box;
+  max-width: 100%;
+  margin-top: 1.25rem;
+  overflow: hidden;
+  border-left: 4px solid var(--season-color, var(--litopia-primary));
+}
+
+app-archive-image {
+  flex: 0 0 6.5rem;
+  min-height: 4.875rem;
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  padding: 0.5rem 1rem;
+  font-size: 1.05rem;
+  font-weight: 600;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.detail {
+  color: var(--litopia-text-soft);
+  font-size: 0.85rem;
+  font-weight: 400;
+}
+
+.arrow {
+  align-self: center;
+  margin-left: auto;
+  padding-right: 1.25rem;
+  font-size: 1.25rem;
+  transition: transform var(--motion-fast) var(--motion-ease);
+}
+
+@include motion.on-computer {
+  :host:hover .arrow {
+    transform: translateX(5px);
+  }
+}
+
+@media screen and (max-width: 750px) {
+  :host {
+    align-self: stretch;
+  }
+
+  app-archive-image {
+    flex-basis: 5rem;
+  }
+}
