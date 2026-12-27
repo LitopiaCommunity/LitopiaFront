@@ -1,13 +1,14 @@
-import { Component, computed, input } from '@angular/core';
+import { booleanAttribute, Component, computed, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { EventCard } from '../../../apis/archive-api';
 import { ficheDate, machineDate } from '../../dates';
 import { fichePath } from '../../fiche-path';
 import { counted, withNoBreakSpaces } from '../../french-text';
 import { isShownAt, Level } from '../../level';
-import { RefTable } from '../../refs';
+import { eventRef, RefTable } from '../../refs';
 import { SEASON_COLORS } from '../../season-colors';
 import { ArchiveImageComponent } from '../archive-image/archive-image.component';
+import { FichePreviewDirective } from '../fiche-preview/fiche-preview.directive';
 
 /**
  * Events along a vertical line, in the order given. Those beyond the chosen level are
@@ -15,15 +16,15 @@ import { ArchiveImageComponent } from '../archive-image/archive-image.component'
  */
 @Component({
   selector: 'app-event-list',
-  imports: [ArchiveImageComponent, RouterLink],
+  imports: [ArchiveImageComponent, FichePreviewDirective, RouterLink],
   templateUrl: './event-list.component.html',
   styleUrl: './event-list.component.scss',
 })
 export class EventListComponent {
   readonly events = input.required<readonly EventCard[]>();
   readonly level = input<Level>('tout');
-  /** Only the major events keep their summary and their image: the others take one line. */
-  readonly compact = input(false);
+  /** One line per event, without its summary nor its image. */
+  readonly compact = input(false, { transform: booleanAttribute });
   /** The refs of the view, when the events come from several seasons: each one then names its own. */
   readonly seasons = input<RefTable>();
 
@@ -37,6 +38,7 @@ export class EventListComponent {
     () => `Et aussi ${counted(this.others().length, 'événement')}`,
   );
 
+  protected readonly eventRef = eventRef;
   protected readonly colors = SEASON_COLORS;
   protected readonly ficheDate = ficheDate;
   protected readonly machineDate = machineDate;

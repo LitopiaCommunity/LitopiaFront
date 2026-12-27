@@ -1,8 +1,8 @@
-figure {
+@use "src/app/archive/surfaces" as surfaces;
+
+.quote {
   max-width: 60ch;
-  margin: 0 0 1.5rem;
-  padding-left: 1.25rem;
-  border-left: 3px solid var(--season-color);
+  margin: 1.25rem 0 0;
 }
 
 blockquote {
@@ -24,16 +24,36 @@ figcaption {
   font-size: 0.85rem;
 }
 
-.selection {
-  margin: -0.5rem 0 1rem;
-  color: var(--litopia-text-soft);
+// The text, and a picture that stays beside it
+.story {
+  display: grid;
+  grid-template-columns: minmax(0, 70ch) minmax(0, 1fr);
+  gap: 2rem;
+
+  app-cover-image {
+    position: sticky;
+    top: 152px;
+    align-self: start;
+    max-width: 420px;
+    margin-left: auto;
+    width: 100%;
+  }
 }
 
-.cards,
-.highlights {
+h3 {
+  margin: 1.75rem 0 0.75rem;
+  font-size: 1.1rem;
+  font-weight: 600;
+
+  &:focus {
+    outline: none;
+  }
+}
+
+.places {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
-  gap: 0.75rem;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -43,31 +63,28 @@ app-picture-card {
   height: 100%;
 }
 
-// Three by three. One or two cards take two columns, so that the last row is full.
-@media screen and (min-width: 1001px) {
-  .highlights {
-    grid-template-columns: repeat(3, 1fr);
+.all-places {
+  @include surfaces.pill-button;
 
-    li:first-child:nth-last-child(3n + 1),
-    li:first-child:nth-last-child(3n + 2),
-    li:last-child:nth-child(3n + 1) {
-      grid-column: span 2;
-    }
+  margin-top: 1rem;
+}
+
+@media screen and (max-width: 1000px) {
+  .story {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  // Before the text, that is long
+  .story app-cover-image {
+    position: static;
+    order: -1;
+    margin-left: 0;
   }
 }
 
-.all-places {
-  display: inline-block;
-  margin-top: 1rem;
-  padding: 0 1.5rem;
-  border: 1px solid var(--litopia-outline);
-  border-radius: 22px;
-  color: var(--litopia-text);
-  font-weight: 500;
-  line-height: 44px;
-  text-decoration: none;
-
-  &:hover {
-    background-color: var(--litopia-step-10);
+@media screen and (max-width: 750px) {
+  .places {
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
   }
 }

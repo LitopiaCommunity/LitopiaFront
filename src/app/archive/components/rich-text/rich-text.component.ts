@@ -25,7 +25,7 @@ export class RichTextComponent {
   /** The refs of the view the text comes from. */
   readonly refs = input.required<RefTable>();
 
-  /** On a phone, the paragraphs shown before « Lire la suite ». The others stay in the page. */
+  /** The paragraphs shown before « Lire la suite ». The others stay in the page. */
   readonly foldAfter = input(Infinity);
 
   private readonly nodes = computed(() =>

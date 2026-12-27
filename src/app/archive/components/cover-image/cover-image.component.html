@@ -2,7 +2,7 @@
   <a
     title="Voir en grand"
     [href]="archiveFile(media.src)"
-    (click)="open($event, images(), 0)"
+    (click)="open($event, images(), index())"
   >
     <!-- 16/9, like most screenshots -->
     <app-archive-image
@@ -11,7 +11,7 @@
       [width]="16"
       [height]="9"
       [fallback]="name()"
-      [eager]="true"
+      [eager]="index() === 0"
     />
   </a>
 } @else {

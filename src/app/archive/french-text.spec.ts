@@ -3,6 +3,7 @@ import {
   enumerate,
   plainText,
   quoted,
+  readingTime,
   simplified,
   withNoBreakSpaces,
 } from './french-text';
@@ -65,5 +66,12 @@ describe('withNoBreakSpaces', () => {
 describe('simplified', () => {
   it('retire les accents et les majuscules', () => {
     expect(simplified(' Mégà_Stunt ')).toBe('mega_stunt');
+  });
+});
+
+describe('readingTime', () => {
+  it('compte les mots, jamais moins d’une minute', () => {
+    expect(readingTime('[mumix](mumix) ouvre.')).toBe('1 min de lecture');
+    expect(readingTime('mot '.repeat(1100))).toBe('5 min de lecture');
   });
 });

@@ -1,3 +1,5 @@
+@use "src/app/archive/surfaces" as surfaces;
+
 p {
   margin: -0.5rem 0 1rem;
   color: var(--litopia-text-soft);
@@ -5,11 +7,28 @@ p {
 
 ul {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
   gap: 0.75rem;
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+// Without JavaScript, the button would not answer: all the images are shown
+@media (scripting: enabled) {
+  .folded {
+    display: none;
+  }
+}
+
+button {
+  @include surfaces.pill-button;
+
+  margin-top: 1rem;
+
+  @media (scripting: none) {
+    display: none;
+  }
 }
 
 a {
@@ -51,4 +70,11 @@ a {
 a:hover .caption,
 a:focus-visible .caption {
   opacity: 1;
+}
+
+@media screen and (max-width: 750px) {
+  ul {
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem;
+  }
 }

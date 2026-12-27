@@ -1,6 +1,7 @@
 import { MONTHS } from './dates';
 
 const NO_BREAK_SPACE = '\u00a0';
+const WORDS_PER_MINUTE = 220;
 const ANY_MONTH = MONTHS.join('|');
 /** The spaces of « 28 juin 2020 » and « 1er mars ». */
 const SPACES_OF_DATES = new RegExp(
@@ -74,4 +75,10 @@ export function plainText(markdown: string): string {
     .replace(/[*`]/g, '')
     .replace(/\s+/g, ' ')
     .trim();
+}
+
+/** « 7 min de lecture » */
+export function readingTime(markdown: string): string {
+  const words = plainText(markdown).split(' ').length;
+  return `${Math.max(1, Math.round(words / WORDS_PER_MINUTE))} min de lecture`;
 }

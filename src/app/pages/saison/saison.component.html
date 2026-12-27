@@ -1,85 +1,87 @@
 @if (fiche(); as fiche) {
   <app-fiche-layout
-    kicker="Saison"
+    [banner]="fiche.media"
+    [kicker]="fiche.chapter"
+    tone="gold"
     [title]="fiche.season.name"
+    [subtitle]="fiche.subtitle"
     [trail]="fiche.trail"
     [lead]="fiche.season.summary ?? fiche.season.description"
     [sentence]="fiche.sentence"
     [season]="fiche.season.id"
   >
-    <app-cover-image
-      ficheImage
-      [media]="fiche.media"
-      [name]="fiche.season.shortName"
-    />
+    <!-- Without a summary, the description is already the first words of the page -->
+    @if (fiche.season.summary) {
+      <figure ficheIntro class="quote">
+        <blockquote>{{ fiche.season.description }}</blockquote>
+        <figcaption>Sa présentation d’époque, sur le site</figcaption>
+      </figure>
+    }
     <app-infobox ficheInfobox [figures]="fiche.figures" [facts]="fiche.facts">
       @if (fiche.season.map; as map) {
         <app-season-map [map]="map" [mcVersion]="fiche.season.mcVersion" />
       }
     </app-infobox>
 
-    @if (fiche.highlights.length > 0) {
-      <app-fiche-section anchor="temps-forts" title="Temps forts">
-        <ul class="highlights">
-          @for (event of fiche.highlights; track event.id) {
-            <li>
-              <app-picture-card
-                [fiche]="{ type: 'event', slug: event.slug, name: event.title }"
-                [thumb]="event.thumb"
-                [detail]="ficheDate(event)"
-                [summary]="event.summary"
-              />
-            </li>
-          }
-        </ul>
+    @if (fiche.moments.length > 0) {
+      <app-fiche-section plain anchor="moments" title="Grands moments">
+        <app-moment-list [events]="fiche.moments" />
       </app-fiche-section>
     }
     @if (fiche.season.story; as text) {
-      <app-fiche-section anchor="histoire" title="Histoire">
-        <!-- Without a summary, the description is already under the title -->
-        @if (fiche.season.summary) {
-          <figure>
-            <blockquote>{{ fiche.season.description }}</blockquote>
-            <figcaption>Sa présentation d’époque, sur le site</figcaption>
-          </figure>
-        }
-        <app-rich-text [text]="text" [refs]="fiche.table" [foldAfter]="2" />
+      <app-fiche-section
+        anchor="histoire"
+        title="Histoire"
+        [badge]="readingTime(text)"
+      >
+        <div class="story">
+          <app-rich-text [text]="text" [refs]="fiche.table" [foldAfter]="1" />
+          @if (fiche.storyImage > 0) {
+            <app-cover-image
+              [media]="fiche.media"
+              [index]="fiche.storyImage"
+              [name]="fiche.season.shortName"
+            />
+          }
+        </div>
       </app-fiche-section>
     }
-    @if (fiche.events.length > 0) {
+    @if (fiche.timeline.length > 0) {
       <app-fiche-section anchor="chronologie" title="Chronologie">
         @if (fiche.hasLevels) {
           <app-level-switch
+            sectionTool
             [(level)]="level"
             [levelCounts]="fiche.levelCounts"
           />
         }
         <app-event-list
-          [events]="fiche.events"
+          compact
+          [events]="fiche.timeline"
           [level]="fiche.hasLevels ? level() : 'tout'"
-          [compact]="fiche.highlights.length > 0"
         />
       </app-fiche-section>
     }
     @if (fiche.playerRefs.length > 0) {
-      <app-fiche-section anchor="joueurs" title="Ils y étaient">
+      <app-fiche-section
+        anchor="joueurs"
+        title="Ils y étaient"
+        [badge]="formatNumber(fiche.playerRefs.length)"
+      >
         <app-player-list [players]="fiche.playerRefs" />
-      </app-fiche-section>
-    }
-    @if (fiche.groupRefs.length > 0) {
-      <app-fiche-section anchor="groupes" title="Groupes">
-        <app-fiche-grid [fiches]="fiche.groupRefs" />
+        @if (fiche.groupRefs.length > 0) {
+          <h3 id="groupes" tabindex="-1">Leurs groupes</h3>
+          <app-fiche-chips [fiches]="fiche.groupRefs" />
+        }
       </app-fiche-section>
     }
     @if (fiche.placeRefs.length > 0) {
-      <app-fiche-section anchor="lieux" title="Lieux">
-        @if (fiche.placeCount > fiche.placeRefs.length) {
-          <p class="selection">
-            Une sélection de {{ fiche.placeRefs.length }} lieux sur
-            {{ fiche.placeCount }}.
-          </p>
-        }
-        <ul class="cards">
+      <app-fiche-section
+        anchor="lieux"
+        title="Lieux"
+        [badge]="formatNumber(fiche.placeCount)"
+      >
+        <ul class="places">
           @for (place of fiche.placeRefs; track place.id) {
             <li>
               <app-picture-card
@@ -99,7 +101,11 @@
       </app-fiche-section>
     }
     @if (fiche.media.length > 0) {
-      <app-fiche-section anchor="galerie" title="Galerie">
+      <app-fiche-section
+        anchor="galerie"
+        title="Galerie"
+        [badge]="formatNumber(fiche.mediaCount)"
+      >
         <app-gallery [media]="fiche.media" [total]="fiche.mediaCount" />
       </app-fiche-section>
     }

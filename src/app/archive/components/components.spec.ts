@@ -7,6 +7,7 @@ import { PLAYERS, SEASONS } from '../../../testing/archive/views';
 import { VisitedPages } from '../../utils/visited-pages.service';
 import { refsOf, refTable } from '../refs';
 import { ArchiveImageComponent } from './archive-image/archive-image.component';
+import { BannerImageComponent } from './banner-image/banner-image.component';
 import { CitedInComponent } from './cited-in/cited-in.component';
 import { CoverImageComponent } from './cover-image/cover-image.component';
 import { EventListComponent } from './event-list/event-list.component';
@@ -61,11 +62,12 @@ describe('EventListComponent', () => {
     expect(element.querySelector('details')).toBeNull();
   });
 
-  it('en version courte, ne détaille que les événements essentiels', () => {
-    const { events, levelCounts } = SEASONS.rich;
+  it('en version courte, tient en une ligne par événement', () => {
+    const { events } = SEASONS.rich;
     const { element } = render(EventListComponent, { events, compact: true });
     expect(element.querySelectorAll('.timeline li').length).toBe(events.length);
-    expect(element.querySelectorAll('.text p').length).toBe(levelCounts['1']);
+    expect(element.querySelectorAll('.text p').length).toBe(0);
+    expect(element.querySelector('app-archive-image')).toBeNull();
   });
 
   it('nomme les saisons quand il y en a plusieurs', () => {
@@ -267,6 +269,18 @@ describe('les images', () => {
     );
   });
 
+  it('au-delà de deux rangées, attendent un clic', () => {
+    const { media } = SEASONS.rich;
+    const { fixture, element } = render(GalleryComponent, { media });
+    const folded = () => element.querySelectorAll('li.folded').length;
+    expect(folded()).toBe(media.length - 8);
+
+    element.querySelector('button')!.click();
+    fixture.detectChanges();
+    expect(folded()).toBe(0);
+    expect(element.querySelector('button')).toBeNull();
+  });
+
   it('disent quand la galerie n’en montre qu’une partie', () => {
     const { media, mediaCount } = SEASONS.rich;
     const { fixture, element } = render(GalleryComponent, {
@@ -301,6 +315,37 @@ class TestFicheComponent {
     { name: 'Dreidro', path: '/membre/dreidro' },
   ];
 }
+
+describe('BannerImageComponent', () => {
+  it('montre la vignette, puis l’original une fois chargé', () => {
+    const { media } = SEASONS.rich;
+    const { fixture, element } = render(BannerImageComponent, { media });
+    fixture.autoDetectChanges();
+    const [thumbnail, original] = element.querySelectorAll('img');
+    expect(thumbnail.src).toContain(media[0].thumb);
+    expect(original.src).toContain(media[0].src);
+    expect(original.classList).not.toContain('loaded');
+
+    original.dispatchEvent(new Event('load'));
+    fixture.detectChanges();
+    expect(original.classList).toContain('loaded');
+  });
+
+  it('garde la vignette sur téléphone', () => {
+    const { innerWidth } = window;
+    window.innerWidth = 375;
+    const { media } = SEASONS.rich;
+    const { fixture, element } = render(BannerImageComponent, { media });
+    fixture.autoDetectChanges();
+    window.innerWidth = innerWidth;
+    expect(element.querySelectorAll('img').length).toBe(1);
+  });
+
+  it('n’a rien à montrer sans image', () => {
+    const { element } = render(BannerImageComponent, { media: [] });
+    expect(element.querySelector('img, a')).toBeNull();
+  });
+});
 
 describe('FicheLayoutComponent', () => {
   it('fait son sommaire à partir des sections', () => {

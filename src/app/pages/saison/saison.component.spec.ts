@@ -41,11 +41,10 @@ describe('la fiche d’une saison', () => {
     const { page } = await render(SEASONS.rich);
 
     expect(texts(page, 'h2')).toEqual([
-      'Temps forts',
+      'Grands moments',
       'Histoire',
       'Chronologie',
       'Ils y étaient',
-      'Groupes',
       'Lieux',
       'Galerie',
     ]);
@@ -59,7 +58,14 @@ describe('la fiche d’une saison', () => {
     expect(texts(page, 'blockquote')).toEqual([
       SEASONS.rich.season.description,
     ]);
-    expect(page.querySelectorAll('#temps-forts li').length).toBe(8);
+    expect(texts(page, 'app-badge')[0]).toBe('Chapitre 8 · 2020-2021');
+    expect(texts(page, '.subtitle')).toEqual([
+      'Du 28 juin 2020 au 10 juillet 2021 · Minecraft 1.16.x',
+    ]);
+    // The 6 essential events, and the 3 others that the archive chose
+    expect(page.querySelectorAll('#moments li').length).toBe(9);
+    expect(page.querySelectorAll('app-fiche-chips li').length).toBe(32);
+    expect(page.querySelectorAll('.places li').length).toBe(6);
     expect(page.querySelector('.all-places')!.getAttribute('href')).toBe(
       '/lieux/monde/s4',
     );
@@ -92,9 +98,9 @@ describe('la fiche d’une saison', () => {
     ]);
     expect(page.querySelector('blockquote')).toBeNull();
     expect(texts(page, 'h2')).toEqual([
+      'Grands moments',
       'Chronologie',
       'Ils y étaient',
-      'Groupes',
       'Lieux',
       'Galerie',
     ]);
@@ -122,20 +128,50 @@ describe('la fiche d’une saison', () => {
     expect(texts(page, '[aria-pressed=true]')).toEqual(['Détaillé 8']);
   });
 
-  it('n’a pas de temps forts quand ce sont tous ses événements', async () => {
+  it('complète les grands moments quand il y en a trop peu', async () => {
+    // One essential event, seven important ones
+    const { page } = await render(SEASONS.poor);
+    expect(page.querySelectorAll('#moments li').length).toBe(8);
+    expect(texts(page, '#moments app-badge')).toEqual(['Essentiel']);
+  });
+
+  it('mène du nombre de groupes à leur liste', async () => {
+    const { page } = await render(SEASONS.rich);
+    const href = page
+      .querySelector('.figures li:last-child a')!
+      .getAttribute('href')!;
+    expect(page.querySelector(href.slice(href.indexOf('#')))).not.toBeNull();
+  });
+
+  it('range à la fin ce qui n’a pas de date', async () => {
+    const { harness, page } = await render(SEASONS.rich);
+    page
+      .querySelector<HTMLButtonElement>('app-level-switch button:last-child')!
+      .click();
+    harness.detectChanges();
+    const dates = texts(page, '.timeline .date');
+    expect(dates.at(0)).toBe('28 juin 2020, 14 h');
+    expect(dates.at(-1)).toBe('Pendant la saison');
+  });
+
+  it('n’a pas de chronologie quand elle répéterait les grands moments', async () => {
     const { season, events } = SEASONS.rich;
     const { page } = await render({
       ...SEASONS.rich,
       season: { ...season, highlights: events.slice(0, 3).map(({ id }) => id) },
       events: events.slice(0, 3),
     });
-    expect(texts(page, 'h2')).not.toContain('Temps forts');
-    expect(texts(page, '.timeline .short')).toEqual([]);
+    expect(page.querySelectorAll('#moments li').length).toBe(3);
+    expect(texts(page, 'h2')).not.toContain('Chronologie');
+    expect(
+      page.querySelector('.figures li:nth-child(2) a')!.getAttribute('href'),
+    ).toMatch(/#moments$/);
   });
 
   it('ne propose pas de niveaux pour quelques événements', async () => {
     const { page } = await render({
       ...SEASONS.rich,
+      season: { ...SEASONS.rich.season, highlights: [] },
       events: SEASONS.rich.events.slice(0, 7),
     });
     expect(page.querySelector('app-level-switch')).toBeNull();

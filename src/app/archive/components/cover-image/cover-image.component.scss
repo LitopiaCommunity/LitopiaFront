@@ -1,6 +1,6 @@
 a {
   display: block;
-  border-radius: 10px;
+  border-radius: var(--image-radius, 10px);
   color: var(--litopia-text);
   text-decoration: none;
   cursor: zoom-in;

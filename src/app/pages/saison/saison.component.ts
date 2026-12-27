@@ -2,15 +2,17 @@ import { Component, computed, inject, linkedSignal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import {
   ArchivePubliqueService,
+  EventCard,
   FicheRef,
+  Season,
   SeasonPage,
 } from '../../apis/archive-api';
 import { foundView, injectFichePage } from '../../archive/archive-page';
 import { CitedInComponent } from '../../archive/components/cited-in/cited-in.component';
 import { CoverImageComponent } from '../../archive/components/cover-image/cover-image.component';
 import { EventListComponent } from '../../archive/components/event-list/event-list.component';
+import { FicheChipsComponent } from '../../archive/components/fiche-chips/fiche-chips.component';
 import { FicheFallbackComponent } from '../../archive/components/fiche-fallback/fiche-fallback.component';
-import { FicheGridComponent } from '../../archive/components/fiche-grid/fiche-grid.component';
 import { FicheLayoutComponent } from '../../archive/components/fiche-layout/fiche-layout.component';
 import { FicheSectionComponent } from '../../archive/components/fiche-section/fiche-section.component';
 import { GalleryComponent } from '../../archive/components/gallery/gallery.component';
@@ -20,15 +22,21 @@ import {
   InfoboxComponent,
 } from '../../archive/components/infobox/infobox.component';
 import { LevelSwitchComponent } from '../../archive/components/level-switch/level-switch.component';
+import { MomentListComponent } from '../../archive/components/moment-list/moment-list.component';
 import { PictureCardComponent } from '../../archive/components/picture-card/picture-card.component';
 import { PlayerListComponent } from '../../archive/components/player-list/player-list.component';
 import { PreviousNextComponent } from '../../archive/components/previous-next/previous-next.component';
 import { RichTextComponent } from '../../archive/components/rich-text/rich-text.component';
-import { ficheDate, seasonPeriod } from '../../archive/dates';
+import { seasonPeriod, seasonYears } from '../../archive/dates';
 import { seasonSentence } from '../../archive/fact-sentence';
 import { worldPath } from '../../archive/fiche-path';
 import { seasonSeo } from '../../archive/fiche-seo';
-import { capitalized, counted } from '../../archive/french-text';
+import {
+  capitalized,
+  counted,
+  formatNumber,
+  readingTime,
+} from '../../archive/french-text';
 import { ofWorld, placeType } from '../../archive/labels';
 import { countAt, Level } from '../../archive/level';
 import { RefTable, refsOf, refTable } from '../../archive/refs';
@@ -37,21 +45,29 @@ import { SeasonMapComponent } from './season-map/season-map.component';
 
 /** Up to this number of events, they are all shown, without a choice of level. */
 const FEW_EVENTS = 10;
+/** With fewer great moments than this, the important events are added to them. */
+const FEW_MOMENTS = 3;
+/** Two rows of three. The others are on the page of the places of the season. */
+const MAX_PLACES = 6;
 
-/** The page of a season: its story, what happened, who was there and what they built. */
+/**
+ * The page of a season, as a chapter: a large picture, the essential in one screen, the great
+ * moments one by one, then the story, the timeline, who was there and what they built.
+ */
 @Component({
   selector: 'app-saison',
   imports: [
     CitedInComponent,
     CoverImageComponent,
     EventListComponent,
+    FicheChipsComponent,
     FicheFallbackComponent,
-    FicheGridComponent,
     FicheLayoutComponent,
     FicheSectionComponent,
     GalleryComponent,
     InfoboxComponent,
     LevelSwitchComponent,
+    MomentListComponent,
     PictureCardComponent,
     PlayerListComponent,
     PreviousNextComponent,
@@ -77,18 +93,28 @@ export class SaisonComponent {
       return null;
     }
     const refs = refTable(view.refs);
+    const moments = momentsOf(view);
+    // Otherwise it would only repeat them
+    const hasTimeline = view.events.length > moments.length;
     return {
       ...view,
       table: refs,
       trail: seasonTrail(view),
+      chapter: `Chapitre ${view.season.order} · ${seasonYears(view.season)}`,
+      subtitle: subtitleOf(view.season),
       sentence: seasonSentence(view),
-      figures: seasonFigures(view),
+      figures: seasonFigures(view, hasTimeline),
       facts: seasonFacts(view, refs),
-      highlights: highlightsOf(view),
+      moments,
+      storyImage: storyImageOf(view, moments),
+      timeline: hasTimeline ? undatedLast(view.events) : [],
       hasLevels: view.events.length > FEW_EVENTS,
       playerRefs: refsOf(view.players, refs),
       groupRefs: refsOf(view.groups, refs),
-      placeRefs: withImagesFirst(refsOf(view.mainPlaces, refs)),
+      placeRefs: withImagesFirst(refsOf(view.mainPlaces, refs)).slice(
+        0,
+        MAX_PLACES,
+      ),
       previousRef: refOf(view.previous, refs),
       nextRef: refOf(view.next, refs),
       citing: refsOf(view.citedBy, refs),
@@ -101,17 +127,31 @@ export class SaisonComponent {
     computation: () => 'detaille',
   });
 
-  protected readonly ficheDate = ficheDate;
+  protected readonly formatNumber = formatNumber;
+  protected readonly readingTime = readingTime;
   protected readonly placeType = placeType;
   protected readonly ofWorld = ofWorld;
   protected readonly worldPath = worldPath;
 }
 
-function seasonFigures(view: SeasonPage): Figure[] {
+/** « Du 28 juin 2020 au 10 juillet 2021 · Minecraft 1.16.x » */
+function subtitleOf(season: Season): string {
+  const version = season.mcVersion && `Minecraft ${season.mcVersion}`;
+  return [capitalized(seasonPeriod(season)), version]
+    .filter(Boolean)
+    .join(' · ');
+}
+
+function seasonFigures(view: SeasonPage, hasTimeline: boolean): Figure[] {
   return [
     figure(view.players.length, 'joueur', 'joueurs', 'joueurs'),
     {
-      ...figure(view.events.length, 'événement', 'événements', 'chronologie'),
+      ...figure(
+        view.events.length,
+        'événement',
+        'événements',
+        hasTimeline ? 'chronologie' : 'moments',
+      ),
       detail: `dont ${counted(countAt('essentiel', view.levelCounts), 'essentiel')}`,
     },
     figure(view.placeCount, 'lieu', 'lieux', 'lieux'),
@@ -129,10 +169,8 @@ function figure(
 }
 
 function seasonFacts({ season }: SeasonPage, refs: RefTable): Fact[] {
-  const { mcVersion, world } = season;
+  const { world } = season;
   return [
-    { label: 'Dates', text: capitalized(seasonPeriod(season)) },
-    { label: 'Version', text: mcVersion && `Minecraft ${mcVersion}` },
     {
       label: 'Spawn',
       fiches: world?.spawnPlace ? refsOf([world.spawnPlace], refs) : [],
@@ -141,14 +179,30 @@ function seasonFacts({ season }: SeasonPage, refs: RefTable): Fact[] {
   ];
 }
 
-/** None when they are all the events of the season: the timeline already says the same. */
-function highlightsOf({ season, events }: SeasonPage) {
-  if (season.highlights.length === events.length) {
-    return [];
-  }
-  return season.highlights
-    .map((id) => events.find((event) => event.id === id))
-    .filter((event) => event !== undefined);
+/** The essential events, and those that the archive chose for this season. */
+function momentsOf({ season, events }: SeasonPage): EventCard[] {
+  const moments = events.filter(
+    ({ id, level }) => level === 1 || season.highlights.includes(id),
+  );
+  return moments.length < FEW_MOMENTS
+    ? events.filter((event) => moments.includes(event) || event.level === 2)
+    : moments;
+}
+
+/** The index of a picture beside the story, that is not yet in the page; -1 without one. */
+function storyImageOf({ media }: SeasonPage, moments: readonly EventCard[]) {
+  const seen = moments.map(({ thumb }) => thumb);
+  return media
+    .filter(({ kind }) => kind === 'image')
+    .findIndex(({ thumb }, index) => index > 0 && !seen.includes(thumb));
+}
+
+/** What only happened « Pendant la saison » does not come before its opening. */
+function undatedLast(events: readonly EventCard[]): EventCard[] {
+  return [
+    ...events.filter(({ date }) => date),
+    ...events.filter(({ date }) => !date),
+  ];
 }
 
 function withImagesFirst(places: readonly FicheRef[]): FicheRef[] {

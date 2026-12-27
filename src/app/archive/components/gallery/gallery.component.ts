@@ -1,8 +1,12 @@
-import { Component, computed, input } from '@angular/core';
+import { Component, computed, input, linkedSignal } from '@angular/core';
 import { Media } from '../../../apis/archive-api';
 import { injectArchiveFile } from '../../archive-file';
 import { ArchiveImageComponent } from '../archive-image/archive-image.component';
 import { injectGalleryOpener } from './open-gallery';
+
+/** Above this number, only the first ones are shown: two rows on a computer. */
+const FOLD_FROM = 12;
+const MAX_SHOWN = 8;
 
 /** The images and videos of a fiche. A click opens the viewer; without JavaScript, the original file. */
 @Component({
@@ -20,6 +24,16 @@ export class GalleryComponent {
     this.media().filter(({ kind }) => kind === 'image' || kind === 'video'),
   );
 
+  // Another fiche starts again folded
+  readonly expanded = linkedSignal({
+    source: this.media,
+    computation: () => false,
+  });
+  readonly isFolded = computed(
+    () => !this.expanded() && this.shown().length > FOLD_FROM,
+  );
+
+  protected readonly maxShown = MAX_SHOWN;
   protected readonly archiveFile = injectArchiveFile();
   protected readonly open = injectGalleryOpener();
 

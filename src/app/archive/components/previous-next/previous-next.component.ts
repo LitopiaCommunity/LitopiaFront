@@ -1,10 +1,10 @@
 import { Component, computed, input } from '@angular/core';
-import { FicheRef } from '../../../apis/archive-api';
+import { FicheRef, PlaceSeason } from '../../../apis/archive-api';
 import { refDetail } from '../../refs';
 import { ArchiveImageComponent } from '../archive-image/archive-image.component';
 import { FicheLinkComponent } from '../fiche-link/fiche-link.component';
 
-/** At the end of a fiche, the way to the one before and to the one after. */
+/** At the end of a fiche, the way to the one before and to the one after, on their pictures. */
 @Component({
   selector: 'app-previous-next',
   imports: [ArchiveImageComponent, FicheLinkComponent],
@@ -29,4 +29,9 @@ export class PreviousNextComponent {
   );
 
   protected readonly refDetail = refDetail;
+
+  /** A season has its own colour. */
+  protected seasonOf({ type, id, season }: FicheRef): PlaceSeason | null {
+    return type === 'season' ? (id as PlaceSeason) : season;
+  }
 }

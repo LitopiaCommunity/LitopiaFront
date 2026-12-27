@@ -4,7 +4,7 @@ import { injectArchiveFile } from '../../archive-file';
 import { ArchiveImageComponent } from '../archive-image/archive-image.component';
 import { injectGalleryOpener } from '../gallery/open-gallery';
 
-/** The main image of a fiche: the first one of its media. A click opens the viewer on all of them. */
+/** One image of a fiche: the first one of its media, or another. A click opens the viewer on all of them. */
 @Component({
   selector: 'app-cover-image',
   imports: [ArchiveImageComponent],
@@ -16,10 +16,12 @@ export class CoverImageComponent {
   /** The name of the fiche: said when there is no image, or no caption. */
   readonly name = input.required<string>();
 
+  readonly index = input(0);
+
   readonly images = computed(() =>
     this.media().filter(({ kind }) => kind === 'image'),
   );
-  readonly cover = computed(() => this.images().at(0));
+  readonly cover = computed(() => this.images().at(this.index()));
 
   protected readonly archiveFile = injectArchiveFile();
   protected readonly open = injectGalleryOpener();

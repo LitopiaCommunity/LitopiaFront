@@ -1,0 +1,38 @@
+<ol>
+  @for (event of events(); track event.id) {
+    <li
+      [class.pictured]="event.thumb"
+      [style.--season-color]="colors[event.season]"
+    >
+      @if (event.thumb) {
+        <!-- 16/9, like most screenshots -->
+        <app-archive-image
+          [path]="event.thumb"
+          [season]="event.season"
+          [width]="16"
+          [height]="9"
+        />
+      }
+      <div class="text">
+        <p class="date">
+          <time
+            [attr.datetime]="machineDate(event.date, event.datePrecision)"
+            >{{ withNoBreakSpaces(ficheDate(event)) }}</time
+          >
+          @if (event.level === 1) {
+            <app-badge tone="gold">Essentiel</app-badge>
+          }
+        </p>
+        <h3>
+          <a [routerLink]="pathOf(event)">{{
+            withNoBreakSpaces(event.title)
+          }}</a>
+        </h3>
+        @if (event.summary; as text) {
+          <p>{{ withNoBreakSpaces(text) }}</p>
+        }
+        <span class="more" aria-hidden="true">Lire la fiche →</span>
+      </div>
+    </li>
+  }
+</ol>

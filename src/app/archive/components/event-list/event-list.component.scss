@@ -114,11 +114,27 @@ a {
 .timeline .short {
   padding-bottom: 0.75rem;
 
-  a {
+  &:not(.major) a {
     font-weight: 500;
+  }
+
+  a {
+    font-size: 1rem;
 
     &::after {
       inset: 0;
+    }
+  }
+}
+
+// Short lines leave room for a second column: the first one is read down to its end
+@media screen and (min-width: 1001px) {
+  .compact {
+    columns: 2;
+    column-gap: 2rem;
+
+    li {
+      break-inside: avoid;
     }
   }
 }

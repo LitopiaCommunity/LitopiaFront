@@ -1,10 +1,9 @@
 @if (shown().length > 0) {
-  <ol class="timeline">
+  <ol class="timeline" [class.compact]="compact()">
     @for (event of shown(); track event.id) {
-      @let short = compact() && event.level > 1;
       <li
         [class.major]="event.level === 1"
-        [class.short]="short"
+        [class.short]="compact()"
         [style.--season-color]="colors[event.season]"
       >
         <p class="date">
@@ -16,14 +15,16 @@
             <span class="season">{{ season.name }}</span>
           }
         </p>
-        @if (event.thumb && !short) {
+        @if (event.thumb && !compact()) {
           <app-archive-image [path]="event.thumb" [season]="event.season" />
         }
         <div class="text">
-          <a [routerLink]="pathOf(event)">{{
-            withNoBreakSpaces(event.title)
-          }}</a>
-          @if (event.summary && !short) {
+          <a
+            [routerLink]="pathOf(event)"
+            [appFichePreview]="compact() ? eventRef(event) : null"
+            >{{ withNoBreakSpaces(event.title) }}</a
+          >
+          @if (event.summary && !compact()) {
             <p>{{ withNoBreakSpaces(event.summary) }}</p>
           }
         </div>
@@ -35,11 +36,11 @@
 @if (others().length > 0) {
   <details>
     <summary>{{ othersTitle() }}</summary>
-    <ul>
+    <ul [class.compact]="compact()">
       @for (event of others(); track event.id) {
         <li>
           <span class="date">{{ ficheDate(event) }}</span>
-          <a [routerLink]="pathOf(event)">{{
+          <a [routerLink]="pathOf(event)" [appFichePreview]="eventRef(event)">{{
             withNoBreakSpaces(event.title)
           }}</a>
         </li>

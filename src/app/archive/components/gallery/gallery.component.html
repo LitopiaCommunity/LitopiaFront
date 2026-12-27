@@ -3,7 +3,7 @@
 }
 <ul>
   @for (item of shown(); track item.id) {
-    <li>
+    <li [class.folded]="isFolded() && $index >= maxShown">
       <a [href]="archiveFile(item.src)" (click)="open($event, shown(), $index)">
         <app-archive-image
           [path]="thumbOf(item)"
@@ -24,3 +24,8 @@
     </li>
   }
 </ul>
+@if (isFolded()) {
+  <button type="button" (click)="expanded.set(true)">
+    Voir les {{ shown().length }} images
+  </button>
+}

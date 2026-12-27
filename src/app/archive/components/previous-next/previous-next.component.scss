@@ -1,32 +1,34 @@
+@use "src/app/archive/surfaces" as surfaces;
+
 :host {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 1rem;
-  margin-top: 3.5rem;
+  gap: 1.25rem;
+  margin-top: 1.25rem;
 }
 
 div {
+  @include surfaces.on-picture;
+  @include surfaces.lifted-on-hover;
+
+  --image-radius: 0;
+  --image-height: 100%;
+
   display: flex;
-  align-items: center;
-  gap: 1rem;
+  align-items: flex-end;
   position: relative;
-  padding: 0.75rem;
-  border-radius: 10px;
-  background-color: var(--litopia-card);
-
-  &:hover {
-    background-color: var(--litopia-step-10);
-  }
+  isolation: isolate;
+  min-height: 10rem;
+  border: 1px solid var(--litopia-divider);
+  border-radius: surfaces.$radius;
+  overflow: hidden;
 }
 
-.next {
-  flex-direction: row-reverse;
-  grid-column: 2;
-  text-align: right;
-}
-
+// Under the text, which is not positioned: the link then covers the whole card
 app-archive-image {
-  flex: 0 0 7rem;
+  position: absolute;
+  inset: 0;
+  z-index: -1;
 }
 
 p {
@@ -35,8 +37,16 @@ p {
   flex-direction: column;
   min-width: 0;
   margin: 0;
+  padding: 3rem 1.25rem 1rem;
+  background: linear-gradient(0deg, surfaces.veil(90%), surfaces.veil(0%));
+  font-size: 1.15rem;
   font-weight: 600;
   line-height: 1.4;
+}
+
+.next {
+  grid-column: 2;
+  text-align: right;
 }
 
 .label,
@@ -47,14 +57,13 @@ p {
 }
 
 @media screen and (max-width: 750px) {
-  .previous,
-  .next {
-    flex-direction: column;
-    align-items: stretch;
-    padding: 0.5rem;
+  :host {
+    gap: 0.75rem;
+    margin-top: 1rem;
   }
 
-  app-archive-image {
-    flex: none;
+  p {
+    padding: 2.5rem 0.75rem 0.75rem;
+    font-size: 1rem;
   }
 }

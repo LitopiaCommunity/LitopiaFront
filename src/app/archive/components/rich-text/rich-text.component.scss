@@ -1,3 +1,5 @@
+@use "src/app/archive/surfaces" as surfaces;
+
 :host {
   display: block;
   max-width: 70ch;
@@ -23,23 +25,15 @@ button {
 }
 
 // Without JavaScript, the button would not answer: the whole text is shown
-@media screen and (max-width: 750px) and (scripting: enabled) {
+@media (scripting: enabled) {
   .folded {
     display: none;
   }
 
   button {
-    display: block;
-    min-height: 44px;
+    @include surfaces.pill-button;
+
     margin-top: 1rem;
-    padding: 0 1.5rem;
-    border: 1px solid var(--litopia-outline);
-    border-radius: 22px;
-    background: transparent;
-    color: var(--litopia-text);
-    font: inherit;
-    font-weight: 500;
-    cursor: pointer;
   }
 }
 
