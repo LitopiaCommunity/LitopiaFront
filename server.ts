@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join, resolve } from 'node:path';
 import AppServerModule from './src/main.server';
 import { environment } from './src/environments/environment';
+import { isMap3dOn } from './src/app/runtime-config.service';
 import { SITE_URL } from './src/app/utils/seo.service';
 import { NO_TREE } from './src/app/archive/place-tree';
 import {
@@ -28,6 +29,8 @@ function getRuntimeConfigPayload(): string {
   return JSON.stringify({
     apiBasePath: getApiBasePath(),
     blueMapUrl: process.env['BLUE_MAP_URL'] || environment.blueMapUrl,
+    mapArchiveUrl: process.env['MAP_ARCHIVE_URL'] || environment.mapArchiveUrl,
+    isMap3dOn: isMap3dOn(process.env['MAP_3D']),
   }).replace(/</g, '\\u003c');
 }
 

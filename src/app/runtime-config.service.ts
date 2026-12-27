@@ -6,7 +6,17 @@ import { environment } from '../environments/environment';
 
 export interface RuntimeConfig {
   apiBasePath: string;
+  /** The live map: a site of its own, for a link. */
   blueMapUrl: string;
+  /** The maps of the past seasons, shown inside the pages. */
+  mapArchiveUrl: string;
+  /** False: no 3D map at all, the pictures stay. */
+  isMap3dOn: boolean;
+}
+
+/** MAP_3D=off turns the 3D maps off. Not an empty address: it would give the default one back. */
+export function isMap3dOn(setting: string | undefined): boolean {
+  return setting !== 'off';
 }
 
 type RuntimeConfigWindow = Window & {
@@ -18,6 +28,8 @@ export class RuntimeConfigService {
   private config: RuntimeConfig = {
     apiBasePath: environment.apiBasePath,
     blueMapUrl: environment.blueMapUrl,
+    mapArchiveUrl: environment.mapArchiveUrl,
+    isMap3dOn: true,
   };
 
   constructor(
@@ -33,6 +45,9 @@ export class RuntimeConfigService {
       this.config.apiBasePath =
         env?.['API_BASE_PATH'] || environment.apiBasePath;
       this.config.blueMapUrl = env?.['BLUE_MAP_URL'] || environment.blueMapUrl;
+      this.config.mapArchiveUrl =
+        env?.['MAP_ARCHIVE_URL'] || environment.mapArchiveUrl;
+      this.config.isMap3dOn = isMap3dOn(env?.['MAP_3D']);
       return Promise.resolve();
     }
 
@@ -70,6 +85,14 @@ export class RuntimeConfigService {
     if (cfg?.blueMapUrl) {
       this.config.blueMapUrl = cfg.blueMapUrl;
     }
+
+    if (cfg?.mapArchiveUrl) {
+      this.config.mapArchiveUrl = cfg.mapArchiveUrl;
+    }
+
+    if (cfg?.isMap3dOn !== undefined) {
+      this.config.isMap3dOn = cfg.isMap3dOn;
+    }
   }
 
   get apiBasePath(): string {
@@ -78,5 +101,13 @@ export class RuntimeConfigService {
 
   get blueMapUrl(): string {
     return this.config.blueMapUrl;
+  }
+
+  get mapArchiveUrl(): string {
+    return this.config.mapArchiveUrl;
+  }
+
+  get isMap3dOn(): boolean {
+    return this.config.isMap3dOn;
   }
 }

@@ -5,6 +5,9 @@
  * Il ne peut rien écrire en production : seules les lectures (GET et HEAD) sont relayées,
  * et sans les cookies du navigateur.
  *
+ * /bluemap-archive/ relaie de même les cartes 3D des saisons passées : leur serveur n'accepte que
+ * litopia.fr. Site construit : MAP_ARCHIVE_URL=http://localhost:4341/bluemap-archive.
+ *
  *   node tools/local-archive.mjs <dossier>             http://localhost:4341 (ou PORT)
  *   node tools/local-archive.mjs <dossier> --offline   sans réseau : une archive réduite au dossier,
  *                                                      un site qui n'a qu'un membre
@@ -15,6 +18,7 @@
 import { readdirSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { createServer } from "node:http";
+import { get } from "node:https";
 import { join, resolve } from "node:path";
 import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
@@ -23,6 +27,8 @@ import { parseArgs } from "node:util";
 const PRODUCTION = "https://litopia.fr";
 const ARCHIVE_PREFIX = "/api/archive/";
 const SKINS_PREFIX = ARCHIVE_PREFIX + "skins/";
+const MAPS = "https://bluemap.litopia.fr/archive/";
+const MAPS_PREFIX = "/bluemap-archive/";
 const RELAYED_REQUEST_HEADERS = ["accept", "range"];
 const RELAYED_RESPONSE_HEADERS = [
   "accept-ranges",
@@ -33,6 +39,13 @@ const RELAYED_RESPONSE_HEADERS = [
 ];
 /** L'archive dit combien de temps garder une image, et si c'est le vrai skin du joueur. */
 const RELAYED_SKIN_HEADERS = ["cache-control", "x-skin"];
+const RELAYED_MAP_HEADERS = [
+  "cache-control",
+  "content-encoding",
+  "content-length",
+  "content-type",
+  "etag",
+];
 
 /** Un membre inventé, qui n'a pas de fiche dans l'archive. */
 const OFFLINE_MEMBER = {
@@ -152,6 +165,26 @@ async function relay(req, address, res, responseHeaders) {
   }
 }
 
+/** Les tuiles passent telles quelles, compressées : leur poids est celui de la production. */
+function relayMap(req, url, res) {
+  return new Promise((done, fail) => {
+    const options = {
+      headers: { "accept-encoding": req.headers["accept-encoding"] ?? "" },
+      method: req.method,
+    };
+    const file = url.pathname.slice(MAPS_PREFIX.length);
+    get(MAPS + file, options, (map) => {
+      for (const name of RELAYED_MAP_HEADERS) {
+        if (map.headers[name]) {
+          res.setHeader(name, map.headers[name]);
+        }
+      }
+      res.writeHead(map.statusCode);
+      pipeline(map, res).then(done, fail);
+    }).on("error", fail);
+  });
+}
+
 async function answer(req, res) {
   // Le site construit écoute sur un autre port : pour le navigateur, c'est une autre origine
   res.setHeader("Access-Control-Allow-Origin", "*");
@@ -163,6 +196,10 @@ async function answer(req, res) {
   }
 
   const url = new URL(req.url, `http://localhost:${port}`);
+  if (url.pathname.startsWith(MAPS_PREFIX) && !offline) {
+    await relayMap(req, url, res);
+    return;
+  }
   if (!url.pathname.startsWith("/api/")) {
     res.writeHead(404).end();
     return;

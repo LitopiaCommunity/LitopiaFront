@@ -57,6 +57,14 @@ npm run local-archive -- <dossier> --skins http://127.0.0.1:4340   # ici
 
 L'archive met jusqu'à une minute à démarrer. Sa première recherche de skins (`npm run skins`) demande le réseau ; ensuite, ceux qu'elle garde suffisent.
 
+### Les cartes 3D
+
+`src/app/map/` montre les mondes des saisons passées avec le moteur BlueMap. Leurs tuiles viennent de `https://bluemap.litopia.fr/archive/`, qui n'accepte que litopia.fr et `http://localhost:4321` : en développement, `ng serve` et `local-archive` les relaient sous `/bluemap-archive/`. Avec le site construit, ajouter `MAP_ARCHIVE_URL=http://localhost:4341/bluemap-archive`.
+
+- `<app-place-map [views] [poster] [name]>` montre un lieu : son image, puis la 3D à la demande. `start="auto"` la lance seule sur un ordinateur, après un premier geste.
+- Le moteur (1,3 Mo) n'est chargé qu'à la première carte ouverte. Une seule carte vit à la fois.
+- `MAP_3D=off` éteint toutes les cartes 3D : les images restent.
+
 ### Les pages de l'archive
 
 `src/app/archive/` contient ce que toutes les fiches partagent ; `src/app/pages/` a un dossier par page.

@@ -313,7 +313,11 @@ function portOf(url) {
 async function startServers(folder) {
   start(ARCHIVE_SCRIPT, [folder, "--offline"], { PORT: portOf(ARCHIVE) });
   await waitFor(ARCHIVE);
-  start(SITE_SCRIPT, [], { PORT: portOf(SITE), API_BASE_PATH: ARCHIVE });
+  start(SITE_SCRIPT, [], {
+    PORT: portOf(SITE),
+    API_BASE_PATH: ARCHIVE,
+    MAP_3D: "off",
+  });
   start(SITE_SCRIPT, [], {
     PORT: portOf(SITE_WITHOUT_API),
     API_BASE_PATH: NO_API,
