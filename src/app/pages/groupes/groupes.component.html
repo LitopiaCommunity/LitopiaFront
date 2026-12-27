@@ -27,13 +27,18 @@
         [title]="shelf.title"
         [badge]="formatNumber(shelf.groups.length)"
       >
-        <ul class="groups">
-          @for (group of shelf.groups; track group.id) {
-            <li appReveal [revealOrder]="$index % 3">
-              <app-group-card [group]="group" />
-            </li>
+        <!-- Apart: beside a picture, a card without one would be half empty -->
+        @for (groups of [shelf.pictured, shelf.plain]; track $index) {
+          @if (groups.length > 0) {
+            <ul class="groups">
+              @for (group of groups; track group.id) {
+                <li appReveal [revealOrder]="$index % 3">
+                  <app-group-card [group]="group" />
+                </li>
+              }
+            </ul>
           }
-        </ul>
+        }
       </app-fiche-section>
     }
     <app-keep-exploring [current]="trail[0].path" />

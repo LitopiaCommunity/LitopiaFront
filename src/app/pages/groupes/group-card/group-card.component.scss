@@ -43,11 +43,6 @@ h3 {
   line-height: 1.55;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
-
-  // The room of the picture that the card beside it has
-  :host(:not(:has(app-archive-image))) & {
-    -webkit-line-clamp: 4;
-  }
 }
 
 .counts {
@@ -70,10 +65,5 @@ h3 {
 
   .text {
     padding: 0.75rem 1rem;
-  }
-
-  .summary,
-  :host(:not(:has(app-archive-image))) .summary {
-    -webkit-line-clamp: 2;
   }
 }

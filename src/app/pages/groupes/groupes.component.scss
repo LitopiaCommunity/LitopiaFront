@@ -25,6 +25,10 @@ app-type-filter {
   margin: 0;
   padding: 0;
   list-style: none;
+
+  + .groups {
+    margin-top: 1rem;
+  }
 }
 
 @media screen and (max-width: 1000px) {

@@ -89,7 +89,11 @@ describe('le rangement des groupes', () => {
       's7',
       's8',
     ]);
-    expect(shelves[0].groups[0].id).toBe('likorp');
+    expect(shelves[0].pictured[0].id).toBe('likorp');
+    expect(shelves[0].plain.every(({ thumb }) => !thumb)).toBe(true);
+    for (const { groups: all, pictured, plain } of shelves) {
+      expect(pictured.length + plain.length).toBe(all.length);
+    }
     expect(shelves.flatMap((shelf) => shelf.groups)).toHaveLength(
       groups.length,
     );

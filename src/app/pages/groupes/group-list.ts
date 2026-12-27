@@ -29,10 +29,13 @@ export interface GroupShelf {
   anchor: string;
   title: string;
   groups: ListedGroup[];
+  /** The same ones, in two lists. */
+  pictured: ListedGroup[];
+  plain: ListedGroup[];
 }
 
 /** Those that lasted come first, the longest at the top; then the groups of each season.
- * Those with a picture open each list: their cards are larger. */
+ * Those with a picture open each shelf: their cards are larger. */
 export function shelvesOf(
   groups: readonly GroupCard[],
   refs: RefTable,
@@ -43,7 +46,7 @@ export function shelvesOf(
   }));
   const lasting = listed
     .filter(({ seasons }) => seasons.length > 1)
-    .sort((a, b) => picturedFirst(a, b) || b.seasons.length - a.seasons.length);
+    .sort((a, b) => b.seasons.length - a.seasons.length);
   const seasons = [...refs.values()]
     .filter(({ type }) => type === 'season')
     .sort((a, b) => (a.date ?? '').localeCompare(b.date ?? ''));
@@ -56,13 +59,15 @@ export function shelvesOf(
         .filter(
           (group) => group.seasons.length === 1 && group.seasons[0] === id,
         )
-        .sort((a, b) => picturedFirst(a, b) || b.eventCount - a.eventCount),
+        .sort((a, b) => b.eventCount - a.eventCount),
     })),
-  ].filter(({ groups }) => groups.length > 0);
-}
-
-function picturedFirst(a: GroupCard, b: GroupCard): number {
-  return Number(!!b.thumb) - Number(!!a.thumb);
+  ]
+    .filter(({ groups }) => groups.length > 0)
+    .map((shelf) => ({
+      ...shelf,
+      pictured: shelf.groups.filter(({ thumb }) => thumb),
+      plain: shelf.groups.filter(({ thumb }) => !thumb),
+    }));
 }
 
 /** The types that exist, the most frequent first, « Autres » at the end. */

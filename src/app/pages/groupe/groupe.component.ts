@@ -33,7 +33,7 @@ import { MomentListComponent } from '../../archive/components/moment-list/moment
 import { fillsWindow } from '../../archive/components/opening-banner/fills-window';
 import { OpeningBannerComponent } from '../../archive/components/opening-banner/opening-banner.component';
 import {
-  MIN_FAN,
+  fanSizeOf,
   PictureFanComponent,
 } from '../../archive/components/picture-fan/picture-fan.component';
 import { PictureCardComponent } from '../../archive/components/picture-card/picture-card.component';
@@ -44,7 +44,12 @@ import { groupSentence } from '../../archive/fact-sentence';
 import { groupSeo } from '../../archive/fiche-seo';
 import { foundersOf } from '../../archive/founders';
 import { unseenFirst } from '../../archive/gallery-order';
-import { formatNumber, readingTime, typeset } from '../../archive/french-text';
+import {
+  counted,
+  formatNumber,
+  readingTime,
+  typeset,
+} from '../../archive/french-text';
 import { groupType } from '../../archive/labels';
 import { countAt, Level, levelCountsOf } from '../../archive/level';
 import { RecentViews } from '../../archive/recent-views.service';
@@ -80,8 +85,6 @@ const MAX_MINOR_MOMENTS = 3;
 const FEW_PLACES = 2;
 /** Two rows of three. The others are only named. */
 const MAX_PLACES = 6;
-/** The pictures that open the gallery, side by side. */
-const MAX_FAN = 7;
 /** Up to this number, the members stand beside the presentation. */
 const MAX_BESIDE_TEXT = 12;
 
@@ -199,12 +202,14 @@ export class GroupeComponent {
         openingThumb,
         ...moments.map(({ thumb }) => thumb),
       ]),
-      fanSize: imageCount < MIN_FAN ? 0 : Math.min(MAX_FAN, imageCount),
+      fanSize: fanSizeOf(imageCount),
       chapters,
       momentsTitle: momentsTitleOf(moments),
       moments: hasFewPlaces ? withoutPicturesOf(places, moments) : moments,
       hasFewPlaces,
       steps: hasTimeline ? steps : [],
+      // They have no fiche: only the timeline counts them
+      ownStepCount: hasTimeline ? steps.length - view.events.length : 0,
       seasonBars: hasTimeline
         ? activityBySeason(view.events, refsOf(group.seasons, refs))
         : [],
@@ -275,6 +280,7 @@ export class GroupeComponent {
     return events && this.fiche()?.steps.filter(({ id }) => ids.has(id));
   });
 
+  protected readonly counted = counted;
   protected readonly formatNumber = formatNumber;
   protected readonly readingTime = readingTime;
   protected readonly typeset = typeset;

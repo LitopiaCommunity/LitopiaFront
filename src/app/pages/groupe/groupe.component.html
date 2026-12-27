@@ -90,6 +90,13 @@
             [levelCounts]="fiche.levelCounts"
           />
         }
+        @if (fiche.ownStepCount > 0) {
+          <p class="counts">
+            {{ counted(fiche.steps.length, "date") }} :
+            {{ counted(fiche.events.length, "événement") }} et
+            {{ counted(fiche.ownStepCount, "étape") }} de la vie du groupe.
+          </p>
+        }
         @if (fiche.seasonBars.length > 0) {
           <app-activity-chart
             unit="season"
