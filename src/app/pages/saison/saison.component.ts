@@ -39,6 +39,7 @@ import {
   readingTime,
 } from '../../archive/french-text';
 import { ofWorld, placeType } from '../../archive/labels';
+import { undatedLast } from '../../archive/event-order';
 import { countAt, isShownAt, Level } from '../../archive/level';
 import { RefTable, refsOf, refTable } from '../../archive/refs';
 import { seasonTrail } from '../../archive/trail';
@@ -251,14 +252,6 @@ function unseenFirst(
   return [
     ...media.filter(({ thumb }) => !seen.includes(thumb)),
     ...media.filter(({ thumb }) => seen.includes(thumb)),
-  ];
-}
-
-/** What only happened « Pendant la saison » does not come before its opening. */
-function undatedLast(events: readonly EventCard[]): EventCard[] {
-  return [
-    ...events.filter(({ date }) => date),
-    ...events.filter(({ date }) => !date),
   ];
 }
 

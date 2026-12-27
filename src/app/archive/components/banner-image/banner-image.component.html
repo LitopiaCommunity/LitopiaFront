@@ -1,9 +1,11 @@
 @if (cover(); as media) {
   @if (!failed()) {
+    <!-- « loading » before the address: the browser asks for the image as soon as it has one -->
     <img
+      [attr.loading]="lazy() ? 'lazy' : null"
+      [attr.fetchpriority]="lazy() ? null : 'high'"
       [src]="archiveFile(media.thumb ?? media.src)"
       [alt]="typeset(media.caption ?? '')"
-      fetchpriority="high"
       referrerpolicy="no-referrer"
       (appImageError)="failed.set(true)"
     />
@@ -13,6 +15,7 @@
     <img
       class="original"
       [class.loaded]="originalLoaded()"
+      [attr.loading]="lazy() ? 'lazy' : null"
       [src]="archiveFile(media.src)"
       alt=""
       fetchpriority="low"

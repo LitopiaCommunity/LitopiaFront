@@ -1,14 +1,18 @@
 import { afterRenderEffect, Signal, signal } from '@angular/core';
-import { FicheSectionComponent } from '../fiche-section/fiche-section.component';
+
+/** What a table of contents leads to. */
+export interface PageSection {
+  element: HTMLElement;
+}
 
 /**
  * The section that the visitor is reading: the one that crosses a line at the top of the window.
  * Null above the first one.
  */
-export function injectCurrentSection(
-  sections: Signal<readonly FicheSectionComponent[]>,
-): Signal<FicheSectionComponent | null> {
-  const current = signal<FicheSectionComponent | null>(null);
+export function injectCurrentSection<Section extends PageSection>(
+  sections: Signal<readonly Section[]>,
+): Signal<Section | null> {
+  const current = signal<Section | null>(null);
 
   // Never runs on the server. The browser of the tests has no IntersectionObserver.
   afterRenderEffect((onCleanup) => {

@@ -1,5 +1,6 @@
 import {
   afterNextRender,
+  booleanAttribute,
   Component,
   computed,
   input,
@@ -29,6 +30,8 @@ const COMPUTER = '(min-width: 751px) and (hover: hover) and (pointer: fine)';
 export class BannerImageComponent {
   /** The first image is the banner. A click on « Voir l’image » opens the viewer on all of them. */
   readonly media = input.required<readonly Media[]>();
+  /** For a picture further down the page: it only loads when the visitor comes near it. */
+  readonly lazy = input(false, { transform: booleanAttribute });
 
   readonly images = computed(() =>
     this.media().filter(({ kind }) => kind === 'image'),
