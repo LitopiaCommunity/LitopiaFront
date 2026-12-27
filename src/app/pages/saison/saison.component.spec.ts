@@ -6,6 +6,7 @@ import { AppTestingModule } from '../../../testing/app-testing.module';
 import { SEASONS } from '../../../testing/archive/views';
 import { SeasonPage } from '../../apis/archive-api';
 import { ARCHIVE_ROUTES } from '../../archive/archive.routes';
+import { typeset } from '../../archive/french-text';
 
 /** The page of a season, once its view has arrived. */
 async function render(view: SeasonPage) {
@@ -23,6 +24,9 @@ const texts = (page: HTMLElement, selector: string) =>
   [...page.querySelectorAll(selector)].map((found) =>
     found.textContent?.replace(/\s+/g, ' ').trim(),
   );
+
+/** A text of the archive, as `texts` reads it. */
+const printed = (text: string) => typeset(text).replace(/\s+/g, ' ').trim();
 
 const withMap = (map: SeasonPage['season']['map']): SeasonPage => ({
   ...SEASONS.poor,
@@ -54,7 +58,9 @@ describe('la fiche d’une saison', () => {
       '307 lieux',
       '32 groupes',
     ]);
-    expect(texts(page, '.lead')).toEqual([SEASONS.rich.season.summary!.trim()]);
+    expect(texts(page, '.lead')).toEqual([
+      printed(SEASONS.rich.season.summary!),
+    ]);
     expect(texts(page, 'blockquote')).toEqual([
       SEASONS.rich.season.description,
     ]);
@@ -94,7 +100,7 @@ describe('la fiche d’une saison', () => {
     const { page } = await render(SEASONS.poor);
 
     expect(texts(page, '.lead')).toEqual([
-      SEASONS.poor.season.description.trim(),
+      printed(SEASONS.poor.season.description),
     ]);
     expect(page.querySelector('blockquote')).toBeNull();
     expect(texts(page, 'h2')).toEqual([
@@ -125,7 +131,30 @@ describe('la fiche d’une saison', () => {
       .flush(SEASONS.poor);
     harness.detectChanges();
     expect(texts(page, 'h1')).toEqual([SEASONS.poor.season.name]);
-    expect(texts(page, '[aria-pressed=true]')).toEqual(['Détaillé 8']);
+    // « Détaillé » would repeat the great moments
+    expect(texts(page, '[aria-pressed=true]')).toEqual([
+      `Tout ${SEASONS.poor.events.length}`,
+    ]);
+    expect(page.querySelectorAll('.timeline li').length).toBe(12);
+  });
+
+  it('ne s’ouvre pas sur l’image d’un grand moment quand elle en a une autre', async () => {
+    const { page } = await render(SEASONS.rich);
+    const { media } = SEASONS.rich;
+    const opening = page.querySelector('app-banner-image a')!;
+    expect(opening.getAttribute('href')).toContain(media[1].src);
+    // The gallery does not begin with it again
+    const first = page.querySelector('app-gallery a')!.getAttribute('href');
+    expect(first).not.toContain(media[1].src);
+    expect(page.querySelectorAll('app-gallery li').length).toBe(media.length);
+  });
+
+  it('garde l’image de la saison quand on ignore la taille des autres', async () => {
+    const media = SEASONS.rich.media.map((image) => ({ ...image, w: null }));
+    const { page } = await render({ ...SEASONS.rich, media });
+    expect(
+      page.querySelector('app-banner-image a')!.getAttribute('href'),
+    ).toContain(media[0].src);
   });
 
   it('complète les grands moments quand il y en a trop peu', async () => {

@@ -1,6 +1,6 @@
 @if (fiche(); as fiche) {
   <app-fiche-layout
-    [banner]="fiche.media"
+    [banner]="fiche.pictures"
     [kicker]="fiche.chapter"
     tone="gold"
     [title]="fiche.season.name"
@@ -38,7 +38,7 @@
           <app-rich-text [text]="text" [refs]="fiche.table" [foldAfter]="1" />
           @if (fiche.storyImage > 0) {
             <app-cover-image
-              [media]="fiche.media"
+              [media]="fiche.pictures"
               [index]="fiche.storyImage"
               [name]="fiche.season.shortName"
             />
@@ -59,6 +59,7 @@
           compact
           [events]="fiche.timeline"
           [level]="fiche.hasLevels ? level() : 'tout'"
+          [max]="fiche.maxEvents"
         />
       </app-fiche-section>
     }
@@ -71,7 +72,10 @@
         <app-player-list [players]="fiche.playerRefs" />
         @if (fiche.groupRefs.length > 0) {
           <h3 id="groupes" tabindex="-1">Leurs groupes</h3>
-          <app-fiche-chips [fiches]="fiche.groupRefs" />
+          <app-fiche-chips
+            [fiches]="fiche.groupRefs"
+            [showAll]="'Voir les ' + fiche.groupRefs.length + ' groupes'"
+          />
         }
       </app-fiche-section>
     }
@@ -106,7 +110,7 @@
         title="Galerie"
         [badge]="formatNumber(fiche.mediaCount)"
       >
-        <app-gallery [media]="fiche.media" [total]="fiche.mediaCount" />
+        <app-gallery [media]="fiche.gallery" [total]="fiche.mediaCount" />
       </app-fiche-section>
     }
     @if (fiche.citing.length > 0) {

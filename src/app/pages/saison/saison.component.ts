@@ -4,6 +4,7 @@ import {
   ArchivePubliqueService,
   EventCard,
   FicheRef,
+  Media,
   Season,
   SeasonPage,
 } from '../../apis/archive-api';
@@ -38,7 +39,7 @@ import {
   readingTime,
 } from '../../archive/french-text';
 import { ofWorld, placeType } from '../../archive/labels';
-import { countAt, Level } from '../../archive/level';
+import { countAt, isShownAt, Level } from '../../archive/level';
 import { RefTable, refsOf, refTable } from '../../archive/refs';
 import { seasonTrail } from '../../archive/trail';
 import { SeasonMapComponent } from './season-map/season-map.component';
@@ -47,6 +48,12 @@ import { SeasonMapComponent } from './season-map/season-map.component';
 const FEW_EVENTS = 10;
 /** With fewer great moments than this, the important events are added to them. */
 const FEW_MOMENTS = 3;
+/** In pixels: a smaller picture is too blurred to open the page. */
+const MIN_OPENING_WIDTH = 1280;
+/** The archive gives the best pictures first: those after them are too particular to open the page. */
+const OPENING_CHOICES = 4;
+/** When the timeline opens on all the events, it only shows the first ones. */
+const MAX_FIRST_EVENTS = 12;
 /** Two rows of three. The others are on the page of the places of the season. */
 const MAX_PLACES = 6;
 
@@ -96,6 +103,12 @@ export class SaisonComponent {
     const moments = momentsOf(view);
     // Otherwise it would only repeat them
     const hasTimeline = view.events.length > moments.length;
+    // Nor would « Détaillé »: the timeline then opens on « Tout »
+    const isDetailUseful = view.events.some(
+      (event) => isShownAt('detaille', event) && !moments.includes(event),
+    );
+    const pictures = openingFirst(view.media, moments);
+    const storyImage = storyImageOf(pictures, moments);
     return {
       ...view,
       table: refs,
@@ -106,9 +119,17 @@ export class SaisonComponent {
       figures: seasonFigures(view, hasTimeline),
       facts: seasonFacts(view, refs),
       moments,
-      storyImage: storyImageOf(view, moments),
+      pictures,
+      storyImage,
+      gallery: unseenFirst(view.media, [
+        pictures[0]?.thumb,
+        pictures[storyImage]?.thumb,
+        ...moments.map(({ thumb }) => thumb),
+      ]),
       timeline: hasTimeline ? undatedLast(view.events) : [],
       hasLevels: view.events.length > FEW_EVENTS,
+      firstLevel: isDetailUseful ? ('detaille' as const) : ('tout' as const),
+      maxEvents: isDetailUseful ? Infinity : MAX_FIRST_EVENTS,
       playerRefs: refsOf(view.players, refs),
       groupRefs: refsOf(view.groups, refs),
       placeRefs: withImagesFirst(refsOf(view.mainPlaces, refs)).slice(
@@ -122,10 +143,9 @@ export class SaisonComponent {
   });
 
   // Another season starts again with its own level
-  readonly level = linkedSignal<unknown, Level>({
-    source: () => this.fiche()?.season.id,
-    computation: () => 'detaille',
-  });
+  readonly level = linkedSignal<Level>(
+    () => this.fiche()?.firstLevel ?? 'detaille',
+  );
 
   protected readonly formatNumber = formatNumber;
   protected readonly readingTime = readingTime;
@@ -189,12 +209,49 @@ function momentsOf({ season, events }: SeasonPage): EventCard[] {
     : moments;
 }
 
+/**
+ * The images, the one that opens the page first. When a great moment already shows the image of the
+ * season, another of the best ones takes its place, if the archive knows that it is large enough.
+ */
+function openingFirst(
+  media: readonly Media[],
+  moments: readonly EventCard[],
+): Media[] {
+  const images = media.filter(({ kind }) => kind === 'image');
+  const isInMoments = ({ thumb }: Media) =>
+    moments.some((moment) => moment.thumb && moment.thumb === thumb);
+  if (images.length === 0 || !isInMoments(images[0])) {
+    return images;
+  }
+  const opening =
+    images
+      .slice(1, OPENING_CHOICES)
+      .find(
+        (image) => (image.w ?? 0) >= MIN_OPENING_WIDTH && !isInMoments(image),
+      ) ?? images[0];
+  return [opening, ...images.filter((image) => image !== opening)];
+}
+
 /** The index of a picture beside the story, that is not yet in the page; -1 without one. */
-function storyImageOf({ media }: SeasonPage, moments: readonly EventCard[]) {
+function storyImageOf(
+  pictures: readonly Media[],
+  moments: readonly EventCard[],
+): number {
   const seen = moments.map(({ thumb }) => thumb);
-  return media
-    .filter(({ kind }) => kind === 'image')
-    .findIndex(({ thumb }, index) => index > 0 && !seen.includes(thumb));
+  return pictures.findIndex(
+    ({ thumb }, index) => index > 0 && !seen.includes(thumb),
+  );
+}
+
+/** The gallery begins with what the page has not shown yet. */
+function unseenFirst(
+  media: readonly Media[],
+  seen: readonly (string | null | undefined)[],
+): Media[] {
+  return [
+    ...media.filter(({ thumb }) => !seen.includes(thumb)),
+    ...media.filter(({ thumb }) => seen.includes(thumb)),
+  ];
 }
 
 /** What only happened « Pendant la saison » does not come before its opening. */
