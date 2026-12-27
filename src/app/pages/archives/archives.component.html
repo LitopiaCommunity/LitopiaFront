@@ -1,227 +1,71 @@
-<section>
-  <app-page-header
-    [title]="'Archives de Litopia'"
-    [img]="'litopia-s4-consula'"
-    [imgAlt]="'Archives de Litopia'"
-  >
-  </app-page-header>
-  <div class="page-content-container">
-    <!-- Introduction -->
-    <article
-      class="card-container-row intro-section"
-      [@upFadeInAnimation]="isAppear('intro')"
-      (appear)="appear('intro')"
-    >
-      <div class="intro-text">
-        <h2>🏛️ La Galerie des Mondes Éternels</h2>
-        <p class="darkerText">
-          Après 10 ans d'aventure, Litopia ouvre ses archives au public. Chaque
-          monde raconte une histoire, chaque saison a forgé notre communauté.
-          Téléchargez ces cartes pour revivre les épopées passées, explorer les
-          constructions légendaires et vous immerger dans l'histoire de notre
-          serveur.
-        </p>
-        <div class="warning-box">
-          <mat-icon color="warn">warning</mat-icon>
-          <p>
-            <strong>Avertissement important :</strong> Ouvrir ces maps dans des
-            versions différentes de Minecraft peut entraîner la corruption des
-            chunks. Utilisez toujours la version indiquée pour chaque saison.
-          </p>
-        </div>
-      </div>
-    </article>
+<app-fiche-layout
+  class="framed"
+  [banner]="[]"
+  [title]="title"
+  subtitle="Rouvrir un ancien monde dans son propre Minecraft"
+  [trail]="trail"
+  lead="De quoi revoir ses anciennes constructions, ou visiter celles des autres."
+>
+  <app-opening-banner ficheBanner [name]="title" [fiche]="worldOfTheDay()" />
+  <p ficheIntro class="warning">
+    <mat-icon aria-hidden="true">warning</mat-icon>
+    <span>
+      <strong>La version de Minecraft compte.</strong> Ouvrir un monde dans une
+      autre version que la sienne peut l’abîmer : mieux vaut garder une copie du
+      fichier.
+    </span>
+  </p>
 
-    <!-- Section Survie -->
-    <article
-      class="card-container-row section-survival"
-      [@upFadeInAnimation]="isAppear('survival-section')"
-      (appear)="appear('survival-section')"
-    >
-      <div class="section-header">
-        <h2>Survie</h2>
-        <p class="darkerText">Maps des saisons de Litopia en mode survie</p>
-      </div>
-    </article>
-
-    <div class="seasons-grid">
-      @for (season of survivalSeasons; track season; let i = $index) {
-        <mat-card
-          class="season-card"
-          [class.unavailable]="!season.available"
-          [@upFadeInAnimation]="isAppear('survival-' + i)"
-          (appear)="appear('survival-' + i)"
-        >
-          <mat-card-header>
-            <mat-card-title>
-              {{ season.name }}
-              @if (!season.available) {
-                <mat-chip class="unavailable-chip" color="warn">
-                  {{ season.pending ? "Bientôt" : "Perdue" }}
-                </mat-chip>
-              }
-            </mat-card-title>
-            <mat-card-subtitle>
-              <mat-chip-set>
-                <mat-chip color="primary" [highlighted]="true">
-                  <mat-icon>gamepad</mat-icon>
-                  {{ season.version }}
-                </mat-chip>
-                <mat-chip color="accent" [highlighted]="true">
-                  <mat-icon>storage</mat-icon>
-                  {{ season.size }}
-                </mat-chip>
-              </mat-chip-set>
-            </mat-card-subtitle>
-          </mat-card-header>
-          <mat-card-content>
-            <p class="season-description">{{ season.description }}</p>
-            @if (!season.available) {
-              <p class="unavailable-notice">
-                <mat-icon>sentiment_very_dissatisfied</mat-icon>
-                {{
-                  season.pending
-                    ? "Cette carte n'est pas encore en ligne."
-                    : "Cette map a été perdue dans les méandres du temps... RIP 😢"
-                }}
-              </p>
-            }
-          </mat-card-content>
-          <mat-card-actions>
-            <a
-              mat-flat-button
-              color="primary"
-              [attr.href]="season.available ? season.downloadUrl : null"
-              target="_blank"
-              [disabled]="!season.available"
-            >
-              <mat-icon>cloud_download</mat-icon>
-              <span>Télécharger</span>
-            </a>
-            <a mat-button [routerLink]="fichePathOf(season)">Voir sa fiche</a>
-          </mat-card-actions>
-        </mat-card>
-      }
-
-      @if (survivalSeasons.length === 0) {
-        <p class="no-seasons">Aucune map de survie disponible.</p>
-      }
-    </div>
-
-    <!-- Section Créatif -->
-    <article
-      class="card-container-row section-creative"
-      [@upFadeInAnimation]="isAppear('creative-section')"
-      (appear)="appear('creative-section')"
-    >
-      <div class="section-header">
-        <h2>Créatif</h2>
-        <p class="darkerText">
-          Maps en mode créatif là où les Litopiens préparaient leurs œuvres
-        </p>
-      </div>
-    </article>
-
-    <div class="seasons-grid">
-      @for (season of creativeSeasons; track season; let i = $index) {
-        <mat-card
-          class="season-card"
-          [class.unavailable]="!season.available"
-          [@upFadeInAnimation]="isAppear('creative-' + i)"
-          (appear)="appear('creative-' + i)"
-        >
-          <mat-card-header>
-            <mat-card-title>
-              {{ season.name }}
-              @if (!season.available) {
-                <mat-chip class="unavailable-chip" color="warn">
-                  {{ season.pending ? "Bientôt" : "Perdue" }}
-                </mat-chip>
-              }
-            </mat-card-title>
-            <mat-card-subtitle>
-              <mat-chip-set>
-                <mat-chip color="primary" [highlighted]="true">
-                  <mat-icon>gamepad</mat-icon>
-                  {{ season.version }}
-                </mat-chip>
-                <mat-chip color="accent" [highlighted]="true">
-                  <mat-icon>storage</mat-icon>
-                  {{ season.size }}
-                </mat-chip>
-              </mat-chip-set>
-            </mat-card-subtitle>
-          </mat-card-header>
-          <mat-card-content>
-            <p class="season-description">{{ season.description }}</p>
-            @if (!season.available) {
-              <p class="unavailable-notice">
-                <mat-icon>sentiment_very_dissatisfied</mat-icon>
-                {{
-                  season.pending
-                    ? "Cette carte n'est pas encore en ligne."
-                    : "Cette map a été perdue dans les méandres du temps... RIP 😢"
-                }}
-              </p>
-            }
-          </mat-card-content>
-          <mat-card-actions>
-            <a
-              mat-flat-button
-              color="primary"
-              [attr.href]="season.available ? season.downloadUrl : null"
-              target="_blank"
-              [disabled]="!season.available"
-            >
-              <mat-icon>cloud_download</mat-icon>
-              <span>Télécharger</span>
-            </a>
-            <a mat-button [routerLink]="fichePathOf(season)">
-              Voir ses constructions
-            </a>
-          </mat-card-actions>
-        </mat-card>
-      }
-
-      @if (creativeSeasons.length === 0) {
-        <p class="no-seasons">Aucune map créative disponible.</p>
-      }
-    </div>
-
-    <!-- Section de remerciements -->
-    <article
-      class="card-container-row thank-you-section"
-      [@upFadeInAnimation]="isAppear('thanks')"
-      (appear)="appear('thanks')"
-    >
-      <div class="thank-you-content">
-        <h2>✨ Merci aux Litopiens</h2>
-        <p class="darkerText">
-          Ces mondes n'existeraient pas sans vous. Chaque bloc placé, chaque
-          construction achevée, chaque aventure partagée : c'est l'âme de
-          Litopia. De Kraftopia à l'Ultime Saison, vous avez écrit cette légende
-          ensemble.
-        </p>
-        <p class="darkerText">
-          <strong>Litopia © 2016 - 2026</strong><br />
-          Un projet de 10 ans. Une communauté éternelle.
-        </p>
-        <div class="call-to-action-container">
-          <a mat-flat-button color="primary" routerLink="/">
-            <mat-icon>home</mat-icon>
-            <span>Retour à l'accueil</span>
-          </a>
-          <a
-            mat-stroked-button
-            href="https://discord.gg/DTtDnSqg7X"
-            target="_blank"
+  @for (part of parts(); track part.anchor) {
+    <app-fiche-section plain [anchor]="part.anchor" [title]="part.title">
+      <ul class="worlds">
+        @for (file of part.files; track file.id) {
+          <li
+            appReveal
+            [revealOrder]="$index % 3"
+            [style.--season-color]="file.color"
           >
-            <mat-icon svgIcon="discord"></mat-icon>
-            <span>Rejoindre notre Discord</span>
-          </a>
-        </div>
-      </div>
-    </article>
-  </div>
-</section>
-<app-footer></app-footer>
+            <app-archive-image [path]="file.thumb" [width]="16" [height]="9" />
+            <div class="text">
+              <span class="detail">{{ typeset(file.detail) }}</span>
+              <h3>
+                <a [routerLink]="file.path">{{ typeset(file.name) }}</a>
+              </h3>
+              <span class="detail">{{ file.places }}</span>
+              @if (file.url; as url) {
+                <a
+                  class="download"
+                  [href]="url"
+                  [attr.aria-label]="
+                    'Télécharger ' + file.name + ', ' + file.size
+                  "
+                >
+                  <mat-icon aria-hidden="true">cloud_download</mat-icon>
+                  Télécharger <span>{{ file.size }}</span>
+                </a>
+              } @else {
+                <span class="soon">Pas encore en ligne ({{ file.size }})</span>
+              }
+            </div>
+          </li>
+        }
+      </ul>
+    </app-fiche-section>
+  }
+
+  <app-fiche-section anchor="perdus" title="Les mondes perdus">
+    <p class="lost-text">
+      Ces mondes se sont perdus dans les méandres du temps. Leur histoire, elle,
+      est restée.
+    </p>
+    <ul class="lost">
+      @for (file of lost(); track file.id) {
+        <li [style.--season-color]="file.color">
+          <a [routerLink]="file.path">{{ typeset(file.name) }}</a>
+          <span class="detail">{{ typeset(file.detail) }}</span>
+        </li>
+      }
+    </ul>
+  </app-fiche-section>
+  <app-keep-exploring current="/lieux" />
+</app-fiche-layout>
