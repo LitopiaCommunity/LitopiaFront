@@ -1,0 +1,56 @@
+@if (view(); as view) {
+  <app-fiche-layout
+    [title]="title"
+    [trail]="trail"
+    lead="La vie des groupes de saison en saison, le camp de chaque joueur, et les jeux d’alliances."
+    barContents
+  >
+    @if (seasons().length > 0) {
+      <app-fiche-section anchor="frise" title="Les groupes au fil des saisons">
+        <app-group-arcs [groups]="view.groups" [seasons]="seasons()" />
+      </app-fiche-section>
+      <app-fiche-section anchor="qui-etait-ou" title="Qui était où">
+        <app-who-was-where
+          [players]="view.players"
+          [groups]="view.groups"
+          [seasons]="seasons()"
+        />
+      </app-fiche-section>
+      @if (network(); as network) {
+        <app-fiche-section anchor="alliances" title="Jeux d’alliances">
+          <div class="examples" role="group" aria-label="Groupe au centre">
+            @for (one of examples; track one.id) {
+              <button
+                type="button"
+                [attr.aria-pressed]="one.id === example()"
+                (click)="example.set(one.id)"
+              >
+                {{ one.name }}
+              </button>
+            }
+          </div>
+          <app-group-network
+            [centre]="network.centre"
+            [groups]="network.groups"
+            [ties]="network.ties"
+            [common]="network.common"
+            [events]="network.events"
+            [seasons]="seasons()"
+            [loadWhole]="loadWhole"
+          />
+        </app-fiche-section>
+      }
+      @if (view.ties.length > 0) {
+        <app-fiche-section anchor="reseau" title="Tout le réseau">
+          <app-group-network
+            [groups]="view.groups"
+            [ties]="view.ties"
+            [seasons]="seasons()"
+          />
+        </app-fiche-section>
+      }
+    }
+  </app-fiche-layout>
+} @else {
+  <app-fiche-fallback [status]="page().status" />
+}
