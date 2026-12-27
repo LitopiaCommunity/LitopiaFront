@@ -25,7 +25,7 @@ describe('RichTextComponent', () => {
     );
     const link = element.querySelector('a');
     expect(link?.getAttribute('href')).toBe('/membre/loffguerrier');
-    expect(link?.title).toBe('Joueur');
+    expect(link?.dataset['type']).toBe('player');
     expect(element.querySelector('em')?.textContent).toBe('près');
   });
 

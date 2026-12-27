@@ -1,4 +1,4 @@
-import { FicheRef } from '../apis/archive-api';
+import { EventCard, FicheRef } from '../apis/archive-api';
 import { ficheDate } from './dates';
 import { FICHE_TYPES, groupType, placeType } from './labels';
 
@@ -19,6 +19,27 @@ export function refsOf(ids: readonly string[], table: RefTable): FicheRef[] {
 
 export function namesOf(ids: readonly string[], table: RefTable): string[] {
   return refsOf(ids, table).map((ref) => ref.name);
+}
+
+/** An event of a list, as the links and their preview want it. */
+export function eventRef(event: EventCard): FicheRef {
+  const { id, slug, title, season, thumb, summary } = event;
+  return {
+    type: 'event',
+    id,
+    slug,
+    name: title,
+    kind: null,
+    season,
+    seasonName: null,
+    date: event.date,
+    datePrecision: event.datePrecision,
+    // With its end, that a ref does not have
+    dateLabel: ficheDate(event),
+    thumb,
+    mcUuid: null,
+    summary,
+  };
 }
 
 /** What tells a fiche from another one of the same name: « Base · Saison 4 ». */

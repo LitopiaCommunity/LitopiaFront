@@ -1,0 +1,29 @@
+@let ref = fiche();
+@if (ref.thumb) {
+  <!-- 16/9, like most screenshots: the card does not grow when the image arrives -->
+  <app-archive-image
+    [path]="ref.thumb"
+    [season]="ref.season"
+    [icon]="ref.type"
+    [width]="16"
+    [height]="9"
+    [eager]="true"
+  />
+}
+<div class="text">
+  <div class="title">
+    @if (ref.type === "player") {
+      <app-player-head [name]="ref.name" [mcUuid]="ref.mcUuid" />
+    }
+    <div>
+      <app-badge [tone]="tone()">{{ typeLabel() }}</app-badge>
+      <strong>{{ withNoBreakSpaces(ref.name) }}</strong>
+    </div>
+  </div>
+  @if (detail()) {
+    <p class="detail">{{ withNoBreakSpaces(detail()) }}</p>
+  }
+  @if (ref.summary; as summary) {
+    <p>{{ withNoBreakSpaces(summary) }}</p>
+  }
+</div>

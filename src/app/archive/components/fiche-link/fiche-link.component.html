@@ -1,3 +1,7 @@
-<a [routerLink]="path()" [attr.data-type]="fiche().type" [title]="typeLabel()"
+<a
+  [routerLink]="path()"
+  [appFichePreview]="previewed()"
+  [attr.data-type]="fiche().type"
+  [attr.title]="typeLabel()"
   ><ng-content>{{ withNoBreakSpaces(fiche().name) }}</ng-content></a
 >
