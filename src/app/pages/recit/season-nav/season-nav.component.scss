@@ -1,0 +1,88 @@
+@use "src/app/archive/surfaces" as surfaces;
+
+:host {
+  @include surfaces.panel;
+
+  display: block;
+}
+
+ul {
+  box-sizing: border-box;
+  max-height: calc(100vh - 120px);
+  margin: 0;
+  padding: 0.5rem;
+  overflow-y: auto;
+  list-style: none;
+}
+
+a {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0 0.6rem;
+  border-radius: 8px;
+  color: var(--litopia-text);
+  font-size: 0.95rem;
+  line-height: 2.4rem;
+  text-decoration: none;
+  white-space: nowrap;
+
+  &::before {
+    content: "";
+    flex: 0 0 10px;
+    height: 10px;
+    border-radius: 50%;
+    background-color: var(--season-color);
+  }
+
+  &:hover {
+    background-color: var(--litopia-step-10);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--litopia-text);
+    outline-offset: -2px;
+  }
+
+  &[aria-current] {
+    background-color: color-mix(in srgb, var(--season-color) 28%, transparent);
+    font-weight: 600;
+  }
+}
+
+.count {
+  margin-left: auto;
+  color: var(--litopia-text-soft);
+  font-size: 0.8rem;
+  font-weight: 400;
+}
+
+// A band that slides under the finger
+@media screen and (max-width: 1000px) {
+  :host {
+    border-width: 0 0 1px;
+    border-radius: 0;
+  }
+
+  ul {
+    display: flex;
+    gap: 0.25rem;
+    // The links are placed from here
+    position: relative;
+    max-height: none;
+    padding: 0 0.5rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  a {
+    gap: 0.4rem;
+    border-radius: 0;
+    font-size: 0.9rem;
+    line-height: 44px;
+  }
+
+  .count {
+    margin-left: 0;
+  }
+}

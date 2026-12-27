@@ -1,0 +1,36 @@
+app-level-switch {
+  margin-top: 1.25rem;
+}
+
+.story {
+  display: grid;
+  grid-template-columns: 14.5rem minmax(0, 1fr);
+  column-gap: 1.5rem;
+}
+
+app-season-nav {
+  position: sticky;
+  // Under the bar of the site
+  top: 100px;
+  align-self: start;
+  margin-top: 1.25rem;
+}
+
+// A band across the window, just under the bar of the site
+@media screen and (max-width: 1000px) {
+  .story {
+    display: block;
+  }
+
+  app-season-nav {
+    top: 80px;
+    z-index: 1;
+    margin: 1.25rem -1rem 0;
+  }
+}
+
+@media screen and (max-width: 750px) {
+  app-season-nav {
+    top: 60px;
+  }
+}

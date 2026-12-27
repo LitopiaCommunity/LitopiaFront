@@ -1,0 +1,141 @@
+@use "src/app/archive/surfaces" as surfaces;
+
+:host {
+  display: block;
+  // Not a margin: the chapters touch each other, and one of them is always the current one
+  padding-top: 1.25rem;
+
+  & + & {
+    padding-top: 3rem;
+  }
+}
+
+section:focus {
+  outline: none;
+}
+
+.cover {
+  @include surfaces.panel;
+
+  overflow: hidden;
+}
+
+header {
+  padding: 1.25rem 1.5rem;
+}
+
+h2 {
+  margin: 0.5rem 0 0;
+  font-size: clamp(1.6rem, 4vw, 2.5rem);
+  line-height: 1.2;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  overflow-wrap: break-word;
+  text-wrap: balance;
+}
+
+p {
+  margin: 0;
+}
+
+header p,
+.more p {
+  color: var(--litopia-text-soft);
+}
+
+header p {
+  margin-top: 0.35rem;
+}
+
+.opening {
+  border-bottom: 3px solid var(--season-color);
+}
+
+// The name of the season is written at the bottom of its picture
+@media screen and (min-width: 751px) {
+  .pictured {
+    @include surfaces.on-picture;
+
+    display: flex;
+    align-items: flex-end;
+    position: relative;
+    height: clamp(20rem, 56vh, 32rem);
+
+    app-banner-image {
+      // Nothing is written there
+      --veil-at-the-top: none;
+
+      position: absolute;
+      inset: 0;
+    }
+
+    header {
+      position: relative;
+      z-index: 1;
+      // Beside « Voir l’image », that stays under it
+      padding-right: 11rem;
+      pointer-events: none;
+    }
+  }
+}
+
+.summary {
+  padding: 1.5rem;
+}
+
+.lead {
+  max-width: 65ch;
+  padding-left: 1rem;
+  border-left: 3px solid var(--season-color);
+  font-size: 1.15rem;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.more {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+  margin-top: 1.25rem;
+}
+
+.more a {
+  @include surfaces.pill-button;
+}
+
+app-moment-list,
+app-chapter-events {
+  display: block;
+  margin-top: 1.25rem;
+}
+
+@media screen and (max-width: 1000px) {
+  :host,
+  :host + :host {
+    padding-top: 0;
+  }
+
+  // Inside the section: an anchor stops above it, and the band of the seasons covers it
+  section {
+    padding-top: 3.25rem;
+  }
+}
+
+@media screen and (max-width: 750px) {
+  header,
+  .summary {
+    padding: 1rem;
+  }
+
+  .lead {
+    padding-left: 0.9rem;
+    font-size: 1.05rem;
+  }
+
+  app-moment-list,
+  app-chapter-events {
+    margin-top: 1rem;
+  }
+}

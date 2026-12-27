@@ -1,0 +1,36 @@
+<!-- Takes the focus after a jump: Tab then goes on from here -->
+<section [id]="chapter().id" tabindex="-1" [attr.aria-label]="chapter().name">
+  <div class="cover">
+    <div class="opening" [class.pictured]="cover()">
+      @if (cover(); as media) {
+        <app-banner-image [media]="media" [lazy]="!first()" />
+      }
+      <header>
+        <app-badge tone="gold">{{ number() }}</app-badge>
+        <h2>{{ typeset(chapter().name) }}</h2>
+        <p>{{ typeset(dates()) }}</p>
+      </header>
+    </div>
+    <div class="summary">
+      <p class="lead">
+        {{ typeset(chapter().summary || chapter().description) }}
+      </p>
+      <div class="more">
+        <p>{{ figures() }}</p>
+        <a [routerLink]="path()"
+          >Ouvrir la fiche {{ ofWorld(chapter().id, chapter().shortName) }}</a
+        >
+      </div>
+    </div>
+  </div>
+  @if (moments().length > 0) {
+    <app-moment-list [events]="moments()" />
+  }
+  @if (added() > 0) {
+    <app-chapter-events
+      [chapter]="chapter()"
+      [level]="level()"
+      [count]="added()"
+    />
+  }
+</section>
