@@ -35,10 +35,7 @@ export class SectionNavComponent {
   private readonly isAtHome = computed(
     () =>
       isHomePage(this.currentUrl()) &&
-      !!(
-        this.router.currentNavigation() ??
-        this.router.lastSuccessfulNavigation()
-      ),
+      this.router.lastSuccessfulNavigation() !== null,
   );
   /** The home page opens on the ten years too: nothing invites more to look around. */
   readonly tab = computed(

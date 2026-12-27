@@ -6,7 +6,7 @@
 header {
   display: flex;
   align-items: center;
-  gap: 1.5rem;
+  gap: 1rem;
   box-sizing: border-box;
   // Not fixed: the page starts under it without having to know its height. Nothing here can have a
   // transform nor a filter: the navigation of the phones would no longer stay at the bottom.
@@ -86,7 +86,7 @@ ul {
 nav a {
   display: block;
   position: relative;
-  padding: 0 1rem;
+  padding: 0 0.8rem;
   border-radius: 22px;
   font-size: 0.95rem;
   font-weight: 500;
@@ -118,6 +118,15 @@ nav a {
   align-items: center;
   gap: 0.15rem;
   margin-left: auto;
+}
+
+// The menu « Plus » opens it: its room goes to the search and to the die
+.themes {
+  display: none;
+}
+
+app-surprise-button {
+  margin-right: 0.25rem;
 }
 
 .search {
@@ -238,10 +247,9 @@ a.avatar:hover img {
 }
 
 @media screen and (max-width: 1000px) {
-  // The menu « Plus » has them too
+  // The menu « Plus » has it too
   .name small,
-  .support,
-  .themes {
+  .support {
     display: none;
   }
 
@@ -267,6 +275,13 @@ a.avatar:hover img {
 
   nav a {
     padding: 0 0.7rem;
+  }
+}
+
+// The smallest phones: the die is still at the end of the pages
+@media screen and (max-width: 345px) {
+  app-surprise-button {
+    display: none;
   }
 }
 
