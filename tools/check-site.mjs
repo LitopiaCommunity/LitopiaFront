@@ -82,6 +82,9 @@ const REDIRECTS = {
   "/nous-rejoindre/3": "/archives",
 };
 
+/** Un monde dont des lieux en contiennent d'autres. */
+const WORLD_WITH_SETS = "s4";
+
 /** Un lieu des données d'essai, sans ses événements : le gabarit de la page échoue. */
 const UNREADABLE_PAGE = "/lieux/vue-incomplete";
 
@@ -162,7 +165,8 @@ function transfersView(html) {
     html,
   )?.[1];
   return (
-    !!state && Object.keys(JSON.parse(state)).some((key) => !key.startsWith("__"))
+    !!state &&
+    Object.keys(JSON.parse(state)).some((key) => !key.startsWith("__"))
   );
 }
 
@@ -173,6 +177,27 @@ function isJson(text) {
   } catch {
     return false;
   }
+}
+
+/**
+ * Sans places.json, le site montre tous les lieux à plat, sans se plaindre : les ensembles et le poids
+ * de leurs pages ne seraient pas contrôlés.
+ */
+async function checkPlaceTree(world) {
+  const response = await ask(`${SITE}/arborescences/${world}.json`);
+  const tree = response.status === 200 ? await response.json() : {};
+  check(
+    Object.keys(tree).length > 0,
+    `l'arborescence de ${world} répond ${response.status}, sans aucun ensemble : places.json manque-t-il au dossier ?`,
+  );
+}
+
+async function checkPlaceSets(world) {
+  const page = await (await ask(`${SITE}/lieux/monde/${world}`)).text();
+  check(
+    page.includes("<app-place-set-card"),
+    `/lieux/monde/${world} ne montre aucun ensemble`,
+  );
 }
 
 async function checkCache(path) {
@@ -229,7 +254,9 @@ async function readSitemaps() {
 async function readLocations(sitemap) {
   const response = await ask(SITE + sitemap);
   const xml = await response.text();
-  const locations = [...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map(([, url]) => url);
+  const locations = [...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map(
+    ([, url]) => url,
+  );
   check(
     response.status === 200 && locations.length > 0,
     `${sitemap} répond ${response.status}, avec ${locations.length} adresses`,
@@ -302,6 +329,7 @@ async function checkSite(folder, checkEverySitemapPage) {
     await checkPage(path);
     await checkCache(path);
   }
+  await checkPlaceTree(WORLD_WITH_SETS);
   for (const [from, to] of Object.entries(REDIRECTS)) {
     await checkRedirect(from, to);
   }
@@ -312,6 +340,9 @@ async function checkSite(folder, checkEverySitemapPage) {
   if (folder === TEST_FOLDER) {
     console.log("Les deux erreurs qui suivent sont voulues :");
     await checkUnreadablePage(UNREADABLE_PAGE);
+  } else {
+    // Les données d'essai n'ont pas la page de ce monde
+    await checkPlaceSets(WORLD_WITH_SETS);
   }
 
   const sitemapPaths = await readSitemaps();
