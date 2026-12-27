@@ -1,6 +1,7 @@
 import { PlayerCard } from '../../apis/archive-api';
 import { User } from '../../auth/services/auth-user';
 import { fichePath } from '../../archive/fiche-path';
+import { bareUuid, sameAccount } from '../../utils/user-default';
 
 const KEY = 'litopia-fiche-';
 
@@ -23,7 +24,7 @@ export function profilePath(
   players: readonly PlayerCard[],
 ): string {
   const card = players.find(({ mcUuids }) =>
-    mcUuids.some((other) => bare(other) === bare(uuid)),
+    mcUuids.some((other) => sameAccount(other, uuid)),
   );
   return fichePath('player', card?.slug ?? name);
 }
@@ -31,7 +32,7 @@ export function profilePath(
 /** The list of all the players weighs 44 KB: it is asked for once per visit, and not on every page. */
 export function readProfile({ uuid }: MinecraftAccount): string | null {
   try {
-    return sessionStorage.getItem(KEY + bare(uuid));
+    return sessionStorage.getItem(KEY + bareUuid(uuid));
   } catch {
     // Some browsers refuse it
     return null;
@@ -40,13 +41,8 @@ export function readProfile({ uuid }: MinecraftAccount): string | null {
 
 export function keepProfile({ uuid }: MinecraftAccount, path: string) {
   try {
-    sessionStorage.setItem(KEY + bare(uuid), path);
+    sessionStorage.setItem(KEY + bareUuid(uuid), path);
   } catch {
     // It will be asked for again
   }
-}
-
-/** Some APIs write the dashes, others do not. */
-function bare(uuid: string): string {
-  return uuid.replaceAll('-', '').toLowerCase();
 }

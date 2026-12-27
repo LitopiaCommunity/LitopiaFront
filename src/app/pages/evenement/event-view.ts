@@ -48,24 +48,13 @@ export function sceneOf(places: readonly FicheRef[]): FicheRef | null {
   return places.find(({ thumb }) => thumb) ?? null;
 }
 
-/** The images, the one that opens the page first. */
-export function openingFirst(
-  media: readonly Media[],
-  opening: Media | undefined,
-): Media[] {
-  const images = media.filter(({ kind }) => kind === 'image');
-  return opening
-    ? [opening, ...images.filter((image) => image !== opening)]
-    : images;
-}
-
 /** The index of a picture to put beside the story, after the one that opens the page; -1 without one. */
 export function storyImageOf(images: readonly Media[]): number {
   return images.findIndex(({ sensitive }, index) => index > 0 && !sensitive);
 }
 
 /** What the gallery can show, without what the page already shows. */
-export function galleryOf(
+export function withoutShown(
   media: readonly Media[],
   shown: readonly (Media | undefined)[],
 ): Media[] {

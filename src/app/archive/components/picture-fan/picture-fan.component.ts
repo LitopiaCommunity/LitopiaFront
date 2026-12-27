@@ -6,7 +6,14 @@ import { galleryMedia } from '../gallery/gallery.component';
 import { injectGalleryOpener } from '../gallery/open-gallery';
 
 /** With fewer pictures, there is nothing to open. */
-export const MIN_FAN = 4;
+const MIN_FAN = 4;
+/** More would be too narrow, side by side. */
+const MAX_FAN = 7;
+
+/** How many pictures of a gallery open it as a fan; 0 when it is too small for one. */
+export function fanSizeOf(imageCount: number): number {
+  return imageCount < MIN_FAN ? 0 : Math.min(MAX_FAN, imageCount);
+}
 
 /**
  * The first pictures of a gallery, standing side by side like books: the one under the mouse, or that has
@@ -20,7 +27,7 @@ export const MIN_FAN = 4;
 export class PictureFanComponent {
   /** Those of the gallery, whole: the viewer goes on after the ones of the fan. */
   readonly media = input.required<readonly Media[]>();
-  readonly count = input(7);
+  readonly count = input(MAX_FAN);
 
   readonly all = computed(() => galleryMedia(this.media()));
   readonly shown = computed(() => this.all().slice(0, this.count()));

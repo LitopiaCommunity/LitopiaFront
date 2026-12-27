@@ -1,15 +1,15 @@
 import { EVENTS } from '../../../testing/archive/views';
 import { Event, EventPage, Media } from '../../apis/archive-api';
+import { openingFirst } from '../../archive/gallery-order';
 import { refTable } from '../../archive/refs';
 import {
-  galleryOf,
-  openingFirst,
   openingOf,
   otherPlayersOf,
   playersOf,
   recordsOf,
   storyImageOf,
   subjectsOf,
+  withoutShown,
 } from './event-view';
 
 const { event, refs } = EVENTS.rich;
@@ -64,11 +64,11 @@ describe('les images d’un événement', () => {
   });
 
   it('sont dans la galerie, sauf celle qui ouvre la page', () => {
-    expect(galleryOf([first, second, video, sound], [first])).toEqual([
+    expect(withoutShown([first, second, video, sound], [first])).toEqual([
       second,
       video,
     ]);
-    expect(galleryOf([photo], [undefined])).toEqual([photo]);
+    expect(withoutShown([photo], [undefined])).toEqual([photo]);
   });
 
   it('en laissent une autre à côté du récit, jamais une photo de la vie réelle', () => {

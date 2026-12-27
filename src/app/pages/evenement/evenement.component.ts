@@ -25,7 +25,7 @@ import { MomentListComponent } from '../../archive/components/moment-list/moment
 import { fillsWindow } from '../../archive/components/opening-banner/fills-window';
 import { OpeningBannerComponent } from '../../archive/components/opening-banner/opening-banner.component';
 import {
-  MIN_FAN,
+  fanSizeOf,
   PictureFanComponent,
 } from '../../archive/components/picture-fan/picture-fan.component';
 import { PreviousNextComponent } from '../../archive/components/previous-next/previous-next.component';
@@ -34,14 +34,13 @@ import { ficheDate } from '../../archive/dates';
 import { eventSentence } from '../../archive/fact-sentence';
 import { eventSeo } from '../../archive/fiche-seo';
 import { capitalized, formatNumber } from '../../archive/french-text';
+import { openingFirst } from '../../archive/gallery-order';
 import { RecentViews } from '../../archive/recent-views.service';
 import { RefTable, refsOf, refTable } from '../../archive/refs';
 import { eventTrail } from '../../archive/trail';
 import { RevealDirective } from '../../motion/reveal.directive';
 import { EventPlayersComponent } from './event-players/event-players.component';
 import {
-  galleryOf,
-  openingFirst,
   openingOf,
   otherPlayersOf,
   placesOf,
@@ -50,10 +49,9 @@ import {
   sceneOf,
   storyImageOf,
   subjectsOf,
+  withoutShown,
 } from './event-view';
 
-/** The pictures that open the gallery, side by side. */
-const MAX_FAN = 7;
 /** Up to this number, the players stand beside the story: they are not much higher than it. */
 const MAX_BESIDE_STORY = 16;
 
@@ -109,7 +107,7 @@ export class EvenementComponent {
     const images = openingFirst(view.media, opening);
     const storyImage = event.story ? storyImageOf(images) : -1;
     const records = recordsOf(event);
-    const gallery = galleryOf(view.media, [opening, images[storyImage]]);
+    const gallery = withoutShown(view.media, [opening, images[storyImage]]);
     const imageCount = galleryMedia(gallery).length;
     const groups = refsOf(event.groups, refs);
     return {
@@ -136,7 +134,7 @@ export class EvenementComponent {
       images,
       storyImage,
       gallery,
-      fanSize: imageCount < MIN_FAN ? 0 : Math.min(MAX_FAN, imageCount),
+      fanSize: fanSizeOf(imageCount),
       records,
       players: playersOf(view, refs),
       otherPlayers: otherPlayersOf(event),

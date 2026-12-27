@@ -1,11 +1,6 @@
 import { Component, computed, inject, linkedSignal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
-import {
-  EventCard,
-  Media,
-  Season,
-  SeasonPage,
-} from '../../apis/archive-api';
+import { EventCard, Media, Season, SeasonPage } from '../../apis/archive-api';
 import { foundView, injectFichePage } from '../../archive/archive-page';
 import { activityOf } from '../../archive/components/activity-chart/activity';
 import { ActivityChartComponent } from '../../archive/components/activity-chart/activity-chart.component';
@@ -32,7 +27,7 @@ import { MomentListComponent } from '../../archive/components/moment-list/moment
 import { NextChapterComponent } from '../../archive/components/next-chapter/next-chapter.component';
 import { PictureCardComponent } from '../../archive/components/picture-card/picture-card.component';
 import {
-  MIN_FAN,
+  fanSizeOf,
   PictureFanComponent,
 } from '../../archive/components/picture-fan/picture-fan.component';
 import { PlayerListComponent } from '../../archive/components/player-list/player-list.component';
@@ -43,7 +38,7 @@ import { seasonPeriod, seasonYears } from '../../archive/dates';
 import { seasonSentence } from '../../archive/fact-sentence';
 import { worldPath } from '../../archive/fiche-path';
 import { seasonSeo } from '../../archive/fiche-seo';
-import { unseenFirst } from '../../archive/gallery-order';
+import { openingFirst, unseenFirst } from '../../archive/gallery-order';
 import {
   capitalized,
   counted,
@@ -75,8 +70,6 @@ const OPENING_CHOICES = 4;
 const MAX_PLACES = 6;
 /** The groups that have a picture, before the names of all of them. */
 const MAX_GROUPS = 3;
-/** The pictures that open the gallery, side by side. */
-const MAX_FAN = 7;
 
 /**
  * The page of a season, as a chapter: a large picture, the essential in one screen, the great
@@ -129,7 +122,7 @@ export class SaisonComponent {
     const refs = refTable(view.refs);
     const moments = momentsOf(view);
     const opening = timelineOpening(undatedLast(view.events), moments);
-    const pictures = openingFirst(view.media, moments);
+    const pictures = openingFirst(view.media, openingOf(view.media, moments));
     const storyImage = storyImageOf(pictures, moments);
     const imageCount = galleryMedia(view.media).length;
     return {
@@ -152,7 +145,7 @@ export class SaisonComponent {
         ...moments.map(({ thumb }) => thumb),
       ]),
       ...opening,
-      fanSize: imageCount < MIN_FAN ? 0 : Math.min(MAX_FAN, imageCount),
+      fanSize: fanSizeOf(imageCount),
       anecdotes: anecdotesOf(view.events, moments),
       months: opening.timeline.length > 0 ? activityOf(view.events) : [],
       playerRefs: refsOf(view.players, refs),
@@ -260,26 +253,26 @@ function momentsOf({ season, events }: SeasonPage): EventCard[] {
 }
 
 /**
- * The images, the one that opens the page first. When a great moment already shows the image of the
- * season, another of the best ones takes its place, if the archive knows that it is large enough.
+ * The image that opens the page. When a great moment already shows the image of the season, another of the
+ * best ones takes its place, if the archive knows that it is large enough.
  */
-function openingFirst(
+function openingOf(
   media: readonly Media[],
   moments: readonly EventCard[],
-): Media[] {
+): Media | undefined {
   const images = media.filter(({ kind }) => kind === 'image');
   const isInMoments = ({ thumb }: Media) =>
     moments.some((moment) => moment.thumb && moment.thumb === thumb);
   if (images.length === 0 || !isInMoments(images[0])) {
-    return images;
+    return images[0];
   }
-  const opening =
+  return (
     images
       .slice(1, OPENING_CHOICES)
       .find(
         (image) => (image.w ?? 0) >= MIN_OPENING_WIDTH && !isInMoments(image),
-      ) ?? images[0];
-  return [opening, ...images.filter((image) => image !== opening)];
+      ) ?? images[0]
+  );
 }
 
 /** The index of a picture beside the story, that is not yet in the page; -1 without one. */

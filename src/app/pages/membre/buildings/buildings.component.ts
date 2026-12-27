@@ -2,7 +2,7 @@ import { Component, computed, input } from '@angular/core';
 import { FicheRef } from '../../../apis/archive-api';
 import { BadgeComponent } from '../../../archive/components/badge/badge.component';
 import { FicheChipsComponent } from '../../../archive/components/fiche-chips/fiche-chips.component';
-import { MIN_FAN } from '../../../archive/components/picture-fan/picture-fan.component';
+import { fanSizeOf } from '../../../archive/components/picture-fan/picture-fan.component';
 import { PictureCardComponent } from '../../../archive/components/picture-card/picture-card.component';
 import { formatNumber } from '../../../archive/french-text';
 import { refDetail } from '../../../archive/refs';
@@ -37,7 +37,7 @@ export class BuildingsComponent {
   readonly creative = input.required<readonly FicheRef[]>();
 
   readonly pictured = computed(() => picturedPlaces(this.built()));
-  readonly isFan = computed(() => this.pictured().length >= MIN_FAN);
+  readonly isFan = computed(() => fanSizeOf(this.pictured().length) > 0);
   /** Those that are only named. */
   readonly lists = computed<PlaceList[]>(() => {
     const pictured = this.pictured();
