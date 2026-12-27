@@ -8,10 +8,13 @@ import { RouterLink } from '@angular/router';
 import { upFadeInAnimation } from '../../animations/up-fade-in.animation';
 import { FooterComponent } from '../../layout/footer/footer.component';
 import { PageHeaderComponent } from '../../layout/page-header/page-header.component';
+import { fichePath, worldPath } from '../../archive/fiche-path';
 import { AppearDirective } from '../../utils/appear.directive';
 import { SeoService } from '../../utils/seo.service';
 
 export interface SeasonDownload {
+  /** In the archive. */
+  id: string;
   name: string;
   version: string;
   size: string;
@@ -49,6 +52,7 @@ export class ArchivesComponent {
 
   seasons: SeasonDownload[] = [
     {
+      id: 'kraftopia',
       name: 'Kraftopia',
       version: '1.8.x',
       size: '~? GB',
@@ -60,6 +64,7 @@ export class ArchivesComponent {
       year: 2015,
     },
     {
+      id: 's1',
       name: 'Litopia Saison 1',
       version: '1.11.x',
       size: '~? GB',
@@ -71,6 +76,7 @@ export class ArchivesComponent {
       year: 2016,
     },
     {
+      id: 's2',
       name: 'Litopia Saison 2',
       version: '1.12.x',
       size: '3.0 GB',
@@ -82,6 +88,7 @@ export class ArchivesComponent {
       year: 2017,
     },
     {
+      id: 'pirate',
       name: 'Litopia Saison Pirate',
       version: '1.13.x',
       size: '5.4 GB',
@@ -93,6 +100,7 @@ export class ArchivesComponent {
       year: 2018,
     },
     {
+      id: 'oubliee',
       name: 'Saison Oubliée',
       version: '1.14.x',
       size: '~? GB',
@@ -104,6 +112,7 @@ export class ArchivesComponent {
       year: 2019,
     },
     {
+      id: 'noel',
       name: 'Saison de Noël',
       version: '1.15.x',
       size: '~? GB',
@@ -115,6 +124,7 @@ export class ArchivesComponent {
       year: 2019,
     },
     {
+      id: 'litorona',
       name: 'Saison Litorona Virus',
       version: '1.15.x',
       size: '3.0 GB',
@@ -126,6 +136,7 @@ export class ArchivesComponent {
       year: 2020,
     },
     {
+      id: 's4',
       name: 'Litopia Saison 4',
       version: '1.16.x',
       size: '16.6 GB',
@@ -137,6 +148,7 @@ export class ArchivesComponent {
       year: 2020,
     },
     {
+      id: 'bettermc',
       name: 'Saison Better Minecraft',
       version: '1.17 (Modpack Better Minecraft v4)',
       size: '3.9 GB',
@@ -149,6 +161,7 @@ export class ArchivesComponent {
       year: 2021,
     },
     {
+      id: 's5',
       name: 'Litopia Saison 5',
       version: '1.18.x',
       size: '~? GB',
@@ -160,6 +173,7 @@ export class ArchivesComponent {
       year: 2021,
     },
     {
+      id: 's6',
       name: 'Litopia Saison 6',
       version: '1.19.x',
       size: '196.1 GB',
@@ -171,6 +185,7 @@ export class ArchivesComponent {
       year: 2022,
     },
     {
+      id: 's7',
       name: 'Litopia Saison 7',
       version: '1.20.x',
       size: '~ 8.1 GB',
@@ -183,6 +198,7 @@ export class ArchivesComponent {
       year: 2023,
     },
     {
+      id: 's8',
       name: 'Litopia Saison 8 - Vallée Fleurie',
       version: '1.21.x',
       size: '9.8 GB',
@@ -194,6 +210,7 @@ export class ArchivesComponent {
       year: 2024,
     },
     {
+      id: 'crea-2019-2021',
       name: 'Litopia Créa (2019-2021)',
       version: '1.17.x',
       size: '526 MB',
@@ -205,6 +222,7 @@ export class ArchivesComponent {
       year: 2021,
     },
     {
+      id: 'crea-2021-2023',
       name: 'Litopia Créa (2021-2023)',
       version: '1.20.x',
       size: '1.1 GB',
@@ -216,6 +234,7 @@ export class ArchivesComponent {
       year: 2023,
     },
     {
+      id: 'crea-2023-2026',
       name: 'Litopia Créa (2023-2026)',
       version: '1.21.x',
       size: '228 MB',
@@ -264,6 +283,11 @@ export class ArchivesComponent {
 
   private byYear(seasons: SeasonDownload[]): SeasonDownload[] {
     return seasons.sort((a, b) => (b.year || 0) - (a.year || 0));
+  }
+
+  /** A season has a fiche; a creative server, the list of what was built on it. */
+  protected fichePathOf({ id, type }: SeasonDownload): string {
+    return type === 'creative' ? worldPath(id) : fichePath('season', id);
   }
 
   appear(appearName: string) {

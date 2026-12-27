@@ -3,6 +3,8 @@ import { Component } from '@angular/core';
 import { articles } from './season.data';
 
 export interface TimelineArticle {
+  /** Its fiche in the archive. */
+  season: string;
   title: string;
   displayDate: string;
   datetime: string;

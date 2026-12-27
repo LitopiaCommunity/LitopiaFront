@@ -98,6 +98,7 @@
               <mat-icon>cloud_download</mat-icon>
               <span>Télécharger</span>
             </a>
+            <a mat-button [routerLink]="fichePathOf(season)">Voir sa fiche</a>
           </mat-card-actions>
         </mat-card>
       }
@@ -174,6 +175,9 @@
             >
               <mat-icon>cloud_download</mat-icon>
               <span>Télécharger</span>
+            </a>
+            <a mat-button [routerLink]="fichePathOf(season)">
+              Voir ses constructions
             </a>
           </mat-card-actions>
         </mat-card>

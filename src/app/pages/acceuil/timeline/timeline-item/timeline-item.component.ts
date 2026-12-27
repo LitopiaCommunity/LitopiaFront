@@ -1,4 +1,11 @@
-import { Component, ViewEncapsulation, input, signal } from '@angular/core';
+import {
+  Component,
+  ViewEncapsulation,
+  computed,
+  input,
+  signal,
+} from '@angular/core';
+import { fichePath } from '../../../../archive/fiche-path';
 import { rightFadeInAnimation } from '../../../../animations/right-fade-in.animation';
 import { leftFadeInAnimation } from '../../../../animations/left-fade-in.animation';
 
@@ -14,6 +21,8 @@ import { leftFadeInAnimation } from '../../../../animations/left-fade-in.animati
   animations: [rightFadeInAnimation, leftFadeInAnimation],
 })
 export class TimelineItemComponent {
+  readonly season = input.required<string>();
+  readonly path = computed(() => fichePath('season', this.season()));
   readonly title = input.required<string>();
   readonly displayDate = input.required<string>();
   readonly datetime = input.required<string>();

@@ -6,7 +6,9 @@
     (appear)="setAppear()"
   >
     <header>
-      <h3 class="article-title underline-title">{{ title() }}</h3>
+      <h3 class="article-title underline-title">
+        <a class="season-link" [routerLink]="path()">{{ title() }}</a>
+      </h3>
       <time class="mat-body-1" [dateTime]="datetime()">{{ displayDate() }}</time>
     </header>
     <p>{{ description() }}</p>

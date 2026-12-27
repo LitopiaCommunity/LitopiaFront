@@ -7,6 +7,7 @@
     </div>
     @for (article of articles; track article; let index = $index) {
       <app-timeline-item
+        [season]="article.season"
         [title]="article.title"
         [datetime]="article.datetime"
         [displayDate]="article.displayDate"
