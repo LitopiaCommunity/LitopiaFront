@@ -1,18 +1,35 @@
-import { afterNextRender, Component, computed, inject } from '@angular/core';
+import {
+  afterNextRender,
+  Component,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatIconModule } from '@angular/material/icon';
-import { MatInputModule } from '@angular/material/input';
-import { MatSelectModule } from '@angular/material/select';
 import { tap } from 'rxjs';
-import { UserEntity } from '../../apis/litopia-api';
-import { FooterComponent } from '../../layout/footer/footer.component';
-import { PageHeaderComponent } from '../../layout/page-header/page-header.component';
+import { PlaceSeason } from '../../apis/archive-api';
+import { FicheLayoutComponent } from '../../archive/components/fiche-layout/fiche-layout.component';
+import { FicheSectionComponent } from '../../archive/components/fiche-section/fiche-section.component';
+import { KeepExploringComponent } from '../../archive/components/keep-exploring/keep-exploring.component';
+import { TypeFilterComponent } from '../../archive/components/type-filter/type-filter.component';
+import { capitalized, counted, formatNumber } from '../../archive/french-text';
+import { theWorld } from '../../archive/labels';
+import { MEMBERS } from '../../archive/trail';
+import { RevealDirective } from '../../motion/reveal.directive';
 import { SeoService } from '../../utils/seo.service';
 import { injectPageStatus } from '../../utils/ssr-response';
-import { matching, sorted, SortType } from './member-cards';
+import { MemberBannerComponent } from '../membre/member-banner/member-banner.component';
+import {
+  MemberCard,
+  matching,
+  roleChoices,
+  SEASONS,
+  sorted,
+  SortType,
+} from './member-cards';
 import { MemberCardsService } from './member-cards.service';
+import { MemberStatueComponent } from './member-statue/member-statue.component';
 import { ProfilCardComponent } from './profil-card/profil-card.component';
 
 const SAVED_SEARCH = 'membersSearch';
@@ -25,20 +42,22 @@ const SORTS: readonly { type: SortType; label: string }[] = [
   { type: 'playerName', label: 'Nom' },
 ];
 
+/** All the players: those who run the server, in full, then all the others, that can be sorted out. */
 @Component({
   selector: 'app-membres',
   imports: [
-    FooterComponent,
-    MatFormFieldModule,
-    MatIconModule,
-    MatInputModule,
-    MatSelectModule,
-    PageHeaderComponent,
+    FicheLayoutComponent,
+    FicheSectionComponent,
+    KeepExploringComponent,
+    MemberBannerComponent,
+    MemberStatueComponent,
     ProfilCardComponent,
     ReactiveFormsModule,
+    RevealDirective,
+    TypeFilterComponent,
   ],
   templateUrl: './membres.component.html',
-  styleUrls: ['./membres.component.scss'],
+  styleUrl: './membres.component.scss',
 })
 export class MembresComponent {
   private readonly setPageStatus = injectPageStatus();
@@ -47,11 +66,17 @@ export class MembresComponent {
   readonly sortControl = new FormControl<SortType>('lastActivity', {
     nonNullable: true,
   });
+  readonly seasonControl = new FormControl<PlaceSeason | null>(null);
+  /** Null: all of them. */
+  readonly role = signal<string | null>(null);
   private readonly search = toSignal(this.searchControl.valueChanges, {
     initialValue: '',
   });
-  private readonly sort = toSignal(this.sortControl.valueChanges, {
+  readonly sort = toSignal(this.sortControl.valueChanges, {
     initialValue: this.sortControl.value,
+  });
+  private readonly season = toSignal(this.seasonControl.valueChanges, {
+    initialValue: null,
   });
 
   /** Undefined until the answers arrive. */
@@ -65,22 +90,35 @@ export class MembresComponent {
   );
   private readonly cards = computed(() => this.list()?.cards ?? []);
 
-  readonly uniqueGods = computed(() => this.withRole('unique-god'));
-  readonly litogods = computed(() => this.withRole('litogod'));
-  private readonly others = computed(() =>
-    this.cards().filter(
-      ({ role }) => role !== 'unique-god' && role !== 'litogod',
-    ),
+  readonly gods = computed(() =>
+    sorted(this.cards().filter(isGod), 'playerRole'),
   );
-  /** The members shown: filtered by the search, then sorted. */
-  readonly members = computed(() =>
-    sorted(matching(this.others(), this.search()), this.sort()),
-  );
-  readonly isEmptySearch = computed(
-    () => this.others().length > 0 && this.members().length === 0,
-  );
+  readonly others = computed(() => this.cards().filter((card) => !isGod(card)));
+  readonly roles = computed(() => roleChoices(this.others()));
+  /** The members shown: filtered, then sorted. */
+  readonly members = computed(() => {
+    const choices = {
+      search: this.search(),
+      role: this.role(),
+      season: this.season(),
+    };
+    return sorted(matching(this.others(), choices), this.sort());
+  });
+  readonly result = computed(() => {
+    const found = this.members().length;
+    if (found === this.others().length) {
+      return '';
+    }
+    return found === 0 ? 'Personne ne correspond.' : counted(found, 'joueur');
+  });
 
+  protected readonly title = 'Les joueurs de Litopia';
+  protected readonly lead =
+    'Ils ont bâti Litopia, un bloc après l’autre. Chacun a sa page.';
+  protected readonly trail = [MEMBERS];
   protected readonly sorts = SORTS;
+  protected readonly seasons = SEASONS.filter((id) => !id.startsWith('crea-'));
+  protected readonly formatNumber = formatNumber;
 
   constructor() {
     inject(SeoService).generateTags({
@@ -107,10 +145,12 @@ export class MembresComponent {
     });
   }
 
-  private withRole(role: UserEntity.RoleEnum) {
-    return sorted(
-      this.cards().filter((card) => card.role === role),
-      'lastActivity',
-    );
+  /** « Saison 4 », « L’Ultime Saison » */
+  protected seasonName(id: PlaceSeason): string {
+    return capitalized(theWorld(id, id).replace(/^la /, ''));
   }
+}
+
+function isGod({ role }: MemberCard): boolean {
+  return role === 'unique-god' || role === 'litogod';
 }

@@ -1,0 +1,99 @@
+@use "src/app/archive/surfaces" as surfaces;
+
+:host {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  position: relative;
+  height: 100%;
+}
+
+img {
+  display: block;
+  width: auto;
+  height: 11rem;
+  border-radius: 0;
+  filter: drop-shadow(0 4px 8px rgb(0 0 0 / 35%));
+  transition: transform var(--motion-fast) var(--motion-ease);
+
+  :host(:hover) & {
+    transform: translateY(-4px);
+  }
+}
+
+app-player-head {
+  width: 4.5rem;
+  height: 4.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.pedestal {
+  @include surfaces.soft-card;
+
+  box-sizing: border-box;
+  width: 100%;
+  padding: 0.6rem 0.4rem;
+  border-top: 4px solid var(--litopia-gold);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+h3,
+p {
+  margin: 0;
+  line-height: 1.35;
+}
+
+h3 {
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+p {
+  color: var(--litopia-text-soft);
+  font-size: 0.8rem;
+}
+
+a {
+  color: var(--litopia-link-player);
+  text-decoration: none;
+
+  // From head to foot
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: surfaces.$radius;
+  }
+
+  &:focus-visible {
+    outline: none;
+
+    &::after {
+      outline: 2px solid var(--litopia-text);
+      outline-offset: 2px;
+    }
+  }
+}
+
+@media screen and (max-width: 750px) {
+  img {
+    height: 8rem;
+  }
+
+  h3 {
+    font-size: 0.8rem;
+
+    &.long {
+      font-size: 0.72rem;
+      letter-spacing: -0.04em;
+    }
+  }
+
+  p {
+    font-size: 0.75rem;
+    letter-spacing: 0;
+  }
+}

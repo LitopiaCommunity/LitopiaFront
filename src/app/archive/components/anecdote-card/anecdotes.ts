@@ -1,4 +1,5 @@
 import { EventCard } from '../../../apis/archive-api';
+import { dayInFrance } from '../../dates';
 
 /** The third level holds the small stories; the fourth one, dry details. */
 const LEVEL = 3;
@@ -62,15 +63,9 @@ export function anecdoteLabel(event: EventCard, today: string): string {
   return distance === 0 ? 'Ce jour-là' : 'Cette semaine-là';
 }
 
-/** « 2026-12-27 », for the players: the server lives in another time zone. */
+/** « 2026-12-27 » */
 export function todayInFrance(now = new Date()): string {
-  // Canada writes its dates like that
-  return new Intl.DateTimeFormat('en-CA', {
-    timeZone: 'Europe/Paris',
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  }).format(now);
+  return dayInFrance(now);
 }
 
 function picturedFirst(events: readonly EventCard[]): EventCard[] {

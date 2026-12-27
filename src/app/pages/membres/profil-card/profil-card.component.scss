@@ -79,6 +79,11 @@ p {
   .user-name {
     margin: 0;
     font-size: 0.8rem;
+
+    &.long {
+      font-size: 0.68rem;
+      letter-spacing: -0.04em;
+    }
   }
 
   p {

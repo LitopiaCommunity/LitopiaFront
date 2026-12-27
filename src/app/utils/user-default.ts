@@ -12,7 +12,7 @@ const ROLES: Record<UserEntity.RoleEnum, string | null> = {
   ban: null,
   refuse: null,
   litogod: 'Litodieu',
-  'unique-god': 'Unique Dieu',
+  'unique-god': 'Dieu unique',
 };
 
 /** The role of a member, in French; null if there is nothing to say about it. */

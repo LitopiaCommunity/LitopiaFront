@@ -1,10 +1,16 @@
-import { PlayerCard, PlayerCards } from '../../apis/archive-api';
+import { PlaceSeason, PlayerCard, PlayerCards } from '../../apis/archive-api';
 import { UserEntity } from '../../apis/litopia-api';
+import { TypeChoice } from '../../archive/components/type-filter/type-filter.component';
 import { fichePath } from '../../archive/fiche-path';
 import { simplified } from '../../archive/french-text';
 import { refTable } from '../../archive/refs';
 import { SEASON_COLORS } from '../../archive/season-colors';
-import { bareUuid, getUserName, knownActivity } from '../../utils/user-default';
+import {
+  bareUuid,
+  getUserName,
+  knownActivity,
+  roleLabel,
+} from '../../utils/user-default';
 
 /** What the list shows of a member, whether the site, the archive or both know him. */
 export interface MemberCard {
@@ -16,19 +22,22 @@ export interface MemberCard {
   role: UserEntity.RoleEnum | null;
   /** His latest group. */
   group: string | null;
-  seasonCount: number;
-  /** The rank of his latest season, from the oldest one; -1 without any. */
-  lastSeason: number;
+  /** The ranks of his seasons, from the oldest one: shorter than their names. */
+  seasons: readonly number[];
   acceptedAt: string | null;
   lastActivity: string | null;
   /** His other name, that a search also finds. */
   otherName: string | null;
 }
 
+/** In letters: a longer name is written smaller on a phone, rather than cut. */
+export const LONG_NAME = 11;
+
 export type SortType =
   'lastActivity' | 'arivalDate' | 'playerName' | 'playerRole';
 
-const SEASONS = Object.keys(SEASON_COLORS);
+/** In their order: a card only holds their ranks. */
+export const SEASONS = Object.keys(SEASON_COLORS) as PlaceSeason[];
 
 const ROLES: readonly (UserEntity.RoleEnum | null)[] = [
   'unique-god',
@@ -89,8 +98,7 @@ function cardOfUser(user: UserEntity): MemberCard {
     mcUuid: user.minecraftUser?.minecraftUUID ?? null,
     role: user.role,
     group: null,
-    seasonCount: 0,
-    lastSeason: -1,
+    seasons: [],
     acceptedAt: user.candidatureAcceptedAt || null,
     lastActivity: knownActivity(user.lastActivity),
     otherName: null,
@@ -109,23 +117,51 @@ function cardOfPlayer(
     path: fichePath('player', player.slug),
     mcUuid: player.mcUuids[0] ?? null,
     group,
-    seasonCount: player.seasons.length,
-    lastSeason: Math.max(
-      ...player.seasons.map((id) => SEASONS.indexOf(id)),
-      -1,
-    ),
+    seasons: player.seasons
+      .map((id) => SEASONS.indexOf(id))
+      .filter((rank) => rank >= 0),
     otherName: minecraftName === player.name ? null : minecraftName,
   };
 }
 
+/** What the visitor looks for. */
+export interface MemberChoices {
+  search: string;
+  /** Null: all of them. */
+  role: string | null;
+  season: PlaceSeason | null;
+}
+
+/** Those who have no account on the site. */
+const WITHOUT_ROLE = 'archive';
+
+function roleOf({ role }: MemberCard): string {
+  return role ?? WITHOUT_ROLE;
+}
+
 export function matching(
   cards: readonly MemberCard[],
-  search: string,
+  { search, role, season }: MemberChoices,
 ): MemberCard[] {
   const searched = simplified(search);
-  return cards.filter(({ name, otherName }) =>
-    [name, otherName ?? ''].some((text) => simplified(text).includes(searched)),
+  const rank = season && SEASONS.indexOf(season);
+  return cards.filter(
+    (card) =>
+      (role === null || roleOf(card) === role) &&
+      (rank === null || card.seasons.includes(rank)) &&
+      [card.name, card.otherName ?? ''].some((text) =>
+        simplified(text).includes(searched),
+      ),
   );
+}
+
+/** The roles that some of them have, in the order of the site. */
+export function roleChoices(cards: readonly MemberCard[]): TypeChoice[] {
+  return ROLES.map((role) => ({
+    type: role ?? WITHOUT_ROLE,
+    label: role ? `${roleLabel(role)}s`.replace(' ', 's ') : 'Sans compte',
+    count: cards.filter((card) => card.role === role).length,
+  })).filter(({ count }) => count > 0);
 }
 
 /** What is not known comes last; then the latest season, then the name decide. */
@@ -136,9 +172,13 @@ export function sorted(
   return [...cards].sort(
     (a, b) =>
       compare(a, b, sort) ||
-      b.lastSeason - a.lastSeason ||
+      lastSeason(b) - lastSeason(a) ||
       a.name.localeCompare(b.name),
   );
+}
+
+function lastSeason({ seasons }: MemberCard): number {
+  return Math.max(...seasons, -1);
 }
 
 function compare(a: MemberCard, b: MemberCard, sort: SortType): number {

@@ -1,16 +1,14 @@
 @let anecdote = shown();
 <section aria-label="Le saviez-vous ?" #card>
-  <app-archive-image
-    [path]="anecdote.thumb"
-    [season]="anecdote.season"
-    icon="event"
-  />
+  @if (anecdote.thumb; as thumb) {
+    <app-archive-image [path]="thumb" [season]="anecdote.season" icon="event" />
+  }
   <div class="text" aria-live="polite">
     <p class="date">
       <strong>{{ typeset(label()) }}</strong> {{ typeset(ficheDate(anecdote)) }}
     </p>
     <a [routerLink]="path()">{{ typeset(anecdote.title) }}</a>
-    <p>{{ typeset(anecdote.summary ?? '') }}</p>
+    <p>{{ typeset(anecdote.summary ?? "") }}</p>
   </div>
 </section>
 <button type="button" (click)="next()">

@@ -1,17 +1,17 @@
 <ng-template #content>
   <app-player-head [name]="member().name" [mcUuid]="member().mcUuid" />
   <div class="text">
-    <h3 class="user-name">{{ member().name }}</h3>
+    <h3 class="user-name" [class.long]="member().name.length > longName">
+      {{ member().name }}
+    </h3>
     @if (roleLabel(member().role); as role) {
       <p>{{ role }}</p>
     }
     @if (member().group; as group) {
       <p class="group">{{ typeset(group) }}</p>
     }
-    @if (member().acceptedAt; as date) {
-      <p class="since">{{ typeset(siteDate(date)) }}</p>
-    } @else if (member().seasonCount > 0) {
-      <p class="since">{{ counted(member().seasonCount, "saison") }}</p>
+    @if (since(); as text) {
+      <p class="since">{{ typeset(text) }}</p>
     }
   </div>
 </ng-template>

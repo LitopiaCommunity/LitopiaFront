@@ -1,11 +1,11 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, input } from '@angular/core';
+import { Component, computed, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { PlayerHeadComponent } from '../../../archive/components/player-head/player-head.component';
 import { siteDate } from '../../../archive/dates';
 import { counted, typeset } from '../../../archive/french-text';
 import { roleLabel } from '../../../utils/user-default';
-import { MemberCard } from '../member-cards';
+import { LONG_NAME, MemberCard } from '../member-cards';
 
 /** A member of the list. It leads to his page. */
 @Component({
@@ -17,8 +17,22 @@ import { MemberCard } from '../member-cards';
 export class ProfilCardComponent {
   readonly member = input.required<MemberCard>();
 
-  protected readonly counted = counted;
+  /** For a list by date of activity: otherwise the card tells when he arrived. */
+  readonly showsActivity = input(false);
+
+  /** « Dernière connexion : 3 août 2026 », « Arrivée : 1er mai 2017 », « 3 saisons » */
+  readonly since = computed(() => {
+    const { acceptedAt, lastActivity, seasons } = this.member();
+    if (this.showsActivity() && lastActivity) {
+      return `Dernière connexion : ${siteDate(lastActivity)}`;
+    }
+    if (acceptedAt) {
+      return `Arrivée : ${siteDate(acceptedAt)}`;
+    }
+    return seasons.length > 0 ? counted(seasons.length, 'saison') : '';
+  });
+
+  protected readonly longName = LONG_NAME;
   protected readonly roleLabel = roleLabel;
-  protected readonly siteDate = siteDate;
   protected readonly typeset = typeset;
 }

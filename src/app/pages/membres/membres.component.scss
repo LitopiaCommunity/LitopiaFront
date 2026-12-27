@@ -1,93 +1,92 @@
 @use "src/app/archive/surfaces" as surfaces;
 
-.members-container {
-  display: flex;
-  align-items: flex-start;
-  gap: 1.25rem;
-  box-sizing: border-box;
-  width: 100%;
-  max-width: 1400px;
-  margin: 0 auto;
-  padding: 2.5rem 1rem;
-}
-
-section.admin,
-section.litopien {
-  @include surfaces.panel;
-
-  padding: 1.5rem;
-}
-
-.admin {
-  flex: 0 0 12rem;
-
-  ul + h2 {
-    margin-top: 1.5rem;
-  }
-}
-
-.litopien {
-  flex: 1;
-  min-width: 0;
-
-  &__header {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 1rem;
-    margin-bottom: 1.25rem;
-
-    h2 {
-      flex: 1 1 auto;
-      margin: 0;
-    }
-
-    mat-form-field {
-      flex: 0 1 13.625rem;
-    }
-  }
-}
-
 ul {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
-  gap: 0.75rem;
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+.gods {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1.5rem 1rem;
+
+  li {
+    flex: 0 1 9.5rem;
+  }
+}
+
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.25rem;
+  margin-bottom: 1rem;
+}
+
+input {
+  @include surfaces.search-field;
+}
+
+select {
+  @include surfaces.search-field;
+
+  width: auto;
+  margin-left: 0.4rem;
+  padding: 0 0.9rem;
+  cursor: pointer;
+
+  // The list that opens, on Windows
+  option {
+    background-color: var(--litopia-card);
+    color: var(--litopia-text);
+  }
+}
+
+.result {
+  min-height: 1.6rem;
+  margin: 0.5rem 0;
+  color: var(--litopia-text-soft);
+}
+
+.players {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+  gap: 0.75rem;
 }
 
 app-profil-card {
   height: 100%;
 }
 
-h2 {
-  margin: 0 0 1rem;
-  font-size: 1.5rem;
-  line-height: 1.3;
-  font-weight: 600;
-}
-
-@media screen and (max-width: 1000px) {
-  .members-container {
-    flex-direction: column;
-    align-items: stretch;
-    padding-top: 1.5rem;
-  }
-
-  .admin {
-    flex-basis: auto;
-  }
-}
-
 // Two by two
 @media screen and (max-width: 750px) {
-  section.admin,
-  section.litopien {
-    padding: 1.25rem 0.75rem;
+  .gods {
+    gap: 1rem 0.5rem;
+
+    // Three by three
+    li {
+      flex-basis: calc((100% - 1rem) / 3);
+    }
   }
 
-  ul {
+  .tools {
+    label {
+      flex: 1;
+      white-space: nowrap;
+    }
+  }
+
+  input {
+    width: 100%;
+  }
+
+  select {
+    max-width: calc(100% - 4rem);
+  }
+
+  .players {
     grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
     gap: 0.5rem;
   }

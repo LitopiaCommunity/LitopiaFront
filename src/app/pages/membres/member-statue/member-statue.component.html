@@ -1,0 +1,24 @@
+@if (failed()) {
+  <app-player-head [name]="member().name" [mcUuid]="null" />
+} @else {
+  <img
+    [src]="skin()"
+    alt=""
+    width="256"
+    height="512"
+    loading="lazy"
+    decoding="async"
+    referrerpolicy="no-referrer"
+    (appImageError)="failed.set(true)"
+  />
+}
+<div class="pedestal">
+  <h3 class="user-name" [class.long]="member().name.length > longName">
+    @if (member().path; as path) {
+      <a [routerLink]="path">{{ member().name }}</a>
+    } @else {
+      {{ member().name }}
+    }
+  </h3>
+  <p>{{ roleLabel(member().role) }}</p>
+</div>

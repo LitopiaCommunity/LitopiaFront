@@ -118,10 +118,18 @@ export function seasonYears({ start, end }: Period): string {
 
 /** An instant of the site (LitopiaBack), at the French hour whatever the server's one. */
 export function siteDate(instant: string): string {
-  return new Intl.DateTimeFormat('fr-FR', {
-    dateStyle: 'long',
+  return formatDate(dayInFrance(new Date(instant)), 'day');
+}
+
+/** « 2024-06-25 », for the players: the server lives in another time zone. */
+export function dayInFrance(instant: Date): string {
+  // Canada writes its dates like that
+  return new Intl.DateTimeFormat('en-CA', {
     timeZone: 'Europe/Paris',
-  }).format(new Date(instant));
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(instant);
 }
 
 /** « 6 au 8 mai 2019 », without repeating the month or the year */

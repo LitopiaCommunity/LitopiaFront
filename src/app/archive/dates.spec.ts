@@ -78,5 +78,6 @@ describe('les dates de l’archive', () => {
 
   it('écrit les dates du site à l’heure de Paris', () => {
     expect(siteDate('2024-06-25T22:30:00.000Z')).toBe('26 juin 2024');
+    expect(siteDate('2017-05-01T10:00:00.000Z')).toBe('1er mai 2017');
   });
 });

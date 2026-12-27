@@ -98,16 +98,16 @@ describe('MembresComponent', () => {
 
   const texts = (selector: string) =>
     [...(fixture.nativeElement as HTMLElement).querySelectorAll(selector)].map(
-      (found) => found.textContent?.trim(),
+      (found) => found.textContent?.replace(/\s+/g, ' ').trim(),
     );
-  const names = () => texts('.litopien__grid .user-name');
+  const names = () => texts('.players .user-name');
 
   it('réunit les membres du site et les joueurs de l’archive', () => {
     render();
 
     // The latest activity first; what is not known comes last, the latest season first
     expect(names()).toEqual(['PEWI7', 'modka', 'Torium', 'diabronda']);
-    expect(texts('.admin .user-name')).toEqual(['mumix_']);
+    expect(texts('.gods .user-name')).toEqual(['mumix_']);
     expect(texts('.group')).toEqual(['LICorp']);
     expect(response.status).not.toHaveBeenCalled();
   });
@@ -115,7 +115,7 @@ describe('MembresComponent', () => {
   it('mène directement à la page de chacun', () => {
     render();
     const links = (fixture.nativeElement as HTMLElement).querySelectorAll(
-      'app-profil-card a',
+      'app-member-statue a, app-profil-card a',
     );
     // Nobody can find diabronda, who has neither a fiche nor a Minecraft account
     expect([...links].map((link) => link.getAttribute('href'))).toEqual([
@@ -141,7 +141,46 @@ describe('MembresComponent', () => {
 
     fixture.componentInstance.searchControl.setValue('personne');
     fixture.detectChanges();
-    expect(texts('[role=status]')).toEqual(['Aucun membre de ce nom.']);
+    expect(texts('[role=status]')).toEqual(['Personne ne correspond.']);
+  });
+
+  it('ne garde que le rôle et la saison choisis', () => {
+    render();
+    const page = fixture.nativeElement as HTMLElement;
+    const roles = [...page.querySelectorAll('app-type-filter button')];
+    expect(
+      roles.map((button) => button.textContent?.replace(/\s+/g, ' ').trim()),
+    ).toEqual([
+      'Tous 4',
+      'Litopiens actifs 1',
+      'Litopiens 1',
+      'Candidats 1',
+      'Sans compte 1',
+    ]);
+
+    (roles[4] as HTMLElement).click();
+    fixture.detectChanges();
+    expect(names()).toEqual(['Torium']);
+
+    fixture.componentInstance.role.set(null);
+    fixture.componentInstance.seasonControl.setValue('s4');
+    fixture.detectChanges();
+    expect(names()).toEqual(['modka', 'Torium']);
+    expect(texts('[role=status]')).toEqual(['2 joueurs']);
+  });
+
+  it('dit ce que chaque date veut dire', () => {
+    render();
+    expect(texts('.players .since')).toEqual([
+      'Dernière connexion : 1er juin 2026',
+      'Dernière connexion : 1er janvier 2026',
+      '1 saison',
+      'Arrivée : 2 janvier 2020',
+    ]);
+    fixture.componentInstance.sortControl.setValue('playerName');
+    fixture.detectChanges();
+    expect(texts('.players .since')).toContain('Arrivée : 2 janvier 2020');
+    expect(texts('.players .since').join()).not.toContain('connexion');
   });
 
   it('retient la recherche et le tri pour la prochaine visite', () => {
