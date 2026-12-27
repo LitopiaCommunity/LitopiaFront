@@ -1,0 +1,105 @@
+import { HttpTestingController } from '@angular/common/http/testing';
+import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
+import { AppTestingModule } from '../../../testing/app-testing.module';
+import { LISTS } from '../../../testing/archive/views';
+import { GroupCards } from '../../apis/archive-api';
+import { ARCHIVE_ROUTES } from '../../archive/archive.routes';
+import { refTable } from '../../archive/refs';
+import { shelvesOf, typeChoices } from './group-list';
+
+const { groups, refs } = LISTS.groups;
+
+async function render(view: GroupCards) {
+  const harness = await RouterTestingHarness.create('/groupes');
+  TestBed.inject(HttpTestingController)
+    .expectOne((request) => request.url.includes('/v1/pages/groups'))
+    .flush(view);
+  harness.detectChanges();
+  return { harness, page: harness.routeNativeElement! };
+}
+
+const titles = (page: HTMLElement) =>
+  [...page.querySelectorAll('h2')].map((title) => title.textContent?.trim());
+
+describe('la liste des groupes', () => {
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      imports: [AppTestingModule],
+      providers: [provideRouter(ARCHIVE_ROUTES)],
+    });
+  });
+
+  it('mène à toutes les fiches de groupe', async () => {
+    const { page } = await render(LISTS.groups);
+    const paths = [...page.querySelectorAll('app-group-card a')].map((link) =>
+      link.getAttribute('href'),
+    );
+
+    expect(paths.sort()).toEqual(
+      groups.map(({ slug }) => `/groupes/${slug}`).sort(),
+    );
+  });
+
+  it('ne garde que les groupes du type choisi, sans rayon vide', async () => {
+    const { harness, page } = await render(LISTS.groups);
+    const nation = [
+      ...page.querySelectorAll<HTMLButtonElement>('.types button'),
+    ].find((button) => button.textContent?.includes('Nation'))!;
+
+    nation.click();
+    harness.detectChanges();
+
+    expect(nation.getAttribute('aria-pressed')).toBe('true');
+    expect(page.querySelectorAll('app-group-card')).toHaveLength(
+      groups.filter(({ type }) => type === 'nation').length,
+    );
+    expect(titles(page)).toEqual([
+      'Au fil des saisons',
+      'Saison 4',
+      'Saison 7',
+      'Saison 8',
+    ]);
+  });
+
+  it('montre une seule petite carte', async () => {
+    const zebicorps = groups.find(({ id }) => id === 'zebicorps')!;
+    const { page } = await render({ groups: [zebicorps], refs });
+
+    expect(titles(page)).toEqual(['Saison 4']);
+    expect(page.querySelector('app-group-card img')).toBeNull();
+    // Without any member, only the events are counted
+    expect(page.querySelector('.counts')?.textContent?.trim()).toBe(
+      '1 événement',
+    );
+  });
+});
+
+describe('le rangement des groupes', () => {
+  it('commence par ceux qui ont duré, puis suit les saisons', () => {
+    const shelves = shelvesOf(groups, refTable(refs));
+
+    expect(shelves.map(({ anchor }) => anchor)).toEqual([
+      'durables',
+      's2',
+      's4',
+      's7',
+      's8',
+    ]);
+    expect(shelves[0].groups[0].id).toBe('likorp');
+    expect(shelves.flatMap((shelf) => shelf.groups)).toHaveLength(
+      groups.length,
+    );
+  });
+
+  it('compte les types, le plus fréquent d’abord', () => {
+    const choices = typeChoices(groups);
+
+    expect(choices[0].label).toBe('Corporation');
+    expect(choices.map(({ label }) => label)).toContain('Autre');
+    expect(choices.reduce((total, { count }) => total + count, 0)).toBe(
+      groups.length,
+    );
+  });
+});

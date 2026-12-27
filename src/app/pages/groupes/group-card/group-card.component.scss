@@ -1,0 +1,91 @@
+@use "src/app/archive/surfaces" as surfaces;
+
+:host {
+  @include surfaces.panel;
+  @include surfaces.lifted-on-hover;
+
+  --image-radius: 0;
+
+  display: flex;
+  position: relative;
+  box-sizing: border-box;
+  height: 100%;
+  overflow: hidden;
+}
+
+// The width of the thumbnails is 420 px
+app-archive-image {
+  --image-height: 100%;
+
+  flex: 0 1 22rem;
+}
+
+.text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  gap: 0.5rem;
+  padding: 1rem 1.25rem;
+}
+
+h3,
+p,
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+h3 {
+  font-size: 1.15rem;
+  line-height: 1.3;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.summary {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: 0.95rem;
+  line-height: 1.55;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+}
+
+ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.1rem 0.9rem;
+  font-size: 0.85rem;
+
+  // A dot of the colour of the season
+  li::before {
+    content: "";
+    display: inline-block;
+    width: 0.6rem;
+    height: 0.6rem;
+    margin-right: 0.35rem;
+    border-radius: 50%;
+    background-color: var(--season-color);
+  }
+}
+
+.counts {
+  margin-top: auto;
+  color: var(--litopia-text-soft);
+  font-size: 0.85rem;
+}
+
+@media screen and (max-width: 750px) {
+  :host {
+    flex-direction: column;
+  }
+
+  app-archive-image {
+    --image-height: auto;
+
+    flex: none;
+  }
+}

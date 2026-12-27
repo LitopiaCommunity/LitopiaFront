@@ -4,20 +4,128 @@
     [kicker]="fiche.type"
     tone="group"
     [trail]="fiche.trail"
+    [lead]="fiche.group.summary"
     [sentence]="fiche.sentence"
+    [season]="fiche.onlySeason"
   >
+    @if (fiche.doctrine; as text) {
+      <p ficheIntro class="doctrine">
+        <strong>Sa doctrine.</strong> {{ text }}
+      </p>
+    }
+    @if (fiche.hasImage) {
+      <app-cover-image
+        ficheImage
+        [media]="fiche.media"
+        [name]="fiche.group.name"
+      />
+    } @else if (fiche.openingPlace; as place) {
+      <figure ficheImage>
+        <app-archive-image
+          [path]="place.thumb"
+          [width]="16"
+          [height]="9"
+          [eager]="true"
+        />
+        <figcaption>
+          <app-fiche-link [fiche]="place" [preview]="false" />
+        </figcaption>
+      </figure>
+    }
+    <app-infobox ficheInfobox [figures]="fiche.figures" [facts]="fiche.facts" />
+
     @if (fiche.group.description; as text) {
-      <app-fiche-section anchor="presentation" title="Présentation">
-        <app-rich-text [text]="text" [refs]="fiche.table" />
+      <app-fiche-section
+        anchor="presentation"
+        title="Présentation"
+        [badge]="fiche.isLong ? readingTime(text) : undefined"
+      >
+        <app-rich-text
+          [text]="text"
+          [refs]="fiche.table"
+          [foldAfter]="fiche.isLong ? 1 : Infinity"
+        />
+        @if (fiche.implications; as implications) {
+          <p class="implications">
+            <strong>Ce que cela a changé.</strong> {{ implications }}
+          </p>
+        }
       </app-fiche-section>
     }
-    @if (fiche.events.length > 0) {
+    @if (fiche.chapters.length > 0) {
+      <app-fiche-section plain anchor="saisons" title="Saison par saison">
+        <app-group-chapters [chapters]="fiche.chapters" />
+      </app-fiche-section>
+    }
+    @if (fiche.moments.length > 0) {
+      <app-fiche-section plain anchor="moments" [title]="fiche.momentsTitle">
+        <app-moment-list [events]="fiche.moments" />
+      </app-fiche-section>
+    }
+    @if (fiche.members.length > 0) {
+      <app-fiche-section
+        anchor="membres"
+        title="Membres"
+        [badge]="formatNumber(fiche.members.length)"
+      >
+        <app-group-members [members]="fiche.members" />
+      </app-fiche-section>
+    }
+    @if (fiche.relations.length > 0) {
+      <app-fiche-section anchor="relations" title="Alliances et rivalités">
+        <app-group-relations [lists]="fiche.relations" />
+      </app-fiche-section>
+    }
+    @if (fiche.steps.length > 0) {
       <app-fiche-section anchor="chronologie" title="Chronologie">
-        <app-event-list [events]="fiche.events" [seasons]="fiche.table" />
+        @if (fiche.hasLevels) {
+          <app-level-switch
+            sectionTool
+            [(level)]="level"
+            [levelCounts]="fiche.levelCounts"
+          />
+        }
+        <app-group-timeline
+          [steps]="fiche.steps"
+          [level]="fiche.hasLevels ? level() : 'tout'"
+          [max]="fiche.maxSteps"
+        />
+      </app-fiche-section>
+    }
+    @if (fiche.mainPlaces.length > 0) {
+      <app-fiche-section
+        anchor="lieux"
+        title="Lieux"
+        [badge]="formatNumber(fiche.placeCount)"
+      >
+        <ul class="places" [class.few]="fiche.hasFewPlaces">
+          @for (place of fiche.mainPlaces; track place.id) {
+            <li>
+              <app-picture-card
+                [fiche]="place"
+                [thumb]="place.thumb"
+                [detail]="placeDetail(place, fiche.onlySeason)"
+                [summary]="fiche.hasFewPlaces ? place.summary : null"
+                [season]="place.season"
+              />
+            </li>
+          }
+        </ul>
+        @if (fiche.otherPlaces.length > 0) {
+          <h3>Et aussi</h3>
+          <app-fiche-chips
+            [fiches]="fiche.otherPlaces"
+            [showAll]="'Voir les ' + fiche.otherPlaces.length + ' autres lieux'"
+          />
+        }
       </app-fiche-section>
     }
     @if (fiche.media.length > 0) {
-      <app-fiche-section anchor="galerie" title="Galerie">
+      <app-fiche-section
+        anchor="galerie"
+        title="Galerie"
+        [badge]="formatNumber(fiche.media.length)"
+      >
         <app-gallery [media]="fiche.media" />
       </app-fiche-section>
     }

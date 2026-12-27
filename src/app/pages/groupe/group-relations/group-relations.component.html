@@ -1,0 +1,18 @@
+@for (list of lists(); track list.type) {
+  <section [attr.data-type]="list.type">
+    <h3>{{ list.title }}</h3>
+    <ul>
+      @for (linked of list.groups; track linked.group.id) {
+        <li>
+          <p class="name">
+            <app-fiche-link [fiche]="linked.group" />
+            <span>{{ linked.seasons }}</span>
+          </p>
+          @for (note of linked.notes; track $index) {
+            <p>{{ note }}</p>
+          }
+        </li>
+      }
+    </ul>
+  </section>
+}

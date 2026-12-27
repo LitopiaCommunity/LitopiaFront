@@ -1,0 +1,60 @@
+@use "src/app/archive/surfaces" as surfaces;
+
+.types {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 1.25rem;
+}
+
+button {
+  @include surfaces.pill-button;
+
+  gap: 0.4rem;
+  padding: 0.3rem 1rem;
+  font-size: 0.9rem;
+
+  span {
+    color: var(--litopia-text-soft);
+    font-size: 0.8rem;
+  }
+
+  &[aria-pressed="true"] {
+    border-color: var(--litopia-link-group);
+    background-color: color-mix(
+      in srgb,
+      var(--litopia-link-group) 16%,
+      transparent
+    );
+    font-weight: 600;
+  }
+}
+
+// Only for screen readers: the lists already show it
+.result {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.groups {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pictured {
+  grid-column: 1 / -1;
+}
+
+@media screen and (max-width: 750px) {
+  .groups {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

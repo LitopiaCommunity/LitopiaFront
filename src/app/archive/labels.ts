@@ -181,13 +181,16 @@ export const PLAYER_LINKS: Record<PlayerLinkType, string> = {
   ennemi: 'Ennemis',
 };
 
-/** The titles of the lists of linked groups. */
+/**
+ * The titles of the lists of linked groups. The archive often writes the same link on both fiches
+ * (« filiale » on the company and on its branch): these words do not say which one came first.
+ */
 export const GROUP_RELATIONS: Record<GroupRelationType, string> = {
   allie: 'Alliés',
   rival: 'Rivaux',
   ennemi: 'Ennemis',
-  filiale: 'Filiale de',
-  scission: 'Scission de',
-  successeur: 'Succède à',
+  filiale: 'Filiale',
+  scission: 'Scission',
+  successeur: 'Succession',
   'membre-de': 'Membre de',
 };

@@ -1,0 +1,25 @@
+@if (group().thumb; as thumb) {
+  <app-archive-image [path]="thumb" [width]="16" [height]="9" />
+}
+<div class="text">
+  <app-badge tone="group">{{ type() }}</app-badge>
+  <h3>
+    <app-fiche-link
+      class="stretched"
+      [fiche]="{ type: 'group', slug: group().slug, name: group().name }"
+    />
+  </h3>
+  @if (group().summary; as text) {
+    <p class="summary">{{ typeset(text) }}</p>
+  }
+  @if (group().seasonRefs.length > 1) {
+    <ul>
+      @for (season of group().seasonRefs; track season.id) {
+        <li [style.--season-color]="colorOf(season.id)">{{ season.name }}</li>
+      }
+    </ul>
+  }
+  @if (counts(); as text) {
+    <p class="counts">{{ text }}</p>
+  }
+</div>

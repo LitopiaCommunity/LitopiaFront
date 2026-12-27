@@ -1,0 +1,152 @@
+@use "src/app/archive/surfaces" as surfaces;
+
+ol,
+ul,
+p,
+h3,
+figure {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+ol {
+  display: grid;
+  gap: 1.25rem;
+}
+
+// The text on the left, the picture on the right, what follows under both
+ol > li {
+  @include surfaces.panel;
+
+  --image-radius: 0;
+
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 20rem);
+  overflow: hidden;
+  border-left: 3px solid var(--season-color);
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.75rem;
+  grid-column: 1;
+  padding: 1.25rem 1.5rem;
+
+  &:last-child,
+  &:has(+ details) {
+    grid-column: 1 / -1;
+  }
+}
+
+h3 {
+  font-size: 1.3rem;
+  line-height: 1.3;
+  font-weight: 600;
+}
+
+.summary {
+  max-width: 65ch;
+}
+
+.members {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  small {
+    color: var(--litopia-text-soft);
+    font-size: 0.85rem;
+    font-weight: 400;
+  }
+}
+
+app-player-head {
+  flex: 0 0 1.5rem;
+  height: 1.5rem;
+  font-size: 0.8rem;
+}
+
+figure {
+  @include surfaces.on-picture;
+
+  position: relative;
+  min-height: 11.25rem;
+
+  app-archive-image {
+    --image-height: 100%;
+
+    position: absolute;
+    inset: 0;
+  }
+}
+
+figcaption {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 2rem 1rem 0.6rem;
+  background: linear-gradient(transparent, surfaces.veil(85%));
+  font-size: 0.9rem;
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+details {
+  grid-column: 1 / -1;
+  padding: 0 1.5rem;
+  border-top: 1px solid var(--litopia-divider);
+
+  p {
+    max-width: 75ch;
+    padding-bottom: 1rem;
+  }
+}
+
+summary {
+  min-height: 44px;
+  font-weight: 500;
+  line-height: 44px;
+  cursor: pointer;
+}
+
+.for-readers {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+@media screen and (max-width: 750px) {
+  ol {
+    gap: 1rem;
+  }
+
+  ol > li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  // The picture first
+  figure {
+    order: -1;
+  }
+
+  .text {
+    padding: 1rem;
+  }
+
+  details {
+    padding: 0 1rem;
+  }
+}

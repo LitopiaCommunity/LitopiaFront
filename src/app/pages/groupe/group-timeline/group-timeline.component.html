@@ -1,0 +1,50 @@
+<ng-template #list let-steps>
+  <ol>
+    @for (step of steps; track step.id) {
+      <li
+        [class.major]="step.level === 1"
+        [style.--season-color]="colorOf(step)"
+      >
+        <p class="date">
+          <time [attr.datetime]="step.machineDate">{{ step.date }}</time>
+        </p>
+        <div class="text">
+          @if (step.event; as event) {
+            <a
+              [routerLink]="pathOf(event)"
+              [appFichePreview]="eventRef(event)"
+              >{{ step.title }}</a
+            >
+          } @else {
+            <strong>{{ step.title }}</strong>
+          }
+          @if (step.text) {
+            <p>{{ step.text }}</p>
+          }
+        </div>
+      </li>
+    }
+  </ol>
+</ng-template>
+
+@if (shown().length > 0) {
+  <ng-container
+    [ngTemplateOutlet]="list"
+    [ngTemplateOutletContext]="{ $implicit: shown() }"
+  />
+}
+@if (others().length > 0) {
+  <details>
+    <summary>
+      {{
+        others().length === 1
+          ? "Voir l’autre date"
+          : "Voir les " + others().length + " autres dates"
+      }}
+    </summary>
+    <ng-container
+      [ngTemplateOutlet]="list"
+      [ngTemplateOutletContext]="{ $implicit: others() }"
+    />
+  </details>
+}
