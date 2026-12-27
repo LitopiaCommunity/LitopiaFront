@@ -44,7 +44,7 @@
 
     @if (fiche.versionCards.length > 0) {
       <app-fiche-section anchor="versions" [title]="fiche.versionsTitle">
-        <app-place-cards [cards]="fiche.versionCards" />
+        <app-fiche-cards [cards]="fiche.versionCards" />
       </app-fiche-section>
     }
     @if (fiche.childCards.length > 0) {
@@ -53,7 +53,10 @@
         title="On y trouve"
         [badge]="formatNumber(fiche.childCards.length)"
       >
-        <app-place-cards [cards]="fiche.childCards" />
+        <app-fiche-cards
+          [cards]="fiche.childCards"
+          [showAll]="'Voir les ' + fiche.childCards.length + ' lieux'"
+        />
       </app-fiche-section>
     }
     @if (fiche.roads.length > 0) {
@@ -133,7 +136,7 @@
         anchor="voisins"
         [title]="fiche.isNearby ? 'Lieux voisins' : 'D’autres lieux'"
       >
-        <app-place-cards [cards]="fiche.neighbourCards" />
+        <app-fiche-cards [cards]="fiche.neighbourCards" />
         <a class="all-places" [routerLink]="worldPath(fiche.place.season)">
           Tous les lieux {{ fiche.ofWorld }}
         </a>

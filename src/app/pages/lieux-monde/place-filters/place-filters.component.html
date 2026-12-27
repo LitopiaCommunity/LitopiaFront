@@ -7,22 +7,11 @@
   (input)="changed.emit({ search: searchBox.value })"
   #searchBox
 />
-<div class="types" role="group" aria-label="Type de lieu">
-  <button
-    type="button"
-    [attr.aria-pressed]="type() === null"
-    (click)="changed.emit({ type: null })"
-  >
-    Tous <span>{{ total() }}</span>
-  </button>
-  @for (choice of types(); track choice.type) {
-    <button
-      type="button"
-      [attr.aria-pressed]="type() === choice.type"
-      (click)="changed.emit({ type: choice.type })"
-    >
-      {{ choice.label }} <span>{{ choice.count }}</span>
-    </button>
-  }
-</div>
+<app-type-filter
+  label="Type de lieu"
+  [choices]="types()"
+  [total]="total()"
+  [type]="type()"
+  (typeChange)="changed.emit({ type: $event })"
+/>
 <p role="status">{{ result() }}</p>

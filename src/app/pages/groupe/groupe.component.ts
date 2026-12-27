@@ -25,12 +25,13 @@ import { LevelSwitchComponent } from '../../archive/components/level-switch/leve
 import { MomentListComponent } from '../../archive/components/moment-list/moment-list.component';
 import { PictureCardComponent } from '../../archive/components/picture-card/picture-card.component';
 import { RichTextComponent } from '../../archive/components/rich-text/rich-text.component';
+import { figure } from '../../archive/components/infobox/figure';
 import { groupSentence } from '../../archive/fact-sentence';
 import { groupSeo } from '../../archive/fiche-seo';
 import { foundersOf } from '../../archive/founders';
 import { formatNumber, readingTime } from '../../archive/french-text';
 import { groupType } from '../../archive/labels';
-import { countAt, Level } from '../../archive/level';
+import { countAt, Level, levelCountsOf } from '../../archive/level';
 import { refDetail, RefTable, refsOf, refTable } from '../../archive/refs';
 import { groupTrail } from '../../archive/trail';
 import { chaptersOf } from './group-chapters/group-chapters';
@@ -41,7 +42,7 @@ import { otherNames } from './group-names';
 import { relationLists } from './group-relations/group-relations';
 import { GroupRelationsComponent } from './group-relations/group-relations.component';
 import { printed } from './group-text';
-import { groupTimeline, levelCountsOf } from './group-timeline/group-timeline';
+import { groupTimeline } from './group-timeline/group-timeline';
 import { GroupTimelineComponent } from './group-timeline/group-timeline.component';
 
 /** In characters: a longer text is folded after its first paragraph. */
@@ -195,12 +196,6 @@ function groupFigures(
     eventAnchor: string;
   },
 ): Figure[] {
-  const figure = (
-    count: number,
-    singular: string,
-    plural: string,
-    anchor: string,
-  ): Figure => ({ count, label: count === 1 ? singular : plural, anchor });
   return [
     figure(counts.chapterCount, 'saison', 'saisons', 'saisons'),
     figure(counts.memberCount, 'membre', 'membres', 'membres'),

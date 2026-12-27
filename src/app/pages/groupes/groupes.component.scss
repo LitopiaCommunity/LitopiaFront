@@ -1,33 +1,5 @@
-@use "src/app/archive/surfaces" as surfaces;
-
-.types {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
+app-type-filter {
   margin-top: 1.25rem;
-}
-
-button {
-  @include surfaces.pill-button;
-
-  gap: 0.4rem;
-  padding: 0.3rem 1rem;
-  font-size: 0.9rem;
-
-  span {
-    color: var(--litopia-text-soft);
-    font-size: 0.8rem;
-  }
-
-  &[aria-pressed="true"] {
-    border-color: var(--litopia-link-group);
-    background-color: color-mix(
-      in srgb,
-      var(--litopia-link-group) 16%,
-      transparent
-    );
-    font-weight: 600;
-  }
 }
 
 // Only for screen readers: the lists already show it

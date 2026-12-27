@@ -3,7 +3,6 @@ import { RouterLink } from '@angular/router';
 import {
   ArchivePubliqueService,
   EventCard,
-  FicheRef,
   Media,
   Season,
   SeasonPage,
@@ -28,10 +27,12 @@ import { PictureCardComponent } from '../../archive/components/picture-card/pict
 import { PlayerListComponent } from '../../archive/components/player-list/player-list.component';
 import { PreviousNextComponent } from '../../archive/components/previous-next/previous-next.component';
 import { RichTextComponent } from '../../archive/components/rich-text/rich-text.component';
+import { figure } from '../../archive/components/infobox/figure';
 import { seasonPeriod, seasonYears } from '../../archive/dates';
 import { seasonSentence } from '../../archive/fact-sentence';
 import { worldPath } from '../../archive/fiche-path';
 import { seasonSeo } from '../../archive/fiche-seo';
+import { unseenFirst } from '../../archive/gallery-order';
 import {
   capitalized,
   counted,
@@ -39,22 +40,18 @@ import {
   readingTime,
 } from '../../archive/french-text';
 import { ofWorld, placeType } from '../../archive/labels';
-import { undatedLast } from '../../archive/event-order';
-import { countAt, isShownAt, Level } from '../../archive/level';
-import { RefTable, refsOf, refTable } from '../../archive/refs';
+import { countAt, Level } from '../../archive/level';
+import { picturedFirst, RefTable, refsOf, refTable } from '../../archive/refs';
+import { timelineOpening, undatedLast } from '../../archive/timeline';
 import { seasonTrail } from '../../archive/trail';
 import { SeasonMapComponent } from './season-map/season-map.component';
 
-/** Up to this number of events, they are all shown, without a choice of level. */
-const FEW_EVENTS = 10;
 /** With fewer great moments than this, the important events are added to them. */
 const FEW_MOMENTS = 3;
 /** In pixels: a smaller picture is too blurred to open the page. */
 const MIN_OPENING_WIDTH = 1280;
 /** The archive gives the best pictures first: those after them are too particular to open the page. */
 const OPENING_CHOICES = 4;
-/** When the timeline opens on all the events, it only shows the first ones. */
-const MAX_FIRST_EVENTS = 12;
 /** Two rows of three. The others are on the page of the places of the season. */
 const MAX_PLACES = 6;
 
@@ -102,12 +99,7 @@ export class SaisonComponent {
     }
     const refs = refTable(view.refs);
     const moments = momentsOf(view);
-    // Otherwise it would only repeat them
-    const hasTimeline = view.events.length > moments.length;
-    // Nor would « Détaillé »: the timeline then opens on « Tout »
-    const isDetailUseful = view.events.some(
-      (event) => isShownAt('detaille', event) && !moments.includes(event),
-    );
+    const opening = timelineOpening(undatedLast(view.events), moments);
     const pictures = openingFirst(view.media, moments);
     const storyImage = storyImageOf(pictures, moments);
     return {
@@ -117,7 +109,7 @@ export class SaisonComponent {
       chapter: `Chapitre ${view.season.order} · ${seasonYears(view.season)}`,
       subtitle: subtitleOf(view.season),
       sentence: seasonSentence(view),
-      figures: seasonFigures(view, hasTimeline),
+      figures: seasonFigures(view, opening.timeline.length > 0),
       facts: seasonFacts(view, refs),
       moments,
       pictures,
@@ -127,13 +119,10 @@ export class SaisonComponent {
         pictures[storyImage]?.thumb,
         ...moments.map(({ thumb }) => thumb),
       ]),
-      timeline: hasTimeline ? undatedLast(view.events) : [],
-      hasLevels: view.events.length > FEW_EVENTS,
-      firstLevel: isDetailUseful ? ('detaille' as const) : ('tout' as const),
-      maxEvents: isDetailUseful ? Infinity : MAX_FIRST_EVENTS,
+      ...opening,
       playerRefs: refsOf(view.players, refs),
       groupRefs: refsOf(view.groups, refs),
-      placeRefs: withImagesFirst(refsOf(view.mainPlaces, refs)).slice(
+      placeRefs: picturedFirst(refsOf(view.mainPlaces, refs)).slice(
         0,
         MAX_PLACES,
       ),
@@ -178,15 +167,6 @@ function seasonFigures(view: SeasonPage, hasTimeline: boolean): Figure[] {
     figure(view.placeCount, 'lieu', 'lieux', 'lieux'),
     figure(view.groups.length, 'groupe', 'groupes', 'groupes'),
   ].filter(({ count }) => count > 0);
-}
-
-function figure(
-  count: number,
-  singular: string,
-  plural: string,
-  anchor: string,
-): Figure {
-  return { count, label: count === 1 ? singular : plural, anchor };
 }
 
 function seasonFacts({ season }: SeasonPage, refs: RefTable): Fact[] {
@@ -242,24 +222,6 @@ function storyImageOf(
   return pictures.findIndex(
     ({ thumb }, index) => index > 0 && !seen.includes(thumb),
   );
-}
-
-/** The gallery begins with what the page has not shown yet. */
-function unseenFirst(
-  media: readonly Media[],
-  seen: readonly (string | null | undefined)[],
-): Media[] {
-  return [
-    ...media.filter(({ thumb }) => !seen.includes(thumb)),
-    ...media.filter(({ thumb }) => seen.includes(thumb)),
-  ];
-}
-
-function withImagesFirst(places: readonly FicheRef[]): FicheRef[] {
-  return [
-    ...places.filter(({ thumb }) => thumb),
-    ...places.filter(({ thumb }) => !thumb),
-  ];
 }
 
 function refOf(id: string | null, refs: RefTable) {

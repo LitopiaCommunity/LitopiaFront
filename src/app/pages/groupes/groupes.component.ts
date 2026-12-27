@@ -4,6 +4,7 @@ import { foundView, injectListPage } from '../../archive/archive-page';
 import { FicheFallbackComponent } from '../../archive/components/fiche-fallback/fiche-fallback.component';
 import { FicheLayoutComponent } from '../../archive/components/fiche-layout/fiche-layout.component';
 import { FicheSectionComponent } from '../../archive/components/fiche-section/fiche-section.component';
+import { TypeFilterComponent } from '../../archive/components/type-filter/type-filter.component';
 import { listSeo } from '../../archive/fiche-seo';
 import { counted, formatNumber } from '../../archive/french-text';
 import { refTable } from '../../archive/refs';
@@ -23,6 +24,7 @@ const DESCRIPTION =
     FicheLayoutComponent,
     FicheSectionComponent,
     GroupCardComponent,
+    TypeFilterComponent,
   ],
   templateUrl: './groupes.component.html',
   styleUrl: './groupes.component.scss',

@@ -1,0 +1,18 @@
+<div role="group" [attr.aria-label]="label()">
+  <button
+    type="button"
+    [attr.aria-pressed]="type() === null"
+    (click)="type.set(null)"
+  >
+    Tous <span>{{ total() }}</span>
+  </button>
+  @for (choice of choices(); track choice.type) {
+    <button
+      type="button"
+      [attr.aria-pressed]="type() === choice.type"
+      (click)="type.set(choice.type)"
+    >
+      {{ choice.label }} <span>{{ choice.count }}</span>
+    </button>
+  }
+</div>

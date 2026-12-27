@@ -1,23 +1,12 @@
 @if (view(); as view) {
   <app-fiche-layout [title]="title" [trail]="trail" [lead]="description">
-    <div ficheIntro class="types" role="group" aria-label="Type de groupe">
-      <button
-        type="button"
-        [attr.aria-pressed]="type() === null"
-        (click)="type.set(null)"
-      >
-        Tous <span>{{ view.groups.length }}</span>
-      </button>
-      @for (choice of choices(); track choice.type) {
-        <button
-          type="button"
-          [attr.aria-pressed]="type() === choice.type"
-          (click)="type.set(choice.type)"
-        >
-          {{ choice.label }} <span>{{ choice.count }}</span>
-        </button>
-      }
-    </div>
+    <app-type-filter
+      ficheIntro
+      label="Type de groupe"
+      [choices]="choices()"
+      [total]="view.groups.length"
+      [(type)]="type"
+    />
     <p ficheIntro class="result" role="status">
       {{ type() ? counted(found().length, "groupe") : "" }}
     </p>

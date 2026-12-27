@@ -1,7 +1,4 @@
-<div
-  class="mid-screen-section section-bottom-radius"
-  [class.screen-section-compact]="compact()"
->
+<div class="mid-screen-section section-bottom-radius">
   <app-picture-content-delivery
     [name]="img()"
     [alt]="imgAlt()"
@@ -11,9 +8,6 @@
   <div
     class="screen-section-container mid-screen-section transparent-theme-gradiant-bg section-bottom-radius header-content-container underline-center"
   >
-    @if (profilePicture(); as picture) {
-      <img class="profile-img" [src]="picture" alt="" />
-    }
     <h1 class="big-title underline">{{ title() }}</h1>
   </div>
 </div>

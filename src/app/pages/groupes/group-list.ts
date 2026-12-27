@@ -1,6 +1,24 @@
 import { FicheRef, GroupCard, GroupType } from '../../apis/archive-api';
+import {
+  countTypes,
+  TypeChoice,
+} from '../../archive/components/type-filter/type-filter.component';
 import { groupType } from '../../archive/labels';
 import { RefTable, refsOf } from '../../archive/refs';
+
+const GROUP_TYPES_PLURAL: Record<GroupType, string> = {
+  corporation: 'Corporations',
+  faction: 'Factions',
+  nation: 'Nations',
+  culte: 'Cultes',
+  guilde: 'Guildes',
+  confrerie: 'Confréries',
+  equipe: 'Équipes',
+  alliance: 'Alliances',
+  staff: 'Équipe du serveur',
+  rassemblement: 'Rassemblements',
+  autre: 'Autres',
+};
 
 export interface ListedGroup extends GroupCard {
   seasonRefs: FicheRef[];
@@ -11,12 +29,6 @@ export interface GroupShelf {
   anchor: string;
   title: string;
   groups: ListedGroup[];
-}
-
-export interface TypeChoice {
-  type: GroupType;
-  label: string;
-  count: number;
 }
 
 /** Those that lasted come first, the longest at the top; then the groups of each season.
@@ -53,18 +65,12 @@ function picturedFirst(a: GroupCard, b: GroupCard): number {
   return Number(!!b.thumb) - Number(!!a.thumb);
 }
 
-/** The types that exist, the most frequent first. */
-export function typeChoices(groups: readonly GroupCard[]): TypeChoice[] {
-  const counts = new Map<GroupType, number>();
-  for (const { type } of groups) {
-    counts.set(type, (counts.get(type) ?? 0) + 1);
-  }
-  return [...counts]
-    .map(([type, count]) => ({ type, label: labelOf(type), count }))
-    .sort((a, b) => b.count - a.count);
-}
-
-/** « Groupe » says nothing among the other types. */
-function labelOf(type: GroupType): string {
-  return type === 'autre' ? 'Autre' : groupType(type).label;
+/** The types that exist, the most frequent first, « Autres » at the end. */
+export function typeChoices(
+  groups: readonly GroupCard[],
+): TypeChoice<GroupType>[] {
+  return countTypes(
+    groups.map(({ type }) => type),
+    (type) => GROUP_TYPES_PLURAL[type] ?? groupType(type).label,
+  );
 }

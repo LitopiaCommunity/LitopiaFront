@@ -1,0 +1,63 @@
+// On a phone, how far the line goes beyond its frame, up to the edges
+$beyond: var(--type-filter-beyond, 0px);
+
+:host {
+  display: block;
+}
+
+div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+button {
+  min-height: 2.4rem;
+  padding: 0 0.9rem;
+  border: 1px solid var(--litopia-divider);
+  border-radius: 22px;
+  background-color: var(--litopia-card-soft);
+  color: var(--litopia-text);
+  font: inherit;
+  font-size: 0.9rem;
+  white-space: nowrap;
+  cursor: pointer;
+
+  &:hover {
+    border-color: var(--litopia-outline);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--litopia-text);
+    outline-offset: 2px;
+  }
+
+  &[aria-pressed="true"] {
+    border-color: transparent;
+    background-color: var(--litopia-primary);
+    // Both primary colours are light
+    color: #181e24;
+    font-weight: 600;
+  }
+}
+
+span {
+  margin-left: 0.2rem;
+  font-size: 0.8em;
+}
+
+@media screen and (max-width: 750px) {
+  div {
+    flex-wrap: nowrap;
+    margin: 0 calc(-1 * $beyond);
+    // The outline of the focus is not cut
+    padding: 0.25rem max(0.25rem, $beyond);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  button {
+    flex: none;
+    min-height: 44px;
+  }
+}

@@ -22,7 +22,5 @@
   </ul>
 }
 @if (isFolded()) {
-  <button type="button" (click)="unfold(expanded)">
-    Voir les {{ cards().length }} lieux
-  </button>
+  <button type="button" (click)="unfold(expanded)">{{ showAll() }}</button>
 }

@@ -41,9 +41,7 @@ figcaption {
 }
 
 h3 {
-  margin: 1.75rem 0 0.75rem;
-  font-size: 1.1rem;
-  font-weight: 600;
+  @include surfaces.sub-title;
 
   &:focus {
     outline: none;
@@ -51,12 +49,7 @@ h3 {
 }
 
 .places {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 1rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
+  @include surfaces.picture-grid;
 }
 
 app-picture-card {
@@ -79,12 +72,5 @@ app-picture-card {
     position: static;
     order: -1;
     margin-left: 0;
-  }
-}
-
-@media screen and (max-width: 750px) {
-  .places {
-    grid-template-columns: 1fr 1fr;
-    gap: 0.75rem;
   }
 }

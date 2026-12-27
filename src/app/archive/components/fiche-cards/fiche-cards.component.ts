@@ -1,12 +1,12 @@
 import { Component, computed, input, linkedSignal } from '@angular/core';
 import { FicheRef } from '../../../apis/archive-api';
-import { FicheCardComponent } from '../../../archive/components/fiche-card/fiche-card.component';
-import { PictureCardComponent } from '../../../archive/components/picture-card/picture-card.component';
-import { injectUnfold } from '../../../archive/components/unfold';
+import { FicheCardComponent } from '../fiche-card/fiche-card.component';
+import { PictureCardComponent } from '../picture-card/picture-card.component';
+import { injectUnfold } from '../unfold';
 
-export interface PlaceCard {
+export interface FicheCardItem {
   fiche: FicheRef;
-  /** Above the name: a type, a distance. */
+  /** Above the name: a type, a date, a distance. */
   detail: string;
 }
 
@@ -16,19 +16,28 @@ const MAX_ROWS = 2;
 const FOLD_FROM = 8;
 const MAX_SMALL = 6;
 
-/** Places side by side: the first ones that have a picture in large cards, then the others in small ones. */
+/**
+ * Fiches side by side: the first ones that have a picture in large cards, then the others in small
+ * ones. A picture that the page already shows does not come back in large.
+ */
 @Component({
-  selector: 'app-place-cards',
+  selector: 'app-fiche-cards',
   imports: [FicheCardComponent, PictureCardComponent],
-  templateUrl: './place-cards.component.html',
-  styleUrl: './place-cards.component.scss',
+  templateUrl: './fiche-cards.component.html',
+  styleUrl: './fiche-cards.component.scss',
 })
-export class PlaceCardsComponent {
-  readonly cards = input.required<readonly PlaceCard[]>();
+export class FicheCardsComponent {
+  readonly cards = input.required<readonly FicheCardItem[]>();
+  /** The button that shows them all: « Voir les 54 lieux ». */
+  readonly showAll = input('Tout voir');
+  /** The thumbnail of the picture that opens the page. */
+  readonly seen = input<string | null>();
 
   /** Two whole rows, or a single one: the last row is never left with one card. */
   readonly large = computed(() => {
-    const pictured = this.cards().filter(({ fiche }) => fiche.thumb);
+    const pictured = this.cards().filter(
+      ({ fiche }) => fiche.thumb && fiche.thumb !== this.seen(),
+    );
     const isTwoRows = pictured.length >= PER_ROW * MAX_ROWS;
     return pictured.slice(0, isTwoRows ? PER_ROW * MAX_ROWS : PER_ROW);
   });

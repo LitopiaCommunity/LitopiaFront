@@ -31,6 +31,17 @@ export function countAt(
     .reduce((total, [, count]) => total + count, 0);
 }
 
+/** The number of items of each priority, as the levelCounts of a season. */
+export function levelCountsOf(
+  items: readonly { level: number }[],
+): Record<string, number> {
+  const counts: Record<string, number> = {};
+  for (const { level } of items) {
+    counts[level] = (counts[level] ?? 0) + 1;
+  }
+  return counts;
+}
+
 function choiceOf(level: Level): LevelChoice {
   return LEVELS.find((choice) => choice.level === level) ?? LEVELS[0];
 }

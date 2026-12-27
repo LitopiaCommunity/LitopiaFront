@@ -12,6 +12,4 @@ export class PageHeaderComponent {
   readonly title = input.required<string>();
   readonly img = input.required<string>();
   readonly imgAlt = input.required<string>();
-  readonly profilePicture = input<string>();
-  readonly compact = input(false);
 }

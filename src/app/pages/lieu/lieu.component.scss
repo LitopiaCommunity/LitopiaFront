@@ -28,12 +28,10 @@ app-fiche-layout:has(app-banner-image) .description {
 }
 
 h3 {
-  margin: 0 0 0.75rem;
-  font-size: 1.1rem;
-  font-weight: 600;
+  @include surfaces.sub-title(0);
 
   app-player-list + & {
-    margin-top: 1.5rem;
+    margin-top: 1.75rem;
   }
 }
 

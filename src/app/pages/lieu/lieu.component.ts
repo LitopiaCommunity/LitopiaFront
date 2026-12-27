@@ -13,6 +13,10 @@ import { ArchiveImageComponent } from '../../archive/components/archive-image/ar
 import { CitedInComponent } from '../../archive/components/cited-in/cited-in.component';
 import { CoverImageComponent } from '../../archive/components/cover-image/cover-image.component';
 import { EventListComponent } from '../../archive/components/event-list/event-list.component';
+import {
+  FicheCardItem,
+  FicheCardsComponent,
+} from '../../archive/components/fiche-cards/fiche-cards.component';
 import { FicheFallbackComponent } from '../../archive/components/fiche-fallback/fiche-fallback.component';
 import { FicheLayoutComponent } from '../../archive/components/fiche-layout/fiche-layout.component';
 import { FicheLinkComponent } from '../../archive/components/fiche-link/fiche-link.component';
@@ -26,6 +30,7 @@ import { MomentListComponent } from '../../archive/components/moment-list/moment
 import { PlayerListComponent } from '../../archive/components/player-list/player-list.component';
 import { RichTextComponent } from '../../archive/components/rich-text/rich-text.component';
 import { placeSentence } from '../../archive/fact-sentence';
+import { galleryOf } from '../../archive/gallery-order';
 import { worldPath } from '../../archive/fiche-path';
 import { placeSeo } from '../../archive/fiche-seo';
 import { counted, formatNumber } from '../../archive/french-text';
@@ -40,10 +45,6 @@ import { RefTable, refsOf, refTable } from '../../archive/refs';
 import { placeTrail, worldName } from '../../archive/trail';
 import { RuntimeConfigService } from '../../runtime-config.service';
 import { liveMapUrl } from './live-map';
-import {
-  PlaceCard,
-  PlaceCardsComponent,
-} from './place-cards/place-cards.component';
 
 /** In pixels: a smaller picture is too blurred to open the page. It then stays on the side. */
 const MIN_OPENING_WIDTH = 1280;
@@ -65,6 +66,7 @@ const MAX_FIRST_EVENTS = 6;
     CitedInComponent,
     CoverImageComponent,
     EventListComponent,
+    FicheCardsComponent,
     FicheFallbackComponent,
     FicheLayoutComponent,
     FicheLinkComponent,
@@ -72,7 +74,6 @@ const MAX_FIRST_EVENTS = 6;
     GalleryComponent,
     InfoboxComponent,
     MomentListComponent,
-    PlaceCardsComponent,
     PlayerListComponent,
     RichTextComponent,
     RouterLink,
@@ -180,7 +181,10 @@ function placeFacts(place: Place, refs: RefTable): Fact[] {
       fiches: refsOf(place.groups, refs),
     },
     { label: 'Type', text: placeType(place.type).label },
-    { label: 'Alias', text: place.aliases.join(', ') },
+    {
+      label: place.aliases.length > 1 ? 'Autres noms' : 'Autre nom',
+      text: place.aliases.join(', '),
+    },
   ];
 }
 
@@ -189,7 +193,7 @@ function cardOf(
   id: string,
   refs: RefTable,
   detail: string | null = null,
-): PlaceCard[] {
+): FicheCardItem[] {
   return refsOf([id], refs).map((fiche) => ({
     fiche,
     detail: [placeType(fiche.kind).label, detail].filter(Boolean).join(' · '),
@@ -213,7 +217,7 @@ function versionsTitle(
 }
 
 /** « Créatif 2019-2021 · identique »: the world of a version matters more than its type. */
-function versionCardsOf({ versions }: Place, refs: RefTable): PlaceCard[] {
+function versionCardsOf({ versions }: Place, refs: RefTable): FicheCardItem[] {
   return versions.flatMap(({ place, state, confidence }) =>
     refsOf([place], refs).map((fiche) => ({
       fiche,
@@ -275,14 +279,4 @@ function momentsOf(
       ? { ...event, thumb: null }
       : event,
   );
-}
-
-/** What the page has not shown yet comes first. Empty if it has already shown everything. */
-function galleryOf(
-  media: readonly Media[],
-  seen: readonly (string | null | undefined)[],
-): Media[] {
-  const isSeen = ({ thumb }: Media) => !!thumb && seen.includes(thumb);
-  const unseen = media.filter((item) => !isSeen(item));
-  return unseen.length > 0 ? [...unseen, ...media.filter(isSeen)] : [];
 }

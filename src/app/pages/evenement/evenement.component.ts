@@ -7,6 +7,7 @@ import {
 } from '../../apis/archive-api';
 import { foundView, injectFichePage } from '../../archive/archive-page';
 import { CitedInComponent } from '../../archive/components/cited-in/cited-in.component';
+import { FicheCardsComponent } from '../../archive/components/fiche-cards/fiche-cards.component';
 import { FicheChipsComponent } from '../../archive/components/fiche-chips/fiche-chips.component';
 import { FicheFallbackComponent } from '../../archive/components/fiche-fallback/fiche-fallback.component';
 import { FicheLayoutComponent } from '../../archive/components/fiche-layout/fiche-layout.component';
@@ -21,10 +22,9 @@ import { RichTextComponent } from '../../archive/components/rich-text/rich-text.
 import { ficheDate } from '../../archive/dates';
 import { eventSentence } from '../../archive/fact-sentence';
 import { eventSeo } from '../../archive/fiche-seo';
-import { capitalized } from '../../archive/french-text';
+import { capitalized, formatNumber } from '../../archive/french-text';
 import { RefTable, refsOf, refTable } from '../../archive/refs';
 import { eventTrail } from '../../archive/trail';
-import { EventCardsComponent } from './event-cards/event-cards.component';
 import { EventPictureComponent } from './event-picture/event-picture.component';
 import { EventPlayersComponent } from './event-players/event-players.component';
 import {
@@ -45,9 +45,9 @@ import {
   selector: 'app-evenement',
   imports: [
     CitedInComponent,
-    EventCardsComponent,
     EventPictureComponent,
     EventPlayersComponent,
+    FicheCardsComponent,
     FicheChipsComponent,
     FicheFallbackComponent,
     FicheLayoutComponent,
@@ -100,6 +100,8 @@ export class EvenementComponent {
       nextRef: refsOf([view.next ?? ''], refs)[0] ?? null,
     };
   });
+
+  protected readonly formatNumber = formatNumber;
 }
 
 /** « 21 h 33 », unless the date says it already: « 28 juin 2020, 14 h ». */

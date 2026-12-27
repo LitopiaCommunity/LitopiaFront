@@ -11,6 +11,7 @@ import { BannerImageComponent } from './banner-image/banner-image.component';
 import { CitedInComponent } from './cited-in/cited-in.component';
 import { CoverImageComponent } from './cover-image/cover-image.component';
 import { EventListComponent } from './event-list/event-list.component';
+import { FicheCardsComponent } from './fiche-cards/fiche-cards.component';
 import { FicheChipsComponent } from './fiche-chips/fiche-chips.component';
 import { FicheLayoutComponent } from './fiche-layout/fiche-layout.component';
 import { FicheSectionComponent } from './fiche-section/fiche-section.component';
@@ -40,6 +41,24 @@ const texts = (element: HTMLElement, selector: string) =>
 
 beforeEach(() => {
   TestBed.configureTestingModule({ imports: [AppTestingModule] });
+});
+
+describe('FicheCardsComponent', () => {
+  it('ne remontre pas en grand l’image qui ouvre la page', () => {
+    const [model] = refsOf(
+      SEASONS.rich.mainPlaces,
+      refTable(SEASONS.rich.refs),
+    );
+    const cards = ['a.webp', 'b.webp', null].map((thumb, index) => ({
+      fiche: { ...model, id: `lieu-${index}`, name: `Lieu ${index}`, thumb },
+      detail: 'Base',
+    }));
+    const { element } = render(FicheCardsComponent, { cards, seen: 'a.webp' });
+
+    expect(texts(element, '.large a')).toEqual(['Lieu 1']);
+    expect(texts(element, '.small a')).toEqual(['Lieu 0', 'Lieu 2']);
+    expect(element.querySelector('button')).toBeNull();
+  });
 });
 
 describe('EventListComponent', () => {

@@ -128,9 +128,7 @@ describe('une page de l’archive', () => {
   it('ne lit pas l’archive pour une adresse qui sortirait des fiches', async () => {
     const loadView = vi.fn(() => of({ name: 'index' }));
     load = loadView;
-    const harness = await RouterTestingHarness.create(
-      '/fiche/..%2F..%2Findex',
-    );
+    const harness = await RouterTestingHarness.create('/fiche/..%2F..%2Findex');
 
     expect(text(harness)).toBe('missing');
     expect(loadView).not.toHaveBeenCalled();

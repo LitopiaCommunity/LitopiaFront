@@ -17,6 +17,14 @@ export function refsOf(ids: readonly string[], table: RefTable): FicheRef[] {
   return ids.map((id) => table.get(id)).filter((ref) => ref !== undefined);
 }
 
+/** Those that have a picture, then the others. Each half keeps its order. */
+export function picturedFirst(fiches: readonly FicheRef[]): FicheRef[] {
+  return [
+    ...fiches.filter(({ thumb }) => thumb),
+    ...fiches.filter(({ thumb }) => !thumb),
+  ];
+}
+
 export function namesOf(ids: readonly string[], table: RefTable): string[] {
   return refsOf(ids, table).map((ref) => ref.name);
 }

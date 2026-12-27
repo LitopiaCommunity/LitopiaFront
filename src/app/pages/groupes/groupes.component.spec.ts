@@ -45,7 +45,7 @@ describe('la liste des groupes', () => {
   it('ne garde que les groupes du type choisi, sans rayon vide', async () => {
     const { harness, page } = await render(LISTS.groups);
     const nation = [
-      ...page.querySelectorAll<HTMLButtonElement>('.types button'),
+      ...page.querySelectorAll<HTMLButtonElement>('app-type-filter button'),
     ].find((button) => button.textContent?.includes('Nation'))!;
 
     nation.click();
@@ -96,8 +96,8 @@ describe('le rangement des groupes', () => {
   it('compte les types, le plus fréquent d’abord', () => {
     const choices = typeChoices(groups);
 
-    expect(choices[0].label).toBe('Corporation');
-    expect(choices.map(({ label }) => label)).toContain('Autre');
+    expect(choices[0].label).toBe('Corporations');
+    expect(choices.map(({ label }) => label)).toContain('Autres');
     expect(choices.reduce((total, { count }) => total + count, 0)).toBe(
       groups.length,
     );

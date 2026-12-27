@@ -1,8 +1,5 @@
 @use "src/app/archive/surfaces" as surfaces;
 
-$date-width: 10rem;
-$dot: 14px;
-
 ol,
 ul,
 p {
@@ -28,42 +25,13 @@ a {
 
 // The date, the line with its dot, the text, the image
 .timeline li {
-  display: flex;
-  gap: 1.25rem;
-  position: relative;
+  @include surfaces.on-timeline;
+
   padding-bottom: 1.5rem;
-
-  // The line, down to the next event
-  &:not(:last-child)::after {
-    content: "";
-    position: absolute;
-    top: 1.5rem;
-    bottom: -0.25rem;
-    left: calc($date-width + 1.25rem + $dot / 2 - 1px);
-    width: 2px;
-    background-color: var(--litopia-divider);
-  }
-
-  &::before {
-    content: "";
-    box-sizing: border-box;
-    flex: 0 0 $dot;
-    order: 1;
-    height: $dot;
-    margin-top: 5px;
-    border: 3px solid var(--season-color);
-    border-radius: 50%;
-  }
-
-  &.major::before {
-    background-color: var(--season-color);
-    box-shadow: 0 0 0 4px
-      color-mix(in srgb, var(--season-color) 30%, transparent);
-  }
 }
 
 .timeline .date {
-  flex: 0 0 $date-width;
+  flex: 0 0 surfaces.$date-width;
   text-align: right;
 }
 
@@ -163,26 +131,11 @@ details a:not(:hover) {
 }
 
 details .date {
-  flex: 0 0 $date-width;
+  flex: 0 0 surfaces.$date-width;
 }
 
-// The line on the left, the date above the title, the image beside the text
+// The date above the title, the image beside the text
 @media screen and (max-width: 750px) {
-  .timeline li {
-    display: flow-root;
-    padding-left: 1.75rem;
-
-    &::before {
-      position: absolute;
-      left: 0;
-      width: $dot;
-    }
-
-    &:not(:last-child)::after {
-      left: calc($dot / 2 - 1px);
-    }
-  }
-
   .timeline .date {
     text-align: left;
   }

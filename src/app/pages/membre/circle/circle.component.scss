@@ -1,9 +1,7 @@
 @use "src/app/archive/surfaces" as surfaces;
 
 h3 {
-  margin: 1.5rem 0 0.75rem;
-  font-size: 1.1rem;
-  font-weight: 600;
+  @include surfaces.sub-title;
 
   &:first-child {
     margin-top: 0;

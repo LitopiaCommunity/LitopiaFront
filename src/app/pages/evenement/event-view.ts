@@ -5,6 +5,7 @@ import {
   FicheRef,
   Media,
 } from '../../apis/archive-api';
+import { FicheCardItem } from '../../archive/components/fiche-cards/fiche-cards.component';
 import { ficheDate } from '../../archive/dates';
 import { placeType } from '../../archive/labels';
 import { RefTable, refsOf } from '../../archive/refs';
@@ -13,12 +14,6 @@ import { RefTable, refsOf } from '../../archive/refs';
 export interface EventPlayer {
   player: FicheRef;
   group: FicheRef | null;
-}
-
-/** A fiche in a card, and what is written above its name. */
-export interface EventCardItem {
-  fiche: FicheRef;
-  detail: string;
 }
 
 export function playersOf(
@@ -66,7 +61,7 @@ export function recordsOf({ figures }: Event): EventFigure[] {
     }));
 }
 
-export function placesOf({ places }: Event, refs: RefTable): EventCardItem[] {
+export function placesOf({ places }: Event, refs: RefTable): FicheCardItem[] {
   return refsOf(places, refs).map((fiche) => ({
     fiche,
     detail: placeType(fiche.kind).label,
@@ -74,7 +69,7 @@ export function placesOf({ places }: Event, refs: RefTable): EventCardItem[] {
 }
 
 /** The event that this one details, those that detail it, then the others. Each one only once. */
-export function subjectsOf(event: Event, refs: RefTable): EventCardItem[] {
+export function subjectsOf(event: Event, refs: RefTable): FicheCardItem[] {
   const ids = new Set([
     ...(event.detailOf ? [event.detailOf] : []),
     ...event.details,

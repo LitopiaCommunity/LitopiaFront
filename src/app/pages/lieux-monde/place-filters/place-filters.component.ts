@@ -1,11 +1,15 @@
 import { Component, computed, input, output } from '@angular/core';
+import {
+  TypeChoice,
+  TypeFilterComponent,
+} from '../../../archive/components/type-filter/type-filter.component';
 import { counted } from '../../../archive/french-text';
 import { ListChoices } from '../list-choices.service';
-import { TypeChoice } from '../place-filter';
 
 /** Above the list of the places of a world: a name to look for, a type to choose, and what they find. */
 @Component({
   selector: 'app-place-filters',
+  imports: [TypeFilterComponent],
   templateUrl: './place-filters.component.html',
   styleUrl: './place-filters.component.scss',
 })

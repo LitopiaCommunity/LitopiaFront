@@ -63,6 +63,163 @@ $no-picture: color-mix(
   }
 }
 
+/// Three large cards by row, two on a phone.
+@mixin picture-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  @media screen and (max-width: 750px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+}
+
+/// A title inside a section, `$above` what comes before it.
+@mixin sub-title($above: 1.75rem) {
+  margin: $above 0 0.75rem;
+  font-size: 1.1rem;
+  line-height: 1.4;
+  font-weight: 600;
+}
+
+/// The players side by side, two by two on a phone.
+@mixin player-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  @media screen and (max-width: 750px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.4rem 0.25rem;
+  }
+}
+
+/// A player in a small card: his head, then his name.
+@mixin player-tile {
+  @include soft-card;
+  @include lifted-on-hover;
+
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  position: relative;
+  min-height: 44px;
+  padding: 0.4rem 0.6rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+
+  app-player-head {
+    flex: 0 0 2.5rem;
+    height: 2.5rem;
+    font-size: 1rem;
+  }
+
+  @media screen and (max-width: 750px) {
+    gap: 0.25rem;
+    padding: 0.25rem 0.15rem;
+    // So that the longest names, of 16 letters, hold on one line
+    font-size: 0.78rem;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+
+    app-player-head {
+      flex-basis: 1.35rem;
+      height: 1.35rem;
+    }
+  }
+}
+
+/// The field that filters a list.
+@mixin search-field {
+  box-sizing: border-box;
+  width: 18rem;
+  max-width: 100%;
+  min-height: 44px;
+  padding: 0 1.25rem;
+  border: 1px solid var(--litopia-outline);
+  border-radius: 22px;
+  background-color: var(--litopia-card-soft);
+  color: var(--litopia-text);
+  // Under 16 px, an iPhone zooms on the field
+  font:
+    1rem "Poppins",
+    sans-serif;
+
+  &::placeholder {
+    color: var(--litopia-text-soft);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--litopia-primary);
+    outline-offset: 1px;
+  }
+}
+
+/// The width of the dates, on the left of a timeline.
+$date-width: 10rem;
+
+/// An item of a timeline: its dot, of the colour of the season, and the line down to the next one.
+/// On a phone, they are on the left, and the date goes above the title.
+@mixin on-timeline {
+  $dot: 14px;
+
+  display: flex;
+  gap: 1.25rem;
+  position: relative;
+
+  &:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    top: 1.5rem;
+    bottom: -0.25rem;
+    left: calc($date-width + 1.25rem + $dot / 2 - 1px);
+    width: 2px;
+    background-color: var(--litopia-divider);
+  }
+
+  &::before {
+    content: "";
+    box-sizing: border-box;
+    flex: 0 0 $dot;
+    order: 1;
+    height: $dot;
+    margin-top: 5px;
+    border: 3px solid var(--season-color);
+    border-radius: 50%;
+  }
+
+  &.major::before {
+    background-color: var(--season-color);
+    box-shadow: 0 0 0 4px
+      color-mix(in srgb, var(--season-color) 30%, transparent);
+  }
+
+  @media screen and (max-width: 750px) {
+    display: flow-root;
+    padding-left: 1.75rem;
+
+    &::before {
+      position: absolute;
+      left: 0;
+      width: $dot;
+    }
+
+    &:not(:last-child)::after {
+      left: calc($dot / 2 - 1px);
+    }
+  }
+}
+
 /// Text on a picture that a veil darkens: the same light colours in both themes.
 @mixin on-picture {
   --litopia-text: #fefefe;

@@ -9,7 +9,7 @@ import {
   switchMap,
   tap,
 } from 'rxjs';
-import { EventCard, FicheRef, Media, PlayerPage } from '../../apis/archive-api';
+import { FicheRef, Media, PlayerPage } from '../../apis/archive-api';
 import { foundView, injectFichePage } from '../../archive/archive-page';
 import { CitedInComponent } from '../../archive/components/cited-in/cited-in.component';
 import { EventListComponent } from '../../archive/components/event-list/event-list.component';
@@ -25,12 +25,15 @@ import {
 import { LevelSwitchComponent } from '../../archive/components/level-switch/level-switch.component';
 import { MomentListComponent } from '../../archive/components/moment-list/moment-list.component';
 import { RichTextComponent } from '../../archive/components/rich-text/rich-text.component';
+import { figure } from '../../archive/components/infobox/figure';
 import { siteDate } from '../../archive/dates';
 import { playerSentence } from '../../archive/fact-sentence';
 import { playerSeo } from '../../archive/fiche-seo';
+import { galleryOf } from '../../archive/gallery-order';
 import { formatNumber } from '../../archive/french-text';
-import { isShownAt, Level } from '../../archive/level';
+import { Level, levelCountsOf } from '../../archive/level';
 import { refsOf, refTable } from '../../archive/refs';
+import { timelineOpening } from '../../archive/timeline';
 import { playerTrail } from '../../archive/trail';
 import { AuthenticationService } from '../../auth/services/authentication.service';
 import { injectPageStatus } from '../../utils/ssr-response';
@@ -53,10 +56,6 @@ import { mainSeason, playedSeasonRows, totalHours } from './played-seasons';
 import { SeasonsComponent } from './seasons/seasons.component';
 import { SiteProfile } from './site-profile.service';
 
-/** Up to this number of events, they are all shown, without a choice of level. */
-const FEW_EVENTS = 10;
-/** When the timeline opens on all the events, it only shows the first ones. */
-const MAX_FIRST_EVENTS = 12;
 /** With fewer events, the candidature is what tells the most about a player: it comes first. */
 const WELL_KNOWN_FROM = 3;
 
@@ -167,12 +166,7 @@ function ficheOf(page: PlayerPage) {
   const refs = refTable(page.refs);
   const seasons = playedSeasonRows(player, refs);
   const moments = greatMoments(events);
-  // Otherwise it would only repeat them
-  const timeline = events.length > moments.length ? events : [];
-  // « Détaillé » must show more than the moments: the timeline otherwise opens on « Tout »
-  const isDetailUseful = events.some(
-    (event) => isShownAt('detaille', event) && !moments.includes(event),
-  );
+  const opening = timelineOpening(events, moments);
   // A name alone is not worth a section: the infobox gives it
   const hasSeasonDetails = seasons.some(
     ({ hours, firstSeen }) => hours !== null || firstSeen !== null,
@@ -205,15 +199,12 @@ function ficheOf(page: PlayerPage) {
       seasons: hasSeasonDetails ? seasons.length : 0,
       hours: totalHours(seasons),
       images: gallery.length > 0 ? page.mediaCount : 0,
-      hasTimeline: timeline.length > 0,
+      hasTimeline: opening.timeline.length > 0,
     }),
     isWellKnown: events.length >= WELL_KNOWN_FROM,
     moments,
-    timeline,
-    hasLevels: events.length > FEW_EVENTS,
-    levelCounts: countByLevel(events),
-    firstLevel: isDetailUseful ? ('detaille' as const) : ('tout' as const),
-    maxEvents: isDetailUseful ? Infinity : MAX_FIRST_EVENTS,
+    ...opening,
+    levelCounts: levelCountsOf(events),
     circle: circleOf(player.links, refs),
     places,
     placeCount:
@@ -235,26 +226,18 @@ function playerFigures(
   }: { seasons: number; hours: number; images: number; hasTimeline: boolean },
 ): Figure[] {
   return [
-    figure(seasons, 'saison', 'saisons'),
-    figure(hours, 'heure de jeu', 'saisons', 'heures de jeu'),
+    figure(seasons, 'saison', 'saisons', 'saisons'),
+    figure(hours, 'heure de jeu', 'heures de jeu', 'saisons'),
     figure(
       page.events.length,
       'événement',
+      'événements',
       hasTimeline ? 'chronologie' : 'moments',
     ),
-    figure(page.built.length, 'lieu bâti', 'constructions', 'lieux bâtis'),
-    figure(page.groups.length, 'groupe', 'groupes'),
-    figure(images, 'image', 'galerie'),
+    figure(page.built.length, 'lieu bâti', 'lieux bâtis', 'constructions'),
+    figure(page.groups.length, 'groupe', 'groupes', 'groupes'),
+    figure(images, 'image', 'images', 'galerie'),
   ].filter(({ count }) => count > 0);
-}
-
-function figure(
-  count: number,
-  singular: string,
-  anchor: string,
-  plural = singular + 's',
-): Figure {
-  return { count, label: count === 1 ? singular : plural, anchor };
 }
 
 function playerFacts(
@@ -301,23 +284,4 @@ function openingFirst(
   return opening
     ? [opening, ...images.filter((image) => image !== opening)]
     : images;
-}
-
-/** The images, those that the page has not shown yet first; empty if it has shown them all. */
-function galleryOf(
-  media: readonly Media[],
-  seen: readonly (string | null | undefined)[],
-): Media[] {
-  const isSeen = ({ thumb }: Media) => !!thumb && seen.includes(thumb);
-  const unseen = media.filter((item) => !isSeen(item));
-  return unseen.length > 0 ? [...unseen, ...media.filter(isSeen)] : [];
-}
-
-/** As the levelCounts of a season, that the view of a player does not have. */
-function countByLevel(events: readonly EventCard[]): Record<string, number> {
-  const counts: Record<string, number> = {};
-  for (const { level } of events) {
-    counts[level] = (counts[level] ?? 0) + 1;
-  }
-  return counts;
 }

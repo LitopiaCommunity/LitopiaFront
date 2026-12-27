@@ -13,7 +13,7 @@ import { RouterLink } from '@angular/router';
 import { ArchivePubliqueService, Chapter } from '../../../apis/archive-api';
 import { BadgeComponent } from '../../../archive/components/badge/badge.component';
 import { EventListComponent } from '../../../archive/components/event-list/event-list.component';
-import { undatedLast } from '../../../archive/event-order';
+import { undatedLast } from '../../../archive/timeline';
 import { fichePath } from '../../../archive/fiche-path';
 import { counted } from '../../../archive/french-text';
 import { ofWorld } from '../../../archive/labels';

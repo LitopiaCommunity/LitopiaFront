@@ -57,18 +57,27 @@
         anchor="lieux"
         [title]="fiche.places.length > 1 ? 'Lieux' : 'Lieu'"
       >
-        <app-event-cards [cards]="fiche.places" [seen]="fiche.opening?.thumb" />
+        <app-fiche-cards
+          [cards]="fiche.places"
+          [showAll]="'Voir les ' + fiche.places.length + ' lieux'"
+          [seen]="fiche.opening?.thumb"
+        />
       </app-fiche-section>
     }
     @if (fiche.gallery.length > 0) {
-      <app-fiche-section anchor="galerie" title="Galerie">
+      <app-fiche-section
+        anchor="galerie"
+        title="Galerie"
+        [badge]="formatNumber(fiche.gallery.length)"
+      >
         <app-gallery [media]="fiche.gallery" />
       </app-fiche-section>
     }
     @if (fiche.subjects.length > 0) {
       <app-fiche-section anchor="meme-sujet" title="Sur le même sujet">
-        <app-event-cards
+        <app-fiche-cards
           [cards]="fiche.subjects"
+          [showAll]="'Voir les ' + fiche.subjects.length + ' événements'"
           [seen]="fiche.opening?.thumb"
         />
       </app-fiche-section>

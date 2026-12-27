@@ -1,12 +1,11 @@
+@use "src/app/archive/surfaces" as surfaces;
+
 app-event-picture {
   margin-top: 1.5rem;
 }
 
 h3 {
-  margin: 0 0 0.5rem;
-  font-size: 1.1rem;
-  line-height: 1.4;
-  font-weight: 600;
+  @include surfaces.sub-title(0);
 }
 
 // Except for the first of the section

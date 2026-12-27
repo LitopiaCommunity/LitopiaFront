@@ -22,10 +22,10 @@ import { fichePath } from '../../archive/fiche-path';
 import { worldSeo, worldTitle } from '../../archive/fiche-seo';
 import { typeset } from '../../archive/french-text';
 import { placeType, theWorld } from '../../archive/labels';
-import { refsOf, refTable } from '../../archive/refs';
+import { picturedFirst, refsOf, refTable } from '../../archive/refs';
 import { worldTrail } from '../../archive/trail';
 import { ListChoices, ListChoicesService } from './list-choices.service';
-import { filterPlaces, picturedFirst, typeChoices } from './place-filter';
+import { filterPlaces, typeChoices } from './place-filter';
 import { PlaceFiltersComponent } from './place-filters/place-filters.component';
 
 /** The cards shown at first, and those that each click adds. */

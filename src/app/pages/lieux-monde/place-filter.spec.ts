@@ -1,6 +1,7 @@
 import { WORLDS } from '../../../testing/archive/views';
 import { FicheRef } from '../../apis/archive-api';
-import { filterPlaces, picturedFirst, typeChoices } from './place-filter';
+import { picturedFirst } from '../../archive/refs';
+import { filterPlaces, typeChoices } from './place-filter';
 
 const [model] = WORLDS.rich.refs;
 

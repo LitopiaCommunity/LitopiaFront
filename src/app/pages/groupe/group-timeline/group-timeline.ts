@@ -56,17 +56,6 @@ export function groupTimeline(
     .map(({ step }) => step);
 }
 
-/** The number of steps of each priority, as the choice of level wants them. */
-export function levelCountsOf(
-  steps: readonly TimelineStep[],
-): Record<string, number> {
-  const counts: Record<string, number> = {};
-  for (const { level } of steps) {
-    counts[level] = (counts[level] ?? 0) + 1;
-  }
-  return counts;
-}
-
 function eventStep(event: EventCard): TimelineStep {
   return {
     id: event.id,
