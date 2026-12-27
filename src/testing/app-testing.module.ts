@@ -14,6 +14,7 @@ import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { RouterModule, provideRouter } from '@angular/router';
 import { BehaviorSubject } from 'rxjs';
 
+import { provideArchiveApi } from '../app/apis/archive-api.provider';
 import { AppComponent } from '../app/app.component';
 import { AuthPopupComponent } from '../app/auth/auth-popup/auth-popup.component';
 import { User } from '../app/auth/services/auth-user';
@@ -114,6 +115,7 @@ const APP_DECLARATIONS = [
     provideRouter([]),
     provideHttpClient(withXhr()),
     provideHttpClientTesting(),
+    provideArchiveApi(),
     provideFrenchLocale(),
     { provide: 'WINDOWS', useValue: window },
     { provide: 'LOCALSTORAGE', useFactory: () => new MemoryStorage() },

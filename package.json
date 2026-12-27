@@ -18,7 +18,9 @@
     "build:ssr": "ng build",
     "serve:ssr": "node dist/LitopiaFront/server/server.mjs",
     "prebuild": "npm run images:generate",
-    "openAPIGenerator": "openapi-generator-cli generate -i http://localhost:8000/api-json -g typescript-angular -o ./src/app/apis/litopia-api"
+    "openAPIGenerator": "openapi-generator-cli generate -i http://localhost:8000/api-json -g typescript-angular -o ./src/app/apis/litopia-api",
+    "openAPIGenerator:archive": "openapi-generator-cli generate -g typescript-angular -o ./src/app/apis/archive-api --additional-properties=configurationPrefix=Archive,apiModulePrefix=Archive -i https://litopia.fr/api/archive/docs-public-json",
+    "openAPIGenerator:archive:local": "openapi-generator-cli generate -g typescript-angular -o ./src/app/apis/archive-api --additional-properties=configurationPrefix=Archive,apiModulePrefix=Archive -i"
   },
   "private": true,
   "dependencies": {

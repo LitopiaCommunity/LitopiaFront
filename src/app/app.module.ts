@@ -46,6 +46,7 @@ import { Configuration } from './apis/litopia-api/configuration';
 import { AuthPopupComponent } from './auth/auth-popup/auth-popup.component';
 import { MatDialogModule } from '@angular/material/dialog';
 import { RuntimeConfigService } from './runtime-config.service';
+import { provideArchiveApi } from './apis/archive-api.provider';
 import { provideFrenchLocale } from './utils/french-locale';
 
 @NgModule({
@@ -101,6 +102,7 @@ import { provideFrenchLocale } from './utils/french-locale';
       deps: [RuntimeConfigService],
       multi: false,
     },
+    provideArchiveApi(),
     provideFrenchLocale(),
     provideHttpClient(withInterceptorsFromDi(), withFetch()),
     provideClientHydration(

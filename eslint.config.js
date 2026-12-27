@@ -5,8 +5,14 @@ const tseslint = require("typescript-eslint");
 const angular = require("angular-eslint");
 
 module.exports = defineConfig([
-  // Client d'API généré par openapi-generator (npm run openAPIGenerator) : jamais modifié à la main.
-  globalIgnores(["src/app/apis/litopia-api/**", "dist/**", ".angular/**"]),
+  // Clients d'API générés par openapi-generator (npm run openAPIGenerator, openAPIGenerator:archive) :
+  // jamais modifiés à la main.
+  globalIgnores([
+    "src/app/apis/litopia-api/**",
+    "src/app/apis/archive-api/**",
+    "dist/**",
+    ".angular/**",
+  ]),
   {
     files: ["**/*.ts"],
     extends: [
