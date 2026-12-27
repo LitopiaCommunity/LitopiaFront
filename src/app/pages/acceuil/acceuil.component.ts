@@ -1,22 +1,73 @@
-import { Component, signal } from '@angular/core';
-import { upFadeInAnimation } from '../../animations/up-fade-in.animation';
+import { Component, computed, inject } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { MatIconModule } from '@angular/material/icon';
+import { Router, RouterLink } from '@angular/router';
+import { AnecdoteCardComponent } from '../../archive/components/anecdote-card/anecdote-card.component';
+import { BannerImageComponent } from '../../archive/components/banner-image/banner-image.component';
+import { KeepExploringComponent } from '../../archive/components/keep-exploring/keep-exploring.component';
+import { TerrainComponent } from '../../archive/components/terrain/terrain.component';
+import { fichePath, LIST_PATHS } from '../../archive/fiche-path';
+import { formatNumber } from '../../archive/french-text';
+import { FooterComponent } from '../../layout/footer/footer.component';
+import { CountUpDirective } from '../../motion/count-up.directive';
+import { RevealDirective } from '../../motion/reveal.directive';
+import { PictureContentDeliveryComponent } from '../../utils/picture-content-delivery/picture-content-delivery.component';
 import { SeoService, SITE_URL } from '../../utils/seo.service';
+import { coversOf, hillsOf } from '../recit/story';
+import { HomeView, HomeViewService } from './home-view.service';
+import { SeasonCardComponent } from './season-card/season-card.component';
 
+/**
+ * The door of the archive: ten years at a glance, a story of the week, then the seasons, each one with its
+ * picture. Without the archive, the picture of the site and the ways to the other pages stay.
+ */
 @Component({
   selector: 'app-acceuil',
-  standalone: false,
+  imports: [
+    AnecdoteCardComponent,
+    BannerImageComponent,
+    CountUpDirective,
+    FooterComponent,
+    KeepExploringComponent,
+    MatIconModule,
+    PictureContentDeliveryComponent,
+    RevealDirective,
+    RouterLink,
+    SeasonCardComponent,
+    TerrainComponent,
+  ],
   templateUrl: './acceuil.component.html',
-  styleUrls: ['./acceuil.component.scss'],
-  animations: [upFadeInAnimation],
+  styleUrl: './acceuil.component.scss',
 })
 export class AcceuilComponent {
-  private readonly appeared = signal<ReadonlySet<string>>(new Set());
+  private readonly router = inject(Router);
 
-  constructor(private seo: SeoService) {
-    this.seo.generateTags({
-      title: "Litopia - L'Ultime Saison (2016-2026)",
+  /** Undefined until the archive answers; null if it does not. */
+  readonly view = toSignal(inject(HomeViewService).load());
+
+  readonly home = computed(() => {
+    const view = this.view();
+    return view
+      ? {
+          ...view,
+          covers: coversOf(view.seasons),
+          hills: hillsOf(view.seasons),
+          stories: view.seasons
+            .flatMap(({ events }) => events)
+            .filter(({ summary }) => summary),
+          figures: figuresOf(view),
+        }
+      : null;
+  });
+
+  protected readonly paths = LIST_PATHS;
+  protected readonly formatNumber = formatNumber;
+
+  constructor() {
+    inject(SeoService).generateTags({
+      title: 'Litopia, dix ans d’un serveur Minecraft',
       description:
-        "Litopia, serveur Minecraft privé ouvert en 2016. Dix ans de saisons, une Ultime Saison sans reset et les cartes à télécharger.",
+        'L’archive de Litopia, serveur Minecraft privé francophone : quatorze saisons, leurs événements, leurs constructions, leurs joueurs, et les mondes à télécharger.',
       jsonLd: {
         '@context': 'https://schema.org',
         '@graph': [
@@ -31,17 +82,47 @@ export class AcceuilComponent {
               'https://github.com/LitopiaCommunity',
             ],
           },
-          { '@type': 'WebSite', name: 'Litopia', url: SITE_URL, inLanguage: 'fr' },
+          {
+            '@type': 'WebSite',
+            name: 'Litopia',
+            url: SITE_URL,
+            inLanguage: 'fr',
+          },
         ],
       },
     });
   }
 
-  appear(appearName: string) {
-    this.appeared.update((names) => new Set(names).add(appearName));
+  /** From a hill of the ground to its season. */
+  protected goTo(season: string) {
+    void this.router.navigateByUrl(fichePath('season', season));
   }
+}
 
-  isAppear(appearName: string) {
-    return this.appeared().has(appearName);
-  }
+interface HomeFigure {
+  count: number;
+  label: string;
+  path: string;
+}
+
+function figuresOf({
+  seasons,
+  placeCount,
+  playerCount,
+}: HomeView): HomeFigure[] {
+  const eventCount = seasons.reduce(
+    (total, season) => total + season.eventCount,
+    0,
+  );
+  return [
+    { count: seasons.length, label: 'saisons', path: LIST_PATHS.chronicles },
+    { count: eventCount, label: 'événements', path: LIST_PATHS.chronicles },
+    { count: placeCount, label: 'lieux', path: LIST_PATHS.worlds },
+    // The list also has members of the site that the archive does not know
+    {
+      count: playerCount,
+      label: 'fiches de joueurs',
+      path: LIST_PATHS.members,
+    },
+  ];
 }

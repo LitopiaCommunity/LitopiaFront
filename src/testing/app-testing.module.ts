@@ -29,14 +29,7 @@ import { SectionNavComponent } from '../app/layout/section-nav/section-nav.compo
 import { PlayerHeadComponent } from '../app/archive/components/player-head/player-head.component';
 import { SurpriseButtonComponent } from '../app/layout/surprise-button/surprise-button.component';
 import { ThemeChooserComponent } from '../app/layout/navbar/theme-chooser/theme-chooser.component';
-import { AProposComponent } from '../app/pages/acceuil/a-propos/a-propos.component';
-import { AcceuilComponent } from '../app/pages/acceuil/acceuil.component';
-import { FullscreenImgTextComponent } from '../app/pages/acceuil/fullscreen-img-text/fullscreen-img-text.component';
-import { SeasonPresentationsComponent } from '../app/pages/acceuil/season-presentations/season-presentations.component';
-import { TimelineItemComponent } from '../app/pages/acceuil/timeline/timeline-item/timeline-item.component';
-import { TimelineComponent } from '../app/pages/acceuil/timeline/timeline.component';
 import { NotFoundComponent } from '../app/pages/not-found/not-found.component';
-import { AppearDirective } from '../app/utils/appear.directive';
 import { provideFrenchLocale } from '../app/utils/french-locale';
 import { PictureContentDeliveryComponent } from '../app/utils/picture-content-delivery/picture-content-delivery.component';
 
@@ -88,12 +81,6 @@ const APP_DECLARATIONS = [
   AppComponent,
   NavbarComponent,
   ThemeChooserComponent,
-  AcceuilComponent,
-  FullscreenImgTextComponent,
-  SeasonPresentationsComponent,
-  TimelineComponent,
-  TimelineItemComponent,
-  AProposComponent,
   AuthPopupComponent,
 ];
 
@@ -114,7 +101,6 @@ const APP_DECLARATIONS = [
     SurpriseButtonComponent,
     PlayerHeadComponent,
     PictureContentDeliveryComponent,
-    AppearDirective,
     MatIconModule,
     MatButtonModule,
     MatMenuModule,

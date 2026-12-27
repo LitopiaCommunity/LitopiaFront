@@ -27,22 +27,13 @@ import { SectionNavComponent } from './layout/section-nav/section-nav.component'
 import { PlayerHeadComponent } from './archive/components/player-head/player-head.component';
 import { SurpriseButtonComponent } from './layout/surprise-button/surprise-button.component';
 import { ThemeChooserComponent } from './layout/navbar/theme-chooser/theme-chooser.component';
-import { AcceuilComponent } from './pages/acceuil/acceuil.component';
 import { NotFoundComponent } from './pages/not-found/not-found.component';
-import { FullscreenImgTextComponent } from './pages/acceuil/fullscreen-img-text/fullscreen-img-text.component';
-import { SeasonPresentationsComponent } from './pages/acceuil/season-presentations/season-presentations.component';
-import { PictureContentDeliveryComponent } from './utils/picture-content-delivery/picture-content-delivery.component';
-import { TimelineComponent } from './pages/acceuil/timeline/timeline.component';
-import { TimelineItemComponent } from './pages/acceuil/timeline/timeline-item/timeline-item.component';
-import { FooterComponent } from './layout/footer/footer.component';
 import {
   provideHttpClient,
   withFetch,
   withInterceptorsFromDi,
 } from '@angular/common/http';
-import { AProposComponent } from './pages/acceuil/a-propos/a-propos.component';
 import { isPlatformServer } from '@angular/common';
-import { AppearDirective } from './utils/appear.directive';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { Configuration } from './apis/litopia-api/configuration';
 import { AuthPopupComponent } from './auth/auth-popup/auth-popup.component';
@@ -57,12 +48,6 @@ import { provideSearch } from './recherche/search.provider';
     AppComponent,
     NavbarComponent,
     ThemeChooserComponent,
-    AcceuilComponent,
-    FullscreenImgTextComponent,
-    SeasonPresentationsComponent,
-    TimelineComponent,
-    TimelineItemComponent,
-    AProposComponent,
     AuthPopupComponent,
   ],
   bootstrap: [AppComponent],
@@ -72,12 +57,9 @@ import { provideSearch } from './recherche/search.provider';
     BrowserModule,
     BrowserAnimationsModule,
     AppRoutingModule,
-    FooterComponent,
     SectionNavComponent,
     SurpriseButtonComponent,
     PlayerHeadComponent,
-    PictureContentDeliveryComponent,
-    AppearDirective,
     MatIconModule,
     MatButtonModule,
     MatMenuModule,

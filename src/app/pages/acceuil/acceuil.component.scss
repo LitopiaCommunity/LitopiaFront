@@ -1,4 +1,283 @@
-// Its sections come in from the side: the page must not become wider meanwhile
-.page-content-container {
+@use "src/app/archive/surfaces" as surfaces;
+
+:host {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  // What comes from the side does not widen the page
   overflow-x: clip;
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+// The picture, dark behind the words on the left, down to the ground of the ten years
+.opening {
+  @include surfaces.on-picture;
+
+  --ground-height: 6rem;
+  --veil-at-the-top: linear-gradient(transparent, transparent);
+
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  height: clamp(28rem, 74vh, 46rem);
+  background-color: #17212b;
+
+  app-banner-image,
+  app-picture-content-delivery {
+    position: absolute;
+    inset: 0;
+    aspect-ratio: auto;
+  }
+
+  app-picture-content-delivery ::ng-deep img {
+    width: 100%;
+    height: 100%;
+    border-radius: 0;
+    object-fit: cover;
+    filter: brightness(0.5);
+  }
+}
+
+header {
+  box-sizing: border-box;
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 1200px;
+  margin: auto auto 0;
+  padding: 1rem 12rem calc(var(--ground-height) + 1.5rem) 1rem;
+  // The button of the picture is beside it
+  pointer-events: none;
+
+  a {
+    pointer-events: auto;
+  }
+}
+
+.kicker {
+  margin: 0;
+  color: var(--litopia-gold);
+  font-weight: 600;
+}
+
+h1 {
+  margin: 0.25rem 0 0;
+  font-size: clamp(2.2rem, 6vw, 4.25rem);
+  line-height: 1.1;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.promise {
+  max-width: 34rem;
+  margin: 0.75rem 0 0;
+  font-size: 1.15rem;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+
+  a {
+    @include surfaces.pill-button;
+
+    gap: 0.5rem;
+    background-color: surfaces.veil(60%);
+
+    &:hover {
+      background-color: surfaces.veil(100%);
+    }
+
+    &:focus-visible {
+      outline: 3px solid var(--litopia-text);
+      outline-offset: 2px;
+    }
+  }
+
+  .main {
+    border-color: transparent;
+    background-color: var(--litopia-primary);
+    // Both primary colours are light
+    color: #181e24;
+    font-weight: 600;
+
+    &:hover {
+      background-color: color-mix(in srgb, var(--litopia-primary) 85%, #ffffff);
+    }
+  }
+}
+
+.ground {
+  position: absolute;
+  inset: auto 0 0;
+}
+
+.content {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 1.25rem 1rem 4rem;
+}
+
+.figures {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  a {
+    display: block;
+    padding: 0.5rem;
+    border-radius: surfaces.$radius;
+    color: var(--litopia-text);
+    line-height: 1.3;
+    text-align: center;
+    text-decoration: none;
+
+    &:hover {
+      background-color: var(--litopia-step-10);
+    }
+  }
+
+  strong {
+    display: block;
+    font-size: clamp(1.7rem, 5vw, 3.25rem);
+    line-height: 1.15;
+    font-weight: 600;
+  }
+}
+
+.story {
+  max-width: 48rem;
+  margin: 1.75rem auto 0;
+}
+
+h2 {
+  margin: 3rem 0 1.25rem;
+  font-size: 1.5rem;
+  line-height: 1.3;
+  font-weight: 600;
+
+  // The short line under the titles of the site
+  &::after {
+    content: "";
+    display: block;
+    width: 3rem;
+    height: 3px;
+    margin-top: 0.3rem;
+    border-radius: 2px;
+    background-color: var(--litopia-primary);
+  }
+}
+
+.seasons {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  // The one that goes on ends the last row
+  li:last-child {
+    grid-column: span 2;
+  }
+}
+
+.about {
+  max-width: 48rem;
+
+  p {
+    margin: 0;
+  }
+
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.5rem;
+    margin-top: 0.75rem;
+    line-height: 44px;
+  }
+
+  a {
+    color: var(--litopia-text);
+    font-weight: 500;
+    text-underline-offset: 0.2em;
+  }
+}
+
+@media screen and (max-width: 1000px) {
+  .seasons {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    li:last-child {
+      grid-column: auto;
+    }
+  }
+}
+
+@media screen and (max-width: 750px) {
+  .opening {
+    --ground-height: 2.5rem;
+
+    height: auto;
+    min-height: calc(82vh - var(--header-height));
+    min-height: calc(82svh - var(--header-height));
+
+    // As the banner of a large screen: the words are over it
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        0deg,
+        surfaces.veil(92%) 25%,
+        surfaces.veil(55%) 65%,
+        surfaces.veil(20%)
+      );
+      pointer-events: none;
+    }
+
+    app-banner-image ::ng-deep a {
+      display: none;
+    }
+  }
+
+  header {
+    padding: 5rem 1rem calc(var(--ground-height) + 1.25rem);
+  }
+
+  .promise {
+    font-size: 1.05rem;
+  }
+
+  .ground {
+    z-index: 1;
+  }
+
+  .figures {
+    gap: 0.25rem;
+
+    a {
+      padding: 0.5rem 0;
+      font-size: 0.85rem;
+      letter-spacing: 0;
+    }
+  }
+
+  h2 {
+    margin-top: 2.25rem;
+  }
+
+  .seasons {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.75rem;
+  }
 }

@@ -2,15 +2,17 @@ import { ViewportScroller } from '@angular/common';
 import { inject, NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
 import { ARCHIVE_ROUTES } from './archive/archive.routes';
-import { AcceuilComponent } from './pages/acceuil/acceuil.component';
 import { NotFoundComponent } from './pages/not-found/not-found.component';
 import { VisitedPages } from './utils/visited-pages.service';
 
 const routes: Routes = [
   {
-    title: "Litopia - L'Ultime Saison (2016-2026)",
+    title: 'Litopia, dix ans d’un serveur Minecraft',
     path: '',
-    component: AcceuilComponent,
+    loadComponent: () =>
+      import('./pages/acceuil/acceuil.component').then(
+        (m) => m.AcceuilComponent,
+      ),
     data: { animation: 'acceuil' },
   },
   {

@@ -1,0 +1,17 @@
+<app-archive-image
+  [path]="season().image?.thumb ?? null"
+  [width]="16"
+  [height]="9"
+/>
+<div class="text">
+  <span class="number">{{ number() }}</span>
+  <h3>
+    <a [routerLink]="path()" [appSeasonPreload]="season().slug">{{
+      typeset(season().name)
+    }}</a>
+  </h3>
+  @if (season().summary || season().description; as text) {
+    <p>{{ typeset(text) }}</p>
+  }
+  <span class="figures">{{ figures() }}</span>
+</div>

@@ -1,41 +1,98 @@
+import { HttpTestingController } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { Title } from '@angular/platform-browser';
-import { AcceuilComponent } from './acceuil.component';
+import { Router } from '@angular/router';
 import { AppTestingModule } from '../../../testing/app-testing.module';
+import { LISTS } from '../../../testing/archive/views';
+import { PlayerCard, PlayerCards } from '../../apis/archive-api';
+import { SSR_RESPONSE } from '../../utils/ssr-response';
+import { AcceuilComponent } from './acceuil.component';
 
-describe('AcceuilComponent', () => {
-    let fixture: ComponentFixture<AcceuilComponent>;
+const PLAYERS: PlayerCards = {
+  players: Array.from({ length: 211 }, () => ({}) as PlayerCard),
+  refs: [],
+};
 
-    beforeEach(async () => {
-        await TestBed.configureTestingModule({
-            imports: [AppTestingModule],
-        }).compileComponents();
+describe('la page d’accueil', () => {
+  let fixture: ComponentFixture<AcceuilComponent>;
+  let page: HTMLElement;
+  const response = { status: vi.fn(), doNotKeep: vi.fn() };
 
-        fixture = TestBed.createComponent(AcceuilComponent);
-        fixture.detectChanges();
+  beforeEach(() => {
+    response.status.mockClear();
+    response.doNotKeep.mockClear();
+    TestBed.configureTestingModule({
+      imports: [AppTestingModule, AcceuilComponent],
+      providers: [{ provide: SSR_RESPONSE, useValue: response }],
     });
+    fixture = TestBed.createComponent(AcceuilComponent);
+    page = fixture.nativeElement as HTMLElement;
+  });
 
-    it('affiche toutes les sections de la page d’accueil', () => {
-        const element = fixture.nativeElement as HTMLElement;
-        for (const section of [
-            'app-fullscreen-img-text',
-            'app-season-presentations',
-            'app-timeline',
-            'app-a-propos',
-            'app-footer',
-        ]) {
-            expect(element.querySelector(section), section).not.toBeNull();
-        }
-    });
+  const request = (name: string) =>
+    TestBed.inject(HttpTestingController).expectOne(({ url }) =>
+      url.endsWith(`/v1/pages/${name}.json`),
+    );
 
-    it('donne son titre à l’onglet', () => {
-        expect(TestBed.inject(Title).getTitle()).toBe("Litopia - L'Ultime Saison (2016-2026)");
-    });
+  function render() {
+    request('chronicles').flush(LISTS.chronicles);
+    request('worlds').flush(LISTS.worlds);
+    request('players').flush(PLAYERS);
+    fixture.detectChanges();
+  }
 
-    it('retient les sections déjà apparues', () => {
-        const component = fixture.componentInstance;
-        expect(component.isAppear('timeline')).toBe(false);
-        component.appear('timeline');
-        expect(component.isAppear('timeline')).toBe(true);
-    });
+  const texts = (selector: string) =>
+    [...page.querySelectorAll(selector)].map((found) =>
+      found.textContent?.replace(/\s+/g, ' ').trim(),
+    );
+
+  it('montre les saisons telles que l’archive les connaît', () => {
+    render();
+
+    expect(texts('app-home-season-card h3')).toHaveLength(14);
+    // The dates are those of the fiches
+    expect(texts('.number')).toContain('Chapitre 2 · 2017');
+    expect(texts('.number')).toContain('Chapitre 14 · depuis 2026');
+    expect(
+      page.querySelector('app-home-season-card a')!.getAttribute('href'),
+    ).toBe('/saisons/kraftopia');
+    expect(response.doNotKeep).not.toHaveBeenCalled();
+  });
+
+  it('compte ce que l’archive contient, créatifs compris', () => {
+    render();
+    const places = LISTS.worlds.reduce(
+      (total, { placeCount }) => total + placeCount,
+      0,
+    );
+
+    expect(texts('.figures strong')).toEqual([
+      '14',
+      expect.any(String),
+      places.toLocaleString('fr-FR').replace(/\s/g, ' '),
+      '211',
+    ]);
+    expect(page.querySelector('app-anecdote-card')).not.toBeNull();
+  });
+
+  it('mène à une saison depuis sa colline', () => {
+    render();
+    const navigate = vi
+      .spyOn(TestBed.inject(Router), 'navigateByUrl')
+      .mockResolvedValue(true);
+
+    page.querySelectorAll<HTMLElement>('app-terrain button')[7].click();
+    expect(navigate).toHaveBeenCalledWith('/saisons/s4');
+  });
+
+  it('reste là quand l’archive ne répond pas, sans être gardée', () => {
+    request('chronicles').flush(null, { status: 502, statusText: 'Bad' });
+    fixture.detectChanges();
+
+    expect(page.querySelector('h1')).not.toBeNull();
+    expect(page.querySelector('.opening picture')).not.toBeNull();
+    expect(page.querySelector('.seasons')).toBeNull();
+    expect(page.querySelector('.about')).not.toBeNull();
+    expect(response.doNotKeep).toHaveBeenCalled();
+    expect(response.status).not.toHaveBeenCalled();
+  });
 });

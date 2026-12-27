@@ -1,7 +1,90 @@
-<app-fullscreen-img-text></app-fullscreen-img-text>
-<div class="page-content-container">
-  <app-a-propos [@upFadeInAnimation]="isAppear('a-propos')" (appear)="appear('a-propos')"></app-a-propos>
-  <app-timeline [@upFadeInAnimation]="isAppear('timeline')" (appear)="appear('timeline')"></app-timeline>
-  <app-season-presentations [@upFadeInAnimation]="isAppear('presentation')" (appear)="appear('presentation')"></app-season-presentations>
+<section class="opening">
+  @if (home(); as home) {
+    <app-banner-image [media]="home.covers" />
+  } @else if (view() === null) {
+    <app-picture-content-delivery
+      name="litopia-s4-lac-asia-1"
+      alt=""
+      [fullScreenImg]="true"
+    />
+  }
+  <header>
+    <p class="kicker">L’archive d’un serveur Minecraft</p>
+    <h1>Dix ans de Litopia</h1>
+    <p class="promise">
+      De Kraftopia à l’Ultime Saison : quatorze mondes, ce qui s’y est passé et
+      ceux qui les ont bâtis.
+    </p>
+    <div class="actions">
+      <a class="main" [routerLink]="paths.chronicles">
+        <mat-icon aria-hidden="true">auto_stories</mat-icon>
+        Lire l’histoire
+      </a>
+      <a [routerLink]="paths.worlds">
+        <mat-icon aria-hidden="true">map</mat-icon>
+        Visiter les lieux
+      </a>
+    </div>
+  </header>
+  <div class="ground">
+    <app-terrain
+      seed="accueil"
+      [months]="home()?.hills ?? []"
+      (chosen)="goTo($event)"
+    />
+  </div>
+</section>
+
+<div class="content">
+  @if (home(); as home) {
+    <ul class="figures">
+      @for (figure of home.figures; track figure.label) {
+        <li>
+          <a [routerLink]="figure.path">
+            <strong [appCountUp]="figure.count" [countFormat]="formatNumber">{{
+              formatNumber(figure.count)
+            }}</strong>
+            &ngsp;<span>{{ figure.label }}</span>
+          </a>
+        </li>
+      }
+    </ul>
+
+    @if (home.stories.length > 0) {
+      <app-anecdote-card
+        class="story"
+        [anecdotes]="home.stories"
+        [seenThumb]="home.covers[0]?.thumb"
+      />
+    }
+
+    <section aria-labelledby="saisons">
+      <h2 id="saisons">Les saisons</h2>
+      <ol class="seasons">
+        @for (season of home.seasons; track season.id) {
+          <li appReveal [revealOrder]="$index % 3">
+            <app-home-season-card [season]="season" />
+          </li>
+        }
+      </ol>
+    </section>
+  }
+
+  <section class="about" aria-labelledby="a-propos">
+    <h2 id="a-propos">À propos</h2>
+    <p>
+      Litopia est un serveur Minecraft privé et francophone, tenu par une bande
+      de copains. À chaque saison, un nouveau monde. Le dernier, celui de
+      l’Ultime Saison, ne sera jamais remis à zéro : il reste ouvert aux membres
+      historiques.
+    </p>
+    <p class="links">
+      <a routerLink="/archives">Télécharger les mondes</a>
+      <a routerLink="/reglement">Lire le règlement</a>
+      <a href="https://discord.gg/DTtDnSqg7X">Rejoindre le Discord</a>
+    </p>
+  </section>
+
+  <app-keep-exploring [current]="paths.chronicles" />
 </div>
-<app-footer></app-footer>
+<app-footer />
