@@ -5,9 +5,13 @@ import {
   PLATFORM_ID,
 } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
+import { firstValueFrom, from, timeout } from 'rxjs';
 import { RuntimeConfigService } from '../runtime-config.service';
 import { MapCatalogue } from './map-catalogue';
 import { hasWebGl } from './web-gl';
+
+/** In milliseconds, for 340 KB: a slow phone gets there, a connection that hangs does not. */
+const PATIENCE = 20_000;
 
 /** The part of the site that is only downloaded with the first map. */
 type EngineModule = typeof import('./engine');
@@ -44,7 +48,9 @@ export class MapEngine {
   }
 
   private async download(): Promise<LoadedMapEngine> {
-    const engine = await import('./engine');
+    const engine = await firstValueFrom(
+      from(import('./engine')).pipe(timeout(PATIENCE)),
+    );
     return {
       ...engine,
       injector: engine.createMapInjector(this.parent, this.catalogue.folder),

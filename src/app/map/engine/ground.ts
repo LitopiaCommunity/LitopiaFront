@@ -1,3 +1,7 @@
+import { firstValueFrom, from, timeout } from 'rxjs';
+
+/** In milliseconds: the map can open without the ground, it does not wait for it. */
+const PATIENCE = 2_500;
 /** In blocks, the side of a tile of the relief. */
 const TILE = 500;
 /** One line and one column more: each tile shares its edges with the next ones. */
@@ -51,18 +55,20 @@ function digits(value: number): string {
   return `${value < 0 ? '-' : ''}${[...String(Math.abs(value))].join('/')}`;
 }
 
-/** Null for a missing tile: the camera then does without the ground. */
+/** Null for a tile that is missing or late: the camera then does without the ground. */
 async function readPixels(url: string): Promise<ImageData | null> {
+  const image = new Image();
   try {
-    const image = new Image();
     image.crossOrigin = 'anonymous';
     image.src = url;
-    await image.decode();
+    await firstValueFrom(from(image.decode()).pipe(timeout(PATIENCE)));
     const canvas = new OffscreenCanvas(IMAGE.width, IMAGE.height);
     const context = canvas.getContext('2d', { willReadFrequently: true });
     context?.drawImage(image, 0, 0);
     return context?.getImageData(0, 0, IMAGE.width, IMAGE.height) ?? null;
   } catch {
+    // Stops the download, if it goes on
+    image.src = '';
     return null;
   }
 }
