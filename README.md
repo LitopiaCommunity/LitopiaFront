@@ -23,6 +23,17 @@ npm run openAPIGenerator:archive:local -- <archive-publique.json>  # depuis un f
 
 Le fichier s'obtient dans LitopiaArchive, avec `npm run openapi -- <dossier>/archive-publique.json`.
 
+Pour travailler avec des données de l'archive pas encore en ligne :
+
+```sh
+npm run local-archive -- <dossier>   # http://localhost:4341
+npm run start:local-archive          # http://localhost:4200, dans un autre terminal
+```
+
+`<dossier>/v1/…` est servi sous `/api/archive/v1/…`. Ce qui n'est pas dans le dossier est lu sur litopia.fr, en lecture seule. Relancer `local-archive` après avoir ajouté des fichiers.
+
+Avec le site construit : `API_BASE_PATH=http://localhost:4341 npm run serve:ssr`.
+
 ## Vérifier
 
 ```sh

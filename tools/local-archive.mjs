@@ -1,0 +1,137 @@
+/**
+ * Remplace l'API de production pendant le développement : les fichiers du dossier donné
+ * sont servis sous /api/archive/, tout le reste de /api/ vient de litopia.fr.
+ *
+ * Il ne peut rien écrire en production : seules les lectures (GET et HEAD) sont relayées,
+ * et sans les cookies du navigateur.
+ *
+ *   node tools/local-archive.mjs <dossier>      http://localhost:4341 (ou PORT)
+ */
+import { readdirSync } from "node:fs";
+import { readFile } from "node:fs/promises";
+import { createServer } from "node:http";
+import { join, resolve } from "node:path";
+import { Readable } from "node:stream";
+import { pipeline } from "node:stream/promises";
+
+const PRODUCTION = "https://litopia.fr";
+const ARCHIVE_PREFIX = "/api/archive/";
+const RELAYED_REQUEST_HEADERS = ["accept", "range"];
+const RELAYED_RESPONSE_HEADERS = [
+  "accept-ranges",
+  "content-length",
+  "content-range",
+  "content-type",
+  "location",
+];
+
+const port = Number(process.env.PORT || 4341);
+const [, , folderArgument] = process.argv;
+
+if (!folderArgument) {
+  console.error("Usage : node tools/local-archive.mjs <dossier>");
+  process.exit(1);
+}
+
+const folder = resolve(folderArgument);
+const localFiles = listJsonFiles(folder);
+
+/**
+ * Les chemins exacts, lus une fois au démarrage. Une adresse qui n'est pas dans la liste n'est
+ * jamais ouverte : ni sortie du dossier, ni majuscule tolérée par Windows mais pas en production.
+ */
+function listJsonFiles(root) {
+  const paths = readdirSync(root, { recursive: true })
+    .map((path) => path.replaceAll("\\", "/"))
+    .filter((path) => path.endsWith(".json"));
+  return new Set(paths);
+}
+
+function localFileOf(pathname) {
+  if (!pathname.startsWith(ARCHIVE_PREFIX)) {
+    return null;
+  }
+  const path = decodeURIComponent(pathname.slice(ARCHIVE_PREFIX.length));
+  return localFiles.has(path) ? join(folder, path) : null;
+}
+
+async function sendLocalFile(file, res) {
+  const content = await readFile(file);
+  res.writeHead(200, {
+    "Content-Type": "application/json",
+    "Content-Length": content.length,
+  });
+  res.end(content);
+}
+
+async function relayToProduction(req, url, res) {
+  // Sans compression, la taille annoncée par la production reste juste
+  const headers = { "accept-encoding": "identity" };
+  for (const name of RELAYED_REQUEST_HEADERS) {
+    if (req.headers[name]) {
+      headers[name] = req.headers[name];
+    }
+  }
+
+  const response = await fetch(PRODUCTION + url.pathname + url.search, {
+    method: req.method,
+    headers,
+    redirect: "manual",
+  });
+
+  for (const name of RELAYED_RESPONSE_HEADERS) {
+    const value = response.headers.get(name);
+    if (value) {
+      res.setHeader(name, value);
+    }
+  }
+  res.writeHead(response.status);
+
+  if (response.body) {
+    await pipeline(Readable.fromWeb(response.body), res);
+  } else {
+    res.end();
+  }
+}
+
+async function answer(req, res) {
+  // Le site construit écoute sur un autre port : pour le navigateur, c'est une autre origine
+  res.setHeader("Access-Control-Allow-Origin", "*");
+  res.setHeader("Cache-Control", "no-cache");
+
+  if (req.method !== "GET" && req.method !== "HEAD") {
+    res.writeHead(405, { Allow: "GET, HEAD" }).end();
+    return;
+  }
+
+  const url = new URL(req.url, `http://localhost:${port}`);
+  if (!url.pathname.startsWith("/api/")) {
+    res.writeHead(404).end();
+    return;
+  }
+
+  const file = localFileOf(url.pathname);
+  if (file) {
+    await sendLocalFile(file, res);
+  } else {
+    await relayToProduction(req, url, res);
+  }
+}
+
+const server = createServer((req, res) => {
+  answer(req, res).catch((error) => {
+    console.error(`${req.method} ${req.url} : ${error.message}`);
+    if (res.headersSent) {
+      res.destroy();
+    } else {
+      res.writeHead(502).end();
+    }
+  });
+});
+
+server.listen(port, "localhost", () => {
+  console.log(
+    `${localFiles.size} fichiers de ${folder} sur http://localhost:${port}${ARCHIVE_PREFIX}`,
+  );
+  console.log(`Le reste de /api/ est lu sur ${PRODUCTION}.`);
+});
