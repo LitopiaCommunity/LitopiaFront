@@ -29,7 +29,7 @@ import {
   getRole,
   getUserName,
 } from '../../utils/user-default';
-import { FRESH_REQUEST } from './fresh-request';
+import { FRESH_REQUEST } from '../../utils/fresh-request';
 
 export type ProfileState =
   | { status: 'loading' | 'missing' | 'error' }

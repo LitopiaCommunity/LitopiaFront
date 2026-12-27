@@ -1,4 +1,3 @@
-import { HttpContext } from '@angular/common/http';
 import { inject, Injectable, signal } from '@angular/core';
 import { map } from 'rxjs';
 import {
@@ -6,7 +5,7 @@ import {
   PlaceSeason,
   WorldCard,
 } from '../apis/archive-api';
-import { FRESH_REQUEST } from '../pages/profil/fresh-request';
+import { freshRequest } from '../utils/fresh-request';
 import { injectTransferred } from '../utils/transferred';
 import { seasonYears } from './dates';
 
@@ -28,7 +27,6 @@ export interface SeasonCard {
 export class SeasonCards {
   private readonly archive = inject(ArchivePubliqueService);
   private readonly transferred = injectTransferred();
-  private readonly context = new HttpContext().set(FRESH_REQUEST, true);
 
   private readonly cards = signal<readonly SeasonCard[]>([]);
   /** Empty until `load`, and when the archive does not answer: the pages go on without them. */
@@ -43,7 +41,7 @@ export class SeasonCards {
     // On the first page, what the server hands over is there at once
     this.transferred('season-cards', () =>
       this.archive
-        .getWorldCards('body', false, { context: this.context })
+        .getWorldCards('body', false, freshRequest())
         .pipe(map(seasonCards)),
     ).subscribe({
       next: (cards) => this.cards.set(cards),
