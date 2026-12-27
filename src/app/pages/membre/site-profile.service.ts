@@ -9,6 +9,7 @@ import {
   sameAccount,
 } from '../../utils/user-default';
 import { acceptedSeason, LinkedSeason } from './accepted-season';
+import { withoutContacts } from './candidature/candidature-html';
 
 /** What LitopiaBack knows about a member, without his Discord account. */
 export interface SiteProfile {
@@ -16,8 +17,10 @@ export interface SiteProfile {
   name: string;
   mcUuid: string | null;
   role: UserEntity.RoleEnum;
-  /** Markdown, as he wrote it. Null when he has none, or while it is not public yet. */
+  /** Markdown, as he wrote it, without the means to reach him. Null when he has none that can be read. */
   candidature: string | null;
+  /** He wrote one, whether or not this visitor can read it. */
+  hasCandidature: boolean;
   proposedAt: string | null;
   acceptedAt: string | null;
   acceptedSeason: LinkedSeason | null;
@@ -56,11 +59,13 @@ export class SiteProfileService {
 
   private toProfile(user: UserEntity): Observable<SiteProfile> {
     const { candidatureAcceptedAt: acceptedAt } = user;
+    const candidature = withoutContacts(user.candidature?.trim() ?? '') || null;
     const profile: SiteProfile = {
       name: getUserName(user),
       mcUuid: user.minecraftUser?.minecraftUUID ?? null,
       role: user.role,
-      candidature: user.candidature?.trim() || null,
+      candidature,
+      hasCandidature: candidature !== null || isWaiting(user.role),
       proposedAt: user.candidatureProposalAt || null,
       acceptedAt: acceptedAt || null,
       acceptedSeason: null,
@@ -77,6 +82,16 @@ export class SiteProfileService {
         )
       : of(profile);
   }
+}
+
+/** The profile for everyone. In a candidature, a player gives his first name, his age, where he lives. */
+export function publicProfile(profile: SiteProfile): SiteProfile {
+  return { ...profile, candidature: null };
+}
+
+/** Until it is accepted, the site only gives the candidature to the logged members. */
+export function isWaiting(role: UserEntity.RoleEnum): boolean {
+  return role === 'candidate' || role === 'pre-accepted';
 }
 
 function isOneOf(

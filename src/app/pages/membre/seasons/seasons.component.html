@@ -1,5 +1,5 @@
 <ul [class.timed]="hasBars()">
-  @for (row of seasons(); track row.season.id) {
+  @for (row of detailed(); track row.season.id) {
     <li [style.--season-color]="colorOf(row)">
       <app-fiche-link class="stretched" [fiche]="row.season" />
       @if (hasBars()) {
@@ -18,6 +18,10 @@
     </li>
   }
 </ul>
+@if (others().length > 0) {
+  <h3>Aussi présent</h3>
+  <app-fiche-chips [fiches]="others()" />
+}
 @if (someHoursMissing()) {
   <p>
     Le temps de jeu vient des sauvegardes des mondes : il manque quand elles

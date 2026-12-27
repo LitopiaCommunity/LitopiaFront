@@ -25,7 +25,7 @@ import {
   theWorld,
 } from './labels';
 import { namesOf, RefTable, refsOf, refTable } from './refs';
-import { worldName } from './trail';
+import { tellsWorld, worldName } from './trail';
 
 /**
  * The first sentence of each fiche, made of the only facts that are known. It is what search
@@ -82,17 +82,18 @@ export function placeSentence(view: PlacePage): string {
   const owners = namesOf(place.owners, refs);
   const built = type.feminine ? 'bâtie par' : 'bâti par';
   const parent = place.parent && refs.get(place.parent);
-  return sentence(
-    `${place.name} est ${type.withArticle} ${ofWorldOfLitopia(place.season, worldName(place.season, refs))}`,
-    [
-      owners.length > 0 &&
-        `${place.type === 'naturel' ? 'lié à' : built} ${enumerate(owners, MAX_NAMES)}`,
-      parent && `à l’intérieur de ${quoted(parent.name)}`,
-      place.coord &&
-        `${IN_DIMENSION[place.coord.dimension]} en x ${place.coord.x}, z ${place.coord.z}`,
-      neighbourhood(view.neighbours, refs),
-    ],
-  );
+  const world = worldName(place.season, refs);
+  const where = tellsWorld(place.name, world)
+    ? 'de Litopia'
+    : ofWorldOfLitopia(place.season, world);
+  return sentence(`${place.name} est ${type.withArticle} ${where}`, [
+    owners.length > 0 &&
+      `${place.type === 'naturel' ? 'lié à' : built} ${enumerate(owners, MAX_NAMES)}`,
+    parent && `à l’intérieur de ${quoted(parent.name)}`,
+    place.coord &&
+      `${IN_DIMENSION[place.coord.dimension]} en x ${place.coord.x}, z ${place.coord.z}`,
+    neighbourhood(view.neighbours, refs),
+  ]);
 }
 
 export function groupSentence(view: GroupPage): string {
@@ -109,6 +110,18 @@ export function groupSentence(view: GroupPage): string {
     group.members.length > 0 &&
       `avec ${counted(group.members.length, 'membre')}`,
   ]);
+}
+
+/** Whether the sentence of a player says more than his name. */
+export function hasPlayerFacts({
+  player,
+  events,
+  built,
+  groups,
+}: PlayerPage): boolean {
+  return [player.seasons, events, built, groups].some(
+    (known) => known.length > 0,
+  );
 }
 
 export function playerSentence(view: PlayerPage): string {
@@ -152,7 +165,7 @@ function neighbourhood(
       near.slice(0, 2).map(({ place }) => place),
       refs,
     );
-    return names.map((name) => `près de ${quoted(name)}`).join(' et ');
+    return `près de ${names.map(quoted).join(' et de ')}`;
   }
   const [closest] = located;
   const ref = closest && refs.get(closest.place);

@@ -13,7 +13,10 @@
 }
 @for (list of lists(); track list.title) {
   @if (list.title) {
-    <h3>{{ list.title }}</h3>
+    <h3>
+      {{ list.title }}
+      <app-badge>{{ formatNumber(list.places.length) }}</app-badge>
+    </h3>
   }
   @if (list.places.length > maxOpen) {
     <details>

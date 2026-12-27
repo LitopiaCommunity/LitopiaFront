@@ -136,6 +136,11 @@ export class SaisonComponent {
   readonly level = linkedSignal<Level>(
     () => this.fiche()?.firstLevel ?? 'detaille',
   );
+  /** Only at first: a level that the visitor chooses shows all that it announces. */
+  readonly maxShown = computed(() => {
+    const fiche = this.fiche();
+    return fiche?.firstLevel === this.level() ? fiche.maxEvents : Infinity;
+  });
 
   protected readonly formatNumber = formatNumber;
   protected readonly readingTime = readingTime;

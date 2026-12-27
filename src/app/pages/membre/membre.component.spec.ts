@@ -11,8 +11,10 @@ import { LISTS, PLAYERS } from '../../../testing/archive/views';
 import { UserEntity } from '../../apis/litopia-api';
 import { ARCHIVE_ROUTES } from '../../archive/archive.routes';
 import { typeset } from '../../archive/french-text';
+import { firstValueFrom, Observable } from 'rxjs';
 import { AuthenticationService } from '../../auth/services/authentication.service';
 import { SSR_RESPONSE } from '../../utils/ssr-response';
+import { MemberView, MemberViewService } from './member-view.service';
 
 const DREIDRO: UserEntity = {
   discordID: '1',
@@ -39,10 +41,11 @@ const PEWI7: UserEntity = {
 const DOWN = 503;
 type Answer = object | null | number;
 
-const response = { status: vi.fn() };
+const response = { status: vi.fn(), doNotKeep: vi.fn() };
 
 beforeEach(() => {
   response.status.mockClear();
+  response.doNotKeep.mockClear();
   TestBed.configureTestingModule({
     imports: [AppTestingModule],
     providers: [
@@ -67,6 +70,17 @@ const answerSite = (user: Answer) => {
   answer('/users/by-nickname', user);
   answer('/pages/worlds.json', LISTS.worlds);
 };
+
+const auth = () =>
+  TestBed.inject(AuthenticationService) as unknown as FakeAuthenticationService;
+
+/** The visitor logs in, and the site answers with the whole profile. */
+function logIn(harness: RouterTestingHarness, user: Answer) {
+  auth().user.next({ logged: true });
+  harness.detectChanges();
+  answerSite(user);
+  harness.detectChanges();
+}
 
 async function render(slug: string, archive: Answer, site: Answer) {
   const harness = await RouterTestingHarness.create(`/membre/${slug}`);
@@ -119,8 +133,29 @@ describe('la fiche d’un joueur', () => {
     expect(response.status).not.toHaveBeenCalled();
   });
 
+  it('n’ouvre pas d’office une longue chronologie, mais montre tout à qui le demande', async () => {
+    const important = PLAYERS.rich.events.map((event) => ({
+      ...event,
+      level: 2 as const,
+    }));
+    const { harness, page } = await render(
+      'dreidro',
+      { ...PLAYERS.rich, events: important },
+      null,
+    );
+    const shown = () => page.querySelectorAll('.timeline li').length;
+    expect(shown()).toBe(24);
+
+    page
+      .querySelector<HTMLButtonElement>('app-level-switch button:last-child')!
+      .click();
+    harness.detectChanges();
+    expect(shown()).toBe(important.length);
+  });
+
   it('assainit la candidature, et met ses titres sous celui de la section', async () => {
-    const { page } = await render('dreidro', PLAYERS.rich, DREIDRO);
+    const { harness, page } = await render('dreidro', PLAYERS.rich, DREIDRO);
+    logIn(harness, DREIDRO);
     const text = page.querySelector('app-candidature blockquote')!;
 
     expect(text.querySelector('h3')!.textContent).toBe('Bonjour');
@@ -128,15 +163,47 @@ describe('la fiche d’un joueur', () => {
     expect(text.querySelector('script')).toBeNull();
   });
 
-  it('commence par la candidature quand l’archive en sait peu', async () => {
+  it('ne montre ni ne transmet à un visiteur le texte de la candidature', async () => {
+    const contact = 'Je m’appelle Jeanne, écris à Jeanne#1234';
+    const user = { ...DREIDRO, candidature: contact };
+    const { harness, page } = await render('dreidro', PLAYERS.rich, user);
+
+    expect(page.textContent).not.toContain('Jeanne');
+    expect(page.querySelector('app-candidature button')!.textContent).toBe(
+      'Se connecter pour la lire',
+    );
+    // What the server writes in the page for the browser
+    const view = await firstValueFrom(
+      TestBed.runInInjectionContext(() => {
+        const loaded = TestBed.inject(MemberViewService).load('dreidro');
+        return new Observable<MemberView>((subscriber) => {
+          const subscription = loaded.subscribe(subscriber);
+          answer('/pages/players/', PLAYERS.rich);
+          answerSite(user);
+          return subscription;
+        });
+      }),
+    );
+    expect(view.profile!.hasCandidature).toBe(true);
+    expect(JSON.stringify(view)).not.toContain('Jeanne');
+
+    logIn(harness, user);
+    expect(texts(page, 'app-candidature blockquote')).toEqual([
+      'Je m’appelle Jeanne, écris à [masqué]',
+    ]);
+  });
+
+  it('commence par la candidature, une fois connecté, quand l’archive en sait peu', async () => {
     const { player } = PLAYERS.poor;
-    const { page } = await render('alexiis', PLAYERS.poor, {
+    const user = {
       ...PEWI7,
       minecraftUser: {
         minecraftUUID: player.mcUuid!,
         minecraftNickname: player.name,
       },
-    });
+    };
+    const { harness, page } = await render('alexiis', PLAYERS.poor, user);
+    logIn(harness, user);
 
     expect(texts(page, 'h2')).toEqual(['Candidature']);
     // A season without anything to say about it is only a fact
@@ -159,6 +226,17 @@ describe('la fiche d’un joueur', () => {
     expect(response.status).not.toHaveBeenCalled();
   });
 
+  it('quand le site est en panne, n’est pas gardée par le serveur et redemande le profil', async () => {
+    const { harness, page } = await render('dreidro', PLAYERS.rich, DOWN);
+    expect(response.doNotKeep).toHaveBeenCalledOnce();
+
+    answerSite(DREIDRO);
+    harness.detectChanges();
+    expect(texts(page, 'app-badge')[0]).toBe('Litodieu');
+    expect(page.querySelector('app-candidature blockquote')).toBeNull();
+    expect(page.querySelector('app-candidature')).not.toBeNull();
+  });
+
   it('sans fiche d’archive, montre la seule candidature', async () => {
     const { page } = await render('PEWI7', 404, PEWI7);
 
@@ -167,7 +245,12 @@ describe('la fiche d’un joueur', () => {
     expect(texts(page, '.lead')).toEqual([
       'Candidature acceptée le 25 août 2020, pour la saison 4.',
     ]);
-    expect(page.querySelector('app-infobox')).toBeNull();
+    // A way to go on
+    expect(texts(page, 'app-infobox dt')).toEqual(['Accepté pour']);
+    expect(page.querySelector('app-infobox dd a')!.getAttribute('href')).toBe(
+      '/saisons/s4',
+    );
+    expect(page.querySelector('.sentence')).toBeNull();
     expect(TestBed.inject(Title).getTitle()).toBe('PEWI7, joueur de Litopia');
     expect(response.status).not.toHaveBeenCalled();
   });
@@ -211,13 +294,10 @@ describe('la fiche d’un joueur', () => {
     };
     const { harness, page } = await render('PEWI7', 404, waiting);
     expect(texts(page, 'app-candidature')).toEqual([
-      'Cette candidature sera visible par tous une fois acceptée.',
+      expect.stringMatching(/^Cette candidature n’est pas encore acceptée\./),
     ]);
 
-    const auth = TestBed.inject(
-      AuthenticationService,
-    ) as unknown as FakeAuthenticationService;
-    auth.user.next({ logged: true });
+    auth().user.next({ logged: true });
     harness.detectChanges();
     // Only the site is asked again
     TestBed.inject(HttpTestingController).expectNone((request) =>

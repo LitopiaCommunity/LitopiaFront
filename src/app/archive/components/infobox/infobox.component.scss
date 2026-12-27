@@ -59,8 +59,8 @@ dl {
 
 dl > div {
   display: grid;
-  // Wider for « Coordonnées »
-  grid-template-columns: minmax(5rem, max-content) minmax(0, 1fr);
+  // Wider for « Coordonnées ». When a date does not hold beside it, the label takes two lines
+  grid-template-columns: minmax(5rem, max-content) minmax(min-content, 1fr);
   gap: 0.75rem;
   padding: 0.6rem 0;
   font-size: 0.95rem;
@@ -77,7 +77,8 @@ dt {
 
 dd {
   margin: 0;
-  overflow-wrap: anywhere;
+  // Not « anywhere »: a date would be cut inside its year
+  overflow-wrap: break-word;
 }
 
 // The button beside the text, without a taller line

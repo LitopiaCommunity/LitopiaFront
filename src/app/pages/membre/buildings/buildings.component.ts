@@ -1,7 +1,9 @@
 import { Component, computed, input } from '@angular/core';
 import { FicheRef } from '../../../apis/archive-api';
+import { BadgeComponent } from '../../../archive/components/badge/badge.component';
 import { FicheChipsComponent } from '../../../archive/components/fiche-chips/fiche-chips.component';
 import { PictureCardComponent } from '../../../archive/components/picture-card/picture-card.component';
+import { formatNumber } from '../../../archive/french-text';
 import { refDetail } from '../../../archive/refs';
 import { picturedPlaces } from './pictured-places';
 
@@ -16,7 +18,7 @@ interface PlaceList {
 /** What a player built: the first pictures in large, the names of all the others. */
 @Component({
   selector: 'app-member-buildings',
-  imports: [FicheChipsComponent, PictureCardComponent],
+  imports: [BadgeComponent, FicheChipsComponent, PictureCardComponent],
   templateUrl: './buildings.component.html',
   styleUrl: './buildings.component.scss',
 })
@@ -43,5 +45,6 @@ export class BuildingsComponent {
   });
 
   protected readonly maxOpen = MAX_OPEN;
+  protected readonly formatNumber = formatNumber;
   protected readonly refDetail = refDetail;
 }

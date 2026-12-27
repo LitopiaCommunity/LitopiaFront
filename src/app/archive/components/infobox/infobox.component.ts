@@ -10,7 +10,7 @@ export interface Fact {
   label: string;
   text?: string | null;
   /** The fiches to link, after the text. */
-  fiches?: readonly FicheRef[];
+  fiches?: readonly Pick<FicheRef, 'type' | 'id' | 'slug' | 'name'>[];
   /** Adds a button that copies this text. */
   copy?: string | null;
 }

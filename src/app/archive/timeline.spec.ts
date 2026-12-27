@@ -20,7 +20,7 @@ describe('l’ouverture d’une chronologie', () => {
       timeline: events,
       hasLevels: true,
       firstLevel: 'detaille',
-      maxEvents: Infinity,
+      maxEvents: 24,
     });
   });
 

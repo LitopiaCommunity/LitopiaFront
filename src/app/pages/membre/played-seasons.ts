@@ -33,6 +33,11 @@ export function playedSeasonRows(
   });
 }
 
+/** Whether more is known than his presence. */
+export function hasDetails({ hours, firstSeen }: PlayedSeasonRow): boolean {
+  return hours !== null || firstSeen !== null;
+}
+
 export function totalHours(rows: readonly PlayedSeasonRow[]): number {
   return Math.round(rows.reduce((sum, { hours }) => sum + (hours ?? 0), 0));
 }

@@ -35,7 +35,7 @@ import {
   seasonData,
   worldData,
 } from './structured-data';
-import { Crumb, worldName } from './trail';
+import { Crumb, withWorld, worldName } from './trail';
 
 /** The title, the description, the image and the structured data of each type of fiche. */
 
@@ -68,7 +68,9 @@ export function eventSeo(view: EventPage): PageSeo {
     eventSentence(view),
   );
   return {
-    title: `${event.title} (${worldName(event.season, refTable(view.refs))})${TITLE_SUFFIX}`,
+    title:
+      withWorld(event.title, worldName(event.season, refTable(view.refs))) +
+      TITLE_SUFFIX,
     description,
     type: 'article',
     ...image,
@@ -83,7 +85,9 @@ export function placeSeo(view: PlacePage): PageSeo {
     : mainImage(view.media);
   const description = describe(place.description, placeSentence(view));
   return {
-    title: `${place.name} (${worldName(place.season, refTable(view.refs))})${TITLE_SUFFIX}`,
+    title:
+      withWorld(place.name, worldName(place.season, refTable(view.refs))) +
+      TITLE_SUFFIX,
     description,
     type: 'article',
     ...image,

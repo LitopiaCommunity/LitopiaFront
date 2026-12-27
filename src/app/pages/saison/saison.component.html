@@ -59,7 +59,7 @@
           compact
           [events]="fiche.timeline"
           [level]="fiche.hasLevels ? level() : 'tout'"
-          [max]="fiche.maxEvents"
+          [max]="maxShown()"
         />
       </app-fiche-section>
     }

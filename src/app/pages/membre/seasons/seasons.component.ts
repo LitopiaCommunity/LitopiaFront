@@ -1,20 +1,33 @@
 import { Component, computed, input } from '@angular/core';
+import { FicheChipsComponent } from '../../../archive/components/fiche-chips/fiche-chips.component';
 import { FicheLinkComponent } from '../../../archive/components/fiche-link/fiche-link.component';
 import { typeset } from '../../../archive/french-text';
 import { SEASON_COLORS } from '../../../archive/season-colors';
 import { SeasonId } from '../../../apis/archive-api';
-import { hoursLabel, PlayedSeasonRow, presenceLabel } from '../played-seasons';
+import {
+  hasDetails,
+  hoursLabel,
+  PlayedSeasonRow,
+  presenceLabel,
+} from '../played-seasons';
 
 /** The seasons of a player, with a bar as long as the time he spent in each of them. */
 @Component({
   selector: 'app-member-seasons',
-  imports: [FicheLinkComponent],
+  imports: [FicheChipsComponent, FicheLinkComponent],
   templateUrl: './seasons.component.html',
   styleUrl: './seasons.component.scss',
 })
 export class SeasonsComponent {
   readonly seasons = input.required<readonly PlayedSeasonRow[]>();
 
+  /** Those that have something to say; the others are only named. */
+  readonly detailed = computed(() => this.seasons().filter(hasDetails));
+  readonly others = computed(() =>
+    this.seasons()
+      .filter((row) => !hasDetails(row))
+      .map(({ season }) => season),
+  );
   private readonly timed = computed(() =>
     this.seasons().filter(({ hours }) => hours !== null),
   );

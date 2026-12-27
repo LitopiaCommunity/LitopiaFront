@@ -2,8 +2,8 @@ import { PageCache, RenderedPage } from './page-cache';
 
 const MINUTE = 60_000;
 
-function page(html: string, status = 200): RenderedPage {
-  return { status, html: Buffer.from(html) };
+function page(html: string, status = 200, isComplete = true): RenderedPage {
+  return { status, isComplete, html: Buffer.from(html) };
 }
 
 describe('PageCache', () => {
@@ -32,6 +32,12 @@ describe('PageCache', () => {
 
     expect(cache.find('/absente')).toBeUndefined();
     expect(cache.find('/panne')).toBeUndefined();
+  });
+
+  it('ne garde pas une page à laquelle il manque quelque chose', async () => {
+    const cache = new PageCache(async (path) => page(path, 200, false));
+    expect((await cache.renderAndKeep('/')).status).toBe(200);
+    expect(cache.find('/')).toBeUndefined();
   });
 
   it('partage un rendu entre deux demandes simultanées', async () => {

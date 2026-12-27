@@ -1,4 +1,11 @@
-import { Component, computed, inject, linkedSignal } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
+import {
+  Component,
+  computed,
+  inject,
+  linkedSignal,
+  PLATFORM_ID,
+} from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import {
   catchError,
@@ -27,7 +34,7 @@ import { MomentListComponent } from '../../archive/components/moment-list/moment
 import { RichTextComponent } from '../../archive/components/rich-text/rich-text.component';
 import { figure } from '../../archive/components/infobox/figure';
 import { siteDate } from '../../archive/dates';
-import { playerSentence } from '../../archive/fact-sentence';
+import { hasPlayerFacts, playerSentence } from '../../archive/fact-sentence';
 import { playerSeo } from '../../archive/fiche-seo';
 import { galleryOf } from '../../archive/gallery-order';
 import { formatNumber } from '../../archive/french-text';
@@ -36,7 +43,10 @@ import { refsOf, refTable } from '../../archive/refs';
 import { timelineOpening } from '../../archive/timeline';
 import { playerTrail } from '../../archive/trail';
 import { AuthenticationService } from '../../auth/services/authentication.service';
-import { injectPageStatus } from '../../utils/ssr-response';
+import {
+  injectDoNotKeepPage,
+  injectPageStatus,
+} from '../../utils/ssr-response';
 import { roleLabel } from '../../utils/user-default';
 import { BuildingsComponent } from './buildings/buildings.component';
 import { picturedPlaces } from './buildings/pictured-places';
@@ -52,11 +62,16 @@ import {
   MemberViewService,
 } from './member-view.service';
 import { playerGroups } from './memberships';
-import { mainSeason, playedSeasonRows, totalHours } from './played-seasons';
+import {
+  hasDetails,
+  mainSeason,
+  playedSeasonRows,
+  totalHours,
+} from './played-seasons';
 import { SeasonsComponent } from './seasons/seasons.component';
 import { SiteProfile } from './site-profile.service';
 
-/** With fewer events, the candidature is what tells the most about a player: it comes first. */
+/** With fewer events, the candidature comes first for those who can read it. */
 const WELL_KNOWN_FROM = 3;
 
 /**
@@ -90,13 +105,18 @@ export class MembreComponent {
   private readonly members = inject(MemberViewService);
   private readonly auth = inject(AuthenticationService);
   private readonly setPageStatus = injectPageStatus();
+  private readonly doNotKeepPage = injectDoNotKeepPage();
+  private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
 
   readonly page = injectFichePage<MemberView>({
     load: (slug) =>
       this.members.load(slug).pipe(
-        tap(({ isArchiveDown }) => {
+        tap(({ isArchiveDown, isProfileDown }) => {
           if (isArchiveDown) {
             this.setPageStatus(503);
+          }
+          if (isProfileDown) {
+            this.doNotKeepPage();
           }
         }),
       ),
@@ -111,12 +131,15 @@ export class MembreComponent {
     map(({ logged }) => !!logged),
     distinctUntilChanged(),
   );
-  /** Once logged in, a member may read more: only his profile is asked again. */
+  /**
+   * The profile is asked again for a logged member, who can read the candidature, and in the browser
+   * when the site did not answer the first time.
+   */
   private readonly freshProfile = toSignal(
     combineLatest([toObservable(this.view), this.logged$]).pipe(
       switchMap(([view, logged]) =>
-        view && logged
-          ? this.members.loadProfile(view).pipe(
+        view && this.isBrowser && (logged || view.isProfileDown)
+          ? this.members.loadProfile(view, logged).pipe(
               catchError(() => of(null)),
               map((profile) => ({ view, profile })),
             )
@@ -148,8 +171,9 @@ export class MembreComponent {
       // Without a fiche, it is already the summary of the page
       subtitle: (fiche?.hasFiche && subtitle) || undefined,
       facts: fiche ? playerFacts(fiche.page, profile, fiche.lonelySeasons) : [],
-      hasCandidature:
-        !!profile && (!!profile.candidature || isPending(profile)),
+      hasCandidature: !!profile?.hasCandidature,
+      // When the archive knows little about him, his own words are what tells the most
+      opensOnCandidature: !!profile?.candidature && !fiche?.isWellKnown,
     };
   });
 
@@ -157,6 +181,11 @@ export class MembreComponent {
   readonly level = linkedSignal<Level>(
     () => this.fiche()?.firstLevel ?? 'detaille',
   );
+  /** Only at first: a level that the visitor chooses shows all that it announces. */
+  readonly maxShown = computed(() => {
+    const fiche = this.fiche();
+    return fiche?.firstLevel === this.level() ? fiche.maxEvents : Infinity;
+  });
 
   protected readonly formatNumber = formatNumber;
 }
@@ -168,9 +197,7 @@ function ficheOf(page: PlayerPage) {
   const moments = greatMoments(events);
   const opening = timelineOpening(events, moments);
   // A name alone is not worth a section: the infobox gives it
-  const hasSeasonDetails = seasons.some(
-    ({ hours, firstSeen }) => hours !== null || firstSeen !== null,
-  );
+  const hasSeasonDetails = seasons.some(hasDetails);
   const places = {
     built: refsOf(page.built, refs),
     lived: refsOf(page.lived, refs),
@@ -189,7 +216,7 @@ function ficheOf(page: PlayerPage) {
     player,
     table: refs,
     trail: playerTrail(page),
-    sentence: playerSentence(page),
+    sentence: hasPlayerFacts(page) ? playerSentence(page) : undefined,
     pictures,
     seasons,
     hasSeasonDetails,
@@ -207,8 +234,7 @@ function ficheOf(page: PlayerPage) {
     levelCounts: levelCountsOf(events),
     circle: circleOf(player.links, refs),
     places,
-    placeCount:
-      places.built.length + places.lived.length + places.creative.length,
+    hasPlaces: page.built.length + page.lived.length + page.creative.length > 0,
     groups: playerGroups(page.groups, player.memberships, refs),
     gallery,
     mediaCount: page.mediaCount,
@@ -252,6 +278,14 @@ function playerFacts(
   const facts: Fact[] = [
     { label: seasons.length > 1 ? 'Saisons' : 'Saison', fiches: seasons },
     {
+      // Otherwise it is already one of his seasons
+      label: 'Accepté pour',
+      fiches:
+        player.seasons.length === 0 && profile?.acceptedSeason
+          ? [profile.acceptedSeason]
+          : [],
+    },
+    {
       label: 'Pseudo Minecraft',
       text: minecraftName === player.name ? null : minecraftName,
     },
@@ -265,11 +299,6 @@ function playerFacts(
     },
   ];
   return facts.filter(({ text, fiches }) => text || fiches?.length);
-}
-
-/** His candidature exists, but the site keeps it for the logged members. */
-function isPending({ role }: SiteProfile): boolean {
-  return role === 'candidate' || role === 'pre-accepted';
 }
 
 /** The images, the one that opens the page first: the best one of what he built, if there is one. */

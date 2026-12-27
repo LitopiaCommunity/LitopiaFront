@@ -34,6 +34,19 @@ describe('la phrase factuelle', () => {
     expect(plain(placeSentence(PLACES.poor))).toContain('près de « ');
   });
 
+  it('ne répète pas la saison que le nom du lieu dit déjà', () => {
+    const place = {
+      ...PLACES.rich.place,
+      name: 'Spawn de la Saison 4',
+      type: 'spawn' as PlaceType,
+      owners: [],
+      coord: null,
+    };
+    expect(placeSentence({ ...PLACES.rich, place, neighbours: [] })).toBe(
+      'Spawn de la Saison 4 est un spawn de Litopia.',
+    );
+  });
+
   it('ne dit rien de ce qui est inconnu', () => {
     const place = { ...PLACES.rich.place, owners: [], coord: null };
     expect(placeSentence({ ...PLACES.rich, place, neighbours: [] })).toBe(

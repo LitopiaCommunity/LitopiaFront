@@ -21,11 +21,12 @@ const markdown = new Marked({
   },
 });
 
-/** The HTML of a candidature, still to be sanitized. The means to reach its author are hidden. */
+/** The HTML of a candidature, still to be sanitized. */
 export function candidatureHtml(candidature: string): string {
-  return markdown.parse(withoutContacts(candidature), { async: false });
+  return markdown.parse(candidature, { async: false });
 }
 
+/** The means to reach its author are hidden. */
 export function withoutContacts(text: string): string {
   return CONTACTS.reduce(
     (hidden, contact) => hidden.replace(contact, HIDDEN),

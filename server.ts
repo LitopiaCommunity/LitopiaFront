@@ -7,7 +7,7 @@ import { dirname, join, resolve } from 'node:path';
 import AppServerModule from './src/main.server';
 import { environment } from './src/environments/environment';
 import { SITE_URL } from './src/app/utils/seo.service';
-import { SSR_RESPONSE } from './src/app/utils/ssr-response';
+import { SSR_RESPONSE, SsrResponse } from './src/app/utils/ssr-response';
 import { ArchiveDirectoryLoader } from './src/server/archive-directory-loader';
 import { cleanPath } from './src/server/clean-path';
 import { PageCache, RenderedPage } from './src/server/page-cache';
@@ -58,7 +58,11 @@ const commonEngine = new CommonEngine({
 /** The page is the same for everyone: it depends neither on the host asked nor on the query. */
 async function renderPage(path: string): Promise<RenderedPage> {
   let status = 200;
-  const response = { status: (code: number) => (status = code) };
+  let isComplete = true;
+  const response: SsrResponse = {
+    status: (code) => (status = code),
+    doNotKeep: () => (isComplete = false),
+  };
 
   const html = await commonEngine.render({
     bootstrap: AppServerModule,
@@ -70,7 +74,11 @@ async function renderPage(path: string): Promise<RenderedPage> {
       { provide: SSR_RESPONSE, useValue: response },
     ],
   });
-  return { status, html: Buffer.from(injectRuntimeConfig(html)) };
+  return {
+    status,
+    isComplete,
+    html: Buffer.from(injectRuntimeConfig(html)),
+  };
 }
 
 // The Express app is exported so that it can be used by serverless Functions.
@@ -109,20 +117,23 @@ export function app(): express.Express {
 
   server.use(compression());
 
-  server.get(['/sitemap.xml', '/sitemaps/:name.xml'], async (req, res, next) => {
-    const directory = await archive.getDirectory();
-    if (!directory) {
-      res.status(503).set('Retry-After', RETRY_AFTER).end();
-      return;
-    }
-    const name = req.params['name'];
-    const sitemap = name ? sitemapFile(name, directory) : sitemapIndex();
-    if (sitemap) {
-      res.type('application/xml').send(sitemap);
-    } else {
-      next();
-    }
-  });
+  server.get(
+    ['/sitemap.xml', '/sitemaps/:name.xml'],
+    async (req, res, next) => {
+      const directory = await archive.getDirectory();
+      if (!directory) {
+        res.status(503).set('Retry-After', RETRY_AFTER).end();
+        return;
+      }
+      const name = req.params['name'];
+      const sitemap = name ? sitemapFile(name, directory) : sitemapIndex();
+      if (sitemap) {
+        res.type('application/xml').send(sitemap);
+      } else {
+        next();
+      }
+    },
+  );
 
   // Serve static files from /browser
   server.get(

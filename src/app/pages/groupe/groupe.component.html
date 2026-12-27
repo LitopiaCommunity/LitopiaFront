@@ -88,7 +88,7 @@
         <app-group-timeline
           [steps]="fiche.steps"
           [level]="fiche.hasLevels ? level() : 'tout'"
-          [max]="fiche.maxSteps"
+          [max]="maxShown()"
         />
       </app-fiche-section>
     }

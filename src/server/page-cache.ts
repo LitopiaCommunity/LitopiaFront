@@ -1,5 +1,7 @@
 export interface RenderedPage {
   status: number;
+  /** False: something is missing, that the next rendering may have. */
+  isComplete: boolean;
   /** In bytes: kept as text, a page would take twice the memory. */
   html: Buffer;
 }
@@ -15,7 +17,7 @@ const DEFAULT_LIMITS = {
   maxAge: 10 * 60_000,
 };
 
-/** The pages already rendered, by path. Only the pages with status 200 are kept. */
+/** The pages already rendered, by path. Only the complete pages with status 200 are kept. */
 export class PageCache {
   /** From the least to the most recently asked. */
   private readonly pages = new Map<string, CachedPage>();
@@ -51,7 +53,8 @@ export class PageCache {
     const rendering = this.render(path)
       .then((page) => {
         // After clear(), this rendering is no longer the expected one: it may show old content
-        if (page.status === 200 && this.renderings.get(path) === rendering) {
+        const isExpected = this.renderings.get(path) === rendering;
+        if (page.status === 200 && page.isComplete && isExpected) {
           this.keep(path, page);
         }
         return page;

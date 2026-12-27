@@ -40,7 +40,7 @@
       />
     }
 
-    @if (!fiche.isWellKnown && site.hasCandidature) {
+    @if (site.opensOnCandidature) {
       <app-fiche-section anchor="candidature" title="Candidature">
         <app-candidature [profile]="site.profile!" />
       </app-fiche-section>
@@ -68,7 +68,7 @@
           compact
           [events]="fiche.timeline"
           [level]="fiche.hasLevels ? level() : 'tout'"
-          [max]="fiche.maxEvents"
+          [max]="maxShown()"
         />
       </app-fiche-section>
     }
@@ -82,12 +82,8 @@
         <app-member-groups [groups]="fiche.groups" />
       </app-fiche-section>
     }
-    @if (fiche.placeCount > 0) {
-      <app-fiche-section
-        anchor="constructions"
-        title="Constructions"
-        [badge]="formatNumber(fiche.placeCount)"
-      >
+    @if (fiche.hasPlaces) {
+      <app-fiche-section anchor="constructions" title="Constructions">
         <app-member-buildings
           [built]="fiche.places.built"
           [lived]="fiche.places.lived"
@@ -104,7 +100,7 @@
         <app-gallery [media]="fiche.gallery" [total]="fiche.mediaCount" />
       </app-fiche-section>
     }
-    @if (fiche.isWellKnown && site.hasCandidature) {
+    @if (site.hasCandidature && !site.opensOnCandidature) {
       <app-fiche-section anchor="candidature" title="Candidature">
         <app-candidature [profile]="site.profile!" />
       </app-fiche-section>

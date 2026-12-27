@@ -16,5 +16,18 @@
     <button type="button" (click)="expand()">Lire toute la candidature</button>
   }
 } @else {
-  <p>Cette candidature sera visible par tous une fois acceptée.</p>
+  <p>
+    @if (isWaiting()) {
+      Cette candidature n’est pas encore acceptée.
+    }
+    @if (isLogged()) {
+      Le texte ne peut pas être affiché pour le moment.
+    } @else {
+      Son auteur s’y présente avec ses mots, parfois avec son prénom ou son
+      âge&nbsp;: le texte est réservé aux membres connectés.
+    }
+  </p>
+  @if (!isLogged()) {
+    <button type="button" (click)="logIn()">Se connecter pour la lire</button>
+  }
 }

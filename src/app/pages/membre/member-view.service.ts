@@ -7,7 +7,11 @@ import { isShownAt } from '../../archive/level';
 import { theWorld } from '../../archive/labels';
 import { freshRequest } from '../../utils/fresh-request';
 import { injectTransferred } from '../../utils/transferred';
-import { SiteProfile, SiteProfileService } from './site-profile.service';
+import {
+  publicProfile,
+  SiteProfile,
+  SiteProfileService,
+} from './site-profile.service';
 
 const MANY_EVENTS = 100;
 
@@ -16,7 +20,10 @@ export interface MemberView {
   /** Without a fiche: made from his profile, with empty lists. */
   page: PlayerPage;
   hasFiche: boolean;
+  /** As everyone can see it, without the text of his candidature: see loadProfile(). */
   profile: SiteProfile | null;
+  /** The site did not answer: he may have a profile that this page does not show. */
+  isProfileDown: boolean;
   /** The archive did not answer: he may have a fiche that this page does not show. */
   isArchiveDown: boolean;
 }
@@ -41,22 +48,26 @@ export class MemberViewService {
     );
   }
 
-  /** The profile again, for a visitor who has just logged in: he may read more. */
-  loadProfile({ page, profile }: MemberView): Observable<SiteProfile | null> {
-    return this.profiles.findOwner(
-      profile ? [profile.name] : namesOf(page),
-      accountsOf(page),
-    );
+  /** The profile again. A logged member gets all of it, with the candidature. */
+  loadProfile(
+    { page, profile }: MemberView,
+    logged: boolean,
+  ): Observable<SiteProfile | null> {
+    return this.profiles
+      .findOwner(profile ? [profile.name] : namesOf(page), accountsOf(page))
+      .pipe(map((found) => (logged || !found ? found : publicProfile(found))));
   }
 
   /** A profile that does not come, or that is someone else's, only leaves out the candidature. */
   private addProfile(page: PlayerPage): Observable<MemberView> {
     return this.profiles.findOwner(namesOf(page), accountsOf(page)).pipe(
-      catchError(() => of(null)),
-      map((profile) => ({
+      map((profile) => ({ profile, isProfileDown: false })),
+      catchError(() => of({ profile: null, isProfileDown: true })),
+      map(({ profile, isProfileDown }) => ({
         page: withoutUnusedFacts(page),
         hasFiche: true,
-        profile,
+        profile: profile && publicProfile(profile),
+        isProfileDown,
         isArchiveDown: false,
       })),
     );
@@ -73,7 +84,8 @@ export class MemberViewService {
           ? of({
               page: pageOfProfile(profile),
               hasFiche: false,
-              profile,
+              profile: publicProfile(profile),
+              isProfileDown: false,
               isArchiveDown: archiveError.status !== 404,
             })
           : throwError(() => archiveError),

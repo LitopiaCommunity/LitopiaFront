@@ -7,6 +7,7 @@ import {
   WorldPage,
 } from '../apis/archive-api';
 import { fichePath, LIST_PATHS, worldPath } from './fiche-path';
+import { simplified } from './french-text';
 import { RefTable, refTable } from './refs';
 
 export interface Crumb {
@@ -24,6 +25,15 @@ export const CHRONICLES: Crumb = {
 export const WORLDS: Crumb = { name: 'Lieux', path: LIST_PATHS.worlds };
 export const GROUPS: Crumb = { name: 'Groupes', path: LIST_PATHS.groups };
 export const MEMBERS: Crumb = { name: 'Membres', path: LIST_PATHS.members };
+
+/** « Le World Tour (Saison 4) ». Some names already say their season: « Spawn de la Saison 4 ». */
+export function withWorld(name: string, world: string): string {
+  return tellsWorld(name, world) ? name : `${name} (${world})`;
+}
+
+export function tellsWorld(name: string, world: string): boolean {
+  return simplified(name).includes(simplified(world));
+}
 
 export function seasonTrail({ season }: SeasonPage): Trail {
   return [

@@ -155,7 +155,7 @@ export class GroupeComponent {
       hasLevels,
       levelCounts,
       firstLevel: firstLevelOf(isDetailUseful, levelCounts),
-      maxSteps: hasLevels && !isDetailUseful ? MAX_FIRST_STEPS : Infinity,
+      maxSteps: hasLevels ? maxStepsOf(isDetailUseful) : Infinity,
       members,
       relations: relationLists(group, refs),
       placeCount: places.length,
@@ -176,6 +176,11 @@ export class GroupeComponent {
   readonly level = linkedSignal<Level>(
     () => this.fiche()?.firstLevel ?? 'detaille',
   );
+  /** Only at first: a level that the visitor chooses shows all that it announces. */
+  readonly maxShown = computed(() => {
+    const fiche = this.fiche();
+    return fiche?.firstLevel === this.level() ? fiche.maxSteps : Infinity;
+  });
 
   protected readonly formatNumber = formatNumber;
   protected readonly readingTime = readingTime;
@@ -248,6 +253,10 @@ function withoutPicturesOf(
       ? { ...event, thumb: null }
       : event,
   );
+}
+
+function maxStepsOf(isDetailUseful: boolean): number {
+  return isDetailUseful ? MANY_STEPS : MAX_FIRST_STEPS;
 }
 
 function firstLevelOf(

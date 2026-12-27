@@ -3,7 +3,8 @@ import { isShownAt, Level } from './level';
 
 /** Up to this number of events, they are all shown, without a choice of level. */
 const FEW_EVENTS = 10;
-/** When a timeline opens on all the events, it only shows the first ones. */
+/** A timeline first shows this number of events at most, and fewer when it opens on all of them. */
+const MAX_DETAILED = 24;
 const MAX_FIRST_EVENTS = 12;
 
 /** What only happened « Pendant la saison » does not come before its opening. */
@@ -35,6 +36,6 @@ export function timelineOpening(
     timeline: events.length > moments.length ? events : [],
     hasLevels: events.length > FEW_EVENTS,
     firstLevel: isDetailUseful ? 'detaille' : 'tout',
-    maxEvents: isDetailUseful ? Infinity : MAX_FIRST_EVENTS,
+    maxEvents: isDetailUseful ? MAX_DETAILED : MAX_FIRST_EVENTS,
   };
 }
