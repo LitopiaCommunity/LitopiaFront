@@ -3,12 +3,13 @@ import { FicheRef } from '../../../apis/archive-api';
 import { FicheLinkComponent } from '../../../archive/components/fiche-link/fiche-link.component';
 import { PlayerHeadComponent } from '../../../archive/components/player-head/player-head.component';
 import { enumerate, typeset } from '../../../archive/french-text';
+import { RevealDirective } from '../../../motion/reveal.directive';
 import { EventPlayer } from '../event-view';
 
 /** The players of an event, each with his group of that time, then those who have no fiche. */
 @Component({
   selector: 'app-event-players',
-  imports: [FicheLinkComponent, PlayerHeadComponent],
+  imports: [FicheLinkComponent, PlayerHeadComponent, RevealDirective],
   templateUrl: './event-players.component.html',
   styleUrl: './event-players.component.scss',
 })

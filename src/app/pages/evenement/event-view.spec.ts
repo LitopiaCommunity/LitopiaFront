@@ -3,10 +3,12 @@ import { Event, EventPage, Media } from '../../apis/archive-api';
 import { refTable } from '../../archive/refs';
 import {
   galleryOf,
+  openingFirst,
   openingOf,
   otherPlayersOf,
   playersOf,
   recordsOf,
+  storyImageOf,
   subjectsOf,
 } from './event-view';
 
@@ -62,11 +64,18 @@ describe('les images d’un événement', () => {
   });
 
   it('sont dans la galerie, sauf celle qui ouvre la page', () => {
-    expect(galleryOf([first, second, video, sound], first)).toEqual([
+    expect(galleryOf([first, second, video, sound], [first])).toEqual([
       second,
       video,
     ]);
-    expect(galleryOf([photo], undefined)).toEqual([photo]);
+    expect(galleryOf([photo], [undefined])).toEqual([photo]);
+  });
+
+  it('en laissent une autre à côté du récit, jamais une photo de la vie réelle', () => {
+    const images = openingFirst([photo, video, first, second], first);
+    expect(images).toEqual([first, photo, second]);
+    expect(storyImageOf(images)).toBe(2);
+    expect(storyImageOf([first])).toBe(-1);
   });
 });
 
@@ -96,21 +105,43 @@ describe('les événements du même sujet', () => {
     date: '2020-06-28',
     datePrecision: 'month' as const,
     dateLabel: null,
+    thumb: id === 'whole' ? null : `${id}.webp`,
   }));
 
+  const table = refTable(fiches);
+  const titles = (changes: Partial<Event>, seen: string | null = null) =>
+    subjectsOf(withEvent(changes), table, seen).map(
+      ({ title, moments, others }) => [
+        title,
+        moments.map(({ id }) => id),
+        others.map(({ fiche }) => fiche.id),
+      ],
+    );
+
   it('disent leur lien, et ne se répètent pas', () => {
-    const cards = subjectsOf(
-      withEvent({
+    expect(
+      titles({
         detailOf: 'whole',
         details: ['part'],
         related: ['other', 'part', 'whole', 'unknown'],
       }),
-      refTable(fiches),
-    );
-    expect(cards.map(({ fiche, detail }) => [fiche.id, detail])).toEqual([
-      ['whole', 'Vue d’ensemble · juin 2020'],
-      ['part', 'En détail · juin 2020'],
-      ['other', 'juin 2020'],
+    ).toEqual([
+      ['Vue d’ensemble', [], ['whole']],
+      ['En détail', ['part'], []],
+      ['Autour de cet événement', ['other'], []],
     ]);
+  });
+
+  it('n’ont pas de sous-titre quand ils sont tous du même genre', () => {
+    expect(
+      titles({ detailOf: null, details: [], related: ['other', 'whole'] }),
+    ).toEqual([[null, ['other'], ['whole']]]);
+    expect(titles({ detailOf: null, details: [], related: [] })).toEqual([]);
+  });
+
+  it('ne remontrent pas en grand l’image qui ouvre la page', () => {
+    expect(
+      titles({ detailOf: null, details: [], related: ['other'] }, 'other.webp'),
+    ).toEqual([[null, [], ['other']]]);
   });
 });

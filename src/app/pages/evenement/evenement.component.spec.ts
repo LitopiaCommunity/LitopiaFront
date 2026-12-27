@@ -58,11 +58,12 @@ describe('la fiche d’un événement', () => {
     ]);
     expect(texts(page, 'app-infobox dt')).toEqual(['Date', 'Saison']);
     expect(
-      page.querySelector('app-event-picture a')!.getAttribute('href'),
+      page.querySelector('app-opening-banner a')!.getAttribute('href'),
     ).toContain(media[0].src);
-    // The first image already opens the page
+    expect(page.querySelector('.story app-cover-image')).not.toBeNull();
+    // The first image already opens the page, the second one is beside the story
     expect(page.querySelectorAll('app-gallery li').length).toBe(
-      media.length - 1,
+      media.length - 2,
     );
     expect(page.querySelectorAll('app-event-players li').length).toBe(5);
     expect(texts(page, 'app-event-players .group')).toEqual([
@@ -78,7 +79,8 @@ describe('la fiche d’un événement', () => {
   it('sans image, résumé ni lieu, ne montre aucun bloc vide', async () => {
     const page = await render(EVENTS.poor);
 
-    expect(page.querySelector('app-event-picture')).toBeNull();
+    expect(page.querySelector('app-opening-banner img')).toBeNull();
+    expect(page.querySelector('app-opening-banner .moon')).not.toBeNull();
     expect(page.querySelector('.lead')).toBeNull();
     expect(texts(page, 'h2')).toEqual([
       'Récit',
@@ -108,6 +110,22 @@ describe('la fiche d’un événement', () => {
       withEvent(EVENTS.poor, { players: [], playersOther }),
     );
     expect(texts(page, 'app-event-players p')).toEqual(['Avec les inscrits.']);
+  });
+
+  it('sans image, s’ouvre sur le lieu où il s’est passé', async () => {
+    const { media, event, refs } = EVENTS.rich;
+    const place = refs.find(
+      ({ id, thumb }) => event.places.includes(id) && thumb,
+    )!;
+    const page = await render({ ...EVENTS.rich, media: [] });
+    const frame = page.querySelector('app-opening-banner .frame')!;
+
+    expect(media.length).toBeGreaterThan(0);
+    expect(frame.getAttribute('href')).toBe(`/lieux/${place.slug}`);
+    expect(texts(page, '.plaque')).toEqual([printed(place.name)]);
+    expect(page.querySelector('app-gallery')).toBeNull();
+    // Its story has no picture beside it: the players take the place
+    expect(page.querySelectorAll('.pair app-fiche-section').length).toBe(2);
   });
 
   it('dit une date floue comme on la connaît', async () => {

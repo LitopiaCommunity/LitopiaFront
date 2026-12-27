@@ -1,7 +1,7 @@
 @if (players().length > 0) {
   <ul>
     @for (item of players(); track item.player.id) {
-      <li>
+      <li appReveal [revealOrder]="$index % 8">
         <app-player-head
           [name]="item.player.name"
           [mcUuid]="item.player.mcUuid"
