@@ -412,3 +412,16 @@ body {
     scroll-behavior: auto !important;
   }
 }
+
+// Each page brings its own footer. The page is as tall as <main>, and the footer takes
+// the free space above it: on a short page it stays at the bottom of the window.
+// These rules are global because app.component.scss cannot reach the pages of the router.
+main > router-outlet ~ * {
+  display: flex;
+  flex-direction: column;
+  min-height: inherit;
+}
+
+main app-footer {
+  margin-top: auto;
+}

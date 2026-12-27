@@ -1,7 +1,7 @@
 :host {
   display: block;
+  height: calc(100vh - 80px);
   height: calc(100dvh - 80px);
-  min-height: calc(100vh - 80px);
   overflow: hidden;
   --not-found-sky-top: #101811;
   --not-found-sky-bottom: #1f2731;
@@ -1175,12 +1175,15 @@
   line-height: 1.45;
 }
 
-@media screen and (max-width: 1020px) {
+// The phone has a bar at the top and one at the bottom (see app.component.scss)
+@media screen and (max-width: 750px) {
   :host {
+    height: calc(100vh - 120px);
     height: calc(100dvh - 120px);
-    min-height: calc(100vh - 120px);
   }
+}
 
+@media screen and (max-width: 1020px) {
   .not-found-page__shell {
     grid-template-columns: 1fr;
   }
