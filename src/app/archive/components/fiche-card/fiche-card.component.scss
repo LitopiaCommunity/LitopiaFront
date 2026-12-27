@@ -1,16 +1,15 @@
+@use "src/app/archive/surfaces" as surfaces;
+
 :host {
+  @include surfaces.soft-card;
+  @include surfaces.lifted-on-hover;
+
   display: flex;
   align-items: center;
   gap: 0.75rem;
   position: relative;
   min-height: 44px;
   padding: 0.5rem;
-  border-radius: 10px;
-  background-color: var(--litopia-card);
-
-  &:hover {
-    background-color: var(--litopia-step-10);
-  }
 }
 
 app-archive-image {

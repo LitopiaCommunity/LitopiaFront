@@ -1,8 +1,9 @@
+@use "src/app/archive/surfaces" as surfaces;
+
+// The layout draws the frame around it, with the image
 :host {
   display: block;
   padding: 1rem;
-  border-radius: 10px;
-  background-color: var(--litopia-card);
 }
 
 // Two by two; the last one takes the whole line when it is alone
@@ -20,10 +21,11 @@
   }
 
   a {
+    @include surfaces.soft-card;
+    @include surfaces.lifted-on-hover;
+
     flex: 1;
     padding: 0.6rem 0.75rem;
-    border-radius: 8px;
-    background-color: var(--litopia-step-10);
     color: var(--litopia-text);
     font-size: 0.85rem;
     line-height: 1.3;
@@ -34,10 +36,6 @@
       content: "↓" / "";
       float: right;
       font-size: 1rem;
-    }
-
-    &:hover {
-      background-color: var(--litopia-step-20);
     }
   }
 

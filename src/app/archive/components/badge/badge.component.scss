@@ -1,0 +1,37 @@
+:host {
+  display: inline-block;
+  padding: 0.1rem 0.65rem;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  background-color: color-mix(in srgb, currentColor 14%, transparent);
+  color: var(--litopia-text-soft);
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.5;
+  letter-spacing: 0;
+}
+
+:host([data-tone="neutral"]) {
+  border-color: var(--litopia-outline);
+  background-color: var(--litopia-card-soft);
+}
+
+:host([data-tone="gold"]) {
+  color: var(--litopia-gold);
+}
+
+:host([data-tone="player"]) {
+  color: var(--litopia-link-player);
+}
+
+:host([data-tone="group"]) {
+  color: var(--litopia-link-group);
+}
+
+:host([data-tone="place"]) {
+  color: var(--litopia-link-place);
+}
+
+:host([data-tone="event"]) {
+  color: var(--litopia-link-event);
+}

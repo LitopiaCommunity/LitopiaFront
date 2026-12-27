@@ -1,0 +1,72 @@
+// The look of the pages of the archive, in one place. The colours come from src/styles.scss.
+//
+//   @use "src/app/archive/surfaces" as surfaces;
+
+$radius: 10px;
+
+/// A block of the page: a section, an infobox.
+@mixin panel {
+  border: 1px solid var(--litopia-divider);
+  border-radius: $radius;
+  background-color: var(--litopia-card);
+  box-shadow: var(--litopia-card-shadow);
+}
+
+/// A card inside a panel.
+@mixin soft-card {
+  border: 1px solid var(--litopia-divider);
+  border-radius: $radius;
+  background-color: var(--litopia-card-soft);
+}
+
+/// For a card that is a link: it comes forward under the mouse.
+@mixin lifted-on-hover {
+  transition:
+    transform 0.15s,
+    border-color 0.15s;
+
+  &:hover {
+    border-color: var(--litopia-outline);
+    transform: translateY(-2px);
+  }
+}
+
+/// A button, or a link that looks like one: « Voir les 95 joueurs ».
+@mixin pill-button {
+  display: inline-block;
+  box-sizing: border-box;
+  min-height: 44px;
+  padding: 0 1.5rem;
+  border: 1px solid var(--litopia-outline);
+  border-radius: 22px;
+  background: transparent;
+  color: var(--litopia-text);
+  font: inherit;
+  font-weight: 500;
+  line-height: 42px;
+  text-decoration: none;
+  cursor: pointer;
+
+  &:hover {
+    background-color: var(--litopia-step-10);
+  }
+}
+
+/// Text on a picture that a veil darkens: the same light colours in both themes.
+@mixin on-picture {
+  --litopia-text: #fefefe;
+  --litopia-text-soft: rgb(254 254 254 / 85%);
+  --litopia-outline: rgb(254 254 254 / 45%);
+  --litopia-gold: #f0b44c;
+  --litopia-link-player: #fefefe;
+  --litopia-link-group: #fefefe;
+  --litopia-link-place: #fefefe;
+  --litopia-link-event: #fefefe;
+
+  color: var(--litopia-text);
+}
+
+/// The colour of the veil, more or less opaque.
+@function veil($opacity) {
+  @return rgba(10, 14, 20, $opacity);
+}

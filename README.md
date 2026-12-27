@@ -42,6 +42,9 @@ Avec le site construit : `API_BASE_PATH=http://localhost:4341 npm run serve:ssr`
 - Une vue ne donne que des identifiants. Sa table `refs` dit leur nom et leur adresse : `refsOf(view.players, refTable(view.refs))`.
 - `<app-fiche-layout>` est le cadre d'une page. Son sommaire se fait seul, à partir des `<app-fiche-section>`.
 - Une nouvelle saison, un nouveau type de lieu ou de groupe : régénérer le client et publier le site avant l'archive. D'ici là, le site écrit « Lieu », « Groupe » ou le nom de la saison.
+- **Le style des fiches se règle à deux endroits** : les couleurs dans `src/styles.scss` (`card-soft`, `card-shadow`, `gold`, `link-…`), les formes (panneau, carte, bouton, texte sur une image) dans `src/app/archive/_surfaces.scss`.
+- Avec `[banner]`, une fiche s'ouvre sur une grande image et ses sections prennent toute la largeur. Sans lui, l'infobox et le sommaire restent à droite.
+- Un lien ouvre un aperçu au survol et au clavier s'il reçoit une `FicheRef` entière : `<app-fiche-link [fiche]="ref" />`, ou `[appFichePreview]="ref"` sur un `<a>`.
 - Une adresse s'écrit avec `fichePath()`, un texte de l'archive s'affiche avec `<app-rich-text>`.
 - De vraies vues, une riche et une pauvre par type, sont dans `src/testing/archive/views.ts` pour les tests.
 

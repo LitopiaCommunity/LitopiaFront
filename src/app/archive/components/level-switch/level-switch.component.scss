@@ -1,6 +1,5 @@
 :host {
   display: block;
-  margin-bottom: 1rem;
 }
 
 div {
@@ -19,7 +18,7 @@ button {
   font: inherit;
   cursor: pointer;
 
-  &:hover {
+  &:not([aria-pressed="true"]):hover {
     background-color: var(--litopia-step-10);
   }
 

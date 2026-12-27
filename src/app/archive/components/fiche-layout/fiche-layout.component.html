@@ -1,4 +1,14 @@
-<div class="page">
+<ng-template #heading>
+  @if (kicker()) {
+    <app-badge [tone]="tone()">{{ kicker() }}</app-badge>
+  }
+  <h1>{{ title() }}</h1>
+  @if (subtitle(); as text) {
+    <p class="subtitle">{{ withNoBreakSpaces(text) }}</p>
+  }
+</ng-template>
+
+<div class="opening" [class.banner]="banner()">
   <div class="top">
     <a class="back" [href]="parentPath()" (click)="goBack($event)">
       <span aria-hidden="true">←</span> Retour
@@ -14,30 +24,40 @@
       </ol>
     </nav>
   </div>
-
-  <article>
-    <header>
-      @if (kicker()) {
-        <p class="kicker">{{ kicker() }}</p>
-      }
-      <h1>{{ title() }}</h1>
-      @if (lead(); as text) {
-        <p class="lead">{{ withNoBreakSpaces(text) }}</p>
-      }
-      @if (sentence(); as text) {
-        <p class="sentence">{{ withNoBreakSpaces(text) }}</p>
-      }
-    </header>
-
-    <div class="aside">
-      <div class="image"><ng-content select="[ficheImage]" /></div>
-      <div><ng-content select="[ficheInfobox]" /></div>
-      @if (sections().length > 1) {
-        <app-fiche-contents [sections]="sections()" />
-      }
-    </div>
-
-    <div class="content"><ng-content /></div>
-  </article>
+  @if (banner(); as media) {
+    <app-banner-image [media]="media" />
+    <header><ng-container [ngTemplateOutlet]="heading" /></header>
+  }
 </div>
+
+<article [class.wide]="banner()">
+  <div class="intro">
+    @if (!banner()) {
+      <header><ng-container [ngTemplateOutlet]="heading" /></header>
+    }
+    @if (lead(); as text) {
+      <p class="lead">{{ withNoBreakSpaces(text) }}</p>
+    }
+    <ng-content select="[ficheIntro]" />
+    @if (sentence(); as text) {
+      <p class="sentence">{{ withNoBreakSpaces(text) }}</p>
+    }
+  </div>
+
+  <div class="aside">
+    <div class="facts">
+      <ng-content select="[ficheImage]" />
+      <ng-content select="[ficheInfobox]" />
+    </div>
+    @if (!banner() && sections().length > 1) {
+      <app-fiche-contents [sections]="sections()" />
+    }
+  </div>
+
+  @if (banner() && sections().length > 1) {
+    <app-fiche-contents class="bar" [sections]="sections()" />
+  }
+
+  <div class="content"><ng-content /></div>
+</article>
 <app-footer />

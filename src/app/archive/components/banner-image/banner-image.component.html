@@ -1,0 +1,31 @@
+@if (cover(); as media) {
+  @if (!failed()) {
+    <img
+      class="thumbnail"
+      [class.waiting]="wantsOriginal()"
+      [src]="archiveFile(media.thumb ?? media.src)"
+      [alt]="media.caption ?? ''"
+      fetchpriority="high"
+      referrerpolicy="no-referrer"
+      (appImageError)="failed.set(true)"
+    />
+  }
+  @if (wantsOriginal()) {
+    <img
+      class="original"
+      [class.loaded]="originalLoaded()"
+      [src]="archiveFile(media.src)"
+      alt=""
+      fetchpriority="low"
+      referrerpolicy="no-referrer"
+      (load)="originalLoaded.set(true)"
+    />
+  }
+  <a
+    [href]="archiveFile(media.src)"
+    [title]="media.caption ?? ''"
+    (click)="open($event, images(), 0)"
+  >
+    Voir l’image
+  </a>
+}

@@ -149,6 +149,9 @@ $light-mode: (
   link-group: #7a5200,
   link-place: #2b6a1e,
   link-event: #6a3fa3,
+  card-soft: #edf5ed,
+  card-shadow: 0 4px 16px rgb(24 30 36 / 8%),
+  gold: #7a5200,
   big-title-weight: 600,
   section-subtitle-size: 20px,
   section-subtitle-line-height: 30px,
@@ -203,6 +206,9 @@ $dark-mode: (
   link-group: #e8b04a,
   link-place: #7fd36a,
   link-event: #c4a5ff,
+  card-soft: #252e38,
+  card-shadow: 0 8px 24px rgb(0 0 0 / 25%),
+  gold: #f0b44c,
   big-title-weight: 500,
   section-subtitle-size: 16px,
   section-subtitle-line-height: 28px,
@@ -237,6 +243,10 @@ $dark-mode: (
   --litopia-link-group: #{map.get($mode, link-group)};
   --litopia-link-place: #{map.get($mode, link-place)};
   --litopia-link-event: #{map.get($mode, link-event)};
+  // The pages of the archive: see also src/app/archive/_surfaces.scss
+  --litopia-card-soft: #{map.get($mode, card-soft)};
+  --litopia-card-shadow: #{map.get($mode, card-shadow)};
+  --litopia-gold: #{map.get($mode, gold)};
   --litopia-big-title-weight: #{map.get($mode, big-title-weight)};
   --litopia-section-subtitle-size: #{map.get($mode, section-subtitle-size)};
   --litopia-section-subtitle-line-height: #{map.get(
@@ -402,6 +412,13 @@ html {
   scroll-behavior: smooth;
   // Under the fixed header. The router reads it too, to scroll to an anchor (app-routing.module.ts)
   scroll-padding-top: 100px;
+}
+
+// Under the table of contents too, when it is a bar across the page
+@media screen and (min-width: 751px) {
+  html:has(app-fiche-contents.bar) {
+    scroll-padding-top: 152px;
+  }
 }
 
 @media screen and (max-width: 750px) {

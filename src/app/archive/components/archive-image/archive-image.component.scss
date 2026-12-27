@@ -9,7 +9,8 @@ img,
   width: 100%;
   // A parent that has a height to fill sets --image-height: 100%
   height: var(--image-height, auto);
-  border-radius: 10px;
+  // …and a parent that already has round corners sets --image-radius: 0
+  border-radius: var(--image-radius, 10px);
 }
 
 img {

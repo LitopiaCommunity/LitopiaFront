@@ -5,25 +5,39 @@ import {
   inject,
   input,
 } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
-import { PlaceSeason } from '../../../apis/archive-api';
+import { Media, PlaceSeason } from '../../../apis/archive-api';
 import { FooterComponent } from '../../../layout/footer/footer.component';
 import { VisitedPages } from '../../../utils/visited-pages.service';
 import { withNoBreakSpaces } from '../../french-text';
 import { SEASON_COLORS } from '../../season-colors';
 import { Trail } from '../../trail';
+import { BadgeComponent, BadgeTone } from '../badge/badge.component';
+import { BannerImageComponent } from '../banner-image/banner-image.component';
 import { FicheContentsComponent } from '../fiche-contents/fiche-contents.component';
 import { FicheSectionComponent } from '../fiche-section/fiche-section.component';
 
 /**
  * The frame of every page of the archive. It takes, between its tags:
- * - `ficheImage`: the main image, on the right (first on a phone);
- * - `ficheInfobox`: the infobox, under the image (under the title on a phone);
- * - the text and the sections. The table of contents is made from the sections, under the infobox.
+ * - `ficheIntro`: what follows the first words of the fiche;
+ * - `ficheImage`: the main image, at the top of the infobox;
+ * - `ficheInfobox`: the infobox, on the right (under the introduction on a phone);
+ * - the sections. The table of contents is made from them.
+ *
+ * With a `banner`, the page opens on a large picture, the sections take the whole width and the
+ * table of contents is a bar above them.
  */
 @Component({
   selector: 'app-fiche-layout',
-  imports: [FicheContentsComponent, FooterComponent, RouterLink],
+  imports: [
+    BadgeComponent,
+    BannerImageComponent,
+    FicheContentsComponent,
+    FooterComponent,
+    NgTemplateOutlet,
+    RouterLink,
+  ],
   templateUrl: './fiche-layout.component.html',
   styleUrl: './fiche-layout.component.scss',
   host: { '[style.--season-color]': 'seasonColor()' },
@@ -32,11 +46,16 @@ export class FicheLayoutComponent {
   readonly title = input.required<string>();
   /** The breadcrumbs, down to this page. */
   readonly trail = input.required<Trail>();
-  /** Above the title: « Base · Saison 4 ». */
+  /** In a badge, above the title: « Base », « Chapitre 8 ». */
   readonly kicker = input<string>();
+  readonly tone = input<BadgeTone>('neutral');
+  /** Under the title, in one line: dates, a version. */
+  readonly subtitle = input<string>();
+  /** The images of the fiche: the first one opens the page. */
+  readonly banner = input<readonly Media[]>();
   /** A few words that make one want to read on: the summary of the fiche. */
   readonly lead = input<string | null>();
-  /** The fact sentence, under the title. */
+  /** The fact sentence. */
   readonly sentence = input<string>();
   /** Gives its colour to the page. */
   readonly season = input<PlaceSeason | null>(null);

@@ -1,3 +1,5 @@
+@use "src/app/archive/surfaces" as surfaces;
+
 :host {
   display: block;
   padding: 0.5rem 0 0 1rem;
@@ -38,12 +40,54 @@ a {
   }
 }
 
+// A bar above the sections
+@media screen and (min-width: 751px) {
+  :host(.bar) {
+    @include surfaces.panel;
+
+    padding: 0.25rem;
+    // Fills what its round corners leave open, under the bar of the site
+    box-shadow:
+      0 -#{surfaces.$radius} 0 var(--litopia-background),
+      var(--litopia-card-shadow);
+
+    p {
+      display: none;
+    }
+
+    ul {
+      display: flex;
+      flex-wrap: wrap;
+      margin: 0;
+    }
+
+    a {
+      padding: 0 1rem;
+      border: 0;
+      border-radius: 22px;
+      line-height: 44px;
+
+      &:hover {
+        background-color: var(--litopia-step-10);
+        text-decoration: none;
+      }
+
+      &[aria-current] {
+        background-color: color-mix(
+          in srgb,
+          var(--litopia-primary) 18%,
+          transparent
+        );
+      }
+    }
+  }
+}
+
 @media screen and (max-width: 750px) {
   :host {
+    @include surfaces.panel;
+
     padding: 0;
-    border-radius: 10px;
-    background-color: var(--litopia-card);
-    box-shadow: 0 2px 8px rgb(0 0 0 / 20%);
   }
 
   p {

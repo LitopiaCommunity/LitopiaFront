@@ -1,5 +1,11 @@
 <!-- Takes the focus after a jump: Tab then goes on from here -->
-<section [id]="anchor()" tabindex="-1">
-  <h2>{{ title() }}</h2>
+<section [id]="anchor()" tabindex="-1" [class.plain]="plain()">
+  <div class="heading">
+    <h2>{{ title() }}</h2>
+    @if (badge(); as text) {
+      <app-badge>{{ text }}</app-badge>
+    }
+    <div class="tool"><ng-content select="[sectionTool]" /></div>
+  </div>
   <ng-content />
 </section>

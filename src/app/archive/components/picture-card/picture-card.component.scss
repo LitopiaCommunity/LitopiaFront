@@ -1,3 +1,5 @@
+@use "src/app/archive/surfaces" as surfaces;
+
 // The card looks at its own width, whatever the grid that holds it
 :host {
   display: block;
@@ -5,23 +7,18 @@
 }
 
 .frame {
+  @include surfaces.soft-card;
+  @include surfaces.lifted-on-hover;
+
+  // The frame has the round corners
+  --image-radius: 0;
+
   display: flex;
   flex-direction: column;
   position: relative;
   box-sizing: border-box;
   height: 100%;
-  border-radius: 10px;
   overflow: hidden;
-  background-color: var(--litopia-card);
-
-  &:hover {
-    background-color: var(--litopia-step-10);
-  }
-}
-
-app-archive-image {
-  overflow: hidden;
-  border-radius: 10px;
 }
 
 .text {
