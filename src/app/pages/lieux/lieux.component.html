@@ -1,13 +1,30 @@
-@if (view(); as worlds) {
-  <app-fiche-layout [title]="title" [trail]="trail" [sentence]="description">
-    <ul>
-      @for (world of worlds; track world.id) {
-        <li>
-          <a [routerLink]="worldPath(world.id)">{{ world.name }}</a>
-          ({{ counted(world.placeCount, "lieu", "lieux") }})
-        </li>
-      }
-    </ul>
+@if (view(); as view) {
+  <app-fiche-layout
+    [title]="title"
+    [kicker]="counted(view.placeCount, 'lieu', 'lieux')"
+    tone="place"
+    [trail]="trail"
+    [lead]="description"
+  >
+    @for (part of view.parts; track part.title) {
+      <section>
+        <h2>{{ part.title }}</h2>
+        <ul>
+          @for (world of part.worlds; track world.id) {
+            <li [style.--season-color]="colors[world.id]">
+              <app-archive-image [path]="world.image?.thumb ?? null" />
+              <div class="text">
+                <span class="detail">{{ detailOf(world) }}</span>
+                <a [routerLink]="worldPath(world.id)">{{ world.shortName }}</a>
+                <span class="count">{{
+                  counted(world.placeCount, "lieu", "lieux")
+                }}</span>
+              </div>
+            </li>
+          }
+        </ul>
+      </section>
+    }
   </app-fiche-layout>
 } @else {
   <app-fiche-fallback [status]="page().status" />
