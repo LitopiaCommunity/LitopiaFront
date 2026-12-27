@@ -3,6 +3,7 @@ import { inject, NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
 import { ARCHIVE_ROUTES } from './archive/archive.routes';
 import { AcceuilComponent } from './pages/acceuil/acceuil.component';
+import { DEMO_ROUTES } from './pages/essai-relations/demo.routes';
 import { NotFoundComponent } from './pages/not-found/not-found.component';
 import { VisitedPages } from './utils/visited-pages.service';
 
@@ -41,6 +42,7 @@ const routes: Routes = [
     data: { animation: 'membres' },
   },
   ...ARCHIVE_ROUTES,
+  ...DEMO_ROUTES,
   { path: '**', component: NotFoundComponent, data: { animation: '404' } },
 ];
 
