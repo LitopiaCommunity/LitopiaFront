@@ -1,7 +1,6 @@
 import { WORLDS } from '../../../testing/archive/views';
 import { FicheRef } from '../../apis/archive-api';
-import { picturedFirst } from '../../archive/refs';
-import { filterPlaces, typeChoices } from './place-filter';
+import { filterPlaces, mainPlacesFirst, typeChoices } from './place-filter';
 
 const [model] = WORLDS.rich.refs;
 
@@ -54,10 +53,17 @@ describe('le filtre des lieux', () => {
     expect(filterPlaces(PLACES, null, '  ')).toHaveLength(5);
   });
 
-  it('met les lieux illustrés en premier, sans changer leur ordre', () => {
-    expect(names(picturedFirst(PLACES))).toEqual([
-      'Ferme à slime',
+  it('met en premier les lieux illustrés, et parmi eux le spawn et les villes', () => {
+    const places = [
+      ...PLACES,
+      place('Xilidia', 'ville', 'ville.webp'),
+      place('Zone du spawn', 'spawn', 'spawn.webp'),
+    ];
+    expect(names(mainPlacesFirst(places))).toEqual([
+      'Zone du spawn',
+      'Xilidia',
       'Maison de Dreidro',
+      'Ferme à slime',
       'Alcatraz',
       'Entrepôt',
       'Ferme de Dreidro',

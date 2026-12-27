@@ -21,6 +21,7 @@ img {
 
   // At its real size at most: enlarged, a small logo would be blurred
   &.whole {
+    padding: 0.75rem;
     object-fit: scale-down;
     background-color: surfaces.$no-picture;
   }

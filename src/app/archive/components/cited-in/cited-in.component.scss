@@ -7,28 +7,35 @@ h3 {
 ul {
   display: flex;
   flex-wrap: wrap;
-  gap: 0 1.25rem;
+  gap: 0.6rem 1.25rem;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-li,
-summary {
-  line-height: 2.25rem;
-}
-
-// The link takes the whole height of its line
+// The lines of a long name are closer to each other than two links
 li {
   position: relative;
+  line-height: 1.4;
 }
 
 summary {
+  line-height: 2.25rem;
   cursor: pointer;
 }
 
 @media screen and (max-width: 750px) {
-  li,
+  ul {
+    row-gap: 0;
+  }
+
+  // The link takes the whole height
+  li {
+    box-sizing: border-box;
+    min-height: 44px;
+    padding-block: 0.7rem;
+  }
+
   summary {
     line-height: 44px;
   }
