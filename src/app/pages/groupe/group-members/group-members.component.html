@@ -1,6 +1,6 @@
 <ul>
   @for (member of members(); track member.player.id) {
-    <li>
+    <li appReveal [revealOrder]="$index % 8">
       <app-player-head
         [name]="member.player.name"
         [mcUuid]="member.player.mcUuid"

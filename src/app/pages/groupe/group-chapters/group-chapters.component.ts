@@ -5,6 +5,7 @@ import { PlayerHeadComponent } from '../../../archive/components/player-head/pla
 import { injectUnfold } from '../../../archive/components/unfold';
 import { SEASON_COLORS } from '../../../archive/season-colors';
 import { FicheRef, SeasonId } from '../../../apis/archive-api';
+import { RevealDirective } from '../../../motion/reveal.directive';
 import { Chapter } from './group-chapters';
 
 /** On a phone, above this number, only the first seasons are shown. */
@@ -14,7 +15,12 @@ const MAX_ON_PHONE = 3;
 /** The life of a group, one card per season, each with the colour of its season. */
 @Component({
   selector: 'app-group-chapters',
-  imports: [ArchiveImageComponent, FicheLinkComponent, PlayerHeadComponent],
+  imports: [
+    ArchiveImageComponent,
+    FicheLinkComponent,
+    PlayerHeadComponent,
+    RevealDirective,
+  ],
   templateUrl: './group-chapters.component.html',
   styleUrl: './group-chapters.component.scss',
 })

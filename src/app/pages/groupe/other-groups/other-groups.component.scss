@@ -1,0 +1,42 @@
+@use "src/app/archive/surfaces" as surfaces;
+@use "src/app/motion/motion" as motion;
+
+:host {
+  display: block;
+  margin-top: 3rem;
+}
+
+h2 {
+  margin: 0 0 1rem;
+  font-size: 1.5rem;
+  line-height: 1.3;
+  font-weight: 600;
+}
+
+ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: 1rem;
+  margin: 0 0 1rem;
+  padding: 0;
+  list-style: none;
+}
+
+// They come once the visitor is there: too late for appReveal
+li {
+  @include motion.allowed {
+    animation: arrive var(--motion-base) var(--motion-settle) backwards;
+    animation-delay: calc(var(--rank) * var(--motion-step));
+  }
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(var(--motion-distance));
+  }
+}
+
+a {
+  @include surfaces.pill-button;
+}

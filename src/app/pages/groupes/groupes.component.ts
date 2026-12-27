@@ -4,11 +4,15 @@ import { foundView, injectListPage } from '../../archive/archive-page';
 import { FicheFallbackComponent } from '../../archive/components/fiche-fallback/fiche-fallback.component';
 import { FicheLayoutComponent } from '../../archive/components/fiche-layout/fiche-layout.component';
 import { FicheSectionComponent } from '../../archive/components/fiche-section/fiche-section.component';
+import { ofTheDay } from '../../archive/components/anecdote-card/anecdotes';
+import { KeepExploringComponent } from '../../archive/components/keep-exploring/keep-exploring.component';
+import { OpeningBannerComponent } from '../../archive/components/opening-banner/opening-banner.component';
 import { TypeFilterComponent } from '../../archive/components/type-filter/type-filter.component';
 import { listSeo } from '../../archive/fiche-seo';
 import { counted, formatNumber } from '../../archive/french-text';
-import { refTable } from '../../archive/refs';
+import { groupRef, refTable } from '../../archive/refs';
 import { GROUPS } from '../../archive/trail';
+import { RevealDirective } from '../../motion/reveal.directive';
 import { GroupCardComponent } from './group-card/group-card.component';
 import { shelvesOf, typeChoices } from './group-list';
 
@@ -24,6 +28,9 @@ const DESCRIPTION =
     FicheLayoutComponent,
     FicheSectionComponent,
     GroupCardComponent,
+    KeepExploringComponent,
+    OpeningBannerComponent,
+    RevealDirective,
     TypeFilterComponent,
   ],
   templateUrl: './groupes.component.html',
@@ -37,6 +44,12 @@ export class GroupesComponent {
     seo: () => listSeo(GROUPS, TITLE, DESCRIPTION),
   });
   readonly view = computed(() => foundView(this.page()));
+
+  readonly groupOfTheDay = computed(() => {
+    const pictured = this.view()?.groups.filter(({ thumb }) => thumb) ?? [];
+    const group = ofTheDay(pictured);
+    return group && groupRef(group);
+  });
 
   /** Null: all the types. */
   readonly type = signal<GroupType | null>(null);
