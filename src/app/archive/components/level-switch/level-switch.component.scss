@@ -29,8 +29,8 @@ button {
   }
 
   &[aria-pressed="true"] {
-    background-color: var(--litopia-primary);
-    // Both primary colours are light
+    background-color: var(--season-color, var(--litopia-primary));
+    // All these colours are light
     color: #181e24;
     font-weight: 600;
   }

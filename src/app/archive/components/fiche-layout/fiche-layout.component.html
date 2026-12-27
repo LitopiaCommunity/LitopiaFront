@@ -27,6 +27,11 @@
   @if (banner(); as media) {
     <app-banner-image [media]="media" />
     <header><ng-container [ngTemplateOutlet]="heading" /></header>
+    <div class="ground">
+      <ng-content select="[ficheGround]">
+        <app-terrain [seed]="season() ?? title()" />
+      </ng-content>
+    </div>
   }
 </div>
 
@@ -58,6 +63,9 @@
     <app-fiche-contents class="bar" [sections]="sections()" />
   }
 
-  <div class="content"><ng-content /></div>
+  <div class="content">
+    <ng-content />
+    <app-surprise-button class="surprise" />
+  </div>
 </article>
 <app-footer />

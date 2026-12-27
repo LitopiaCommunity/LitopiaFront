@@ -15,7 +15,12 @@ import { ficheDate } from '../../dates';
 import { fichePath } from '../../fiche-path';
 import { typeset } from '../../french-text';
 import { ArchiveImageComponent } from '../archive-image/archive-image.component';
-import { firstAnecdote, shuffled } from './anecdotes';
+import {
+  anecdoteLabel,
+  anecdoteOfTheDay,
+  shuffled,
+  todayInFrance,
+} from './anecdotes';
 
 /**
  * « Le saviez-vous ? »: a small story, and a die that turns the card over to tell another one. None comes
@@ -29,11 +34,15 @@ import { firstAnecdote, shuffled } from './anecdotes';
 })
 export class AnecdoteCardComponent {
   readonly anecdotes = input.required<readonly EventCard[]>();
+  /** The picture that opens the page: the first story has another one. */
+  readonly seenThumb = input<string | null>();
+  readonly today = input(todayInFrance());
 
   /** The server and the browser must begin with the same one: chance only comes with the first click. */
-  readonly shown = linkedSignal(
-    () => this.anecdotes()[firstAnecdote(this.anecdotes())],
+  readonly shown = linkedSignal(() =>
+    anecdoteOfTheDay(this.anecdotes(), this.today(), this.seenThumb()),
   );
+  readonly label = computed(() => anecdoteLabel(this.shown(), this.today()));
   /** What is still to tell, the next one last. */
   private readonly left = linkedSignal<readonly EventCard[], EventCard[]>({
     source: this.anecdotes,

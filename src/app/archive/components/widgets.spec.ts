@@ -3,18 +3,29 @@ import { Type } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { AppTestingModule } from '../../../testing/app-testing.module';
 import { SEASONS } from '../../../testing/archive/views';
-import { EventCard } from '../../apis/archive-api';
+import { EventCard, Media } from '../../apis/archive-api';
 import { refsOf, refTable } from '../refs';
 import { activityOf } from './activity-chart/activity';
 import { ActivityChartComponent } from './activity-chart/activity-chart.component';
 import { AnecdoteCardComponent } from './anecdote-card/anecdote-card.component';
 import {
+  anecdoteLabel,
+  anecdoteOfTheDay,
   anecdotesOf,
-  firstAnecdote,
   shuffled,
+  todayInFrance,
 } from './anecdote-card/anecdotes';
+import { MomentListComponent } from './moment-list/moment-list.component';
 import { NextChapterComponent } from './next-chapter/next-chapter.component';
 import { PictureFanComponent } from './picture-fan/picture-fan.component';
+import {
+  COLUMNS,
+  groundOf,
+  outlineOf,
+  ROWS,
+  soilOf,
+} from './terrain/terrain';
+import { TerrainComponent } from './terrain/terrain.component';
 
 function render<T>(component: Type<T>, inputs: Record<string, unknown>) {
   const fixture = TestBed.createComponent(component);
@@ -92,30 +103,75 @@ describe('l’activité d’une saison', () => {
     fixture.detectChanges();
     expect(month()).toBe('2020-07');
     expect(july.getAttribute('aria-pressed')).toBe('true');
+    document.body.append(element);
     expect(text(element.querySelector('[role=status]'))).toContain('Juillet');
 
     element.querySelector<HTMLButtonElement>('.legend button')!.click();
     fixture.detectChanges();
     expect(month()).toBeNull();
+    // Its button is gone: the keyboard stays on the chart
+    expect(document.activeElement).toBe(july);
+    element.remove();
     july.click();
     july.click();
     expect(month()).toBeNull();
+    expect(text(element.querySelector('.legend'))).toContain(
+      '◆ Moment essentiel · Choisir un mois',
+    );
   });
 });
 
 describe('« Le saviez-vous ? »', () => {
-  const anecdotes = anecdotesOf(SEASONS.rich.events);
+  const anecdotes = anecdotesOf(SEASONS.rich.events, []);
 
   it('ne prend que les petites histoires, assez nombreuses', () => {
     expect(anecdotes.length).toBeGreaterThan(8);
     expect(anecdotes.every(({ level }) => level === 3)).toBe(true);
-    expect(anecdotesOf(anecdotes.slice(0, 7))).toEqual([]);
+    expect(anecdotesOf(anecdotes.slice(0, 4), [])).toEqual([]);
   });
 
-  it('commence toujours par la même, une citation illustrée si possible', () => {
-    const first = anecdotes[firstAnecdote(anecdotes)];
-    expect(first.title).toMatch(/^«/);
-    expect(first.thumb).not.toBeNull();
+  it('laisse de côté ce que racontent les grands moments', () => {
+    const [told, ...others] = anecdotes;
+    expect(anecdotesOf(SEASONS.rich.events, [told])).toEqual(others);
+  });
+
+  const story = (date: string | null, thumb: string | null = null) =>
+    ({ date, datePrecision: 'day', thumb }) as EventCard;
+
+  it('commence par ce qui est arrivé à cette période de l’année', () => {
+    const [march, newYear, lost] = [
+      story('2021-03-10'),
+      story('2020-12-31'),
+      story(null),
+    ];
+    const first = (today: string) =>
+      anecdoteOfTheDay([lost, march, newYear], today);
+    expect(first('2026-03-10')).toBe(march);
+    expect(anecdoteLabel(march, '2026-03-10')).toBe('Ce jour-là');
+    // From a year to the next one
+    expect(first('2026-01-02')).toBe(newYear);
+    expect(anecdoteLabel(newYear, '2026-01-02')).toBe('Cette semaine-là');
+    expect(anecdoteLabel(march, '2026-01-02')).toBe('Le saviez-vous ?');
+    expect(anecdoteLabel(lost, '2026-01-02')).toBe('Le saviez-vous ?');
+  });
+
+  it('change chaque jour le reste de l’année, sans reprendre l’image du haut', () => {
+    const stories = [
+      story('2020-01-01', 'a'),
+      story('2020-01-02', 'b'),
+      story('2020-01-03', 'c'),
+    ];
+    const first = (day: string) =>
+      anecdoteOfTheDay([...stories, story('2020-01-04')], day, 'b');
+    const days = ['2026-07-01', '2026-07-02', '2026-07-03'].map(first);
+    expect(new Set(days).size).toBe(2);
+    expect(days).not.toContain(stories[1]);
+    // Better this one than none
+    expect(anecdoteOfTheDay([stories[1]], '2026-07-01', 'b')).toBe(stories[1]);
+  });
+
+  it('prend la date de la France, où que soit le serveur', () => {
+    expect(todayInFrance(new Date('2026-07-01T22:30:00Z'))).toBe('2026-07-02');
   });
 
   it('mélange sans rien perdre', () => {
@@ -197,10 +253,123 @@ describe('NextChapterComponent', () => {
   });
 
   it('après la dernière saison, mène au récit, sans rien demander', () => {
-    const { element } = render(NextChapterComponent, { ...inputs, next: null });
+    const { fixture, element } = render(NextChapterComponent, {
+      ...inputs,
+      next: null,
+      isLast: true,
+      isOpen: true,
+    });
+    expect(text(element.querySelector('.last p'))).toContain('toujours ouverte');
+    fixture.componentRef.setInput('isOpen', false);
+    fixture.detectChanges();
+    expect(text(element.querySelector('.last p'))).toMatch(
+      /^Cette saison est la dernière\. /,
+    );
     expect(element.querySelector('.last a')!.getAttribute('href')).toBe(
       '/chroniques/recit',
     );
     TestBed.inject(HttpTestingController).expectNone(() => true);
+  });
+
+  it('ne dit pas « la dernière » d’une saison dont la suite est inconnue', () => {
+    const { element } = render(NextChapterComponent, { ...inputs, next: null });
+    expect(element.querySelector('.next')).toBeNull();
+  });
+});
+
+describe('le relief sous l’image', () => {
+  it('monte où la saison a été la plus vivante', () => {
+    const ground = groundOf([4, 41, 2, 0, 0, 10], 's4');
+    expect(ground.length).toBe(COLUMNS);
+    expect(Math.max(...ground)).toBe(ROWS);
+    expect(Math.min(...ground)).toBe(1);
+    // The second month, in the second sixth
+    const top = ground.indexOf(ROWS);
+    expect(top).toBeGreaterThanOrEqual(COLUMNS / 6);
+    expect(top).toBeLessThan(COLUMNS / 3);
+  });
+
+  it('est toujours le même pour une fiche, et change de l’une à l’autre', () => {
+    expect(groundOf([], 'noel')).toEqual(groundOf([], 'noel'));
+    expect(groundOf([], 'noel')).not.toEqual(groundOf([], 's1'));
+  });
+
+  it('se dessine d’un trait', () => {
+    expect(outlineOf([1, 1, 3])).toBe('M0 9V8h2V6h1V9z');
+    // The grass goes down the side of the step
+    expect(soilOf([1, 1, 3, 3])).toEqual([0, 0, 0, 2]);
+  });
+
+  it('mène d’une colline à son mois', () => {
+    const { fixture, element } = render(TerrainComponent, {
+      seed: 's4',
+      months: activityOf(SEASONS.rich.events),
+    });
+    const chosen = vi.fn();
+    fixture.componentInstance.chosen.subscribe(chosen);
+    const hills = element.querySelectorAll('button');
+    expect(hills.length).toBe(14);
+    expect(text(hills[1])).toBe('Juillet 2020 : 41 événements');
+    hills[1].click();
+    expect(chosen).toHaveBeenCalledWith('2020-07');
+  });
+});
+
+describe('MomentListComponent', () => {
+  const moment = (id: string, level: number, thumb: string | null) =>
+    ({ id, slug: id, title: id, season: 's4', level, thumb }) as EventCard;
+  const picture = (thumb: string, w: number | null) =>
+    ({ kind: 'image', thumb, src: `medias/${thumb}`, w }) as Media;
+
+  const classes = (inputs: Record<string, unknown>) => {
+    const { element } = render(MomentListComponent, inputs);
+    return [...element.querySelectorAll('li')].map((li) =>
+      ['feature', 'half', 'second'].filter((name) =>
+        li.classList.contains(name),
+      ),
+    );
+  };
+
+  it('montre en grand deux moments essentiels au plus, dont l’image est grande', () => {
+    const events = ['a', 'b', 'c', 'd', 'e'].map((id) =>
+      moment(id, id === 'a' ? 2 : 1, id),
+    );
+    const pictures = [
+      picture('a', 1920),
+      picture('b', 578),
+      picture('c', null),
+      picture('d', 1920),
+      picture('e', 1920),
+    ];
+    expect(classes({ events, pictures, threaded: true })).toEqual([
+      [],
+      [],
+      ['feature'],
+      ['feature'],
+      [],
+    ]);
+    // Only along the thread, that has the whole width
+    expect(classes({ events, pictures }).flat()).toEqual([]);
+  });
+
+  it('met deux par deux ceux qui se ressemblent et ne sont pas essentiels', () => {
+    const events = [
+      moment('a', 2, 'a'),
+      moment('b', 3, 'b'),
+      moment('c', 1, 'c'),
+      moment('d', 2, 'd'),
+      moment('e', 1, null),
+      moment('f', 2, null),
+      moment('g', 2, null),
+    ];
+    expect(classes({ events })).toEqual([
+      ['half'],
+      ['half', 'second'],
+      [],
+      [],
+      ['half'],
+      ['half', 'second'],
+      [],
+    ]);
   });
 });

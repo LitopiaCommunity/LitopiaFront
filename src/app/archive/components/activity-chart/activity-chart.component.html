@@ -1,4 +1,4 @@
-<div class="chart" role="group" aria-label="Choisir un mois">
+<div class="chart" role="group" aria-label="Choisir un mois" #chart>
   @for (bar of bars(); track bar.month.id) {
     <div class="column" [class.new-year]="bar.month.year">
       @if (bar.month.events.length > 0) {
@@ -35,10 +35,13 @@
     @if (chosen(); as bar) {
       <strong>{{ bar.label }}</strong>
     } @else {
-      Ce que l’archive raconte, mois par mois. Un mois se choisit d’un clic.
+      @if (hasMajor()) {
+        <span class="diamonds" aria-hidden="true">◆</span> Moment essentiel ·
+      }
+      Choisir un mois pour voir ses événements
     }
   </span>
   @if (chosen()) {
-    <button type="button" (click)="month.set(null)">Toute la saison</button>
+    <button type="button" (click)="showAll()">Toute la saison</button>
   }
 </p>

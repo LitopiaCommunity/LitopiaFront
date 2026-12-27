@@ -58,7 +58,8 @@ app-picture-fan:has(+ app-gallery li) {
   margin-bottom: 1.25rem;
 }
 
-.places {
+.places,
+.groups {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 1rem;
@@ -69,6 +70,10 @@ app-picture-fan:has(+ app-gallery li) {
 
 app-picture-card {
   height: 100%;
+}
+
+.groups {
+  margin-bottom: 1rem;
 }
 
 .all-places {
@@ -91,7 +96,8 @@ app-picture-card {
 }
 
 @media screen and (max-width: 750px) {
-  .places {
+  .places,
+  .groups {
     grid-template-columns: 1fr 1fr;
     gap: 0.75rem;
   }

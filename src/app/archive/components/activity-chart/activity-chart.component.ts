@@ -1,4 +1,11 @@
-import { Component, computed, input, model } from '@angular/core';
+import {
+  Component,
+  computed,
+  ElementRef,
+  input,
+  model,
+  viewChild,
+} from '@angular/core';
 import { RevealDirective } from '../../../motion/reveal.directive';
 import { capitalized, counted } from '../../french-text';
 import { ActiveMonth } from './activity';
@@ -34,6 +41,20 @@ export class ActivityChartComponent {
   readonly chosen = computed(() =>
     this.bars().find(({ month }) => month.id === this.month()),
   );
+
+  readonly hasMajor = computed(() =>
+    this.months().some(({ majorCount }) => majorCount > 0),
+  );
+
+  private readonly chart = viewChild.required<ElementRef<HTMLElement>>('chart');
+
+  /** The button goes away: the keyboard goes back to the month, and not to the top of the page. */
+  protected showAll() {
+    this.chart()
+      .nativeElement.querySelector<HTMLElement>('[aria-pressed=true]')
+      ?.focus({ preventScroll: true });
+    this.month.set(null);
+  }
 
   protected toggle({ id }: ActiveMonth) {
     this.month.set(this.month() === id ? null : id);

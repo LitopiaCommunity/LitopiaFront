@@ -1,7 +1,6 @@
 import { Component, computed, inject, linkedSignal } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import {
-  ArchivePubliqueService,
   EventCard,
   FicheRef,
   Media,
@@ -39,6 +38,7 @@ import {
 } from '../../archive/components/picture-fan/picture-fan.component';
 import { PlayerListComponent } from '../../archive/components/player-list/player-list.component';
 import { RichTextComponent } from '../../archive/components/rich-text/rich-text.component';
+import { TerrainComponent } from '../../archive/components/terrain/terrain.component';
 import { seasonPeriod, seasonYears } from '../../archive/dates';
 import { seasonSentence } from '../../archive/fact-sentence';
 import { worldPath } from '../../archive/fiche-path';
@@ -51,7 +51,8 @@ import {
 } from '../../archive/french-text';
 import { ofWorld, placeType } from '../../archive/labels';
 import { countAt, isShownAt, Level } from '../../archive/level';
-import { RefTable, refsOf, refTable } from '../../archive/refs';
+import { refDetail, RefTable, refsOf, refTable } from '../../archive/refs';
+import { SeasonPages } from '../../archive/season-pages.service';
 import { seasonTrail } from '../../archive/trail';
 import { RevealDirective } from '../../motion/reveal.directive';
 import { SeasonMapComponent } from './season-map/season-map.component';
@@ -68,6 +69,8 @@ const OPENING_CHOICES = 4;
 const MAX_FIRST_EVENTS = 12;
 /** Two rows of three. The others are on the page of the places of the season. */
 const MAX_PLACES = 6;
+/** The groups that have a picture, before the names of all of them. */
+const MAX_GROUPS = 3;
 /** The pictures that open the gallery, side by side. */
 const MAX_FAN = 7;
 
@@ -99,15 +102,17 @@ const MAX_FAN = 7;
     RichTextComponent,
     RouterLink,
     SeasonMapComponent,
+    TerrainComponent,
   ],
   templateUrl: './saison.component.html',
   styleUrl: './saison.component.scss',
 })
 export class SaisonComponent {
-  private readonly archive = inject(ArchivePubliqueService);
+  private readonly seasons = inject(SeasonPages);
+  private readonly router = inject(Router);
 
   readonly page = injectFichePage({
-    load: (slug) => this.archive.getSeasonPage(slug),
+    load: (slug) => this.seasons.load(slug),
     seo: seasonSeo,
   });
 
@@ -140,13 +145,15 @@ export class SaisonComponent {
       moments,
       pictures,
       storyImage,
+      // Never twice the same large picture
+      largePictures: pictures.slice(1),
       gallery: unseenFirst(view.media, [
         pictures[0]?.thumb,
         pictures[storyImage]?.thumb,
         ...moments.map(({ thumb }) => thumb),
       ]),
       fanSize: imageCount < MIN_FAN ? 0 : Math.min(MAX_FAN, imageCount),
-      anecdotes: anecdotesOf(view.events),
+      anecdotes: anecdotesOf(view.events, moments),
       months: hasTimeline ? activityOf(view.events) : [],
       timeline: hasTimeline ? undatedLast(view.events) : [],
       hasLevels: view.events.length > FEW_EVENTS,
@@ -154,6 +161,9 @@ export class SaisonComponent {
       maxEvents: isDetailUseful ? Infinity : MAX_FIRST_EVENTS,
       playerRefs: refsOf(view.players, refs),
       groupRefs: refsOf(view.groups, refs),
+      mainGroups: refsOf(view.groups, refs)
+        .filter(({ thumb }) => thumb)
+        .slice(0, MAX_GROUPS),
       placeRefs: withImagesFirst(refsOf(view.mainPlaces, refs)).slice(
         0,
         MAX_PLACES,
@@ -164,10 +174,22 @@ export class SaisonComponent {
     };
   });
 
+  /** At most one: a list, so that the page of another season is a new one. */
+  readonly fiches = computed(() => {
+    const fiche = this.fiche();
+    return fiche ? [fiche] : [];
+  });
+
   // Another season starts again with its own level
   readonly level = linkedSignal<Level>(
     () => this.fiche()?.firstLevel ?? 'detaille',
   );
+
+  /** Only at first: a level that the visitor chooses shows all that it announces. */
+  readonly maxShown = computed(() => {
+    const fiche = this.fiche();
+    return fiche?.firstLevel === this.level() ? fiche.maxEvents : Infinity;
+  });
 
   /** The month chosen on the chart. Another level, or another season, shows them all again. */
   readonly month = linkedSignal<unknown, string | null>({
@@ -182,8 +204,18 @@ export class SaisonComponent {
   protected readonly formatNumber = formatNumber;
   protected readonly readingTime = readingTime;
   protected readonly placeType = placeType;
+  protected readonly refDetail = refDetail;
   protected readonly ofWorld = ofWorld;
   protected readonly worldPath = worldPath;
+
+  /** From a hill of the ground to its month, in the timeline. */
+  protected showMonth(month: string) {
+    this.month.set(month);
+    void this.router.navigate([], {
+      fragment: 'chronologie',
+      queryParamsHandling: 'preserve',
+    });
+  }
 }
 
 /** « Du 28 juin 2020 au 10 juillet 2021 · Minecraft 1.16.x » */

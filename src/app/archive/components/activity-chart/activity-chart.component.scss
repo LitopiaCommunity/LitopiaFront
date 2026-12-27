@@ -57,6 +57,51 @@ $plot: 8.5rem;
   }
 }
 
+// When it slides, its edge fades: there is more to see on that side
+@supports (animation-timeline: scroll()) {
+  @property --fade-left {
+    syntax: "<length>";
+    inherits: false;
+    initial-value: 0px;
+  }
+
+  @property --fade-right {
+    syntax: "<length>";
+    inherits: false;
+    initial-value: 0px;
+  }
+
+  .chart {
+    mask-image: linear-gradient(
+      90deg,
+      transparent,
+      #000 var(--fade-left) calc(100% - var(--fade-right)),
+      transparent
+    );
+    // Without anything to slide, the animation has no effect
+    animation: edges linear both;
+    animation-timeline: scroll(self inline);
+  }
+}
+
+@keyframes edges {
+  from {
+    --fade-left: 0px;
+    --fade-right: 3rem;
+  }
+
+  10%,
+  90% {
+    --fade-left: 3rem;
+    --fade-right: 3rem;
+  }
+
+  to {
+    --fade-left: 3rem;
+    --fade-right: 0px;
+  }
+}
+
 // A stack of blocks
 .bar {
   flex: none;
@@ -131,7 +176,14 @@ button:hover .bar {
 @media screen and (max-width: 750px) {
   $plot: 7rem;
 
+  // Up to the edges of its card: more than a year holds without sliding
+  .chart {
+    margin: 0 -1rem;
+  }
+
   .column {
+    flex-basis: 1.45rem;
+    min-width: 1.45rem;
     grid-template-rows: $plot 1.25rem 1.1rem;
     font-size: 0.7rem;
   }

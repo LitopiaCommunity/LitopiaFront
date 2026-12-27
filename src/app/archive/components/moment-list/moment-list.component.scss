@@ -38,10 +38,36 @@ li:nth-child(even of .pictured) {
 }
 
 // The width of the thumbnails: wider, they would be blurred
-app-archive-image {
+.picture {
   --image-height: 100%;
 
   flex: 0 0 420px;
+}
+
+app-archive-image {
+  height: 100%;
+}
+
+.original {
+  display: none;
+}
+
+// Two on a row: the picture is above the text
+@media screen and (min-width: 751px) {
+  li.half.pictured {
+    flex-direction: column;
+    justify-content: flex-start;
+
+    .picture {
+      --image-height: auto;
+
+      flex: none;
+    }
+
+    .text {
+      flex: none;
+    }
+  }
 }
 
 .text {
@@ -113,7 +139,7 @@ li:hover .more {
 }
 
 @media screen and (max-width: 1000px) {
-  app-archive-image {
+  .picture {
     flex-basis: 45%;
   }
 }
@@ -129,8 +155,14 @@ li:hover .more {
     flex-direction: column;
   }
 
-  app-archive-image {
+  .picture {
+    --image-height: auto;
+
     flex: none;
+  }
+
+  app-archive-image {
+    height: auto;
   }
 
   .text {
@@ -154,6 +186,8 @@ li:hover .more {
 
   .threaded {
     position: relative;
+    // What goes over the thread stays under the bars of the page
+    isolation: isolate;
     padding-left: $gutter;
 
     &::before,
@@ -175,13 +209,17 @@ li:hover .more {
       overflow: visible;
     }
 
-    app-archive-image {
+    .picture {
       overflow: hidden;
       border-radius: surfaces.$radius 0 0 surfaces.$radius;
     }
 
-    li:nth-child(even of .pictured) app-archive-image {
+    li:nth-child(even of .pictured) .picture {
       border-radius: 0 surfaces.$radius surfaces.$radius 0;
+    }
+
+    li.half.pictured .picture {
+      border-radius: surfaces.$radius surfaces.$radius 0 0;
     }
 
     // A block on the thread
@@ -200,7 +238,7 @@ li:hover .more {
     }
 
     // Two on a row: one dot
-    .half + .half::before {
+    .second::before {
       content: none;
     }
 
@@ -254,7 +292,7 @@ li:hover .more {
 // A memory that comes back: the picture finds its colours again
 @include motion.on-computer {
   @include motion.on-scroll {
-    .threaded .major app-archive-image {
+    .threaded .major:not(.feature) .picture {
       position: relative;
       isolation: isolate;
 
@@ -270,6 +308,120 @@ li:hover .more {
         animation-range: cover 15% cover 42%;
       }
     }
+  }
+}
+
+// The great moments of the season take the whole window, and the thread goes under them
+@include motion.on-computer {
+  .threaded li.feature {
+    @include surfaces.on-picture;
+
+    $gutter: 2.75rem;
+    // The room on each side of the page
+    --side: max(1rem, (100vw - 1200px) / 2 + 1rem);
+
+    display: flex;
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: flex-start;
+    z-index: 1;
+    height: clamp(26rem, 74vh, 40rem);
+    margin: 1rem calc(-1 * var(--side)) 1rem
+      calc(-1 * var(--side) - #{$gutter});
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    transform: none;
+
+    &::before {
+      content: none;
+    }
+
+    &.pictured .picture {
+      $steps: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 3' shape-rendering='crispEdges'%3E%3Cpath d='M0 3V2h5V1h7v1h3V1h2V0h6v1h4v1h9V1h3v1h8V1h2V0h3v1h6v1h7V1h4v1h11v1z'/%3E%3C/svg%3E");
+      $upside-down: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 3' shape-rendering='crispEdges'%3E%3Cpath d='M0 0v1h9v1h4V1h6v1h3v1h5V2h2V1h12v1h6V1h3v1h8v1h3V2h4V1h15V0z'/%3E%3C/svg%3E");
+
+      position: absolute;
+      inset: 0;
+      border-radius: 0;
+      background-color: surfaces.$no-picture;
+      // Its edges are blocks
+      mask:
+        $steps top left / 800px 30px repeat-x,
+        $upside-down bottom left / 800px 30px repeat-x,
+        linear-gradient(#000, #000) center / 100% calc(100% - 59px) no-repeat;
+
+      &::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background:
+          radial-gradient(
+            70% 90% at 0% 100%,
+            surfaces.veil(92%),
+            surfaces.veil(76%) 50%,
+            surfaces.veil(0%)
+          ),
+          linear-gradient(0deg, surfaces.veil(55%), surfaces.veil(0%) 45%);
+      }
+    }
+
+    app-archive-image,
+    .original {
+      position: absolute;
+      inset: -8% 0;
+      width: 100%;
+      height: 116%;
+    }
+
+    .original {
+      display: block;
+      object-fit: cover;
+      opacity: 0;
+      transition: opacity var(--motion-slow);
+
+      &.loaded {
+        opacity: 1;
+      }
+    }
+
+    .text {
+      flex: 0 1 42rem;
+      position: relative;
+      max-width: none;
+      margin: 0 0 4rem calc(var(--side) + #{$gutter});
+      padding-left: 1.5rem;
+      border-width: 5px;
+    }
+
+    h3 {
+      font-size: clamp(2rem, 3.6vw, 3rem);
+      line-height: 1.12;
+    }
+
+    .summary {
+      font-size: 1.15rem;
+      line-height: 1.6;
+    }
+  }
+
+  // The picture goes down slower than the page
+  @include motion.on-scroll {
+    .threaded li.feature :is(app-archive-image, .original) {
+      animation: drift linear both;
+      animation-timeline: view();
+    }
+  }
+}
+
+@keyframes drift {
+  from {
+    transform: translateY(-6%);
+  }
+
+  to {
+    transform: translateY(6%);
   }
 }
 

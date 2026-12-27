@@ -24,6 +24,7 @@ import { refDetail } from '../../refs';
 import { SEASON_COLORS } from '../../season-colors';
 import { ArchiveImageComponent } from '../archive-image/archive-image.component';
 import { PlayerHeadComponent } from '../player-head/player-head.component';
+import { SeasonPreloadDirective } from '../season-preload.directive';
 
 /** The heads that hold on one line. */
 const MAX_HEADS = 9;
@@ -40,14 +41,17 @@ const MAX_NAMES = 3;
     PlayerHeadComponent,
     RevealDirective,
     RouterLink,
+    SeasonPreloadDirective,
   ],
   templateUrl: './next-chapter.component.html',
   styleUrl: './next-chapter.component.scss',
 })
 export class NextChapterComponent {
   readonly previous = input.required<FicheRef | null>();
-  /** Null for the last season. */
   readonly next = input.required<FicheRef | null>();
+  /** Nothing comes after this season: without it, `next` can also be a season that is not known. */
+  readonly isLast = input(false);
+  readonly isOpen = input(false);
   /** Those of the season that ends. */
   readonly players = input<readonly FicheRef[]>([]);
 

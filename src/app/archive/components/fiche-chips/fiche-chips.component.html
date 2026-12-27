@@ -1,4 +1,4 @@
-<ul>
+<ul [class.short]="short()">
   @for (fiche of fiches(); track fiche.id) {
     <li [class.folded-on-phone]="isFolded() && $index >= maxOnPhone">
       <app-fiche-link class="stretched" [fiche]="fiche" />
@@ -6,5 +6,5 @@
   }
 </ul>
 @if (isFolded()) {
-  <button type="button" (click)="unfold(expanded)">{{ showAll() }}</button>
+  <button type="button" [class.short]="short()" (click)="unfold(expanded)">{{ showAll() }}</button>
 }

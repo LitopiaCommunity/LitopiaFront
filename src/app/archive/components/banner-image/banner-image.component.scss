@@ -25,7 +25,7 @@ a {
 
   position: absolute;
   right: 0.75rem;
-  bottom: 0.75rem;
+  bottom: calc(var(--ground-height, 0px) + 0.5rem);
   z-index: 1;
   padding: 0 1rem;
   border: 1px solid var(--litopia-outline);
@@ -86,7 +86,7 @@ a {
 
   a {
     right: max(1rem, 50% - 584px);
-    bottom: 2.75rem;
+    bottom: calc(var(--ground-height, 1.75rem) + 1rem);
   }
 }
 
@@ -116,7 +116,7 @@ a {
       // Whole at once: the mask does the rest
       transition: none;
       animation: load-blocks var(--motion-slow) step-end;
-      mask-size: 128px 128px;
+      mask-size: 320px 320px;
     }
 
     @keyframes load-blocks {

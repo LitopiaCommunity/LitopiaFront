@@ -3,7 +3,7 @@
     <app-archive-image [path]="fiche.thumb" [season]="seasonOf(fiche)" />
     <p>
       <span class="label">← Saison précédente</span>
-      <a [routerLink]="pathOf(fiche)">{{ typeset(fiche.name) }}</a>
+      <a [routerLink]="pathOf(fiche)" [appSeasonPreload]="fiche.slug">{{ typeset(fiche.name) }}</a>
       <span class="label">{{ typeset(refDetail(fiche)) }}</span>
     </p>
   </div>
@@ -15,7 +15,7 @@
       <span class="label"
         >Saison suivante · {{ typeset(refDetail(fiche)) }}</span
       >
-      <a [routerLink]="pathOf(fiche)">{{ typeset(fiche.name) }}</a>
+      <a [routerLink]="pathOf(fiche)" [appSeasonPreload]="fiche.slug">{{ typeset(fiche.name) }}</a>
       <div class="returning" [class.known]="sentence()">
         <span class="heads" aria-hidden="true">
           @for (player of heads(); track player.id) {
@@ -26,14 +26,14 @@
       </div>
     </div>
   </div>
-} @else {
+} @else if (isLast()) {
   <div class="next last" appReveal>
     <div class="text">
       <span class="label">Et maintenant&nbsp;?</span>
       <a [routerLink]="storyPath">L’histoire continue</a>
       <p>
-        Cette saison est la dernière, et elle est toujours ouverte. Les
-        chroniques racontent tout ce qui l’a précédée.
+        {{ isOpen() ? 'Cette saison est la dernière, et elle est toujours ouverte.' : 'Cette saison est la dernière.' }}
+        Les chroniques racontent tout ce qui l’a précédée.
       </p>
     </div>
   </div>

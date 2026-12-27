@@ -6,12 +6,15 @@ import {
   effect,
   inject,
   input,
+  untracked,
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
 import { Media, PlaceSeason } from '../../../apis/archive-api';
 import { FooterComponent } from '../../../layout/footer/footer.component';
+import { SurpriseButtonComponent } from '../../../layout/surprise-button/surprise-button.component';
 import { VisitedPages } from '../../../utils/visited-pages.service';
+import { FicheChange } from '../../archive-page';
 import { typeset } from '../../french-text';
 import { PageSeason } from '../../season-cards.service';
 import { SEASON_COLORS } from '../../season-colors';
@@ -20,9 +23,11 @@ import { BadgeComponent, BadgeTone } from '../badge/badge.component';
 import { BannerImageComponent } from '../banner-image/banner-image.component';
 import { FicheContentsComponent } from '../fiche-contents/fiche-contents.component';
 import { FicheSectionComponent } from '../fiche-section/fiche-section.component';
+import { TerrainComponent } from '../terrain/terrain.component';
 
 /**
  * The frame of every page of the archive. It takes, between its tags:
+ * - `ficheGround`: a terrain that tells something, in the place of the one under the picture;
  * - `ficheIntro`: what follows the first words of the fiche;
  * - `ficheImage`: the main image, at the top of the infobox;
  * - `ficheInfobox`: the infobox, on the right (under the introduction on a phone);
@@ -40,10 +45,16 @@ import { FicheSectionComponent } from '../fiche-section/fiche-section.component'
     FooterComponent,
     NgTemplateOutlet,
     RouterLink,
+    SurpriseButtonComponent,
+    TerrainComponent,
   ],
   templateUrl: './fiche-layout.component.html',
   styleUrl: './fiche-layout.component.scss',
-  host: { '[style.--season-color]': 'seasonColor()' },
+  host: {
+    '[style.--season-color]': 'seasonColor()',
+    '[class.leaving]': 'change.isPending()',
+    '[class.arriving]': 'isArriving',
+  },
 })
 export class FicheLayoutComponent {
   readonly title = input.required<string>();
@@ -63,6 +74,9 @@ export class FicheLayoutComponent {
   /** Gives its colour to the page. */
   readonly season = input<PlaceSeason | null>(null);
 
+  protected readonly change = inject(FicheChange);
+  /** Decided once: the page fades in when it takes the place of another one. */
+  protected readonly isArriving = untracked(this.change.isReplacing);
   private readonly router = inject(Router);
   private readonly visitedPages = inject(VisitedPages);
 

@@ -1,0 +1,104 @@
+@use "src/app/archive/surfaces" as surfaces;
+@use "src/app/motion/motion" as motion;
+
+:host {
+  display: flex;
+  height: var(--ground-height);
+  position: relative;
+  pointer-events: none;
+}
+
+svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  shape-rendering: crispEdges;
+
+  // Block after block, when the page opens
+  @include motion.allowed {
+    animation: rise var(--motion-slow) steps(9);
+  }
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+.turf {
+  fill: var(--season-color, var(--litopia-primary));
+}
+
+// The page itself, that rises into the picture
+.soil {
+  fill: color-mix(
+    in srgb,
+    var(--season-color, transparent) 5%,
+    var(--litopia-background)
+  );
+}
+
+button {
+  display: none;
+}
+
+@include motion.on-computer {
+  button {
+    display: block;
+    flex: 1;
+    position: relative;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    pointer-events: auto;
+    cursor: pointer;
+
+    &:disabled {
+      cursor: default;
+    }
+
+    &:hover:enabled {
+      background: linear-gradient(
+        0deg,
+        color-mix(in srgb, var(--season-color) 55%, transparent),
+        transparent
+      );
+    }
+  }
+
+  span {
+    @include surfaces.on-picture;
+
+    position: absolute;
+    // On the ground, not on the title of the page
+    bottom: 0.4rem;
+    z-index: 1;
+    left: 50%;
+    padding: 0.25rem 0.75rem;
+    border-radius: 6px;
+    background-color: surfaces.veil(88%);
+    font: 500 0.8rem/1.5 "Poppins", sans-serif;
+    white-space: nowrap;
+    transform: translateX(-50%);
+    visibility: hidden;
+  }
+
+  button:hover:enabled span {
+    visibility: visible;
+  }
+
+  // They stay in the window
+  button:nth-of-type(-n + 2) span {
+    left: 0.5rem;
+    transform: none;
+  }
+
+  button:nth-last-of-type(-n + 2) span {
+    right: 0.5rem;
+    left: auto;
+    transform: none;
+  }
+}

@@ -201,6 +201,7 @@ a {
 
   .next {
     display: block;
+    min-height: 0;
     padding-top: 9rem;
 
     app-archive-image {
@@ -232,5 +233,10 @@ a {
 
   .last {
     padding-top: 0;
+  }
+
+  // The heads and three lines; before they are known, the room of the sentence of most seasons
+  .returning {
+    min-height: 6.75rem;
   }
 }

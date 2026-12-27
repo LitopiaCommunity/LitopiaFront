@@ -7,7 +7,7 @@
   />
   <div class="text" aria-live="polite">
     <p class="date">
-      <strong>Le saviez-vous&nbsp;?</strong> {{ typeset(ficheDate(anecdote)) }}
+      <strong>{{ typeset(label()) }}</strong> {{ typeset(ficheDate(anecdote)) }}
     </p>
     <a [routerLink]="path()">{{ typeset(anecdote.title) }}</a>
     <p>{{ typeset(anecdote.summary ?? '') }}</p>
