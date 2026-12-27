@@ -62,8 +62,10 @@ L'archive met jusqu'à une minute à démarrer. Sa première recherche de skins 
 `src/app/map/` montre les mondes des saisons passées avec le moteur BlueMap. Leurs tuiles viennent de `https://bluemap.litopia.fr/archive/`, qui n'accepte que litopia.fr et `http://localhost:4321` : en développement, `ng serve` et `local-archive` les relaient sous `/bluemap-archive/`. Avec le site construit, ajouter `MAP_ARCHIVE_URL=http://localhost:4341/bluemap-archive`.
 
 - `<app-place-map [views] [poster] [name]>` montre un lieu : son image, puis la 3D à la demande. `start="auto"` la lance seule sur un ordinateur, après un premier geste.
+- Avec `start="auto"` ou `"now"`, un lieu ne s'ouvre seul qu'une fois : après une panne ou « Revenir à l’image », il faut en choisir un autre, ou cliquer.
 - Le moteur (1,3 Mo) n'est chargé qu'à la première carte ouverte. Une seule carte vit à la fois.
-- `MAP_3D=off` éteint toutes les cartes 3D : les images restent.
+- `MAP_3D=off` (ou `false`, `0`, `no`) éteint toutes les cartes 3D : les images restent.
+- Une page cachée du menu (`isHidden`, dans `navigation.ts`) n'est pas dans le plan du site non plus.
 
 ### Les pages de l'archive
 

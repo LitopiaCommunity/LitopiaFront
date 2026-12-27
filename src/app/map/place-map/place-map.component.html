@@ -1,4 +1,5 @@
-<div class="poster">
+<!-- Under the map, its links and its texts are out of reach -->
+<div class="poster" [attr.inert]="state() === 'live' ? '' : null">
   <ng-content select="[mapPoster]">
     <app-archive-image
       [path]="poster()"
@@ -55,8 +56,8 @@
           @if (isTouch()) {
             Un doigt déplace la carte, deux doigts la tournent et l’approchent.
           } @else {
-            Glisser déplace la carte, le clic droit la tourne, la molette
-            l’approche. Échap rend la caméra.
+            Glisser ou presser les flèches déplace la carte, le clic droit la
+            tourne, la molette l’approche. Échap rend la caméra.
           }
         </p>
       }

@@ -12,18 +12,21 @@ export interface FreezableMap {
 @Injectable({ providedIn: 'root' })
 export class LiveMap {
   private current?: FreezableMap;
+  /** Settled once every map that had to go is gone. */
+  private departures: Promise<unknown> = Promise.resolve();
 
   get isTaken(): boolean {
     return !!this.current;
   }
 
-  /** Resolves once the previous map is gone. */
+  /** Resolves once the previous maps are gone. */
   async take(map: FreezableMap): Promise<void> {
     const previous = this.current;
     this.current = map;
-    if (previous !== map) {
-      await previous?.freeze();
+    if (previous && previous !== map) {
+      this.departures = Promise.all([this.departures, previous.freeze()]);
     }
+    await this.departures;
   }
 
   release(map: FreezableMap) {

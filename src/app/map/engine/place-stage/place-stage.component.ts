@@ -8,6 +8,7 @@ import {
   input,
   linkedSignal,
   output,
+  signal,
   untracked,
   viewChild,
 } from '@angular/core';
@@ -17,11 +18,16 @@ import {
   BluemapMapComponent,
   BluemapRendering,
 } from '@litopiacommunity/bluemap-angular';
+import type { ColorValue } from '@litopiacommunity/bluemap-core';
 import { Motion } from '../../../motion/motion.service';
 import { eyeOfCamera, flightOver, targetOf } from '../camera-path';
+import { listenToKeys } from '../map-keys';
 import type { PlaceScene } from '../place-scene';
 
-/** In blocks. The relief is what weighs most, and a small view hardly shows what is far. */
+/**
+ * In blocks. What is far hardly shows in a small view, and a relief of 1000 would weigh 8 MB more. With 500,
+ * the engine 0.4.0 forgets the tiles of the relief on the north side: coarser ones stand in for them.
+ */
 const COMPUTER_VIEW = { relief: 500, details: 128, pixelRatio: 1.5 };
 const PHONE_VIEW = { relief: 500, details: 96, pixelRatio: 1 };
 /** What a Galaxy S9+ can draw and keep, measured in LitopiaElytra. */
@@ -38,6 +44,9 @@ const FLIGHT = 2_200;
 /** In blocks: farther, the flight goes over the mountains, and takes longer. */
 const FAR = 250;
 const LONG_FLIGHT = 4_000;
+
+/** How bright the void is, next to the sky. */
+const FAR_LIGHT = 0.4;
 
 /** Someone who explores looks at the ground in front of him, not at the sky. */
 const EXPLORING = { distance: 40, highestAngle: 1.3 };
@@ -86,6 +95,12 @@ export class PlaceStageComponent {
   protected readonly view = this.isPhone ? PHONE_VIEW : COMPUTER_VIEW;
   protected readonly rendering = this.isPhone ? PHONE_LIMITS : undefined;
 
+  /**
+   * The void of the maps is black: a line at the horizon, and a hole where the relief ends. This one looks
+   * like a sea, far away. It never goes back to undefined: the engine would start again.
+   */
+  protected readonly voidColor = signal<ColorValue | undefined>(undefined);
+
   /** The camera is where the scene starts: true for a map that has just opened. */
   private isInPlace = false;
   /** Counts the movements: a flight that ends too late starts nothing. */
@@ -109,17 +124,23 @@ export class PlaceStageComponent {
     });
   }
 
-  /** What is on the screen now; null when there is nothing to keep. */
+  /** What is on the screen now; null when there is nothing to keep, or out of the window. */
   async snapshot(timeout: number): Promise<string | null> {
-    return this.isReady() ? this.map().snapshot({ timeoutMs: timeout }) : null;
+    return this.isReady() && this.isInSight()
+      ? this.map().snapshot({ timeoutMs: timeout })
+      : null;
   }
 
-  protected onMapLoaded() {
+  protected onMapLoaded({ skyColor }: { skyColor: ColorValue }) {
+    this.voidColor.set(farAway(skyColor));
+    const mapId = this.mapId();
     clearTimeout(this.tilesTimer);
-    this.tilesTimer = setTimeout(
-      () => this.hasWaited.set(true),
-      WAIT_FOR_TILES,
-    );
+    this.tilesTimer = setTimeout(() => {
+      // Another map may have taken its place, and has just begun to wait
+      if (mapId === this.mapId()) {
+        this.hasWaited.set(true);
+      }
+    }, WAIT_FOR_TILES);
   }
 
   protected onIdle({ loaded }: { loaded: number }) {
@@ -184,6 +205,7 @@ export class PlaceStageComponent {
   private async moveTo(scene: PlaceScene, isExploring: boolean) {
     const movement = ++this.movement;
     const map = this.map();
+    listenToKeys(this.element, isExploring);
     if (isExploring) {
       this.isInPlace = false;
       map.stopDrive();
@@ -238,6 +260,11 @@ export class PlaceStageComponent {
       });
     });
   }
+}
+
+/** Not the colour of the sky itself: under the water of the detailed tiles, the void would shine. */
+function farAway({ r, g, b }: ColorValue): ColorValue {
+  return { r: r * FAR_LIGHT, g: g * FAR_LIGHT, b: b * FAR_LIGHT };
 }
 
 function isFar(from: BluemapCamera, to: BluemapCamera): boolean {

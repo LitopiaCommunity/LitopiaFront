@@ -38,6 +38,9 @@ import { VisitorGesture } from '../visitor-gesture';
  * - `auto`: by itself too, for a computer that has seen the picture for a second and whose visitor has
  *   already moved. Never when he saves his data or asked for less motion;
  * - `now`: as soon as there is a place to show. For a page where the visitor has just chosen it.
+ *
+ * With `auto` and `now`, each place opens once: after a failure or « Revenir à l’image », the picture stays
+ * until the page shows another place.
  */
 export type PlaceMapStart = 'click' | 'auto' | 'now';
 
@@ -53,7 +56,8 @@ const SNAPSHOT_TIME = 300;
  * JavaScript or WebGL, when the maps are turned off, and for a place without a map. It takes the width of
  * its parent, in 16/10: the page can give it another `aspect-ratio` or a height.
  *
- * Its own picture can go between its tags, marked `mapPoster`, in the place of `poster`.
+ * Its own picture can go between its tags, marked `mapPoster`, in the place of `poster`. Not inside an `@if`:
+ * even false, it counts as a picture, and `poster` does not come.
  */
 @Component({
   selector: 'app-place-map',
@@ -124,8 +128,10 @@ export class PlaceMapComponent implements FreezableMap {
 
   private readonly isLookedAt = signal(false);
   private readonly wantsAuto = signal(false);
-  /** Whether it already opened by itself: closed by the visitor, it stays so. */
+  /** Whether this place was already opened: it does not open again by itself. */
   private hasStarted = false;
+  /** Its last picture is being taken, then its map goes. */
+  private isFreezing = false;
 
   private readonly scene = signal<PlaceScene | null>(null);
   private stage?: ComponentRef<PlaceStageComponent>;
@@ -139,7 +145,8 @@ export class PlaceMapComponent implements FreezableMap {
       untracked(() => this.follow(view));
     });
     effect(() => {
-      if (this.canOpen() && this.shouldStart()) {
+      // Read here too: another place, even with the same map and the same settings, is another start
+      if (this.view() && this.canOpen() && this.shouldStart()) {
         untracked(() => this.startByItself());
       }
     });
@@ -153,6 +160,7 @@ export class PlaceMapComponent implements FreezableMap {
       return;
     }
     const run = ++this.run;
+    this.hasStarted = true;
     this.currentState.set('loading');
     await this.liveMap.take(this);
     await this.show(view, run);
@@ -165,10 +173,16 @@ export class PlaceMapComponent implements FreezableMap {
     this.currentState.set('picture');
   }
 
-  /** Another map opens: this one leaves the last thing it has shown. */
+  /**
+   * Another map opens: this one leaves the last thing it has shown. Out of the window, the engine draws
+   * nothing: the first picture then comes back.
+   */
   async freeze(): Promise<void> {
     const run = ++this.run;
-    const picture = await this.stage?.instance.snapshot(SNAPSHOT_TIME);
+    this.isFreezing = true;
+    const picture = await this.stage?.instance
+      .snapshot(SNAPSHOT_TIME)
+      .catch(() => null);
     if (run === this.run) {
       this.remove();
       this.stillPicture.set(picture ?? null);
@@ -245,6 +259,7 @@ export class PlaceMapComponent implements FreezableMap {
 
   private remove() {
     this.run++;
+    this.isFreezing = false;
     this.stage?.destroy();
     this.stage = undefined;
     this.scene.set(null);
@@ -257,11 +272,10 @@ export class PlaceMapComponent implements FreezableMap {
     this.isExploring.set(false);
     if (!view) {
       this.close();
-    } else if (this.isOpen()) {
+    } else if (this.isOpen() && !this.isFreezing) {
       void this.show(view, ++this.run);
     } else {
-      this.stillPicture.set(null);
-      this.currentState.set('picture');
+      this.close();
       this.hasStarted = false;
     }
   }
@@ -286,7 +300,6 @@ export class PlaceMapComponent implements FreezableMap {
     // Two views of the same page do not take the map from each other
     const isFree = this.start() === 'now' || !this.liveMap.isTaken;
     if (!this.hasStarted && isFree) {
-      this.hasStarted = true;
       void this.open();
     }
   }

@@ -5,6 +5,11 @@
   position: relative;
   // Its room is kept from the start: the map takes the place of the picture
   aspect-ratio: 16 / 10;
+  // On a phone, the buttons and the hint would hide most of it
+  @media screen and (max-width: 480px) {
+    aspect-ratio: 4 / 3;
+  }
+
   overflow: hidden;
   border-radius: surfaces.$radius;
   background-color: surfaces.$no-picture;
@@ -19,6 +24,8 @@
 }
 
 .poster {
+  // What the picture puts above itself, as « Voir l’image », stays under the map
+  isolation: isolate;
   --image-height: 100%;
   --image-radius: 0;
 

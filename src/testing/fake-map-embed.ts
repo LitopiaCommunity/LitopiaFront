@@ -10,6 +10,8 @@ import type {
 
 type Listener = (event: never) => void;
 
+const SKY_COLOR = { r: 0.5, g: 0.7, b: 1 };
+
 /** The map engine without WebGL nor network: it records what it is asked for, and says what a test tells it. */
 export class FakeMapEmbed {
   mapId: string;
@@ -26,9 +28,13 @@ export class FakeMapEmbed {
   snapshot = vi.fn(async () => 'data:image/jpeg;base64,');
 
   readonly session = {
-    getSnapshot: () => ({ ...createEmptyRuntimeState(), diagnostics: [] }),
+    getSnapshot: () => ({
+      ...createEmptyRuntimeState(),
+      diagnostics: [],
+      map: { id: this.mapId, skyColor: SKY_COLOR },
+    }),
     subscribe: () => () => undefined,
-    patchConfig: async () => undefined,
+    patchConfig: vi.fn(async () => undefined),
   };
 
   private camera: BluemapCamera;
