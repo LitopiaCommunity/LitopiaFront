@@ -5,8 +5,9 @@ import {
 } from '../../apis/archive-api';
 
 /**
- * What the archive is expected to publish about the groups: v1/pages/factions.json, and the links
- * between groups on the page of each of them. To be replaced by the generated client once it has them.
+ * What the charts of the groups need. These are the names and the shapes of the archive 0.10.0
+ * (v1/pages/factions.json, and `ties` on the page of a group), without what the charts do not read. To be
+ * replaced by the generated client once it has them; null is then only for `factionsFromCards`.
  */
 
 export interface FactionsView {
@@ -43,18 +44,10 @@ export interface FactionPlayer {
   /** The seasons when he played. */
   seasons: PlaceSeason[];
   eventCount: number | null;
-  /** The group he followed the longest. Null: none is known. */
-  group: string | null;
-  /**
-   * His side of each season: among his groups of the time, the one he followed the longest, the staff
-   * last. Null: the archive does not say.
-   */
-  seasonGroups: PlayerSeasonGroup[] | null;
-}
-
-export interface PlayerSeasonGroup {
-  season: PlaceSeason;
-  group: string;
+  /** The group he followed the longest; the staff only counts without any other. Null: none is known. */
+  mainGroup: string | null;
+  /** The same, season by season; without those when he had none. Null: the archive does not say. */
+  groupBySeason: Partial<Record<PlaceSeason, string>> | null;
 }
 
 /** What links two groups. It reads « `from` est allié de `to` », « `from` succède à `to` »… */
@@ -66,18 +59,12 @@ export interface GroupTie {
   directed: boolean;
   seasons: PlaceSeason[];
   /** What happened between them, one sentence per episode. */
-  notes: string[];
-}
-
-/** The events that the group of the page shares with another one, the most important first. */
-export interface CommonEvents {
-  group: string;
-  /** Their ids: their cards are already in the page of the group. */
+  notes: GroupTieNote[];
+  /** The events that they share, the most important first. */
   events: string[];
 }
 
-/** What the page of a group is expected to say about its ties (GroupPage). */
-export interface GroupLinks {
-  ties: GroupTie[];
-  commonEvents: CommonEvents[];
+export interface GroupTieNote {
+  text: string;
+  seasons: PlaceSeason[];
 }

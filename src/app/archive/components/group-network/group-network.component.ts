@@ -15,11 +15,7 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Observable } from 'rxjs';
 import { EventCard, PlaceSeason } from '../../../apis/archive-api';
-import {
-  CommonEvents,
-  GroupTie,
-  NamedGroup,
-} from '../../factions/factions-view';
+import { GroupTie, NamedGroup } from '../../factions/factions-view';
 import { counted, typeset } from '../../french-text';
 import { eventRef } from '../../refs';
 import { SeasonCard } from '../../season-cards.service';
@@ -72,9 +68,7 @@ export class GroupNetworkComponent {
   /** At least those that the ties name, and the one in the middle. */
   readonly groups = input.required<readonly NamedGroup[]>();
   readonly ties = input.required<readonly GroupTie[]>();
-  /** The events that the group in the middle shares with the others. */
-  readonly common = input<readonly CommonEvents[]>([]);
-  /** The events of the group in the middle. */
+  /** The events of the group in the middle: the ties only give the ids of those it shares. */
   readonly events = input<readonly EventCard[]>([]);
   /** All the seasons, in their order. */
   readonly seasons = input.required<readonly SeasonCard[]>();
@@ -129,13 +123,7 @@ export class GroupNetworkComponent {
     };
     const isStar = !!centre && this.mode() === 'neighbours';
     const groups = isStar
-      ? neighbourhood(
-          centre,
-          network,
-          this.common(),
-          this.events(),
-          this.season(),
-        )
+      ? neighbourhood(centre, network, this.events(), this.season())
       : linkedGroups(centre, network);
     const ties = tiesBetween(groups, network.ties);
     if (ties.length === 0) {

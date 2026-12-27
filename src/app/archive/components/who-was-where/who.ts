@@ -56,7 +56,7 @@ export function seasonChoices(
   players: readonly FactionPlayer[],
   seasons: readonly SeasonCard[],
 ): TypeChoice<PlaceSeason>[] {
-  if (!players.some(({ seasonGroups }) => seasonGroups?.length)) {
+  if (!players.some(({ groupBySeason }) => groupBySeason)) {
     return [];
   }
   return seasons
@@ -69,21 +69,15 @@ export function seasonChoices(
 }
 
 function wasThere(
-  { seasons, seasonGroups }: FactionPlayer,
+  { seasons, groupBySeason }: FactionPlayer,
   season: PlaceSeason,
 ): boolean {
-  return (
-    seasons.includes(season) ||
-    !!seasonGroups?.some((membership) => membership.season === season)
-  );
+  return seasons.includes(season) || !!groupBySeason?.[season];
 }
 
 function groupIdOf(
-  { group, seasonGroups }: FactionPlayer,
+  { mainGroup, groupBySeason }: FactionPlayer,
   season: PlaceSeason | null,
 ): string | null {
-  if (!season) {
-    return group;
-  }
-  return seasonGroups?.find((one) => one.season === season)?.group ?? null;
+  return (season ? groupBySeason?.[season] : mainGroup) ?? null;
 }

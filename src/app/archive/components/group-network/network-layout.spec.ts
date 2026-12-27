@@ -120,7 +120,7 @@ describe('la place des groupes liés', () => {
 
   it('tient les vraies alliances de chaque groupe', () => {
     for (const { id } of FACTIONS.groups) {
-      const groups = neighbourhood(id, FACTIONS, [], [], null).map(
+      const groups = neighbourhood(id, FACTIONS, [], null).map(
         ({ group, name }) => ({ id: group.id, name }),
       );
       const lines = FACTIONS.ties.filter(

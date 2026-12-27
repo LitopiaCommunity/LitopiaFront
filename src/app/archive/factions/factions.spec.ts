@@ -49,7 +49,8 @@ describe('les relations entre groupes', () => {
         type: 'allie',
         directed: false,
         seasons: ['s4', 's5'],
-        notes: ['Oui.'],
+        notes: [{ text: 'Oui.', seasons: ['s4'] }],
+        events: [],
       },
     ]);
   });
@@ -88,7 +89,6 @@ describe('les relations entre groupes', () => {
     const named = network.groups.map(({ id }) => id);
 
     expect(network.ties.length).toBeGreaterThan(5);
-    expect(network.common).toEqual([]);
     for (const { from, to } of network.ties) {
       expect(named).toContain(from);
       expect(named).toContain(to);
@@ -97,10 +97,7 @@ describe('les relations entre groupes', () => {
 
   it('préfère ce que l’archive prépare', () => {
     const ties = FACTIONS.ties.slice(0, 1);
-    const commonEvents = [{ group: 'xilidia', events: ['j29'] }];
-    const network = groupPageNetwork({ ...GROUPS.rich, ties, commonEvents });
-    expect(network.ties).toBe(ties);
-    expect(network.common).toBe(commonEvents);
+    expect(groupPageNetwork({ ...GROUPS.rich, ties }).ties).toBe(ties);
   });
 });
 
@@ -122,7 +119,10 @@ describe('les données des groupes', () => {
   it('viennent de leur vue', () => {
     const { factions, seen } = load();
     factions.flush(FACTIONS);
-    expect(seen.view).toEqual(FACTIONS);
+    expect(seen.view?.ties).toEqual(FACTIONS.ties);
+    // Neither the summaries nor the pictures: the page would carry them twice
+    expect(Object.keys(seen.view!)).toEqual(['groups', 'players', 'ties']);
+    expect(seen.view?.groups[0]).not.toHaveProperty('summary');
   });
 
   it('se contentent des listes tant que la vue n’existe pas', () => {
@@ -137,8 +137,8 @@ describe('les données des groupes', () => {
     expect(seen.view?.groups[0].seasons[0].eventCount).toBeNull();
     expect(seen.view?.players[0]).toMatchObject({
       mcUuid: 'uuid',
-      group: 'likorp',
-      seasonGroups: null,
+      mainGroup: 'likorp',
+      groupBySeason: null,
     });
   });
 

@@ -26,6 +26,7 @@ export class FactionsLoader {
         freshRequest(),
       )
       .pipe(
+        map(lightened),
         catchError((error: unknown) =>
           error instanceof HttpErrorResponse && error.status === 404
             ? this.fromCards()
@@ -40,4 +41,22 @@ export class FactionsLoader {
       this.archive.getPlayerCards('body', false, freshRequest()),
     ]).pipe(map(([groups, players]) => factionsFromCards(groups, players)));
   }
+}
+
+/** Only what the charts read: the server hands it over inside the page. */
+function lightened({ groups, players, ties }: FactionsView): FactionsView {
+  return {
+    groups: groups.map(({ id, slug, name, type, seasons }) => ({
+      id,
+      slug,
+      name,
+      type,
+      seasons: seasons.map(({ season, eventCount }) => ({
+        season,
+        eventCount,
+      })),
+    })),
+    players,
+    ties,
+  };
 }

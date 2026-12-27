@@ -126,7 +126,7 @@ describe('qui était où', () => {
 
   it('donne le groupe le plus suivi, ou celui de la saison', () => {
     expect(nameAndGroup(playersOf(players, groups, null), 'mrsolarius')).toBe(
-      'Litodieux',
+      "Alliance d'Elendil",
     );
     expect(nameAndGroup(playersOf(players, groups, 's5'), 'mrsolarius')).toBe(
       'Union Litopiste',
@@ -142,7 +142,7 @@ describe('qui était où', () => {
   it('ne propose pas de saison quand l’archive ne dit rien des époques', () => {
     const unknown: FactionPlayer[] = players.map((player) => ({
       ...player,
-      seasonGroups: null,
+      groupBySeason: null,
     }));
     expect(seasonChoices(unknown, SEASONS)).toEqual([]);
     expect(seasonChoices(players, SEASONS)).toHaveLength(14);
@@ -154,8 +154,12 @@ describe('qui était où', () => {
       groups,
       seasons: SEASONS,
     });
-    expect(element.querySelectorAll('.players > li')).toHaveLength(210);
-    expect(element.querySelectorAll('.folded')).toHaveLength(210 - 48);
+    expect(element.querySelectorAll('.players > li')).toHaveLength(
+      players.length,
+    );
+    expect(element.querySelectorAll('.folded')).toHaveLength(
+      players.length - 48,
+    );
 
     buttonOf(element, 'S4').click();
     fixture.detectChanges();
@@ -179,7 +183,6 @@ describe('les alliances d’un groupe', () => {
     centre: 'likorp',
     groups,
     ties,
-    common: [{ group: 'xilidia', events: [events[0].id, events[2].id] }],
     events,
     seasons: SEASONS,
   };
@@ -187,14 +190,14 @@ describe('les alliances d’un groupe', () => {
     texts(element, '.groups a, .groups strong');
 
   it('met le groupe au centre et ses voisins autour, les plus proches d’abord', () => {
-    const around = neighbourhood('likorp', { groups, ties }, [], [], null);
+    const around = neighbourhood('likorp', { groups, ties }, [], null);
     expect(around.map(({ group, detail }) => [group.id, detail])).toEqual([
       ['likorp', 'Corporation'],
       ['litodieux', 'allié, rival'],
       ['xilidia', 'allié'],
       ['sus-society', 'allié'],
+      ['royaume-de-la-montagne', 'membre, filiale'],
       ['confrerie-de-la-patoune', 'filiale'],
-      ['royaume-de-la-montagne', 'filiale'],
       ['village-de-kirova', 'scission'],
       ['union-litopiste', 'rival, ennemi'],
     ]);
@@ -215,9 +218,9 @@ describe('les alliances d’un groupe', () => {
         `.events a[href="/evenements/${events[0].slug}"]`,
       ),
     ).toHaveLength(1);
-    expect(element.querySelectorAll('.list > [data-type]')).toHaveLength(9);
+    expect(element.querySelectorAll('.list > [data-type]')).toHaveLength(10);
     expect(texts(element, '.list .names')).toContain(
-      'LICorp · filiale de · Royaume de la Montagne S4',
+      'LICorp · membre de · Royaume de la Montagne S4',
     );
     // Without a way to load them, there is no choice
     expect(element.querySelector('.modes')).toBeNull();
@@ -239,8 +242,8 @@ describe('les alliances d’un groupe', () => {
   it('raconte ce que l’on désigne', () => {
     const { fixture, element } = render(GroupNetworkComponent, inputs);
     // Before that, the groups that share the most events
-    expect(clean(element.querySelector('.story')?.textContent)).toContain(
-      '2 événements en commun',
+    expect(clean(element.querySelector('.story')?.textContent)).toMatch(
+      /Union Litopiste.*\d événements en commun/,
     );
 
     element
@@ -249,7 +252,7 @@ describe('les alliances d’un groupe', () => {
     fixture.detectChanges();
 
     expect(clean(element.querySelector('.story')?.textContent)).toContain(
-      'LICorp · scission · Village de Kirova',
+      'Village de Kirova · issu d’une scission de · LICorp',
     );
     expect(
       element.querySelector('g:not(.faded)')?.getAttribute('data-type'),

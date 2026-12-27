@@ -24,8 +24,8 @@ export function factionsFromCards(
       mcUuid: mcUuids[0] ?? null,
       seasons,
       eventCount: null,
-      group,
-      seasonGroups: null,
+      mainGroup: group,
+      groupBySeason: null,
     })),
     ties: [],
   };

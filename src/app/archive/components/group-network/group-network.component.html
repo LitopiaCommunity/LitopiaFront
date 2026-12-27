@@ -162,7 +162,7 @@
           <strong>{{ typeset(sentence.to.name) }}</strong>
           &ngsp;<span class="seasons">{{ sentence.seasons }}</span>
           @if (sentence.tie.notes[0]; as note) {
-            <span class="note">{{ typeset(note) }}</span>
+            <span class="note">{{ typeset(note.text) }}</span>
           }
         </p>
       }
@@ -191,7 +191,7 @@
               &ngsp;<span class="seasons">{{ sentence.seasons }}</span>
             </p>
             @for (note of sentence.tie.notes; track $index) {
-              <p>{{ typeset(note) }}</p>
+              <p>{{ typeset(note.text) }}</p>
             }
           </li>
         }

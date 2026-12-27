@@ -3,7 +3,7 @@ import type { Line } from './network-layout';
 
 const ROUNDS = 240;
 /** They start from as many places, and the clearest drawing is kept. */
-const STARTS = 10;
+const STARTS = 5;
 /** How long a line wants to be, and how strongly. */
 const LINE_LENGTH = 150;
 const PULL = 0.05;
@@ -23,6 +23,8 @@ const FAMILY_GAP = 26;
 const GOLDEN_ANGLE = 2.39996;
 /** A line under the name of another group is much worse than two lines that cross. */
 const HIDDEN_LINE = 6;
+/** Between two drawings that are as clear, the one with the shortest lines. */
+const LENGTH_COST = 1 / 400;
 /** The groups of a small family stand side by side, two families by row. */
 const COLUMNS = 2;
 
@@ -115,9 +117,11 @@ function spread(
   const pairs = pairsOf(family, lines);
   let best: Spot[] = [];
   let lowest = Infinity;
-  for (let start = 0; start < STARTS && lowest > 0; start++) {
+  for (let start = 0; start < STARTS; start++) {
     const turn = (2 * Math.PI * start) / STARTS;
     const spots = settle(family, pairs, format, turn);
+    untangle(family, pairs, spots);
+    setApart(family, spots, format);
     const score = confusionOf(family, pairs, spots);
     if (score < lowest) {
       [best, lowest] = [spots, score];
@@ -175,13 +179,45 @@ function settle(
     });
     separate(family, spots, width, nodeWidth);
   }
-  // Without any force any more: nothing overlaps in the end
-  for (let round = 0; round < ROUNDS; round++) {
-    if (!separate(family, spots, width, nodeWidth)) {
-      break;
-    }
-  }
   return spots;
+}
+
+/** Two groups change places as long as the drawing becomes clearer. */
+function untangle(
+  family: readonly Sized[],
+  pairs: readonly Pair[],
+  spots: Spot[],
+) {
+  const swap = (i: number, j: number) =>
+    ([spots[i], spots[j]] = [spots[j], spots[i]]);
+  let score = confusionOf(family, pairs, spots);
+  let isBetter = true;
+  while (isBetter) {
+    isBetter = false;
+    eachPair(family.length, (i, j) => {
+      swap(i, j);
+      const swapped = confusionOf(family, pairs, spots);
+      // A little less would only be a rounding, and could go on for ever
+      if (swapped < score - 0.01) {
+        score = swapped;
+        isBetter = true;
+      } else {
+        swap(i, j);
+      }
+    });
+  }
+}
+
+/** Without any force any more: nothing overlaps in the end. */
+function setApart(
+  family: readonly Sized[],
+  spots: Spot[],
+  { width, nodeWidth }: Format,
+) {
+  let rounds = ROUNDS;
+  while (rounds > 0 && separate(family, spots, width, nodeWidth)) {
+    rounds--;
+  }
 }
 
 function pushApart(spots: readonly Spot[], moves: Spot[]) {
@@ -234,7 +270,7 @@ function clearLines(
   }
 }
 
-/** How hard it is to follow the lines: 0 when none crosses anything. */
+/** How hard it is to follow the lines. */
 function confusionOf(
   family: readonly Sized[],
   pairs: readonly Pair[],
@@ -242,6 +278,7 @@ function confusionOf(
 ): number {
   let score = 0;
   for (const [i, j] of pairs) {
+    score += wayFrom(spots[i], spots[j]).distance * LENGTH_COST;
     family.forEach((group, k) => {
       const middle = middleOf(group, spots[k]);
       const near = nearestOn(spots[i], spots[j], middle);

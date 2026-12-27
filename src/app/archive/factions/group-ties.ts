@@ -37,14 +37,15 @@ export function tiesOf(groups: readonly Group[]): GroupTie[] {
         directed: type === 'membre-de',
         seasons: [],
         notes: [],
+        events: [],
         speaker,
       };
       ties.set(key, tie);
     }
     tie.seasons = [...new Set([...tie.seasons, ...seasons])];
     const text = note && printed(note);
-    if (text && speaker === tie.speaker && !tie.notes.includes(text)) {
-      tie.notes.push(text);
+    if (text && speaker === tie.speaker) {
+      tie.notes.push({ text, seasons: [...seasons] });
     }
   }
   return withDirections([...ties.values()], [...general, ...detailed]).map(
@@ -129,8 +130,8 @@ function withDirections(
 }
 
 function toTie(tie: GatheredTie): GroupTie {
-  const { from, to, type, directed, seasons, notes } = tie;
-  return { from, to, type, directed, seasons, notes };
+  const { from, to, type, directed, seasons, notes, events } = tie;
+  return { from, to, type, directed, seasons, notes, events };
 }
 
 function pairOf(one: string, other: string): string {

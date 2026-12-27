@@ -3,11 +3,7 @@ import {
   GroupRelationType,
   PlaceSeason,
 } from '../../../apis/archive-api';
-import {
-  CommonEvents,
-  GroupTie,
-  NamedGroup,
-} from '../../factions/factions-view';
+import { GroupTie, NamedGroup } from '../../factions/factions-view';
 import { shortGroupName } from '../../factions/group-names';
 import { enumerate } from '../../french-text';
 import { groupType } from '../../labels';
@@ -42,18 +38,25 @@ export interface TieSentence {
   seasons: string;
 }
 
+/** With only what is told of this season. */
 export function tiesOfSeason(
   ties: readonly GroupTie[],
   season: PlaceSeason | null,
 ): GroupTie[] {
-  return ties.filter(({ seasons }) => !season || seasons.includes(season));
+  return season
+    ? ties
+        .filter(({ seasons }) => seasons.includes(season))
+        .map((tie) => ({
+          ...tie,
+          notes: tie.notes.filter(({ seasons }) => seasons.includes(season)),
+        }))
+    : [...ties];
 }
 
 /** The group in the middle, then those that are linked to it, the closest first. */
 export function neighbourhood(
   centre: string,
   { groups, ties }: WholeNetwork,
-  common: readonly CommonEvents[],
   events: readonly EventCard[],
   season: PlaceSeason | null,
 ): NetworkGroup[] {
@@ -66,6 +69,11 @@ export function neighbourhood(
     .map((group) => ({
       group,
       types: typesBetween(centre, group.id, ties),
+      shared: new Set(
+        ties
+          .filter((tie) => touches(tie, centre) && touches(tie, group.id))
+          .flatMap((tie) => tie.events),
+      ),
     }))
     .filter(({ group, types }) => group.id !== centre && types.length > 0)
     .sort(
@@ -73,11 +81,11 @@ export function neighbourhood(
         tieRank(a.types[0]) - tieRank(b.types[0]) ||
         a.group.name.localeCompare(b.group.name, 'fr'),
     )
-    .map(({ group, types }) => ({
+    .map(({ group, types, shared }) => ({
       group,
       name: drawnName(group),
       detail: types.map(tieName).join(', '),
-      events: (common.find((one) => one.group === group.id)?.events ?? [])
+      events: [...shared]
         .map((id) => cards.get(id))
         .filter((event) => event !== undefined)
         .filter((event) => !season || event.season === season),
