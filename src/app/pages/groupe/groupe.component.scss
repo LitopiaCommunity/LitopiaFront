@@ -1,8 +1,26 @@
+@use "src/app/archive/components/opening-banner/room";
 @use "src/app/archive/surfaces" as surfaces;
+
+.framed {
+  @include room.beside-frame;
+}
 
 .doctrine {
   max-width: 65ch;
   margin: 1.25rem 0 0;
+}
+
+.pair {
+  @include surfaces.side-by-side;
+}
+
+app-fiche-card {
+  max-width: 24rem;
+}
+
+.only-place {
+  max-width: 70ch;
+  margin: 0.75rem 0 0;
 }
 
 .implications {
@@ -12,13 +30,8 @@
   border-left: 3px solid var(--season-color, var(--litopia-primary));
 }
 
-figure {
-  margin: 0;
-}
-
-figcaption {
-  padding: 0.5rem 1rem 0;
-  font-size: 0.85rem;
+app-picture-fan:has(+ app-gallery li) {
+  margin-bottom: 1.25rem;
 }
 
 h3 {

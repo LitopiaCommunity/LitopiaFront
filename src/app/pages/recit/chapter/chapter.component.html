@@ -5,7 +5,7 @@
       @if (cover(); as media) {
         <app-banner-image [media]="media" [lazy]="!first()" />
       }
-      <header>
+      <header appReveal>
         <app-badge tone="gold">{{ number() }}</app-badge>
         <h2>{{ typeset(chapter().name) }}</h2>
         <p>{{ typeset(dates()) }}</p>
@@ -18,7 +18,7 @@
       @if (pictured().length > 0) {
         <div class="pictures">
           @for (moment of pictured(); track moment.id) {
-            <figure>
+            <figure appReveal="left" [revealOrder]="$index">
               <a [routerLink]="pathOf(moment)">
                 <app-archive-image
                   [path]="moment.thumb"
@@ -45,7 +45,7 @@
           </h3>
           <ol>
             @for (moment of moments(); track moment.id) {
-              <li>
+              <li appReveal="right" [revealOrder]="$index">
                 <time
                   [attr.datetime]="
                     machineDate(moment.date, moment.datePrecision)

@@ -1,4 +1,5 @@
 import { Component, computed, inject, linkedSignal } from '@angular/core';
+import { Router } from '@angular/router';
 import {
   ArchivePubliqueService,
   EventCard,
@@ -7,15 +8,21 @@ import {
   Media,
 } from '../../apis/archive-api';
 import { foundView, injectFichePage } from '../../archive/archive-page';
-import { ArchiveImageComponent } from '../../archive/components/archive-image/archive-image.component';
+import {
+  activityBySeason,
+  activityOf,
+} from '../../archive/components/activity-chart/activity';
+import { ActivityChartComponent } from '../../archive/components/activity-chart/activity-chart.component';
 import { CitedInComponent } from '../../archive/components/cited-in/cited-in.component';
-import { CoverImageComponent } from '../../archive/components/cover-image/cover-image.component';
+import { FicheCardComponent } from '../../archive/components/fiche-card/fiche-card.component';
 import { FicheChipsComponent } from '../../archive/components/fiche-chips/fiche-chips.component';
 import { FicheFallbackComponent } from '../../archive/components/fiche-fallback/fiche-fallback.component';
 import { FicheLayoutComponent } from '../../archive/components/fiche-layout/fiche-layout.component';
-import { FicheLinkComponent } from '../../archive/components/fiche-link/fiche-link.component';
 import { FicheSectionComponent } from '../../archive/components/fiche-section/fiche-section.component';
-import { GalleryComponent } from '../../archive/components/gallery/gallery.component';
+import {
+  GalleryComponent,
+  galleryMedia,
+} from '../../archive/components/gallery/gallery.component';
 import {
   Fact,
   Figure,
@@ -23,17 +30,28 @@ import {
 } from '../../archive/components/infobox/infobox.component';
 import { LevelSwitchComponent } from '../../archive/components/level-switch/level-switch.component';
 import { MomentListComponent } from '../../archive/components/moment-list/moment-list.component';
+import { fillsWindow } from '../../archive/components/opening-banner/fills-window';
+import { OpeningBannerComponent } from '../../archive/components/opening-banner/opening-banner.component';
+import {
+  MIN_FAN,
+  PictureFanComponent,
+} from '../../archive/components/picture-fan/picture-fan.component';
 import { PictureCardComponent } from '../../archive/components/picture-card/picture-card.component';
 import { RichTextComponent } from '../../archive/components/rich-text/rich-text.component';
 import { figure } from '../../archive/components/infobox/figure';
+import { TerrainComponent } from '../../archive/components/terrain/terrain.component';
 import { groupSentence } from '../../archive/fact-sentence';
 import { groupSeo } from '../../archive/fiche-seo';
 import { foundersOf } from '../../archive/founders';
-import { formatNumber, readingTime } from '../../archive/french-text';
+import { unseenFirst } from '../../archive/gallery-order';
+import { formatNumber, readingTime, typeset } from '../../archive/french-text';
 import { groupType } from '../../archive/labels';
 import { countAt, Level, levelCountsOf } from '../../archive/level';
+import { RecentViews } from '../../archive/recent-views.service';
 import { refDetail, RefTable, refsOf, refTable } from '../../archive/refs';
 import { groupTrail } from '../../archive/trail';
+import { RevealDirective } from '../../motion/reveal.directive';
+import { greatMoments } from '../membre/great-moments';
 import { chaptersOf } from './group-chapters/group-chapters';
 import { GroupChaptersComponent } from './group-chapters/group-chapters.component';
 import { memberCards } from './group-members/group-members';
@@ -44,6 +62,7 @@ import { GroupRelationsComponent } from './group-relations/group-relations.compo
 import { printed } from './group-text';
 import { groupTimeline } from './group-timeline/group-timeline';
 import { GroupTimelineComponent } from './group-timeline/group-timeline.component';
+import { OtherGroupsComponent } from './other-groups/other-groups.component';
 
 /** In characters: a longer text is folded after its first paragraph. */
 const LONG_TEXT = 2800;
@@ -61,21 +80,24 @@ const MAX_MINOR_MOMENTS = 3;
 const FEW_PLACES = 2;
 /** Two rows of three. The others are only named. */
 const MAX_PLACES = 6;
+/** The pictures that open the gallery, side by side. */
+const MAX_FAN = 7;
+/** Up to this number, the members stand beside the presentation. */
+const MAX_BESIDE_TEXT = 12;
 
 /**
- * The page of a group. The life of a group that lasted is told season by season; one that lived for a
- * single season has its great moments instead, as its presentation already tells that season.
+ * The page of a group: its picture, a few of its great moments, its life. The one of a group that lasted
+ * is told season by season; the presentation of the others already tells their only season.
  */
 @Component({
   selector: 'app-groupe',
   imports: [
-    ArchiveImageComponent,
+    ActivityChartComponent,
     CitedInComponent,
-    CoverImageComponent,
+    FicheCardComponent,
     FicheChipsComponent,
     FicheFallbackComponent,
     FicheLayoutComponent,
-    FicheLinkComponent,
     FicheSectionComponent,
     GalleryComponent,
     GroupChaptersComponent,
@@ -85,17 +107,25 @@ const MAX_PLACES = 6;
     InfoboxComponent,
     LevelSwitchComponent,
     MomentListComponent,
+    OpeningBannerComponent,
+    OtherGroupsComponent,
     PictureCardComponent,
+    PictureFanComponent,
+    RevealDirective,
     RichTextComponent,
+    TerrainComponent,
   ],
   templateUrl: './groupe.component.html',
   styleUrl: './groupe.component.scss',
 })
 export class GroupeComponent {
   private readonly archive = inject(ArchivePubliqueService);
+  private readonly recent = inject(RecentViews);
+  private readonly router = inject(Router);
 
   readonly page = injectFichePage({
-    load: (slug) => this.archive.getGroupPage(slug),
+    load: (slug) =>
+      this.recent.get(`group/${slug}`, () => this.archive.getGroupPage(slug)),
     seo: groupSeo,
   });
 
@@ -109,12 +139,19 @@ export class GroupeComponent {
     const refs = refTable(view.refs);
     const onlySeason = group.seasons.length === 1 ? group.seasons[0] : null;
     const places = refsOf(group.places, refs);
-    const hasImage = view.media.some(({ kind }) => kind === 'image');
-    const openingPlace = hasImage ? null : openingPlaceOf(places);
-    const openingThumb =
-      openingPlace?.thumb ?? firstImageOf(view.media)?.thumb ?? null;
-    const chapters = onlySeason ? [] : chaptersOf(view, refs, openingThumb);
-    const moments = chapters.length > 0 ? [] : momentsOf(view.events);
+    const opening = openingOf(view.media);
+    const openingPlace = opening
+      ? null
+      : (places.find(({ thumb }) => thumb) ?? null);
+    const openingThumb = opening?.thumb ?? openingPlace?.thumb ?? null;
+    const moments = momentsOf(view.events, !onlySeason);
+    const chapters = onlySeason
+      ? []
+      : chaptersOf(view, refs, [
+          openingThumb,
+          ...moments.map(({ thumb }) => thumb),
+        ]);
+    const imageCount = galleryMedia(view.media).length;
     const hasFewPlaces = places.length <= FEW_PLACES;
     const steps = groupTimeline(view, refs);
     // Otherwise it would only repeat them
@@ -145,13 +182,32 @@ export class GroupeComponent {
       implications: onlySeason
         ? printed(group.bySeason[0]?.implications ?? '')
         : '',
-      hasImage,
+      // Without the members beside it, a short text would leave half of the page empty
+      isPair:
+        !!group.description &&
+        members.length > 0 &&
+        members.length <= MAX_BESIDE_TEXT,
+      opening,
       openingPlace,
+      onlyPlace: places.length === 1 ? openingPlace : null,
+      isFramed: opening ? !fillsWindow(opening) : !!openingPlace,
+      // Without a picture of its own, the page has a lower opening
+      banner: opening ? [opening] : [],
+      // Never twice the same large picture
+      largePictures: view.media.filter((media) => media !== opening),
+      gallery: unseenFirst(view.media, [
+        openingThumb,
+        ...moments.map(({ thumb }) => thumb),
+      ]),
+      fanSize: imageCount < MIN_FAN ? 0 : Math.min(MAX_FAN, imageCount),
       chapters,
       momentsTitle: momentsTitleOf(moments),
       moments: hasFewPlaces ? withoutPicturesOf(places, moments) : moments,
       hasFewPlaces,
       steps: hasTimeline ? steps : [],
+      seasonBars: hasTimeline
+        ? activityBySeason(view.events, refsOf(group.seasons, refs))
+        : [],
       hasLevels,
       levelCounts,
       firstLevel: firstLevelOf(isDetailUseful, levelCounts),
@@ -172,6 +228,12 @@ export class GroupeComponent {
     };
   });
 
+  /** At most one: a list, so that the page of another group is a new one. */
+  readonly fiches = computed(() => {
+    const fiche = this.fiche();
+    return fiche ? [fiche] : [];
+  });
+
   // Another group starts again with its own level
   readonly level = linkedSignal<Level>(
     () => this.fiche()?.firstLevel ?? 'detaille',
@@ -182,13 +244,54 @@ export class GroupeComponent {
     return fiche?.firstLevel === this.level() ? fiche.maxSteps : Infinity;
   });
 
+  /** The season chosen on the chart. Another level, or another group, shows them all again. */
+  readonly season = linkedSignal<unknown, string | null>({
+    source: () => [this.fiche(), this.level()],
+    computation: () => null,
+  });
+  private readonly seasonBar = computed(() =>
+    this.fiche()?.seasonBars.find(({ id }) => id === this.season()),
+  );
+  private readonly seasonEvents = computed(() => this.seasonBar()?.events);
+  /** Of the chart of its months. The page of a single season already has its colour. */
+  readonly seasonColor = computed(() => this.seasonBar()?.color);
+  /** The months of the chosen season, or of the only one, when they are worth a chart. */
+  readonly months = computed(() => {
+    const fiche = this.fiche();
+    return activityOf(
+      this.seasonEvents() ?? (fiche?.onlySeason ? fiche.events : []),
+    );
+  });
+  readonly month = linkedSignal<unknown, string | null>({
+    source: () => [this.fiche(), this.level(), this.season()],
+    computation: () => null,
+  });
+  /** Only what the chosen bar counts, whatever its level. */
+  readonly chosenSteps = computed(() => {
+    const events =
+      this.months().find(({ id }) => id === this.month())?.events ??
+      this.seasonEvents();
+    const ids = new Set(events?.map(({ id }) => id));
+    return events && this.fiche()?.steps.filter(({ id }) => ids.has(id));
+  });
+
   protected readonly formatNumber = formatNumber;
   protected readonly readingTime = readingTime;
+  protected readonly typeset = typeset;
   protected readonly Infinity = Infinity;
 
   /** The one season of the group is already in its infobox. */
   protected placeDetail(place: FicheRef, onlySeason: string | null): string {
     return refDetail(onlySeason ? { ...place, seasonName: null } : place);
+  }
+
+  /** From a hill of the ground to its season, in the timeline. */
+  protected showSeason(season: string) {
+    this.season.set(season);
+    void this.router.navigate([], {
+      fragment: 'chronologie',
+      queryParamsHandling: 'preserve',
+    });
   }
 }
 
@@ -220,14 +323,12 @@ function groupFacts({ group }: GroupPage, refs: RefTable): Fact[] {
   ];
 }
 
-function firstImageOf(media: readonly Media[]): Media | undefined {
-  return media.find(({ kind }) => kind === 'image');
-}
-
-/** Without any image of its own, a group opens on one of its places; its only one is shown further down. */
-function openingPlaceOf(places: readonly FicheRef[]): FicheRef | null {
-  const pictured = places.filter(({ thumb }) => thumb);
-  return pictured.length > 1 ? pictured[0] : null;
+/** The first picture that is large enough, or else the first one, that a frame then holds. */
+function openingOf(media: readonly Media[]): Media | null {
+  const images = media.filter(
+    ({ kind, sensitive }) => kind === 'image' && !sensitive,
+  );
+  return images.find(fillsWindow) ?? images[0] ?? null;
 }
 
 /** Those with a picture first, beginning with what the page has not shown yet. */
@@ -280,7 +381,14 @@ function momentsTitleOf(moments: readonly EventCard[]): string {
   return name[moments.length === 1 ? 0 : 1];
 }
 
-function momentsOf(events: readonly EventCard[]): EventCard[] {
+/** A group that lasted has too many of them: a few are chosen all along its life. */
+function momentsOf(
+  events: readonly EventCard[],
+  hasLasted: boolean,
+): EventCard[] {
+  if (hasLasted) {
+    return greatMoments(events);
+  }
   const important = events.filter(({ level }) => level <= 2);
   return important.length > 0 ? important : events.slice(0, MAX_MINOR_MOMENTS);
 }

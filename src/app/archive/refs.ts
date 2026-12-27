@@ -1,4 +1,4 @@
-import { EventCard, FicheRef } from '../apis/archive-api';
+import { EventCard, FicheRef, GroupCard } from '../apis/archive-api';
 import { ficheDate } from './dates';
 import { FICHE_TYPES, groupType, placeType } from './labels';
 
@@ -44,6 +44,26 @@ export function eventRef(event: EventCard): FicheRef {
     datePrecision: event.datePrecision,
     // With its end, that a ref does not have
     dateLabel: ficheDate(event),
+    thumb,
+    mcUuid: null,
+    summary,
+  };
+}
+
+/** A group of a list, in the same way. */
+export function groupRef(group: GroupCard): FicheRef {
+  const { id, slug, name, type, thumb, summary } = group;
+  return {
+    type: 'group',
+    id,
+    slug,
+    name,
+    kind: type,
+    season: null,
+    seasonName: null,
+    date: null,
+    datePrecision: null,
+    dateLabel: null,
     thumb,
     mcUuid: null,
     summary,

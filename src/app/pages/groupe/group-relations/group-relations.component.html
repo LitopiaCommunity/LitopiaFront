@@ -3,7 +3,7 @@
     <h3>{{ list.title }}</h3>
     <ul>
       @for (linked of list.groups; track linked.group.id) {
-        <li>
+        <li appReveal [revealOrder]="$index % 4">
           <p class="name">
             <app-fiche-link [fiche]="linked.group" />
             <span>{{ linked.seasons }}</span>

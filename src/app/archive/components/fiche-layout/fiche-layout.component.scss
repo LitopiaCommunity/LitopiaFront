@@ -129,7 +129,7 @@ h1 {
 
     // Nothing to look at: the page starts sooner
     &.low {
-      height: 20rem;
+      height: var(--low-height, 20rem);
     }
 
     app-banner-image {
@@ -145,8 +145,9 @@ h1 {
 
     header {
       margin-top: auto;
-      // Beside « Voir l’image »
-      padding: 0 11rem calc(var(--ground-height) + 1rem) 1rem;
+      // Beside « Voir l’image », or the frame of an opening banner
+      padding: 0 var(--beside-title, 11rem) calc(var(--ground-height) + 1rem)
+        1rem;
       // The button is under it
       pointer-events: none;
     }

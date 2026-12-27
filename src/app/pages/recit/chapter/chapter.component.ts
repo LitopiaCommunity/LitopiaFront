@@ -10,6 +10,7 @@ import { typeset } from '../../../archive/french-text';
 import { ofWorld } from '../../../archive/labels';
 import { Level } from '../../../archive/level';
 import { SEASON_COLORS } from '../../../archive/season-colors';
+import { RevealDirective } from '../../../motion/reveal.directive';
 import { ChapterEventsComponent } from '../chapter-events/chapter-events.component';
 import {
   addedCount,
@@ -32,6 +33,7 @@ const FEW_MOMENTS = 2;
     BadgeComponent,
     BannerImageComponent,
     ChapterEventsComponent,
+    RevealDirective,
     RouterLink,
   ],
   templateUrl: './chapter.component.html',

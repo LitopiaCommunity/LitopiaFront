@@ -1,5 +1,8 @@
-@if (fiche(); as fiche) {
+<!-- Another event is another page: everything starts again -->
+@for (fiche of fiches(); track fiche.event.id) {
   <app-fiche-layout
+    [class.framed]="fiche.isFramed"
+    [banner]="fiche.banner"
     [title]="fiche.event.title"
     [kicker]="fiche.isEssential ? 'Événement essentiel' : 'Événement'"
     [tone]="fiche.isEssential ? 'gold' : 'event'"
@@ -9,49 +12,61 @@
     [sentence]="fiche.sentence"
     [season]="fiche.event.season"
   >
-    @if (fiche.opening; as picture) {
-      <app-event-picture
-        ficheIntro
-        [picture]="picture"
-        [media]="fiche.media"
-        [name]="fiche.event.title"
-      />
-    }
+    <app-opening-banner
+      ficheBanner
+      [picture]="fiche.opening"
+      [media]="fiche.media"
+      [name]="fiche.event.title"
+      [fiche]="fiche.scene"
+    />
     <app-infobox ficheInfobox [facts]="fiche.facts" />
 
-    @if (fiche.event.story; as text) {
-      <app-fiche-section anchor="recit" title="Récit">
-        <app-rich-text [text]="text" [refs]="fiche.table" />
-      </app-fiche-section>
-    }
-    @if (fiche.records.length > 0) {
-      <app-fiche-section anchor="traces" title="Dans les archives">
-        @for (record of fiche.records; track $index) {
-          <h3>{{ record.label }}</h3>
-          <app-rich-text [text]="record.text" [refs]="fiche.table" />
-        }
-      </app-fiche-section>
-    }
-    @if (
-      fiche.players.length + fiche.otherPlayers.length + fiche.groups.length > 0
-    ) {
-      <app-fiche-section
-        anchor="joueurs"
-        [title]="fiche.groups.length > 0 ? 'Joueurs et groupes' : 'Joueurs'"
-      >
-        <app-event-players
-          [players]="fiche.players"
-          [others]="fiche.otherPlayers"
-        />
-        @if (fiche.groups.length > 0) {
-          <h3>Groupes</h3>
-          <app-fiche-chips
-            [fiches]="fiche.groups"
-            [showAll]="'Voir les ' + fiche.groups.length + ' groupes'"
+    <div [class.pair]="fiche.isPair">
+      @if (fiche.event.story; as text) {
+        <app-fiche-section anchor="recit" title="Récit">
+          <div class="story">
+            <app-rich-text [text]="text" [refs]="fiche.table" />
+            @if (fiche.storyImage > 0) {
+              <app-cover-image
+                appReveal="right"
+                [media]="fiche.images"
+                [index]="fiche.storyImage"
+                [name]="fiche.event.title"
+              />
+            }
+          </div>
+        </app-fiche-section>
+      }
+      @if (fiche.records.length > 0) {
+        <app-fiche-section anchor="traces" title="Dans les archives">
+          @for (record of fiche.records; track $index) {
+            <h3>{{ record.label }}</h3>
+            <app-rich-text [text]="record.text" [refs]="fiche.table" />
+          }
+        </app-fiche-section>
+      }
+      @if (
+        fiche.players.length + fiche.otherPlayers.length + fiche.groups.length >
+        0
+      ) {
+        <app-fiche-section
+          anchor="joueurs"
+          [title]="fiche.groups.length > 0 ? 'Joueurs et groupes' : 'Joueurs'"
+        >
+          <app-event-players
+            [players]="fiche.players"
+            [others]="fiche.otherPlayers"
           />
-        }
-      </app-fiche-section>
-    }
+          @if (fiche.groups.length > 0) {
+            <h3>Groupes</h3>
+            <app-fiche-chips
+              [fiches]="fiche.groups"
+              [showAll]="'Voir les ' + fiche.groups.length + ' groupes'"
+            />
+          }
+        </app-fiche-section>
+      }
+    </div>
     @if (fiche.places.length > 0) {
       <app-fiche-section
         anchor="lieux"
@@ -60,26 +75,42 @@
         <app-fiche-cards
           [cards]="fiche.places"
           [showAll]="'Voir les ' + fiche.places.length + ' lieux'"
-          [seen]="fiche.opening?.thumb"
+          [seen]="fiche.openingThumb"
         />
       </app-fiche-section>
     }
     @if (fiche.gallery.length > 0) {
       <app-fiche-section
+        tinted
         anchor="galerie"
         title="Galerie"
         [badge]="formatNumber(fiche.gallery.length)"
       >
-        <app-gallery [media]="fiche.gallery" />
+        @if (fiche.fanSize > 0) {
+          <app-picture-fan [media]="fiche.gallery" [count]="fiche.fanSize" />
+        }
+        <app-gallery [media]="fiche.gallery" [skip]="fiche.fanSize" />
       </app-fiche-section>
     }
     @if (fiche.subjects.length > 0) {
-      <app-fiche-section anchor="meme-sujet" title="Sur le même sujet">
-        <app-fiche-cards
-          [cards]="fiche.subjects"
-          [showAll]="'Voir les ' + fiche.subjects.length + ' événements'"
-          [seen]="fiche.opening?.thumb"
-        />
+      <app-fiche-section plain anchor="meme-sujet" title="Sur le même sujet">
+        @for (subject of fiche.subjects; track subject.title) {
+          @if (subject.title) {
+            <h3>{{ subject.title }}</h3>
+          }
+          @if (subject.moments.length > 0) {
+            <app-moment-list [events]="subject.moments" />
+          }
+          @if (subject.others.length > 0) {
+            <app-fiche-cards
+              [cards]="subject.others"
+              [showAll]="
+                'Voir les ' + subject.others.length + ' autres événements'
+              "
+              [seen]="fiche.openingThumb"
+            />
+          }
+        }
       </app-fiche-section>
     }
     @if (fiche.citing.length > 0) {
@@ -88,12 +119,13 @@
       </app-fiche-section>
     }
     <app-previous-next
+      appReveal
       previousLabel="Événement précédent"
       nextLabel="Événement suivant"
       [previous]="fiche.previousRef"
       [next]="fiche.nextRef"
     />
   </app-fiche-layout>
-} @else {
+} @empty {
   <app-fiche-fallback [status]="page().status" />
 }

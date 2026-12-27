@@ -22,14 +22,14 @@ export interface Chapter {
 
 /**
  * The life of the group, season by season. Each chapter takes its picture from a place of the
- * group, or else from its most important event, and never one that the page already shows.
+ * group, or else from its most important event, and never one that the page already shows, in `shown`.
  */
 export function chaptersOf(
   { group, events }: GroupPage,
   refs: RefTable,
-  openingThumb: string | null,
+  shown: readonly (string | null)[],
 ): Chapter[] {
-  const seen = new Set([openingThumb]);
+  const seen = new Set(shown);
   return group.bySeason.flatMap((detail) => {
     const season = refs.get(detail.season);
     if (!season) {

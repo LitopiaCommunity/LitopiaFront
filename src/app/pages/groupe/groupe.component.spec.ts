@@ -1,9 +1,9 @@
 import { HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { AppTestingModule } from '../../../testing/app-testing.module';
-import { GROUPS } from '../../../testing/archive/views';
+import { GROUPS, LISTS } from '../../../testing/archive/views';
 import { Group, GroupPage } from '../../apis/archive-api';
 import { ARCHIVE_ROUTES } from '../../archive/archive.routes';
 import { refTable } from '../../archive/refs';
@@ -11,6 +11,7 @@ import { chaptersOf } from './group-chapters/group-chapters';
 import { memberCards } from './group-members/group-members';
 import { otherNames } from './group-names';
 import { relationLists } from './group-relations/group-relations';
+import { otherGroupsOf } from './other-groups/other-groups';
 import { printed } from './group-text';
 import { groupTimeline } from './group-timeline/group-timeline';
 
@@ -47,13 +48,15 @@ describe('la fiche d’un groupe', () => {
 
     expect(texts(page, 'h2')).toEqual([
       'Présentation',
-      'Saison par saison',
       'Membres',
+      'Grands moments',
+      'Saison par saison',
       'Alliances et rivalités',
       'Chronologie',
       'Lieux',
       'Galerie',
       'Cité dans',
+      'À la même époque',
     ]);
     expect(texts(page, '.figures li')).toEqual([
       '7 saisons',
@@ -84,16 +87,20 @@ describe('la fiche d’un groupe', () => {
       'Chronologie',
       'Lieux',
       'Cité dans',
+      'À la même époque',
     ]);
     expect(texts(page, '.figures li')).toEqual(['1 événement', '1 lieu']);
-    expect(page.querySelector('app-cover-image, figure')).toBeNull();
+    expect(page.querySelector('app-gallery, app-activity-chart')).toBeNull();
   });
 
   it('ne montre pas deux fois la même grande image', async () => {
     const { page } = await render(poor);
 
     expect(page.querySelector('app-moment-list img')).toBeNull();
-    expect(page.querySelectorAll('.places img')).toHaveLength(1);
+    // Its only place opens the page, and is small further down
+    expect(texts(page, 'app-opening-banner .plaque')).toHaveLength(1);
+    expect(page.querySelector('.places')).toBeNull();
+    expect(page.querySelectorAll('#lieux app-fiche-card')).toHaveLength(1);
   });
 
   it('n’appelle pas « grand moment » un événement mineur', async () => {
@@ -136,6 +143,77 @@ describe('la fiche d’un groupe', () => {
   });
 });
 
+describe('l’activité d’un groupe', () => {
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      imports: [AppTestingModule],
+      providers: [provideRouter(ARCHIVE_ROUTES)],
+    });
+  });
+
+  it('montre une saison d’un clic sur sa barre, et la quitte', async () => {
+    const { harness, page } = await render(rich);
+    const lines = () =>
+      page.querySelectorAll('app-group-timeline > ol > li').length;
+    const before = lines();
+    const bar = page.querySelector<HTMLButtonElement>(
+      'app-activity-chart [aria-label^="Saison 5"]',
+    )!;
+
+    bar.click();
+    harness.detectChanges();
+    expect(lines()).toBe(
+      rich.events.filter(({ season }) => season === 's5').length,
+    );
+    expect(
+      page.querySelector<HTMLElement>('app-level-switch')!.style.visibility,
+    ).toBe('hidden');
+
+    page
+      .querySelector<HTMLButtonElement>('app-activity-chart .legend button')!
+      .click();
+    harness.detectChanges();
+    expect(lines()).toBe(before);
+  });
+
+  it('mène d’une colline à sa saison', async () => {
+    const { harness, page } = await render(rich);
+    const hills =
+      page.querySelectorAll<HTMLButtonElement>('app-terrain button');
+    expect(hills.length).toBe(rich.group.seasons.length);
+
+    hills[2].click();
+    await harness.fixture.whenStable();
+    harness.detectChanges();
+    expect(texts(page, 'app-activity-chart .legend strong')).toEqual([
+      'Saison 5 : 9 événements, dont 3 essentiels',
+    ]);
+    expect(TestBed.inject(Router).url).toMatch(/#chronologie$/);
+  });
+});
+
+describe('les autres groupes de son époque', () => {
+  const cards = LISTS.groups.groups;
+
+  it('ont vécu avec lui, et ne sont pas déjà dans ses relations', () => {
+    const others = otherGroupsOf(rich.group, cards);
+    const linked = rich.group.relations.map(({ group }) => group);
+
+    expect(others).toHaveLength(3);
+    for (const { id, seasons } of others) {
+      expect(id).not.toBe(rich.group.id);
+      expect(linked).not.toContain(id);
+      expect(seasons.some((one) => rich.group.seasons.includes(one))).toBe(
+        true,
+      );
+    }
+  });
+
+  it('laissent un lien vers la liste quand il n’y en a pas', () => {
+    expect(otherGroupsOf({ ...rich.group, seasons: [] }, cards)).toEqual([]);
+  });
+});
+
 describe('la chronologie d’un groupe', () => {
   const steps = groupTimeline(rich, richRefs);
 
@@ -173,7 +251,7 @@ describe('la chronologie d’un groupe', () => {
 
 describe('les saisons d’un groupe', () => {
   it('nomme les lieux d’une saison dont on ne sait rien d’autre', () => {
-    const chapter = chaptersOf(rich, richRefs, null).find(
+    const chapter = chaptersOf(rich, richRefs, []).find(
       ({ season }) => season.id === 'bettermc',
     )!;
 
@@ -185,7 +263,7 @@ describe('les saisons d’un groupe', () => {
 
   it('ne montre jamais deux fois la même image', () => {
     const opening = richRefs.get('s5-volcan')!.thumb;
-    const thumbs = chaptersOf(rich, richRefs, opening).map(
+    const thumbs = chaptersOf(rich, richRefs, [opening]).map(
       ({ illustration }) => illustration?.thumb,
     );
 
@@ -195,7 +273,7 @@ describe('les saisons d’un groupe', () => {
 
   it('retire les numéros de messages Discord des textes', () => {
     const all = JSON.stringify(
-      chaptersOf(rich, richRefs, null).map(({ context }) => context),
+      chaptersOf(rich, richRefs, []).map(({ context }) => context),
     );
 
     expect(all).not.toMatch(/\d{17,}/);

@@ -1,0 +1,9 @@
+// For the page of an opening banner: what it takes from the title. The layout of the fiches reads it.
+
+$frame-width: min(30rem, 40vw);
+
+/// On the layout, when the banner hangs a picture beside the title.
+@mixin beside-frame {
+  --beside-title: calc(#{$frame-width} + 3.5rem);
+  --low-height: 30rem;
+}

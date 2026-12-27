@@ -1,3 +1,9 @@
+@use "src/app/archive/components/opening-banner/room";
+
+.framed {
+  @include room.beside-frame;
+}
+
 app-type-filter {
   margin-top: 1.25rem;
 }

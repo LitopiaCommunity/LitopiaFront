@@ -1,7 +1,8 @@
+@use "src/app/archive/components/opening-banner/room";
 @use "src/app/archive/surfaces" as surfaces;
 
-app-event-picture {
-  margin-top: 1.5rem;
+.framed {
+  @include room.beside-frame;
 }
 
 h3 {
@@ -10,6 +11,45 @@ h3 {
 
 // Except for the first of the section
 app-rich-text + h3,
-app-event-players + h3 {
+app-event-players + h3,
+app-moment-list + h3,
+app-fiche-cards + h3 {
   margin-top: 1.75rem;
+}
+
+.pair {
+  @include surfaces.side-by-side;
+}
+
+// The text, and a picture beside it
+.story {
+  display: grid;
+  grid-template-columns: minmax(0, 70ch) minmax(0, 1fr);
+  gap: 2rem;
+
+  app-cover-image {
+    align-self: start;
+    width: 100%;
+    max-width: 420px;
+    margin-left: auto;
+  }
+}
+
+app-moment-list + app-fiche-cards {
+  display: block;
+  margin-top: 1.25rem;
+}
+
+app-picture-fan:has(+ app-gallery li) {
+  margin-bottom: 1.25rem;
+}
+
+@media screen and (max-width: 1000px) {
+  .story {
+    grid-template-columns: minmax(0, 1fr);
+
+    app-cover-image {
+      margin-left: 0;
+    }
+  }
 }

@@ -13,14 +13,16 @@ import { ArchivePubliqueService } from '../../apis/archive-api';
 import { foundView, injectListPage } from '../../archive/archive-page';
 import { FicheFallbackComponent } from '../../archive/components/fiche-fallback/fiche-fallback.component';
 import { FicheLayoutComponent } from '../../archive/components/fiche-layout/fiche-layout.component';
+import { KeepExploringComponent } from '../../archive/components/keep-exploring/keep-exploring.component';
 import { LevelSwitchComponent } from '../../archive/components/level-switch/level-switch.component';
+import { TerrainComponent } from '../../archive/components/terrain/terrain.component';
 import { listSeo } from '../../archive/fiche-seo';
 import { counted } from '../../archive/french-text';
 import { countAt, Level } from '../../archive/level';
 import { CHRONICLES } from '../../archive/trail';
 import { ChapterComponent } from './chapter/chapter.component';
 import { SeasonNavComponent } from './season-nav/season-nav.component';
-import { isSeason, levelFrom, totalCounts } from './story';
+import { coversOf, hillsOf, isSeason, levelFrom, totalCounts } from './story';
 
 const TITLE = 'Les chroniques de Litopia, saison par saison';
 const DESCRIPTION =
@@ -37,8 +39,10 @@ const LEAD = 'Dix ans de constructions, de fêtes et de procès sur Litopia.';
     ChapterComponent,
     FicheFallbackComponent,
     FicheLayoutComponent,
+    KeepExploringComponent,
     LevelSwitchComponent,
     SeasonNavComponent,
+    TerrainComponent,
   ],
   templateUrl: './recit.component.html',
   styleUrl: './recit.component.scss',
@@ -64,6 +68,8 @@ export class RecitComponent {
     const essentials = countAt('essentiel', levelCounts);
     return {
       chapters,
+      covers: coversOf(chapters),
+      hills: hillsOf(chapters),
       levelCounts,
       subtitle: [
         counted(chapters.length, 'saison'),
@@ -97,6 +103,14 @@ export class RecitComponent {
           .getElementById(fragment)
           ?.scrollIntoView({ behavior: 'instant' });
       }
+    });
+  }
+
+  /** From a hill of the ground to its season. */
+  protected goTo(season: string) {
+    void this.router.navigate([], {
+      fragment: season,
+      queryParamsHandling: 'preserve',
     });
   }
 

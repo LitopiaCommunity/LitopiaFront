@@ -1,10 +1,14 @@
 @if (view(); as view) {
   <app-fiche-layout
+    class="framed"
+    [banner]="[]"
     [title]="title"
+    [subtitle]="counted(view.groups.length, 'groupe')"
     [trail]="trail"
     [lead]="description"
-    barContents
   >
+    <!-- Another group every day -->
+    <app-opening-banner ficheBanner [name]="title" [fiche]="groupOfTheDay()" />
     <app-type-filter
       ficheIntro
       label="Type de groupe"
@@ -25,13 +29,14 @@
       >
         <ul class="groups">
           @for (group of shelf.groups; track group.id) {
-            <li>
+            <li appReveal [revealOrder]="$index % 3">
               <app-group-card [group]="group" />
             </li>
           }
         </ul>
       </app-fiche-section>
     }
+    <app-keep-exploring [current]="trail[0].path" />
   </app-fiche-layout>
 } @else {
   <app-fiche-fallback [status]="page().status" />

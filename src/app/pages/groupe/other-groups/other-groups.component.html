@@ -1,0 +1,11 @@
+<h2>À la même époque</h2>
+@if (others().length > 0) {
+  <ul>
+    @for (group of others(); track group.id) {
+      <li [style.--rank]="$index">
+        <app-group-card [group]="group" />
+      </li>
+    }
+  </ul>
+}
+<a [routerLink]="allGroups">Voir tous les groupes</a>

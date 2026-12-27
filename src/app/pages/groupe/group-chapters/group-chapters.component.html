@@ -1,6 +1,7 @@
 <ol>
   @for (chapter of chapters(); track chapter.season.id) {
     <li
+      [appReveal]="$even ? 'left' : 'right'"
       [class.folded-on-phone]="isFolded() && $index >= maxOnPhone"
       [style.--season-color]="colorOf(chapter.season)"
     >

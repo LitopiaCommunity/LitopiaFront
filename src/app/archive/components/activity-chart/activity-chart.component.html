@@ -1,6 +1,16 @@
-<div class="chart" role="group" aria-label="Choisir un mois" #chart>
+<div
+  class="chart"
+  [class.by-season]="unit() === 'season'"
+  role="group"
+  [attr.aria-label]="words().choose"
+  #chart
+>
   @for (bar of bars(); track bar.month.id) {
-    <div class="column" [class.new-year]="bar.month.year">
+    <div
+      class="column"
+      [class.new-year]="bar.month.year"
+      [style.--season-color]="bar.month.color"
+    >
       @if (bar.month.events.length > 0) {
         <button
           type="button"
@@ -38,10 +48,10 @@
       @if (hasMajor()) {
         <span class="diamonds" aria-hidden="true">◆</span> Moment essentiel ·
       }
-      Choisir un mois pour voir ses événements
+      {{ words().choose }} pour voir ses événements
     }
   </span>
   @if (chosen()) {
-    <button type="button" (click)="showAll()">Toute la saison</button>
+    <button type="button" (click)="showAll()">{{ words().all }}</button>
   }
 </p>

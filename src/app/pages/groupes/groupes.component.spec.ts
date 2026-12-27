@@ -21,7 +21,9 @@ async function render(view: GroupCards) {
 }
 
 const titles = (page: HTMLElement) =>
-  [...page.querySelectorAll('h2')].map((title) => title.textContent?.trim());
+  [...page.querySelectorAll('app-fiche-section h2')].map((title) =>
+    title.textContent?.trim(),
+  );
 
 describe('la liste des groupes', () => {
   beforeEach(() => {

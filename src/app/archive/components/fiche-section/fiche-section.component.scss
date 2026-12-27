@@ -1,7 +1,9 @@
 @use "src/app/archive/surfaces" as surfaces;
 
 :host {
-  display: block;
+  // Beside another section, their panels end together
+  display: flex;
+  flex-direction: column;
   // Not a margin: the sections touch each other, and one of them is always the current one
   padding-top: 1.25rem;
 }
@@ -9,6 +11,8 @@
 section {
   @include surfaces.panel;
 
+  flex: 1;
+  min-width: 0;
   padding: 1.5rem;
 
   &:focus {

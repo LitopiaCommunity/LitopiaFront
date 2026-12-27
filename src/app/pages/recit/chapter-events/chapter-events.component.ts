@@ -6,11 +6,14 @@ import {
   ElementRef,
   inject,
   input,
+  linkedSignal,
   signal,
 } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { ArchivePubliqueService, Chapter } from '../../../apis/archive-api';
+import { activityOf } from '../../../archive/components/activity-chart/activity';
+import { ActivityChartComponent } from '../../../archive/components/activity-chart/activity-chart.component';
 import { BadgeComponent } from '../../../archive/components/badge/badge.component';
 import { EventListComponent } from '../../../archive/components/event-list/event-list.component';
 import { undatedLast } from '../../../archive/timeline';
@@ -35,7 +38,12 @@ const PAUSE = 150;
  */
 @Component({
   selector: 'app-chapter-events',
-  imports: [BadgeComponent, EventListComponent, RouterLink],
+  imports: [
+    ActivityChartComponent,
+    BadgeComponent,
+    EventListComponent,
+    RouterLink,
+  ],
   templateUrl: './chapter-events.component.html',
   styleUrl: './chapter-events.component.scss',
 })
@@ -69,6 +77,18 @@ export class ChapterEventsComponent {
         ),
     );
   });
+  /** The pulse of the season: its view is there already, the chart costs nothing more. */
+  readonly months = computed(() =>
+    this.season.hasValue() ? activityOf(this.season.value().events) : [],
+  );
+  /** The month chosen on the chart. Another level shows them all again. */
+  readonly month = linkedSignal<Level, string | null>({
+    source: this.level,
+    computation: () => null,
+  });
+  readonly monthEvents = computed(
+    () => this.months().find(({ id }) => id === this.month())?.events,
+  );
   readonly path = computed(() => fichePath('season', this.chapter().slug));
 
   protected readonly maxEvents = MAX_EVENTS;

@@ -1,0 +1,14 @@
+<nav aria-labelledby="keep-exploring">
+  <h2 id="keep-exploring">Et maintenant&nbsp;?</h2>
+  <ul>
+    @for (way of ways(); track way.path) {
+      <li appReveal [revealOrder]="$index">
+        <app-type-icon [type]="way.icon" />
+        <p>
+          <a [routerLink]="way.path">{{ way.name }}</a>
+          {{ way.text }}
+        </p>
+      </li>
+    }
+  </ul>
+</nav>
