@@ -7,7 +7,7 @@
  *
  *   node tools/local-archive.mjs <dossier>             http://localhost:4341 (ou PORT)
  *   node tools/local-archive.mjs <dossier> --offline   sans réseau : une archive réduite au dossier,
- *                                                      un site sans aucun membre
+ *                                                      un site qui n'a qu'un membre
  */
 import { readdirSync } from "node:fs";
 import { readFile } from "node:fs/promises";
@@ -27,11 +27,21 @@ const RELAYED_RESPONSE_HEADERS = [
   "location",
 ];
 
-/** Ce que répond LitopiaBack quand il ne connaît personne : une réponse 200, même pour un inconnu. */
-const OFFLINE_ANSWERS = new Map([
-  ["/api/users/by-roles", "[]"],
-  ["/api/users/by-nickname", ""],
-]);
+/** Un membre inventé, qui n'a pas de fiche dans l'archive. */
+const OFFLINE_MEMBER = {
+  discordID: "1",
+  discordNickname: "PEWI7",
+  discordAvatar: null,
+  role: "inactive-litopien",
+  candidature: "Bonjour, je voudrais **bâtir** avec vous.",
+  candidatureProposalAt: "2023-02-24T19:48:58.263Z",
+  candidatureAcceptedAt: "2023-02-25T19:48:58.263Z",
+  lastActivity: "2012-12-12T00:00:00.000Z",
+  minecraftUser: {
+    minecraftUUID: "00000000-0000-4000-8000-000000000001",
+    minecraftNickname: "PEWI7",
+  },
+};
 
 const port = Number(process.env.PORT || 4341);
 const [, , folderArgument, option] = process.argv;
@@ -73,9 +83,23 @@ async function sendLocalFile(file, res) {
   res.end(content);
 }
 
+function offlineAnswerOf({ pathname, searchParams }) {
+  switch (pathname) {
+    case "/api/users/by-roles":
+      return JSON.stringify([OFFLINE_MEMBER]);
+    case "/api/users/by-nickname":
+      // LitopiaBack répond 200 sans rien quand il ne connaît pas ce pseudo
+      return searchParams.get("nickname") === OFFLINE_MEMBER.discordNickname
+        ? JSON.stringify(OFFLINE_MEMBER)
+        : "";
+    default:
+      return null;
+  }
+}
+
 function answerOffline(url, res) {
-  const answer = OFFLINE_ANSWERS.get(url.pathname);
-  if (answer === undefined) {
+  const answer = offlineAnswerOf(url);
+  if (answer === null) {
     res.writeHead(404).end();
     return;
   }

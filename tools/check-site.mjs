@@ -50,6 +50,9 @@ const ARCHIVE_PAGES = [
   "/groupes/zebicorps",
   "/membre/dreidro",
   "/membre/alexiis",
+  // Sans fiche dans l'archive : la page de sa seule candidature
+  "/membre/PEWI7",
+  "/membres",
 ];
 
 /** Adresse demandée → adresse de la page, en une seule redirection. */
@@ -78,12 +81,6 @@ const REDIRECTS = {
   "/nous-rejoindre/2": "/archives",
   "/nous-rejoindre/3": "/archives",
 };
-
-/**
- * Les redirections qui mènent encore à une 404. PEWI7 est un membre sans fiche d'archive : à retirer
- * quand /membre/:slug lira aussi son profil du site (étape 7 du plan).
- */
-const TARGETS_TO_COME = ["/membre/PEWI7"];
 
 /** Un lieu des données d'essai, sans ses événements : le gabarit de la page échoue. */
 const UNREADABLE_PAGE = "/lieux/vue-incomplete";
@@ -178,7 +175,7 @@ async function checkRedirect(from, to) {
   );
   const target = await ask(SITE + to);
   check(
-    target.status === 200 || TARGETS_TO_COME.includes(to),
+    target.status === 200,
     `${from} mène à ${to}, qui répond ${target.status}`,
   );
 }
