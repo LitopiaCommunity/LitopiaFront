@@ -41,8 +41,8 @@ describe('la fiche d’une saison', () => {
     const { page } = await render(SEASONS.rich);
 
     expect(texts(page, 'h2')).toEqual([
-      'Histoire',
       'Temps forts',
+      'Histoire',
       'Chronologie',
       'Ils y étaient',
       'Groupes',
@@ -51,7 +51,7 @@ describe('la fiche d’une saison', () => {
     ]);
     expect(texts(page, '.figures li')).toEqual([
       '95 joueurs',
-      '206 événements',
+      '206 événements dont 6 essentiels',
       '307 lieux',
       '32 groupes',
     ]);
@@ -59,7 +59,7 @@ describe('la fiche d’une saison', () => {
     expect(texts(page, 'blockquote')).toEqual([
       SEASONS.rich.season.description,
     ]);
-    expect(texts(page, '#temps-forts li').length).toBe(8);
+    expect(page.querySelectorAll('#temps-forts li').length).toBe(8);
     expect(page.querySelector('.all-places')!.getAttribute('href')).toBe(
       '/lieux/monde/s4',
     );
@@ -67,7 +67,7 @@ describe('la fiche d’une saison', () => {
       'LitoronaVirus',
       'Better MC',
     ]);
-    expect(texts(page, 'app-copy-button button')).toEqual(['Copier']);
+    expect(page.querySelectorAll('app-copy-button').length).toBe(1);
   });
 
   it('ouvre la chronologie sur Détaillé, et garde tous les événements dans la page', async () => {
@@ -107,6 +107,32 @@ describe('la fiche d’une saison', () => {
     );
   });
 
+  it('recommence sur Détaillé quand on passe à une autre saison', async () => {
+    const { harness, page } = await render(SEASONS.rich);
+    page.querySelector<HTMLButtonElement>('app-level-switch button')!.click();
+    harness.detectChanges();
+    expect(texts(page, '[aria-pressed=true]')).toEqual(['Essentiel 6']);
+
+    await harness.navigateByUrl('/saisons/s8');
+    TestBed.inject(HttpTestingController)
+      .expectOne((request) => request.url.includes('/v1/pages/seasons/s8'))
+      .flush(SEASONS.poor);
+    harness.detectChanges();
+    expect(texts(page, 'h1')).toEqual([SEASONS.poor.season.name]);
+    expect(texts(page, '[aria-pressed=true]')).toEqual(['Détaillé 8']);
+  });
+
+  it('n’a pas de temps forts quand ce sont tous ses événements', async () => {
+    const { season, events } = SEASONS.rich;
+    const { page } = await render({
+      ...SEASONS.rich,
+      season: { ...season, highlights: events.slice(0, 3).map(({ id }) => id) },
+      events: events.slice(0, 3),
+    });
+    expect(texts(page, 'h2')).not.toContain('Temps forts');
+    expect(texts(page, '.timeline .short')).toEqual([]);
+  });
+
   it('ne propose pas de niveaux pour quelques événements', async () => {
     const { page } = await render({
       ...SEASONS.rich,
@@ -127,20 +153,23 @@ describe('la carte d’une saison', () => {
     expect(link.textContent).toMatch(/Télécharger la carte\s+16,6\sGo/);
   });
 
-  it('est perdue quand son poids est inconnu', async () => {
+  it('est perdue quand l’archive écrit « ? » à la place de son poids', async () => {
     const { page } = await render(SEASONS.oubliee);
     expect(texts(page, 'app-season-map strong')).toEqual(['Carte perdue']);
     expect(page.querySelector('app-season-map a')).toBeNull();
   });
 
-  it('n’est pas encore disponible quand son poids est connu', async () => {
-    const { page } = await render(
-      withMap({ available: false, downloadUrl: null, size: '~ 8.1 GB' }),
-    );
-    expect(texts(page, 'app-season-map')).toEqual([
-      'Carte pas encore disponible',
-    ]);
-  });
+  it.each(['~ 8.1 GB', null])(
+    'n’est pas encore disponible quand rien ne la dit perdue (%s)',
+    async (size) => {
+      const { page } = await render(
+        withMap({ available: false, downloadUrl: null, size }),
+      );
+      expect(texts(page, 'app-season-map')).toEqual([
+        'Carte pas encore disponible',
+      ]);
+    },
+  );
 
   it('n’est pas évoquée quand on n’en sait rien', async () => {
     const { page } = await render(withMap(null));

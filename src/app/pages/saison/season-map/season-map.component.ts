@@ -13,6 +13,6 @@ export class SeasonMapComponent {
   readonly mcVersion = input.required<string | null>();
 
   readonly size = computed(() => mapSize(this.map().size));
-  /** The size of a map that still exists is known, even before it can be downloaded. */
-  readonly isLost = computed(() => this.size() === null);
+  /** The archive then writes « ~? GB ». */
+  readonly isLost = computed(() => !!this.map().size?.includes('?'));
 }

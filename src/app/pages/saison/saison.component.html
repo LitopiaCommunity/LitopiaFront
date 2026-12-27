@@ -7,15 +7,10 @@
     [sentence]="fiche.sentence"
     [season]="fiche.season.id"
   >
-    <!-- 16/9, like most screenshots -->
-    <app-archive-image
+    <app-cover-image
       ficheImage
-      [path]="fiche.image?.thumb ?? null"
-      [alt]="fiche.image?.caption ?? fiche.season.name"
-      [width]="16"
-      [height]="9"
-      [fallback]="fiche.season.shortName"
-      [eager]="true"
+      [media]="fiche.media"
+      [name]="fiche.season.shortName"
     />
     <app-infobox ficheInfobox [figures]="fiche.figures" [facts]="fiche.facts">
       @if (fiche.season.map; as map) {
@@ -23,21 +18,9 @@
       }
     </app-infobox>
 
-    @if (fiche.season.story; as text) {
-      <app-fiche-section anchor="histoire" title="Histoire">
-        <!-- Without a summary, the description is already under the title -->
-        @if (fiche.season.summary) {
-          <figure>
-            <blockquote>{{ fiche.season.description }}</blockquote>
-            <figcaption>La présentation du site</figcaption>
-          </figure>
-        }
-        <app-rich-text [text]="text" [refs]="fiche.table" />
-      </app-fiche-section>
-    }
     @if (fiche.highlights.length > 0) {
       <app-fiche-section anchor="temps-forts" title="Temps forts">
-        <ul class="cards">
+        <ul class="highlights">
           @for (event of fiche.highlights; track event.id) {
             <li>
               <app-picture-card
@@ -51,6 +34,18 @@
         </ul>
       </app-fiche-section>
     }
+    @if (fiche.season.story; as text) {
+      <app-fiche-section anchor="histoire" title="Histoire">
+        <!-- Without a summary, the description is already under the title -->
+        @if (fiche.season.summary) {
+          <figure>
+            <blockquote>{{ fiche.season.description }}</blockquote>
+            <figcaption>Sa présentation d’époque, sur le site</figcaption>
+          </figure>
+        }
+        <app-rich-text [text]="text" [refs]="fiche.table" [foldAfter]="2" />
+      </app-fiche-section>
+    }
     @if (fiche.events.length > 0) {
       <app-fiche-section anchor="chronologie" title="Chronologie">
         @if (fiche.hasLevels) {
@@ -62,6 +57,7 @@
         <app-event-list
           [events]="fiche.events"
           [level]="fiche.hasLevels ? level() : 'tout'"
+          [compact]="fiche.highlights.length > 0"
         />
       </app-fiche-section>
     }
@@ -77,6 +73,12 @@
     }
     @if (fiche.placeRefs.length > 0) {
       <app-fiche-section anchor="lieux" title="Lieux">
+        @if (fiche.placeCount > fiche.placeRefs.length) {
+          <p class="selection">
+            Une sélection de {{ fiche.placeRefs.length }} lieux sur
+            {{ fiche.placeCount }}.
+          </p>
+        }
         <ul class="cards">
           @for (place of fiche.placeRefs; track place.id) {
             <li>

@@ -1,9 +1,13 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, linkedSignal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { ArchivePubliqueService, SeasonPage } from '../../apis/archive-api';
+import {
+  ArchivePubliqueService,
+  FicheRef,
+  SeasonPage,
+} from '../../apis/archive-api';
 import { foundView, injectFichePage } from '../../archive/archive-page';
-import { ArchiveImageComponent } from '../../archive/components/archive-image/archive-image.component';
 import { CitedInComponent } from '../../archive/components/cited-in/cited-in.component';
+import { CoverImageComponent } from '../../archive/components/cover-image/cover-image.component';
 import { EventListComponent } from '../../archive/components/event-list/event-list.component';
 import { FicheFallbackComponent } from '../../archive/components/fiche-fallback/fiche-fallback.component';
 import { FicheGridComponent } from '../../archive/components/fiche-grid/fiche-grid.component';
@@ -24,9 +28,9 @@ import { ficheDate, seasonPeriod } from '../../archive/dates';
 import { seasonSentence } from '../../archive/fact-sentence';
 import { worldPath } from '../../archive/fiche-path';
 import { seasonSeo } from '../../archive/fiche-seo';
-import { capitalized } from '../../archive/french-text';
+import { capitalized, counted } from '../../archive/french-text';
 import { ofWorld, placeType } from '../../archive/labels';
-import { Level } from '../../archive/level';
+import { countAt, Level } from '../../archive/level';
 import { RefTable, refsOf, refTable } from '../../archive/refs';
 import { seasonTrail } from '../../archive/trail';
 import { SeasonMapComponent } from './season-map/season-map.component';
@@ -38,8 +42,8 @@ const FEW_EVENTS = 10;
 @Component({
   selector: 'app-saison',
   imports: [
-    ArchiveImageComponent,
     CitedInComponent,
+    CoverImageComponent,
     EventListComponent,
     FicheFallbackComponent,
     FicheGridComponent,
@@ -78,22 +82,24 @@ export class SaisonComponent {
       table: refs,
       trail: seasonTrail(view),
       sentence: seasonSentence(view),
-      // The archive puts the image of the season first
-      image: view.media.find(({ kind }) => kind === 'image'),
       figures: seasonFigures(view),
       facts: seasonFacts(view, refs),
       highlights: highlightsOf(view),
       hasLevels: view.events.length > FEW_EVENTS,
       playerRefs: refsOf(view.players, refs),
       groupRefs: refsOf(view.groups, refs),
-      placeRefs: refsOf(view.mainPlaces, refs),
+      placeRefs: withImagesFirst(refsOf(view.mainPlaces, refs)),
       previousRef: refOf(view.previous, refs),
       nextRef: refOf(view.next, refs),
       citing: refsOf(view.citedBy, refs),
     };
   });
 
-  readonly level = signal<Level>('detaille');
+  // Another season starts again with its own level
+  readonly level = linkedSignal<unknown, Level>({
+    source: () => this.fiche()?.season.id,
+    computation: () => 'detaille',
+  });
 
   protected readonly ficheDate = ficheDate;
   protected readonly placeType = placeType;
@@ -104,7 +110,10 @@ export class SaisonComponent {
 function seasonFigures(view: SeasonPage): Figure[] {
   return [
     figure(view.players.length, 'joueur', 'joueurs', 'joueurs'),
-    figure(view.events.length, 'événement', 'événements', 'chronologie'),
+    {
+      ...figure(view.events.length, 'événement', 'événements', 'chronologie'),
+      detail: `dont ${counted(countAt('essentiel', view.levelCounts), 'essentiel')}`,
+    },
     figure(view.placeCount, 'lieu', 'lieux', 'lieux'),
     figure(view.groups.length, 'groupe', 'groupes', 'groupes'),
   ].filter(({ count }) => count > 0);
@@ -140,6 +149,13 @@ function highlightsOf({ season, events }: SeasonPage) {
   return season.highlights
     .map((id) => events.find((event) => event.id === id))
     .filter((event) => event !== undefined);
+}
+
+function withImagesFirst(places: readonly FicheRef[]): FicheRef[] {
+  return [
+    ...places.filter(({ thumb }) => thumb),
+    ...places.filter(({ thumb }) => !thumb),
+  ];
 }
 
 function refOf(id: string | null, refs: RefTable) {
