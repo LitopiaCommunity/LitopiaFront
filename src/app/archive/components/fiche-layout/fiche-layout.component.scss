@@ -1,0 +1,127 @@
+$aside-width: 20rem;
+
+:host {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100vh - 80px);
+}
+
+.page {
+  flex: 1;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 1rem;
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+a {
+  color: var(--litopia-text);
+  text-underline-offset: 0.2em;
+}
+
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 1.5rem;
+  font-size: 0.9rem;
+  line-height: 44px;
+
+  ol {
+    display: flex;
+    flex-wrap: wrap;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li + li::before {
+    content: "/";
+    margin: 0 0.5rem;
+    color: var(--litopia-text-soft);
+  }
+}
+
+.back {
+  font-weight: 600;
+  text-decoration: none;
+}
+
+// The image, then the infobox, stay on the right of the text, whatever their heights
+article {
+  display: flow-root;
+}
+
+.aside {
+  float: right;
+  clear: right;
+  width: $aside-width;
+  margin-bottom: 1rem;
+
+  &:empty {
+    display: none;
+  }
+}
+
+article:has(> .aside:not(:empty)) > :is(header, .contents, .content) {
+  margin-right: $aside-width + 2rem;
+}
+
+.kicker {
+  margin: 0;
+  color: var(--litopia-text-soft);
+}
+
+h1 {
+  margin: 0;
+  font-size: clamp(1.75rem, 4vw, 2.5rem);
+  line-height: 1.2;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.sentence {
+  max-width: 70ch;
+  margin: 0.75rem 0 0;
+  color: var(--litopia-text-soft);
+}
+
+.contents {
+  margin-top: 1rem;
+
+  summary {
+    min-height: 44px;
+    line-height: 44px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  ul {
+    margin: 0;
+    padding-left: 1.25rem;
+  }
+
+  li {
+    line-height: 2.25rem;
+  }
+}
+
+@media screen and (max-width: 750px) {
+  .aside {
+    float: none;
+    width: auto;
+    margin-top: 1rem;
+  }
+
+  // The title is just below
+  [aria-current="page"] {
+    display: none;
+  }
+
+  article:has(> .aside:not(:empty)) > :is(header, .contents, .content) {
+    margin-right: 0;
+  }
+}

@@ -1,0 +1,14 @@
+<div role="group" aria-label="Niveau de détail">
+  @for (choice of levels; track choice.level) {
+    <button
+      type="button"
+      [attr.aria-pressed]="choice.level === level()"
+      (click)="level.set(choice.level)"
+    >
+      {{ choice.label }}
+      @if (levelCounts(); as counts) {
+        <span class="count">{{ countAt(choice.level, counts) }}</span>
+      }
+    </button>
+  }
+</div>

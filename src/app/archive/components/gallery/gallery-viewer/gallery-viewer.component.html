@@ -1,0 +1,34 @@
+<figure>
+  @if (item().kind === "video") {
+    <!-- The videos of the archive have no subtitles -->
+    <video [src]="src()" controls></video>
+  } @else {
+    <img [src]="src()" [alt]="item().caption ?? 'Image sans légende'" />
+  }
+  <figcaption aria-live="polite">
+    {{ item().caption }}
+    @if (date()) {
+      <span class="date">{{ date() }}</span>
+    }
+  </figcaption>
+</figure>
+<div class="actions">
+  @if (count > 1) {
+    <button type="button" aria-label="Image précédente" (click)="move(-1)">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M15 5l-7 7 7 7" />
+      </svg>
+    </button>
+    <span>{{ index() + 1 }} / {{ count }}</span>
+    <button type="button" aria-label="Image suivante" (click)="move(1)">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M9 5l7 7-7 7" />
+      </svg>
+    </button>
+  }
+  <button type="button" aria-label="Fermer" mat-dialog-close>
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M6 6l12 12M18 6L6 18" />
+    </svg>
+  </button>
+</div>

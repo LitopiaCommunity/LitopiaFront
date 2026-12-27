@@ -1,7 +1,10 @@
-import { NgModule } from '@angular/core';
+import { ViewportScroller } from '@angular/common';
+import { inject, NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
+import { ARCHIVE_ROUTES } from './archive/archive.routes';
 import { AcceuilComponent } from './pages/acceuil/acceuil.component';
 import { NotFoundComponent } from './pages/not-found/not-found.component';
+import { VisitedPages } from './utils/visited-pages.service';
 
 const routes: Routes = [
   {
@@ -45,6 +48,7 @@ const routes: Routes = [
       import('./pages/profil/profil.component').then((m) => m.ProfilComponent),
     data: { animation: 'profil' },
   },
+  ...ARCHIVE_ROUTES,
   { path: '**', component: NotFoundComponent, data: { animation: '404' } },
 ];
 
@@ -53,8 +57,20 @@ const routes: Routes = [
     RouterModule.forRoot(routes, {
       initialNavigation: 'enabledBlocking',
       scrollPositionRestoration: 'enabled',
+      anchorScrolling: 'enabled',
     }),
   ],
   exports: [RouterModule],
 })
-export class AppRoutingModule {}
+export class AppRoutingModule {
+  constructor() {
+    // Created now, to know every page since the first one
+    inject(VisitedPages);
+    inject(ViewportScroller).setOffset(() => [0, headerHeight()]);
+  }
+}
+
+/** The room that styles.scss leaves above an anchor. */
+function headerHeight(): number {
+  return parseInt(getComputedStyle(document.documentElement).scrollPaddingTop);
+}

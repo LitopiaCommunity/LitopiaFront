@@ -12,6 +12,7 @@ import { existsSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
+import { gzipSync } from "node:zlib";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const SITE_SCRIPT = join(ROOT, "dist/LitopiaFront/server/server.mjs");
@@ -27,9 +28,29 @@ const NO_API = "http://localhost:4354";
 /** L'adresse publique, celle des liens canoniques et des sitemaps. */
 const PUBLIC_SITE = "https://litopia.fr";
 const START_TIMEOUT = 20_000;
-const MAX_PAGE_SIZE = 350 * 1024;
+/** Compressée, comme elle voyage : la vue y est deux fois, en HTML et en JSON pour le navigateur. */
+const MAX_PAGE_SIZE = 100 * 1024;
 
 const PAGES = ["/", "/archives", "/membres", "/reglement"];
+
+/** Une fiche riche et une pauvre de chaque type, et les listes. */
+const ARCHIVE_PAGES = [
+  "/chroniques/recit",
+  "/saisons/s4",
+  "/saisons/s8",
+  "/evenements/c011-a-qui-appartient-cette-ile",
+  "/evenements/x-log-s8-record",
+  "/lieux",
+  "/lieux/monde/kraftopia",
+  "/lieux/monde/s1",
+  "/lieux/s4-base-de-dreidro-et-itsvmade",
+  "/lieux/crea-2019-2021-cathedrale-noire-aux-vitraux-verts-de-dreidro",
+  "/groupes",
+  "/groupes/likorp",
+  "/groupes/zebicorps",
+  "/membre/dreidro",
+  "/membre/alexiis",
+];
 
 /** Adresse demandée → adresse de la page, en une seule redirection. */
 const REDIRECTS = {
@@ -87,13 +108,38 @@ async function checkPage(path) {
     `${path} a pour adresse canonique ${canonical}`,
   );
 
-  const jsonLd = /<script id="json-ld"[^>]*>(.*?)<\/script>/s.exec(html)?.[1];
-  check(!jsonLd || isJson(jsonLd), `${path} a un JSON-LD illisible`);
+  // Sans elle, le navigateur redemanderait la vue que le serveur vient de lire
+  check(
+    !isArchivePage(path) || transfersView(html),
+    `${path} ne transmet pas sa vue au navigateur`,
+  );
 
-  const size = Buffer.byteLength(html);
+  const jsonLd = /<script id="json-ld"[^>]*>(.*?)<\/script>/s.exec(html)?.[1];
+  check(
+    jsonLd ? isJson(jsonLd) : !isArchivePage(path),
+    `${path} n'a pas de JSON-LD lisible`,
+  );
+
+  const size = gzipSync(html).length;
   check(
     size <= MAX_PAGE_SIZE,
-    `${path} pèse ${Math.round(size / 1024)} Ko, plus de ${MAX_PAGE_SIZE / 1024}`,
+    `${path} pèse ${Math.round(size / 1024)} Ko compressée, plus de ${MAX_PAGE_SIZE / 1024}`,
+  );
+}
+
+function isArchivePage(path) {
+  return /^\/(chroniques|saisons|evenements|lieux|groupes|membre)(\/|$)/.test(
+    path,
+  );
+}
+
+/** Les réponses des API sont dans cet état, à côté de ce qu'Angular y range pour lui (__…). */
+function transfersView(html) {
+  const state = /<script id="serverApp-state"[^>]*>(.*?)<\/script>/s.exec(
+    html,
+  )?.[1];
+  return (
+    !!state && Object.keys(JSON.parse(state)).some((key) => !key.startsWith("__"))
   );
 }
 
@@ -214,7 +260,7 @@ async function startServers(folder) {
 // ---------- le déroulé ----------
 
 async function checkSite(checkEverySitemapPage) {
-  for (const path of PAGES) {
+  for (const path of [...PAGES, ...ARCHIVE_PAGES]) {
     await checkPage(path);
     await checkCache(path);
   }

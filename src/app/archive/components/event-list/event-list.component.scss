@@ -1,0 +1,69 @@
+ol,
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+p {
+  margin: 0;
+}
+
+a {
+  color: var(--litopia-link-event);
+  text-underline-offset: 0.2em;
+}
+
+.date {
+  color: var(--litopia-text-soft);
+  font-size: 0.85rem;
+}
+
+.timeline {
+  border-left: 2px solid var(--litopia-outline);
+  margin-left: 6px;
+
+  li {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    position: relative;
+    padding: 0 0 1.25rem 1.25rem;
+
+    &::before {
+      content: "";
+      position: absolute;
+      left: -7px;
+      top: 4px;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background-color: var(--season-color);
+    }
+  }
+
+  a {
+    font-size: 1rem;
+    font-weight: 600;
+  }
+
+  app-archive-image {
+    flex: 0 0 7rem;
+  }
+}
+
+details li {
+  padding: 0.25rem 0;
+}
+
+summary {
+  min-height: 44px;
+  line-height: 44px;
+  cursor: pointer;
+}
+
+details .date {
+  display: inline-block;
+  min-width: 9rem;
+  margin-right: 0.5rem;
+}

@@ -1,0 +1,11 @@
+@switch (status()) {
+  @case ("loading") {
+    <p class="loading" role="status">Chargement…</p>
+  }
+  @case ("missing") {
+    <app-not-found />
+  }
+  @case ("error") {
+    <app-archive-error />
+  }
+}

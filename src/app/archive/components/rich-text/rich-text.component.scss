@@ -1,0 +1,14 @@
+:host {
+  display: block;
+  max-width: 70ch;
+  overflow-wrap: break-word;
+}
+
+p,
+ul {
+  margin: 0 0 1em;
+}
+
+ul {
+  padding-left: 1.25rem;
+}

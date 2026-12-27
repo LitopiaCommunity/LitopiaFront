@@ -1,0 +1,31 @@
+@if (fiche(); as fiche) {
+  <app-fiche-layout
+    [title]="fiche.player.name"
+    [kicker]="'Joueur'"
+    [trail]="fiche.trail"
+    [sentence]="fiche.sentence"
+  >
+    @if (fiche.player.presentation; as text) {
+      <app-fiche-section anchor="presentation" title="Présentation">
+        <app-rich-text [text]="text" [refs]="fiche.table" />
+      </app-fiche-section>
+    }
+    @if (fiche.events.length > 0) {
+      <app-fiche-section anchor="chronologie" title="Chronologie">
+        <app-event-list [events]="fiche.events" [seasons]="fiche.table" />
+      </app-fiche-section>
+    }
+    @if (fiche.media.length > 0) {
+      <app-fiche-section anchor="galerie" title="Galerie">
+        <app-gallery [media]="fiche.media" />
+      </app-fiche-section>
+    }
+    @if (fiche.citing.length > 0) {
+      <app-fiche-section anchor="cite-dans" title="Cité dans">
+        <app-cited-in [fiches]="fiche.citing" />
+      </app-fiche-section>
+    }
+  </app-fiche-layout>
+} @else {
+  <app-fiche-fallback [status]="page().status" />
+}

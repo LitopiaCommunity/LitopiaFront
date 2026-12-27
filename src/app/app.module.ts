@@ -108,6 +108,9 @@ import { provideFrenchLocale } from './utils/french-locale';
     provideClientHydration(
       withHttpTransferCacheOptions({
         filter: (request) => !request.context.get(FRESH_REQUEST),
+        // The archive answers « no-cache »: without this, the browser would load again
+        // everything that the server has just rendered. The server never has a session.
+        includeNonCacheableRequests: true,
       }),
       withNoIncrementalHydration(),
     ),

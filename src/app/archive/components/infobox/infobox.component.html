@@ -1,0 +1,27 @@
+<dl [class.expanded]="expanded()">
+  @for (fact of knownFacts(); track fact.label) {
+    <div [class.more]="$index >= firstFacts">
+      <dt>{{ fact.label }}</dt>
+      <dd>
+        {{ fact.text }}
+        @for (fiche of fact.fiches; track fiche.id) {
+          <app-fiche-link [fiche]="fiche" />{{ $last ? "" : "," }}
+        }
+        @if (fact.copy) {
+          <app-copy-button [text]="fact.copy" />
+        }
+      </dd>
+    </div>
+  }
+</dl>
+@if (hasMore()) {
+  <button
+    type="button"
+    class="toggle"
+    [attr.aria-expanded]="expanded()"
+    (click)="expanded.set(!expanded())"
+  >
+    {{ expanded() ? "Réduire" : "Tout voir" }}
+  </button>
+}
+<ng-content />

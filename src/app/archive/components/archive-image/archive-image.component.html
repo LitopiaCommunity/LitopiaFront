@@ -1,0 +1,16 @@
+@if (failed()) {
+  <div class="banner" [style.background-color]="bannerColor()">
+    <span>{{ fallback() }}</span>
+  </div>
+} @else {
+  <img
+    [src]="src()"
+    [alt]="alt()"
+    [style.aspect-ratio]="ratio()"
+    [attr.loading]="eager() ? 'eager' : 'lazy'"
+    [attr.fetchpriority]="eager() ? 'high' : null"
+    decoding="async"
+    referrerpolicy="no-referrer"
+    (appImageError)="failed.set(true)"
+  />
+}

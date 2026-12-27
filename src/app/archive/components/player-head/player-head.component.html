@@ -1,0 +1,12 @@
+@if (failed()) {
+  <span class="initial" aria-hidden="true">{{ initial() }}</span>
+} @else {
+  <img
+    [src]="src()"
+    alt=""
+    loading="lazy"
+    decoding="async"
+    referrerpolicy="no-referrer"
+    (appImageError)="failed.set(true)"
+  />
+}

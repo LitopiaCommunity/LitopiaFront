@@ -1,0 +1,14 @@
+@let ref = fiche();
+@if (ref.type === "player") {
+  <app-player-head [name]="ref.name" [mcUuid]="ref.mcUuid" />
+} @else {
+  <app-archive-image
+    [path]="ref.thumb"
+    [season]="ref.season"
+    [fallback]="typeLabel()"
+  />
+}
+<div class="text">
+  <app-fiche-link class="stretched" [fiche]="ref" />
+  <span class="detail">{{ shownDetail() }}</span>
+</div>

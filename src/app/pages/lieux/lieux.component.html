@@ -1,0 +1,14 @@
+@if (view(); as worlds) {
+  <app-fiche-layout [title]="title" [trail]="trail" [sentence]="description">
+    <ul>
+      @for (world of worlds; track world.id) {
+        <li>
+          <a [routerLink]="worldPath(world.id)">{{ world.name }}</a>
+          ({{ counted(world.placeCount, "lieu", "lieux") }})
+        </li>
+      }
+    </ul>
+  </app-fiche-layout>
+} @else {
+  <app-fiche-fallback [status]="page().status" />
+}

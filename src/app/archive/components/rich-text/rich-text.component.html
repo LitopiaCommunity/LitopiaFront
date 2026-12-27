@@ -1,0 +1,36 @@
+<!-- The tags touch each other: a space between them would appear in the text -->
+<ng-template #children let-nodes>
+  @for (node of nodes; track $index) {
+    @switch (node.kind) {
+      @case ("text") {
+        <ng-container>{{ node.text }}</ng-container>
+      }
+      @case ("code") {
+        <code>{{ node.text }}</code>
+      }
+      @case ("break") {
+        <br />
+      }
+      @case ("fiche") {
+        <app-fiche-link [fiche]="node.fiche"><ng-container *ngTemplateOutlet="children; context: { $implicit: node.children }" /></app-fiche-link>
+      }
+      @case ("paragraph") {
+        <p><ng-container *ngTemplateOutlet="children; context: { $implicit: node.children }" /></p>
+      }
+      @case ("strong") {
+        <strong><ng-container *ngTemplateOutlet="children; context: { $implicit: node.children }" /></strong>
+      }
+      @case ("emphasis") {
+        <em><ng-container *ngTemplateOutlet="children; context: { $implicit: node.children }" /></em>
+      }
+      @case ("list") {
+        <ul><ng-container *ngTemplateOutlet="children; context: { $implicit: node.children }" /></ul>
+      }
+      @case ("item") {
+        <li><ng-container *ngTemplateOutlet="children; context: { $implicit: node.children }" /></li>
+      }
+    }
+  }
+</ng-template>
+
+<ng-container *ngTemplateOutlet="children; context: { $implicit: nodes() }" />

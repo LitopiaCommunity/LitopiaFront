@@ -1,0 +1,51 @@
+:host {
+  display: block;
+  padding: 1rem;
+  border-radius: 10px;
+  background-color: var(--litopia-card);
+}
+
+dl {
+  margin: 0;
+}
+
+dl > div {
+  padding: 0.5rem 0;
+
+  & + div {
+    border-top: 1px solid var(--litopia-divider);
+  }
+}
+
+dt {
+  color: var(--litopia-text-soft);
+  font-size: 0.85rem;
+}
+
+dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.toggle {
+  display: none;
+  width: 100%;
+  min-height: 44px;
+  border: 0;
+  background: transparent;
+  color: var(--litopia-text);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+@media screen and (max-width: 750px) {
+  dl:not(.expanded) .more {
+    display: none;
+  }
+
+  .toggle {
+    display: block;
+  }
+}

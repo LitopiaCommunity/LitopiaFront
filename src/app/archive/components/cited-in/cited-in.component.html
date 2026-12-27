@@ -1,0 +1,18 @@
+@for (group of groups(); track group.type) {
+  <h3>{{ group.title }}</h3>
+  <ul>
+    @for (fiche of group.shown; track fiche.id) {
+      <li><app-fiche-link [fiche]="fiche" /></li>
+    }
+  </ul>
+  @if (group.others.length > 0) {
+    <details>
+      <summary>Et {{ counted(group.others.length, "autre") }}</summary>
+      <ul>
+        @for (fiche of group.others; track fiche.id) {
+          <li><app-fiche-link [fiche]="fiche" /></li>
+        }
+      </ul>
+    </details>
+  }
+}

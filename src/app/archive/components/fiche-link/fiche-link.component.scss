@@ -1,0 +1,36 @@
+/* In a card: a click anywhere on the closest positioned element follows the link */
+:host(.stretched) a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+a {
+  color: var(--litopia-text);
+  text-decoration: underline solid var(--litopia-primary);
+  text-underline-offset: 0.2em;
+
+  &:hover {
+    text-decoration-thickness: 2px;
+  }
+
+  &[data-type="player"] {
+    color: var(--litopia-link-player);
+    text-decoration: underline dotted;
+  }
+
+  &[data-type="group"] {
+    color: var(--litopia-link-group);
+    text-decoration: underline double;
+  }
+
+  &[data-type="place"] {
+    color: var(--litopia-link-place);
+    text-decoration: underline dashed;
+  }
+
+  &[data-type="event"] {
+    color: var(--litopia-link-event);
+    text-decoration: underline solid;
+  }
+}

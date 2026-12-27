@@ -1,0 +1,16 @@
+@if (view(); as view) {
+  <app-fiche-layout [title]="title" [trail]="trail" [sentence]="description">
+    @for (chapter of view.chapters; track chapter.id) {
+      <app-fiche-section [anchor]="chapter.id" [title]="chapter.name">
+        <p>{{ chapter.summary ?? chapter.description }}</p>
+        <app-event-list [events]="chapter.events" />
+        <app-fiche-link
+          [fiche]="{ type: 'season', slug: chapter.slug, name: chapter.name }"
+          >En savoir plus sur {{ chapter.name }}</app-fiche-link
+        >
+      </app-fiche-section>
+    }
+  </app-fiche-layout>
+} @else {
+  <app-fiche-fallback [status]="page().status" />
+}

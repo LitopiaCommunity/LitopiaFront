@@ -1,0 +1,15 @@
+@if (fiche(); as fiche) {
+  <app-fiche-layout
+    [title]="fiche.title"
+    [trail]="fiche.trail"
+    [sentence]="fiche.sentence"
+  >
+    <ul>
+      @for (place of fiche.places; track place.id) {
+        <li><app-fiche-link [fiche]="place" /> ({{ refDetail(place) }})</li>
+      }
+    </ul>
+  </app-fiche-layout>
+} @else {
+  <app-fiche-fallback [status]="page().status" />
+}

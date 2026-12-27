@@ -1,0 +1,17 @@
+<ul>
+  @for (item of shown(); track item.id) {
+    <li>
+      <a [href]="archiveFile(item.src)" (click)="open($event, $index)">
+        <app-archive-image
+          [path]="thumbOf(item)"
+          [alt]="item.caption ?? 'Image sans légende'"
+          [fallback]="
+            item.kind === 'image'
+              ? 'Image indisponible'
+              : 'Vidéo : ' + (item.caption ?? 'sans légende')
+          "
+        />
+      </a>
+    </li>
+  }
+</ul>

@@ -1,0 +1,43 @@
+:host {
+  display: block;
+  margin-bottom: 1rem;
+}
+
+div {
+  display: inline-flex;
+  border: 1px solid var(--litopia-outline);
+  border-radius: 22px;
+  overflow: hidden;
+}
+
+button {
+  min-height: 44px;
+  padding: 0 1rem;
+  border: 0;
+  background: transparent;
+  color: var(--litopia-text);
+  font: inherit;
+  cursor: pointer;
+
+  &:hover {
+    background-color: var(--litopia-step-10);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--litopia-text);
+    outline-offset: -4px;
+    border-radius: 22px;
+  }
+
+  &[aria-pressed="true"] {
+    background-color: var(--litopia-primary);
+    // Both primary colours are light
+    color: #181e24;
+    font-weight: 600;
+  }
+}
+
+.count {
+  margin-left: 0.25rem;
+  font-size: 0.8em;
+}

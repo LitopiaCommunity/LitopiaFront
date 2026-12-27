@@ -34,6 +34,16 @@ npm run start:local-archive          # http://localhost:4200, dans un autre term
 
 Avec le site construit : `API_BASE_PATH=http://localhost:4341 npm run serve:ssr`.
 
+### Les pages de l'archive
+
+`src/app/archive/` contient ce que toutes les fiches partagent ; `src/app/pages/` a un dossier par page.
+
+- Une page lit une seule vue, avec `injectFichePage()` ou `injectListPage()`. Elles s'occupent aussi du code HTTP et des balises pour les moteurs.
+- Une vue ne donne que des identifiants. Sa table `refs` dit leur nom et leur adresse : `refsOf(view.players, refTable(view.refs))`.
+- `<app-fiche-layout>` est le cadre d'une page. Son sommaire se fait seul, à partir des `<app-fiche-section>`.
+- Une adresse s'écrit avec `fichePath()`, un texte de l'archive s'affiche avec `<app-rich-text>`.
+- De vraies vues, une riche et une pauvre par type, sont dans `src/testing/archive/views.ts` pour les tests.
+
 ## Vérifier
 
 ```sh

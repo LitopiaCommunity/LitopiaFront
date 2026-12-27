@@ -1,0 +1,51 @@
+<div class="page">
+  <div class="top">
+    <a class="back" [href]="parentPath()" (click)="goBack($event)">
+      <span aria-hidden="true">←</span> Retour
+    </a>
+    <nav aria-label="Fil d’Ariane">
+      <ol>
+        @for (crumb of parents(); track crumb.path) {
+          <li>
+            <a [routerLink]="crumb.path">{{ crumb.name }}</a>
+          </li>
+        }
+        <li aria-current="page">{{ trail().at(-1)?.name }}</li>
+      </ol>
+    </nav>
+  </div>
+
+  <article>
+    <div class="aside image"><ng-content select="[ficheImage]" /></div>
+    <header>
+      @if (kicker()) {
+        <p class="kicker">{{ kicker() }}</p>
+      }
+      <h1>{{ title() }}</h1>
+      @if (sentence()) {
+        <p class="sentence">{{ sentence() }}</p>
+      }
+    </header>
+    <div class="aside"><ng-content select="[ficheInfobox]" /></div>
+
+    @if (sections().length > 1) {
+      <nav class="contents" aria-label="Sommaire">
+        <details>
+          <summary>Sommaire</summary>
+          <ul>
+            @for (section of sections(); track section.anchor()) {
+              <li>
+                <a [routerLink]="[]" [fragment]="section.anchor()">{{
+                  section.title()
+                }}</a>
+              </li>
+            }
+          </ul>
+        </details>
+      </nav>
+    }
+
+    <div class="content"><ng-content /></div>
+  </article>
+</div>
+<app-footer />

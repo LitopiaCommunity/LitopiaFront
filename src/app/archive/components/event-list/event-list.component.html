@@ -1,0 +1,40 @@
+@if (shown().length > 0) {
+  <ol class="timeline">
+    @for (event of shown(); track event.id) {
+      <li [style.--season-color]="colors[event.season]">
+        <div class="text">
+          <p class="date">
+            <time
+              [attr.datetime]="machineDate(event.date, event.datePrecision)"
+              >{{ ficheDate(event) }}</time
+            >
+            @if (seasons()?.get(event.season); as season) {
+              <span> · {{ season.name }}</span>
+            }
+          </p>
+          <a [routerLink]="pathOf(event)">{{ event.title }}</a>
+          @if (event.summary) {
+            <p>{{ event.summary }}</p>
+          }
+        </div>
+        @if (event.thumb) {
+          <app-archive-image [path]="event.thumb" [season]="event.season" />
+        }
+      </li>
+    }
+  </ol>
+}
+
+@if (others().length > 0) {
+  <details>
+    <summary>{{ othersTitle() }}</summary>
+    <ul>
+      @for (event of others(); track event.id) {
+        <li>
+          <span class="date">{{ ficheDate(event) }}</span>
+          <a [routerLink]="pathOf(event)">{{ event.title }}</a>
+        </li>
+      }
+    </ul>
+  </details>
+}

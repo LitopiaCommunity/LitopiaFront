@@ -1,0 +1,14 @@
+button {
+  min-height: 44px;
+  padding: 0 0.75rem;
+  border: 1px solid var(--litopia-outline);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--litopia-text);
+  font: inherit;
+  cursor: pointer;
+
+  &:hover {
+    background-color: var(--litopia-step-10);
+  }
+}
