@@ -4,6 +4,14 @@ Le site [litopia.fr](https://litopia.fr) : Angular avec rendu côté serveur.
 
 ## Développer
 
+Le moteur de la carte 3D (`@litopiacommunity/bluemap-…`) est sur GitHub Packages, qui demande un jeton même pour lire. Une seule fois, avec un jeton GitHub « classic » qui a le droit `read:packages` :
+
+```sh
+npm login --scope=@litopiacommunity --auth-type=legacy --registry=https://npm.pkg.github.com
+```
+
+Le jeton reste dans le `.npmrc` du dossier personnel, jamais dans celui du dépôt.
+
 ```sh
 npm ci
 npm run images:generate   # une fois, puis à chaque nouvelle image

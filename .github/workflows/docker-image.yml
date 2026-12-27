@@ -54,6 +54,9 @@ jobs:
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
+          # Only mounted while npm ci runs: neither the image nor the cache keeps it
+          secrets: |
+            npmrc=//npm.pkg.github.com/:_authToken=${{ secrets.GITHUB_TOKEN }}
           # Kept in the registry: a tag cannot read the Actions cache of another tag.
           # The name is written in full: a Docker reference must be lowercase
           cache-from: type=registry,ref=ghcr.io/litopiacommunity/litopia-front:buildcache

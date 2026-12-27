@@ -12,8 +12,11 @@ on:
         default: false
   workflow_dispatch:
 
+# packages: the map engine comes from GitHub Packages. The three packages must also give this
+# repository the role « Read » (Package settings, Manage Actions access).
 permissions:
   contents: read
+  packages: read
 
 jobs:
   build:
@@ -26,8 +29,13 @@ jobs:
         with:
           node-version: 22.x
           cache: "npm"
+          # Writes, out of the repository, a .npmrc that reads the token in NODE_AUTH_TOKEN
+          registry-url: "https://npm.pkg.github.com"
+          scope: "@litopiacommunity"
 
       - run: npm ci
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Lint
         run: npm run lint
