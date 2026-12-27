@@ -292,7 +292,11 @@ export class LieuxMondeComponent {
       type,
       steps: 0,
     }));
-    this.element.querySelector('app-place-filters')?.scrollIntoView();
+    // Once the other types are gone: the page is much shorter
+    afterNextRender(
+      () => this.element.querySelector('app-place-filters')?.scrollIntoView(),
+      { injector: this.injector },
+    );
   }
 
   protected showMore() {
