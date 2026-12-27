@@ -76,18 +76,48 @@ describe('les lieux d’un monde', () => {
     );
   });
 
-  it('montre 24 lieux à la fois, et le nom de tous', async () => {
-    const { harness, page } = await render(largeWorld());
+  it('range par type un grand monde sans ensembles, et nomme tous les lieux', async () => {
+    const { page } = await render(largeWorld());
+    const titles = [...page.querySelectorAll('app-fiche-section h2')];
 
-    expect(cardCount(page)).toBe(24);
+    // The village first, whatever its number
+    expect(titles.map((title) => title.textContent)).toEqual([
+      'Villages',
+      'Bases',
+      'Fermes',
+    ]);
+    expect(cardCount(page)).toBe(1 + 6 + 6);
+    expect(page.querySelector('#type-village .next')).toBeNull();
     expect(page.querySelectorAll('details li').length).toBe(60);
-    button(page, 'Voir 24 lieux de plus').click();
+  });
+
+  it('ouvre un type en entier, 24 lieux à la fois', async () => {
+    const { harness, page } = await render(largeWorld());
+    const scrollIntoView = vi.fn();
+    page.querySelector('app-place-filters')!.scrollIntoView = scrollIntoView;
+
+    button(page, 'Voir les 39').click();
     harness.detectChanges();
-    expect(cardCount(page)).toBe(48);
-    button(page, 'Voir 12 lieux de plus').click();
+    expect(scrollIntoView).toHaveBeenCalled();
+    expect(cardCount(page)).toBe(24);
+    button(page, 'Voir 15 lieux de plus').click();
     harness.detectChanges();
-    expect(cardCount(page)).toBe(60);
+    expect(cardCount(page)).toBe(39);
     expect(page.querySelector('.next')).toBeNull();
+  });
+
+  it('propose les autres types quand le nom cherché n’est pas dans celui-ci', async () => {
+    const { harness, page } = await render(largeWorld());
+    button(page, 'Fermes').click();
+    const search = page.querySelector('input')!;
+    search.value = 'lieu 10';
+    search.dispatchEvent(new Event('input'));
+    harness.detectChanges();
+    expect(cardCount(page)).toBe(0);
+
+    button(page, 'Voir 1 résultat dans les autres types').click();
+    harness.detectChanges();
+    expect(cardCount(page)).toBe(1);
   });
 
   it('filtre par type puis par nom', async () => {

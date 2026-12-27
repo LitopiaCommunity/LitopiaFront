@@ -45,7 +45,12 @@ import { refsOf, refTable } from '../../archive/refs';
 import { worldTrail } from '../../archive/trail';
 import { RevealDirective } from '../../motion/reveal.directive';
 import { ListChoices, ListChoicesService } from './list-choices.service';
-import { filterPlaces, mainPlacesFirst, typeChoices } from './place-filter';
+import {
+  filterPlaces,
+  mainPlacesFirst,
+  shelvesByType,
+  typeChoices,
+} from './place-filter';
 import {
   otherSetsTitle,
   PlaceForest,
@@ -83,7 +88,8 @@ interface WorldWithTree extends WorldPage {
 
 /**
  * The places of a season or of a creative server, as they stand: the spawn and the towns, the bases with
- * several buildings, each one with a glimpse of what it holds, then the places that stand alone. What is
+ * several buildings, each one with a glimpse of what it holds, then the places that stand alone. Where the
+ * archive does not know any set, as on the creative servers, they are sorted out by type. What is
  * inside a place is on its fiche. A type or a name looks everywhere, the inside included. The names of all
  * the places are at the end of the page, for those who look for one and for search engines.
  */
@@ -159,6 +165,9 @@ export class LieuxMondeComponent {
       otherSetsTitle: otherSetsTitle(otherSets, towns.length > 0),
       alone,
       hasSets,
+      // Without any set, hundreds of cards would follow each other
+      shelves:
+        hasSets || byName.length <= CARDS_PER_STEP ? [] : shelvesByType(byName),
       byName,
       places: mainPlacesFirst(byName),
       firstCards: hasSets ? FIRST_CARDS_AFTER_SETS : CARDS_PER_STEP,
@@ -183,6 +192,13 @@ export class LieuxMondeComponent {
   readonly found = computed(() => {
     const { type, search } = this.choices();
     return filterPlaces(this.fiche()?.places ?? [], type, search);
+  });
+  /** When nothing of the chosen type has this name: how many places of the other types do. */
+  readonly foundElsewhere = computed(() => {
+    const { type, search } = this.choices();
+    return type === null || this.found().length > 0
+      ? 0
+      : filterPlaces(this.fiche()?.places ?? [], null, search).length;
   });
   /** What the cards list: what is found, or the places that stand alone. */
   private readonly listed = computed(() =>
@@ -267,6 +283,16 @@ export class LieuxMondeComponent {
       ...change,
       steps: 0,
     }));
+  }
+
+  /** From the few places of a type to all of them, at the top of the list. */
+  protected showType(type: string) {
+    this.unfold('.cards a, .small-cards a', (choices) => ({
+      ...choices,
+      type,
+      steps: 0,
+    }));
+    this.element.querySelector('app-place-filters')?.scrollIntoView();
   }
 
   protected showMore() {

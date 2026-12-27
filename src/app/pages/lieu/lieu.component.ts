@@ -32,7 +32,7 @@ import {
 } from '../../archive/components/infobox/infobox.component';
 import { MomentListComponent } from '../../archive/components/moment-list/moment-list.component';
 import {
-  MIN_FAN,
+  fanSizeOf,
   PictureFanComponent,
 } from '../../archive/components/picture-fan/picture-fan.component';
 import { PlayerListComponent } from '../../archive/components/player-list/player-list.component';
@@ -67,8 +67,6 @@ const LONG_DESCRIPTION = 900;
 const MAX_MOMENTS = 3;
 /** Beyond, the events that are shown before « Voir les autres événements ». */
 const MAX_FIRST_EVENTS = 6;
-/** The pictures that open the gallery, side by side. */
-const MAX_FAN = 7;
 
 /** The view of the archive, and which place holds which around this one. */
 interface PlaceWithTree extends PlacePage {
@@ -177,7 +175,7 @@ export class LieuComponent {
         ? refs
         : undefined,
       gallery,
-      fanSize: imageCount < MIN_FAN ? 0 : Math.min(MAX_FAN, imageCount),
+      fanSize: fanSizeOf(imageCount),
       isNearby: view.neighbours.some(
         ({ place: id, distance }) => distance !== null && isAround(id),
       ),

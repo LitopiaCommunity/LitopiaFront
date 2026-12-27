@@ -47,6 +47,14 @@ describe('l’arborescence des lieux', () => {
     });
   });
 
+  it('compte autant de lieux dans un quartier sur la fiche que dans le monde', () => {
+    const deep = { ...TREE, forge: ['enclume'], enclume: ['trappe'] };
+    const around = branchAround({ id: 'spawn', parent: null }, deep);
+
+    expect(insideOf('boutiques', around)).toEqual(insideOf('boutiques', deep));
+    expect(insideOf('boutiques', around)).toHaveLength(4);
+  });
+
   it('montre d’abord les quartiers, puis ce qui a une image', () => {
     const refs = refTable([
       ref('maison'),

@@ -5,6 +5,11 @@ app-fiche-cards {
   display: block;
 }
 
+p {
+  margin: 0 0 1rem;
+  color: var(--litopia-text-soft);
+}
+
 ul {
   display: grid;
   // One or two districts take the whole row

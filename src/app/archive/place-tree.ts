@@ -22,12 +22,12 @@ export function placeTrees(
   return trees;
 }
 
-/** The part of the tree that the page of a place shows: what is beside it, and what its places hold. */
+/** The part of the tree that the page of a place shows: what is beside it, and all that it holds. */
 export function branchAround(
   { id, parent }: Pick<Place, 'id' | 'parent'>,
   tree: PlaceTree,
 ): PlaceTree {
-  const shown = [parent, id, ...(tree[id] ?? [])];
+  const shown = [parent, id, ...insideOf(id, tree)];
   return Object.fromEntries(
     shown.flatMap((key) => (key && tree[key] ? [[key, tree[key]]] : [])),
   );

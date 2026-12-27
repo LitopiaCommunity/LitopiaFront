@@ -3,7 +3,7 @@ import { FicheRef } from '../../../apis/archive-api';
 import { FicheCardsComponent } from '../../../archive/components/fiche-cards/fiche-cards.component';
 import { PlaceSetCardComponent } from '../../../archive/components/place-set-card/place-set-card.component';
 import { counted } from '../../../archive/french-text';
-import { PlaceTree } from '../../../archive/place-tree';
+import { insideOf, PlaceTree } from '../../../archive/place-tree';
 import { RevealDirective } from '../../../motion/reveal.directive';
 import { placesInside } from './places-inside';
 
@@ -12,6 +12,12 @@ import { placesInside } from './places-inside';
   selector: 'app-place-inside',
   imports: [FicheCardsComponent, PlaceSetCardComponent, RevealDirective],
   template: `
+    @if (total() > places().length) {
+      <p>
+        {{ counted(total(), 'lieu', 'lieux') }} en tout, dont
+        {{ places().length }} directement ici.
+      </p>
+    }
     @if (inside().districts.length > 0) {
       <ul>
         @for (set of inside().districts; track set.place.id) {
@@ -43,6 +49,13 @@ export class PlaceInsideComponent {
   /** The thumbnail of the picture that opens the page. */
   readonly seen = input<string | null>();
 
+  /** With what its districts hold. */
+  readonly total = computed(() =>
+    this.places().reduce(
+      (total, { id }) => total + 1 + insideOf(id, this.tree()).length,
+      0,
+    ),
+  );
   readonly inside = computed(() => placesInside(this.places(), this.tree()));
 
   protected readonly counted = counted;

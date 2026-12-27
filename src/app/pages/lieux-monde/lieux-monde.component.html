@@ -38,6 +38,12 @@
       <!-- Wherever they are: each one says which place holds it -->
       <div class="results">
         <ng-container [ngTemplateOutlet]="cards" />
+        @if (foundElsewhere() > 0) {
+          <button type="button" class="next" (click)="choose({ type: null })">
+            Voir {{ counted(foundElsewhere(), "résultat") }} dans les autres
+            types
+          </button>
+        }
       </div>
     } @else {
       @if (fiche.towns.length > 0) {
@@ -88,14 +94,39 @@
           }
         </app-fiche-section>
       }
-      @if (fiche.alone.length > 0) {
+      @for (shelf of fiche.shelves; track shelf.type) {
         <app-fiche-section
-          anchor="isoles"
-          [title]="fiche.hasSets ? 'Lieux isolés' : 'Tous les lieux'"
-          [badge]="formatNumber(fiche.alone.length)"
+          [anchor]="'type-' + shelf.type"
+          [title]="shelf.label"
+          [badge]="formatNumber(shelf.count)"
         >
-          <ng-container [ngTemplateOutlet]="cards" />
+          <ul class="cards">
+            @for (place of shelf.places; track place.id) {
+              <li appReveal [revealOrder]="$index % 3">
+                <app-picture-card
+                  [fiche]="place"
+                  [thumb]="place.thumb"
+                  [season]="place.season"
+                />
+              </li>
+            }
+          </ul>
+          @if (shelf.places.length < shelf.count) {
+            <button type="button" class="next" (click)="showType(shelf.type)">
+              Voir les {{ shelf.count }}
+            </button>
+          }
         </app-fiche-section>
+      } @empty {
+        @if (fiche.alone.length > 0) {
+          <app-fiche-section
+            anchor="isoles"
+            [title]="fiche.hasSets ? 'Lieux isolés' : 'Tous les lieux'"
+            [badge]="formatNumber(fiche.alone.length)"
+          >
+            <ng-container [ngTemplateOutlet]="cards" />
+          </app-fiche-section>
+        }
       }
     }
 

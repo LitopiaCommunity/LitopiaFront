@@ -35,6 +35,42 @@ export function typeChoices(places: readonly FicheRef[]): TypeChoice[] {
   );
 }
 
+/** The places of one type, of which the page only shows a few. */
+export interface PlaceShelf extends TypeChoice {
+  places: FicheRef[];
+}
+
+/** Two rows of three. */
+const SHELF_SIZE = 6;
+
+/** What a visitor looks for first, then the largest types, « Autres » at the end. */
+export function shelvesByType(places: readonly FicheRef[]): PlaceShelf[] {
+  const rank = (type: string) => {
+    const index = FIRST_TYPES.indexOf(type);
+    return index < 0 ? FIRST_TYPES.length : index;
+  };
+  return typeChoices(places)
+    .sort((a, b) => rank(a.type) - rank(b.type))
+    .map((choice) => ({
+      ...choice,
+      places: spreadOut(filterPlaces(places, choice.type, '')),
+    }));
+}
+
+/**
+ * Taken all along the list, that is by name: three copies of the same labyrinth follow each other in it.
+ * Those with a picture, if there are enough of them.
+ */
+function spreadOut(places: readonly FicheRef[]): FicheRef[] {
+  const pictured = places.filter(({ thumb }) => thumb);
+  const from = pictured.length < SHELF_SIZE ? picturedFirst(places) : pictured;
+  const step = Math.max(1, from.length / SHELF_SIZE);
+  return Array.from(
+    { length: Math.min(SHELF_SIZE, from.length) },
+    (_, index) => from[Math.floor(index * step)],
+  );
+}
+
 /** The places of a type (null: all of them) whose name holds every word of the search, in any order. */
 export function filterPlaces(
   places: readonly FicheRef[],
