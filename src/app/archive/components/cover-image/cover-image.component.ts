@@ -1,0 +1,26 @@
+import { Component, computed, input } from '@angular/core';
+import { Media } from '../../../apis/archive-api';
+import { injectArchiveFile } from '../../archive-file';
+import { ArchiveImageComponent } from '../archive-image/archive-image.component';
+import { injectGalleryOpener } from '../gallery/open-gallery';
+
+/** The main image of a fiche: the first one of its media. A click opens the viewer on all of them. */
+@Component({
+  selector: 'app-cover-image',
+  imports: [ArchiveImageComponent],
+  templateUrl: './cover-image.component.html',
+  styleUrl: './cover-image.component.scss',
+})
+export class CoverImageComponent {
+  readonly media = input.required<readonly Media[]>();
+  /** The name of the fiche: said when there is no image, or no caption. */
+  readonly name = input.required<string>();
+
+  readonly images = computed(() =>
+    this.media().filter(({ kind }) => kind === 'image'),
+  );
+  readonly cover = computed(() => this.images().at(0));
+
+  protected readonly archiveFile = injectArchiveFile();
+  protected readonly open = injectGalleryOpener();
+}

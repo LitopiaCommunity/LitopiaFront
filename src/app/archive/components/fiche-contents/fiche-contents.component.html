@@ -1,10 +1,15 @@
 <nav aria-label="Sommaire">
+  <p>Sommaire</p>
+  <!-- On a phone, in the place of the title -->
   <button
     type="button"
     [attr.aria-expanded]="open()"
     (click)="open.set(!open())"
   >
     Sommaire
+    @if (current(); as section) {
+      <span>{{ section.title() }}</span>
+    }
   </button>
   <ul [class.open]="open()">
     @for (section of sections(); track section.anchor()) {
@@ -13,6 +18,7 @@
           [routerLink]="[]"
           [fragment]="section.anchor()"
           [attr.aria-current]="section === current() ? 'true' : null"
+          (click)="open.set(false)"
           >{{ section.title() }}</a
         >
       </li>

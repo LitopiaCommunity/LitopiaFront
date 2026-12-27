@@ -28,6 +28,11 @@ a {
   }
 }
 
+/* Alone on its line: easier to touch, without moving anything */
+:host(.alone) a {
+  padding-block: 0.75rem;
+}
+
 /* In a card, that already says the type: a click anywhere on the closest positioned element
    follows the link */
 :host(.stretched) a {

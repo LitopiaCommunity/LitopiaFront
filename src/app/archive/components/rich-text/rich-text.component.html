@@ -33,4 +33,12 @@
   }
 </ng-template>
 
-<ng-container *ngTemplateOutlet="children; context: { $implicit: nodes() }" />
+<ng-container *ngTemplateOutlet="children; context: { $implicit: start() }" />
+@if (rest().length > 0) {
+  <div class="rest" [class.folded]="!expanded()" tabindex="-1" #restOfText>
+    <ng-container *ngTemplateOutlet="children; context: { $implicit: rest() }" />
+  </div>
+  @if (!expanded()) {
+    <button type="button" (click)="expand(restOfText)">Lire la suite</button>
+  }
+}

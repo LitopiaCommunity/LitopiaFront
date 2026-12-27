@@ -4,11 +4,15 @@
 <ul>
   @for (item of shown(); track item.id) {
     <li>
-      <a [href]="archiveFile(item.src)" (click)="open($event, $index)">
+      <a [href]="archiveFile(item.src)" (click)="open($event, shown(), $index)">
         <app-archive-image
           [path]="thumbOf(item)"
           [alt]="item.caption ?? 'Image sans légende'"
-          [fallback]="item.kind === 'image' ? 'Image indisponible' : '▶ Vidéo'"
+          [fallback]="
+            item.kind === 'image'
+              ? 'Image indisponible'
+              : '▶ ' + (item.caption ?? 'Vidéo')
+          "
         />
         @if (item.caption) {
           <!-- Already said by the image -->

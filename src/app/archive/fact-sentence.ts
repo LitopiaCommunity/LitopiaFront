@@ -43,10 +43,13 @@ export function seasonSentence(view: SeasonPage): string {
     view.events.length > 0 && counted(view.events.length, 'événement'),
     view.placeCount > 0 && counted(view.placeCount, 'lieu', 'lieux'),
   ]);
-  return sentence(`${seasonStart(season)} ${seasonPeriod(season)}`, [
+  const start = sentence(`${seasonStart(season)} ${seasonPeriod(season)}`, [
     season.mcVersion && `en version ${season.mcVersion}`,
-    counts.length > 0 && `avec ${enumerate(counts)}`,
   ]);
+  // Only what is still known: Kraftopia had more than the 2 players that have a fiche
+  return counts.length > 0
+    ? `${start} L’archive garde la trace de ${enumerate(counts)}.`
+    : start;
 }
 
 /** « La saison 4 du serveur Minecraft Litopia s’est jouée », before its dates */

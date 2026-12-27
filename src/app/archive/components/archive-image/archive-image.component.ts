@@ -1,7 +1,8 @@
 import { Component, computed, input, linkedSignal } from '@angular/core';
-import { PlaceSeason } from '../../../apis/archive-api';
+import { FicheType, PlaceSeason } from '../../../apis/archive-api';
 import { injectArchiveFile } from '../../archive-file';
 import { SEASON_COLORS } from '../../season-colors';
+import { TypeIconComponent } from '../type-icon/type-icon.component';
 import { ImageErrorDirective } from './image-error.directive';
 
 /**
@@ -10,7 +11,7 @@ import { ImageErrorDirective } from './image-error.directive';
  */
 @Component({
   selector: 'app-archive-image',
-  imports: [ImageErrorDirective],
+  imports: [ImageErrorDirective, TypeIconComponent],
   templateUrl: './archive-image.component.html',
   styleUrl: './archive-image.component.scss',
 })
@@ -25,6 +26,8 @@ export class ArchiveImageComponent {
   readonly eager = input(false);
   /** What the banner says: a type, a name. */
   readonly fallback = input('');
+  /** Instead of words, in a card that already has a name: the icon of its type. */
+  readonly icon = input<FicheType | null>(null);
   readonly season = input<PlaceSeason | null>(null);
 
   private readonly archiveFile = injectArchiveFile();

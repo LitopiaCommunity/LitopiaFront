@@ -5,7 +5,7 @@ import { DatePrecision, SeasonStartPrecision } from '../apis/archive-api';
  * a Date object would move them by one day in some time zones.
  */
 
-const MONTHS = [
+export const MONTHS = [
   'janvier',
   'février',
   'mars',

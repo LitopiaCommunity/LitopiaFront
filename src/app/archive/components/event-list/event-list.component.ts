@@ -22,6 +22,8 @@ import { ArchiveImageComponent } from '../archive-image/archive-image.component'
 export class EventListComponent {
   readonly events = input.required<readonly EventCard[]>();
   readonly level = input<Level>('tout');
+  /** Only the major events keep their summary and their image: the others take one line. */
+  readonly compact = input(false);
   /** The refs of the view, when the events come from several seasons: each one then names its own. */
   readonly seasons = input<RefTable>();
 

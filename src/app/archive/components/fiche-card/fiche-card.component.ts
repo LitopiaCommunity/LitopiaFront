@@ -1,6 +1,5 @@
 import { Component, computed, input } from '@angular/core';
 import { FicheRef } from '../../../apis/archive-api';
-import { initialOf } from '../../french-text';
 import { refDetail } from '../../refs';
 import { ArchiveImageComponent } from '../archive-image/archive-image.component';
 import { FicheLinkComponent } from '../fiche-link/fiche-link.component';
@@ -21,5 +20,4 @@ export class FicheCardComponent {
   readonly shownDetail = computed(
     () => this.detail() ?? refDetail(this.fiche()),
   );
-  readonly initial = computed(() => initialOf(this.fiche().name));
 }

@@ -1,7 +1,7 @@
-import { Component, computed, input, signal } from '@angular/core';
+import { Component, computed, input, linkedSignal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { FicheRef } from '../../../apis/archive-api';
-import { formatNumber } from '../../french-text';
+import { formatNumber, withNoBreakSpaces } from '../../french-text';
 import { CopyButtonComponent } from '../copy-button/copy-button.component';
 import { FicheLinkComponent } from '../fiche-link/fiche-link.component';
 
@@ -20,6 +20,8 @@ export interface Figure {
   count: number;
   /** « joueurs » */
   label: string;
+  /** « dont 6 essentiels » */
+  detail?: string;
   anchor: string;
 }
 
@@ -42,8 +44,13 @@ export class InfoboxComponent {
   );
   /** A single fact is not worth a button: it is shown with the others. */
   readonly hasMore = computed(() => this.knownFacts().length > FIRST_FACTS + 1);
-  readonly expanded = signal(false);
+  // Another fiche starts again folded
+  readonly expanded = linkedSignal({
+    source: this.facts,
+    computation: () => false,
+  });
 
   protected readonly firstFacts = FIRST_FACTS;
   protected readonly formatNumber = formatNumber;
+  protected readonly withNoBreakSpaces = withNoBreakSpaces;
 }

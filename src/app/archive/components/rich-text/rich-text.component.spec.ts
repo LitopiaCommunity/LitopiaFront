@@ -5,12 +5,13 @@ import { refTable } from '../../refs';
 import { RichTextComponent } from './rich-text.component';
 
 describe('RichTextComponent', () => {
-  function render(text: string): HTMLElement {
+  function render(text: string, foldAfter = Infinity): HTMLElement {
     TestBed.configureTestingModule({ providers: [provideRouter([])] });
     const fixture = TestBed.createComponent(RichTextComponent);
     fixture.componentRef.setInput('text', text);
     fixture.componentRef.setInput('refs', refTable(EVENTS.rich.refs));
-    fixture.detectChanges();
+    fixture.componentRef.setInput('foldAfter', foldAfter);
+    fixture.autoDetectChanges();
     return fixture.nativeElement;
   }
 
@@ -57,6 +58,20 @@ describe('RichTextComponent', () => {
     const element = render('_Entre [Loff](loffguerrier) et [_VnoM_](torium)_');
     expect(element.textContent?.trim()).toBe('_Entre Loff et _VnoM__');
     expect(element.querySelectorAll('a').length).toBe(2);
+  });
+
+  it('replie la fin d’un long texte, sans la retirer de la page', async () => {
+    const element = render('Un.\n\nDeux.\n\nTrois.', 2);
+    document.body.append(element);
+    expect(element.querySelector('.folded')?.textContent?.trim()).toBe(
+      'Trois.',
+    );
+
+    element.querySelector('button')!.click();
+    await new Promise((done) => setTimeout(done));
+    expect(element.querySelector('.folded, button')).toBeNull();
+    expect(document.activeElement?.textContent?.trim()).toBe('Trois.');
+    element.remove();
   });
 
   it('sépare les paragraphes et garde les listes', () => {

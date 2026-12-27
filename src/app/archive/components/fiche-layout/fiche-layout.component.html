@@ -24,8 +24,8 @@
       @if (lead(); as text) {
         <p class="lead">{{ withNoBreakSpaces(text) }}</p>
       }
-      @if (sentence()) {
-        <p class="sentence">{{ sentence() }}</p>
+      @if (sentence(); as text) {
+        <p class="sentence">{{ withNoBreakSpaces(text) }}</p>
       }
     </header>
 

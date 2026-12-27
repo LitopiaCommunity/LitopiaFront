@@ -47,7 +47,15 @@ describe('withNoBreakSpaces', () => {
     );
   });
 
-  it('ne coupe pas un nombre, ni ne touche aux dates', () => {
+  it('ne coupe pas une date', () => {
+    expect(
+      withNoBreakSpaces('Du 28 juin 2020 au 1er août 2021, puis 3 marsouins'),
+    ).toBe(
+      'Du 28\u00a0juin\u00a02020 au 1er\u00a0août\u00a02021, puis 3 marsouins',
+    );
+  });
+
+  it('ne coupe pas un nombre, ni ne touche aux dates en chiffres', () => {
     expect(withNoBreakSpaces('de 5 000 à 40 000 blocs, le 28 06 2020')).toBe(
       'de 5\u00a0000 à 40\u00a0000 blocs, le 28 06 2020',
     );

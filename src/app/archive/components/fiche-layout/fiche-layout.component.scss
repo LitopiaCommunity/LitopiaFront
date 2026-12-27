@@ -49,8 +49,12 @@ a {
     color: var(--litopia-text-soft);
   }
 
-  a:not(:hover) {
-    text-decoration: none;
+  a {
+    display: inline-block;
+
+    &:not(:hover) {
+      text-decoration: none;
+    }
   }
 }
 
@@ -122,6 +126,7 @@ h1 {
   max-width: 70ch;
   margin: 1rem 0 0;
   color: var(--litopia-text-soft);
+  text-wrap: pretty;
 }
 
 // Under the infobox, then always in sight
@@ -170,8 +175,10 @@ app-fiche-contents {
     display: none;
   }
 
+  // Just under the bar of the site
   app-fiche-contents {
-    position: static;
+    top: 60px;
+    z-index: 1;
     margin: 0;
   }
 }

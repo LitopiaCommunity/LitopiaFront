@@ -3,7 +3,7 @@ import { RouterLink } from '@angular/router';
 import { FicheSectionComponent } from '../fiche-section/fiche-section.component';
 import { injectCurrentSection } from './current-section';
 
-/** The table of contents of a fiche. It shows where the visitor is; on a phone, it is folded. */
+/** The table of contents of a fiche. It shows where the visitor is; on a phone, it is a folded bar. */
 @Component({
   selector: 'app-fiche-contents',
   imports: [RouterLink],

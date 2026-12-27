@@ -1,6 +1,10 @@
 @if (failed()) {
   <div class="banner" [style.--season-color]="seasonColor()">
-    <span>{{ fallback() }}</span>
+    @if (icon(); as type) {
+      <app-type-icon [type]="type" />
+    } @else {
+      <span>{{ fallback() }}</span>
+    }
   </div>
 } @else {
   <img

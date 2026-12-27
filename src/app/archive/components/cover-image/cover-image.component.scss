@@ -1,0 +1,12 @@
+a {
+  display: block;
+  border-radius: 10px;
+  color: var(--litopia-text);
+  text-decoration: none;
+  cursor: zoom-in;
+
+  &:focus-visible {
+    outline: 3px solid var(--litopia-primary);
+    outline-offset: 2px;
+  }
+}

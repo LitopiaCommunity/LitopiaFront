@@ -408,6 +408,11 @@ html {
   html {
     scroll-padding-top: 80px;
   }
+
+  // The table of contents of a fiche stays under the header
+  html:has(app-fiche-contents) {
+    scroll-padding-top: 124px;
+  }
 }
 
 body {

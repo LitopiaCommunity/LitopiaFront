@@ -4,14 +4,13 @@
   font-size: 0.95rem;
 }
 
-// On a wide screen, only a title
-button {
-  padding: 0;
-  border: 0;
-  background: none;
+p {
+  margin: 0;
   color: var(--litopia-text-soft);
-  font: inherit;
-  pointer-events: none;
+}
+
+button {
+  display: none;
 }
 
 ul {
@@ -41,23 +40,42 @@ a {
 
 @media screen and (max-width: 750px) {
   :host {
-    padding: 0 1rem;
+    padding: 0;
     border-radius: 10px;
     background-color: var(--litopia-card);
+    box-shadow: 0 2px 8px rgb(0 0 0 / 20%);
+  }
+
+  p {
+    display: none;
   }
 
   button {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
     width: 100%;
     min-height: 44px;
+    padding: 0 1rem;
+    border: 0;
+    background: none;
     color: var(--litopia-text);
+    font: inherit;
     font-weight: 600;
-    text-align: left;
-    pointer-events: auto;
     cursor: pointer;
+
+    span {
+      color: var(--litopia-text-soft);
+      font-weight: 400;
+
+      &::before {
+        content: "· ";
+      }
+    }
 
     &::after {
       content: "+";
-      float: right;
+      margin-left: auto;
     }
 
     &[aria-expanded="true"]::after {
@@ -65,8 +83,19 @@ a {
     }
   }
 
+  // Over the page, that does not move
   ul {
-    padding-bottom: 0.75rem;
+    position: absolute;
+    inset: 100% 0 auto;
+    box-sizing: border-box;
+    // Between the bars at the top and at the bottom of the window
+    max-height: calc(100dvh - 180px);
+    margin: 0;
+    padding: 0 1rem 0.75rem;
+    overflow-y: auto;
+    border-radius: 0 0 10px 10px;
+    background-color: var(--litopia-card);
+    box-shadow: 0 6px 8px rgb(0 0 0 / 20%);
 
     &:not(.open) {
       display: none;

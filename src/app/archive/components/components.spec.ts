@@ -1,5 +1,6 @@
 import { Component, Type } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { MatDialog } from '@angular/material/dialog';
 import { Router } from '@angular/router';
 import { AppTestingModule } from '../../../testing/app-testing.module';
 import { PLAYERS, SEASONS } from '../../../testing/archive/views';
@@ -7,6 +8,7 @@ import { VisitedPages } from '../../utils/visited-pages.service';
 import { refsOf, refTable } from '../refs';
 import { ArchiveImageComponent } from './archive-image/archive-image.component';
 import { CitedInComponent } from './cited-in/cited-in.component';
+import { CoverImageComponent } from './cover-image/cover-image.component';
 import { EventListComponent } from './event-list/event-list.component';
 import { FicheLayoutComponent } from './fiche-layout/fiche-layout.component';
 import { FicheSectionComponent } from './fiche-section/fiche-section.component';
@@ -59,6 +61,13 @@ describe('EventListComponent', () => {
     expect(element.querySelector('details')).toBeNull();
   });
 
+  it('en version courte, ne détaille que les événements essentiels', () => {
+    const { events, levelCounts } = SEASONS.rich;
+    const { element } = render(EventListComponent, { events, compact: true });
+    expect(element.querySelectorAll('.timeline li').length).toBe(events.length);
+    expect(element.querySelectorAll('.text p').length).toBe(levelCounts['1']);
+  });
+
   it('nomme les saisons quand il y en a plusieurs', () => {
     const { events, refs } = PLAYERS.rich;
     const { element } = render(EventListComponent, {
@@ -85,6 +94,21 @@ describe('InfoboxComponent', () => {
     expect(texts(element, 'dt')).toEqual(['Type', 'Avec']);
     expect(texts(element, 'dd')).toEqual(['Base', 'Saison 4, Saison 6']);
     expect(element.querySelector('.toggle')).toBeNull();
+  });
+
+  it('se replie quand elle change de fiche', () => {
+    const facts = ['A', 'B', 'C', 'D', 'E'].map((label) => ({
+      label,
+      text: label,
+    }));
+    const { fixture, element } = render(InfoboxComponent, { facts });
+    element.querySelector<HTMLButtonElement>('.toggle')!.click();
+    fixture.detectChanges();
+    expect(element.querySelector('.folded')).toBeNull();
+
+    fixture.componentRef.setInput('facts', [...facts]);
+    fixture.detectChanges();
+    expect(element.querySelector('.folded')).not.toBeNull();
   });
 
   it('mène de chaque chiffre à la section qu’il compte', () => {
@@ -129,10 +153,14 @@ describe('PlayerListComponent', () => {
     expect(element.querySelectorAll('li').length).toBe(players.length);
     expect(shown(element).length).toBe(24);
 
+    document.body.append(element);
     element.querySelector('button')!.click();
-    fixture.detectChanges();
+    fixture.autoDetectChanges();
     expect(shown(element).length).toBe(players.length);
     expect(element.querySelector('button')).toBeNull();
+    // At the keyboard, the visitor goes on with the players that have just appeared
+    expect(document.activeElement).toBe(element.querySelectorAll('li a')[24]);
+    element.remove();
   });
 
   it('filtre par pseudo, sans accent ni majuscule', () => {
@@ -147,14 +175,15 @@ describe('PlayerListComponent', () => {
     search('DRÉID');
     expect(shown(element)).toEqual(['Dreidro']);
     expect(texts(element, '[role=status]')).toEqual([
-      `1 sur ${players.length}`,
+      `1 joueur sur ${players.length}`,
     ]);
 
     search('personne');
     expect(shown(element)).toEqual([]);
     expect(texts(element, '[role=status]')).toEqual(['Aucun joueur de ce nom']);
 
-    search('');
+    search('  ');
+    expect(texts(element, '[role=status]')).toEqual(['']);
     expect(shown(element).length).toBe(24);
   });
 
@@ -206,6 +235,26 @@ describe('les images', () => {
       mcUuid: null,
     });
     expect(texts(element, '.initial')).toEqual(['A']);
+  });
+
+  it('ouvrent la visionneuse depuis l’image principale', async () => {
+    const { media } = SEASONS.rich;
+    const { element } = render(CoverImageComponent, { media, name: 'S4' });
+    const link = element.querySelector('a')!;
+    expect(link.getAttribute('href')).toContain(media[0].src);
+
+    const open = vi
+      .spyOn(TestBed.inject(MatDialog), 'open')
+      .mockReturnValue(null!);
+    link.click();
+    await vi.waitFor(() => expect(open).toHaveBeenCalledOnce());
+    expect(open.mock.calls[0][1]!.data).toMatchObject({ index: 0 });
+  });
+
+  it('nomment la fiche quand il n’y a pas d’image principale', () => {
+    const { element } = render(CoverImageComponent, { media: [], name: 'S4' });
+    expect(element.querySelector('a')).toBeNull();
+    expect(texts(element, '.banner')).toEqual(['S4']);
   });
 
   it('mènent à l’original sans JavaScript', () => {

@@ -1,15 +1,12 @@
-$date-width: 8.5rem;
+$date-width: 10rem;
 $dot: 14px;
 
 ol,
-ul {
+ul,
+p {
   margin: 0;
   padding: 0;
   list-style: none;
-}
-
-p {
-  margin: 0;
 }
 
 a {
@@ -112,6 +109,18 @@ a {
 .timeline app-archive-image {
   flex: 0 0 8rem;
   order: 3;
+}
+
+.timeline .short {
+  padding-bottom: 0.75rem;
+
+  a {
+    font-weight: 500;
+
+    &::after {
+      inset: 0;
+    }
+  }
 }
 
 summary {

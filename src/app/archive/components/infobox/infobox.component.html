@@ -4,6 +4,9 @@
       <li>
         <a [routerLink]="[]" [fragment]="figure.anchor">
           <strong>{{ formatNumber(figure.count) }}</strong> {{ figure.label }}
+          @if (figure.detail) {
+            <small>{{ figure.detail }}</small>
+          }
         </a>
       </li>
     }
@@ -13,10 +16,10 @@
   @for (fact of knownFacts(); track fact.label) {
     <div [class.more]="$index >= firstFacts">
       <dt>{{ fact.label }}</dt>
-      <dd>
-        {{ fact.text }}
+      <dd [class.copied]="fact.copy">
+        {{ fact.text && withNoBreakSpaces(fact.text) }}
         @for (fiche of fact.fiches; track fiche.id) {
-          <app-fiche-link [fiche]="fiche" />{{ $last ? "" : "," }}
+          <app-fiche-link class="alone" [fiche]="fiche" />{{ $last ? "" : "," }}
         }
         @if (fact.copy) {
           <app-copy-button [text]="fact.copy" />

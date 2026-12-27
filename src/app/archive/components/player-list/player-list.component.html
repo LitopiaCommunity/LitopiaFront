@@ -21,7 +21,7 @@
   }
 </ul>
 @if (isFolded()) {
-  <button type="button" (click)="expanded.set(true)">
+  <button type="button" (click)="showAll()">
     Voir les {{ players().length }} joueurs
   </button>
 }

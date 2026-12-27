@@ -44,12 +44,14 @@ ul {
 li {
   display: flex;
   align-items: center;
-  gap: 0.6rem;
+  gap: 0.5rem;
   position: relative;
   min-height: 44px;
   padding: 0 0.25rem;
   border-radius: 10px;
-  font-size: 0.9rem;
+  // So that the longest names, of 16 letters, hold on one line
+  font-size: 0.85rem;
+  letter-spacing: 0;
   line-height: 1.2;
   overflow-wrap: anywhere;
 
@@ -82,5 +84,17 @@ button {
 
   &:hover {
     background-color: var(--litopia-step-10);
+  }
+}
+
+@media screen and (max-width: 750px) {
+  li {
+    gap: 0.4rem;
+    padding: 0;
+  }
+
+  app-player-head {
+    flex-basis: 1.75rem;
+    height: 1.75rem;
   }
 }

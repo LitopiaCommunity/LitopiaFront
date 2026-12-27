@@ -1,10 +1,10 @@
-import { Component, computed, input } from '@angular/core';
+import { Component, input } from '@angular/core';
 import { FicheRef, PlaceSeason } from '../../../apis/archive-api';
-import { initialOf } from '../../french-text';
+import { withNoBreakSpaces } from '../../french-text';
 import { ArchiveImageComponent } from '../archive-image/archive-image.component';
 import { FicheLinkComponent } from '../fiche-link/fiche-link.component';
 
-/** A fiche with a large picture, for the few that are worth it. Without a picture, its summary. */
+/** A fiche with a large picture, for the few that are worth it. A wide card is laid out in a row. */
 @Component({
   selector: 'app-picture-card',
   imports: [ArchiveImageComponent, FicheLinkComponent],
@@ -19,5 +19,5 @@ export class PictureCardComponent {
   readonly summary = input<string | null>(null);
   readonly season = input<PlaceSeason | null>(null);
 
-  readonly initial = computed(() => initialOf(this.fiche().name));
+  protected readonly withNoBreakSpaces = withNoBreakSpaces;
 }

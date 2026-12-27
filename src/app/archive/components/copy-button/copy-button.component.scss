@@ -1,14 +1,38 @@
+:host {
+  position: relative;
+}
+
 button {
-  min-height: 44px;
-  padding: 0 0.75rem;
-  border: 1px solid var(--litopia-outline);
-  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
   background: transparent;
   color: var(--litopia-text);
-  font: inherit;
   cursor: pointer;
 
   &:hover {
     background-color: var(--litopia-step-10);
   }
+}
+
+svg {
+  width: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+// Only for screen readers: the mark is enough to see it
+span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
 }

@@ -1,4 +1,12 @@
+import { MONTHS } from './dates';
+
 const NO_BREAK_SPACE = '\u00a0';
+const ANY_MONTH = MONTHS.join('|');
+/** The spaces of « 28 juin 2020 » and « 1er mars ». */
+const SPACES_OF_DATES = new RegExp(
+  `(?<=\\d|1er) (?=(?:${ANY_MONTH})(?!\\p{L}))|(?<=(?:${ANY_MONTH})) (?=\\d{4})`,
+  'giu',
+);
 
 /** « 1 lieu », « 307 lieux » */
 export function counted(
@@ -50,12 +58,13 @@ export function quoted(name: string): string {
   return `«${NO_BREAK_SPACE}${inner}${NO_BREAK_SPACE}»`;
 }
 
-/** Never ends a line inside « 5 000 », after « or before a mark that takes a space (» : ; ! ?). */
+/** Never ends a line inside « 5 000 » or « 28 juin 2020 », after « or before a mark that takes a space (» : ; ! ?). */
 export function withNoBreakSpaces(text: string): string {
   return text
     .replace(/« /g, `«${NO_BREAK_SPACE}`)
     .replace(/ (?=[»:;!?])/g, NO_BREAK_SPACE)
-    .replace(/(?<=\d) (?=\d{3}(?!\d))/g, NO_BREAK_SPACE);
+    .replace(/(?<=\d) (?=\d{3}(?!\d))/g, NO_BREAK_SPACE)
+    .replace(SPACES_OF_DATES, NO_BREAK_SPACE);
 }
 
 /** The text of a Markdown story, without its links nor its formatting. */

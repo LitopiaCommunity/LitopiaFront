@@ -48,7 +48,7 @@ describe('la phrase factuelle', () => {
     );
     expect(seasonSentence(SEASONS.poor)).toBe(
       'La saison 8 du serveur Minecraft Litopia s’est jouée ' +
-        'du 28 juin 2024 au 25 juillet 2026, en version 1.21.x, avec 66 joueurs, 80 événements et 109 lieux.',
+        'du 28 juin 2024 au 25 juillet 2026, en version 1.21.x. L’archive garde la trace de 66 joueurs, 80 événements et 109 lieux.',
     );
     expect(groupSentence(GROUPS.poor)).toBe(
       'ZebiCorps © est une corporation de Litopia, active pendant 1 saison (Saison 4).',
@@ -66,7 +66,7 @@ describe('la phrase factuelle', () => {
     expect(
       sentenceOf({ id: 'ultime', start: '2026-07-25', end: null }),
     ).toMatch(
-      /^L’Ultime Saison du serveur Minecraft Litopia se joue depuis le 25 juillet 2026, /,
+      /^L’Ultime Saison du serveur Minecraft Litopia se joue depuis le 25 juillet 2026[,.] /,
     );
     expect(
       sentenceOf({
@@ -76,7 +76,7 @@ describe('la phrase factuelle', () => {
         end: '2017-01-01',
       }),
     ).toMatch(
-      /^Kraftopia est le serveur Minecraft d’avant Litopia, joué de 2014 à janvier 2017, /,
+      /^Kraftopia est le serveur Minecraft d’avant Litopia, joué de 2014 à janvier 2017[,.] /,
     );
   });
 

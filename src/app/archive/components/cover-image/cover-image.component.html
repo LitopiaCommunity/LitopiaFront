@@ -1,0 +1,19 @@
+@if (cover(); as media) {
+  <a
+    title="Voir en grand"
+    [href]="archiveFile(media.src)"
+    (click)="open($event, images(), 0)"
+  >
+    <!-- 16/9, like most screenshots -->
+    <app-archive-image
+      [path]="media.thumb ?? media.src"
+      [alt]="media.caption ?? name()"
+      [width]="16"
+      [height]="9"
+      [fallback]="name()"
+      [eager]="true"
+    />
+  </a>
+} @else {
+  <app-archive-image [path]="null" [fallback]="name()" />
+}

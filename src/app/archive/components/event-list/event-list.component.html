@@ -1,27 +1,29 @@
 @if (shown().length > 0) {
   <ol class="timeline">
     @for (event of shown(); track event.id) {
+      @let short = compact() && event.level > 1;
       <li
         [class.major]="event.level === 1"
+        [class.short]="short"
         [style.--season-color]="colors[event.season]"
       >
         <p class="date">
           <time
             [attr.datetime]="machineDate(event.date, event.datePrecision)"
-            >{{ ficheDate(event) }}</time
+            >{{ withNoBreakSpaces(ficheDate(event)) }}</time
           >
           @if (seasons()?.get(event.season); as season) {
             <span class="season">{{ season.name }}</span>
           }
         </p>
-        @if (event.thumb) {
+        @if (event.thumb && !short) {
           <app-archive-image [path]="event.thumb" [season]="event.season" />
         }
         <div class="text">
           <a [routerLink]="pathOf(event)">{{
             withNoBreakSpaces(event.title)
           }}</a>
-          @if (event.summary) {
+          @if (event.summary && !short) {
             <p>{{ withNoBreakSpaces(event.summary) }}</p>
           }
         </div>
@@ -37,7 +39,9 @@
       @for (event of others(); track event.id) {
         <li>
           <span class="date">{{ ficheDate(event) }}</span>
-          <a [routerLink]="pathOf(event)">{{ event.title }}</a>
+          <a [routerLink]="pathOf(event)">{{
+            withNoBreakSpaces(event.title)
+          }}</a>
         </li>
       }
     </ul>

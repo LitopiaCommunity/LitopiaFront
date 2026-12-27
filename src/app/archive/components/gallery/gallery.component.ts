@@ -1,9 +1,8 @@
-import { Component, computed, inject, input } from '@angular/core';
-import { MatDialog } from '@angular/material/dialog';
+import { Component, computed, input } from '@angular/core';
 import { Media } from '../../../apis/archive-api';
 import { injectArchiveFile } from '../../archive-file';
-import type { GalleryViewerData } from './gallery-viewer/gallery-viewer.component';
 import { ArchiveImageComponent } from '../archive-image/archive-image.component';
+import { injectGalleryOpener } from './open-gallery';
 
 /** The images and videos of a fiche. A click opens the viewer; without JavaScript, the original file. */
 @Component({
@@ -22,23 +21,7 @@ export class GalleryComponent {
   );
 
   protected readonly archiveFile = injectArchiveFile();
-  private readonly dialog = inject(MatDialog);
-
-  protected async open(event: MouseEvent, index: number) {
-    if (event.ctrlKey || event.metaKey || event.shiftKey) {
-      return;
-    }
-    event.preventDefault();
-    const { GalleryViewerComponent } =
-      await import('./gallery-viewer/gallery-viewer.component');
-    this.dialog.open(GalleryViewerComponent, {
-      data: { media: this.shown(), index } satisfies GalleryViewerData,
-      ariaLabel: 'Galerie',
-      width: '100vw',
-      maxWidth: '1200px',
-      maxHeight: '100dvh',
-    });
-  }
+  protected readonly open = injectGalleryOpener();
 
   /** The original is only a fallback: it can weigh several megabytes. */
   protected thumbOf({ kind, thumb, src }: Media): string | null {

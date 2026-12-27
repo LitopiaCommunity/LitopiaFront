@@ -1,7 +1,15 @@
+// The card looks at its own width, whatever the grid that holds it
 :host {
+  display: block;
+  container-type: inline-size;
+}
+
+.frame {
   display: flex;
   flex-direction: column;
   position: relative;
+  box-sizing: border-box;
+  height: 100%;
   border-radius: 10px;
   overflow: hidden;
   background-color: var(--litopia-card);
@@ -14,14 +22,13 @@
 app-archive-image {
   overflow: hidden;
   border-radius: 10px;
-  // The initial of a fiche without image
-  font-size: 2rem;
 }
 
 .text {
   display: flex;
   flex-direction: column;
   gap: 0.2rem;
+  min-width: 0;
   padding: 0.75rem;
   font-weight: 500;
   line-height: 1.4;
@@ -36,6 +43,49 @@ p {
 }
 
 p {
+  display: -webkit-box;
+  overflow: hidden;
   margin: 0.25rem 0 0;
   line-height: 1.5;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+// Two by two on a phone: no room for the summary
+@container (max-width: 12rem) {
+  .text {
+    font-size: 0.95rem;
+    letter-spacing: 0;
+  }
+
+  p {
+    display: none;
+  }
+}
+
+// On two columns: the text goes beside the image
+@container (min-width: 28rem) {
+  .frame {
+    flex-direction: row;
+  }
+
+  app-archive-image,
+  .text {
+    flex: 1;
+  }
+
+  app-archive-image {
+    --image-height: 100%;
+  }
+
+  .text {
+    justify-content: center;
+    padding: 1rem 1.25rem;
+    font-size: 1.15rem;
+  }
+
+  p {
+    font-size: 0.95rem;
+    -webkit-line-clamp: 5;
+  }
 }

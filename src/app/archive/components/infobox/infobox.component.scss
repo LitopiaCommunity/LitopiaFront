@@ -15,11 +15,12 @@
   list-style: none;
 
   li {
+    display: flex;
     flex: 1 0 40%;
   }
 
   a {
-    display: block;
+    flex: 1;
     padding: 0.6rem 0.75rem;
     border-radius: 8px;
     background-color: var(--litopia-step-10);
@@ -28,9 +29,22 @@
     line-height: 1.3;
     text-decoration: none;
 
+    // It leads further down the page
+    &::before {
+      content: "↓" / "";
+      float: right;
+      font-size: 1rem;
+    }
+
     &:hover {
       background-color: var(--litopia-step-20);
     }
+  }
+
+  small {
+    display: block;
+    color: var(--litopia-text-soft);
+    font-size: 0.75rem;
   }
 
   strong {
@@ -67,6 +81,20 @@ dd {
   overflow-wrap: anywhere;
 }
 
+// The button beside the text, without a taller line
+.copied {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.85rem;
+  letter-spacing: 0;
+
+  app-copy-button {
+    flex: none;
+    margin: -0.6rem -0.75rem -0.6rem 0;
+  }
+}
+
 .toggle {
   display: none;
   width: 100%;
@@ -78,6 +106,14 @@ dd {
   font-weight: 600;
   text-decoration: underline;
   cursor: pointer;
+}
+
+// A narrow column: the label above the fact
+@media screen and (min-width: 751px) and (max-width: 1000px) {
+  dl > div {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
 }
 
 @media screen and (max-width: 750px) {

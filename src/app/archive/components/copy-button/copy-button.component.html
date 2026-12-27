@@ -1,3 +1,15 @@
-<button type="button" [title]="text()" (click)="copy()">
-  <span aria-live="polite">{{ copied() ? "Copié" : "Copier" }}</span>
+<button
+  type="button"
+  [title]="copied() ? 'Copié' : 'Copier'"
+  [attr.aria-label]="'Copier ' + text()"
+  (click)="copy()"
+>
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    @if (copied()) {
+      <path d="M5 13l4 4L19 7" />
+    } @else {
+      <path d="M9 9h11v11H9zM5 15H4V4h11v1" />
+    }
+  </svg>
 </button>
+<span role="status">{{ copied() ? "Copié" : "" }}</span>

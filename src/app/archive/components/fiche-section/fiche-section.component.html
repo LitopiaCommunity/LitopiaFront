@@ -1,4 +1,5 @@
-<section [id]="anchor()">
+<!-- Takes the focus after a jump: Tab then goes on from here -->
+<section [id]="anchor()" tabindex="-1">
   <h2>{{ title() }}</h2>
   <ng-content />
 </section>
