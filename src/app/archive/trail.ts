@@ -1,0 +1,72 @@
+import {
+  EventPage,
+  GroupPage,
+  PlacePage,
+  PlayerPage,
+  SeasonPage,
+  WorldPage,
+} from '../apis/archive-api';
+import { fichePath, LIST_PATHS, worldPath } from './fiche-path';
+import { RefTable, refTable } from './refs';
+
+export interface Crumb {
+  name: string;
+  path: string;
+}
+
+/** From the list to the page itself. The one before the last is where « Retour » leads. */
+export type Trail = readonly Crumb[];
+
+export const CHRONICLES: Crumb = {
+  name: 'Chroniques',
+  path: LIST_PATHS.chronicles,
+};
+export const WORLDS: Crumb = { name: 'Lieux', path: LIST_PATHS.worlds };
+export const GROUPS: Crumb = { name: 'Groupes', path: LIST_PATHS.groups };
+export const MEMBERS: Crumb = { name: 'Membres', path: LIST_PATHS.members };
+
+export function seasonTrail({ season }: SeasonPage): Trail {
+  return [
+    CHRONICLES,
+    { name: season.shortName, path: fichePath('season', season.id) },
+  ];
+}
+
+export function eventTrail({ event, refs }: EventPage): Trail {
+  return [
+    CHRONICLES,
+    {
+      name: worldName(event.season, refTable(refs)),
+      path: fichePath('season', event.season),
+    },
+    { name: event.title, path: fichePath('event', event.slug) },
+  ];
+}
+
+export function placeTrail({ place, refs }: PlacePage): Trail {
+  return [
+    WORLDS,
+    {
+      name: worldName(place.season, refTable(refs)),
+      path: worldPath(place.season),
+    },
+    { name: place.name, path: fichePath('place', place.slug) },
+  ];
+}
+
+export function worldTrail({ world }: WorldPage): Trail {
+  return [WORLDS, { name: world.shortName, path: worldPath(world.id) }];
+}
+
+export function groupTrail({ group }: GroupPage): Trail {
+  return [GROUPS, { name: group.name, path: fichePath('group', group.id) }];
+}
+
+export function playerTrail({ player }: PlayerPage): Trail {
+  return [MEMBERS, { name: player.name, path: fichePath('player', player.id) }];
+}
+
+/** « Saison 4 », « Créatif 2019-2021 » */
+export function worldName(id: string, refs: RefTable): string {
+  return refs.get(id)?.name ?? id;
+}

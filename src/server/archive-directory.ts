@@ -1,17 +1,10 @@
-import { FicheType } from '../app/archive/fiche-path';
+import { FicheType, SearchEntry } from '../app/apis/archive-api';
 
 /** What the server needs to know about a fiche: a part of each line of the archive's search.json. */
-export interface DirectoryEntry {
-  type: FicheType;
-  id: string;
-  slug: string;
-  name: string;
-  aliases: string[];
-  /** The ids of the fiches merged into this one. */
-  oldIds: string[];
-  /** The season or the creative world of an event or a place. */
-  season: string | null;
-}
+export type DirectoryEntry = Pick<
+  SearchEntry,
+  'type' | 'id' | 'slug' | 'name' | 'aliases' | 'oldIds' | 'season'
+>;
 
 /** Every fiche of the archive, arranged to be found from what an address says. */
 export class ArchiveDirectory {
@@ -66,7 +59,11 @@ export class ArchiveDirectory {
   }
 }
 
-function addIfAbsent<Value>(map: Map<string, Value>, key: string, value: Value) {
+function addIfAbsent<Value>(
+  map: Map<string, Value>,
+  key: string,
+  value: Value,
+) {
   if (!map.has(key)) {
     map.set(key, value);
   }

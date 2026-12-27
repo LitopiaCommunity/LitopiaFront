@@ -1,17 +1,18 @@
+import { FicheType } from '../app/apis/archive-api';
 import {
   FICHE_FOLDERS,
   fichePath,
-  FicheType,
+  LIST_PATHS,
 } from '../app/archive/fiche-path';
 import { ArchiveDirectory, DirectoryEntry } from './archive-directory';
 
 /** The pages that have moved, or that only open another one. */
 const MOVED_PAGES = new Map([
-  ['/chroniques', '/chroniques/recit'],
-  ['/saisons', '/chroniques/recit'],
-  ['/evenements', '/chroniques/recit'],
-  ['/membre', '/membres'],
-  ['/communaute', '/membres'],
+  ['/chroniques', LIST_PATHS.chronicles],
+  ['/saisons', LIST_PATHS.chronicles],
+  ['/evenements', LIST_PATHS.chronicles],
+  ['/membre', LIST_PATHS.members],
+  ['/communaute', LIST_PATHS.members],
   ['/nous-rejoindre', '/archives'],
   ['/nous-rejoindre/1', '/archives'],
   ['/nous-rejoindre/2', '/archives'],
@@ -75,7 +76,8 @@ function findFiche(
   end: string,
   directory: ArchiveDirectory,
 ): DirectoryEntry | undefined {
-  const entry = directory.findBySlug(type, end) ?? directory.findById(type, end);
+  const entry =
+    directory.findBySlug(type, end) ?? directory.findById(type, end);
   if (entry) {
     return entry;
   }

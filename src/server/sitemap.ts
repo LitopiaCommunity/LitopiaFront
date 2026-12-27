@@ -1,16 +1,9 @@
-import { fichePath, FicheType } from '../app/archive/fiche-path';
+import { FicheType } from '../app/apis/archive-api';
+import { fichePath, LIST_PATHS, worldPath } from '../app/archive/fiche-path';
 import { SITE_URL } from '../app/utils/seo.service';
 import { ArchiveDirectory } from './archive-directory';
 
-const PAGES = [
-  '/',
-  '/chroniques/recit',
-  '/lieux',
-  '/groupes',
-  '/membres',
-  '/archives',
-  '/reglement',
-];
+const PAGES = ['/', ...Object.values(LIST_PATHS), '/archives', '/reglement'];
 
 /** One file per kind of page: the Search Console then tells how each of them is indexed. */
 const SITEMAPS = new Map<string, (directory: ArchiveDirectory) => string[]>([
@@ -50,7 +43,7 @@ function worldPaths(directory: ArchiveDirectory): string[] {
     .filter((entry) => entry.type === 'place')
     .map((entry) => entry.season)
     .filter((world) => world !== null);
-  return [...new Set(worlds)].map((world) => fichePath('world', world));
+  return [...new Set(worlds)].map(worldPath);
 }
 
 /** The paths are already encoded: they hold no character that XML reserves. */

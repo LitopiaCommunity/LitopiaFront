@@ -1,0 +1,71 @@
+import {
+  Chronicles,
+  EventPage,
+  GroupCards,
+  GroupPage,
+  PlacePage,
+  PlayerPage,
+  SeasonPage,
+  WorldCard,
+  WorldPage,
+} from '../../app/apis/archive-api';
+import chronicles from './v1/pages/chronicles.json';
+import c011 from './v1/pages/events/c011-a-qui-appartient-cette-ile.json';
+import s8Record from './v1/pages/events/x-log-s8-record.json';
+import groupCards from './v1/pages/groups.json';
+import licorp from './v1/pages/groups/likorp.json';
+import zebicorps from './v1/pages/groups/zebicorps.json';
+import blackCathedral from './v1/pages/places/crea-2019-2021-cathedrale-noire-aux-vitraux-verts-de-dreidro.json';
+import dreidroBase from './v1/pages/places/s4-base-de-dreidro-et-itsvmade.json';
+import alexiis from './v1/pages/players/alexiis.json';
+import dreidro from './v1/pages/players/dreidro.json';
+import oubliee from './v1/pages/seasons/oubliee.json';
+import s4 from './v1/pages/seasons/s4.json';
+import s8 from './v1/pages/seasons/s8.json';
+import worldCards from './v1/pages/worlds.json';
+import kraftopiaPlaces from './v1/pages/worlds/kraftopia.json';
+import s1Places from './v1/pages/worlds/s1.json';
+
+/** Real views of the archive: for each type, a fiche with a lot to show and one with almost nothing. */
+
+export const SEASONS = {
+  rich: s4 as unknown as SeasonPage,
+  /** Without summary, story nor highlights. */
+  poor: s8 as unknown as SeasonPage,
+  /** Its description is not Markdown. */
+  oubliee: oubliee as unknown as SeasonPage,
+};
+
+export const EVENTS = {
+  rich: c011 as unknown as EventPage,
+  poor: s8Record as unknown as EventPage,
+};
+
+export const PLACES = {
+  rich: dreidroBase as unknown as PlacePage,
+  /** On a creative server, without any image of its time. */
+  poor: blackCathedral as unknown as PlacePage,
+};
+
+export const GROUPS = {
+  rich: licorp as unknown as GroupPage,
+  /** Without members. */
+  poor: zebicorps as unknown as GroupPage,
+};
+
+export const PLAYERS = {
+  rich: dreidro as unknown as PlayerPage,
+  poor: alexiis as unknown as PlayerPage,
+};
+
+export const WORLDS = {
+  rich: kraftopiaPlaces as unknown as WorldPage,
+  /** A single place. */
+  poor: s1Places as unknown as WorldPage,
+};
+
+export const LISTS = {
+  chronicles: chronicles as unknown as Chronicles,
+  worlds: worldCards as unknown as WorldCard[],
+  groups: groupCards as unknown as GroupCards,
+};

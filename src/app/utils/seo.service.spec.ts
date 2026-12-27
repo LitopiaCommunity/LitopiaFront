@@ -28,6 +28,35 @@ describe('SeoService', () => {
     expect(meta.getTag('name="description"')?.content.length).toBe(155);
   });
 
+  it('coupe entre deux mots, et retire d’abord le nom du site', () => {
+    const name =
+      'Prototype de couloir du Nether de Dreidro (Créatif 2019-2021)';
+    service.generateTags({
+      title: `${name} – Litopia`,
+      description: 'Une belle maison. '.repeat(20),
+    });
+
+    expect(TestBed.inject(Title).getTitle()).toBe(name);
+    const description = meta.getTag('name="description"')?.content;
+    expect(description?.length).toBeLessThanOrEqual(155);
+    expect(description).toMatch(/ (Une|belle|maison)…$/);
+  });
+
+  it('dit de quelle sorte est la page, et décrit son image', () => {
+    service.generateTags({
+      title: 'Un',
+      type: 'article',
+      image: 'https://litopia.fr/a.png',
+      imageAlt: 'Le spawn',
+    });
+    expect(meta.getTag('property="og:type"')?.content).toBe('article');
+    expect(meta.getTag('property="og:image:alt"')?.content).toBe('Le spawn');
+
+    service.generateTags({ title: 'Deux' });
+    expect(meta.getTag('property="og:type"')?.content).toBe('website');
+    expect(meta.getTag('property="og:image:alt"')).toBeNull();
+  });
+
   it('remplace les balises d’une page à l’autre', () => {
     service.generateTags({ title: 'Un', description: 'premier' });
     service.generateTags({ title: 'Deux', description: 'second' });
