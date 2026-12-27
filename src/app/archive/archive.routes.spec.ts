@@ -84,7 +84,7 @@ describe('les pages de l’archive', () => {
     expect(titles).toEqual([typeset(title)]);
     // An empty part has no title
     for (const section of page.querySelectorAll('section[id]')) {
-      expect(section.children.length).toBeGreaterThan(1);
+      expect(section.querySelector('p, li, dl, img')).not.toBeNull();
     }
   });
 });

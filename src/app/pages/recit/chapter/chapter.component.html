@@ -11,10 +11,56 @@
         <p>{{ typeset(dates()) }}</p>
       </header>
     </div>
-    <div class="summary">
+    <div class="columns" [class.short]="moments().length <= fewMoments">
       <p class="lead">
         {{ typeset(chapter().summary || chapter().description) }}
       </p>
+      @if (pictured().length > 0) {
+        <div class="pictures">
+          @for (moment of pictured(); track moment.id) {
+            <figure>
+              <a [routerLink]="pathOf(moment)">
+                <app-archive-image
+                  [path]="moment.thumb"
+                  [alt]="moment.title"
+                  [season]="moment.season"
+                  [width]="16"
+                  [height]="9"
+                  [neverMuchCut]="true"
+                />
+              </a>
+              @if (moments().length > 1) {
+                <figcaption>{{ typeset(moment.title) }}</figcaption>
+              }
+            </figure>
+          }
+        </div>
+      }
+      @if (moments().length > 0) {
+        <div class="moments">
+          <h3>
+            {{
+              moments().length > 1 ? "Moments essentiels" : "Moment essentiel"
+            }}
+          </h3>
+          <ol>
+            @for (moment of moments(); track moment.id) {
+              <li>
+                <time
+                  [attr.datetime]="
+                    machineDate(moment.date, moment.datePrecision)
+                  "
+                  >{{ typeset(ficheDate(moment)) }}</time
+                >
+                <a [routerLink]="pathOf(moment)">{{ typeset(moment.title) }}</a>
+                @if (moment.summary; as text) {
+                  <p>{{ typeset(text) }}</p>
+                }
+              </li>
+            }
+          </ol>
+        </div>
+      }
       <div class="more">
         <p>{{ figures() }}</p>
         <a [routerLink]="path()"
@@ -23,9 +69,6 @@
       </div>
     </div>
   </div>
-  @if (moments().length > 0) {
-    <app-moment-list [events]="moments()" />
-  }
   @if (added() > 0) {
     <app-chapter-events
       [chapter]="chapter()"

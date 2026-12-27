@@ -4,9 +4,9 @@ import {
   addedCount,
   chapterDates,
   chapterFigures,
-  chapterMoments,
   chapterNumber,
   isSeason,
+  picturedMoments,
   levelFrom,
   SeasonChapter,
   totalCounts,
@@ -64,10 +64,13 @@ describe('le récit', () => {
 
   it('ne montre pas deux fois l’image du chapitre', () => {
     const chapter = chapterOf('s4');
-    const moments = chapterMoments(chapter);
     expect(chapter.events[0].thumb).toBe(chapter.image!.thumb);
-    expect(moments[0].thumb).toBeNull();
-    expect(moments[1]).toBe(chapter.events[1]);
+    expect(picturedMoments(chapter)).toEqual([
+      chapter.events[1],
+      chapter.events[3],
+    ]);
+    expect(picturedMoments(chapterOf('s5')).length).toBe(1);
+    expect(picturedMoments({ ...chapter, events: [] })).toEqual([]);
   });
 
   it('ne raconte pas les serveurs créatifs, qui n’ont pas de dates', () => {

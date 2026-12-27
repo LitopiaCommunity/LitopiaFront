@@ -66,7 +66,7 @@ describe('la page du récit', () => {
       '14 saisons · 33 moments essentiels',
     ]);
     expect(texts(page, '[aria-pressed=true]')).toEqual(['Essentiel 33']);
-    expect(page.querySelectorAll('app-moment-list li').length).toBe(33);
+    expect(page.querySelectorAll('.moments li').length).toBe(33);
     expect(page.querySelector('app-chapter-events')).toBeNull();
     expect(seasonRequests()).toEqual([]);
   });
@@ -99,6 +99,17 @@ describe('la page du récit', () => {
     expect(more.getAttribute('href')).toBe('/saisons/s4');
   });
 
+  it('met les moments à côté du résumé, avec une ou deux images', async () => {
+    const { page } = await render(storyOf(chapterOf('s4')));
+
+    expect(texts(page, '.moments h3')).toEqual(['Moments essentiels']);
+    expect(page.querySelectorAll('.moments li a').length).toBe(6);
+    expect(page.querySelectorAll('.columns img').length).toBe(2);
+    expect(
+      page.querySelector('.columns img')!.getAttribute('src'),
+    ).not.toContain(chapterOf('s4').image!.thumb);
+  });
+
   it('ne charge d’avance que l’image du premier chapitre', async () => {
     const { page } = await render(chronicles);
     const loading = [...page.querySelectorAll('app-banner-image')].map(
@@ -125,7 +136,7 @@ describe('la page du récit', () => {
       poor.description.slice(0, 20),
     );
     expect(page.querySelector('app-banner-image')).toBeNull();
-    expect(page.querySelector('app-moment-list')).toBeNull();
+    expect(page.querySelector('.moments, figure')).toBeNull();
     expect(page.querySelector('app-chapter-events')).toBeNull();
   });
 });

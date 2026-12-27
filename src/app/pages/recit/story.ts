@@ -70,13 +70,14 @@ export function chapterFigures(chapter: Chapter): string {
     .join(' · ');
 }
 
-/** The essential events. The picture that opens the chapter does not come back just below. */
-export function chapterMoments({ events, image }: Chapter): EventCard[] {
-  return events.map((event) =>
-    event.thumb && event.thumb === image?.thumb
-      ? { ...event, thumb: null }
-      : event,
-  );
+/** Above this number of moments, their list leaves room for a second picture. */
+const MANY_MOMENTS = 4;
+
+/** The moments whose pictures go with the summary, without the one that the chapter opens on. */
+export function picturedMoments({ events, image }: Chapter): EventCard[] {
+  return events
+    .filter(({ thumb }) => thumb && thumb !== image?.thumb)
+    .slice(0, events.length > MANY_MOMENTS ? 2 : 1);
 }
 
 /** The image of a chapter, as the banner and the viewer want it. */
