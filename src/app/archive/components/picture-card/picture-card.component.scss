@@ -56,6 +56,11 @@ p {
     letter-spacing: 0;
   }
 
+  // So that a whole date holds on one line
+  .detail {
+    font-size: 0.75rem;
+  }
+
   p {
     display: none;
   }

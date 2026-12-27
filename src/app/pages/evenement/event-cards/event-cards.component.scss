@@ -1,0 +1,29 @@
+:host {
+  display: grid;
+  gap: 1rem;
+}
+
+ul {
+  display: grid;
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+// One card takes the whole row, two share it, then three by three. Never one by one on a phone.
+.pictured {
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(min(14rem, 50% - 0.5rem), 1fr)
+  );
+}
+
+.small {
+  grid-template-columns: repeat(auto-fill, minmax(min(16rem, 100%), 1fr));
+  gap: 0.5rem;
+}
+
+app-picture-card {
+  height: 100%;
+}

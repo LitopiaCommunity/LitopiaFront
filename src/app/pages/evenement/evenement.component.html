@@ -1,19 +1,76 @@
 @if (fiche(); as fiche) {
   <app-fiche-layout
     [title]="fiche.event.title"
-    [kicker]="'Événement'"
-    tone="event"
+    [kicker]="fiche.isEssential ? 'Événement essentiel' : 'Événement'"
+    [tone]="fiche.isEssential ? 'gold' : 'event'"
+    [subtitle]="fiche.date"
     [trail]="fiche.trail"
+    [lead]="fiche.event.summary"
     [sentence]="fiche.sentence"
+    [season]="fiche.event.season"
   >
+    @if (fiche.opening; as picture) {
+      <app-event-picture
+        ficheIntro
+        [picture]="picture"
+        [media]="fiche.media"
+        [name]="fiche.event.title"
+      />
+    }
+    <app-infobox ficheInfobox [facts]="fiche.facts" />
+
     @if (fiche.event.story; as text) {
       <app-fiche-section anchor="recit" title="Récit">
         <app-rich-text [text]="text" [refs]="fiche.table" />
       </app-fiche-section>
     }
-    @if (fiche.media.length > 0) {
+    @if (fiche.records.length > 0) {
+      <app-fiche-section anchor="traces" title="Dans les archives">
+        @for (record of fiche.records; track $index) {
+          <h3>{{ record.label }}</h3>
+          <app-rich-text [text]="record.text" [refs]="fiche.table" />
+        }
+      </app-fiche-section>
+    }
+    @if (
+      fiche.players.length + fiche.otherPlayers.length + fiche.groups.length > 0
+    ) {
+      <app-fiche-section
+        anchor="joueurs"
+        [title]="fiche.groups.length > 0 ? 'Joueurs et groupes' : 'Joueurs'"
+      >
+        <app-event-players
+          [players]="fiche.players"
+          [others]="fiche.otherPlayers"
+        />
+        @if (fiche.groups.length > 0) {
+          <h3>Groupes</h3>
+          <app-fiche-chips
+            [fiches]="fiche.groups"
+            [showAll]="'Voir les ' + fiche.groups.length + ' groupes'"
+          />
+        }
+      </app-fiche-section>
+    }
+    @if (fiche.places.length > 0) {
+      <app-fiche-section
+        anchor="lieux"
+        [title]="fiche.places.length > 1 ? 'Lieux' : 'Lieu'"
+      >
+        <app-event-cards [cards]="fiche.places" [seen]="fiche.opening?.thumb" />
+      </app-fiche-section>
+    }
+    @if (fiche.gallery.length > 0) {
       <app-fiche-section anchor="galerie" title="Galerie">
-        <app-gallery [media]="fiche.media" />
+        <app-gallery [media]="fiche.gallery" />
+      </app-fiche-section>
+    }
+    @if (fiche.subjects.length > 0) {
+      <app-fiche-section anchor="meme-sujet" title="Sur le même sujet">
+        <app-event-cards
+          [cards]="fiche.subjects"
+          [seen]="fiche.opening?.thumb"
+        />
       </app-fiche-section>
     }
     @if (fiche.citing.length > 0) {
@@ -21,6 +78,12 @@
         <app-cited-in [fiches]="fiche.citing" />
       </app-fiche-section>
     }
+    <app-previous-next
+      previousLabel="Événement précédent"
+      nextLabel="Événement suivant"
+      [previous]="fiche.previousRef"
+      [next]="fiche.nextRef"
+    />
   </app-fiche-layout>
 } @else {
   <app-fiche-fallback [status]="page().status" />

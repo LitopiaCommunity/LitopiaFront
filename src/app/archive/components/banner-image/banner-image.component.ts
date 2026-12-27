@@ -1,19 +1,10 @@
-import {
-  afterNextRender,
-  Component,
-  computed,
-  input,
-  linkedSignal,
-  signal,
-} from '@angular/core';
+import { Component, computed, input, linkedSignal } from '@angular/core';
 import { Media } from '../../../apis/archive-api';
 import { injectArchiveFile } from '../../archive-file';
 import { typeset } from '../../french-text';
 import { ImageErrorDirective } from '../archive-image/image-error.directive';
 import { injectGalleryOpener } from '../gallery/open-gallery';
-
-/** A computer. Phones and tablets, even held sideways, keep the thumbnail. */
-const COMPUTER = '(min-width: 751px) and (hover: hover) and (pointer: fine)';
+import { injectWantsOriginal } from './wants-original';
 
 /**
  * The large picture that opens a fiche. The archive only has thumbnails of 420 px and originals of
@@ -35,8 +26,7 @@ export class BannerImageComponent {
   );
   readonly cover = computed(() => this.images().at(0));
 
-  /** Only known in the browser: the server never writes the address of the original. */
-  readonly wantsOriginal = signal(false);
+  readonly wantsOriginal = injectWantsOriginal();
   readonly originalLoaded = linkedSignal({
     source: this.cover,
     computation: () => false,
@@ -50,19 +40,4 @@ export class BannerImageComponent {
   protected readonly archiveFile = injectArchiveFile();
   protected readonly open = injectGalleryOpener();
   protected readonly typeset = typeset;
-
-  constructor() {
-    afterNextRender(() =>
-      this.wantsOriginal.set(
-        window.matchMedia(COMPUTER).matches && !savesData(navigator),
-      ),
-    );
-  }
-}
-
-/** Only some browsers tell it. */
-function savesData(
-  browser: Navigator & { connection?: { saveData?: boolean } },
-) {
-  return !!browser.connection?.saveData;
 }
