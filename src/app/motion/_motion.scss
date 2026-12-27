@@ -4,7 +4,8 @@
 //   @use "src/app/motion/motion" as motion;
 //
 // Each thing moves once, or when the visitor acts on it. Only transform and opacity move, so that a
-// modest phone can follow.
+// modest phone can follow. One exception: the pictures of the fan (picture-fan) change their width. They
+// are seven at most, and only on a large screen.
 
 @mixin tokens {
   // Under the mouse

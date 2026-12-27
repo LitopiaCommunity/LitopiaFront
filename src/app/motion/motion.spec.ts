@@ -102,7 +102,8 @@ describe('un nombre qui se compte', () => {
     const fixture = await render();
     const text = () =>
       fixture.nativeElement.querySelector('strong').textContent;
-    expect(text()).toBe('95');
+    // Ready before the page is painted: it never goes back
+    expect(text()).toBe('57');
 
     let frames: FrameRequestCallback[] = [];
     vi.stubGlobal('requestAnimationFrame', (frame: FrameRequestCallback) =>
@@ -121,6 +122,11 @@ describe('un nombre qui se compte', () => {
     next(700);
     expect(text()).toBe('95');
     expect(frames).toEqual([]);
+
+    const other = TestBed.createComponent(PageComponent);
+    await other.whenStable();
+    window.dispatchEvent(new Event('beforeprint'));
+    expect(other.nativeElement.querySelector('strong').textContent).toBe('95');
     document.documentElement.style.removeProperty('--motion-slow');
   });
 });

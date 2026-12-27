@@ -29,14 +29,16 @@ export class CountUpDirective {
   private readonly onScreen = inject(OnScreen);
   private readonly router = inject(Router);
   private readonly zone = inject(NgZone);
+  private frame = 0;
   private stop: () => void = () => undefined;
 
   constructor() {
     inject(DestroyRef).onDestroy(() => this.stop());
     afterNextRender({
-      read: () => {
-        if (this.motion.isAllowed() && !this.isAlreadyRead()) {
-          this.stop = this.onScreen.once(this.element, () => this.count());
+      earlyRead: () => this.motion.isAllowed() && !this.isAlreadyRead(),
+      write: (isCounting) => {
+        if (isCounting) {
+          this.prepare();
         }
       },
     });
@@ -51,29 +53,48 @@ export class CountUpDirective {
     );
   }
 
-  private count() {
-    const end = this.appCountUp();
+  /** Before the page is painted: nobody sees the real number go back. */
+  private prepare() {
     const text = this.element.firstChild;
     if (!(text instanceof Text)) {
       return;
     }
+    const number = text.data;
+    text.data = this.textAt(0);
+    const forget = this.onScreen.once(this.element, () => this.count(text));
+    // A printed page shows the real numbers
+    const finish = () => {
+      this.stop();
+      text.data = number;
+    };
+    window.addEventListener('beforeprint', finish, { once: true });
+    this.stop = () => {
+      forget();
+      cancelAnimationFrame(this.frame);
+      window.removeEventListener('beforeprint', finish);
+    };
+  }
+
+  private textAt(progress: number): string {
+    const eased = 1 - (1 - progress) ** 3;
+    return this.countFormat()(
+      Math.round(this.appCountUp() * (START + (1 - START) * eased)),
+    );
+  }
+
+  private count(text: Text) {
     const duration = Math.max(1, this.motion.value('--motion-slow'));
     let first: number | undefined;
-    let frame = 0;
     const step = (now: number) => {
       first ??= now;
       const progress = Math.min(1, (now - first) / duration);
-      const eased = 1 - (1 - progress) ** 3;
-      text.data = this.countFormat()(
-        Math.round(end * (START + (1 - START) * eased)),
-      );
+      text.data = this.textAt(progress);
       if (progress < 1) {
-        frame = requestAnimationFrame(step);
+        this.frame = requestAnimationFrame(step);
       }
     };
     this.zone.runOutsideAngular(() => {
-      frame = requestAnimationFrame(step);
+      this.frame = requestAnimationFrame(step);
     });
-    this.stop = () => cancelAnimationFrame(frame);
   }
 }
