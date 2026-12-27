@@ -29,6 +29,7 @@ import { TimelineItemComponent } from '../app/pages/acceuil/timeline/timeline-it
 import { TimelineComponent } from '../app/pages/acceuil/timeline/timeline.component';
 import { NotFoundComponent } from '../app/pages/not-found/not-found.component';
 import { AppearDirective } from '../app/utils/appear.directive';
+import { provideFrenchLocale } from '../app/utils/french-locale';
 import { PictureContentDeliveryComponent } from '../app/utils/picture-content-delivery/picture-content-delivery.component';
 
 /** Stockage en mémoire, pour ne pas écrire dans le localStorage du navigateur de test. */
@@ -113,6 +114,7 @@ const APP_DECLARATIONS = [
     provideRouter([]),
     provideHttpClient(withXhr()),
     provideHttpClientTesting(),
+    provideFrenchLocale(),
     { provide: 'WINDOWS', useValue: window },
     { provide: 'LOCALSTORAGE', useFactory: () => new MemoryStorage() },
     {
