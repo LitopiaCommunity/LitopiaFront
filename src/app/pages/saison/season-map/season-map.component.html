@@ -1,0 +1,25 @@
+@if (map().available && map().downloadUrl) {
+  <a [href]="map().downloadUrl" target="_blank" rel="noopener">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M12 4v11m-5-5 5 5 5-5M5 20h14" />
+    </svg>
+    <span>
+      Télécharger la carte
+      @if (size()) {
+        <small>{{ size() }}</small>
+      }
+    </span>
+  </a>
+  @if (mcVersion()) {
+    <p>À ouvrir avec Minecraft {{ mcVersion() }}</p>
+  }
+} @else if (isLost()) {
+  <div class="missing">
+    <strong>Carte perdue</strong>
+    <p>Disparue dans les méandres du temps.</p>
+  </div>
+} @else {
+  <div class="missing">
+    <strong>Carte pas encore disponible</strong>
+  </div>
+}

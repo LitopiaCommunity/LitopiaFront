@@ -1,24 +1,104 @@
 @if (fiche(); as fiche) {
   <app-fiche-layout
+    kicker="Saison"
     [title]="fiche.season.name"
-    [kicker]="'Saison'"
     [trail]="fiche.trail"
+    [lead]="fiche.season.summary ?? fiche.season.description"
     [sentence]="fiche.sentence"
+    [season]="fiche.season.id"
   >
+    <!-- 16/9, like most screenshots -->
+    <app-archive-image
+      ficheImage
+      [path]="fiche.image?.thumb ?? null"
+      [alt]="fiche.image?.caption ?? fiche.season.name"
+      [width]="16"
+      [height]="9"
+      [fallback]="fiche.season.shortName"
+      [eager]="true"
+    />
+    <app-infobox ficheInfobox [figures]="fiche.figures" [facts]="fiche.facts">
+      @if (fiche.season.map; as map) {
+        <app-season-map [map]="map" [mcVersion]="fiche.season.mcVersion" />
+      }
+    </app-infobox>
+
     @if (fiche.season.story; as text) {
       <app-fiche-section anchor="histoire" title="Histoire">
+        <!-- Without a summary, the description is already under the title -->
+        @if (fiche.season.summary) {
+          <figure>
+            <blockquote>{{ fiche.season.description }}</blockquote>
+            <figcaption>La présentation du site</figcaption>
+          </figure>
+        }
         <app-rich-text [text]="text" [refs]="fiche.table" />
+      </app-fiche-section>
+    }
+    @if (fiche.highlights.length > 0) {
+      <app-fiche-section anchor="temps-forts" title="Temps forts">
+        <ul class="cards">
+          @for (event of fiche.highlights; track event.id) {
+            <li>
+              <app-picture-card
+                [fiche]="{ type: 'event', slug: event.slug, name: event.title }"
+                [thumb]="event.thumb"
+                [detail]="ficheDate(event)"
+                [summary]="event.summary"
+              />
+            </li>
+          }
+        </ul>
       </app-fiche-section>
     }
     @if (fiche.events.length > 0) {
       <app-fiche-section anchor="chronologie" title="Chronologie">
-        <app-level-switch [(level)]="level" [levelCounts]="fiche.levelCounts" />
-        <app-event-list [events]="fiche.events" [level]="level()" />
+        @if (fiche.hasLevels) {
+          <app-level-switch
+            [(level)]="level"
+            [levelCounts]="fiche.levelCounts"
+          />
+        }
+        <app-event-list
+          [events]="fiche.events"
+          [level]="fiche.hasLevels ? level() : 'tout'"
+        />
+      </app-fiche-section>
+    }
+    @if (fiche.playerRefs.length > 0) {
+      <app-fiche-section anchor="joueurs" title="Ils y étaient">
+        <app-player-list [players]="fiche.playerRefs" />
+      </app-fiche-section>
+    }
+    @if (fiche.groupRefs.length > 0) {
+      <app-fiche-section anchor="groupes" title="Groupes">
+        <app-fiche-grid [fiches]="fiche.groupRefs" />
+      </app-fiche-section>
+    }
+    @if (fiche.placeRefs.length > 0) {
+      <app-fiche-section anchor="lieux" title="Lieux">
+        <ul class="cards">
+          @for (place of fiche.placeRefs; track place.id) {
+            <li>
+              <app-picture-card
+                [fiche]="place"
+                [thumb]="place.thumb"
+                [detail]="placeType(place.kind).label"
+              />
+            </li>
+          }
+        </ul>
+        @if (fiche.placeCount > fiche.placeRefs.length) {
+          <a class="all-places" [routerLink]="worldPath(fiche.season.id)">
+            Voir les {{ fiche.placeCount }} lieux
+            {{ ofWorld(fiche.season.id, fiche.season.shortName) }}
+          </a>
+        }
       </app-fiche-section>
     }
     @if (fiche.media.length > 0) {
       <app-fiche-section anchor="galerie" title="Galerie">
-        <app-gallery [media]="fiche.media" />
+        <app-gallery [media]="fiche.media" [total]="fiche.mediaCount" />
       </app-fiche-section>
     }
     @if (fiche.citing.length > 0) {
@@ -26,6 +106,12 @@
         <app-cited-in [fiches]="fiche.citing" />
       </app-fiche-section>
     }
+    <app-previous-next
+      previousLabel="Saison précédente"
+      nextLabel="Saison suivante"
+      [previous]="fiche.previousRef"
+      [next]="fiche.nextRef"
+    />
   </app-fiche-layout>
 } @else {
   <app-fiche-fallback [status]="page().status" />
