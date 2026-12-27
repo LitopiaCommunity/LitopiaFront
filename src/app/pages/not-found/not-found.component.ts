@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { Router, RouterLink } from '@angular/router';
 import { FooterComponent } from '../../layout/footer/footer.component';
@@ -27,6 +27,7 @@ interface FloatingBlock {
   standalone: true,
   imports: [FooterComponent, MatButtonModule, RouterLink],
   templateUrl: './not-found.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./not-found.component.scss'],
 })
 export class NotFoundComponent {

@@ -10,6 +10,7 @@ import {
   DomSanitizer,
   provideClientHydration,
   withHttpTransferCacheOptions,
+  withNoIncrementalHydration,
 } from '@angular/platform-browser';
 import { FRESH_REQUEST } from './pages/profil/fresh-request';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
@@ -104,6 +105,7 @@ import { RuntimeConfigService } from './runtime-config.service';
       withHttpTransferCacheOptions({
         filter: (request) => !request.context.get(FRESH_REQUEST),
       }),
+      withNoIncrementalHydration(),
     ),
   ],
 })

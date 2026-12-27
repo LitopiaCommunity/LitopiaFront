@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { HttpContext } from '@angular/common/http';
-import { Component, inject, SecurityContext } from '@angular/core';
+import { Component, inject, SecurityContext, ChangeDetectionStrategy } from '@angular/core';
 import { DomSanitizer } from '@angular/platform-browser';
 import { ActivatedRoute } from '@angular/router';
 import { MatTooltipModule } from '@angular/material/tooltip';
@@ -46,6 +46,7 @@ export type ProfileState =
     PageHeaderComponent,
   ],
   templateUrl: './profil.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./profil.component.scss'],
 })
 export class ProfilComponent {

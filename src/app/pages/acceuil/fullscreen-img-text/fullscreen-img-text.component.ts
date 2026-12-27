@@ -1,9 +1,10 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 
 @Component({
   selector: 'app-fullscreen-img-text',
   standalone: false,
   templateUrl: './fullscreen-img-text.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: [
     './fullscreen-img-text.component.scss',
     './fullscreen-img-text.theme.component.scss',

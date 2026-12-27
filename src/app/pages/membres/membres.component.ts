@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
@@ -41,6 +41,7 @@ export enum SortType {
     ProfilCardComponent,
   ],
   templateUrl: './membres.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./membres.component.scss'],
 })
 export class MembresComponent {

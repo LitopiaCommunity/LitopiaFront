@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatChipsModule } from '@angular/material/chips';
@@ -42,6 +42,7 @@ export interface SeasonDownload {
   ],
   templateUrl: './archives.component.html',
   styleUrls: ['./archives.component.scss', './archives.component.theme.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   animations: [upFadeInAnimation],
 })
 export class ArchivesComponent {

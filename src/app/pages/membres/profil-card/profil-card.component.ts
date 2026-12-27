@@ -1,5 +1,5 @@
 import { DatePipe, NgClass } from '@angular/common';
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { UserEntity } from '../../../apis/litopia-api';
 import {
@@ -13,6 +13,7 @@ import {
   standalone: true,
   imports: [RouterLink, NgClass, DatePipe],
   templateUrl: './profil-card.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: [
     './profil-card.component.scss',
     './profil-card.theme.component.scss',

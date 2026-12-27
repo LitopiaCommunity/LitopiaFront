@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import { PictureContentDeliveryComponent } from '../../utils/picture-content-delivery/picture-content-delivery.component';
 
 @Component({
@@ -6,6 +6,7 @@ import { PictureContentDeliveryComponent } from '../../utils/picture-content-del
   standalone: true,
   imports: [PictureContentDeliveryComponent],
   templateUrl: './page-header.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./page-header.component.scss'],
 })
 export class PageHeaderComponent {

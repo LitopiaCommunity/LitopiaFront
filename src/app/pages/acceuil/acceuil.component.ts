@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { upFadeInAnimation } from '../../animations/up-fade-in.animation';
 import { SeoService, SITE_URL } from '../../utils/seo.service';
 
@@ -7,6 +7,7 @@ import { SeoService, SITE_URL } from '../../utils/seo.service';
   standalone: false,
   templateUrl: './acceuil.component.html',
   styleUrls: ['./acceuil.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   animations: [upFadeInAnimation],
 })
 export class AcceuilComponent {

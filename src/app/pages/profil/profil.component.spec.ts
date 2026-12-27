@@ -1,7 +1,7 @@
 import { provideHttpClientTesting, HttpTestingController } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
-import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClient, withXhr } from '@angular/common/http';
 import { of } from 'rxjs';
 import { AuthenticationService } from '../../auth/services/authentication.service';
 import { FakeAuthenticationService } from '../../../testing/app-testing.module';
@@ -18,7 +18,7 @@ describe('ProfilComponent', () => {
       imports: [ProfilComponent],
       providers: [
         provideRouter([]),
-        provideHttpClient(),
+        provideHttpClient(withXhr()),
         provideHttpClientTesting(),
         { provide: AuthenticationService, useValue: auth },
         { provide: 'WINDOWS', useValue: window },

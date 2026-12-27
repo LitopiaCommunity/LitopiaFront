@@ -1,4 +1,4 @@
-import { Component, ViewEncapsulation } from '@angular/core';
+import { Component, ViewEncapsulation, ChangeDetectionStrategy } from '@angular/core';
 import { leftFadeInAnimation } from '../../../animations/left-fade-in.animation';
 import { rightFadeInAnimation } from '../../../animations/right-fade-in.animation';
 
@@ -8,6 +8,7 @@ import { rightFadeInAnimation } from '../../../animations/right-fade-in.animatio
   templateUrl: './a-propos.component.html',
   styleUrls: ['./a-propos.component.scss'],
   encapsulation: ViewEncapsulation.None,
+  changeDetection: ChangeDetectionStrategy.Eager,
   animations: [leftFadeInAnimation, rightFadeInAnimation],
 })
 export class AProposComponent {

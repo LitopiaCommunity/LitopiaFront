@@ -1,6 +1,6 @@
 import { NgModule, inject, provideEnvironmentInitializer } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClient, withXhr } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCheckboxModule } from '@angular/material/checkbox';
@@ -106,7 +106,7 @@ const APP_DECLARATIONS = [
   exports: APP_DECLARATIONS,
   providers: [
     provideRouter([]),
-    provideHttpClient(),
+    provideHttpClient(withXhr()),
     provideHttpClientTesting(),
     { provide: 'WINDOWS', useValue: window },
     { provide: 'LOCALSTORAGE', useFactory: () => new MemoryStorage() },

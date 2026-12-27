@@ -1,4 +1,4 @@
-import { Component, Input, ViewEncapsulation } from '@angular/core';
+import { Component, Input, ViewEncapsulation, ChangeDetectionStrategy } from '@angular/core';
 import { rightFadeInAnimation } from '../../../../animations/right-fade-in.animation';
 import { leftFadeInAnimation } from '../../../../animations/left-fade-in.animation';
 
@@ -11,6 +11,7 @@ import { leftFadeInAnimation } from '../../../../animations/left-fade-in.animati
     './timeline-item.component.theme.scss',
   ],
   encapsulation: ViewEncapsulation.None,
+  changeDetection: ChangeDetectionStrategy.Eager,
   animations: [rightFadeInAnimation, leftFadeInAnimation],
 })
 export class TimelineItemComponent {

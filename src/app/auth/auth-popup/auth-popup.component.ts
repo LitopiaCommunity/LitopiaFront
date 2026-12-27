@@ -1,4 +1,4 @@
-import { Component, Inject } from '@angular/core';
+import { Component, Inject, ChangeDetectionStrategy } from '@angular/core';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 
 export interface AuthPopupData {
@@ -9,6 +9,7 @@ export interface AuthPopupData {
   selector: 'app-auth-popup',
   standalone: false,
   templateUrl: './auth-popup.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./auth-popup.component.scss'],
 })
 export class AuthPopupComponent {

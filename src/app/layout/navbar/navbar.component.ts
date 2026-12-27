@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { ThemesChooserService } from '../../utils/themes-chooser.service';
 import { Router } from '@angular/router';
 import { AuthenticationService } from '../../auth/services/authentication.service';
@@ -10,6 +10,7 @@ import { RuntimeConfigService } from '../../runtime-config.service';
   selector: 'app-navbar',
   standalone: false,
   templateUrl: './navbar.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: [
     './navbar.component.scss',
     'navbar.desktop.component.scss',
