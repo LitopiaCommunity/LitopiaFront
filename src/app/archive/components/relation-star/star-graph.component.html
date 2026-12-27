@@ -10,19 +10,27 @@
       {{ choice.label }} <span>{{ choice.count }}</span>
     </button>
   }
-  @if (hasGuesses()) {
-    <p class="guess">Lien probable</p>
+  @if (seasons().length > 0) {
+    <select
+      #season
+      aria-label="Saison"
+      [class.chosen]="filter()?.season"
+      (change)="chooseSeason(season.value)"
+    >
+      <option value="" [selected]="!filter()?.season">
+        Toutes les saisons
+      </option>
+      @for (choice of seasons(); track choice.id) {
+        <option [value]="choice.id" [selected]="filter()?.season === choice.id">
+          {{ choice.name }} ({{ choice.count }})
+        </option>
+      }
+    </select>
+  }
+  @for (doubt of doubts(); track doubt.confidence) {
+    <p [attr.data-confidence]="doubt.confidence">{{ doubt.label }}</p>
   }
 </div>
-@if (seasons().length > 0) {
-  <app-type-filter
-    label="Saison"
-    [choices]="seasons()"
-    [total]="people().length"
-    [type]="chosen()"
-    (typeChange)="chooseSeason($event)"
-  />
-}
 
 <div
   class="star"
@@ -30,6 +38,7 @@
   [style.--wide-width.px]="wide().maxWidth"
   [style.--wide-height.px]="wide().height"
   [style.--wide-label.px]="wide().maxLabel"
+  [style.--roomy-label.px]="wide().roomyLabel"
   [style.--narrow-width.px]="narrow().maxWidth"
   [style.--narrow-height.px]="narrow().height"
   [style.--narrow-label.px]="narrow().maxLabel"
@@ -41,15 +50,12 @@
     [attr.viewBox]="wide().viewBox"
   >
     @for (line of wide().lines; track line.person + line.type) {
-      <line
-        [class.guess]="line.isGuess"
+      <path
         [class.active]="line.person === active()"
         [class.faded]="isLineFaded(line)"
         [attr.data-type]="line.type"
-        [attr.x1]="line.x1"
-        [attr.y1]="line.y1"
-        [attr.x2]="line.x2"
-        [attr.y2]="line.y2"
+        [attr.data-confidence]="line.confidence"
+        [attr.d]="line.path"
       />
     }
   </svg>
@@ -60,15 +66,12 @@
     [attr.viewBox]="narrow().viewBox"
   >
     @for (line of narrow().lines; track line.person + line.type) {
-      <line
-        [class.guess]="line.isGuess"
+      <path
         [class.active]="line.person === active()"
         [class.faded]="isLineFaded(line)"
         [attr.data-type]="line.type"
-        [attr.x1]="line.x1"
-        [attr.y1]="line.y1"
-        [attr.x2]="line.x2"
-        [attr.y2]="line.y2"
+        [attr.data-confidence]="line.confidence"
+        [attr.d]="line.path"
       />
     }
   </svg>
@@ -109,8 +112,8 @@
               [mcUuid]="node.person.player.mcUuid"
             />
             <span class="icons">
-              @for (type of node.types; track type) {
-                <app-tie-icon [type]="type" />
+              @for (tie of node.ties; track tie.type) {
+                <app-tie-icon [type]="tie.type" />
               }
             </span>
           </span>
@@ -126,10 +129,13 @@
   </button>
 }
 
-<div class="touched" aria-live="polite">
+<div class="touched" aria-live="polite" #note>
   @if (touchedPerson(); as person) {
     <div>
       <p>{{ person.player.name }}</p>
+      <button type="button" aria-label="Fermer" (click)="touched.set(null)">
+        <mat-icon aria-hidden="true">close</mat-icon>
+      </button>
       <app-tie-notes [ties]="person.ties" />
       <a [routerLink]="pathOf(person)">Voir sa fiche</a>
     </div>

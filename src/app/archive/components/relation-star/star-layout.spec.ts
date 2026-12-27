@@ -48,6 +48,15 @@ describe('la disposition du graphe', () => {
     }
   });
 
+  it('ni si toutes les têtes ont la même taille, la plus petite ou la plus grande', () => {
+    const box = wideBox(LARGEST.length, PLAYER);
+    for (const closeness of [0, 1]) {
+      const people = LARGEST.map((person) => ({ ...person, closeness }));
+      const nodes = starLayout(people, ORDER, box);
+      expect(overlapCost(nodes, people, box)).toBe(0);
+    }
+  });
+
   it('ni sur un écran étroit, de 3 à 8', () => {
     for (let count = 3; count <= MAX_NARROW; count++) {
       const people = LARGEST.slice(-count);

@@ -7,7 +7,14 @@ const TWO_RINGS_FROM = 10;
 
 type Shape = Pick<
   StarBox,
-  'widths' | 'height' | 'sectorGap' | 'maxHead' | 'maxLabel'
+  | 'widths'
+  | 'height'
+  | 'marginY'
+  | 'sectorGap'
+  | 'minHead'
+  | 'maxHead'
+  | 'maxLabel'
+  | 'roomyLabel'
 >;
 
 /**
@@ -19,10 +26,8 @@ export function wideBox(count: number, name: string): StarBox {
   return {
     ...wideShape(count),
     marginX: 70,
-    marginY: 48,
-    minHead: 36,
     innerRings:
-      count >= TWO_RINGS_FROM ? [0.56, 0.5, 0.62, 0.53, 0.59, 0.65] : [],
+      count >= TWO_RINGS_FROM ? [0.56, 0.5, 0.62, 0.53, 0.59, 0.65, 0.68] : [],
     centre: centreOf(name, 126, 104),
   };
 }
@@ -31,9 +36,11 @@ function wideShape(count: number): Shape {
   if (count <= 4) {
     return {
       widths: [720],
-      height: 320,
+      height: 350,
+      marginY: 58,
       sectorGap: 0.2,
-      maxHead: 56,
+      minHead: 52,
+      maxHead: 72,
       maxLabel: 150,
     };
   }
@@ -41,7 +48,9 @@ function wideShape(count: number): Shape {
     return {
       widths: [880, 720, 800],
       height: 400,
+      marginY: 48,
       sectorGap: 0.4,
+      minHead: 40,
       maxHead: 56,
       maxLabel: 150,
     };
@@ -50,16 +59,21 @@ function wideShape(count: number): Shape {
     ? {
         widths: [880, 720, 800, 1000, 1118],
         height: 500,
+        marginY: 48,
         sectorGap: 0.6,
+        minHead: 36,
         maxHead: 56,
         maxLabel: 130,
       }
     : {
         widths: [720, 800, 880, 1000, 1118],
         height: 680,
+        marginY: 48,
         sectorGap: 0.6,
+        minHead: 36,
         maxHead: 48,
         maxLabel: 100,
+        roomyLabel: 160,
       };
 }
 

@@ -1,36 +1,38 @@
 import {
   afterNextRender,
+  afterRenderEffect,
   Component,
   computed,
   ElementRef,
+  inject,
   input,
   linkedSignal,
   output,
   signal,
   viewChild,
 } from '@angular/core';
+import { MatIcon } from '@angular/material/icon';
 import { RouterLink } from '@angular/router';
-import { PlayerLinkType } from '../../../apis/archive-api';
+import { Confidence, PlayerLinkType } from '../../../apis/archive-api';
 import { fichePath } from '../../fiche-path';
 import { counted } from '../../french-text';
 import { PLAYER_LINKS, PLAYER_TIES } from '../../labels';
+import { Motion } from '../../../motion/motion.service';
 import { FichePreviewDirective } from '../fiche-preview/fiche-preview.directive';
 import { PlayerHeadComponent } from '../player-head/player-head.component';
 import {
-  TypeChoice,
-  TypeFilterComponent,
-} from '../type-filter/type-filter.component';
-import {
   closestFirst,
+  doubtOf,
   matches,
   RelatedPlayer,
   RelationFilter,
   Relations,
   seasonsOf,
-  Tie,
   TIE_TYPES,
   tieMatches,
+  tiesByType,
   tieSentence,
+  TypedTies,
 } from './relations';
 import { MAX_NARROW, narrowBox, wideBox } from './star-boxes';
 import { StarEntranceDirective } from './star-entrance.directive';
@@ -42,17 +44,21 @@ import { TieNotesComponent } from './tie-notes.component';
 const SEASONS_FROM = 6;
 /** In pixels, between the lines of two links of the same person. */
 const LINE_GAP = 5;
+/** In pixels, between a touched head and the note that would cover it. */
+const NOTE_GAP = 12;
 
 /** One line by type of link between the player and someone. */
-interface StarLine {
-  type: PlayerLinkType;
+interface StarLine extends TypedTies {
   person: string;
-  ties: readonly Tie[];
-  isGuess: boolean;
-  x1: number;
-  y1: number;
-  x2: number;
-  y2: number;
+  /** Of an SVG path, so that the styles can move it with its head. */
+  path: string;
+}
+
+/** A season of the links, and how many people it has. */
+interface SeasonChoice {
+  id: string;
+  name: string;
+  count: number;
 }
 
 /** The star in one of its two shapes. */
@@ -61,6 +67,8 @@ interface Star {
   height: number;
   maxWidth: number;
   maxLabel: number;
+  /** From 1000 px. */
+  roomyLabel: number;
   nodes: ReadonlyMap<string, StarNode>;
   lines: readonly StarLine[];
 }
@@ -74,12 +82,12 @@ interface Star {
   selector: 'app-star-graph',
   imports: [
     FichePreviewDirective,
+    MatIcon,
     PlayerHeadComponent,
     RouterLink,
     StarEntranceDirective,
     TieIconComponent,
     TieNotesComponent,
-    TypeFilterComponent,
   ],
   templateUrl: './star-graph.component.html',
   styleUrl: './star-graph.component.scss',
@@ -96,12 +104,6 @@ export class StarGraphComponent {
     source: this.relations,
     computation: () => null,
   });
-  /** What the buttons of the seasons show as chosen: « Tous » only when nobody is faded. */
-  protected readonly chosen = computed(() => {
-    const filter = this.filter();
-    return filter?.season ?? filter?.type ?? null;
-  });
-
   /** Under the mouse, or at the keyboard. */
   protected readonly pointed = signal<string | null>(null);
   /** Under a finger: the first touch tells what links them, the second one follows the link. */
@@ -123,7 +125,7 @@ export class StarGraphComponent {
       return { type, label, count };
     }).filter(({ count }) => count > 0),
   );
-  protected readonly seasons = computed<TypeChoice[]>(() => {
+  protected readonly seasons = computed<SeasonChoice[]>(() => {
     const people = this.people();
     const seasons = seasonsOf(people);
     if (people.length < SEASONS_FROM || seasons.length < 2) {
@@ -137,13 +139,18 @@ export class StarGraphComponent {
       ),
     );
     return seasons.map((season) => ({
-      type: season,
-      label: names.get(season) ?? season,
+      id: season,
+      name: names.get(season) ?? season,
       count: people.filter((person) => matches(person, { season })).length,
     }));
   });
-  protected readonly hasGuesses = computed(() =>
-    this.wide().lines.some(({ isGuess }) => isGuess),
+  /** What the dashes and the dots of the lines mean, if there are any. */
+  protected readonly doubts = computed(() =>
+    (['probable', 'approx'] satisfies Confidence[])
+      .filter((level) =>
+        this.wide().lines.some(({ confidence }) => confidence === level),
+      )
+      .map((confidence) => ({ confidence, label: doubtOf(confidence) })),
   );
 
   /** Else the size of the heads tells the seasons. */
@@ -181,7 +188,7 @@ export class StarGraphComponent {
         person,
         path: this.pathOf(person),
         sentence: tieSentence(person),
-        types: [...new Set(person.ties.map(({ type }) => type))],
+        ties: tiesByType(person),
         style: {
           '--type': `var(--litopia-tie-${person.type})`,
           ...placeOf('wide', wide),
@@ -194,6 +201,9 @@ export class StarGraphComponent {
   );
 
   private readonly list = viewChild.required<ElementRef<HTMLElement>>('list');
+  private readonly note = viewChild.required<ElementRef<HTMLElement>>('note');
+  private readonly motion = inject(Motion);
+  /** The next click comes from a finger. */
   private isTouch = false;
 
   constructor() {
@@ -205,13 +215,23 @@ export class StarGraphComponent {
         { capture: true },
       );
     });
+    afterRenderEffect({
+      earlyRead: () => (this.touched() ? this.hiddenByNote() : 0),
+      write: (hidden) => {
+        if (hidden() > 0) {
+          const behavior = this.motion.isAllowed() ? 'smooth' : 'instant';
+          window.scrollBy({ top: hidden(), behavior });
+        }
+      },
+    });
   }
 
   protected toggleType(type: PlayerLinkType) {
     this.filter.set(this.filter()?.type === type ? null : { type });
   }
 
-  protected chooseSeason(season: string | null) {
+  /** Empty: all of them. */
+  protected chooseSeason(season: string) {
     this.filter.set(season ? { season } : null);
   }
 
@@ -237,11 +257,25 @@ export class StarGraphComponent {
 
   private onClick(event: MouseEvent) {
     const id = (event.target as Element).closest('li')?.dataset['person'];
-    if (this.isTouch && id && id !== this.touched()) {
+    // Without `detail`, the click comes from a keyboard: some tablets have one
+    const isTouch = this.isTouch && event.detail > 0;
+    this.isTouch = false;
+    if (isTouch && id && id !== this.touched()) {
       event.preventDefault();
       event.stopPropagation();
       this.touched.set(id);
     }
+  }
+
+  /** The note stays at the bottom of the window: how far to scroll for the touched head to leave it. */
+  private hiddenByNote(): number {
+    const head = this.list().nativeElement.querySelector('li.active');
+    const note = this.note().nativeElement.firstElementChild;
+    return head && note
+      ? head.getBoundingClientRect().bottom +
+          NOTE_GAP -
+          note.getBoundingClientRect().top
+      : 0;
   }
 
   private starOf(
@@ -266,6 +300,7 @@ export class StarGraphComponent {
       height: box.height,
       maxWidth: Math.max(...box.widths),
       maxLabel: box.maxLabel,
+      roomyLabel: box.roomyLabel ?? box.maxLabel,
       nodes: nodeOf,
       lines: people.flatMap((person) =>
         linesTo(person, nodeOf.get(person.player.id)!, width, box.height),
@@ -278,7 +313,7 @@ export class StarGraphComponent {
 
 /** Side by side, from the middle of the star to the middle of a head. */
 function linesTo(
-  { player, ties }: RelatedPlayer,
+  person: RelatedPlayer,
   node: StarNode,
   width: number,
   height: number,
@@ -288,21 +323,17 @@ function linesTo(
   const x = (node.x / 100) * width;
   const y = (node.y / 100) * height;
   const length = Math.hypot(x - middleX, y - middleY);
-  const types = [...new Set(ties.map(({ type }) => type))];
-  return types.map((type, index) => {
-    const shift = (index - (types.length - 1) / 2) * LINE_GAP;
+  const byType = tiesByType(person);
+  return byType.map((ties, index) => {
+    const shift = (index - (byType.length - 1) / 2) * LINE_GAP;
     const shiftX = (-(y - middleY) / length) * shift;
     const shiftY = ((x - middleX) / length) * shift;
-    const ofType = ties.filter((tie) => tie.type === type);
+    const point = (fromX: number, fromY: number) =>
+      `${Math.round(fromX + shiftX)} ${Math.round(fromY + shiftY)}`;
     return {
-      type,
-      person: player.id,
-      ties: ofType,
-      isGuess: ofType.every(({ isGuess }) => isGuess),
-      x1: Math.round(middleX + shiftX),
-      y1: Math.round(middleY + shiftY),
-      x2: Math.round(x + shiftX),
-      y2: Math.round(y + shiftY),
+      ...ties,
+      person: person.player.id,
+      path: `M${point(middleX, middleY)}L${point(x, y)}`,
     };
   });
 }

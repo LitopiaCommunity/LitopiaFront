@@ -2,6 +2,8 @@
 
 // From this width, the wide star: see star-boxes.ts
 $wide: 720px;
+// From this width, longer names: see star-layout.ts
+$roomy: 1000px;
 
 :host {
   display: block;
@@ -48,25 +50,52 @@ $wide: 720px;
   span {
     font-size: 0.8em;
   }
-}
 
-p.guess {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  margin: 0 0 0 0.25rem;
-  color: var(--litopia-text-soft);
-  font-size: 0.85rem;
+  select {
+    min-height: 2.4rem;
+    max-width: 100%;
+    padding: 0 0.7rem;
+    border: 1px solid var(--litopia-divider);
+    border-radius: 22px;
+    background-color: var(--litopia-card-soft);
+    color: var(--litopia-text);
+    font: inherit;
+    font-size: 0.9rem;
+    cursor: pointer;
 
-  &::before {
-    content: "";
-    width: 1.6rem;
-    border-top: 2px dashed currentColor;
+    &:hover {
+      border-color: var(--litopia-outline);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--litopia-text);
+      outline-offset: 2px;
+    }
+
+    &.chosen {
+      border-color: var(--litopia-primary);
+      font-weight: 600;
+    }
   }
-}
 
-app-type-filter {
-  margin-bottom: 0.75rem;
+  p {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0 0 0 0.25rem;
+    color: var(--litopia-text-soft);
+    font-size: 0.85rem;
+
+    &::before {
+      content: "";
+      width: 1.6rem;
+      border-top: 2px dashed currentColor;
+    }
+
+    &[data-confidence="approx"]::before {
+      border-top: 3px dotted currentColor;
+    }
+  }
 }
 
 // Its height is known before anything is loaded
@@ -75,6 +104,11 @@ app-type-filter {
   max-width: var(--narrow-width);
   height: var(--narrow-height);
   margin: 0 auto;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--litopia-primary) 12%, transparent),
+    transparent
+  );
 }
 
 .lines {
@@ -88,13 +122,21 @@ app-type-filter {
   display: none;
 }
 
-line {
+path {
   stroke-width: 2.5;
   vector-effect: non-scaling-stroke;
-  transition: opacity var(--motion-fast);
+  // A line follows its head. Where `d` cannot move, it jumps to its place
+  transition:
+    opacity var(--motion-fast),
+    d var(--motion-base) var(--motion-ease);
 
-  &.guess {
-    stroke-dasharray: 4 5;
+  &[data-confidence="probable"] {
+    stroke-dasharray: 9 5;
+  }
+
+  &[data-confidence="approx"] {
+    stroke-dasharray: 0 6;
+    stroke-linecap: round;
   }
 
   &.active {
@@ -130,12 +172,15 @@ line {
     border: 3px solid var(--litopia-primary);
     border-radius: surfaces.$radius;
     background-color: var(--litopia-card-soft);
+    // The side of a block
+    box-shadow: 0 4px 0
+      color-mix(in srgb, var(--litopia-primary) 55%, var(--litopia-background));
   }
 
   strong {
     box-sizing: border-box;
     max-width: 96px;
-    margin-top: 2px;
+    margin-top: 6px;
     padding: 0 2px;
     overflow: hidden;
     border-radius: 6px;
@@ -159,6 +204,10 @@ li {
   left: var(--narrow-x);
   // Not a transform: the entrance moves this one
   translate: -50% -50%;
+  // On a narrow star, the filter gives other places. Slower than an eye that follows someone
+  transition:
+    top var(--motion-base) var(--motion-ease),
+    left var(--motion-base) var(--motion-ease);
 
   &.left-out {
     display: none;
@@ -224,21 +273,29 @@ li.active .head {
   transform: scale(1.12);
 }
 
-// On the side of the line. The name is on the other one
+// Astride the corners, on the side of the line: they leave the face visible. The name is on the other side
 .icons {
   display: flex;
+  justify-content: space-between;
   position: absolute;
-  top: -10px;
+  top: -12px;
   left: 50%;
+  min-width: calc(100% + 24px);
   transform: translateX(-50%);
 
   app-tie-icon {
     box-sizing: border-box;
-    width: 19px;
-    height: 19px;
-    padding: 3px;
-    border-radius: 4px;
+    flex: none;
+    width: 21px;
+    height: 21px;
+    padding: 4px;
+    border: 2px solid;
+    border-radius: 50%;
     background-color: var(--litopia-card);
+
+    &:only-child {
+      margin-left: auto;
+    }
   }
 }
 
@@ -270,7 +327,7 @@ li.active .head {
 
   .icons {
     top: auto;
-    bottom: -10px;
+    bottom: -12px;
   }
 }
 
@@ -281,16 +338,30 @@ li.active .head {
   margin: 0.25rem auto 0;
 }
 
-.touched > div {
-  @include surfaces.soft-card;
+// Its place is under the star, and it stays in the window while the star is taller than it
+.touched {
+  position: sticky;
+  bottom: calc(var(--bottom-nav-height) + 0.75rem);
+  z-index: 2;
 
-  display: grid;
-  gap: 0.5rem;
-  margin-top: 0.75rem;
-  padding: 0.75rem 1rem 1rem;
+  > div {
+    @include surfaces.soft-card;
+
+    display: grid;
+    gap: 0.5rem;
+    box-sizing: border-box;
+    position: relative;
+    max-width: 30rem;
+    max-height: 50vh;
+    margin: 0.75rem auto 0;
+    padding: 0.75rem 1rem 1rem;
+    overflow-y: auto;
+    box-shadow: surfaces.$floating-shadow;
+  }
 
   p {
     margin: 0;
+    padding-right: 2.5rem;
     font-size: 1.05rem;
     font-weight: 600;
   }
@@ -299,6 +370,26 @@ li.active .head {
     @include surfaces.pill-button;
 
     justify-self: start;
+  }
+
+  button {
+    display: grid;
+    place-items: center;
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+
+    &:focus-visible {
+      outline: 2px solid var(--litopia-text);
+      outline-offset: -4px;
+    }
   }
 }
 
@@ -347,6 +438,11 @@ li.active .head {
     max-width: var(--wide-label);
   }
 
+  li:hover .name,
+  li.active .name {
+    max-width: none;
+  }
+
   .centre strong {
     max-width: 126px;
     font-size: 0.95rem;
@@ -354,6 +450,12 @@ li.active .head {
 
   .wide-above {
     @include label-above;
+  }
+}
+
+@container (width >= #{$roomy}) {
+  .name {
+    max-width: var(--roomy-label);
   }
 }
 
@@ -365,7 +467,7 @@ li.active .head {
     pointer-events: none;
   }
 
-  app-type-filter,
+  .legend select,
   .others {
     display: none;
   }

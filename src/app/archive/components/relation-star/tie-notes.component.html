@@ -3,8 +3,8 @@
     <p class="kind">
       <app-tie-icon [type]="tie.type" />
       <strong>{{ labels[tie.type] }}</strong>
-      @if (tie.isGuess) {
-        <app-badge>Lien probable</app-badge>
+      @if (doubtOf(tie.confidence); as doubt) {
+        <app-badge>{{ doubt }}</app-badge>
       }
       @if (tie.seasonNames.length > 0) {
         <span class="seasons">{{ tie.seasonNames.join(" · ") }}</span>

@@ -46,7 +46,7 @@ describe('l’aperçu d’une fiche', () => {
       seasonIds: ['s4'],
       seasonNames: ['Saison 4'],
       note: 'Voisins depuis le premier jour.',
-      isGuess: false,
+      confidence: 'sûr',
     };
     TestBed.inject(FichePreviewService).openSoon(link, {
       fiche: PLAYER,

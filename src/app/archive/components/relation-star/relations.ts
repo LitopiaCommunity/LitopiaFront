@@ -1,11 +1,12 @@
 import {
+  Confidence,
   FicheRef,
   PlayerLink,
   PlayerLinkType,
   PlayerPage,
 } from '../../../apis/archive-api';
 import { capitalized, enumerate } from '../../french-text';
-import { PLAYER_TIES } from '../../labels';
+import { LINK_DOUBTS, PLAYER_TIES } from '../../labels';
 import { namesOf, RefTable } from '../../refs';
 import { SEASON_COLORS } from '../../season-colors';
 
@@ -29,6 +30,8 @@ const STRONGEST_FIRST: readonly PlayerLinkType[] = [
   'coequipier',
 ];
 
+const SUREST_FIRST: readonly Confidence[] = ['sûr', 'probable', 'approx'];
+
 /** The events or the seasons shared from which a player is as close as can be. */
 const MANY_EVENTS = 50;
 const MANY_SEASONS = 5;
@@ -41,8 +44,15 @@ export interface Tie {
   seasonIds: readonly string[];
   seasonNames: readonly string[];
   note: string | null;
-  /** The archive only has a clue of it. */
-  isGuess: boolean;
+  confidence: Confidence;
+}
+
+/** All the links of one type between two players: a single line of the star. */
+export interface TypedTies {
+  type: PlayerLinkType;
+  ties: readonly Tie[];
+  /** Of the surest one. */
+  confidence: Confidence;
 }
 
 /** Someone around a player, once, whatever the number of their links. */
@@ -154,7 +164,7 @@ function toTie(link: PlayerLink, refs: RefTable): Tie {
     seasonIds: link.seasons,
     seasonNames: namesOf(link.seasons, refs),
     note: link.note,
-    isGuess: link.confidence === 'approx',
+    confidence: link.confidence,
   };
 }
 
@@ -179,6 +189,22 @@ export function closestFirst(a: RelatedPlayer, b: RelatedPlayer): number {
 
 function byName(a: FicheRef, b: FicheRef): number {
   return a.name.localeCompare(b.name, 'fr') || (a.id < b.id ? -1 : 1);
+}
+
+/** The strongest type first. */
+export function tiesByType({ ties }: RelatedPlayer): TypedTies[] {
+  return [...new Set(ties.map(({ type }) => type))].map((type) => {
+    const ofType = ties.filter((tie) => tie.type === type);
+    const confidence = SUREST_FIRST.find((level) =>
+      ofType.some((tie) => tie.confidence === level),
+    )!;
+    return { type, ties: ofType, confidence };
+  });
+}
+
+/** Null when the archive is sure of it. */
+export function doubtOf(confidence: Confidence): string | null {
+  return confidence === 'sûr' ? null : LINK_DOUBTS[confidence];
 }
 
 /** What the visitor puts forward: a type of link, or a season. */
@@ -210,14 +236,16 @@ export function seasonsOf(people: readonly RelatedPlayer[]): string[] {
   return Object.keys(SEASON_COLORS).filter((id) => lived.has(id));
 }
 
-/** « Ami et coéquipier, Saison 4 · Saison 6 », for those who do not see the lines. */
-export function tieSentence({ ties }: RelatedPlayer): string {
-  const types = [...new Set(ties.map(({ type }) => PLAYER_TIES[type]))];
-  const seasons = [...new Set(ties.flatMap(({ seasonNames }) => seasonNames))];
-  return [
-    capitalized(enumerate(types.map((type) => type.toLowerCase()))),
-    seasons.join(' · '),
-  ]
+/** « Ami (lien probable) et coéquipier, Saison 4 · Saison 6 », for those who do not see the lines. */
+export function tieSentence(person: RelatedPlayer): string {
+  const types = tiesByType(person).map(({ type, confidence }) => {
+    const doubt = doubtOf(confidence);
+    return `${PLAYER_TIES[type]}${doubt ? ` (${doubt})` : ''}`.toLowerCase();
+  });
+  const seasons = [
+    ...new Set(person.ties.flatMap(({ seasonNames }) => seasonNames)),
+  ];
+  return [capitalized(enumerate(types)), seasons.join(' · ')]
     .filter(Boolean)
     .join(', ');
 }

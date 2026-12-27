@@ -1,4 +1,5 @@
 import {
+  Confidence,
   Dimension,
   FicheType,
   GroupRelationType,
@@ -182,6 +183,12 @@ export const PLAYER_TIES: Record<PlayerLinkType, string> = {
   famille: 'Famille',
   rival: 'Rival',
   ennemi: 'Ennemi',
+};
+
+/** How the archive doubts of a link between two players. Nothing for « sûr ». */
+export const LINK_DOUBTS: Record<Exclude<Confidence, 'sûr'>, string> = {
+  probable: 'Lien probable',
+  approx: 'Lien incertain',
 };
 
 /**

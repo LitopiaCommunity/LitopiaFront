@@ -28,6 +28,8 @@ export interface StarBox {
   maxHead: number;
   /** A longer name is cut. */
   maxLabel: number;
+  /** The same, from ROOMY_WIDTH. */
+  roomyLabel?: number;
   /** The player in the middle, with his name under him. */
   centre: { width: number; height: number };
 }
@@ -46,7 +48,9 @@ export interface StarNode {
 
 /** In pixels: the line of a name, with its space. */
 export const LABEL_HEIGHT = 20;
-/** In pixels: how far the icons go beyond the head, on the other side. */
+/** The width of a star from which the names can be longer: star-graph.component.scss knows it too. */
+export const ROOMY_WIDTH = 1000;
+/** In pixels: how far the icons go beyond the corners of the head, on the other side. */
 export const ICON_OVERHANG = 10;
 /** In pixels: an average letter of a name. */
 const LETTER_WIDTH = 7.8;
@@ -234,12 +238,13 @@ function nodeRectangle(
   { x, y, size, labelAbove }: StarNode,
   name: string,
   width: number,
-  { height, maxLabel }: StarBox,
+  { height, maxLabel, roomyLabel = maxLabel }: StarBox,
 ): Rectangle {
   const middleX = (x / 100) * width;
   const middleY = (y / 100) * height;
-  const label = Math.min(maxLabel, name.length * LETTER_WIDTH);
-  const halfWidth = Math.max(size, label) / 2;
+  const longest = width < ROOMY_WIDTH ? maxLabel : roomyLabel;
+  const label = Math.min(longest, name.length * LETTER_WIDTH);
+  const halfWidth = Math.max(size + 2 * ICON_OVERHANG, label) / 2;
   const [above, below] = labelAbove
     ? [LABEL_HEIGHT, ICON_OVERHANG]
     : [ICON_OVERHANG, LABEL_HEIGHT];
