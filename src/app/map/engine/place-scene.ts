@@ -1,9 +1,9 @@
 import type { BluemapCamera } from '@litopiacommunity/bluemap-angular';
-import type { PlaceType } from '../../apis/archive-api';
-import type { CameraPose, PlaceView } from '../archive-views';
+import type { PlaceType, PlaceView } from '../../apis/archive-api';
 import { type ArchiveMap, findMap, mapIdAt } from '../map-catalogue';
 import {
   type CameraPath,
+  type CameraPose,
   orbitPath,
   pathOf,
   toEngineCamera,
@@ -37,7 +37,7 @@ export async function findScene(
   maps: readonly ArchiveMap[],
   { mapFolder, type, isStill }: SceneOptions,
 ): Promise<PlaceScene | null> {
-  const archiveMap = map && coord && findMap(maps, map.season, coord.dimension);
+  const archiveMap = findMap(maps, map.season, coord.dimension);
   if (!archiveMap) {
     return null;
   }

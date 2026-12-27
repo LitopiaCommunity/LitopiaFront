@@ -1,9 +1,9 @@
-import { MappedWorldCard } from '../app/map/archive-views';
+import { WorldCard } from '../app/apis/archive-api';
 import { ArchiveFileLoader } from './archive-file-loader';
 
 /** The worlds that the Atlas can show, for the sitemap: only the archive knows which ones have a map. */
 export class AtlasWorldsLoader extends ArchiveFileLoader<
-  MappedWorldCard[],
+  WorldCard[],
   string[]
 > {
   constructor(archiveUrl: string, onChange: () => void) {
@@ -12,7 +12,7 @@ export class AtlasWorldsLoader extends ArchiveFileLoader<
 }
 
 /** Without the worlds whose map was lost: there, the Atlas would show none of what the players built. */
-export function atlasWorlds(worlds: readonly MappedWorldCard[]): string[] {
+export function atlasWorlds(worlds: readonly WorldCard[]): string[] {
   return worlds
     .filter(({ map }) => map && !map.terrainOnly)
     .map(({ id }) => id);

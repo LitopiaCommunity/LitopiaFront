@@ -1,6 +1,11 @@
 import type { BluemapCamera } from '@litopiacommunity/bluemap-angular';
 import type { Camera, CameraShot } from '../../apis/archive-api';
-import type { CameraPose } from '../archive-views';
+
+/** Where a camera stands, by what it looks at. The angles are in radians. */
+export type CameraPose = Pick<
+  Camera,
+  'x' | 'y' | 'z' | 'distance' | 'rotation' | 'angle'
+>;
 
 /** The camera at each frame, from the milliseconds since the movement began. */
 export type CameraPath = (elapsed: number) => BluemapCamera;

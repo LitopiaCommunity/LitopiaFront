@@ -1,5 +1,7 @@
 import {
+  AtlasPage,
   Chronicles,
+  CirclesPage,
   EventPage,
   GroupCards,
   GroupPage,
@@ -9,7 +11,10 @@ import {
   WorldCard,
   WorldPage,
 } from '../../app/apis/archive-api';
+import kraftopiaAtlas from './v1/pages/atlas/kraftopia.json';
+import s4Atlas from './v1/pages/atlas/s4.json';
 import chronicles from './v1/pages/chronicles.json';
+import circles from './v1/pages/circles.json';
 import c011 from './v1/pages/events/c011-a-qui-appartient-cette-ile.json';
 import s8Record from './v1/pages/events/x-log-s8-record.json';
 import groupCards from './v1/pages/groups.json';
@@ -67,8 +72,18 @@ export const WORLDS = {
   poor: s1Places as unknown as WorldPage,
 };
 
+/** The worlds as the 3D map shows them. */
+export const ATLASES = {
+  /** Some of its places and routes: in each dimension, without height, framing or coordinates. */
+  rich: s4Atlas as unknown as AtlasPage,
+  /** Its map is lost. */
+  poor: kraftopiaAtlas as unknown as AtlasPage,
+};
+
 export const LISTS = {
   chronicles: chronicles as unknown as Chronicles,
   worlds: worldCards as unknown as WorldCard[],
   groups: groupCards as unknown as GroupCards,
+  /** All the seasons, but only the places of Kraftopia, of the season 1 and of ATLASES.rich. */
+  circles: circles as unknown as CirclesPage,
 };

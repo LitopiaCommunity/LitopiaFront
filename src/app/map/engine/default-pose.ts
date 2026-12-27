@@ -1,6 +1,5 @@
 import type { PlaceCoordinates, PlaceType } from '../../apis/archive-api';
-import type { CameraPose } from '../archive-views';
-import { eyeOf } from './camera-path';
+import { type CameraPose, eyeOf } from './camera-path';
 import type { GroundHeight } from './ground';
 
 /** In blocks, from the usual size of such a place. */

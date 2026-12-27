@@ -47,6 +47,7 @@ const UNKNOWN: PlacePage = {
   events: [],
   media: [],
   citedBy: [],
+  placeViews: [],
   refs: PLACES.rich.refs.filter(({ type }) => type === 'season'),
 };
 

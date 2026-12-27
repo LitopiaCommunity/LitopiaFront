@@ -1,5 +1,4 @@
-import { Camera } from '../../apis/archive-api';
-import { PlaceView } from '../archive-views';
+import { Camera, PlaceView } from '../../apis/archive-api';
 import { ArchiveMap } from '../map-catalogue';
 import { eyeOf } from './camera-path';
 import { defaultPose } from './default-pose';
@@ -58,9 +57,9 @@ describe('ce que la carte montre d’un lieu', () => {
     expect((await sceneOf({ camera }, { isStill: true }))?.path).not.toBeNull();
   });
 
-  it('n’existe ni sans carte, ni sans coordonnées, ni dans une dimension sans carte', async () => {
-    expect(await sceneOf({ map: null })).toBeNull();
-    expect(await sceneOf({ coord: null })).toBeNull();
+  it('n’existe ni dans un monde ni dans une dimension sans carte', async () => {
+    const map = { season: 'litopia-s1', terrainOnly: false };
+    expect(await sceneOf({ map })).toBeNull();
     const coord = { x: 0, y: 0, z: 0, dimension: 'end' } as const;
     expect(await sceneOf({ coord })).toBeNull();
   });

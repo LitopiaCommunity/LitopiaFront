@@ -76,8 +76,6 @@ describe('sitemap', () => {
         },
         { ...card, id: 's5', map: null },
         { ...card, id: 's7', map: { season: 'litopia-s7', terrainOnly: true } },
-        // Before the archive 0.10
-        { ...card, id: 's8' },
       ]),
     ).toEqual(['s4']);
     expect(sitemapIndex([])).not.toContain('cartes');

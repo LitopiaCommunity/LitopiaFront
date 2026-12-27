@@ -17,13 +17,12 @@ import {
   viewChild,
   ViewContainerRef,
 } from '@angular/core';
-import { PlaceType } from '../../apis/archive-api';
+import { PlaceType, PlaceView } from '../../apis/archive-api';
 import { ArchiveImageComponent } from '../../archive/components/archive-image/archive-image.component';
 import { canLoadMuch } from '../../archive/components/banner-image/wants-original';
 import { typeset } from '../../archive/french-text';
 import { Motion } from '../../motion/motion.service';
 import { OnScreen } from '../../motion/on-screen.service';
-import { PlaceView } from '../archive-views';
 // Only their types: their code comes with the engine
 import type { PlaceStageComponent } from '../engine/place-stage/place-stage.component';
 import type { PlaceScene } from '../engine/place-scene';
@@ -75,7 +74,7 @@ const SNAPSHOT_TIME = 300;
   },
 })
 export class PlaceMapComponent implements FreezableMap {
-  /** The first one that has a map is shown. Another one on the same map: the camera flies there. */
+  /** The first one is shown. None: only the picture. Another one on the same map: the camera flies there. */
   readonly views = input.required<readonly PlaceView[]>();
   /** The name of the place. */
   readonly name = input.required<string>();
@@ -105,9 +104,7 @@ export class PlaceMapComponent implements FreezableMap {
 
   private readonly currentState = signal<PlaceMapState>('picture');
   readonly state = this.currentState.asReadonly();
-  readonly view = computed(
-    () => this.views().find(({ map, coord }) => map && coord) ?? null,
-  );
+  readonly view = computed(() => this.views().at(0) ?? null);
   /** Known once the picture is near the window. */
   private readonly isSupported = signal(false);
   /** There is a map to open, and this browser can draw it. */
@@ -118,7 +115,7 @@ export class PlaceMapComponent implements FreezableMap {
   readonly isExploring = signal(false);
 
   protected readonly isTerrainOnly = computed(
-    () => !!this.view()?.map?.terrainOnly,
+    () => !!this.view()?.map.terrainOnly,
   );
   /** The last thing that a map which had to go has shown. */
   protected readonly stillPicture = signal<string | null>(null);

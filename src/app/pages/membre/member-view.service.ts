@@ -169,6 +169,10 @@ function pageOfProfile(profile: SiteProfile): PlayerPage {
     media: [],
     mediaCount: 0,
     citedBy: [],
+    companions: [],
+    receivedLinks: [],
+    highlights: { eventIds: [], total: 0 },
+    placeViews: [],
     refs: [],
   };
 }

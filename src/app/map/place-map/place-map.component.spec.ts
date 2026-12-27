@@ -1,13 +1,13 @@
 import { Component, PLATFORM_ID, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { BLUEMAP_EMBED_FACTORY } from '@litopiacommunity/bluemap-angular';
+import { PlaceView } from '../../apis/archive-api';
 import { AppTestingModule } from '../../../testing/app-testing.module';
 import {
   fakeEmbedFactory,
   FakeMapEmbed,
 } from '../../../testing/fake-map-embed';
 import { Motion } from '../../motion/motion.service';
-import { PlaceView } from '../archive-views';
 import { MapCatalogue } from '../map-catalogue';
 import { MapEngine } from '../map-engine';
 import { VisitorGesture } from '../visitor-gesture';
@@ -427,7 +427,7 @@ describe('PlaceMapComponent', () => {
 
     isSupported = true;
     await render();
-    fixture.componentInstance.views.set([{ ...viewOf('base'), map: null }]);
+    fixture.componentInstance.views.set([]);
     fixture.detectChanges();
     expect(labels()).toEqual([]);
   });
