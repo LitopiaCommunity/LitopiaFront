@@ -59,6 +59,12 @@ interface Section {
   more: { index: number; label: string } | null;
 }
 
+/** « Voir plus d’événements » */
+function moreLabel(title: string): string {
+  const name = title.toLowerCase();
+  return `Voir plus ${/^[aeéiouy]/.test(name) ? 'd’' : 'de '}${name}`;
+}
+
 /**
  * The search palette. The focus stays in the field: the arrows move through the list, that the field
  * describes to screen readers (« combobox » pattern). The results are true links.
@@ -105,6 +111,11 @@ export class SearchDialogComponent {
   );
   /** The option that Enter opens. */
   readonly active = linkedSignal({ source: this.query, computation: () => 0 });
+  /** Enter came before the index. Another query forgets it. */
+  private readonly opensWhenReady = linkedSignal({
+    source: this.query,
+    computation: () => false,
+  });
 
   /** Said by the screen readers after each change. */
   readonly status = computed(() => {
@@ -138,6 +149,10 @@ export class SearchDialogComponent {
     this.failed.set(false);
     try {
       this.index.set(await this.searchIndex.load());
+      if (this.opensWhenReady()) {
+        this.opensWhenReady.set(false);
+        afterNextRender(() => this.openActive(), { injector: this.injector });
+      }
     } catch {
       this.failed.set(true);
     }
@@ -156,7 +171,11 @@ export class SearchDialogComponent {
         this.move(-1);
         break;
       case 'Enter':
-        this.options()[this.active()]?.nativeElement.click();
+        if (this.index()) {
+          this.openActive();
+        } else {
+          this.opensWhenReady.set(this.isSearching());
+        }
         break;
       default:
         return;
@@ -183,6 +202,10 @@ export class SearchDialogComponent {
     void this.randomFiche.open();
   }
 
+  private openActive() {
+    this.options()[this.active()]?.nativeElement.click();
+  }
+
   /** After the last option comes the first one. */
   private move(step: number) {
     const count = this.optionCount();
@@ -206,14 +229,16 @@ export class SearchDialogComponent {
       const fiches = results
         .slice(0, shown)
         .map((result) => this.toOption(result, index++));
-      const label = `Voir plus de ${title.toLowerCase()}`;
       return {
         key,
         title,
         tone,
         count: formatNumber(results.length),
         fiches,
-        more: results.length > shown ? { index: index++, label } : null,
+        more:
+          results.length > shown
+            ? { index: index++, label: moreLabel(title) }
+            : null,
       };
     });
   }

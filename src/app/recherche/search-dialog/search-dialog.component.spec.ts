@@ -115,6 +115,39 @@ describe('SearchDialogComponent', () => {
     expect(dialogRef.close).toHaveBeenCalledOnce();
   });
 
+  it('ouvre dès que l’index arrive ce qu’Entrée a demandé trop tôt', async () => {
+    open();
+    type('dreidro');
+    press('Enter');
+    expect(navigate).not.toHaveBeenCalled();
+
+    await answer();
+    expect(navigate).toHaveBeenCalledOnce();
+    expect(dialogRef.close).toHaveBeenCalledOnce();
+  });
+
+  it('oublie cette demande quand la recherche a changé', async () => {
+    open();
+    type('dreidro');
+    press('Enter');
+    type('dreidr');
+    await answer();
+    expect(navigate).not.toHaveBeenCalled();
+  });
+
+  it('écrit « Voir plus d’événements »', async () => {
+    const parties = Array.from({ length: 6 }, (_, index) => ({
+      ...ENTRIES.find(({ type }) => type === 'event')!,
+      id: `fete-${index}`,
+      slug: `fete-${index}`,
+      name: `Fête ${index}`,
+    }));
+    open();
+    await answer(parties);
+    type('fête');
+    expect(texts('.option').at(-1)).toBe('Voir plus d’événements');
+  });
+
   it('laisse finir une lettre composée', async () => {
     open();
     await answer();

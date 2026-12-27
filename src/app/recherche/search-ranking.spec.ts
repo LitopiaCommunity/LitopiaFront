@@ -113,6 +113,32 @@ describe('search', () => {
     expect(namesFor('monument', entries)).toEqual([]);
   });
 
+  it('trouve un type de lieu dans une saison, après les noms', () => {
+    const entries = [
+      place('Phare sud', { season: 's8', seasonName: 'Saison 8' }),
+      place('Phare nord'),
+      place('Le monument de la saison 4', { kind: 'autre' }),
+    ];
+    expect(namesFor('monument saison 4', entries)).toEqual([
+      'Le monument de la saison 4',
+      'Phare nord',
+    ]);
+  });
+
+  it('commence par le joueur dont le mot est une partie du pseudo', () => {
+    const player = { type: 'player', season: null, kind: null } as const;
+    const entries = [
+      place('Solarius passe la main', { type: 'event', weight: 100 }),
+      place('MrSolarius', player),
+      place('LeSolariusien', player),
+    ];
+    expect(namesFor('solarius', entries)).toEqual([
+      'MrSolarius',
+      'Solarius passe la main',
+      'LeSolariusien',
+    ]);
+  });
+
   it('attend deux lettres', () => {
     expect(isSearchable(' d ')).toBe(false);
     expect(isSearchable('« »')).toBe(false);

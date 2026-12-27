@@ -24,6 +24,7 @@ enum Rank {
   InsideName,
   InsideAliases,
   WithContext,
+  KindAndSeason,
 }
 
 /** A fiche of the index, with its texts ready to be compared. */
@@ -32,10 +33,14 @@ export interface SearchDocument {
   ids: readonly string[];
   name: string;
   aliases: readonly string[];
+  /** A player of whom the visitor may only know a part of the name: « Mr », « Solarius ». */
+  partsOfPseudo: readonly string[];
   /** Its name and its aliases. */
   names: string;
-  /** Its type and its season: they can complete a name, but not find a fiche on their own. */
-  context: string;
+  /** « ville » */
+  kind: string;
+  /** « saison 5 » */
+  season: string;
 }
 
 export interface SearchResult {
@@ -53,8 +58,10 @@ export function toDocument(entry: SearchEntry): SearchDocument {
     ids: [entry.id, entry.slug, ...entry.oldIds].map(comparable),
     name,
     aliases,
+    partsOfPseudo: entry.type === 'player' ? partsOf(entry.name) : [],
     names: [name, ...aliases].join(' '),
-    context: comparable(`${kindOf(entry)} ${entry.seasonName ?? ''}`),
+    kind: comparable(kindOf(entry)),
+    season: comparable(entry.seasonName ?? ''),
   };
 }
 
@@ -117,6 +124,12 @@ function comparable(text: string): string {
     .trim();
 }
 
+/** Players often leave out the start of a pseudo that has several capitals: « MrSolarius ». */
+function partsOf(pseudo: string): string[] {
+  const parts = comparable(pseudo.replace(/(?<=\p{Ll})(?=\p{Lu})/gu, ' '));
+  return parts.split(' ');
+}
+
 function usefulWords(text: string): string[] {
   const words = text.split(' ');
   const useful = words.filter((word) => !SMALL_WORDS.has(word));
@@ -135,11 +148,15 @@ function kindOf({ type, kind }: SearchEntry): string {
 }
 
 function rankOf(
-  { ids, name, aliases, names, context }: SearchDocument,
+  { ids, name, aliases, partsOfPseudo, names, kind, season }: SearchDocument,
   text: string,
   words: readonly string[],
 ): Rank | null {
   if (name === text || ids.includes(text)) {
+    return Rank.Exact;
+  }
+  // A whole part of a pseudo is how everyone calls the player
+  if (partsOfPseudo.includes(text)) {
     return Rank.Exact;
   }
   // An old name typed in full is as good as the start of the current one
@@ -155,11 +172,21 @@ function rankOf(
   if (words.every((word) => names.includes(word))) {
     return Rank.InsideAliases;
   }
-  const isNamed = words.some((word) => names.includes(word));
+  const isOfKind = (word: string) => startsAWord(kind, word);
+  const isOfSeason = (word: string) => startsAWord(season, word);
   const isComplete = words.every(
-    (word) => names.includes(word) || startsAWord(context, word),
+    (word) => names.includes(word) || isOfKind(word) || isOfSeason(word),
   );
-  return isNamed && isComplete ? Rank.WithContext : null;
+  if (!isComplete) {
+    return null;
+  }
+  if (words.some((word) => names.includes(word))) {
+    return Rank.WithContext;
+  }
+  // « ville saison 5 » asks for a list; « ville » or « saison 5 » alone would give far too many
+  return words.some(isOfKind) && words.some(isOfSeason)
+    ? Rank.KindAndSeason
+    : null;
 }
 
 function startsAWord(text: string, start: string): boolean {
