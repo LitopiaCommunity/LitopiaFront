@@ -96,6 +96,9 @@ input {
   position: sticky;
   top: 0;
   z-index: 1;
+  // Whole pixels, here and in the options: a line of the page behind would otherwise stay under it
+  box-sizing: border-box;
+  height: 43px;
   padding: 0.75rem 0.5rem 0.4rem;
   background-color: var(--litopia-card);
 }
@@ -110,7 +113,7 @@ input {
   box-sizing: border-box;
   width: 100%;
   min-height: 44px;
-  padding: 0.4rem 0.5rem;
+  padding: 6px 0.5rem;
   // Under the heading that stays at the top, when the arrows go up
   scroll-margin-top: 3rem;
   border: 1px solid transparent;
