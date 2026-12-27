@@ -20,30 +20,6 @@ const routes: Routes = [
     data: { animation: 'archives' },
   },
   {
-    title: 'Litopia - Archives',
-    path: 'nous-rejoindre',
-    redirectTo: 'archives',
-    pathMatch: 'full',
-  },
-  {
-    title: 'Litopia - Archives',
-    path: 'nous-rejoindre/1',
-    redirectTo: 'archives',
-    pathMatch: 'full',
-  },
-  {
-    title: 'Litopia - Archives',
-    path: 'nous-rejoindre/2',
-    redirectTo: 'archives',
-    pathMatch: 'full',
-  },
-  {
-    title: 'Litopia - Archives',
-    path: 'nous-rejoindre/3',
-    redirectTo: 'archives',
-    pathMatch: 'full',
-  },
-  {
     title: 'Litopia - Règlement',
     path: 'reglement',
     loadComponent: () =>

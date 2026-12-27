@@ -1,0 +1,49 @@
+{
+  "version": "62f63d03fb732119f8f3a0924c60ed38c708f47d",
+  "comptes": {
+    "events": 612,
+    "places": 1652,
+    "groups": 41,
+    "players": 210,
+    "routes": 73,
+    "media": 2045,
+    "seasons": 14
+  },
+  "redirections": {
+    "s4-voiliers-de-peche-de-chomagetopia": "s4-trois-mats-de-chomagetopia",
+    "s8-les-fermes-de-l-amongus": "s8-plateforme-des-fermes-de-l-amogus",
+    "s2-maison-de-hobbit-de-mumix": "s2-chez-mumix",
+    "miche-2-pain": "miette-2-pain"
+  },
+  "creativeWorlds": [
+    {
+      "id": "crea-2019-2021",
+      "name": "Litopia Créatif 2019-2021",
+      "shortName": "Créatif 2019-2021",
+      "order": 101,
+      "mcVersion": "1.17"
+    },
+    {
+      "id": "crea-2021-2023",
+      "name": "Litopia Créatif 2021-2023",
+      "shortName": "Créatif 2021-2023",
+      "order": 102,
+      "mcVersion": "1.18"
+    },
+    {
+      "id": "crea-2023-2026",
+      "name": "Litopia Créatif 2023-2026",
+      "shortName": "Créatif 2023-2026",
+      "order": 103,
+      "mcVersion": "1.21"
+    }
+  ],
+  "adresses": {
+    "tout": "data.json",
+    "type": "v1/{type}.json",
+    "fiche": "v1/{type}/{id}.json",
+    "statistiques": "v1/players/{id}/stats/{saison}-{uuid}.json",
+    "media": "medias/{id}.{ext}",
+    "vignette": "vignettes/{id}.webp"
+  }
+}

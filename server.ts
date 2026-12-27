@@ -6,50 +6,20 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join, resolve } from 'node:path';
 import AppServerModule from './src/main.server';
 import { environment } from './src/environments/environment';
+import { SITE_URL } from './src/app/utils/seo.service';
 import { SSR_RESPONSE } from './src/app/utils/ssr-response';
+import { ArchiveDirectoryLoader } from './src/server/archive-directory-loader';
+import { PageCache, RenderedPage } from './src/server/page-cache';
+import { isFichePath, resolveRedirect } from './src/server/redirects';
+import { sitemapFile, sitemapIndex } from './src/server/sitemap';
 
-const DEFAULT_SSR_ALLOWED_HOSTS = [
-  'localhost',
-  '127.0.0.1',
-  '[::1]',
-  'litopia.fr',
-  '*.litopia.fr',
-];
-
-function getConfiguredAllowedHosts(): readonly string[] {
-  const envAllowedHosts =
-    process.env['NG_ALLOWED_HOSTS']
-      ?.split(',')
-      .map((host) => host.trim())
-      .filter((host) => host.length > 0) ?? [];
-
-  return [...new Set([...DEFAULT_SSR_ALLOWED_HOSTS, ...envAllowedHosts])];
-}
-
-function getFirstHeaderValue(
-  value: string | string[] | undefined,
-): string | undefined {
-  if (Array.isArray(value)) {
-    return value[0];
-  }
-
-  return value?.split(',', 1)[0]?.trim();
-}
-
-function getRequestUrl(req: express.Request): string {
-  const protocol =
-    getFirstHeaderValue(req.headers['x-forwarded-proto']) ?? req.protocol;
-  const host =
-    getFirstHeaderValue(req.headers['x-forwarded-host']) ??
-    req.get('host') ??
-    'localhost';
-
-  return `${protocol}://${host}${req.originalUrl}`;
+function getApiBasePath(): string {
+  return process.env['API_BASE_PATH'] || environment.apiBasePath;
 }
 
 function getRuntimeConfigPayload(): string {
   return JSON.stringify({
-    apiBasePath: process.env['API_BASE_PATH'] || environment.apiBasePath,
+    apiBasePath: getApiBasePath(),
     blueMapUrl: process.env['BLUE_MAP_URL'] || environment.blueMapUrl,
   }).replace(/</g, '\\u003c');
 }
@@ -74,42 +44,96 @@ const SECURITY_HEADERS = {
 // Files whose name carries a fingerprint of their content never change
 const FINGERPRINTED = /-[A-Z0-9]{8}\.(js|css)$/;
 
+/** In seconds: when a robot may come back after an API failure. */
+const RETRY_AFTER = '120';
+
+const SERVER_FOLDER = dirname(fileURLToPath(import.meta.url));
+const BROWSER_FOLDER = resolve(SERVER_FOLDER, '../browser');
+
+const commonEngine = new CommonEngine({
+  allowedHosts: [new URL(SITE_URL).hostname],
+});
+
+/** The page is the same for everyone: it depends neither on the host asked nor on the query. */
+async function renderPage(path: string): Promise<RenderedPage> {
+  let status = 200;
+  const response = { status: (code: number) => (status = code) };
+
+  const html = await commonEngine.render({
+    bootstrap: AppServerModule,
+    documentFilePath: join(SERVER_FOLDER, 'index.server.html'),
+    url: SITE_URL + path,
+    publicPath: BROWSER_FOLDER,
+    providers: [
+      { provide: APP_BASE_HREF, useValue: '' },
+      { provide: SSR_RESPONSE, useValue: response },
+    ],
+  });
+  return { status, html: Buffer.from(injectRuntimeConfig(html)) };
+}
+
+/** One address per page: /archives/ is /archives. */
+function withoutTrailingSlash(path: string): string {
+  return path.length > 1 && path.endsWith('/')
+    ? '/' + path.replace(/^[/\\]+|\/+$/g, '')
+    : path;
+}
+
 // The Express app is exported so that it can be used by serverless Functions.
 export function app(): express.Express {
   const server = express();
-  const serverDistFolder = dirname(fileURLToPath(import.meta.url));
-  const browserDistFolder = resolve(serverDistFolder, '../browser');
-  const indexHtml = join(serverDistFolder, 'index.server.html');
-
-  const commonEngine = new CommonEngine({
-    allowedHosts: getConfiguredAllowedHosts(),
-  });
+  const pages = new PageCache(renderPage);
+  const archive = new ArchiveDirectoryLoader(
+    getApiBasePath() + '/api/archive/v1',
+    () => pages.clear(),
+  );
+  archive.start();
 
   // La table de types d'express 4 ne connaît pas .avif (servi sinon en application/octet-stream)
   express.static.mime.define({ 'image/avif': ['avif'] });
 
   server.disable('x-powered-by');
-  server.use((req, res, next) => {
+  server.use((_req, res, next) => {
     res.set(SECURITY_HEADERS);
-    // One address per page: /archives/ goes to /archives
-    if (req.path.length > 1 && req.path.endsWith('/')) {
-      const path = '/' + req.path.replace(/^[/\\]+|\/+$/g, '');
-      res.redirect(301, path + req.originalUrl.slice(req.path.length));
-      return;
-    }
     next();
   });
 
-  server.set('view engine', 'html');
-  server.set('views', browserDistFolder);
+  // One redirect at most: the trailing slash and the old address are corrected together
+  server.use(async (req, res, next) => {
+    const path = withoutTrailingSlash(req.path);
+    const directory = isFichePath(path)
+      ? await archive.getDirectory()
+      : undefined;
+    const target = resolveRedirect(path, directory) ?? path;
+    if (target === req.path) {
+      next();
+      return;
+    }
+    const query = req.originalUrl.slice(req.path.length);
+    res.redirect(301, target + query);
+  });
+
   server.use(compression());
 
-  // Example Express Rest API endpoints
-  // server.get('/api/**', (req, res) => { });
+  server.get(['/sitemap.xml', '/sitemaps/:name.xml'], async (req, res, next) => {
+    const directory = await archive.getDirectory();
+    if (!directory) {
+      res.status(503).set('Retry-After', RETRY_AFTER).end();
+      return;
+    }
+    const name = req.params['name'];
+    const sitemap = name ? sitemapFile(name, directory) : sitemapIndex();
+    if (sitemap) {
+      res.type('application/xml').send(sitemap);
+    } else {
+      next();
+    }
+  });
+
   // Serve static files from /browser
   server.get(
     '*.*',
-    express.static(browserDistFolder, {
+    express.static(BROWSER_FOLDER, {
       index: false,
       setHeaders: (res, path) => {
         res.setHeader(
@@ -123,22 +147,27 @@ export function app(): express.Express {
   );
 
   // All regular routes use the Angular engine
-  server.get('**', (req, res, next) => {
-    const { baseUrl } = req;
+  server.get('**', async (req, res, next) => {
+    try {
+      const { path } = req;
+      const cachedPage = pages.find(path);
+      const { status, html } = cachedPage ?? (await pages.renderAndKeep(path));
 
-    commonEngine
-      .render({
-        bootstrap: AppServerModule,
-        documentFilePath: indexHtml,
-        url: getRequestUrl(req),
-        publicPath: browserDistFolder,
-        providers: [
-          { provide: APP_BASE_HREF, useValue: baseUrl },
-          { provide: SSR_RESPONSE, useValue: res },
-        ],
-      })
-      .then((html: string) => res.send(injectRuntimeConfig(html)))
-      .catch((err: unknown) => next(err));
+      // Without the directory, an unknown address may be the old one of a fiche: a failure, not an absence
+      const maybeMoved =
+        status === 404 && isFichePath(path) && !archive.directory;
+      const finalStatus = maybeMoved ? 503 : status;
+      if (finalStatus === 503) {
+        res.set('Retry-After', RETRY_AFTER);
+      }
+      res
+        .status(finalStatus)
+        .set('X-Page-Cache', cachedPage ? 'HIT' : 'MISS')
+        .type('html')
+        .send(html);
+    } catch (error) {
+      next(error);
+    }
   });
 
   return server;

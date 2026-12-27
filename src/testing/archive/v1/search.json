@@ -1,0 +1,510 @@
+[
+  {
+    "type": "season",
+    "id": "kraftopia",
+    "slug": "kraftopia",
+    "name": "Kraftopia",
+    "aliases": [],
+    "oldIds": [],
+    "season": null,
+    "seasonName": null,
+    "kind": null,
+    "date": "2014-01-01",
+    "thumb": "vignettes/kraftopia-trailer-21.webp",
+    "weight": 90
+  },
+  {
+    "type": "season",
+    "id": "s1",
+    "slug": "s1",
+    "name": "Saison 1",
+    "aliases": [
+      "Litopia Saison 1",
+      "Litopia saison 1"
+    ],
+    "oldIds": [],
+    "season": null,
+    "seasonName": null,
+    "kind": null,
+    "date": "2017-01-01",
+    "thumb": "vignettes/s1-shader-02-spawn.webp",
+    "weight": 87
+  },
+  {
+    "type": "season",
+    "id": "s2",
+    "slug": "s2",
+    "name": "Saison 2",
+    "aliases": [
+      "Litopia Saison 2",
+      "Litopia saison 2"
+    ],
+    "oldIds": [],
+    "season": null,
+    "seasonName": null,
+    "kind": null,
+    "date": "2017-08-01",
+    "thumb": "vignettes/1487826915913105549_1487826916869275789.webp",
+    "weight": 100
+  },
+  {
+    "type": "season",
+    "id": "pirate",
+    "slug": "pirate",
+    "name": "Saison Pirate",
+    "aliases": [
+      "Litopia Saison Pirate",
+      "Litopia saison Pirate"
+    ],
+    "oldIds": [],
+    "season": null,
+    "seasonName": null,
+    "kind": null,
+    "date": "2018-07-23",
+    "thumb": "vignettes/470686471838236682_470686471154696212.webp",
+    "weight": 100
+  },
+  {
+    "type": "season",
+    "id": "oubliee",
+    "slug": "oubliee",
+    "name": "Saison Oubliée",
+    "aliases": [
+      "Saison oubliée"
+    ],
+    "oldIds": [],
+    "season": null,
+    "seasonName": null,
+    "kind": null,
+    "date": "2019-05-04",
+    "thumb": "vignettes/610023777652441089_610023777194999830.webp",
+    "weight": 100
+  },
+  {
+    "type": "season",
+    "id": "noel",
+    "slug": "noel",
+    "name": "Saison Noël",
+    "aliases": [
+      "Saison de Noël",
+      "Une saison de noël !"
+    ],
+    "oldIds": [],
+    "season": null,
+    "seasonName": null,
+    "kind": null,
+    "date": "2019-12-25",
+    "thumb": "vignettes/660170963102728223_660170963102728222.webp",
+    "weight": 100
+  },
+  {
+    "type": "season",
+    "id": "litorona",
+    "slug": "litorona",
+    "name": "LitoronaVirus",
+    "aliases": [
+      "Saison LitoronaVirus",
+      "Saison Litorona virus!"
+    ],
+    "oldIds": [],
+    "season": null,
+    "seasonName": null,
+    "kind": null,
+    "date": "2020-03-14",
+    "thumb": "vignettes/688321894817988638_688321894474186796.webp",
+    "weight": 100
+  },
+  {
+    "type": "season",
+    "id": "s4",
+    "slug": "s4",
+    "name": "Saison 4",
+    "aliases": [
+      "Litopia Saison 4",
+      "Litopia saison 4"
+    ],
+    "oldIds": [],
+    "season": null,
+    "seasonName": null,
+    "kind": null,
+    "date": "2020-06-28",
+    "thumb": "vignettes/1498742714273890345_1498742717444919316.webp",
+    "weight": 100
+  },
+  {
+    "type": "season",
+    "id": "bettermc",
+    "slug": "bettermc",
+    "name": "Better MC",
+    "aliases": [
+      "Saison Better Minecraft",
+      "Saison better minecraft"
+    ],
+    "oldIds": [],
+    "season": null,
+    "seasonName": null,
+    "kind": null,
+    "date": "2021-07-11",
+    "thumb": "vignettes/913216242331033620_913216239273402438.webp",
+    "weight": 100
+  },
+  {
+    "type": "season",
+    "id": "s5",
+    "slug": "s5",
+    "name": "Saison 5",
+    "aliases": [
+      "Litopia Saison 5",
+      "Litopia saison 5"
+    ],
+    "oldIds": [],
+    "season": null,
+    "seasonName": null,
+    "kind": null,
+    "date": "2021-12-04",
+    "thumb": "vignettes/930900931434934382_930900929635582012.webp",
+    "weight": 100
+  },
+  {
+    "type": "season",
+    "id": "s6",
+    "slug": "s6",
+    "name": "Saison 6",
+    "aliases": [
+      "Litopia Saison 6",
+      "Litopia saison 6"
+    ],
+    "oldIds": [],
+    "season": null,
+    "seasonName": null,
+    "kind": null,
+    "date": "2022-09-17",
+    "thumb": "vignettes/1020781306864476321_1020781306537316352.webp",
+    "weight": 100
+  },
+  {
+    "type": "season",
+    "id": "s7",
+    "slug": "s7",
+    "name": "Saison 7",
+    "aliases": [
+      "Litopia Saison 7",
+      "Litopia saison 7"
+    ],
+    "oldIds": [],
+    "season": null,
+    "seasonName": null,
+    "kind": null,
+    "date": "2023-06-24",
+    "thumb": "vignettes/1122494465253310514_1122494464628379738.webp",
+    "weight": 100
+  },
+  {
+    "type": "season",
+    "id": "s8",
+    "slug": "s8",
+    "name": "Saison 8",
+    "aliases": [
+      "Litopia Saison 8 — Vallée Fleurie",
+      "Litopia saison 8 Vallée Fleurie"
+    ],
+    "oldIds": [],
+    "season": null,
+    "seasonName": null,
+    "kind": null,
+    "date": "2024-06-28",
+    "thumb": "vignettes/1254066057409466428_1254066060844335136.webp",
+    "weight": 50
+  },
+  {
+    "type": "season",
+    "id": "ultime",
+    "slug": "ultime",
+    "name": "Ultime Saison",
+    "aliases": [
+      "L'Ultime Saison — L'Apothéose",
+      "L'Apothéose L'Ultime Saison"
+    ],
+    "oldIds": [],
+    "season": null,
+    "seasonName": null,
+    "kind": null,
+    "date": "2026-07-25",
+    "thumb": "vignettes/1532493830656360498_1532493830291718274.webp",
+    "weight": 100
+  },
+  {
+    "type": "event",
+    "id": "x-s2-01",
+    "slug": "x-s2-01-le-farceur-a-l-obsidienne",
+    "name": "Le farceur à l'obsidienne",
+    "aliases": [],
+    "oldIds": [],
+    "season": "s2",
+    "seasonName": "Saison 2",
+    "kind": "archive",
+    "date": null,
+    "thumb": "vignettes/1487820415073124442_1487820415928766566.webp",
+    "weight": 67
+  },
+  {
+    "type": "event",
+    "id": "c011",
+    "slug": "c011-a-qui-appartient-cette-ile",
+    "name": "« À qui appartient cette île ? »",
+    "aliases": [],
+    "oldIds": [
+      "c055"
+    ],
+    "season": "s2",
+    "seasonName": "Saison 2",
+    "kind": "chronique",
+    "date": "2018-05-09",
+    "thumb": "vignettes/443759791676981258_443759790947303437.webp",
+    "weight": 59
+  },
+  {
+    "type": "event",
+    "id": "c221",
+    "slug": "c221-litopia-saison-4-5",
+    "name": "Litopia Saison 4.5",
+    "aliases": [],
+    "oldIds": [
+      "x-s4b-04"
+    ],
+    "season": "bettermc",
+    "seasonName": "Better MC",
+    "kind": "chronique",
+    "date": "2021-07-11",
+    "thumb": "vignettes/863871399214710805_863871394059255878.webp",
+    "weight": 87
+  },
+  {
+    "type": "event",
+    "id": "x-log-s8-record",
+    "slug": "x-log-s8-record",
+    "name": "Record d'affluence : 22 joueurs connectés en même temps",
+    "aliases": [],
+    "oldIds": [],
+    "season": "s8",
+    "seasonName": "Saison 8",
+    "kind": "chronique",
+    "date": "2024-06-29",
+    "thumb": null,
+    "weight": 37
+  },
+  {
+    "type": "group",
+    "id": "likorp",
+    "slug": "likorp",
+    "name": "LICorp (Litopian ImproV Corporation)",
+    "aliases": [
+      "LICorp",
+      "Likorp",
+      "Licorp",
+      "ImproV Corporation",
+      "Litopian ImproV Corporation",
+      "Li Korp",
+      "LiKorp",
+      "Likrote",
+      "la Compagnie",
+      "Neo-Likorp"
+    ],
+    "oldIds": [],
+    "season": null,
+    "seasonName": null,
+    "kind": "corporation",
+    "date": null,
+    "thumb": "vignettes/930900931434934382_930900929635582012.webp",
+    "weight": 100
+  },
+  {
+    "type": "group",
+    "id": "zebicorps",
+    "slug": "zebicorps",
+    "name": "ZebiCorps ©",
+    "aliases": [],
+    "oldIds": [],
+    "season": null,
+    "seasonName": null,
+    "kind": "corporation",
+    "date": null,
+    "thumb": null,
+    "weight": 53
+  },
+  {
+    "type": "place",
+    "id": "s2-chez-mumix",
+    "slug": "s2-chez-mumix",
+    "name": "Chez mumix",
+    "aliases": [
+      "Maison de hobbit de mumix"
+    ],
+    "oldIds": [
+      "s2-maison-de-hobbit-de-mumix"
+    ],
+    "season": "s2",
+    "seasonName": "Saison 2",
+    "kind": "base",
+    "date": null,
+    "thumb": "vignettes/1492859528973127851_1492859528021147708.webp",
+    "weight": 59
+  },
+  {
+    "type": "place",
+    "id": "s2-chez-torium",
+    "slug": "s2-chez-torium",
+    "name": "Chez Torium",
+    "aliases": [
+      "La maison au toit bleu"
+    ],
+    "oldIds": [],
+    "season": "s2",
+    "seasonName": "Saison 2",
+    "kind": "base",
+    "date": null,
+    "thumb": "vignettes/1489306679781883904_1489306680947900557.webp",
+    "weight": 50
+  },
+  {
+    "type": "place",
+    "id": "s4-base-de-dreidro-et-itsvmade",
+    "slug": "s4-base-de-dreidro-et-itsvmade",
+    "name": "Base de Dreidro et Itsvmade",
+    "aliases": [
+      "Base de Dreidro et Itsumade",
+      "Base de Dreidro"
+    ],
+    "oldIds": [],
+    "season": "s4",
+    "seasonName": "Saison 4",
+    "kind": "base",
+    "date": null,
+    "thumb": "vignettes/1497995694139641977_1497995696161161299.webp",
+    "weight": 85
+  },
+  {
+    "type": "place",
+    "id": "crea-2019-2021-cathedrale-noire-aux-vitraux-verts-de-dreidro",
+    "slug": "crea-2019-2021-cathedrale-noire-aux-vitraux-verts-de-dreidro",
+    "name": "Cathédrale noire aux vitraux verts de Dreidro",
+    "aliases": [],
+    "oldIds": [],
+    "season": "crea-2019-2021",
+    "seasonName": "Créatif 2019-2021",
+    "kind": "monument",
+    "date": null,
+    "thumb": "vignettes/reperage/crea-2019-2021/crea-2019-2021-o--708_-346.webp",
+    "weight": 23
+  },
+  {
+    "type": "player",
+    "id": "alexiis",
+    "slug": "alexiis",
+    "name": "_Alexiis_",
+    "aliases": [],
+    "oldIds": [],
+    "season": null,
+    "seasonName": null,
+    "kind": null,
+    "date": null,
+    "thumb": null,
+    "weight": 10
+  },
+  {
+    "type": "player",
+    "id": "dreidro",
+    "slug": "dreidro",
+    "name": "Dreidro",
+    "aliases": [],
+    "oldIds": [],
+    "season": null,
+    "seasonName": null,
+    "kind": null,
+    "date": null,
+    "thumb": null,
+    "weight": 100
+  },
+  {
+    "type": "player",
+    "id": "keftapvp",
+    "slug": "keftapvp",
+    "name": "Titis",
+    "aliases": [
+      "KeftaPvP",
+      "pointeuse"
+    ],
+    "oldIds": [],
+    "season": null,
+    "seasonName": null,
+    "kind": null,
+    "date": null,
+    "thumb": null,
+    "weight": 17
+  },
+  {
+    "type": "player",
+    "id": "miette-2-pain",
+    "slug": "miette-2-pain",
+    "name": "Miette_2_Pain",
+    "aliases": [
+      "Pain_de_Miette",
+      "Morceau_2_Pain"
+    ],
+    "oldIds": [
+      "miche-2-pain"
+    ],
+    "season": null,
+    "seasonName": null,
+    "kind": null,
+    "date": null,
+    "thumb": null,
+    "weight": 100
+  },
+  {
+    "type": "player",
+    "id": "modka",
+    "slug": "modka",
+    "name": "modka",
+    "aliases": [
+      "ModKap"
+    ],
+    "oldIds": [],
+    "season": null,
+    "seasonName": null,
+    "kind": null,
+    "date": null,
+    "thumb": null,
+    "weight": 85
+  },
+  {
+    "type": "player",
+    "id": "tim-el-ricard-hombre",
+    "slug": "tim-el-ricard-hombre",
+    "name": "Tim el Ricard hombre",
+    "aliases": [],
+    "oldIds": [],
+    "season": null,
+    "seasonName": null,
+    "kind": null,
+    "date": null,
+    "thumb": null,
+    "weight": 42
+  },
+  {
+    "type": "player",
+    "id": "wehttam1024",
+    "slug": "wehttam1024",
+    "name": "BushiMizo",
+    "aliases": [
+      "Wehttam1024"
+    ],
+    "oldIds": [],
+    "season": null,
+    "seasonName": null,
+    "kind": null,
+    "date": null,
+    "thumb": null,
+    "weight": 100
+  }
+]
