@@ -1,3 +1,5 @@
+import { HIDDEN_PATHS } from '../app/layout/navigation';
+import { SITE_URL } from '../app/utils/seo.service';
 import { testDirectory } from '../testing/archive/directory';
 import { LISTS } from '../testing/archive/views';
 import { ArchiveDirectory } from './archive-directory';
@@ -41,6 +43,14 @@ describe('sitemap', () => {
     expect(addressesOf('membres')).toContain(
       'https://litopia.fr/membre/dreidro',
     );
+  });
+
+  it('ne dit rien d’une page que le menu cache encore', () => {
+    const pages = addressesOf('pages');
+    expect(pages).toContain('https://litopia.fr/lieux');
+    for (const path of HIDDEN_PATHS) {
+      expect(pages).not.toContain(SITE_URL + path);
+    }
   });
 
   it('ne liste un monde qu’une fois, créatifs compris', () => {

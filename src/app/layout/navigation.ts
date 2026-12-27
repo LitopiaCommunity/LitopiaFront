@@ -102,6 +102,13 @@ const ALL_TABS: readonly NavTab[] = [
 export const [CHRONICLES_TAB] = ALL_TABS;
 export const NAV_TABS = ALL_TABS.filter(({ isHidden }) => !isHidden);
 
+/** The pages that no link leads to yet. The sitemap does not list them either. */
+export const HIDDEN_PATHS: readonly (string | null)[] = ALL_TABS.flatMap(
+  (tab) => [tab, ...tab.views],
+)
+  .filter(({ isHidden }) => isHidden)
+  .map(({ path }) => path);
+
 /** The tab and the view of an address. Null for the home page, the rules, a missing page. */
 export function placeInSite(
   url: string,
