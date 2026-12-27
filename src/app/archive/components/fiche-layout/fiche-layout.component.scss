@@ -128,6 +128,11 @@ article {
   // Nothing to put on the side
   &:not(:has(.facts > *, .aside > app-fiche-contents)) {
     grid-template-columns: minmax(0, 1fr);
+
+    // Empty, it would still take the gap between the columns
+    .aside {
+      display: none;
+    }
   }
 
   // Under a banner: the sections take the whole width
