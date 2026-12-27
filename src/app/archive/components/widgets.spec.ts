@@ -3,9 +3,9 @@ import { Type } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { AppTestingModule } from '../../../testing/app-testing.module';
 import { SEASONS } from '../../../testing/archive/views';
-import { EventCard, Media } from '../../apis/archive-api';
+import { EventCard, Media, SeasonId } from '../../apis/archive-api';
 import { refsOf, refTable } from '../refs';
-import { activityOf } from './activity-chart/activity';
+import { activityBySeason, activityOf } from './activity-chart/activity';
 import { ActivityChartComponent } from './activity-chart/activity-chart.component';
 import { AnecdoteCardComponent } from './anecdote-card/anecdote-card.component';
 import {
@@ -15,16 +15,12 @@ import {
   shuffled,
   todayInFrance,
 } from './anecdote-card/anecdotes';
+import { fillsWindow } from './opening-banner/fills-window';
+import { OpeningBannerComponent } from './opening-banner/opening-banner.component';
 import { MomentListComponent } from './moment-list/moment-list.component';
 import { NextChapterComponent } from './next-chapter/next-chapter.component';
 import { PictureFanComponent } from './picture-fan/picture-fan.component';
-import {
-  COLUMNS,
-  groundOf,
-  outlineOf,
-  ROWS,
-  soilOf,
-} from './terrain/terrain';
+import { COLUMNS, groundOf, outlineOf, ROWS, soilOf } from './terrain/terrain';
 import { TerrainComponent } from './terrain/terrain.component';
 
 function render<T>(component: Type<T>, inputs: Record<string, unknown>) {
@@ -86,6 +82,30 @@ describe('l’activité d’une saison', () => {
         ...many('2020-03-01', 9),
       ]),
     ).toEqual([]);
+  });
+
+  it('compte par saison ce qui a duré, les silences compris', () => {
+    const seasons = ['s4', 's5', 's6', 's7'].map((id) => ({
+      ...SEASONS.rich.refs[0],
+      id,
+      name: `Saison ${id[1]}`,
+    }));
+    const of = (season: SeasonId, count: number) =>
+      many('2020-11-02', count).map((one) => ({ ...one, season }));
+    const events = [...of('s4', 6), ...of('s5', 3), ...of('s7', 2)];
+
+    expect(
+      activityBySeason(events, seasons).map(
+        ({ initial, events: { length } }) => [initial, length],
+      ),
+    ).toEqual([
+      ['S4', 6],
+      ['S5', 3],
+      ['S6', 0],
+      ['S7', 2],
+    ]);
+    // Two seasons
+    expect(activityBySeason(of('s4', 20), seasons)).toEqual([]);
   });
 
   it('choisit un mois d’un clic, et le quitte d’un autre', () => {
@@ -259,7 +279,9 @@ describe('NextChapterComponent', () => {
       isLast: true,
       isOpen: true,
     });
-    expect(text(element.querySelector('.last p'))).toContain('toujours ouverte');
+    expect(text(element.querySelector('.last p'))).toContain(
+      'toujours ouverte',
+    );
     fixture.componentRef.setInput('isOpen', false);
     fixture.detectChanges();
     expect(text(element.querySelector('.last p'))).toMatch(
@@ -371,5 +393,59 @@ describe('MomentListComponent', () => {
       ['half', 'second'],
       [],
     ]);
+  });
+});
+
+describe('l’ouverture d’une fiche', () => {
+  const [media] = SEASONS.rich.media;
+  const picture = (changes: Partial<Media>): Media => ({
+    ...media,
+    w: null,
+    h: null,
+    sensitive: false,
+    tags: ['screenshot'],
+    ...changes,
+  });
+  const banner = (inputs: Record<string, unknown>) =>
+    render(OpeningBannerComponent, { name: 'La fête', ...inputs }).element;
+
+  it('ne met en pleine largeur que les grandes captures', () => {
+    expect(fillsWindow(picture({}))).toBe(true);
+    expect(fillsWindow(picture({ w: 1920, h: 1080 }))).toBe(true);
+    expect(fillsWindow(picture({ w: 854, h: 480 }))).toBe(false);
+    expect(fillsWindow(picture({ w: 1440, h: 2960 }))).toBe(false);
+    expect(fillsWindow(picture({ tags: ['logo'] }))).toBe(false);
+  });
+
+  it('accroche les autres dans un cadre', () => {
+    const large = picture({});
+    expect(
+      banner({ picture: large, media: [large] }).querySelector(
+        'app-banner-image',
+      ),
+    ).not.toBeNull();
+
+    const logo = picture({ tags: ['logo'], caption: null });
+    const element = banner({ picture: logo, media: [logo] });
+    expect(element.querySelector('app-banner-image')).toBeNull();
+    expect(element.querySelector('.frame')!.getAttribute('href')).toContain(
+      logo.src,
+    );
+    expect(element.querySelector('.mat img')!.getAttribute('alt')).toBe(
+      'La fête',
+    );
+  });
+
+  it('sans image, ou quand elle ne se lit pas, montre le ciel', () => {
+    expect(banner({}).querySelector('.moon')).not.toBeNull();
+
+    const { fixture, element } = render(OpeningBannerComponent, {
+      name: 'La fête',
+      picture: picture({ tags: ['logo'] }),
+    });
+    element.querySelector('.mat img')!.dispatchEvent(new Event('error'));
+    fixture.detectChanges();
+    expect(element.querySelector('.frame')).toBeNull();
+    expect(element.classList).toContain('sky');
   });
 });

@@ -3,13 +3,6 @@
 $plot: 8.5rem;
 
 :host {
-  // The colour of the season, darker or lighter with the theme: it must be seen on the card
-  --bar-color: color-mix(
-    in srgb,
-    var(--season-color, var(--litopia-primary)) 72%,
-    var(--litopia-text)
-  );
-
   display: block;
   margin-bottom: 1.5rem;
 }
@@ -23,6 +16,13 @@ $plot: 8.5rem;
 }
 
 .column {
+  // The colour of the season, darker or lighter with the theme: it must be seen on the card
+  --bar-color: color-mix(
+    in srgb,
+    var(--season-color, var(--litopia-primary)) 72%,
+    var(--litopia-text)
+  );
+
   display: grid;
   flex: 1 0 1.75rem;
   grid-template-rows: $plot 1.25rem 1.1rem;
@@ -187,4 +187,11 @@ button:hover .bar {
     grid-template-rows: $plot 1.25rem 1.1rem;
     font-size: 0.7rem;
   }
+}
+
+// Room for « Litorona » under its bar
+.by-season .column {
+  flex-basis: 3.75rem;
+  min-width: 3.75rem;
+  max-width: 12rem;
 }

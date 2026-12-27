@@ -40,9 +40,7 @@ export function anecdoteOfTheDay(
   today: string,
   seenThumb?: string | null,
 ): EventCard {
-  const unseen = anecdotes.filter(
-    ({ thumb }) => !thumb || thumb !== seenThumb,
-  );
+  const unseen = anecdotes.filter(({ thumb }) => !thumb || thumb !== seenThumb);
   const candidates = unseen.length > 0 ? unseen : anecdotes;
   const [closest] = picturedFirst(
     candidates
@@ -52,7 +50,7 @@ export function anecdoteOfTheDay(
   const others = candidates.some(({ thumb }) => thumb)
     ? candidates.filter(({ thumb }) => thumb)
     : candidates;
-  return closest ?? others[(dayNumber(today) / DAY) % others.length];
+  return closest ?? ofTheDay(others, today)!;
 }
 
 /** « Ce jour-là » when it is its anniversary, « Le saviez-vous ? » the other days. */
@@ -80,6 +78,14 @@ function picturedFirst(events: readonly EventCard[]): EventCard[] {
     ...events.filter(({ thumb }) => thumb),
     ...events.filter(({ thumb }) => !thumb),
   ];
+}
+
+/** One of them, another one every day: the server and the browser find the same. */
+export function ofTheDay<T>(
+  items: readonly T[],
+  today = todayInFrance(),
+): T | undefined {
+  return items[(dayNumber(today) / DAY) % items.length];
 }
 
 /** How far the event is from this day of the year, whatever the year. Infinite without an exact day. */

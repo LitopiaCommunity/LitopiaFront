@@ -1,5 +1,16 @@
 <svg [attr.viewBox]="viewBox" preserveAspectRatio="none" focusable="false">
-  <path class="turf" [attr.d]="turf()" />
+  @if (grass().length > 0) {
+    <linearGradient id="grass">
+      @for (stop of grass(); track $index) {
+        <stop [attr.offset]="stop.offset" [attr.stop-color]="stop.color" />
+      }
+    </linearGradient>
+  }
+  <path
+    class="turf"
+    [attr.d]="turf()"
+    [style.fill]="grass().length > 0 ? 'url(#grass)' : null"
+  />
   <path class="soil" [attr.d]="soil()" />
 </svg>
 @for (place of places(); track place.id) {
@@ -7,6 +18,7 @@
     type="button"
     tabindex="-1"
     [disabled]="place.isEmpty"
+    [style.--season-color]="place.color"
     (click)="chosen.emit(place.id)"
   >
     <span>{{ place.label }}</span>

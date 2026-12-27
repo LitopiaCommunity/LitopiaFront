@@ -10,12 +10,25 @@ import { RevealDirective } from '../../../motion/reveal.directive';
 import { capitalized, counted } from '../../french-text';
 import { ActiveMonth } from './activity';
 
+/** What a bar stands for, in the words of the chart. */
+const UNITS = {
+  month: {
+    choose: 'Choisir un mois',
+    all: 'Toute la saison',
+  },
+  season: {
+    choose: 'Choisir une saison',
+    all: 'Toutes les saisons',
+  },
+};
+
 /** The height of the smallest bar, so that it can be seen, in percents of the highest one. */
 const MIN_HEIGHT = 6;
 
 /**
  * The pulse of a season: a bar per month, as high as what the archive tells of it. A click chooses a
- * month: the page then shows its events. The months come from `activityOf`.
+ * month: the page then shows its events. The months come from `activityOf`. For what lasted longer, a bar
+ * per season instead, from `activityBySeason`, with `unit="season"`.
  */
 @Component({
   selector: 'app-activity-chart',
@@ -27,6 +40,9 @@ export class ActivityChartComponent {
   readonly months = input.required<readonly ActiveMonth[]>();
   /** The id of the chosen month; null for all of them. */
   readonly month = model<string | null>(null);
+
+  readonly unit = input<keyof typeof UNITS>('month');
+  protected readonly words = computed(() => UNITS[this.unit()]);
 
   readonly bars = computed(() => {
     const months = this.months();

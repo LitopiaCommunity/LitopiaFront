@@ -96,6 +96,15 @@ $no-picture: color-mix(
   }
 }
 
+/// Two sections side by side, on a computer: neither has enough to fill the width of the page.
+@mixin side-by-side {
+  @media screen and (min-width: 1001px) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem;
+  }
+}
+
 /// A title inside a section, `$above` what comes before it.
 @mixin sub-title($above: 1.75rem) {
   margin: $above 0 0.75rem;

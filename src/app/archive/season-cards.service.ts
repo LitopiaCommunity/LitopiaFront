@@ -76,7 +76,7 @@ export function seasonCards(worlds: readonly WorldCard[]): SeasonCard[] {
 }
 
 /** « Saison 4 » → « S4 », « Saison Pirate » → « Pirate », « LitoronaVirus » → « Litorona » */
-function shortLabel(name: string): string {
+export function shortLabel(name: string): string {
   return name
     .replace(/^Saison (?=\d)/, 'S')
     .replace(/^Saison | Saison$/, '')

@@ -1,0 +1,56 @@
+@if (isLarge()) {
+  <app-banner-image [media]="largeFirst()" />
+} @else if (framed(); as thumb) {
+  <img
+    class="backdrop"
+    [src]="archiveFile(thumb)"
+    alt=""
+    referrerpolicy="no-referrer"
+  />
+  @if (picture(); as media) {
+    <a
+      class="frame"
+      title="Voir en grand"
+      [href]="archiveFile(media.src)"
+      (click)="open($event, viewed(), viewed().indexOf(media))"
+    >
+      <span class="mat">
+        <img
+          [src]="archiveFile(thumb)"
+          [alt]="typeset(media.caption ?? name())"
+          fetchpriority="high"
+          referrerpolicy="no-referrer"
+          (appImageError)="failed.set(true)"
+        />
+        @if (wantsOriginal()) {
+          <!-- Invisible until it is loaded: if it never comes, the thumbnail stays -->
+          <img
+            class="original"
+            [class.loaded]="originalLoaded()"
+            [src]="archiveFile(media.src)"
+            alt=""
+            fetchpriority="low"
+            referrerpolicy="no-referrer"
+            (load)="originalLoaded.set(true)"
+          />
+        }
+      </span>
+    </a>
+  } @else if (fiche(); as ref) {
+    <a class="frame" [routerLink]="pathOf(ref)">
+      <span class="mat">
+        <img
+          [src]="archiveFile(thumb)"
+          alt=""
+          fetchpriority="high"
+          referrerpolicy="no-referrer"
+          (appImageError)="failed.set(true)"
+        />
+      </span>
+      <span class="plaque">{{ typeset(ref.name) }}</span>
+    </a>
+  }
+} @else {
+  <span class="moon"></span>
+  <span class="clouds"></span>
+}
