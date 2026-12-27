@@ -57,9 +57,12 @@ export interface AtlasPage {
 
 export interface AtlasPlace extends Omit<CirclePlace, 'world' | 'hasCoord'> {
   coord: PlaceCoordinates | null;
-  /** The camera of the place, without its movement. */
-  view: CameraPose | null;
+  /** The camera of the place, without its movement. Null: to be worked out. */
+  view: AtlasCamera | null;
 }
+
+/** `toit` tells which map of the Nether to show, see mapIdAt(). */
+export type AtlasCamera = CameraPose & Pick<Camera, 'dimension' | 'toit'>;
 
 /** Where a camera stands, by what it looks at. The angles are in radians. */
 export type CameraPose = Pick<
