@@ -1,0 +1,42 @@
+@if (tenure(); as time) {
+  <div class="tenure">
+    <p>
+      Dans les archives depuis <strong>{{ typeset(time.since) }}</strong>{{
+        afterSince(time)
+      }}
+      @if (time.length) {
+        <strong class="length">{{ typeset(time.length) }}</strong> d’histoire.
+      }
+    </p>
+    @if (time.years.length >= minYears) {
+      <!-- Only a drawing: the chart of the seasons says the same in numbers -->
+      <div class="years" aria-hidden="true">
+        @for (year of time.years; track year.year) {
+          <span
+            class="year"
+            [class.silent]="!year.season"
+            [style.--season-color]="year.season && colors[year.season]"
+            [style.--order]="$index"
+            [title]="titleOf(year)"
+            ><span class="block"></span
+            ><span class="label">{{ year.year }}</span></span
+          >
+        }
+      </div>
+    }
+  </div>
+}
+@if (figures().length > 0) {
+  <ul>
+    @for (figure of figures(); track figure.anchor + figure.label) {
+      <li>
+        <a [routerLink]="[]" [fragment]="figure.anchor">
+          <strong [appCountUp]="figure.count" [countFormat]="formatNumber">{{
+            formatNumber(figure.count)
+          }}</strong>
+          &ngsp;<span>{{ figure.label }}</span>
+        </a>
+      </li>
+    }
+  </ul>
+}

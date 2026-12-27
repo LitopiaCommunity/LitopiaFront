@@ -1,4 +1,5 @@
-@if (fiche(); as fiche) {
+<!-- Another player is another page: everything starts again -->
+@for (fiche of fiches(); track fiche.player.id) {
   @let site = siteFiche();
   <app-fiche-layout
     [banner]="fiche.pictures"
@@ -17,6 +18,13 @@
       [mcUuid]="fiche.player.mcUuid"
       [pictures]="fiche.pictures"
     />
+    @if (fiche.tenure || fiche.figures.length > 0) {
+      <app-member-headline
+        ficheHeadline
+        [tenure]="fiche.tenure"
+        [figures]="fiche.figures"
+      />
+    }
     <div
       ficheIntro
       class="presentation"
@@ -32,12 +40,16 @@
         <app-rich-text [text]="text" [refs]="fiche.table" [foldAfter]="1" />
       }
     </div>
-    @if (fiche.figures.length > 0 || site.facts.length > 0) {
-      <app-infobox
-        ficheInfobox
-        [figures]="fiche.figures"
-        [facts]="site.facts"
+    @if (fiche.anecdotes.length > 0) {
+      <app-anecdote-card
+        ficheIntro
+        class="anecdote"
+        [anecdotes]="fiche.anecdotes"
+        [seenThumb]="fiche.pictures[0]?.thumb"
       />
+    }
+    @if (site.facts.length > 0) {
+      <app-infobox ficheInfobox [facts]="site.facts" />
     }
 
     @if (site.opensOnCandidature) {
@@ -45,13 +57,31 @@
         <app-candidature [profile]="site.profile!" />
       </app-fiche-section>
     }
-    @if (fiche.hasSeasonDetails) {
-      <app-fiche-section anchor="saisons" title="Saisons">
-        <app-member-seasons [seasons]="fiche.seasons" />
+    @if (fiche.hasSeasonSection) {
+      <app-fiche-section anchor="saisons" title="Ses saisons">
+        @if (fiche.hasSeasonChart) {
+          <app-member-season-chart
+            [seasons]="fiche.seasons"
+            [record]="fiche.record"
+          />
+        } @else {
+          <app-member-seasons [seasons]="fiche.seasons" />
+        }
       </app-fiche-section>
     }
     @if (fiche.moments.length > 0) {
-      <app-fiche-section plain anchor="moments" title="Grands moments">
+      <app-fiche-section plain anchor="moments" title="Temps forts">
+        @if (fiche.essentialCount > 0) {
+          <p class="essential">
+            Son nom apparaît dans
+            <strong>{{
+              fiche.essentialCount === 1
+                ? "un"
+                : formatNumber(fiche.essentialCount)
+            }}</strong>
+            des événements essentiels de l’archive.
+          </p>
+        }
         <app-moment-list [events]="fiche.moments" />
       </app-fiche-section>
     }
@@ -111,6 +141,6 @@
       </app-fiche-section>
     }
   </app-fiche-layout>
-} @else {
+} @empty {
   <app-fiche-fallback [status]="page().status" />
 }

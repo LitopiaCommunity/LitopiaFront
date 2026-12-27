@@ -1,0 +1,57 @@
+<p class="legend">
+  <span class="key">Événements</span>
+  @if (hasHours()) {
+    <span class="key hours-key">Heures de jeu</span>
+  }
+</p>
+<ol [class.with-hours]="hasHours()">
+  @for (bar of bars(); track bar.id) {
+    <li [style.--season-color]="bar.color">
+      <a
+        [routerLink]="bar.path"
+        [attr.aria-label]="bar.label"
+        [title]="bar.label"
+      >
+        <span class="name">{{ bar.name }}</span>
+        <span class="events" [style.--share]="bar.events">
+          <span class="value">{{ bar.eventCount }}</span>
+          <span class="bar" appReveal="grow" [revealOrder]="$index"></span>
+        </span>
+        @if (hasHours()) {
+          <span class="hours" [style.--share]="bar.hours">
+            @if (bar.hours > 0) {
+              <span class="bar"></span>
+            }
+            <span class="value">{{ bar.hoursText }}</span>
+          </span>
+        }
+      </a>
+    </li>
+  }
+</ol>
+@if (record(); as best) {
+  <p class="record">
+    Année record : <strong>{{ best.year }}</strong> ({{
+      counted(best.count, "événement")
+    }})
+  </p>
+}
+@if (dated().length > 0) {
+  <details>
+    <summary>Voir les dates de présence en jeu</summary>
+    <dl>
+      @for (row of dated(); track row.name) {
+        <div>
+          <dt>{{ row.name }}</dt>
+          <dd>{{ row.presence }}</dd>
+        </div>
+      }
+    </dl>
+  </details>
+}
+@if (someHoursMissing()) {
+  <p class="note">
+    Le temps de jeu vient des sauvegardes des mondes : il manque (–) quand elles
+    sont perdues.
+  </p>
+}

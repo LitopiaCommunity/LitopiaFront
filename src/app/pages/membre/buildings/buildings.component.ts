@@ -2,10 +2,12 @@ import { Component, computed, input } from '@angular/core';
 import { FicheRef } from '../../../apis/archive-api';
 import { BadgeComponent } from '../../../archive/components/badge/badge.component';
 import { FicheChipsComponent } from '../../../archive/components/fiche-chips/fiche-chips.component';
+import { MIN_FAN } from '../../../archive/components/picture-fan/picture-fan.component';
 import { PictureCardComponent } from '../../../archive/components/picture-card/picture-card.component';
 import { formatNumber } from '../../../archive/french-text';
 import { refDetail } from '../../../archive/refs';
 import { picturedPlaces } from './pictured-places';
+import { PlaceFanComponent } from './place-fan.component';
 
 /** Longer lists of names are closed. */
 const MAX_OPEN = 8;
@@ -18,7 +20,12 @@ interface PlaceList {
 /** What a player built: the first pictures in large, the names of all the others. */
 @Component({
   selector: 'app-member-buildings',
-  imports: [BadgeComponent, FicheChipsComponent, PictureCardComponent],
+  imports: [
+    BadgeComponent,
+    FicheChipsComponent,
+    PictureCardComponent,
+    PlaceFanComponent,
+  ],
   templateUrl: './buildings.component.html',
   styleUrl: './buildings.component.scss',
 })
@@ -30,6 +37,7 @@ export class BuildingsComponent {
   readonly creative = input.required<readonly FicheRef[]>();
 
   readonly pictured = computed(() => picturedPlaces(this.built()));
+  readonly isFan = computed(() => this.pictured().length >= MIN_FAN);
   /** Those that are only named. */
   readonly lists = computed<PlaceList[]>(() => {
     const pictured = this.pictured();
