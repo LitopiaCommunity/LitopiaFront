@@ -1,0 +1,26 @@
+@if (players().length > 0) {
+  <ul>
+    @for (item of players(); track item.player.id) {
+      <li>
+        <app-player-head
+          [name]="item.player.name"
+          [mcUuid]="item.player.mcUuid"
+        />
+        <div>
+          <app-fiche-link class="stretched" [fiche]="item.player" />
+          @if (item.group; as group) {
+            <app-fiche-link class="group" [fiche]="group">{{
+              shortNameOf(group)
+            }}</app-fiche-link>
+          }
+        </div>
+      </li>
+    }
+  </ul>
+}
+@if (others().length > 0) {
+  <p>
+    {{ players().length > 0 ? "Et aussi" : "Avec" }}
+    {{ typeset(enumerate(others())) }}.
+  </p>
+}

@@ -1,0 +1,16 @@
+app-event-picture {
+  margin-top: 1.5rem;
+}
+
+h3 {
+  margin: 0 0 0.5rem;
+  font-size: 1.1rem;
+  line-height: 1.4;
+  font-weight: 600;
+}
+
+// Except for the first of the section
+app-rich-text + h3,
+app-event-players + h3 {
+  margin-top: 1.75rem;
+}
