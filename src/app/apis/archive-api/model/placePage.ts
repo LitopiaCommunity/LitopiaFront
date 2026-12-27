@@ -28,7 +28,7 @@ export interface PlacePage {
      */
     routes: Array<RouteCard>;
     /**
-     * Six au plus : ceux du même parent, puis les plus proches, puis d’autres de la même saison.
+     * Six au plus : ceux du même parent, puis les plus proches, puis d’autres de la même saison. Son parent et ses enfants n’y sont que si la saison n’a pas d’autre lieu.
      */
     neighbours: Array<PlaceNeighbour>;
     /**

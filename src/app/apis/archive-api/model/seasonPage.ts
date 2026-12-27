@@ -46,6 +46,10 @@ export interface SeasonPage {
      */
     media: Array<Media>;
     /**
+     * Le nombre de tous ces médias, y compris ceux que `media` ne montre pas.
+     */
+    mediaCount: number;
+    /**
      * La saison d’avant.
      */
     previous: string | null;

@@ -46,6 +46,10 @@ export interface PlayerPage {
      */
     media: Array<Media>;
     /**
+     * Le nombre de tous ces médias, y compris ceux que `media` ne montre pas.
+     */
+    mediaCount: number;
+    /**
      * Les fiches dont un texte cite celle-ci, sans celles qui sont déjà dans la vue.
      */
     citedBy: Array<string>;
