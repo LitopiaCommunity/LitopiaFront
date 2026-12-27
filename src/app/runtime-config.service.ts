@@ -16,7 +16,9 @@ export interface RuntimeConfig {
 
 /** MAP_3D=off turns the 3D maps off. Not an empty address: it would give the default one back. */
 export function isMap3dOn(setting: string | undefined): boolean {
-  return setting !== 'off';
+  return !['off', 'false', '0', 'no'].includes(
+    setting?.trim().toLowerCase() ?? '',
+  );
 }
 
 type RuntimeConfigWindow = Window & {

@@ -73,6 +73,9 @@ describe('RuntimeConfigService', () => {
     describe('les cartes 3D', () => {
     it.each([
       ['off', false],
+      [' OFF ', false],
+      ['false', false],
+      ['0', false],
       ['on', true],
       ['', true],
       [undefined, true],
