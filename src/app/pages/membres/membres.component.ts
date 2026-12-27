@@ -6,6 +6,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { SeoService } from '../../utils/seo.service';
+import { injectPageStatus } from '../../utils/ssr-response';
 import { UserEntity, UsersService } from '../../apis/litopia-api';
 import { catchError, of } from 'rxjs';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
@@ -40,6 +41,7 @@ export enum SortType {
 export class MembresComponent {
   private readonly seo = inject(SeoService);
   private readonly userService = inject(UsersService);
+  private readonly setPageStatus = injectPageStatus();
 
   readonly searchControl = new FormControl<string>(
     this.saved('membersSearch') || '',
@@ -97,14 +99,19 @@ export class MembresComponent {
     return this.isBrowser() ? localStorage.getItem(key) : null;
   }
 
-  /** Undefined until the answer arrives; an empty list if the request fails. */
+  /** Undefined until the answer arrives; an empty list and a 503 page if the request fails. */
   private loadByRoles(
     roles: Parameters<UsersService['usersControllerGetUserByRoles']>[0],
   ): Signal<UserEntity[] | undefined> {
     return toSignal(
       this.userService
         .usersControllerGetUserByRoles(roles)
-        .pipe(catchError(() => of<UserEntity[]>([]))),
+        .pipe(
+          catchError(() => {
+            this.setPageStatus(503);
+            return of<UserEntity[]>([]);
+          }),
+        ),
     );
   }
 

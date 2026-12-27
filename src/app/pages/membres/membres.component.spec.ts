@@ -3,6 +3,7 @@ import { HttpTestingController } from '@angular/common/http/testing';
 import { MembresComponent, SortType } from './membres.component';
 import { UserEntity } from '../../apis/litopia-api';
 import { AppTestingModule } from '../../../testing/app-testing.module';
+import { SSR_RESPONSE } from '../../utils/ssr-response';
 
 function member(
   discordNickname: string,
@@ -96,5 +97,24 @@ describe('MembresComponent', () => {
   it('retient la recherche pour la prochaine visite', () => {
     fixture.componentInstance.searchControl.setValue('zoe');
     expect(localStorage.getItem('membersSearch')).toBe('zoe');
+  });
+});
+
+describe('MembresComponent, quand l’API ne répond pas', () => {
+  it('répond 503, pour qu’une liste vide ne passe pas pour la vraie', () => {
+    const response = { status: vi.fn() };
+    TestBed.configureTestingModule({
+      imports: [AppTestingModule, MembresComponent],
+      providers: [{ provide: SSR_RESPONSE, useValue: response }],
+    });
+    TestBed.createComponent(MembresComponent);
+
+    TestBed.inject(HttpTestingController)
+      .match((req) => req.url.endsWith('/api/users/by-roles'))
+      .forEach((request) =>
+        request.flush(null, { status: 502, statusText: 'Bad Gateway' }),
+      );
+
+    expect(response.status).toHaveBeenCalledWith(503);
   });
 });
