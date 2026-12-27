@@ -2,11 +2,10 @@ import {
   AfterViewInit,
   Directive,
   ElementRef,
-  EventEmitter,
   HostListener,
   Inject,
-  Output,
   PLATFORM_ID,
+  output,
 } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 
@@ -20,16 +19,13 @@ import { isPlatformBrowser } from '@angular/common';
 export class AppearDirective implements AfterViewInit {
   private hasAppeared = false;
 
-  @Output()
-  appear: EventEmitter<boolean>;
+  readonly appear = output<boolean>();
 
   constructor(
     private element: ElementRef<HTMLElement>,
     @Inject(PLATFORM_ID) private platformId: object,
     @Inject('WINDOWS') private window: Window,
-  ) {
-    this.appear = new EventEmitter<boolean>();
-  }
+  ) {}
 
   ngAfterViewInit(): void {
     if (!isPlatformBrowser(this.platformId)) {
@@ -47,7 +43,6 @@ export class AppearDirective implements AfterViewInit {
     if (this.hasReachedViewport()) {
       this.hasAppeared = true;
       this.appear.emit(true);
-      this.appear.complete();
     }
   }
 

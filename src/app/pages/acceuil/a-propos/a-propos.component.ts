@@ -1,4 +1,4 @@
-import { Component, ViewEncapsulation, ChangeDetectionStrategy } from '@angular/core';
+import { Component, ViewEncapsulation, signal } from '@angular/core';
 import { leftFadeInAnimation } from '../../../animations/left-fade-in.animation';
 import { rightFadeInAnimation } from '../../../animations/right-fade-in.animation';
 
@@ -8,17 +8,16 @@ import { rightFadeInAnimation } from '../../../animations/right-fade-in.animatio
   templateUrl: './a-propos.component.html',
   styleUrls: ['./a-propos.component.scss'],
   encapsulation: ViewEncapsulation.None,
-  changeDetection: ChangeDetectionStrategy.Eager,
   animations: [leftFadeInAnimation, rightFadeInAnimation],
 })
 export class AProposComponent {
-  appearSet = new Set<string>();
+  private readonly appeared = signal<ReadonlySet<string>>(new Set());
 
   appear(appearName: string) {
-    this.appearSet.add(appearName);
+    this.appeared.update((names) => new Set(names).add(appearName));
   }
 
   isAppear(appearName: string) {
-    return this.appearSet.has(appearName);
+    return this.appeared().has(appearName);
   }
 }

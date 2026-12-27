@@ -1,4 +1,4 @@
-import { Component, Inject, ChangeDetectionStrategy } from '@angular/core';
+import { Component, Inject, signal } from '@angular/core';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 
 export interface AuthPopupData {
@@ -9,11 +9,10 @@ export interface AuthPopupData {
   selector: 'app-auth-popup',
   standalone: false,
   templateUrl: './auth-popup.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./auth-popup.component.scss'],
 })
 export class AuthPopupComponent {
-  notDisplayAnymore = false;
+  readonly notDisplayAnymore = signal(false);
 
   constructor(
     public dialogRef: MatDialogRef<AuthPopupComponent>,
@@ -23,7 +22,7 @@ export class AuthPopupComponent {
     dialogRef.afterClosed().subscribe(() => {
       windows.localStorage.setItem(
         'display-login-popup',
-        JSON.stringify(!this.notDisplayAnymore),
+        JSON.stringify(!this.notDisplayAnymore()),
       );
     });
   }

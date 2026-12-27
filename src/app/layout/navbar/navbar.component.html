@@ -21,7 +21,7 @@
       </ul>
     </nav>
     <div class="flex-stretch"></div>
-    @if (authObs() | async; as user) {
+    @if (currentUser(); as user) {
       <div>
         @if (!user.logged) {
           <button
@@ -68,7 +68,7 @@
   <mat-toolbar class="topbar-container-sm">
     <span class="litopia-title">LITOPIA</span>
     <div class="flex-stretch"></div>
-    @if (authObs() | async; as user) {
+    @if (currentUser(); as user) {
       @if (!user.logged) {
         <button
           mat-stroked-button

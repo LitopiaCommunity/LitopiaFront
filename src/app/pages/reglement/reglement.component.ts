@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { Component } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { RouterLink } from '@angular/router';
@@ -19,7 +19,6 @@ import { SeoService } from '../../utils/seo.service';
     PageHeaderComponent,
   ],
   templateUrl: './reglement.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./reglement.component.scss'],
 })
 export class ReglementComponent {

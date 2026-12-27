@@ -1,16 +1,13 @@
-import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { ThemesChooserService } from '../../utils/themes-chooser.service';
-import { Router } from '@angular/router';
 import { AuthenticationService } from '../../auth/services/authentication.service';
-import { Observable } from 'rxjs';
-import { User } from '../../auth/services/auth-user';
+import { injectCurrentUrl } from '../../utils/current-url';
 import { RuntimeConfigService } from '../../runtime-config.service';
 
 @Component({
   selector: 'app-navbar',
   standalone: false,
   templateUrl: './navbar.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: [
     './navbar.component.scss',
     'navbar.desktop.component.scss',
@@ -19,9 +16,11 @@ import { RuntimeConfigService } from '../../runtime-config.service';
   ],
 })
 export class NavbarComponent {
+  private readonly currentUrl = injectCurrentUrl();
+  readonly currentUser = inject(AuthenticationService).currentUser;
+
   constructor(
     private themesChooser: ThemesChooserService,
-    private router: Router,
     private authenticationService: AuthenticationService,
     private runtimeConfig: RuntimeConfigService,
   ) {}
@@ -31,15 +30,11 @@ export class NavbarComponent {
   }
 
   checkUrl(s: string) {
-    return this.router.url === s;
+    return this.currentUrl() === s;
   }
 
   login() {
     this.authenticationService.login();
-  }
-
-  authObs(): Observable<Partial<User>> {
-    return this.authenticationService.currentUserObs;
   }
 
   logout() {

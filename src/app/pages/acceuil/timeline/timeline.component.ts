@@ -1,4 +1,4 @@
-import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { Component } from '@angular/core';
 
 import { articles } from './season.data';
 
@@ -14,7 +14,6 @@ export interface TimelineArticle {
   selector: 'app-timeline',
   standalone: false,
   templateUrl: './timeline.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./timeline.component.scss', './timeline.theme.component.scss'],
 })
 export class TimelineComponent {

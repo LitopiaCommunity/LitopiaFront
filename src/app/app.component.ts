@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, Inject, PLATFORM_ID, ChangeDetectionStrategy } from '@angular/core';
+import { AfterViewInit, Component, Inject, PLATFORM_ID, signal } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { ChildrenOutletContexts } from '@angular/router';
 import { fade } from './animations/fade.animation';
@@ -8,12 +8,11 @@ import { fade } from './animations/fade.animation';
   standalone: false,
   templateUrl: './app.component.html',
   styleUrls: ['./app.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
   animations: [fade],
 })
 export class AppComponent implements AfterViewInit {
   title = 'LitopiaFront';
-  animationsDisabled = true;
+  readonly animationsDisabled = signal(true);
 
   constructor(
     private contexts: ChildrenOutletContexts,
@@ -27,7 +26,7 @@ export class AppComponent implements AfterViewInit {
 
     requestAnimationFrame(() => {
       requestAnimationFrame(() => {
-        this.animationsDisabled = false;
+        this.animationsDisabled.set(false);
       });
     });
   }

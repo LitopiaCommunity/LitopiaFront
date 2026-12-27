@@ -1,4 +1,11 @@
-import { Inject, Injectable, OnDestroy, PLATFORM_ID } from '@angular/core';
+import {
+  Inject,
+  Injectable,
+  OnDestroy,
+  PLATFORM_ID,
+  Signal,
+} from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { HttpClient } from '@angular/common/http';
 import { BehaviorSubject, firstValueFrom, Observable } from 'rxjs';
 import { User } from './auth-user';
@@ -20,6 +27,8 @@ export class AuthenticationService implements OnDestroy {
   private currentUserSubject: BehaviorSubject<Partial<User>>;
   private loginChannel?: BroadcastChannel;
   public currentUserObs: Observable<Partial<User>>;
+  /** The same user as a signal, for templates. */
+  public readonly currentUser: Signal<Partial<User>>;
 
   constructor(
     @Inject(PLATFORM_ID) private platformId: object,
@@ -31,6 +40,7 @@ export class AuthenticationService implements OnDestroy {
       logged: false,
     });
     this.currentUserObs = this.currentUserSubject.asObservable();
+    this.currentUser = toSignal(this.currentUserObs, { requireSync: true });
     if (isPlatformBrowser(this.platformId)) {
       this.listenForLogin();
       this.scheduleInitialUserStatusUpdate();

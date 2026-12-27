@@ -47,7 +47,7 @@
         </p>
 
         <div class="not-found-page__chips">
-          <span class="not-found-page__chip">Route: {{ currentRoute }}</span>
+          <span class="not-found-page__chip">Route: {{ currentRoute() }}</span>
           <span class="not-found-page__chip">Biome: hors carte</span>
           <span class="not-found-page__chip">Seed: 4-0-4</span>
         </div>
@@ -151,7 +151,7 @@
           <p class="status-board__title">Journal du chunk</p>
           <div class="status-board__line">
             <span>Coord.</span>
-            <strong>{{ currentRoute }}</strong>
+            <strong>{{ currentRoute() }}</strong>
           </div>
           <div class="status-board__line">
             <span>Etat</span>

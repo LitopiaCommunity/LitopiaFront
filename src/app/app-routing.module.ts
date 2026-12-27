@@ -62,7 +62,8 @@ const routes: Routes = [
     data: { animation: 'membres' },
   },
   {
-    title: 'Litopia - Membres',
+    // No title here: the page names itself after the member, and the router would
+    // write this one over it when the profile comes straight from the transfer cache.
     path: 'membres/profile/:id',
     loadComponent: () =>
       import('./pages/profil/profil.component').then((m) => m.ProfilComponent),

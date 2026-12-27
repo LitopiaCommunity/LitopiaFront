@@ -1,4 +1,4 @@
-import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { leftFadeInAnimation } from '../../../animations/left-fade-in.animation';
 import { rightFadeInAnimation } from '../../../animations/right-fade-in.animation';
 
@@ -7,17 +7,16 @@ import { rightFadeInAnimation } from '../../../animations/right-fade-in.animatio
   standalone: false,
   templateUrl: './season-presentations.component.html',
   styleUrls: ['./season-presentations.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
   animations: [leftFadeInAnimation, rightFadeInAnimation],
 })
 export class SeasonPresentationsComponent {
-  appearSet = new Set<string>();
+  private readonly appeared = signal<ReadonlySet<string>>(new Set());
 
   appear(title: string) {
-    this.appearSet.add(title);
+    this.appeared.update((names) => new Set(names).add(title));
   }
 
   isAppear(title: string) {
-    return this.appearSet.has(title);
+    return this.appeared().has(title);
   }
 }

@@ -1,6 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { HttpContext } from '@angular/common/http';
-import { Component, inject, SecurityContext, ChangeDetectionStrategy } from '@angular/core';
+import { Component, inject, SecurityContext, signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { DomSanitizer } from '@angular/platform-browser';
 import { ActivatedRoute } from '@angular/router';
 import { MatTooltipModule } from '@angular/material/tooltip';
@@ -11,7 +12,6 @@ import {
   map,
   Observable,
   of,
-  shareReplay,
   startWith,
   switchMap,
   tap,
@@ -46,7 +46,6 @@ export type ProfileState =
     PageHeaderComponent,
   ],
   templateUrl: './profil.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./profil.component.scss'],
 })
 export class ProfilComponent {
@@ -57,7 +56,8 @@ export class ProfilComponent {
   private readonly auth = inject(AuthenticationService);
   private readonly setPageStatus = injectPageStatus();
 
-  descriptionField = '';
+  /** The candidature, rendered from Markdown and sanitized. */
+  readonly candidatureHtml = signal('');
 
   private readonly nickname$ = this.route.paramMap.pipe(
     map((params) => params.get('id') ?? ''),
@@ -68,12 +68,11 @@ export class ProfilComponent {
     distinctUntilChanged(),
   );
 
-  readonly state$: Observable<ProfileState> = combineLatest([
-    this.nickname$,
-    this.logged$,
-  ]).pipe(
-    switchMap(([nickname, logged]) => this.load(nickname, logged)),
-    shareReplay({ bufferSize: 1, refCount: true }),
+  /** Undefined until the first answer. */
+  readonly state = toSignal(
+    combineLatest([this.nickname$, this.logged$]).pipe(
+      switchMap(([nickname, logged]) => this.load(nickname, logged)),
+    ),
   );
 
   protected readonly getUserName = getUserName;
@@ -103,7 +102,7 @@ export class ProfilComponent {
   }
 
   private describe(nickname: string, state: ProfileState) {
-    this.descriptionField = '';
+    this.candidatureHtml.set('');
     if (state.status !== 'found') {
       // An unknown member gets the 404 page, which sets its own status and tags
       if (state.status === 'error') {
@@ -132,11 +131,13 @@ export class ProfilComponent {
     try {
       const { marked } = await import('marked');
       const rawHtml = await marked.parse(candidature);
-      this.descriptionField =
-        this.sanitizer.sanitize(SecurityContext.HTML, rawHtml) ?? '';
+      this.candidatureHtml.set(
+        this.sanitizer.sanitize(SecurityContext.HTML, rawHtml) ?? '',
+      );
     } catch {
-      this.descriptionField =
-        this.sanitizer.sanitize(SecurityContext.HTML, candidature) ?? '';
+      this.candidatureHtml.set(
+        this.sanitizer.sanitize(SecurityContext.HTML, candidature) ?? '',
+      );
     }
   }
 }

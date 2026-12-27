@@ -39,10 +39,6 @@ module.exports = defineConfig([
       // L'injection par constructeur reste prise en charge ; passer à inject() touche tous
       // les composants et services et se fera avec la migration standalone.
       "@angular-eslint/prefer-inject": "off",
-      // Angular 22 détecte les changements en OnPush par défaut. La migration a marqué les
-      // composants existants en Eager pour garder leur comportement ; les passer en OnPush
-      // demande de revoir chacun d'eux (signaux, markForCheck), c'est un chantier à part.
-      "@angular-eslint/prefer-on-push-component-change-detection": "off",
     },
   },
   {

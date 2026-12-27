@@ -1,4 +1,4 @@
-import { NgModule, inject, provideEnvironmentInitializer } from '@angular/core';
+import { NgModule, inject, provideEnvironmentInitializer, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { provideHttpClient, withXhr } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
@@ -56,9 +56,14 @@ export class MemoryStorage implements Pick<Storage, 'getItem' | 'setItem' | 'rem
 export class FakeAuthenticationService {
   readonly user = new BehaviorSubject<Partial<User>>({ logged: false });
   readonly currentUserObs = this.user.asObservable();
+  readonly currentUser = signal<Partial<User>>({ logged: false });
   login = vi.fn();
   logout = vi.fn();
   updateUserStatus = vi.fn();
+
+  constructor() {
+    this.user.subscribe((user) => this.currentUser.set(user));
+  }
 
   get currentUserValue(): Partial<User> {
     return this.user.value;

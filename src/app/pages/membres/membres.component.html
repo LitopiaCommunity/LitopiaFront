@@ -10,7 +10,7 @@
   <div class="admin">
     <section class="card card-manager">
       <h2 class="members-section-title">Unique Dieux</h2>
-      @if (uniqueGodObs | async; as uniqueGodList) {
+      @if (uniqueGods(); as uniqueGodList) {
         <article class="admin__section">
           @for (admin of uniqueGodList; track admin) {
             <app-profil-card [user]="admin"></app-profil-card>
@@ -18,7 +18,7 @@
         </article>
       }
       <h2 class="members-section-title">Litodieux</h2>
-      @if (litogodObs | async; as litogodList) {
+      @if (litogods(); as litogodList) {
         <article class="admin__section">
           @for (litoGod of litogodList; track litoGod) {
             <app-profil-card [user]="litoGod"></app-profil-card>
@@ -55,7 +55,7 @@
         </mat-form-field>
       </div>
       <div class="litopien__grid">
-        @for (user of membersFinalObs | async; track user) {
+        @for (user of members(); track user) {
           <app-profil-card [user]="user"></app-profil-card>
         }
       </div>

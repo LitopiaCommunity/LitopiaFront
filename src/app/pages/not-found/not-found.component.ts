@@ -1,7 +1,8 @@
-import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { Component } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
-import { Router, RouterLink } from '@angular/router';
+import { RouterLink } from '@angular/router';
 import { FooterComponent } from '../../layout/footer/footer.component';
+import { injectCurrentUrl } from '../../utils/current-url';
 import { SeoService } from '../../utils/seo.service';
 import { injectPageStatus } from '../../utils/ssr-response';
 
@@ -27,10 +28,11 @@ interface FloatingBlock {
   standalone: true,
   imports: [FooterComponent, MatButtonModule, RouterLink],
   templateUrl: './not-found.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./not-found.component.scss'],
 })
 export class NotFoundComponent {
+  readonly currentRoute = injectCurrentUrl();
+
   readonly ambientPixels: AmbientPixel[] = [
     {
       top: '10%',
@@ -127,10 +129,7 @@ export class NotFoundComponent {
     },
   ];
 
-  constructor(
-    private readonly router: Router,
-    seo: SeoService,
-  ) {
+  constructor(seo: SeoService) {
     injectPageStatus()(404);
     seo.generateTags({
       title: 'Litopia - Page introuvable',
@@ -139,7 +138,4 @@ export class NotFoundComponent {
     });
   }
 
-  get currentRoute(): string {
-    return this.router.url || '/';
-  }
 }

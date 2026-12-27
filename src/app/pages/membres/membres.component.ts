@@ -1,19 +1,13 @@
 import { CommonModule } from '@angular/common';
-import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { Component, computed, inject, Signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { SeoService } from '../../utils/seo.service';
 import { UserEntity, UsersService } from '../../apis/litopia-api';
-import {
-  combineLatest,
-  Observable,
-  ReplaySubject,
-  startWith,
-  switchMap,
-  map,
-} from 'rxjs';
+import { catchError, of } from 'rxjs';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { FooterComponent } from '../../layout/footer/footer.component';
 import { PageHeaderComponent } from '../../layout/page-header/page-header.component';
@@ -41,76 +35,48 @@ export enum SortType {
     ProfilCardComponent,
   ],
   templateUrl: './membres.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./membres.component.scss'],
 })
 export class MembresComponent {
-  membersObs = new ReplaySubject<UserEntity[]>(1);
-  membersFinalObs!: Observable<UserEntity[]>;
-  uniqueGodObs!: Observable<UserEntity[]>;
-  litogodObs!: Observable<UserEntity[]>;
-  searchControl = new FormControl<string>('');
-  sortControl = new FormControl<SortType>(SortType.LAST_ACTIVITY);
-  inputChangeObs!: Observable<{ search: string | null; sort: SortType | null }>;
+  private readonly seo = inject(SeoService);
+  private readonly userService = inject(UsersService);
 
-  constructor(
-    private seo: SeoService,
-    public userService: UsersService,
-  ) {
-    this.initializeSeo();
-    this.initializeData();
-    this.initializeFormControls();
-    this.initializeFinalMembersObservable();
-  }
+  readonly searchControl = new FormControl<string>(
+    this.saved('membersSearch') || '',
+  );
+  readonly sortControl = new FormControl<SortType>(
+    (this.saved('membersSort') as SortType) || SortType.LAST_ACTIVITY,
+  );
+  private readonly search = toSignal(this.searchControl.valueChanges, {
+    initialValue: this.searchControl.value,
+  });
+  private readonly sort = toSignal(this.sortControl.valueChanges, {
+    initialValue: this.sortControl.value,
+  });
 
-  private isBrowser(): boolean {
-    return typeof window !== 'undefined';
-  }
+  private readonly allMembers = this.loadByRoles([
+    'inactive-litopien',
+    'pretopien',
+    'litopien',
+    'active-litopien',
+    'candidate',
+  ]);
+  readonly uniqueGods = this.loadByRoles(['unique-god']);
+  readonly litogods = this.loadByRoles(['litogod']);
 
-  private initializeSeo() {
+  /** The members shown: filtered by the search, then sorted. */
+  readonly members = computed(() =>
+    this.sortUsers(
+      this.filterUsers(this.allMembers() ?? [], this.search()),
+      this.sort(),
+    ),
+  );
+
+  constructor() {
     this.seo.generateTags({
       title: 'Litopia - Membres',
       description: 'Retrouvez la liste des membres de Litopia',
     });
-  }
-
-  private initializeData() {
-    this.userService
-      .usersControllerGetUserByRoles([
-        'inactive-litopien',
-        'pretopien',
-        'litopien',
-        'active-litopien',
-        'candidate',
-      ])
-      .subscribe(this.membersObs);
-    this.uniqueGodObs = this.userService.usersControllerGetUserByRoles([
-      'unique-god',
-    ]);
-    this.litogodObs = this.userService.usersControllerGetUserByRoles([
-      'litogod',
-    ]);
-  }
-
-  private initializeFormControls() {
-    const savedSearch = this.isBrowser()
-      ? localStorage.getItem('membersSearch')
-      : undefined;
-    const savedSort = this.isBrowser()
-      ? (localStorage.getItem('membersSort') as SortType)
-      : undefined;
-
-    this.searchControl.setValue(savedSearch || '');
-    this.sortControl.setValue(savedSort || SortType.LAST_ACTIVITY);
-
-    this.inputChangeObs = combineLatest({
-      search: this.searchControl.valueChanges.pipe(
-        startWith(this.searchControl.value),
-      ),
-      sort: this.sortControl.valueChanges.pipe(
-        startWith(this.sortControl.value),
-      ),
-    }).pipe(map(({ search, sort }) => ({ search, sort })));
 
     if (this.isBrowser()) {
       this.searchControl.valueChanges.subscribe((value) => {
@@ -123,14 +89,22 @@ export class MembresComponent {
     }
   }
 
-  private initializeFinalMembersObservable() {
-    this.membersFinalObs = this.inputChangeObs.pipe(
-      switchMap(({ search, sort }) =>
-        this.membersObs.pipe(
-          map((users) => this.filterUsers(users, search)),
-          map((users) => this.sortUsers(users, sort)),
-        ),
-      ),
+  private isBrowser(): boolean {
+    return typeof window !== 'undefined';
+  }
+
+  private saved(key: string): string | null {
+    return this.isBrowser() ? localStorage.getItem(key) : null;
+  }
+
+  /** Undefined until the answer arrives; an empty list if the request fails. */
+  private loadByRoles(
+    roles: Parameters<UsersService['usersControllerGetUserByRoles']>[0],
+  ): Signal<UserEntity[] | undefined> {
+    return toSignal(
+      this.userService
+        .usersControllerGetUserByRoles(roles)
+        .pipe(catchError(() => of<UserEntity[]>([]))),
     );
   }
 
@@ -155,7 +129,7 @@ export class MembresComponent {
     if (!sort) {
       return users;
     }
-    return users.sort((a, b) => this.compareUsers(a, b, sort));
+    return [...users].sort((a, b) => this.compareUsers(a, b, sort));
   }
 
   private compareUsers(a: UserEntity, b: UserEntity, sort: SortType): number {

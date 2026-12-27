@@ -48,7 +48,7 @@ describe('AuthPopupComponent', () => {
     });
 
     it('retient « ne plus afficher » à la fermeture', () => {
-        component.notDisplayAnymore = true;
+        component.notDisplayAnymore.set(true);
         closed.next(true);
         expect(storage.getItem('display-login-popup')).toBe('false');
     });

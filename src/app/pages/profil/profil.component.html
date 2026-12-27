@@ -1,4 +1,4 @@
-@if (state$ | async; as state) {
+@if (state(); as state) {
   @if (state.status === "found") {
     @let member = state.member;
   <ng-container xmlns="http://www.w3.org/1999/html">
@@ -46,7 +46,7 @@
         <section class="card card-manager">
           <h2>Candidature</h2>
           @if (member.candidature) {
-            <div [innerHTML]="descriptionField"></div>
+            <div [innerHTML]="candidatureHtml()"></div>
           } @else if (
             member.role === "candidate" || member.role === "pre-accepted"
           ) {

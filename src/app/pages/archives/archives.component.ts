@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatChipsModule } from '@angular/material/chips';
@@ -42,11 +42,10 @@ export interface SeasonDownload {
   ],
   templateUrl: './archives.component.html',
   styleUrls: ['./archives.component.scss', './archives.component.theme.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
   animations: [upFadeInAnimation],
 })
 export class ArchivesComponent {
-  appearSet = new Set<string>();
+  private readonly appeared = signal<ReadonlySet<string>>(new Set());
 
   seasons: SeasonDownload[] = [
     {
@@ -229,6 +228,14 @@ export class ArchivesComponent {
     },
   ];
 
+  // Du plus récent au plus ancien
+  readonly survivalSeasons = this.byYear(
+    this.seasons.filter((season) => season.type !== 'creative'),
+  );
+  readonly creativeSeasons = this.byYear(
+    this.seasons.filter((season) => season.type === 'creative'),
+  );
+
   constructor(seo: SeoService) {
     const available = this.seasons.filter((season) => season.available);
     const creative = available.filter((season) => season.type === 'creative');
@@ -255,24 +262,15 @@ export class ArchivesComponent {
     });
   }
 
-  // getters qui renvoient les listes triées du plus récent au plus ancien
-  get survivalSeasons(): SeasonDownload[] {
-    return this.seasons
-      .filter((s) => s.type !== 'creative')
-      .sort((a, b) => (b.year || 0) - (a.year || 0));
-  }
-
-  get creativeSeasons(): SeasonDownload[] {
-    return this.seasons
-      .filter((s) => s.type === 'creative')
-      .sort((a, b) => (b.year || 0) - (a.year || 0));
+  private byYear(seasons: SeasonDownload[]): SeasonDownload[] {
+    return seasons.sort((a, b) => (b.year || 0) - (a.year || 0));
   }
 
   appear(appearName: string) {
-    this.appearSet.add(appearName);
+    this.appeared.update((names) => new Set(names).add(appearName));
   }
 
   isAppear(appearName: string) {
-    return this.appearSet.has(appearName);
+    return this.appeared().has(appearName);
   }
 }

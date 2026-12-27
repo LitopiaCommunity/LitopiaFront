@@ -1,4 +1,4 @@
-import { Component, Input, ViewEncapsulation, ChangeDetectionStrategy } from '@angular/core';
+import { Component, ViewEncapsulation, input, signal } from '@angular/core';
 import { rightFadeInAnimation } from '../../../../animations/right-fade-in.animation';
 import { leftFadeInAnimation } from '../../../../animations/left-fade-in.animation';
 
@@ -11,27 +11,26 @@ import { leftFadeInAnimation } from '../../../../animations/left-fade-in.animati
     './timeline-item.component.theme.scss',
   ],
   encapsulation: ViewEncapsulation.None,
-  changeDetection: ChangeDetectionStrategy.Eager,
   animations: [rightFadeInAnimation, leftFadeInAnimation],
 })
 export class TimelineItemComponent {
-  @Input() title!: string;
-  @Input() displayDate!: string;
-  @Input() datetime!: string;
-  @Input() description!: string;
-  @Input() image!: string;
-  @Input() align!: 'left' | 'right';
-  appear = false;
+  readonly title = input.required<string>();
+  readonly displayDate = input.required<string>();
+  readonly datetime = input.required<string>();
+  readonly description = input.required<string>();
+  readonly image = input.required<string>();
+  readonly align = input.required<'left' | 'right'>();
+  private readonly appeared = signal(false);
 
   setAppear() {
-    this.appear = true;
+    this.appeared.set(true);
   }
 
   isAppearLeft() {
-    return this.align === 'left' && this.appear;
+    return this.align() === 'left' && this.appeared();
   }
 
   isAppearRight() {
-    return this.align === 'right' && this.appear;
+    return this.align() === 'right' && this.appeared();
   }
 }
