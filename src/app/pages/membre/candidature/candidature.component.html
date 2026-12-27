@@ -1,0 +1,20 @@
+@if (candidature()) {
+  <figure>
+    @if (profile().proposedAt; as date) {
+      <figcaption>
+        Écrite le {{ typeset(siteDate(date)) }}, telle qu’elle a été déposée
+      </figcaption>
+    }
+    <blockquote
+      #text
+      tabindex="-1"
+      [class.folded]="isFolded()"
+      [innerHTML]="html()"
+    ></blockquote>
+  </figure>
+  @if (isFolded()) {
+    <button type="button" (click)="expand()">Lire toute la candidature</button>
+  }
+} @else {
+  <p>Cette candidature sera visible par tous une fois acceptée.</p>
+}

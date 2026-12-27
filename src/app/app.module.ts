@@ -12,7 +12,7 @@ import {
   withHttpTransferCacheOptions,
   withNoIncrementalHydration,
 } from '@angular/platform-browser';
-import { FRESH_REQUEST } from './pages/profil/fresh-request';
+import { FRESH_REQUEST } from './utils/fresh-request';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 
 import { AppRoutingModule } from './app-routing.module';

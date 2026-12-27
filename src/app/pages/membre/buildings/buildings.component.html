@@ -1,0 +1,26 @@
+@if (pictured().length > 0) {
+  <ul>
+    @for (place of pictured(); track place.id) {
+      <li>
+        <app-picture-card
+          [fiche]="place"
+          [thumb]="place.thumb"
+          [detail]="refDetail(place)"
+        />
+      </li>
+    }
+  </ul>
+}
+@for (list of lists(); track list.title) {
+  @if (list.title) {
+    <h3>{{ list.title }}</h3>
+  }
+  @if (list.places.length > maxOpen) {
+    <details>
+      <summary>Voir les {{ list.places.length }} lieux</summary>
+      <app-fiche-chips [fiches]="list.places" />
+    </details>
+  } @else {
+    <app-fiche-chips [fiches]="list.places" />
+  }
+}

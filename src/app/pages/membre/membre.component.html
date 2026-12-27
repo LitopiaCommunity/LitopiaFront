@@ -1,24 +1,112 @@
 @if (fiche(); as fiche) {
+  @let site = siteFiche();
   <app-fiche-layout
-    [title]="fiche.player.name"
-    [kicker]="'Joueur'"
+    [banner]="fiche.pictures"
+    [kicker]="site.role"
     tone="player"
+    [title]="fiche.player.name"
+    [subtitle]="site.subtitle"
     [trail]="fiche.trail"
+    [lead]="fiche.player.summary"
     [sentence]="fiche.sentence"
+    [season]="fiche.mainSeason"
   >
-    @if (fiche.player.presentation; as text) {
-      <app-fiche-section anchor="presentation" title="Présentation">
-        <app-rich-text [text]="text" [refs]="fiche.table" />
+    <app-member-banner
+      ficheBanner
+      [name]="fiche.player.name"
+      [mcUuid]="fiche.player.mcUuid"
+      [pictures]="fiche.pictures"
+    />
+    <div
+      ficheIntro
+      class="presentation"
+      [class.after-lead]="fiche.player.summary"
+    >
+      @if (fiche.isArchiveDown) {
+        <p role="status">
+          L’archive de Litopia ne répond pas pour le moment : cette page est
+          incomplète.
+        </p>
+      }
+      @if (fiche.player.presentation; as text) {
+        <app-rich-text [text]="text" [refs]="fiche.table" [foldAfter]="1" />
+      }
+    </div>
+    @if (fiche.figures.length > 0 || site.facts.length > 0) {
+      <app-infobox
+        ficheInfobox
+        [figures]="fiche.figures"
+        [facts]="site.facts"
+      />
+    }
+
+    @if (!fiche.isWellKnown && site.hasCandidature) {
+      <app-fiche-section anchor="candidature" title="Candidature">
+        <app-candidature [profile]="site.profile!" />
       </app-fiche-section>
     }
-    @if (fiche.events.length > 0) {
+    @if (fiche.hasSeasonDetails) {
+      <app-fiche-section anchor="saisons" title="Saisons">
+        <app-member-seasons [seasons]="fiche.seasons" />
+      </app-fiche-section>
+    }
+    @if (fiche.moments.length > 0) {
+      <app-fiche-section plain anchor="moments" title="Grands moments">
+        <app-moment-list [events]="fiche.moments" />
+      </app-fiche-section>
+    }
+    @if (fiche.timeline.length > 0) {
       <app-fiche-section anchor="chronologie" title="Chronologie">
-        <app-event-list [events]="fiche.events" [seasons]="fiche.table" />
+        @if (fiche.hasLevels) {
+          <app-level-switch
+            sectionTool
+            [(level)]="level"
+            [levelCounts]="fiche.levelCounts"
+          />
+        }
+        <app-event-list
+          compact
+          [events]="fiche.timeline"
+          [level]="fiche.hasLevels ? level() : 'tout'"
+          [max]="fiche.maxEvents"
+        />
       </app-fiche-section>
     }
-    @if (fiche.media.length > 0) {
-      <app-fiche-section anchor="galerie" title="Galerie">
-        <app-gallery [media]="fiche.media" />
+    @if (fiche.circle.length > 0) {
+      <app-fiche-section anchor="cercle" title="Son cercle">
+        <app-member-circle [groups]="fiche.circle" />
+      </app-fiche-section>
+    }
+    @if (fiche.groups.length > 0) {
+      <app-fiche-section anchor="groupes" title="Groupes">
+        <app-member-groups [groups]="fiche.groups" />
+      </app-fiche-section>
+    }
+    @if (fiche.placeCount > 0) {
+      <app-fiche-section
+        anchor="constructions"
+        title="Constructions"
+        [badge]="formatNumber(fiche.placeCount)"
+      >
+        <app-member-buildings
+          [built]="fiche.places.built"
+          [lived]="fiche.places.lived"
+          [creative]="fiche.places.creative"
+        />
+      </app-fiche-section>
+    }
+    @if (fiche.gallery.length > 0) {
+      <app-fiche-section
+        anchor="galerie"
+        title="Galerie"
+        [badge]="formatNumber(fiche.mediaCount)"
+      >
+        <app-gallery [media]="fiche.gallery" [total]="fiche.mediaCount" />
+      </app-fiche-section>
+    }
+    @if (fiche.isWellKnown && site.hasCandidature) {
+      <app-fiche-section anchor="candidature" title="Candidature">
+        <app-candidature [profile]="site.profile!" />
       </app-fiche-section>
     }
     @if (fiche.citing.length > 0) {

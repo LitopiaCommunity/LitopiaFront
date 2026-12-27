@@ -7,59 +7,53 @@
   </app-page-header>
 </section>
 <div class="members-container">
-  <div class="admin">
-    <section class="card card-manager">
-      <h2 class="members-section-title">Unique Dieux</h2>
-      @if (uniqueGods(); as uniqueGodList) {
-        <article class="admin__section">
-          @for (admin of uniqueGodList; track admin) {
-            <app-profil-card [user]="admin"></app-profil-card>
+  @if (uniqueGods().length > 0 || litogods().length > 0) {
+    <section class="admin">
+      @if (uniqueGods().length > 0) {
+        <h2>Unique Dieux</h2>
+        <ul>
+          @for (member of uniqueGods(); track member.name) {
+            <li><app-profil-card [member]="member" /></li>
           }
-        </article>
+        </ul>
       }
-      <h2 class="members-section-title">Litodieux</h2>
-      @if (litogods(); as litogodList) {
-        <article class="admin__section">
-          @for (litoGod of litogodList; track litoGod) {
-            <app-profil-card [user]="litoGod"></app-profil-card>
+      @if (litogods().length > 0) {
+        <h2>Litodieux</h2>
+        <ul>
+          @for (member of litogods(); track member.name) {
+            <li><app-profil-card [member]="member" /></li>
           }
-        </article>
+        </ul>
       }
     </section>
-  </div>
+  }
   <section class="litopien">
-    <article class="card card-manager litopien__container">
-      <div class="litopien__header">
-        <h2 class="litopien__header__title members-section-title">
-          Membres du serveur
-        </h2>
-        <mat-form-field appearance="outline">
-          <mat-label>Tri</mat-label>
-          <mat-select [formControl]="sortControl">
-            <mat-option [value]="SortType.LAST_ACTIVITY"
-              >Date d'activité</mat-option
-            >
-            <mat-option [value]="SortType.ARIVAL_DATE"
-              >Date d'arrivée</mat-option
-            >
-            <mat-option [value]="SortType.PLAYER_ROLE">Role</mat-option>
-            <mat-option [value]="SortType.PLAYER_NAME">Nom</mat-option>
-          </mat-select>
-        </mat-form-field>
-        <mat-form-field appearance="outline" class="litopien__header__search">
-          <mat-label>
-            <mat-icon>search</mat-icon>
-            <span>Recherche</span></mat-label
-          >
-          <input matInput [formControl]="searchControl" />
-        </mat-form-field>
-      </div>
-      <div class="litopien__grid">
-        @for (user of members(); track user) {
-          <app-profil-card [user]="user"></app-profil-card>
-        }
-      </div>
-    </article>
+    <div class="litopien__header">
+      <h2>Membres du serveur</h2>
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>Tri</mat-label>
+        <mat-select [formControl]="sortControl">
+          @for (sort of sorts; track sort.type) {
+            <mat-option [value]="sort.type">{{ sort.label }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>
+          <mat-icon>search</mat-icon>
+          <span>Recherche</span></mat-label
+        >
+        <input matInput autocomplete="off" [formControl]="searchControl" />
+      </mat-form-field>
+    </div>
+    <ul class="litopien__grid">
+      @for (member of members(); track member.path ?? member.name) {
+        <li><app-profil-card [member]="member" /></li>
+      }
+    </ul>
+    @if (isEmptySearch()) {
+      <p role="status">Aucun membre de ce nom.</p>
+    }
   </section>
 </div>
 <app-footer></app-footer>

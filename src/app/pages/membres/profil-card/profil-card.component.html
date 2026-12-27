@@ -1,9 +1,25 @@
-<a [title]="getUserName(user())" [routerLink]="['/','membres','profile',getUserName(user())]" class="profile-link">
-  <img class="profile-img" [src]="getProfilePicture(user())"
-       alt="Tête de {{getUserName(user())}}">
-  <article class="profil-content">
-    <h2 class="user-name">{{ getUserName(user()) }}</h2>
-    <p class="role-name" [ngClass]="'role-'+user()!.role">{{getRole(user())}}</p>
-    <p class="user-date">{{ user()?.candidatureAcceptedAt | date:'dd MMM yyyy' }}</p>
-  </article>
-</a>
+<ng-template #content>
+  <app-player-head [name]="member().name" [mcUuid]="member().mcUuid" />
+  <div class="text">
+    <h3 class="user-name">{{ member().name }}</h3>
+    @if (roleLabel(member().role); as role) {
+      <p>{{ role }}</p>
+    }
+    @if (member().group; as group) {
+      <p class="group">{{ typeset(group) }}</p>
+    }
+    @if (member().acceptedAt; as date) {
+      <p class="since">{{ typeset(siteDate(date)) }}</p>
+    } @else if (member().seasonCount > 0) {
+      <p class="since">{{ counted(member().seasonCount, "saison") }}</p>
+    }
+  </div>
+</ng-template>
+
+@if (member().path; as path) {
+  <a class="member" [routerLink]="path"
+    ><ng-container [ngTemplateOutlet]="content"
+  /></a>
+} @else {
+  <div class="member"><ng-container [ngTemplateOutlet]="content" /></div>
+}

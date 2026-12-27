@@ -1,0 +1,26 @@
+<ul [class.timed]="hasBars()">
+  @for (row of seasons(); track row.season.id) {
+    <li [style.--season-color]="colorOf(row)">
+      <app-fiche-link class="stretched" [fiche]="row.season" />
+      @if (hasBars()) {
+        @if (row.hours !== null) {
+          <span class="bar" aria-hidden="true">
+            <span [style.width.%]="widthOf(row.hours)"></span>
+          </span>
+          <span class="hours">{{ typeset(hoursLabel(row.hours)) }}</span>
+        }
+        @if (presenceLabel(row); as text) {
+          <span class="dates">{{ typeset(text) }}</span>
+        }
+      } @else {
+        <span class="dates">{{ typeset(detailOf(row)) }}</span>
+      }
+    </li>
+  }
+</ul>
+@if (someHoursMissing()) {
+  <p>
+    Le temps de jeu vient des sauvegardes des mondes : il manque quand elles
+    sont perdues.
+  </p>
+}

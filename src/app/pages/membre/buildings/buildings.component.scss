@@ -1,0 +1,48 @@
+@use "src/app/archive/surfaces" as surfaces;
+
+ul {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+app-picture-card {
+  height: 100%;
+}
+
+h3 {
+  margin: 1.75rem 0 0.75rem;
+  font-size: 1.1rem;
+  font-weight: 600;
+
+  &:first-child {
+    margin-top: 0;
+  }
+}
+
+summary {
+  @include surfaces.pill-button;
+
+  // The small triangle of Safari
+  &::-webkit-details-marker {
+    display: none;
+  }
+}
+
+app-fiche-chips {
+  display: block;
+}
+
+details app-fiche-chips {
+  margin-top: 1rem;
+}
+
+@media screen and (max-width: 750px) {
+  ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+}

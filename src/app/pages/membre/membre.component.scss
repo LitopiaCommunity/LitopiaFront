@@ -1,0 +1,16 @@
+.presentation {
+  max-width: 70ch;
+
+  &.after-lead {
+    margin-top: 1.25rem;
+  }
+
+  &:empty {
+    display: none;
+  }
+
+  > p {
+    margin: 0 0 1rem;
+    color: var(--litopia-text-soft);
+  }
+}

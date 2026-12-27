@@ -40,14 +40,6 @@ const routes: Routes = [
       ),
     data: { animation: 'membres' },
   },
-  {
-    // No title here: the page names itself after the member, and the router would
-    // write this one over it when the profile comes straight from the transfer cache.
-    path: 'membres/profile/:id',
-    loadComponent: () =>
-      import('./pages/profil/profil.component').then((m) => m.ProfilComponent),
-    data: { animation: 'profil' },
-  },
   ...ARCHIVE_ROUTES,
   { path: '**', component: NotFoundComponent, data: { animation: '404' } },
 ];

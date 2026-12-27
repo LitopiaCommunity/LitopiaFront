@@ -1,0 +1,13 @@
+<ul>
+  @for (item of groups(); track item.group.id) {
+    <li>
+      <p class="type">{{ groupType(item.group.kind).label }}</p>
+      <app-fiche-link class="stretched" [fiche]="item.group" />
+      @for (part of item.parts; track $index) {
+        <p class="part">
+          {{ part.seasons }}{{ part.role ? typeset(" : " + part.role) : "" }}
+        </p>
+      }
+    </li>
+  }
+</ul>

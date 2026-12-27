@@ -1,69 +1,94 @@
+@use "src/app/archive/surfaces" as surfaces;
+
 .members-container {
   display: flex;
-  flex-direction: row;
-  align-content: flex-start;
-  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 1.25rem;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 1400px;
+  margin: 0 auto;
   padding: 2.5rem 1rem;
-  gap: 1rem;
+}
+
+section.admin,
+section.litopien {
+  @include surfaces.panel;
+
+  padding: 1.5rem;
 }
 
 .admin {
   flex: 0 0 12rem;
-  min-width: 12rem;
-  &__section {
-    display: grid;
-    gap: 0.5rem;
-    grid-template-columns: repeat(auto-fill, minmax(6rem, 1fr));
-    width: 100%;
+
+  ul + h2 {
+    margin-top: 1.5rem;
   }
 }
 
 .litopien {
-  flex: 1 1 0;
+  flex: 1;
   min-width: 0;
-  &__container {
-    max-width: unset;
-  }
+
   &__header {
     display: flex;
-    flex-direction: row;
-    align-items: center;
     flex-wrap: wrap;
-    width: 100%;
+    align-items: center;
     gap: 1rem;
+    margin-bottom: 1.25rem;
 
-    &__title {
+    h2 {
       flex: 1 1 auto;
-      min-width: 0;
+      margin: 0;
     }
-    &__search {
+
+    mat-form-field {
       flex: 0 1 13.625rem;
-      min-width: 13.625rem;
     }
   }
-  &__grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(6rem, 1fr));
-    gap: 1rem;
-    height: 100%;
-    width: 100%;
+}
+
+ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+app-profil-card {
+  height: 100%;
+}
+
+h2 {
+  margin: 0 0 1rem;
+  font-size: 1.5rem;
+  line-height: 1.3;
+  font-weight: 600;
+}
+
+@media screen and (max-width: 1000px) {
+  .members-container {
+    flex-direction: column;
+    align-items: stretch;
+    padding-top: 1.5rem;
+  }
+
+  .admin {
+    flex-basis: auto;
   }
 }
-.search-container {
-  flex-grow: 1;
-}
 
-.card-manager {
-  padding: 1rem;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  margin: 0;
-}
+// Two by two
+@media screen and (max-width: 750px) {
+  section.admin,
+  section.litopien {
+    padding: 1.25rem 0.75rem;
+  }
 
-.members-section-title {
-  margin: 0 0 1rem;
-  font-size: 24px;
-  line-height: 32px;
-  font-weight: 400;
+  ul {
+    grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+    gap: 0.5rem;
+  }
 }
