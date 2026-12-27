@@ -31,7 +31,9 @@ export interface MemberCard {
 }
 
 /** In letters: a longer name is written smaller on a phone, rather than cut. */
-export const LONG_NAME = 11;
+export const LONG_NAME = 9;
+/** The longest ones, up to 16 letters. */
+export const VERY_LONG_NAME = 13;
 
 export type SortType =
   'lastActivity' | 'arivalDate' | 'playerName' | 'playerRole';

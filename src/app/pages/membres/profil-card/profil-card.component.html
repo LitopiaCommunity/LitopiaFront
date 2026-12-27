@@ -1,7 +1,11 @@
 <ng-template #content>
   <app-player-head [name]="member().name" [mcUuid]="member().mcUuid" />
   <div class="text">
-    <h3 class="user-name" [class.long]="member().name.length > longName">
+    <h3
+      class="user-name"
+      [class.long]="member().name.length > longName"
+      [class.very-long]="member().name.length > veryLongName"
+    >
       {{ member().name }}
     </h3>
     @if (roleLabel(member().role); as role) {

@@ -5,7 +5,7 @@ import { PlayerHeadComponent } from '../../../archive/components/player-head/pla
 import { siteDate } from '../../../archive/dates';
 import { counted, typeset } from '../../../archive/french-text';
 import { roleLabel } from '../../../utils/user-default';
-import { LONG_NAME, MemberCard } from '../member-cards';
+import { LONG_NAME, MemberCard, VERY_LONG_NAME } from '../member-cards';
 
 /** A member of the list. It leads to his page. */
 @Component({
@@ -33,6 +33,7 @@ export class ProfilCardComponent {
   });
 
   protected readonly longName = LONG_NAME;
+  protected readonly veryLongName = VERY_LONG_NAME;
   protected readonly roleLabel = roleLabel;
   protected readonly typeset = typeset;
 }
