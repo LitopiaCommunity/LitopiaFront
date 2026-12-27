@@ -13,6 +13,7 @@ import { counted } from '../../french-text';
 import { SEASON_COLORS } from '../../season-colors';
 import { SeasonCard } from '../../season-cards.service';
 import { FichePreviewDirective } from '../fiche-preview/fiche-preview.directive';
+import { SeasonPreloadDirective } from '../season-preload.directive';
 
 /**
  * The ten years of Litopia in one band: a coloured block per season. The one of the page is put
@@ -20,7 +21,7 @@ import { FichePreviewDirective } from '../fiche-preview/fiche-preview.directive'
  */
 @Component({
   selector: 'app-season-ribbon',
-  imports: [FichePreviewDirective, RouterLink],
+  imports: [FichePreviewDirective, RouterLink, SeasonPreloadDirective],
   templateUrl: './season-ribbon.component.html',
   styleUrl: './season-ribbon.component.scss',
 })

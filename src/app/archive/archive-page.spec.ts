@@ -7,7 +7,7 @@ import { RouterTestingHarness } from '@angular/router/testing';
 import { of, Observable, Subject, throwError } from 'rxjs';
 import { LOAD_FROM_SERVER } from '../utils/load-from-server';
 import { SSR_RESPONSE } from '../utils/ssr-response';
-import { injectFichePage, injectListPage } from './archive-page';
+import { FicheChange, injectFichePage, injectListPage } from './archive-page';
 
 interface View {
   name: string;
@@ -77,8 +77,43 @@ describe('une page de l’archive', () => {
     harness.detectChanges();
     expect(text(harness)).toBe('found');
 
+    // The first fiche stays, dimmed, until the second one is there
+    const change = TestBed.inject(FicheChange);
+    expect(change.isReplacing()).toBe(false);
     await harness.navigateByUrl('/fiche/b');
-    expect(text(harness)).toBe('loading');
+    expect(text(harness)).toBe('found');
+    expect(change.isPending()).toBe(true);
+
+    answers.get('b')!.next({ name: 'B' });
+    expect(change.isPending()).toBe(false);
+    expect(change.isReplacing()).toBe(true);
+    expect(TestBed.inject(Title).getTitle()).toBe('B');
+  });
+
+  it('dit qu’elle charge quand la fiche suivante se fait attendre', async () => {
+    load = (slug) => (slug === 'a' ? of({ name: 'A' }) : new Subject<View>());
+    const harness = await RouterTestingHarness.create('/fiche/a');
+    vi.useFakeTimers();
+    try {
+      await harness.navigateByUrl('/fiche/b');
+      vi.advanceTimersByTime(1400);
+      harness.detectChanges();
+      expect(text(harness)).toBe('found');
+      vi.advanceTimersByTime(200);
+      harness.detectChanges();
+      expect(text(harness)).toBe('loading');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('n’attend plus rien quand le visiteur part ailleurs', async () => {
+    load = (slug) => (slug === 'a' ? of({ name: 'A' }) : new Subject<View>());
+    const harness = await RouterTestingHarness.create('/fiche/a');
+    await harness.navigateByUrl('/fiche/b');
+    load = () => of({ name: 'Liste' });
+    await harness.navigateByUrl('/liste');
+    expect(TestBed.inject(FicheChange).isPending()).toBe(false);
   });
 
   it('dit qu’une fiche n’existe pas, sans la redemander au serveur', async () => {
