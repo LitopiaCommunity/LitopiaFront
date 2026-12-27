@@ -1,0 +1,127 @@
+@use "src/app/archive/surfaces" as surfaces;
+
+section {
+  padding-top: 2rem;
+}
+
+h2 {
+  margin: 0 0 1.25rem;
+  font-size: 1.5rem;
+  line-height: 1.3;
+  font-weight: 600;
+
+  // The short line under the titles of the site
+  &::after {
+    content: "";
+    display: block;
+    width: 3rem;
+    height: 3px;
+    margin-top: 0.3rem;
+    border-radius: 2px;
+    background-color: var(--litopia-primary);
+  }
+}
+
+ul {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+// The picture of the world, its name written over it
+li {
+  @include surfaces.on-picture;
+  @include surfaces.lifted-on-hover;
+
+  --image-radius: 0;
+  --image-height: 100%;
+
+  display: flex;
+  align-items: flex-end;
+  position: relative;
+  isolation: isolate;
+  box-sizing: border-box;
+  aspect-ratio: 16 / 10;
+  border: 1px solid var(--litopia-divider);
+  border-bottom: 3px solid var(--season-color);
+  border-radius: surfaces.$radius;
+  overflow: hidden;
+}
+
+// Under the text, which is not positioned: the link then covers the whole card
+app-archive-image {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+
+.text {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  flex: 1;
+  column-gap: 1rem;
+  padding: 3.5rem 1.25rem 0.9rem;
+  background: linear-gradient(0deg, surfaces.veil(92%), surfaces.veil(0%));
+}
+
+.detail {
+  grid-column: 1 / -1;
+  color: var(--litopia-text-soft);
+  font-size: 0.85rem;
+}
+
+a {
+  color: var(--litopia-text);
+  font-size: 1.35rem;
+  font-weight: 600;
+  line-height: 1.3;
+  text-decoration: none;
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+
+  &:focus-visible {
+    outline: none;
+
+    &::after {
+      outline: 3px solid var(--litopia-primary);
+      outline-offset: -3px;
+    }
+  }
+}
+
+.count {
+  font-weight: 600;
+}
+
+@media screen and (max-width: 1000px) {
+  ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media screen and (max-width: 750px) {
+  section {
+    padding-top: 1.5rem;
+  }
+
+  ul {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.75rem;
+  }
+
+  li {
+    aspect-ratio: 16 / 8;
+  }
+
+  .text {
+    padding: 2.5rem 1rem 0.75rem;
+  }
+}

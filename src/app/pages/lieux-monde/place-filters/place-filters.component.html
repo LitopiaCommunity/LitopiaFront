@@ -1,0 +1,28 @@
+<input
+  type="search"
+  placeholder="Filtrer par nom"
+  aria-label="Filtrer par nom"
+  autocomplete="off"
+  [value]="search()"
+  (input)="changed.emit({ search: searchBox.value })"
+  #searchBox
+/>
+<div class="types" role="group" aria-label="Type de lieu">
+  <button
+    type="button"
+    [attr.aria-pressed]="type() === null"
+    (click)="changed.emit({ type: null })"
+  >
+    Tous <span>{{ total() }}</span>
+  </button>
+  @for (choice of types(); track choice.type) {
+    <button
+      type="button"
+      [attr.aria-pressed]="type() === choice.type"
+      (click)="changed.emit({ type: choice.type })"
+    >
+      {{ choice.label }} <span>{{ choice.count }}</span>
+    </button>
+  }
+</div>
+<p role="status">{{ result() }}</p>

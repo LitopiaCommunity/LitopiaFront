@@ -2,13 +2,58 @@
   <app-fiche-layout
     [title]="fiche.title"
     [trail]="fiche.trail"
-    [sentence]="fiche.sentence"
+    [lead]="fiche.sentence"
+    [season]="fiche.season"
   >
-    <ul>
-      @for (place of fiche.places; track place.id) {
-        <li><app-fiche-link [fiche]="place" /> ({{ refDetail(place) }})</li>
+    @if (fiche.seasonPath; as path) {
+      <a ficheIntro class="season" [routerLink]="path">
+        Découvrir {{ fiche.seasonName }}
+      </a>
+    }
+
+    @if (fiche.types.length > 0) {
+      <app-place-filters
+        [types]="fiche.types"
+        [total]="fiche.places.length"
+        [found]="found().length"
+        [type]="choices().type"
+        [search]="choices().search"
+        (changed)="choose($event)"
+      />
+    }
+
+    <ul class="cards">
+      @for (place of shown(); track place.id) {
+        <li>
+          <app-picture-card
+            [fiche]="place"
+            [thumb]="place.thumb"
+            [season]="place.season"
+            [detail]="placeType(place.kind).label"
+          />
+        </li>
       }
     </ul>
+    @if (nextCount() > 0) {
+      <button type="button" class="next" (click)="showMore()">
+        Voir {{ nextCount() }} lieux de plus
+      </button>
+    }
+
+    @if (fiche.hasIndex) {
+      <details>
+        <summary>Tous les noms, de A à Z</summary>
+        <ul>
+          @for (place of fiche.byName; track place.id) {
+            <li>
+              <a [routerLink]="fichePath('place', place.slug)">{{
+                typeset(place.name)
+              }}</a>
+            </li>
+          }
+        </ul>
+      </details>
+    }
   </app-fiche-layout>
 } @else {
   <app-fiche-fallback [status]="page().status" />

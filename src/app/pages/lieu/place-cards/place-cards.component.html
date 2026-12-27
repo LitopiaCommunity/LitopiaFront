@@ -1,0 +1,28 @@
+@if (large().length > 0) {
+  <ul class="large">
+    @for (card of large(); track card.fiche.id) {
+      <li>
+        <app-picture-card
+          [fiche]="card.fiche"
+          [thumb]="card.fiche.thumb"
+          [season]="card.fiche.season"
+          [detail]="card.detail"
+        />
+      </li>
+    }
+  </ul>
+}
+@if (small().length > 0) {
+  <ul class="small">
+    @for (card of small(); track card.fiche.id) {
+      <li [class.folded]="isFolded() && $index >= maxSmall">
+        <app-fiche-card [fiche]="card.fiche" [detail]="card.detail" />
+      </li>
+    }
+  </ul>
+}
+@if (isFolded()) {
+  <button type="button" (click)="unfold(expanded)">
+    Voir les {{ cards().length }} lieux
+  </button>
+}
