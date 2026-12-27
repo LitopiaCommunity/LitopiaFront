@@ -24,16 +24,6 @@ export function getUserName(user: UserEntity): string {
   return user.minecraftUser?.minecraftNickname || user.discordNickname;
 }
 
-/** The head of a Minecraft player, seen in 3D. */
-export function playerHead(mcUuid: string): string {
-  return `https://mc-heads.net/head/${mcUuid}/left`;
-}
-
-/** The whole Minecraft skin of a player, seen in 3D. */
-export function playerSkin(mcUuid: string): string {
-  return `https://api.mineatar.io/body/full/${mcUuid}?scale=16`;
-}
-
 /** An account, however it is written: LitopiaBack and the archive do not both put hyphens. */
 export function sameAccount(mcUuid: string, other: string): boolean {
   return bareUuid(mcUuid) === bareUuid(other);

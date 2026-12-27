@@ -2,6 +2,7 @@ import { Component, Type } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MatDialog } from '@angular/material/dialog';
 import { Router } from '@angular/router';
+import { ArchiveConfiguration } from '../../apis/archive-api';
 import { AppTestingModule } from '../../../testing/app-testing.module';
 import { PLAYERS, SEASONS } from '../../../testing/archive/views';
 import { VisitedPages } from '../../utils/visited-pages.service';
@@ -267,6 +268,24 @@ describe('les images', () => {
       mcUuid: null,
     });
     expect(texts(element, '.initial')).toEqual(['A']);
+  });
+
+  it('prennent les têtes dans l’archive, puis l’initiale si elle ne répond pas', () => {
+    const { element, fixture } = render(PlayerHeadComponent, {
+      name: 'Dreidro',
+      mcUuid: 'AA-bb',
+    });
+    const { basePath } = TestBed.inject(ArchiveConfiguration);
+    const image = element.querySelector('img')!;
+    expect(image.getAttribute('src')).toBe(
+      `${basePath}/skins/aabb/head.png?size=128`,
+    );
+    expect(image.getAttribute('loading')).toBe('lazy');
+
+    image.dispatchEvent(new Event('error'));
+    fixture.detectChanges();
+    expect(element.querySelector('img')).toBeNull();
+    expect(texts(element, '.initial')).toEqual(['D']);
   });
 
   it('ouvrent la visionneuse depuis l’image principale', async () => {

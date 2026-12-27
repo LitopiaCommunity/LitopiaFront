@@ -128,10 +128,25 @@ async function checkPage(path) {
     `${path} n'a pas de JSON-LD lisible`,
   );
 
+  for (const image of foreignImages(html)) {
+    check(false, `${path} montre une image d'un autre site : ${image}`);
+  }
+
   const size = gzipSync(html).length;
   check(
     size <= MAX_PAGE_SIZE,
     `${path} pèse ${Math.round(size / 1024)} Ko compressée, plus de ${MAX_PAGE_SIZE / 1024}`,
+  );
+}
+
+/** Un autre site peut fermer, ou ne pas répondre : têtes comprises, tout vient du nôtre ou de l'archive. */
+function foreignImages(html) {
+  const addresses = [...html.matchAll(/<img\b[^>]*?\ssrc="([^"]*)"/g)].map(
+    ([, address]) => address,
+  );
+  const ours = [SITE, ARCHIVE, PUBLIC_SITE].map((url) => new URL(url).origin);
+  return addresses.filter(
+    (address) => !ours.includes(new URL(address, SITE).origin),
   );
 }
 

@@ -56,13 +56,20 @@
     <!-- Its room is kept until the site knows who is there -->
     <div class="account" [class.unknown]="!isStatusKnown()">
       @if (currentUser().logged) {
+        <ng-template #avatar>
+          @if (account(); as player) {
+            <app-player-head [name]="player.name" [mcUuid]="player.uuid" />
+          } @else {
+            <img [src]="discordPicture()" alt="" referrerpolicy="no-referrer" />
+          }
+        </ng-template>
         @if (profile(); as path) {
           <a class="avatar" [routerLink]="path" aria-label="Ma fiche">
-            <img [src]="avatar()" alt="" referrerpolicy="no-referrer" />
+            <ng-container [ngTemplateOutlet]="avatar" />
           </a>
         } @else {
           <span class="avatar">
-            <img [src]="avatar()" alt="" referrerpolicy="no-referrer" />
+            <ng-container [ngTemplateOutlet]="avatar" />
           </span>
         }
       } @else {

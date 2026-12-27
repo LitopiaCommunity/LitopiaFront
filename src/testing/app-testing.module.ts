@@ -26,6 +26,7 @@ import { AuthenticationService } from '../app/auth/services/authentication.servi
 import { FooterComponent } from '../app/layout/footer/footer.component';
 import { NavbarComponent } from '../app/layout/navbar/navbar.component';
 import { SectionNavComponent } from '../app/layout/section-nav/section-nav.component';
+import { PlayerHeadComponent } from '../app/archive/components/player-head/player-head.component';
 import { SurpriseButtonComponent } from '../app/layout/surprise-button/surprise-button.component';
 import { ThemeChooserComponent } from '../app/layout/navbar/theme-chooser/theme-chooser.component';
 import { AProposComponent } from '../app/pages/acceuil/a-propos/a-propos.component';
@@ -111,6 +112,7 @@ const APP_DECLARATIONS = [
     FooterComponent,
     SectionNavComponent,
     SurpriseButtonComponent,
+    PlayerHeadComponent,
     PictureContentDeliveryComponent,
     AppearDirective,
     MatIconModule,

@@ -34,6 +34,19 @@ npm run start:local-archive          # http://localhost:4200, dans un autre term
 
 Avec le site construit : `API_BASE_PATH=http://localhost:4341 npm run serve:ssr`.
 
+### Les têtes et les corps des joueurs
+
+Ils viennent de l'archive (`/api/archive/skins/<uuid>/…`), qui garde les skins et les dessine elle-même. Aucun autre site n'est appelé. Leurs adresses s'écrivent avec `playerHeadFile()` et `playerBodyFile()`, dans `src/app/archive/archive-file.ts` ; `<app-player-head>` montre l'initiale du pseudo si l'image ne vient pas.
+
+Tant que ces adresses ne sont pas en production (LitopiaArchive 0.9.0), il faut une archive locale pour les voir :
+
+```sh
+ARCHIVE_SERVIR_PUBLIC=1 PORT=4340 npm run dev                      # dans LitopiaArchive
+npm run local-archive -- <dossier> --skins http://127.0.0.1:4340   # ici
+```
+
+L'archive met jusqu'à une minute à démarrer. Sa première recherche de skins (`npm run skins`) demande le réseau ; ensuite, ceux qu'elle garde suffisent.
+
 ### Les pages de l'archive
 
 `src/app/archive/` contient ce que toutes les fiches partagent ; `src/app/pages/` a un dossier par page.
@@ -59,7 +72,7 @@ npm run check-site        # contrôle le site construit, sans réseau
 npm run serve:ssr         # http://localhost:4000
 ```
 
-`check-site` vérifie les codes de réponse, les redirections, le cache, les sitemaps, et ce que répond le site quand l'API est coupée. Il lit les données d'essai de `src/testing/archive` ; `npm run check-site -- <dossier> --sitemap` contrôle toutes les pages avec d'autres données.
+`check-site` vérifie les codes de réponse, que les images viennent toutes de notre site ou de l'archive, les redirections, le cache, les sitemaps, et ce que répond le site quand l'API est coupée. Il lit les données d'essai de `src/testing/archive` ; `npm run check-site -- <dossier> --sitemap` contrôle toutes les pages avec d'autres données.
 
 ## Le serveur
 

@@ -56,5 +56,8 @@ describe('les balises des fiches', () => {
       '/api/archive/vignettes/reperage/',
     );
     expect(groupSeo(GROUPS.poor).image).toBeUndefined();
+    expect(playerSeo(PLAYERS.rich).image).toMatch(
+      /^https:\/\/litopia\.fr\/api\/archive\/skins\/[0-9a-f]{32}\/head\.png\?size=256$/,
+    );
   });
 });

@@ -8,6 +8,9 @@
  *   node tools/local-archive.mjs <dossier>             http://localhost:4341 (ou PORT)
  *   node tools/local-archive.mjs <dossier> --offline   sans réseau : une archive réduite au dossier,
  *                                                      un site qui n'a qu'un membre
+ *   node tools/local-archive.mjs <dossier> --skins http://127.0.0.1:4340
+ *                                                      têtes et corps dessinés par une archive locale,
+ *                                                      au lieu de celle de production
  */
 import { readdirSync } from "node:fs";
 import { readFile } from "node:fs/promises";
@@ -15,9 +18,11 @@ import { createServer } from "node:http";
 import { join, resolve } from "node:path";
 import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
+import { parseArgs } from "node:util";
 
 const PRODUCTION = "https://litopia.fr";
 const ARCHIVE_PREFIX = "/api/archive/";
+const SKINS_PREFIX = ARCHIVE_PREFIX + "skins/";
 const RELAYED_REQUEST_HEADERS = ["accept", "range"];
 const RELAYED_RESPONSE_HEADERS = [
   "accept-ranges",
@@ -26,6 +31,8 @@ const RELAYED_RESPONSE_HEADERS = [
   "content-type",
   "location",
 ];
+/** L'archive dit combien de temps garder une image, et si c'est le vrai skin du joueur. */
+const RELAYED_SKIN_HEADERS = ["cache-control", "x-skin"];
 
 /** Un membre inventé, qui n'a pas de fiche dans l'archive. */
 const OFFLINE_MEMBER = {
@@ -44,11 +51,20 @@ const OFFLINE_MEMBER = {
 };
 
 const port = Number(process.env.PORT || 4341);
-const [, , folderArgument, option] = process.argv;
-const offline = option === "--offline";
+const { values, positionals } = parseArgs({
+  allowPositionals: true,
+  options: {
+    offline: { type: "boolean", default: false },
+    skins: { type: "string" },
+  },
+});
+const { offline, skins: skinsServer } = values;
+const [folderArgument] = positionals;
 
-if (!folderArgument) {
-  console.error("Usage : node tools/local-archive.mjs <dossier> [--offline]");
+if (!folderArgument || (skinsServer && !URL.canParse(skinsServer))) {
+  console.error(
+    "Usage : node tools/local-archive.mjs <dossier> [--offline] [--skins <adresse de l'archive>]",
+  );
   process.exit(1);
 }
 
@@ -106,8 +122,8 @@ function answerOffline(url, res) {
   res.writeHead(200, { "Content-Type": "application/json" }).end(answer);
 }
 
-async function relayToProduction(req, url, res) {
-  // Sans compression, la taille annoncée par la production reste juste
+async function relay(req, address, res, responseHeaders) {
+  // Sans compression, la taille annoncée reste juste
   const headers = { "accept-encoding": "identity" };
   for (const name of RELAYED_REQUEST_HEADERS) {
     if (req.headers[name]) {
@@ -115,13 +131,13 @@ async function relayToProduction(req, url, res) {
     }
   }
 
-  const response = await fetch(PRODUCTION + url.pathname + url.search, {
+  const response = await fetch(address, {
     method: req.method,
     headers,
     redirect: "manual",
   });
 
-  for (const name of RELAYED_RESPONSE_HEADERS) {
+  for (const name of responseHeaders) {
     const value = response.headers.get(name);
     if (value) {
       res.setHeader(name, value);
@@ -155,10 +171,22 @@ async function answer(req, res) {
   const file = localFileOf(url.pathname);
   if (file) {
     await sendLocalFile(file, res);
+  } else if (skinsServer && url.pathname.startsWith(SKINS_PREFIX)) {
+    // L'archive n'a le préfixe qu'en production, derrière nginx
+    const path = url.pathname.slice(ARCHIVE_PREFIX.length - 1);
+    await relay(req, new URL(path + url.search, skinsServer), res, [
+      ...RELAYED_RESPONSE_HEADERS,
+      ...RELAYED_SKIN_HEADERS,
+    ]);
   } else if (offline) {
     answerOffline(url, res);
   } else {
-    await relayToProduction(req, url, res);
+    await relay(
+      req,
+      PRODUCTION + url.pathname + url.search,
+      res,
+      RELAYED_RESPONSE_HEADERS,
+    );
   }
 }
 
@@ -182,4 +210,9 @@ server.listen(port, "localhost", () => {
       ? "Aucune requête vers la production."
       : `Le reste de /api/ est lu sur ${PRODUCTION}.`,
   );
+  if (skinsServer) {
+    console.log(
+      `Les têtes et les corps des joueurs viennent de ${skinsServer}.`,
+    );
+  }
 });

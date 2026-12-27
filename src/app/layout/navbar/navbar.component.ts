@@ -11,7 +11,6 @@ import { ArchivePubliqueService } from '../../apis/archive-api';
 import { AuthenticationService } from '../../auth/services/authentication.service';
 import { RuntimeConfigService } from '../../runtime-config.service';
 import { injectCurrentUrl } from '../../utils/current-url';
-import { playerHead } from '../../utils/user-default';
 import { NAV_TABS, placeInSite } from '../navigation';
 import { SITE_SEARCH } from '../site-search';
 import {
@@ -47,16 +46,10 @@ export class NavbarComponent {
 
   readonly currentUser = this.authentication.currentUser;
   readonly isStatusKnown = this.authentication.isStatusKnown;
-  private readonly account = computed(() =>
-    minecraftAccount(this.currentUser()),
-  );
-  /** His Minecraft head, or else his picture on Discord. */
-  readonly avatar = computed(() => {
+  readonly account = computed(() => minecraftAccount(this.currentUser()));
+  /** Instead of his head, without a Minecraft account. */
+  readonly discordPicture = computed(() => {
     const { discordID, discordAvatar } = this.currentUser();
-    const account = this.account();
-    if (account) {
-      return playerHead(account.uuid);
-    }
     return discordAvatar
       ? `https://cdn.discordapp.com/avatars/${discordID}/${discordAvatar}.png`
       : 'https://cdn.discordapp.com/embed/avatars/0.png';

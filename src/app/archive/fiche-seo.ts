@@ -12,8 +12,7 @@ import {
   shortenDescription,
   TITLE_SUFFIX,
 } from '../utils/seo.service';
-import { playerHead } from '../utils/user-default';
-import { publicArchiveFile } from './archive-file';
+import { playerHeadFile, publicArchiveFile } from './archive-file';
 import { seasonYears } from './dates';
 import {
   eventSentence,
@@ -114,7 +113,10 @@ export function groupSeo(view: GroupPage): PageSeo {
 export function playerSeo(view: PlayerPage): PageSeo {
   const { player } = view;
   const image = player.mcUuid
-    ? { image: playerHead(player.mcUuid), imageAlt: player.name }
+    ? {
+        image: publicArchiveFile(playerHeadFile(player.mcUuid, 256)),
+        imageAlt: player.name,
+      }
     : mainImage(view.media);
   const description = describe(
     player.summary ?? player.presentation,

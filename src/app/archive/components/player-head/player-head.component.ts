@@ -1,5 +1,5 @@
 import { Component, computed, input, linkedSignal } from '@angular/core';
-import { playerHead } from '../../../utils/user-default';
+import { injectArchiveFile, playerHeadFile } from '../../archive-file';
 import { initialOf } from '../../french-text';
 import { ImageErrorDirective } from '../archive-image/image-error.directive';
 
@@ -14,10 +14,14 @@ export class PlayerHeadComponent {
   readonly name = input.required<string>();
   readonly mcUuid = input.required<string | null>();
 
+  private readonly archiveFile = injectArchiveFile();
+
   readonly failed = linkedSignal({
     source: this.mcUuid,
     computation: (mcUuid) => mcUuid === null,
   });
-  readonly src = computed(() => playerHead(this.mcUuid() ?? ''));
+  readonly src = computed(() =>
+    this.archiveFile(playerHeadFile(this.mcUuid() ?? '')),
+  );
   readonly initial = computed(() => initialOf(this.name()));
 }
