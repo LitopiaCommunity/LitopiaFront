@@ -1,5 +1,10 @@
 import { FicheType } from '../app/apis/archive-api';
-import { fichePath, LIST_PATHS, worldPath } from '../app/archive/fiche-path';
+import {
+  atlasPath,
+  fichePath,
+  LIST_PATHS,
+  worldPath,
+} from '../app/archive/fiche-path';
 import { SITE_URL } from '../app/utils/seo.service';
 import { ArchiveDirectory } from './archive-directory';
 
@@ -16,9 +21,18 @@ const SITEMAPS = new Map<string, (directory: ArchiveDirectory) => string[]>([
   ['membres', (directory) => fichePaths(directory, 'player')],
 ]);
 
-/** /sitemap.xml: the list of the other files. */
-export function sitemapIndex(): string {
-  const files = [...SITEMAPS.keys()].map((name) => `/sitemaps/${name}.xml`);
+const ATLAS_SITEMAP = 'cartes';
+
+/**
+ * /sitemap.xml: the list of the other files.
+ * @param atlasWorlds the worlds that have a map; empty as long as the archive has not said
+ */
+export function sitemapIndex(atlasWorlds: readonly string[]): string {
+  const names = [...SITEMAPS.keys()];
+  if (atlasWorlds.length > 0) {
+    names.push(ATLAS_SITEMAP);
+  }
+  const files = names.map((name) => `/sitemaps/${name}.xml`);
   return xml('sitemapindex', 'sitemap', files);
 }
 
@@ -26,7 +40,11 @@ export function sitemapIndex(): string {
 export function sitemapFile(
   name: string,
   directory: ArchiveDirectory,
+  atlasWorlds: readonly string[],
 ): string | null {
+  if (name === ATLAS_SITEMAP && atlasWorlds.length > 0) {
+    return xml('urlset', 'url', atlasWorlds.map(atlasPath));
+  }
   const pathsOf = SITEMAPS.get(name);
   return pathsOf ? xml('urlset', 'url', pathsOf(directory)) : null;
 }

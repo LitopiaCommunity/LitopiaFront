@@ -1,19 +1,23 @@
 import { testDirectory } from '../testing/archive/directory';
+import { LISTS } from '../testing/archive/views';
 import { ArchiveDirectory } from './archive-directory';
+import { atlasWorlds } from './atlas-worlds-loader';
 import { sitemapFile, sitemapIndex } from './sitemap';
 
 describe('sitemap', () => {
   const directory = testDirectory();
 
   function addressesOf(name: string): string[] {
-    const xml = sitemapFile(name, directory) ?? '';
-    return [...xml.matchAll(/<url><loc>(.*?)<\/loc><\/url>/g)].map(([, url]) => url);
+    const xml = sitemapFile(name, directory, ['s2', 's4']) ?? '';
+    return [...xml.matchAll(/<url><loc>(.*?)<\/loc><\/url>/g)].map(
+      ([, url]) => url,
+    );
   }
 
   it('liste un fichier par type de page, et chacun existe', () => {
-    const names = [...sitemapIndex().matchAll(/\/sitemaps\/(.*?)\.xml/g)].map(
-      ([, name]) => name,
-    );
+    const names = [
+      ...sitemapIndex(['s2', 's4']).matchAll(/\/sitemaps\/(.*?)\.xml/g),
+    ].map(([, name]) => name);
     expect(names).toEqual([
       'pages',
       'saisons',
@@ -22,6 +26,7 @@ describe('sitemap', () => {
       'lieux',
       'groupes',
       'membres',
+      'cartes',
     ]);
     for (const name of names) {
       expect(addressesOf(name).length, name).toBeGreaterThan(0);
@@ -33,7 +38,9 @@ describe('sitemap', () => {
     expect(addressesOf('evenements')).toContain(
       'https://litopia.fr/evenements/c011-a-qui-appartient-cette-ile',
     );
-    expect(addressesOf('membres')).toContain('https://litopia.fr/membre/dreidro');
+    expect(addressesOf('membres')).toContain(
+      'https://litopia.fr/membre/dreidro',
+    );
   });
 
   it('ne liste un monde qu’une fois, créatifs compris', () => {
@@ -44,7 +51,30 @@ describe('sitemap', () => {
     ]);
   });
 
+  it('ne liste que les mondes qui ont une carte', () => {
+    expect(addressesOf('cartes')).toEqual([
+      'https://litopia.fr/carte/s2',
+      'https://litopia.fr/carte/s4',
+    ]);
+    const [card] = LISTS.worlds;
+    expect(
+      atlasWorlds([
+        {
+          ...card,
+          id: 's4',
+          map: { season: 'litopia-s4', terrainOnly: false },
+        },
+        { ...card, id: 's5', map: null },
+        { ...card, id: 's7', map: { season: 'litopia-s7', terrainOnly: true } },
+        // Before the archive 0.10
+        { ...card, id: 's8' },
+      ]),
+    ).toEqual(['s4']);
+    expect(sitemapIndex([])).not.toContain('cartes');
+    expect(sitemapFile('cartes', directory, [])).toBeNull();
+  });
+
   it('refuse un nom inconnu', () => {
-    expect(sitemapFile('inconnu', new ArchiveDirectory([]))).toBeNull();
+    expect(sitemapFile('inconnu', new ArchiveDirectory([]), [])).toBeNull();
   });
 });

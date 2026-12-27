@@ -15,6 +15,7 @@ import {
 } from './src/app/archive/place-trees.service';
 import { SSR_RESPONSE, SsrResponse } from './src/app/utils/ssr-response';
 import { ArchiveDirectoryLoader } from './src/server/archive-directory-loader';
+import { AtlasWorldsLoader } from './src/server/atlas-worlds-loader';
 import { cleanPath } from './src/server/clean-path';
 import { PageCache, RenderedPage } from './src/server/page-cache';
 import { PlaceTreesLoader } from './src/server/place-trees-loader';
@@ -110,7 +111,10 @@ export function app(): express.Express {
   const archive = new ArchiveDirectoryLoader(archiveUrl, () => pages.clear());
   const placeTrees = new PlaceTreesLoader(archiveUrl, () => pages.clear());
   archive.start();
+  // It only changes the sitemap, that is never kept
+  const atlasWorlds = new AtlasWorldsLoader(archiveUrl, () => undefined);
   placeTrees.start();
+  atlasWorlds.start();
 
   // La table de types d'express 4 ne connaît pas .avif (servi sinon en application/octet-stream)
   express.static.mime.define({ 'image/avif': ['avif'] });
@@ -147,7 +151,10 @@ export function app(): express.Express {
         return;
       }
       const name = req.params['name'];
-      const sitemap = name ? sitemapFile(name, directory) : sitemapIndex();
+      const worlds = atlasWorlds.value ?? [];
+      const sitemap = name
+        ? sitemapFile(name, directory, worlds)
+        : sitemapIndex(worlds);
       if (sitemap) {
         res.type('application/xml').send(sitemap);
       } else {
