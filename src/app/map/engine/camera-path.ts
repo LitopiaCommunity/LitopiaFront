@@ -134,6 +134,60 @@ function orbitAngle(
     : angle;
 }
 
+/** In blocks: how high a long flight goes, whatever its length. Few mountains are taller. */
+const FLIGHT_HEIGHT = { perBlock: 0.3, least: 150, most: 500 };
+/** Half way, the camera looks at the ground it flies over. */
+const LOOKING_DOWN = 0.9;
+
+/** Where a camera of the engine stands, whichever way it is held. */
+export function eyeOfCamera({
+  mode,
+  position,
+  distance,
+  angle,
+  rotation,
+}: BluemapCamera): Point {
+  return mode === 'free'
+    ? position
+    : eyeOf({ ...position, distance, angle, rotation });
+}
+
+/** Over the mountains, and not through them: for a place far away on the same map. */
+export function flightOver(
+  from: BluemapCamera,
+  to: BluemapCamera,
+  duration: number,
+): CameraPath {
+  const start = eyeOfCamera(from);
+  const end = eyeOfCamera(to);
+  const length = Math.hypot(end.x - start.x, end.z - start.z);
+  const height = clamp(
+    length * FLIGHT_HEIGHT.perBlock,
+    FLIGHT_HEIGHT.least,
+    FLIGHT_HEIGHT.most,
+  );
+  const turn = shortestTurn(from.rotation, to.rotation);
+
+  return (elapsed) => {
+    const time = clamp(elapsed / duration, 0, 1);
+    const progress = time * time * (3 - 2 * time);
+    const between = (a: number, b: number) => a + (b - a) * progress;
+    const climb = Math.sin(Math.PI * progress);
+    const angle = between(from.angle, to.angle);
+    return {
+      mode: 'free',
+      position: {
+        x: between(start.x, end.x),
+        y: between(start.y, end.y) + height * climb,
+        z: between(start.z, end.z),
+      },
+      distance: 0,
+      angle: angle + (LOOKING_DOWN - angle) * climb * climb,
+      rotation: from.rotation + turn * progress,
+    };
+  };
+}
+
 /** x, y, z of the eye, distance, angle, rotation. */
 type Key = readonly number[];
 const ROTATION = 5;

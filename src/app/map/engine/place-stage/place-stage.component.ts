@@ -18,7 +18,7 @@ import {
   BluemapRendering,
 } from '@litopiacommunity/bluemap-angular';
 import { Motion } from '../../../motion/motion.service';
-import { targetOf } from '../camera-path';
+import { eyeOfCamera, flightOver, targetOf } from '../camera-path';
 import type { PlaceScene } from '../place-scene';
 
 /** In blocks. The relief is what weighs most, and a small view hardly shows what is far. */
@@ -35,6 +35,9 @@ const PATIENCE = 10_000;
 /** Then the map shows, even if tiles are still on their way: they arrive under the eyes of the visitor. */
 const WAIT_FOR_TILES = 3_000;
 const FLIGHT = 2_200;
+/** In blocks: farther, the flight goes over the mountains, and takes longer. */
+const FAR = 250;
+const LONG_FLIGHT = 4_000;
 
 /** Someone who explores looks at the ground in front of him, not at the sky. */
 const EXPLORING = { distance: 40, highestAngle: 1.3 };
@@ -204,11 +207,43 @@ export class PlaceStageComponent {
     }
   }
 
-  private fly(camera: BluemapCamera): Promise<void> {
-    return this.map().flyTo(camera, {
-      durationMs: this.motion.isAllowed() ? FLIGHT : 0,
+  private async fly(camera: BluemapCamera): Promise<void> {
+    const map = this.map();
+    const live = map.getLiveCamera();
+    const isMoving = this.motion.isAllowed();
+    if (isMoving && live && isFar(live, camera)) {
+      await this.flyOver(live, camera);
+      return;
+    }
+    await map.flyTo(camera, { durationMs: isMoving ? FLIGHT : 0 });
+  }
+
+  /** Never ends when another movement takes its place: that one has its own end. */
+  private flyOver(from: BluemapCamera, to: BluemapCamera): Promise<void> {
+    const map = this.map();
+    const { movement } = this;
+    const path = flightOver(from, to, LONG_FLIGHT);
+    return new Promise((resolve) => {
+      map.drive((elapsed) => {
+        if (elapsed < LONG_FLIGHT) {
+          return path(elapsed);
+        }
+        // Out of the frame that is being drawn
+        queueMicrotask(() => {
+          if (movement === this.movement) {
+            void map.flyTo(to, { durationMs: 0 }).then(resolve);
+          }
+        });
+        return null;
+      });
     });
   }
+}
+
+function isFar(from: BluemapCamera, to: BluemapCamera): boolean {
+  const start = eyeOfCamera(from);
+  const end = eyeOfCamera(to);
+  return Math.hypot(end.x - start.x, end.z - start.z) > FAR;
 }
 
 /** The free camera has no point to turn around: the one in front of it becomes that point. */

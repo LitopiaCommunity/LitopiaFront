@@ -167,14 +167,24 @@ describe('PlaceMapComponent', () => {
     await render();
     const embed = await open();
 
-    fixture.componentInstance.views.set([viewOf('ferme', 'litopia-s4', 300)]);
+    fixture.componentInstance.views.set([viewOf('ferme', 'litopia-s4', 100)]);
     fixture.detectChanges();
     await vi.waitFor(() => {
       fixture.detectChanges();
       expect(embed.flyTo).toHaveBeenCalled();
     });
-    expect(embed.flyTo.mock.calls[0][0].position?.x).toBe(300);
+    expect(embed.flyTo.mock.calls[0][0].position?.x).toBe(100);
     expect(map().classList).toContain('live');
+
+    // Far away, the camera is led over the mountains
+    const drives = embed.drive.mock.calls.length;
+    fixture.componentInstance.views.set([viewOf('port', 'litopia-s4', 5000)]);
+    fixture.detectChanges();
+    await vi.waitFor(() => {
+      fixture.detectChanges();
+      expect(embed.drive.mock.calls.length).toBeGreaterThan(drives);
+    });
+    expect(embed.flyTo).toHaveBeenCalledTimes(1);
 
     fixture.componentInstance.views.set([viewOf('tour', 'litopia-s2')]);
     fixture.detectChanges();

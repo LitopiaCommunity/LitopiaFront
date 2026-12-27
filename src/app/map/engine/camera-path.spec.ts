@@ -1,6 +1,8 @@
 import { Camera, CameraShot } from '../../apis/archive-api';
 import {
   eyeOf,
+  eyeOfCamera,
+  flightOver,
   orbitPath,
   pathOf,
   shotsPath,
@@ -88,6 +90,32 @@ describe('un tour du lieu', () => {
       expect(at(time).angle).toBeGreaterThanOrEqual(0.05);
       expect(at(time).angle).toBeLessThanOrEqual(Math.PI / 2);
     }
+  });
+});
+
+describe('un vol vers un lieu lointain', () => {
+  const from = toEngineCamera(POSE);
+  const to = toEngineCamera({ ...POSE, x: 3000, rotation: -3, angle: 1.9 });
+  const at = flightOver(from, to, 4000);
+
+  it('part et arrive exactement là où il faut', () => {
+    for (const [time, camera] of [
+      [0, from],
+      [4000, to],
+      // The engine can draw a frame a little late
+      [4020, to],
+    ] as const) {
+      const eye = eyeOfCamera(camera);
+      expect(at(time).position.x).toBeCloseTo(eye.x);
+      expect(at(time).position.y).toBeCloseTo(eye.y);
+      expect(at(time).position.z).toBeCloseTo(eye.z);
+      expect(at(time).angle).toBeCloseTo(camera.angle);
+    }
+  });
+
+  it('passe au-dessus des montagnes', () => {
+    expect(at(2000).position.y).toBeGreaterThan(500);
+    expect(at(2000).angle).toBeCloseTo(0.9);
   });
 });
 
