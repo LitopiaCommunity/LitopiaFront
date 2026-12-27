@@ -7,10 +7,16 @@ import { dirname, join, resolve } from 'node:path';
 import AppServerModule from './src/main.server';
 import { environment } from './src/environments/environment';
 import { SITE_URL } from './src/app/utils/seo.service';
+import { NO_TREE } from './src/app/archive/place-tree';
+import {
+  PLACE_TREES,
+  PLACE_TREES_PATH,
+} from './src/app/archive/place-trees.service';
 import { SSR_RESPONSE, SsrResponse } from './src/app/utils/ssr-response';
 import { ArchiveDirectoryLoader } from './src/server/archive-directory-loader';
 import { cleanPath } from './src/server/clean-path';
 import { PageCache, RenderedPage } from './src/server/page-cache';
+import { PlaceTreesLoader } from './src/server/place-trees-loader';
 import { isFichePath, resolveRedirect } from './src/server/redirects';
 import { sitemapFile, sitemapIndex } from './src/server/sitemap';
 
@@ -56,7 +62,10 @@ const commonEngine = new CommonEngine({
 });
 
 /** The page is the same for everyone: it depends neither on the host asked nor on the query. */
-async function renderPage(path: string): Promise<RenderedPage> {
+async function renderPage(
+  path: string,
+  placeTrees: PlaceTreesLoader,
+): Promise<RenderedPage> {
   let status = 200;
   let isComplete = true;
   const response: SsrResponse = {
@@ -72,6 +81,11 @@ async function renderPage(path: string): Promise<RenderedPage> {
     providers: [
       { provide: APP_BASE_HREF, useValue: '' },
       { provide: SSR_RESPONSE, useValue: response },
+      {
+        provide: PLACE_TREES,
+        useValue: async (world: string) =>
+          (await placeTrees.treeOf(world)) ?? NO_TREE,
+      },
     ],
   });
   return {
@@ -84,12 +98,12 @@ async function renderPage(path: string): Promise<RenderedPage> {
 // The Express app is exported so that it can be used by serverless Functions.
 export function app(): express.Express {
   const server = express();
-  const pages = new PageCache(renderPage);
-  const archive = new ArchiveDirectoryLoader(
-    getApiBasePath() + '/api/archive/v1',
-    () => pages.clear(),
-  );
+  const archiveUrl = getApiBasePath() + '/api/archive/v1';
+  const pages = new PageCache((path) => renderPage(path, placeTrees));
+  const archive = new ArchiveDirectoryLoader(archiveUrl, () => pages.clear());
+  const placeTrees = new PlaceTreesLoader(archiveUrl, () => pages.clear());
   archive.start();
+  placeTrees.start();
 
   // La table de types d'express 4 ne connaît pas .avif (servi sinon en application/octet-stream)
   express.static.mime.define({ 'image/avif': ['avif'] });
@@ -134,6 +148,16 @@ export function app(): express.Express {
       }
     },
   );
+
+  // Which place holds which, for a page that the browser opens by itself
+  server.get(`${PLACE_TREES_PATH}/:world.json`, async (req, res) => {
+    const tree = await placeTrees.treeOf(req.params['world']);
+    if (tree) {
+      res.set('Cache-Control', 'public, max-age=300').json(tree);
+    } else {
+      res.status(503).set('Retry-After', RETRY_AFTER).end();
+    }
+  });
 
   // Serve static files from /browser
   server.get(
