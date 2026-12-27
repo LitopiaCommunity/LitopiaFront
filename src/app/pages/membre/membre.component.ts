@@ -7,6 +7,7 @@ import {
   PLATFORM_ID,
 } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
+import { Router } from '@angular/router';
 import {
   catchError,
   combineLatest,
@@ -38,7 +39,7 @@ import { figure } from '../../archive/components/infobox/figure';
 import { siteDate } from '../../archive/dates';
 import { hasPlayerFacts, playerSentence } from '../../archive/fact-sentence';
 import { playerSeo } from '../../archive/fiche-seo';
-import { galleryOf } from '../../archive/gallery-order';
+import { galleryOf, openingFirst } from '../../archive/gallery-order';
 import { formatNumber } from '../../archive/french-text';
 import { countAt, Level, levelCountsOf } from '../../archive/level';
 import { refsOf, refTable } from '../../archive/refs';
@@ -112,6 +113,7 @@ const WELL_KNOWN_FROM = 3;
 })
 export class MembreComponent {
   private readonly members = inject(MemberViewService);
+  private readonly router = inject(Router);
   private readonly auth = inject(AuthenticationService);
   private readonly setPageStatus = injectPageStatus();
   private readonly doNotKeepPage = injectDoNotKeepPage();
@@ -203,6 +205,15 @@ export class MembreComponent {
   });
 
   protected readonly formatNumber = formatNumber;
+
+  /** In the timeline, that then only keeps them. */
+  protected showEssentials() {
+    this.level.set('essentiel');
+    void this.router.navigate([], {
+      fragment: 'chronologie',
+      queryParamsHandling: 'preserve',
+    });
+  }
 }
 
 function ficheOf(page: PlayerPage) {
@@ -223,7 +234,7 @@ function ficheOf(page: PlayerPage) {
   };
   const pictures = openingFirst(
     page.media,
-    places.built.map(({ thumb }) => thumb),
+    openingOf(page.media, places.built),
   );
   const gallery = galleryOf(page.media, [
     pictures[0]?.thumb,
@@ -328,16 +339,15 @@ function playerFacts(
   return facts.filter(({ text, fiches }) => text || fiches?.length);
 }
 
-/** The images, the one that opens the page first: the best one of what he built, if there is one. */
-function openingFirst(
+/** The best picture of what he built, if there is one, opens the page. */
+function openingOf(
   media: readonly Media[],
-  buildings: readonly (string | null)[],
-): Media[] {
-  const images = media.filter(({ kind }) => kind === 'image');
-  const opening = images.find(
-    ({ thumb }) => thumb && buildings.includes(thumb),
+  built: readonly FicheRef[],
+): Media | undefined {
+  return media.find(
+    (image) =>
+      image.kind === 'image' &&
+      image.thumb &&
+      built.some(({ thumb }) => thumb === image.thumb),
   );
-  return opening
-    ? [opening, ...images.filter((image) => image !== opening)]
-    : images;
 }

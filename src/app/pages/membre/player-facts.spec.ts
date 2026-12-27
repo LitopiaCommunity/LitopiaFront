@@ -94,7 +94,7 @@ describe('l’ancienneté d’un joueur', () => {
       event(null, 'season'),
     ])!;
     expect(tenure.since).toBe('2015');
-    expect(tenure.length).toBe('11,6 ans');
+    expect(tenure.length).toBe('environ 11 ans');
     expect(tenure.years.length).toBe(12);
     expect(tenure.years[1]).toEqual({
       year: 2016,
@@ -105,6 +105,27 @@ describe('l’ancienneté d’un joueur', () => {
       year: 2020,
       eventCount: 2,
       season: 's4',
+    });
+  });
+
+  it('commence à sa première saison, même si rien ne la date', () => {
+    const player = {
+      seasons: ['s5', 's6'] as SeasonId[],
+      playedSeasons: [],
+    };
+    const events = [
+      event('2022-11-13', 'day', 's6'),
+      event('2024-12-01', 'day', 's8'),
+      event(null, 'season', 's5'),
+    ];
+    expect(tenureOf(player, events)).toMatchObject({
+      since: 'la saison 5',
+      length: 'plus de 2 ans',
+    });
+    expect(tenureOf(player, events.slice(0, 1))).toMatchObject({
+      since: 'la saison 5',
+      length: null,
+      isOneSeason: false,
     });
   });
 
@@ -163,6 +184,19 @@ describe('les grands moments d’un joueur', () => {
       ],
     );
     expect(idsOf(events)).toEqual(['s1', 's4', 's6', 's8']);
+  });
+
+  it('sont tous essentiels, dès qu’il y en a assez avec une image', () => {
+    const events = ['s1', 's2', 's4', 's5'].flatMap((season) => [
+      event(`${season}-important`, season, 2, 'image'),
+      event(season, season, 1, 'image'),
+    ]);
+    expect(idsOf([event('s0', 'kraftopia', 2, 'image'), ...events])).toEqual([
+      's1',
+      's2',
+      's4',
+      's5',
+    ]);
   });
 
   it('se complètent dans la même saison, sans les détails', () => {

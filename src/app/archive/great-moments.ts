@@ -1,16 +1,22 @@
 import { EventCard } from '../apis/archive-api';
 
 const MAX_MOMENTS = 4;
+const ESSENTIAL = 1;
 /** Essential, or important. */
 const LAST_LEVEL = 2;
 
 /**
  * The few events of a player or a group that are worth a large picture, by date. They are taken from as
- * many seasons as possible, from the first one to the last one, so that they tell a whole life.
+ * many seasons as possible, from the first one to the last one, so that they tell a whole life. All essential,
+ * when enough of those have a picture.
  */
 export function greatMoments(events: readonly EventCard[]): EventCard[] {
+  const essentials = events.filter(
+    ({ level, thumb }) => level === ESSENTIAL && thumb,
+  );
+  const lastLevel = essentials.length < MAX_MOMENTS ? LAST_LEVEL : ESSENTIAL;
   const candidates = events
-    .filter(({ level }) => level <= LAST_LEVEL)
+    .filter(({ level }) => level <= lastLevel)
     .sort((a, b) => rank(a) - rank(b));
   const bestOfSeasons = candidates.filter(
     ({ season }, index) =>

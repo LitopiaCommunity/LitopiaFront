@@ -83,6 +83,11 @@
           </p>
         }
         <app-moment-list [events]="fiche.moments" />
+        @if (fiche.hasLevels && fiche.essentialCount > fiche.moments.length) {
+          <button type="button" class="essentials" (click)="showEssentials()">
+            Voir les {{ fiche.essentialCount }} événements essentiels
+          </button>
+        }
       </app-fiche-section>
     }
     @if (fiche.timeline.length > 0) {

@@ -5,8 +5,11 @@ import {
   SeasonId,
 } from '../../apis/archive-api';
 import { formatDate } from '../../archive/dates';
+import { theWorld } from '../../archive/labels';
+import { SEASON_COLORS } from '../../archive/season-colors';
 
 const YEAR = 365.25 * 24 * 60 * 60 * 1000;
+const SEASONS = Object.keys(SEASON_COLORS) as SeasonId[];
 
 /** What the archive tells of a player in one year. */
 export interface TenureYear {
@@ -18,9 +21,9 @@ export interface TenureYear {
 
 /** How long a player has been in the archive, from the first trace of him to the last one. */
 export interface Tenure {
-  /** « 2015 », « le 25 août 2020 » */
+  /** « 2015 », « le 25 août 2020 », « la saison 5 » when nothing dates his first one */
   since: string;
-  /** « 11,6 ans » ; null for less than a year. */
+  /** « 11,6 ans », « environ 11 ans », « plus de 3 ans »; null for less than a year. */
   length: string | null;
   /** All his time was in a single season, of less than a year. */
   isOneSeason: boolean;
@@ -46,11 +49,10 @@ export function tenureOf(
   }
   const [first] = traces;
   const last = traces[traces.length - 1];
-  const length = yearsLabel(
-    (Date.parse(last.date) - Date.parse(first.date)) / YEAR,
-  );
+  const undated = undatedStart(player.seasons, traces);
+  const length = lengthLabel(first, last, undated !== null);
   return {
-    since: sinceLabel(first),
+    since: undated ? theWorld(undated, undated) : sinceLabel(first),
     length,
     isOneSeason: !length && player.seasons.length === 1,
     years: yearsOf(yearOf(first.date), yearOf(last.date), traces, events),
@@ -76,12 +78,45 @@ export function recordYear(
     : null;
 }
 
+/** His first season, when the first trace of him only comes in a later one. */
+function undatedStart(
+  seasons: readonly SeasonId[],
+  traces: readonly Trace[],
+): SeasonId | null {
+  const first = SEASONS.find((season) => seasons.includes(season));
+  if (!first) {
+    return null;
+  }
+  const isLater = ({ season }: Trace) =>
+    SEASONS.indexOf(season) > SEASONS.indexOf(first);
+  return traces.every(isLater) ? first : null;
+}
+
+/** No more precise than the two traces. `isLonger`: he was there before the first one. */
+function lengthLabel(
+  first: Trace,
+  last: Trace,
+  isLonger: boolean,
+): string | null {
+  const years = (instantOf(last) - instantOf(first)) / YEAR;
+  if (isLonger) {
+    return yearsLabel(Math.floor(years), 'plus de ');
+  }
+  return first.precision === 'year' || last.precision === 'year'
+    ? yearsLabel(Math.round(years), 'environ ')
+    : yearsLabel(Math.round(years * 10) / 10);
+}
+
+/** The middle of the year, when nothing more is known. */
+function instantOf({ date, precision }: Trace): number {
+  return Date.parse(date) + (precision === 'year' ? YEAR / 2 : 0);
+}
+
 /** « 11,6 ans », « 1,5 an » : in French, the plural starts at two. */
-function yearsLabel(years: number): string | null {
-  const rounded = Math.round(years * 10) / 10;
-  return rounded < 1
+function yearsLabel(years: number, before = ''): string | null {
+  return years < 1
     ? null
-    : `${rounded.toLocaleString('fr-FR')} ${rounded < 2 ? 'an' : 'ans'}`;
+    : `${before}${years.toLocaleString('fr-FR')} ${years < 2 ? 'an' : 'ans'}`;
 }
 
 function sinceLabel({ date, precision }: Trace): string {

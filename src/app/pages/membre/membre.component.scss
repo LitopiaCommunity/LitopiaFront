@@ -1,3 +1,11 @@
+@use "src/app/archive/surfaces" as surfaces;
+
+.essentials {
+  @include surfaces.pill-button;
+
+  margin-top: 1.25rem;
+}
+
 .anecdote {
   margin-top: 1.25rem;
 }
