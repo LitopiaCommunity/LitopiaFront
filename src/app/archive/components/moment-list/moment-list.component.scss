@@ -10,6 +10,7 @@ h3 {
 
 ol {
   display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1.25rem;
 }
 
@@ -20,8 +21,13 @@ li {
   --image-radius: 0;
 
   display: flex;
+  grid-column: 1 / -1;
   position: relative;
   overflow: hidden;
+
+  &.half {
+    grid-column: auto;
+  }
 }
 
 // One picture on the left, the next one on the right
@@ -48,6 +54,20 @@ app-archive-image {
   margin: 1.25rem 1.75rem;
   padding-left: 1.25rem;
   border-left: 3px solid var(--season-color);
+}
+
+// Alone on its row without a picture: the title on the left, the summary on the right
+@media screen and (min-width: 751px) {
+  li:not(.pictured, .half) .text {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    column-gap: 2rem;
+    max-width: none;
+
+    .summary {
+      grid-area: 1 / 2 / 3;
+    }
+  }
 }
 
 .date {
@@ -99,6 +119,7 @@ li:hover .more {
 
 @media screen and (max-width: 750px) {
   ol {
+    grid-template-columns: minmax(0, 1fr);
     gap: 1rem;
   }
 

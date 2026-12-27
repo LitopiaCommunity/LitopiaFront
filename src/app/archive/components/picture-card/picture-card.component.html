@@ -5,10 +5,10 @@
     [icon]="fiche().type"
   />
   <div class="text">
-    <span class="detail">{{ withNoBreakSpaces(detail()) }}</span>
+    <span class="detail">{{ typeset(detail()) }}</span>
     <app-fiche-link class="stretched" [fiche]="fiche()" [preview]="false" />
     @if (summary(); as text) {
-      <p>{{ withNoBreakSpaces(text) }}</p>
+      <p>{{ typeset(text) }}</p>
     }
   </div>
 </div>

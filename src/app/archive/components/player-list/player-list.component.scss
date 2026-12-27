@@ -36,7 +36,7 @@ input {
 
 ul {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
   gap: 0.5rem;
   margin: 0;
   padding: 0;
@@ -49,12 +49,12 @@ li {
 
   display: flex;
   align-items: center;
-  gap: 0.4rem;
+  gap: 0.6rem;
   position: relative;
   min-height: 44px;
-  padding: 0.25rem 0.4rem;
-  // So that the longest names, of 16 letters, hold on one line
-  font-size: 0.8rem;
+  padding: 0.4rem 0.6rem;
+  font-size: 0.95rem;
+  font-weight: 600;
   letter-spacing: 0;
   line-height: 1.2;
   overflow-wrap: anywhere;
@@ -65,8 +65,8 @@ li {
 }
 
 app-player-head {
-  flex: 0 0 2rem;
-  height: 2rem;
+  flex: 0 0 2.5rem;
+  height: 2.5rem;
   font-size: 1rem;
 }
 
@@ -79,15 +79,24 @@ button {
 @media screen and (max-width: 750px) {
   ul {
     grid-template-columns: 1fr 1fr;
+    gap: 0.4rem 0.25rem;
   }
 
   li {
-    gap: 0.4rem;
-    padding: 0.25rem;
+    gap: 0.25rem;
+    padding: 0.25rem 0.15rem;
+    // So that the longest names, of 16 letters, hold on one line
+    font-size: 0.78rem;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+
+    &.folded-on-phone {
+      display: none;
+    }
   }
 
   app-player-head {
-    flex-basis: 1.75rem;
-    height: 1.75rem;
+    flex-basis: 1.35rem;
+    height: 1.35rem;
   }
 }

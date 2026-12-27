@@ -1,16 +1,15 @@
 @if (cover(); as media) {
   @if (!failed()) {
     <img
-      class="thumbnail"
-      [class.waiting]="wantsOriginal()"
       [src]="archiveFile(media.thumb ?? media.src)"
-      [alt]="media.caption ?? ''"
+      [alt]="typeset(media.caption ?? '')"
       fetchpriority="high"
       referrerpolicy="no-referrer"
       (appImageError)="failed.set(true)"
     />
   }
   @if (wantsOriginal()) {
+    <!-- Invisible until it is loaded: if it never comes, the thumbnail stays -->
     <img
       class="original"
       [class.loaded]="originalLoaded()"
@@ -23,7 +22,7 @@
   }
   <a
     [href]="archiveFile(media.src)"
-    [title]="media.caption ?? ''"
+    [title]="typeset(media.caption ?? '')"
     (click)="open($event, images(), 0)"
   >
     Voir l’image

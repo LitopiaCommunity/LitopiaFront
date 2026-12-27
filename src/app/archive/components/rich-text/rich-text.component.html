@@ -3,7 +3,7 @@
   @for (node of nodes; track $index) {
     @switch (node.kind) {
       @case ("text") {
-        <ng-container>{{ withNoBreakSpaces(node.text) }}</ng-container>
+        <ng-container>{{ typeset(node.text) }}</ng-container>
       }
       @case ("code") {
         <code>{{ node.text }}</code>

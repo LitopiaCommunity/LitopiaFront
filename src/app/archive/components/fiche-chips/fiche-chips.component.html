@@ -1,0 +1,10 @@
+<ul>
+  @for (fiche of fiches(); track fiche.id) {
+    <li [class.folded-on-phone]="isFolded() && $index >= maxOnPhone">
+      <app-fiche-link class="stretched" [fiche]="fiche" />
+    </li>
+  }
+</ul>
+@if (isFolded()) {
+  <button type="button" (click)="unfold(expanded)">{{ showAll() }}</button>
+}

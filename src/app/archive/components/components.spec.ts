@@ -11,10 +11,12 @@ import { BannerImageComponent } from './banner-image/banner-image.component';
 import { CitedInComponent } from './cited-in/cited-in.component';
 import { CoverImageComponent } from './cover-image/cover-image.component';
 import { EventListComponent } from './event-list/event-list.component';
+import { FicheChipsComponent } from './fiche-chips/fiche-chips.component';
 import { FicheLayoutComponent } from './fiche-layout/fiche-layout.component';
 import { FicheSectionComponent } from './fiche-section/fiche-section.component';
 import { GalleryComponent } from './gallery/gallery.component';
 import { InfoboxComponent } from './infobox/infobox.component';
+import { MomentListComponent } from './moment-list/moment-list.component';
 import { PlayerHeadComponent } from './player-head/player-head.component';
 import { PlayerListComponent } from './player-list/player-list.component';
 import { PreviousNextComponent } from './previous-next/previous-next.component';
@@ -54,7 +56,7 @@ describe('EventListComponent', () => {
     );
     expect(element.querySelectorAll('details li').length).toBe(others);
     expect(texts(element, 'summary')).toEqual([
-      `Et aussi ${others} événements`,
+      `Voir les ${others} autres événements`,
     ]);
 
     fixture.componentRef.setInput('level', 'tout');
@@ -68,6 +70,15 @@ describe('EventListComponent', () => {
     expect(element.querySelectorAll('.timeline li').length).toBe(events.length);
     expect(element.querySelectorAll('.text p').length).toBe(0);
     expect(element.querySelector('app-archive-image')).toBeNull();
+  });
+
+  it('peut n’en montrer que les premiers, à tous les niveaux', () => {
+    const { events } = SEASONS.rich;
+    const { element } = render(EventListComponent, { events, max: 12 });
+    expect(element.querySelectorAll('.timeline li').length).toBe(12);
+    expect(element.querySelectorAll('details li').length).toBe(
+      events.length - 12,
+    );
   });
 
   it('nomme les saisons quand il y en a plusieurs', () => {
@@ -275,10 +286,13 @@ describe('les images', () => {
     const folded = () => element.querySelectorAll('li.folded').length;
     expect(folded()).toBe(media.length - 8);
 
+    document.body.append(element);
     element.querySelector('button')!.click();
-    fixture.detectChanges();
+    fixture.autoDetectChanges();
     expect(folded()).toBe(0);
     expect(element.querySelector('button')).toBeNull();
+    expect(document.activeElement).toBe(element.querySelectorAll('a')[8]);
+    element.remove();
   });
 
   it('disent quand la galerie n’en montre qu’une partie', () => {
@@ -317,11 +331,21 @@ class TestFicheComponent {
 }
 
 describe('BannerImageComponent', () => {
-  it('montre la vignette, puis l’original une fois chargé', () => {
-    const { media } = SEASONS.rich;
+  const { media } = SEASONS.rich;
+
+  /** jsdom has no matchMedia of its own: a computer, or a phone. */
+  function renderOn(device: 'computer' | 'phone') {
+    vi.spyOn(window, 'matchMedia').mockReturnValue({
+      matches: device === 'computer',
+    } as MediaQueryList);
     const { fixture, element } = render(BannerImageComponent, { media });
     fixture.autoDetectChanges();
-    const [thumbnail, original] = element.querySelectorAll('img');
+    return { fixture, images: [...element.querySelectorAll('img')] };
+  }
+
+  it('montre la vignette, puis l’original une fois chargé', () => {
+    const { fixture, images } = renderOn('computer');
+    const [thumbnail, original] = images;
     expect(thumbnail.src).toContain(media[0].thumb);
     expect(original.src).toContain(media[0].src);
     expect(original.classList).not.toContain('loaded');
@@ -331,19 +355,78 @@ describe('BannerImageComponent', () => {
     expect(original.classList).toContain('loaded');
   });
 
-  it('garde la vignette sur téléphone', () => {
-    const { innerWidth } = window;
-    window.innerWidth = 375;
-    const { media } = SEASONS.rich;
-    const { fixture, element } = render(BannerImageComponent, { media });
-    fixture.autoDetectChanges();
-    window.innerWidth = innerWidth;
-    expect(element.querySelectorAll('img').length).toBe(1);
+  it('garde la vignette quand l’original ne vient pas', () => {
+    const { fixture, images } = renderOn('computer');
+    const [thumbnail, original] = images;
+    original.dispatchEvent(new Event('error'));
+    fixture.detectChanges();
+    expect(thumbnail.isConnected).toBe(true);
+    expect(original.classList).not.toContain('loaded');
+  });
+
+  it('garde la vignette sur téléphone et sur tablette', () => {
+    expect(renderOn('phone').images.length).toBe(1);
   });
 
   it('n’a rien à montrer sans image', () => {
     const { element } = render(BannerImageComponent, { media: [] });
     expect(element.querySelector('img, a')).toBeNull();
+  });
+});
+
+describe('MomentListComponent', () => {
+  const card = (id: string, thumb: string | null) => ({
+    ...SEASONS.rich.events[0],
+    id,
+    thumb,
+  });
+
+  it('met côte à côte deux moments sans image qui se suivent', () => {
+    const thumbs = [null, 'a', null, null, null, 'b'];
+    const { element } = render(MomentListComponent, {
+      events: thumbs.map((thumb, index) => card(`${index}`, thumb)),
+    });
+    const halves = [...element.querySelectorAll('li')].map((item) =>
+      item.classList.contains('half'),
+    );
+    expect(halves).toEqual([false, false, true, true, false, false]);
+  });
+
+  it('montre en entier un portrait ou un logo', () => {
+    const { fixture, element } = render(MomentListComponent, {
+      events: [card('1', 'a')],
+    });
+    const image = element.querySelector('img')!;
+    const load = (naturalWidth: number, naturalHeight: number) => {
+      Object.defineProperties(image, {
+        naturalWidth: { value: naturalWidth, configurable: true },
+        naturalHeight: { value: naturalHeight, configurable: true },
+      });
+      image.dispatchEvent(new Event('load'));
+      fixture.detectChanges();
+      return image.classList.contains('whole');
+    };
+    expect(load(236, 420)).toBe(true);
+    expect(load(420, 106)).toBe(true);
+    expect(load(420, 224)).toBe(false);
+  });
+});
+
+describe('FicheChipsComponent', () => {
+  it('propose de tout voir quand la liste est longue', () => {
+    const fiches = refsOf(SEASONS.rich.groups, refTable(SEASONS.rich.refs));
+    const { fixture, element } = render(FicheChipsComponent, {
+      fiches,
+      showAll: 'Voir les 32 groupes',
+    });
+    const folded = () => element.querySelectorAll('.folded-on-phone').length;
+    expect(folded()).toBe(fiches.length - 8);
+    expect(texts(element, 'button')).toEqual(['Voir les 32 groupes']);
+
+    element.querySelector('button')!.click();
+    fixture.detectChanges();
+    expect(folded()).toBe(0);
+    expect(element.querySelector('button')).toBeNull();
   });
 });
 

@@ -45,6 +45,7 @@ Avec le site construit : `API_BASE_PATH=http://localhost:4341 npm run serve:ssr`
 - **Le style des fiches se règle à deux endroits** : les couleurs dans `src/styles.scss` (`card-soft`, `card-shadow`, `gold`, `link-…`), les formes (panneau, carte, bouton, texte sur une image) dans `src/app/archive/_surfaces.scss`.
 - Avec `[banner]`, une fiche s'ouvre sur une grande image et ses sections prennent toute la largeur. Sans lui, l'infobox et le sommaire restent à droite.
 - Un lien ouvre un aperçu au survol et au clavier s'il reçoit une `FicheRef` entière : `<app-fiche-link [fiche]="ref" />`, ou `[appFichePreview]="ref"` sur un `<a>`.
+- Un texte court de l'archive passe par `typeset()` : apostrophes courbes et espaces insécables.
 - Une adresse s'écrit avec `fichePath()`, un texte de l'archive s'affiche avec `<app-rich-text>`.
 - De vraies vues, une riche et une pauvre par type, sont dans `src/testing/archive/views.ts` pour les tests.
 

@@ -2,6 +2,7 @@
   [routerLink]="path()"
   [appFichePreview]="previewed()"
   [attr.data-type]="fiche().type"
-  [attr.title]="typeLabel()"
-  ><ng-content>{{ withNoBreakSpaces(fiche().name) }}</ng-content></a
+  [attr.title]="previewed() ? null : typeLabel()"
+  [attr.aria-description]="previewed() ? typeLabel() : null"
+  ><ng-content>{{ typeset(fiche().name) }}</ng-content></a
 >

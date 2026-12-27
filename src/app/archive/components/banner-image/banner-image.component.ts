@@ -8,16 +8,17 @@ import {
 } from '@angular/core';
 import { Media } from '../../../apis/archive-api';
 import { injectArchiveFile } from '../../archive-file';
+import { typeset } from '../../french-text';
 import { ImageErrorDirective } from '../archive-image/image-error.directive';
 import { injectGalleryOpener } from '../gallery/open-gallery';
 
-/** Up to this width, in pixels, the thumbnail is enough. */
-const PHONE_WIDTH = 750;
+/** A computer. Phones and tablets, even held sideways, keep the thumbnail. */
+const COMPUTER = '(min-width: 751px) and (hover: hover) and (pointer: fine)';
 
 /**
  * The large picture that opens a fiche. The archive only has thumbnails of 420 px and originals of
- * several megabytes: the thumbnail comes first, blurred, and the original takes its place once it is
- * loaded. Never on a phone, nor for a visitor who saves his data.
+ * several megabytes: the thumbnail comes first, and the original takes its place once it is loaded.
+ * Only on a computer, and not for a visitor who saves his data.
  */
 @Component({
   selector: 'app-banner-image',
@@ -48,11 +49,12 @@ export class BannerImageComponent {
 
   protected readonly archiveFile = injectArchiveFile();
   protected readonly open = injectGalleryOpener();
+  protected readonly typeset = typeset;
 
   constructor() {
     afterNextRender(() =>
       this.wantsOriginal.set(
-        window.innerWidth > PHONE_WIDTH && !savesData(navigator),
+        window.matchMedia(COMPUTER).matches && !savesData(navigator),
       ),
     );
   }

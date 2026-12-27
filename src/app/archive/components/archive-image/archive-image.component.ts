@@ -1,9 +1,20 @@
-import { Component, computed, input, linkedSignal } from '@angular/core';
+import {
+  afterNextRender,
+  Component,
+  computed,
+  ElementRef,
+  input,
+  linkedSignal,
+  viewChild,
+} from '@angular/core';
 import { FicheType, PlaceSeason } from '../../../apis/archive-api';
 import { injectArchiveFile } from '../../archive-file';
 import { SEASON_COLORS } from '../../season-colors';
 import { TypeIconComponent } from '../type-icon/type-icon.component';
 import { ImageErrorDirective } from './image-error.directive';
+
+/** A picture that would lose more than this part of itself in its frame is shown whole. */
+const MAX_CUT = 0.3;
 
 /**
  * An image of the archive. Its room is kept while it loads. Without an image, or if it cannot be
@@ -29,12 +40,18 @@ export class ArchiveImageComponent {
   /** Instead of words, in a card that already has a name: the icon of its type. */
   readonly icon = input<FicheType | null>(null);
   readonly season = input<PlaceSeason | null>(null);
+  /** For a large picture: shows a portrait or a logo whole, rather than cut to fill the frame. */
+  readonly neverMuchCut = input(false);
 
   private readonly archiveFile = injectArchiveFile();
 
   readonly failed = linkedSignal({
     source: this.path,
     computation: (path) => path === null,
+  });
+  readonly whole = linkedSignal({
+    source: this.path,
+    computation: () => false,
   });
   readonly src = computed(() => this.archiveFile(this.path() ?? ''));
   readonly ratio = computed(() => {
@@ -46,4 +63,26 @@ export class ArchiveImageComponent {
     const season = this.season();
     return season && SEASON_COLORS[season];
   });
+
+  private readonly image = viewChild<ElementRef<HTMLImageElement>>('image');
+
+  constructor() {
+    // An image of the server can be there before Angular listens to it
+    afterNextRender(() => {
+      const image = this.image()?.nativeElement;
+      if (image?.complete) {
+        this.onLoad(image);
+      }
+    });
+  }
+
+  /** The archive often does not know the size of an image: it is read once loaded. */
+  protected onLoad({ naturalWidth, naturalHeight }: HTMLImageElement) {
+    const width = this.width();
+    const height = this.height();
+    if (this.neverMuchCut() && naturalWidth && width && height) {
+      const ratio = naturalWidth / naturalHeight / (width / height);
+      this.whole.set(Math.min(ratio, 1 / ratio) < 1 - MAX_CUT);
+    }
+  }
 }

@@ -2,9 +2,9 @@
   @if (kicker()) {
     <app-badge [tone]="tone()">{{ kicker() }}</app-badge>
   }
-  <h1>{{ title() }}</h1>
+  <h1>{{ typeset(title()) }}</h1>
   @if (subtitle(); as text) {
-    <p class="subtitle">{{ withNoBreakSpaces(text) }}</p>
+    <p class="subtitle">{{ typeset(text) }}</p>
   }
 </ng-template>
 
@@ -36,11 +36,11 @@
       <header><ng-container [ngTemplateOutlet]="heading" /></header>
     }
     @if (lead(); as text) {
-      <p class="lead">{{ withNoBreakSpaces(text) }}</p>
+      <p class="lead">{{ typeset(text) }}</p>
     }
     <ng-content select="[ficheIntro]" />
     @if (sentence(); as text) {
-      <p class="sentence">{{ withNoBreakSpaces(text) }}</p>
+      <p class="sentence">{{ typeset(text) }}</p>
     }
   </div>
 

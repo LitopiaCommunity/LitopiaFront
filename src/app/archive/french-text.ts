@@ -59,13 +59,20 @@ export function quoted(name: string): string {
   return `«${NO_BREAK_SPACE}${inner}${NO_BREAK_SPACE}»`;
 }
 
-/** Never ends a line inside « 5 000 » or « 28 juin 2020 », after « or before a mark that takes a space (» : ; ! ?). */
-export function withNoBreakSpaces(text: string): string {
-  return text
-    .replace(/« /g, `«${NO_BREAK_SPACE}`)
-    .replace(/ (?=[»:;!?])/g, NO_BREAK_SPACE)
-    .replace(/(?<=\d) (?=\d{3}(?!\d))/g, NO_BREAK_SPACE)
-    .replace(SPACES_OF_DATES, NO_BREAK_SPACE);
+/**
+ * A text of the archive as it is printed in French: curved apostrophes, and no line that ends inside
+ * « 5 000 » or « 28 juin 2020 », after « or before a mark that takes a space (» : ; ! ?).
+ */
+export function typeset(text: string): string {
+  return (
+    text
+      // At the end too: the next word can be a link
+      .replace(/(?<=\p{L})'(?=[\p{L}\p{N}«]|$)/gu, '’')
+      .replace(/« /g, `«${NO_BREAK_SPACE}`)
+      .replace(/ (?=[»:;!?])/g, NO_BREAK_SPACE)
+      .replace(/(?<=\d) (?=\d{3}(?!\d))/g, NO_BREAK_SPACE)
+      .replace(SPACES_OF_DATES, NO_BREAK_SPACE)
+  );
 }
 
 /** The text of a Markdown story, without its links nor its formatting. */

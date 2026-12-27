@@ -19,6 +19,16 @@ $radius: 10px;
   background-color: var(--litopia-card-soft);
 }
 
+/// The shadow of what floats over the page: a preview, an open menu.
+$floating-shadow: 0 14px 36px rgb(0 0 0 / 40%);
+
+/// In the place of a picture: the colour of the season, softened.
+$no-picture: color-mix(
+  in srgb,
+  var(--season-color, #b6c2b6) 35%,
+  var(--litopia-card)
+);
+
 /// For a card that is a link: it comes forward under the mouse.
 @mixin lifted-on-hover {
   transition:
@@ -33,17 +43,18 @@ $radius: 10px;
 
 /// A button, or a link that looks like one: « Voir les 95 joueurs ».
 @mixin pill-button {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
   box-sizing: border-box;
   min-height: 44px;
-  padding: 0 1.5rem;
+  padding: 0.4rem 1.5rem;
   border: 1px solid var(--litopia-outline);
   border-radius: 22px;
   background: transparent;
   color: var(--litopia-text);
   font: inherit;
   font-weight: 500;
-  line-height: 42px;
+  line-height: 1.4;
   text-decoration: none;
   cursor: pointer;
 
@@ -58,6 +69,7 @@ $radius: 10px;
   --litopia-text-soft: rgb(254 254 254 / 85%);
   --litopia-outline: rgb(254 254 254 / 45%);
   --litopia-gold: #f0b44c;
+  --badge-background: #{veil(80%)};
   --litopia-link-player: #fefefe;
   --litopia-link-group: #fefefe;
   --litopia-link-place: #fefefe;

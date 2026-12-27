@@ -11,7 +11,7 @@
   max-width: 100%;
   overflow: hidden;
   border-color: var(--litopia-outline);
-  box-shadow: 0 14px 36px rgb(0 0 0 / 40%);
+  box-shadow: surfaces.$floating-shadow;
   color: var(--litopia-text);
   font-size: 0.9rem;
   line-height: 1.5;

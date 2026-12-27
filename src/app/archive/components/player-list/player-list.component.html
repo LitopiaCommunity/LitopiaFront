@@ -14,14 +14,17 @@
 }
 <ul>
   @for (player of found(); track player.id) {
-    <li [class.folded]="isFolded() && $index >= maxShown">
+    <li
+      [class.folded]="isFolded() && $index >= maxShown"
+      [class.folded-on-phone]="isFolded() && $index >= maxOnPhone"
+    >
       <app-player-head [name]="player.name" [mcUuid]="player.mcUuid" />
       <app-fiche-link class="stretched" [fiche]="player" />
     </li>
   }
 </ul>
 @if (isFolded()) {
-  <button type="button" (click)="showAll()">
+  <button type="button" (click)="unfold(expanded)">
     Voir les {{ players().length }} joueurs
   </button>
 }

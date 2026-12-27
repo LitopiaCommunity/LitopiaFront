@@ -139,7 +139,7 @@ a {
     overflow-y: auto;
     border-radius: 0 0 10px 10px;
     background-color: var(--litopia-card);
-    box-shadow: 0 6px 8px rgb(0 0 0 / 20%);
+    box-shadow: surfaces.$floating-shadow;
 
     &:not(.open) {
       display: none;

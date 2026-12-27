@@ -6,11 +6,7 @@
   overflow: hidden;
   // Its room is kept while it loads
   aspect-ratio: 16 / 9;
-  background-color: color-mix(
-    in srgb,
-    var(--season-color, #b6c2b6) 35%,
-    var(--litopia-card)
-  );
+  background-color: surfaces.$no-picture;
 }
 
 img {
@@ -64,19 +60,26 @@ a {
     aspect-ratio: auto;
   }
 
-  // Larger than its frame: the blur would lighten its edges
-  .waiting {
-    filter: blur(6px);
-    transform: scale(1.03);
-  }
-
   :host::after {
     content: "";
     position: absolute;
     inset: 0;
+    // Dark behind the title, light where the picture has no text, dark again behind « Retour »
     background:
-      linear-gradient(0deg, surfaces.veil(90%), surfaces.veil(0%) 60%),
-      linear-gradient(180deg, surfaces.veil(65%), surfaces.veil(0%) 7rem);
+      radial-gradient(
+        75% 85% at 0% 100%,
+        surfaces.veil(90%),
+        surfaces.veil(70%) 45%,
+        surfaces.veil(0%)
+      ),
+      linear-gradient(0deg, surfaces.veil(65%), surfaces.veil(0%) 45%),
+      linear-gradient(
+        180deg,
+        surfaces.veil(80%),
+        surfaces.veil(65%) 3.5rem,
+        surfaces.veil(20%) 7rem,
+        surfaces.veil(0%) 11rem
+      );
   }
 
   a {

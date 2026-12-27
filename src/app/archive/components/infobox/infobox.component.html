@@ -17,7 +17,7 @@
     <div [class.more]="$index >= firstFacts">
       <dt>{{ fact.label }}</dt>
       <dd [class.copied]="fact.copy">
-        {{ fact.text && withNoBreakSpaces(fact.text) }}
+        {{ fact.text && typeset(fact.text) }}
         @for (fiche of fact.fiches; track fiche.id) {
           <app-fiche-link class="alone" [fiche]="fiche" />{{ $last ? "" : "," }}
         }

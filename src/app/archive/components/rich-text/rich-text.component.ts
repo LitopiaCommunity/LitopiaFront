@@ -8,7 +8,7 @@ import {
   input,
   linkedSignal,
 } from '@angular/core';
-import { withNoBreakSpaces } from '../../french-text';
+import { typeset } from '../../french-text';
 import { RefTable } from '../../refs';
 import { FicheLinkComponent } from '../fiche-link/fiche-link.component';
 import { parseRichText } from './rich-text-nodes';
@@ -40,7 +40,7 @@ export class RichTextComponent {
 
   private readonly injector = inject(Injector);
 
-  protected readonly withNoBreakSpaces = withNoBreakSpaces;
+  protected readonly typeset = typeset;
 
   /** The button goes away: the focus moves to what it shows. */
   protected expand(rest: HTMLElement) {

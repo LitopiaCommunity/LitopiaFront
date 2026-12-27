@@ -1,3 +1,5 @@
+@use "src/app/archive/surfaces" as surfaces;
+
 $date-width: 10rem;
 $dot: 14px;
 
@@ -140,10 +142,14 @@ a {
 }
 
 summary {
-  min-height: 44px;
-  font-weight: 500;
-  line-height: 44px;
-  cursor: pointer;
+  @include surfaces.pill-button;
+
+  margin: 0.5rem 0;
+
+  // The small triangle of Safari
+  &::-webkit-details-marker {
+    display: none;
+  }
 }
 
 details li {

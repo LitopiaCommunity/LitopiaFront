@@ -1,7 +1,9 @@
 import { Component, computed, input, linkedSignal } from '@angular/core';
 import { Media } from '../../../apis/archive-api';
 import { injectArchiveFile } from '../../archive-file';
+import { typeset } from '../../french-text';
 import { ArchiveImageComponent } from '../archive-image/archive-image.component';
+import { injectUnfold } from '../unfold';
 import { injectGalleryOpener } from './open-gallery';
 
 /** Above this number, only the first ones are shown: two rows on a computer. */
@@ -36,6 +38,8 @@ export class GalleryComponent {
   protected readonly maxShown = MAX_SHOWN;
   protected readonly archiveFile = injectArchiveFile();
   protected readonly open = injectGalleryOpener();
+  protected readonly unfold = injectUnfold();
+  protected readonly typeset = typeset;
 
   /** The original is only a fallback: it can weigh several megabytes. */
   protected thumbOf({ kind, thumb, src }: Media): string | null {

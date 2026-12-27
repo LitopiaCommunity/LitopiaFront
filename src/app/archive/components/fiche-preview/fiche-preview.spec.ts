@@ -56,6 +56,12 @@ describe('l’aperçu d’une fiche', () => {
     expect(link.hasAttribute('aria-describedby')).toBe(false);
   });
 
+  it('laisse au lien le type de la fiche, pour les lecteurs d’écran', () => {
+    const { link } = renderLink(PLACE);
+    expect(link.getAttribute('aria-description')).toBe('Lieu');
+    expect(link.title).toBe('');
+  });
+
   it('ne s’ouvre pas pour une souris qui ne fait que passer', () => {
     const { link } = renderLink(PLACE);
     point(link, 'pointerenter');

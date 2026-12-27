@@ -1,7 +1,7 @@
 import { Component, computed, input, linkedSignal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { FicheRef } from '../../../apis/archive-api';
-import { formatNumber, withNoBreakSpaces } from '../../french-text';
+import { formatNumber, typeset } from '../../french-text';
 import { CopyButtonComponent } from '../copy-button/copy-button.component';
 import { FicheLinkComponent } from '../fiche-link/fiche-link.component';
 
@@ -52,5 +52,5 @@ export class InfoboxComponent {
 
   protected readonly firstFacts = FIRST_FACTS;
   protected readonly formatNumber = formatNumber;
-  protected readonly withNoBreakSpaces = withNoBreakSpaces;
+  protected readonly typeset = typeset;
 }

@@ -13,6 +13,7 @@ import {
   WORLDS,
 } from '../../testing/archive/views';
 import { ARCHIVE_ROUTES } from './archive.routes';
+import { typeset } from './french-text';
 
 /** Address of the page, file of its view, view, title. */
 const PAGES: [string, string, object, string][] = [
@@ -80,7 +81,7 @@ describe('les pages de l’archive', () => {
 
     const page = harness.routeNativeElement!;
     const titles = [...page.querySelectorAll('h1')].map((h1) => h1.textContent);
-    expect(titles).toEqual([title]);
+    expect(titles).toEqual([typeset(title)]);
     // An empty part has no title
     for (const section of page.querySelectorAll('section[id]')) {
       expect(section.children.length).toBeGreaterThan(1);

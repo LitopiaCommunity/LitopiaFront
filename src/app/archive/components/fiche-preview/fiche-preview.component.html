@@ -17,13 +17,13 @@
     }
     <div>
       <app-badge [tone]="tone()">{{ typeLabel() }}</app-badge>
-      <strong>{{ withNoBreakSpaces(ref.name) }}</strong>
+      <strong>{{ typeset(ref.name) }}</strong>
     </div>
   </div>
   @if (detail()) {
-    <p class="detail">{{ withNoBreakSpaces(detail()) }}</p>
+    <p class="detail">{{ typeset(detail()) }}</p>
   }
   @if (ref.summary; as summary) {
-    <p>{{ withNoBreakSpaces(summary) }}</p>
+    <p>{{ typeset(summary) }}</p>
   }
 </div>

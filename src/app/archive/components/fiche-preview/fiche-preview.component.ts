@@ -1,6 +1,6 @@
 import { Component, computed, input } from '@angular/core';
 import { FicheRef } from '../../../apis/archive-api';
-import { withNoBreakSpaces } from '../../french-text';
+import { typeset } from '../../french-text';
 import { FICHE_TYPES } from '../../labels';
 import { refDetail } from '../../refs';
 import { ArchiveImageComponent } from '../archive-image/archive-image.component';
@@ -32,5 +32,5 @@ export class FichePreviewComponent {
     return detail === this.typeLabel() ? '' : detail;
   });
 
-  protected readonly withNoBreakSpaces = withNoBreakSpaces;
+  protected readonly typeset = typeset;
 }

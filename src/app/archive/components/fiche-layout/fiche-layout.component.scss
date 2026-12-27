@@ -152,6 +152,8 @@ article {
 }
 
 .intro {
+  display: flex;
+  flex-direction: column;
   padding: 1.5rem;
 
   > :first-child {
@@ -189,11 +191,12 @@ article {
   line-height: 1.6;
 }
 
+// Mostly for those who do not see the picture nor the infobox, that already say it
 .sentence {
-  max-width: 70ch;
-  margin: 1.25rem 0 0;
+  margin: auto 0 0;
+  padding-top: 1rem;
   color: var(--litopia-text-soft);
-  font-size: 0.95rem;
+  font-size: 0.85rem;
   text-wrap: pretty;
 }
 

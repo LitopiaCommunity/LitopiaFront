@@ -10,7 +10,7 @@ import { Router, RouterLink } from '@angular/router';
 import { Media, PlaceSeason } from '../../../apis/archive-api';
 import { FooterComponent } from '../../../layout/footer/footer.component';
 import { VisitedPages } from '../../../utils/visited-pages.service';
-import { withNoBreakSpaces } from '../../french-text';
+import { typeset } from '../../french-text';
 import { SEASON_COLORS } from '../../season-colors';
 import { Trail } from '../../trail';
 import { BadgeComponent, BadgeTone } from '../badge/badge.component';
@@ -75,7 +75,7 @@ export class FicheLayoutComponent {
     return season && SEASON_COLORS[season];
   });
 
-  protected readonly withNoBreakSpaces = withNoBreakSpaces;
+  protected readonly typeset = typeset;
 
   /** « Retour » is a link to the parent list; it goes back when there is a page to go back to. */
   protected goBack(event: MouseEvent) {

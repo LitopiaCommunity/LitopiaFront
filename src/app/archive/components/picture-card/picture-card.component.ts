@@ -1,6 +1,6 @@
 import { Component, input } from '@angular/core';
 import { FicheRef, PlaceSeason } from '../../../apis/archive-api';
-import { withNoBreakSpaces } from '../../french-text';
+import { typeset } from '../../french-text';
 import { ArchiveImageComponent } from '../archive-image/archive-image.component';
 import { FicheLinkComponent } from '../fiche-link/fiche-link.component';
 
@@ -19,5 +19,5 @@ export class PictureCardComponent {
   readonly summary = input<string | null>(null);
   readonly season = input<PlaceSeason | null>(null);
 
-  protected readonly withNoBreakSpaces = withNoBreakSpaces;
+  protected readonly typeset = typeset;
 }

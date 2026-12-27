@@ -1,3 +1,5 @@
+@use "src/app/archive/surfaces" as surfaces;
+
 :host {
   display: block;
 }
@@ -16,6 +18,12 @@ img,
 img {
   object-fit: cover;
   background-color: var(--litopia-step-10);
+
+  // At its real size at most: enlarged, a small logo would be blurred
+  &.whole {
+    object-fit: scale-down;
+    background-color: surfaces.$no-picture;
+  }
 }
 
 .banner {
@@ -24,11 +32,7 @@ img {
   aspect-ratio: 4 / 3;
   padding: 0.5rem;
   overflow: hidden;
-  background-color: color-mix(
-    in srgb,
-    var(--season-color, #b6c2b6) 35%,
-    var(--litopia-card)
-  );
+  background-color: surfaces.$no-picture;
   font-weight: 500;
   text-align: center;
 

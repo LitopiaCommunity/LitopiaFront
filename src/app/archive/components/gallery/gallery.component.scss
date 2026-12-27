@@ -48,11 +48,12 @@ a {
 
 // Comes with the mouse or the keyboard. On a phone, the viewer shows it.
 .caption {
+  @include surfaces.on-picture;
+
   position: absolute;
   inset: auto 0 0;
   padding: 2rem 0.75rem 0.6rem;
-  background: linear-gradient(transparent, rgb(0 0 0 / 80%));
-  color: #fefefe;
+  background: linear-gradient(surfaces.veil(0%), surfaces.veil(85%));
   font-size: 0.8rem;
   line-height: 1.35;
   opacity: 0;
@@ -69,6 +70,8 @@ a {
 
 a:hover .caption,
 a:focus-visible .caption {
+  @include surfaces.on-picture;
+
   opacity: 1;
 }
 

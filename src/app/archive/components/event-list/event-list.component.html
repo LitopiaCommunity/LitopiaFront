@@ -9,7 +9,7 @@
         <p class="date">
           <time
             [attr.datetime]="machineDate(event.date, event.datePrecision)"
-            >{{ withNoBreakSpaces(ficheDate(event)) }}</time
+            >{{ typeset(ficheDate(event)) }}</time
           >
           @if (seasons()?.get(event.season); as season) {
             <span class="season">{{ season.name }}</span>
@@ -22,10 +22,10 @@
           <a
             [routerLink]="pathOf(event)"
             [appFichePreview]="compact() ? eventRef(event) : null"
-            >{{ withNoBreakSpaces(event.title) }}</a
+            >{{ typeset(event.title) }}</a
           >
           @if (event.summary && !compact()) {
-            <p>{{ withNoBreakSpaces(event.summary) }}</p>
+            <p>{{ typeset(event.summary) }}</p>
           }
         </div>
       </li>
@@ -41,7 +41,7 @@
         <li>
           <span class="date">{{ ficheDate(event) }}</span>
           <a [routerLink]="pathOf(event)" [appFichePreview]="eventRef(event)">{{
-            withNoBreakSpaces(event.title)
+            typeset(event.title)
           }}</a>
         </li>
       }
