@@ -2,6 +2,9 @@
   <ol class="timeline">
     @for (event of shown(); track event.id) {
       <li [style.--season-color]="colors[event.season]">
+        @if (event.thumb) {
+          <app-archive-image [path]="event.thumb" [season]="event.season" />
+        }
         <div class="text">
           <p class="date">
             <time
@@ -17,9 +20,6 @@
             <p>{{ event.summary }}</p>
           }
         </div>
-        @if (event.thumb) {
-          <app-archive-image [path]="event.thumb" [season]="event.season" />
-        }
       </li>
     }
   </ol>

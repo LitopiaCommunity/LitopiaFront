@@ -18,6 +18,18 @@ summary {
   line-height: 2.25rem;
 }
 
+// The link takes the whole height of its line
+li {
+  position: relative;
+}
+
 summary {
   cursor: pointer;
+}
+
+@media screen and (max-width: 750px) {
+  li,
+  summary {
+    line-height: 44px;
+  }
 }

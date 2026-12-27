@@ -49,6 +49,7 @@ a {
 
   app-archive-image {
     flex: 0 0 7rem;
+    order: 1;
   }
 }
 
@@ -66,4 +67,32 @@ details .date {
   display: inline-block;
   min-width: 9rem;
   margin-right: 0.5rem;
+}
+
+@media screen and (max-width: 750px) {
+  // The text goes on under the image
+  .timeline li {
+    display: flow-root;
+  }
+
+  .timeline app-archive-image {
+    float: right;
+    width: 6rem;
+    margin: 0 0 0.25rem 0.75rem;
+  }
+
+  // The link takes the whole line, with the date above the title
+  details li {
+    position: relative;
+  }
+
+  details .date {
+    display: block;
+  }
+
+  details a::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
 }
