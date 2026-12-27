@@ -6,6 +6,8 @@ export const environment = {
   production: false,
   apiBasePath: '',
   blueMapUrl: 'https://bluemap.litopia.fr',
+  // Relayed by `ng serve` (proxy.conf.json): the server of the maps only answers litopia.fr
+  mapArchiveUrl: '/bluemap-archive',
 };
 
 /*

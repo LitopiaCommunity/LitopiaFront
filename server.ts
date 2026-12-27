@@ -6,6 +6,9 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join, resolve } from 'node:path';
 import AppServerModule from './src/main.server';
 import { environment } from './src/environments/environment';
+import { isMap3dOn } from './src/app/runtime-config.service';
+import { atlasPath, FIRST_ATLAS_WORLD } from './src/app/archive/fiche-path';
+import { HIDDEN_PATHS } from './src/app/layout/navigation';
 import { SITE_URL } from './src/app/utils/seo.service';
 import { NO_TREE } from './src/app/archive/place-tree';
 import {
@@ -14,10 +17,15 @@ import {
 } from './src/app/archive/place-trees.service';
 import { SSR_RESPONSE, SsrResponse } from './src/app/utils/ssr-response';
 import { ArchiveDirectoryLoader } from './src/server/archive-directory-loader';
+import { AtlasWorldsLoader } from './src/server/atlas-worlds-loader';
 import { cleanPath } from './src/server/clean-path';
 import { PageCache, RenderedPage } from './src/server/page-cache';
 import { PlaceTreesLoader } from './src/server/place-trees-loader';
-import { isFichePath, resolveRedirect } from './src/server/redirects';
+import {
+  isFichePath,
+  redirectStatus,
+  resolveRedirect,
+} from './src/server/redirects';
 import { sitemapFile, sitemapIndex } from './src/server/sitemap';
 
 function getApiBasePath(): string {
@@ -28,6 +36,8 @@ function getRuntimeConfigPayload(): string {
   return JSON.stringify({
     apiBasePath: getApiBasePath(),
     blueMapUrl: process.env['BLUE_MAP_URL'] || environment.blueMapUrl,
+    mapArchiveUrl: process.env['MAP_ARCHIVE_URL'] || environment.mapArchiveUrl,
+    isMap3dOn: isMap3dOn(process.env['MAP_3D']),
   }).replace(/</g, '\\u003c');
 }
 
@@ -53,6 +63,8 @@ const FINGERPRINTED = /-[A-Z0-9]{8}\.(js|css)$/;
 
 /** In seconds: when a robot may come back after an API failure. */
 const RETRY_AFTER = '120';
+
+const isAtlasHidden = HIDDEN_PATHS.includes(atlasPath(FIRST_ATLAS_WORLD));
 
 const SERVER_FOLDER = dirname(fileURLToPath(import.meta.url));
 const BROWSER_FOLDER = resolve(SERVER_FOLDER, '../browser');
@@ -103,7 +115,10 @@ export function app(): express.Express {
   const archive = new ArchiveDirectoryLoader(archiveUrl, () => pages.clear());
   const placeTrees = new PlaceTreesLoader(archiveUrl, () => pages.clear());
   archive.start();
+  // It only changes the sitemap, that is never kept
+  const atlasWorlds = new AtlasWorldsLoader(archiveUrl, () => undefined);
   placeTrees.start();
+  atlasWorlds.start();
 
   // La table de types d'express 4 ne connaît pas .avif (servi sinon en application/octet-stream)
   express.static.mime.define({ 'image/avif': ['avif'] });
@@ -126,7 +141,7 @@ export function app(): express.Express {
       return;
     }
     const query = req.originalUrl.slice(req.path.length);
-    res.redirect(301, target + query);
+    res.redirect(redirectStatus(path), target + query);
   });
 
   server.use(compression());
@@ -140,7 +155,11 @@ export function app(): express.Express {
         return;
       }
       const name = req.params['name'];
-      const sitemap = name ? sitemapFile(name, directory) : sitemapIndex();
+      // As long as the menu hides the Atlas, the search engines do not hear of it
+      const worlds = isAtlasHidden ? [] : (atlasWorlds.value ?? []);
+      const sitemap = name
+        ? sitemapFile(name, directory, worlds)
+        : sitemapIndex(worlds);
       if (sitemap) {
         res.type('application/xml').send(sitemap);
       } else {

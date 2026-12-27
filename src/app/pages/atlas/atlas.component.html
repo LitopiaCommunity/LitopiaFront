@@ -1,0 +1,17 @@
+@if (fiche(); as fiche) {
+  <app-fiche-layout
+    [title]="fiche.title"
+    kicker="Atlas"
+    tone="place"
+    [trail]="fiche.trail"
+    [lead]="fiche.lead"
+    [season]="fiche.season"
+  >
+    <p>
+      <a [routerLink]="fiche.placesPath">{{ fiche.placesTitle }}</a>
+    </p>
+    <p><a [routerLink]="circlesPath">Les lieux de toutes les saisons</a></p>
+  </app-fiche-layout>
+} @else {
+  <app-fiche-fallback [status]="page().status" />
+}

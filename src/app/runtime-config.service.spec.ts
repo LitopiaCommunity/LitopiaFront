@@ -70,7 +70,39 @@ describe('RuntimeConfigService', () => {
         });
     });
 
-    describe('dans le navigateur', () => {
+    describe('les cartes 3D', () => {
+    it.each([
+      ['off', false],
+      [' OFF ', false],
+      ['false', false],
+      ['0', false],
+      ['on', true],
+      ['', true],
+      [undefined, true],
+    ])('MAP_3D=%s', async (setting, isOn) => {
+      processGlobal.process = { env: { MAP_3D: setting } };
+      const service = createService('server');
+      await service.load();
+
+      expect(service.isMap3dOn).toBe(isOn);
+      expect(service.mapArchiveUrl).toBe(environment.mapArchiveUrl);
+    });
+
+    it('restent éteintes dans le navigateur quand le serveur le dit', async () => {
+      configWindow.__LITOPIA_RUNTIME_CONFIG__ = {
+        isMap3dOn: false,
+        mapArchiveUrl: 'https://map.example.test/archive',
+      };
+      const service = createService();
+      expect(service.isMap3dOn).toBe(true);
+      await service.load();
+
+      expect(service.isMap3dOn).toBe(false);
+      expect(service.mapArchiveUrl).toBe('https://map.example.test/archive');
+    });
+  });
+
+  describe('dans le navigateur', () => {
         it('reprend la configuration injectée dans la page par le serveur', async () => {
             configWindow.__LITOPIA_RUNTIME_CONFIG__ = {
                 apiBasePath: 'https://api.example.test',

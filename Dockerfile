@@ -4,8 +4,11 @@
 FROM node:22-bookworm-slim AS deps
 WORKDIR /usr/src/app
 
-COPY package.json package-lock.json ./
-RUN npm ci --no-audit --no-fund
+COPY package.json package-lock.json .npmrc ./
+# Le moteur de carte vient de GitHub Packages : le jeton n'est monté que pendant cette commande.
+# En local : docker build --secret id=npmrc,src=$HOME/.npmrc .
+RUN --mount=type=secret,id=npmrc,target=/root/.npmrc,required=true \
+  npm ci --no-audit --no-fund
 
 # --- Images responsives : plusieurs minutes, refaites seulement si une image change ---
 FROM deps AS images

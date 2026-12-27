@@ -1,0 +1,344 @@
+import {
+  afterNextRender,
+  booleanAttribute,
+  Component,
+  ComponentRef,
+  computed,
+  DestroyRef,
+  effect,
+  ElementRef,
+  inject,
+  input,
+  inputBinding,
+  NgZone,
+  outputBinding,
+  signal,
+  untracked,
+  viewChild,
+  ViewContainerRef,
+} from '@angular/core';
+import { PlaceType } from '../../apis/archive-api';
+import { ArchiveImageComponent } from '../../archive/components/archive-image/archive-image.component';
+import { canLoadMuch } from '../../archive/components/banner-image/wants-original';
+import { typeset } from '../../archive/french-text';
+import { Motion } from '../../motion/motion.service';
+import { OnScreen } from '../../motion/on-screen.service';
+import { PlaceView } from '../archive-views';
+// Only their types: their code comes with the engine
+import type { PlaceStageComponent } from '../engine/place-stage/place-stage.component';
+import type { PlaceScene } from '../engine/place-scene';
+import { FreezableMap, LiveMap } from '../live-map';
+import { MapCatalogue } from '../map-catalogue';
+import { LoadedMapEngine, MapEngine } from '../map-engine';
+import { VisitorGesture } from '../visitor-gesture';
+
+/**
+ * When the map opens:
+ * - `click`: on the button only;
+ * - `auto`: by itself too, for a computer that has seen the picture for a second and whose visitor has
+ *   already moved. Never when he saves his data or asked for less motion;
+ * - `now`: as soon as there is a place to show. For a page where the visitor has just chosen it.
+ *
+ * With `auto` and `now`, each place opens once: after a failure or « Revenir à l’image », the picture stays
+ * until the page shows another place.
+ */
+export type PlaceMapStart = 'click' | 'auto' | 'now';
+
+export type PlaceMapState = 'picture' | 'loading' | 'live' | 'failed';
+
+/** In milliseconds: someone looks at the picture, he does not only go past it. */
+const LOOKING_TIME = 1_000;
+/** In milliseconds: what the next map waits for the still picture of this one. */
+const SNAPSHOT_TIME = 300;
+
+/**
+ * A place: its picture, then its 3D map in its stead. The picture is all there is on the server, without
+ * JavaScript or WebGL, when the maps are turned off, and for a place without a map. It takes the width of
+ * its parent, in 16/10: the page can give it another `aspect-ratio` or a height.
+ *
+ * Its own picture can go between its tags, marked `mapPoster`, in the place of `poster`. Not inside an `@if`:
+ * even false, it counts as a picture, and `poster` does not come.
+ */
+@Component({
+  selector: 'app-place-map',
+  exportAs: 'appPlaceMap',
+  imports: [ArchiveImageComponent],
+  templateUrl: './place-map.component.html',
+  styleUrl: './place-map.component.scss',
+  host: {
+    role: 'group',
+    '[attr.aria-label]': 'typeset(name())',
+    '[class]': 'state()',
+    '[class.exploring]': 'isExploring()',
+    // On the document: a click on the map leaves the focus nowhere
+    '(document:keydown.escape)': 'isExploring.set(false)',
+  },
+})
+export class PlaceMapComponent implements FreezableMap {
+  /** The first one that has a map is shown. Another one on the same map: the camera flies there. */
+  readonly views = input.required<readonly PlaceView[]>();
+  /** The name of the place. */
+  readonly name = input.required<string>();
+  /** « vignettes/… » or « medias/… ». Null: the colour of the season, and the name. */
+  readonly poster = input<string | null>(null);
+  /** For the picture that opens a page. */
+  readonly eager = input(false, { transform: booleanAttribute });
+  readonly start = input<PlaceMapStart>('click');
+  /** Tells how far to stand from a place that nobody has framed. */
+  readonly type = input<PlaceType>('autre');
+  /** Prefers the still view of the place, if it has one, to a camera that moves. */
+  readonly still = input(false, { transform: booleanAttribute });
+
+  private readonly engine = inject(MapEngine);
+  private readonly catalogue = inject(MapCatalogue);
+  private readonly liveMap = inject(LiveMap);
+  private readonly motion = inject(Motion);
+  private readonly gesture = inject(VisitorGesture);
+  private readonly onScreen = inject(OnScreen);
+  private readonly zone = inject(NgZone);
+  private readonly element =
+    inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly container = viewChild.required('stage', {
+    read: ViewContainerRef,
+  });
+
+  private readonly currentState = signal<PlaceMapState>('picture');
+  readonly state = this.currentState.asReadonly();
+  readonly view = computed(
+    () => this.views().find(({ map, coord }) => map && coord) ?? null,
+  );
+  /** Known once the picture is near the window. */
+  private readonly isSupported = signal(false);
+  /** There is a map to open, and this browser can draw it. */
+  readonly canOpen = computed(() => this.isSupported() && !!this.view());
+  readonly isOpen = computed(() =>
+    ['loading', 'live'].includes(this.currentState()),
+  );
+  readonly isExploring = signal(false);
+
+  protected readonly isTerrainOnly = computed(
+    () => !!this.view()?.map?.terrainOnly,
+  );
+  /** The last thing that a map which had to go has shown. */
+  protected readonly stillPicture = signal<string | null>(null);
+  protected readonly typeset = typeset;
+  /** Decided once: the hint names the gestures of this device. */
+  protected readonly isTouch = signal(false);
+
+  private readonly isLookedAt = signal(false);
+  private readonly wantsAuto = signal(false);
+  /** Whether this place was already opened: it does not open again by itself. */
+  private hasStarted = false;
+  /** Its last picture is being taken, then its map goes. */
+  private isFreezing = false;
+
+  private readonly scene = signal<PlaceScene | null>(null);
+  private stage?: ComponentRef<PlaceStageComponent>;
+  /** Counts the openings and closings: what an old one was waiting for no longer matters. */
+  private run = 0;
+
+  constructor() {
+    afterNextRender(() => this.prepare());
+    effect(() => {
+      const view = this.view();
+      untracked(() => this.follow(view));
+    });
+    effect(() => {
+      // Read here too: another place, even with the same map and the same settings, is another start
+      if (this.view() && this.canOpen() && this.shouldStart()) {
+        untracked(() => this.startByItself());
+      }
+    });
+    this.destroyRef.onDestroy(() => this.remove());
+  }
+
+  /** Shows the map in the place of the picture. Does nothing without a map, or if it is already there. */
+  async open(): Promise<void> {
+    const view = this.view();
+    if (!this.canOpen() || !view || this.isOpen()) {
+      return;
+    }
+    const run = ++this.run;
+    this.hasStarted = true;
+    this.currentState.set('loading');
+    await this.liveMap.take(this);
+    await this.show(view, run);
+  }
+
+  /** Back to the picture. The engine lets its memory go. */
+  close() {
+    this.remove();
+    this.stillPicture.set(null);
+    this.currentState.set('picture');
+  }
+
+  /**
+   * Another map opens: this one leaves the last thing it has shown. Out of the window, the engine draws
+   * nothing: the first picture then comes back.
+   */
+  async freeze(): Promise<void> {
+    const run = ++this.run;
+    this.isFreezing = true;
+    const picture = await this.stage?.instance
+      .snapshot(SNAPSHOT_TIME)
+      .catch(() => null);
+    if (run === this.run) {
+      this.remove();
+      this.stillPicture.set(picture ?? null);
+      this.currentState.set('picture');
+    }
+  }
+
+  protected toggle() {
+    if (this.isOpen()) {
+      this.close();
+    } else {
+      void this.open();
+    }
+  }
+
+  protected toggleExploring() {
+    this.isExploring.update((isExploring) => !isExploring);
+  }
+
+  /** Loads what the map needs, then puts it, or moves the one that is there. */
+  private async show(view: PlaceView, run: number) {
+    try {
+      const [engine, maps] = await Promise.all([
+        this.engine.load(),
+        this.catalogue.load(),
+      ]);
+      const scene = await engine.findScene(view, maps, {
+        mapFolder: this.catalogue.folder,
+        type: this.type(),
+        isStill: this.still(),
+      });
+      if (run !== this.run) {
+        return;
+      }
+      if (!scene) {
+        this.fail();
+        return;
+      }
+      if (this.scene()?.mapId !== scene.mapId) {
+        this.currentState.set('loading');
+      }
+      this.scene.set(scene);
+      this.stage ??= this.createStage(engine);
+    } catch (error) {
+      if (run === this.run) {
+        console.warn('3D map not opened:', error);
+        this.fail();
+      }
+    }
+  }
+
+  private createStage({
+    PlaceStageComponent: Stage,
+    injector,
+  }: LoadedMapEngine) {
+    return this.container().createComponent(Stage, {
+      environmentInjector: injector,
+      bindings: [
+        inputBinding('scene', this.scene),
+        inputBinding('isExploring', this.isExploring),
+        outputBinding('shown', () => {
+          this.stillPicture.set(null);
+          this.currentState.set('live');
+        }),
+        outputBinding('failed', () => this.fail()),
+      ],
+    });
+  }
+
+  private fail() {
+    this.remove();
+    this.currentState.set('failed');
+  }
+
+  private remove() {
+    this.run++;
+    this.isFreezing = false;
+    this.stage?.destroy();
+    this.stage = undefined;
+    this.scene.set(null);
+    this.isExploring.set(false);
+    this.liveMap.release(this);
+  }
+
+  /** The page now shows another place. */
+  private follow(view: PlaceView | null) {
+    this.isExploring.set(false);
+    if (!view) {
+      this.close();
+    } else if (this.isOpen() && !this.isFreezing) {
+      void this.show(view, ++this.run);
+    } else {
+      this.close();
+      this.hasStarted = false;
+    }
+  }
+
+  private shouldStart(): boolean {
+    switch (this.start()) {
+      case 'now':
+        return true;
+      case 'auto':
+        return (
+          this.wantsAuto() &&
+          !this.isTerrainOnly() &&
+          this.isLookedAt() &&
+          this.gesture.hasHappened()
+        );
+      case 'click':
+        return false;
+    }
+  }
+
+  private startByItself() {
+    // Two views of the same page do not take the map from each other
+    const isFree = this.start() === 'now' || !this.liveMap.isTaken;
+    if (!this.hasStarted && isFree) {
+      void this.open();
+    }
+  }
+
+  private prepare() {
+    this.isTouch.set(window.matchMedia('(pointer: coarse)').matches);
+    this.destroyRef.onDestroy(
+      this.onScreen.once(this.element, () =>
+        this.isSupported.set(this.engine.isSupported()),
+      ),
+    );
+    if (this.start() === 'auto' && canLoadMuch() && this.motion.isAllowed()) {
+      this.wantsAuto.set(true);
+      this.gesture.watch();
+      this.watchLooks();
+    }
+  }
+
+  private watchLooks() {
+    // Old browsers: the button is enough
+    if (typeof IntersectionObserver === 'undefined') {
+      return;
+    }
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        clearTimeout(timer);
+        if (entries.at(-1)?.isIntersecting) {
+          timer = setTimeout(() => this.isLookedAt.set(true), LOOKING_TIME);
+        } else {
+          this.isLookedAt.set(false);
+        }
+      },
+      { threshold: 0.5 },
+    );
+    this.zone.runOutsideAngular(() => observer.observe(this.element));
+    this.destroyRef.onDestroy(() => {
+      clearTimeout(timer);
+      observer.disconnect();
+    });
+  }
+}

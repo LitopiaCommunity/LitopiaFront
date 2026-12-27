@@ -41,6 +41,8 @@ const ARCHIVE_PAGES = [
   "/evenements/c011-a-qui-appartient-cette-ile",
   "/evenements/x-log-s8-record",
   "/lieux",
+  "/lieux/cercles",
+  "/carte/kraftopia",
   "/lieux/monde/kraftopia",
   "/lieux/monde/s1",
   "/lieux/s4-base-de-dreidro-et-itsvmade",
@@ -84,6 +86,12 @@ const REDIRECTS = {
 
 /** Un monde dont des lieux en contiennent d'autres. */
 const WORLD_WITH_SETS = "s4";
+
+/** Des redirections qui peuvent changer : 302. /carte s'ouvre sur une saison, qui n'est pas dans les données d'essai. */
+const TEMPORARY_REDIRECTS = {
+  "/carte": "/carte/s4",
+  "/carte/": "/carte/s4",
+};
 
 /** Un lieu des données d'essai, sans ses événements : le gabarit de la page échoue. */
 const UNREADABLE_PAGE = "/lieux/vue-incomplete";
@@ -154,7 +162,7 @@ function foreignImages(html) {
 }
 
 function isArchivePage(path) {
-  return /^\/(chroniques|saisons|evenements|lieux|groupes|membre)(\/|$)/.test(
+  return /^\/(chroniques|saisons|evenements|lieux|carte|groupes|membre)(\/|$)/.test(
     path,
   );
 }
@@ -217,6 +225,15 @@ async function checkRedirect(from, to) {
   check(
     target.status === 200,
     `${from} mène à ${to}, qui répond ${target.status}`,
+  );
+}
+
+async function checkTemporaryRedirect(from, to) {
+  const response = await ask(SITE + from);
+  const location = response.headers.get("location");
+  check(
+    response.status === 302 && location === to,
+    `${from} répond ${response.status} vers ${location}, au lieu de 302 vers ${to}`,
   );
 }
 
@@ -313,7 +330,11 @@ function portOf(url) {
 async function startServers(folder) {
   start(ARCHIVE_SCRIPT, [folder, "--offline"], { PORT: portOf(ARCHIVE) });
   await waitFor(ARCHIVE);
-  start(SITE_SCRIPT, [], { PORT: portOf(SITE), API_BASE_PATH: ARCHIVE });
+  start(SITE_SCRIPT, [], {
+    PORT: portOf(SITE),
+    API_BASE_PATH: ARCHIVE,
+    MAP_3D: "off",
+  });
   start(SITE_SCRIPT, [], {
     PORT: portOf(SITE_WITHOUT_API),
     API_BASE_PATH: NO_API,
@@ -333,7 +354,11 @@ async function checkSite(folder, checkEverySitemapPage) {
   for (const [from, to] of Object.entries(REDIRECTS)) {
     await checkRedirect(from, to);
   }
+  for (const [from, to] of Object.entries(TEMPORARY_REDIRECTS)) {
+    await checkTemporaryRedirect(from, to);
+  }
   await checkMissingPage("/evenements/inconnu");
+  await checkMissingPage("/carte/inconnu");
   await checkMissingPage("/lieux/..%2f..%2findex");
   await checkMissingPage("/sitemaps/inconnu.xml");
 

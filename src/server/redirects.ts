@@ -1,7 +1,10 @@
 import { FicheType } from '../app/apis/archive-api';
 import {
+  ATLAS_FOLDER,
+  atlasPath,
   FICHE_FOLDERS,
   fichePath,
+  FIRST_ATLAS_WORLD,
   isSlug,
   LIST_PATHS,
 } from '../app/archive/fiche-path';
@@ -18,6 +21,11 @@ const MOVED_PAGES = new Map([
   ['/nous-rejoindre/1', '/archives'],
   ['/nous-rejoindre/2', '/archives'],
   ['/nous-rejoindre/3', '/archives'],
+]);
+
+/** The pages that open another one for now: it may be another one tomorrow. */
+const OPENING_PAGES = new Map([
+  [`/${ATLAS_FOLDER}`, atlasPath(FIRST_ATLAS_WORLD)],
 ]);
 
 const OLD_PROFILE_FOLDER = 'membres/profile';
@@ -46,7 +54,7 @@ export function resolveRedirect(
   path: string,
   directory: ArchiveDirectory | undefined,
 ): string | null {
-  const movedPage = MOVED_PAGES.get(path);
+  const movedPage = MOVED_PAGES.get(path) ?? OPENING_PAGES.get(path);
   if (movedPage) {
     return movedPage;
   }
@@ -57,6 +65,11 @@ export function resolveRedirect(
   }
   const target = currentPath(address, directory);
   return target === path ? null : target;
+}
+
+/** 301 for good, 302 for a page that can lead elsewhere later. */
+export function redirectStatus(path: string): 301 | 302 {
+  return OPENING_PAGES.has(path) ? 302 : 301;
 }
 
 /** The final address of a fiche; null if nobody knows it. */

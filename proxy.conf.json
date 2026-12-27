@@ -3,5 +3,11 @@
     "target": "https://litopia.fr",
     "secure": true,
     "changeOrigin": true
+  },
+  "/bluemap-archive": {
+    "target": "https://bluemap.litopia.fr",
+    "secure": true,
+    "changeOrigin": true,
+    "pathRewrite": { "^/bluemap-archive": "/archive" }
   }
 }

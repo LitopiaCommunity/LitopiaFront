@@ -1,12 +1,19 @@
-import { LIST_PATHS } from '../archive/fiche-path';
+import {
+  ATLAS_FOLDER,
+  atlasPath,
+  FIRST_ATLAS_WORLD,
+  LIST_PATHS,
+} from '../archive/fiche-path';
 
 /** A page of a tab, in the bar under the header. */
 export interface NavView {
   label: string;
   /** Null: the live map, whose address comes from the configuration. */
   path: string | null;
-  /** The first words of the addresses that belong to it: « membre » for /membre/dreidro. */
+  /** How the addresses that belong to it start: « membre » for /membre/dreidro. The longest one wins. */
   folders: readonly string[];
+  /** Its page exists, but does not show what its name says yet: no link leads there. */
+  isHidden?: boolean;
 }
 
 export interface NavTab {
@@ -47,6 +54,18 @@ const ALL_TABS: readonly NavTab[] = [
     views: [
       { label: 'Lieux', path: LIST_PATHS.worlds, folders: ['lieux'] },
       {
+        label: 'Atlas',
+        path: atlasPath(FIRST_ATLAS_WORLD),
+        folders: [ATLAS_FOLDER],
+        isHidden: true,
+      },
+      {
+        label: 'Cercles',
+        path: LIST_PATHS.circles,
+        folders: ['lieux/cercles'],
+        isHidden: true,
+      },
+      {
         label: 'Télécharger les mondes',
         path: '/archives',
         folders: ['archives'],
@@ -83,15 +102,26 @@ const ALL_TABS: readonly NavTab[] = [
 export const [CHRONICLES_TAB] = ALL_TABS;
 export const NAV_TABS = ALL_TABS.filter(({ isHidden }) => !isHidden);
 
+/** The pages that no link leads to yet. The sitemap does not list them either. */
+export const HIDDEN_PATHS: readonly (string | null)[] = ALL_TABS.flatMap(
+  (tab) => [tab, ...tab.views],
+)
+  .filter(({ isHidden }) => isHidden)
+  .map(({ path }) => path);
+
 /** The tab and the view of an address. Null for the home page, the rules, a missing page. */
 export function placeInSite(
   url: string,
 ): { tab: NavTab; view: NavView } | null {
-  const [, folder] = pathOf(url).split('/');
-  for (const tab of NAV_TABS) {
-    const view = tab.views.find(({ folders }) => folders.includes(folder));
-    if (view) {
-      return { tab, view };
+  const words = pathOf(url).split('/').slice(1);
+  // /lieux/cercles belongs to « Cercles », and not to « Lieux »
+  for (let count = words.length; count > 0; count--) {
+    const start = words.slice(0, count).join('/');
+    for (const tab of NAV_TABS) {
+      const view = tab.views.find(({ folders }) => folders.includes(start));
+      if (view) {
+        return { tab, view };
+      }
     }
   }
   return null;

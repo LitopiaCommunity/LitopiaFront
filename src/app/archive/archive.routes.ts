@@ -1,5 +1,10 @@
 import { Routes } from '@angular/router';
-import { FICHE_FOLDERS } from './fiche-path';
+import {
+  ATLAS_FOLDER,
+  atlasPath,
+  FICHE_FOLDERS,
+  FIRST_ATLAS_WORLD,
+} from './fiche-path';
 
 /**
  * The pages of the archive. No title here: each page names itself after what it shows, and the
@@ -31,6 +36,26 @@ export const ARCHIVE_ROUTES: Routes = [
     loadComponent: () =>
       import('../pages/lieux/lieux.component').then((m) => m.LieuxComponent),
     data: { animation: 'lieux' },
+  },
+  // Before the places: « cercles » is not one of them
+  {
+    path: 'lieux/cercles',
+    loadComponent: () =>
+      import('../pages/lieux-cercles/lieux-cercles.component').then(
+        (m) => m.LieuxCerclesComponent,
+      ),
+    data: { animation: 'lieux-cercles' },
+  },
+  {
+    path: ATLAS_FOLDER,
+    pathMatch: 'full',
+    redirectTo: atlasPath(FIRST_ATLAS_WORLD),
+  },
+  {
+    path: `${ATLAS_FOLDER}/:slug`,
+    loadComponent: () =>
+      import('../pages/atlas/atlas.component').then((m) => m.AtlasComponent),
+    data: { animation: 'atlas' },
   },
   {
     path: `${FICHE_FOLDERS.world}/:slug`,

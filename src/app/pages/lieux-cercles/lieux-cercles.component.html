@@ -1,0 +1,20 @@
+@if (seasons(); as seasons) {
+  <app-fiche-layout
+    [title]="title"
+    kicker="Lieux"
+    tone="place"
+    [trail]="trail"
+    [lead]="description"
+  >
+    <ul>
+      @for (season of seasons; track season.id) {
+        <li>
+          <a [routerLink]="worldPath(season.id)">{{ season.shortName }}</a>
+          : {{ counted(season.placeCount, "lieu", "lieux") }}
+        </li>
+      }
+    </ul>
+  </app-fiche-layout>
+} @else {
+  <app-fiche-fallback [status]="page().status" />
+}
