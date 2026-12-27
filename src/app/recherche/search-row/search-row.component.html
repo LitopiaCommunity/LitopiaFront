@@ -1,0 +1,21 @@
+@let entry = row().entry;
+@if (entry.type === "player") {
+  <app-player-head [name]="entry.name" [mcUuid]="row().mcUuid" />
+} @else {
+  <app-archive-image
+    [path]="entry.thumb"
+    [season]="season()"
+    [icon]="entry.type"
+    [width]="16"
+    [height]="10"
+  />
+}
+<span class="text">
+  <span class="name">{{ typeset(entry.name) }}</span>
+  @if (detail()) {
+    <span class="detail">{{ typeset(detail()) }}</span>
+  }
+</span>
+@if (showType()) {
+  <app-badge [tone]="tone()">{{ typeLabel() }}</app-badge>
+}

@@ -1,0 +1,207 @@
+@use "src/app/archive/surfaces" as surfaces;
+
+// The frame that Material puts around this component, only while it is open. It stays at the same
+// height of the window, whatever the number of results.
+::ng-deep .search-panel.cdk-overlay-pane {
+  --mat-dialog-container-shape: #{surfaces.$radius};
+
+  align-self: flex-start;
+  margin-top: 12dvh;
+  border-radius: surfaces.$radius;
+  box-shadow: surfaces.$floating-shadow;
+
+  @media screen and (max-width: 750px) {
+    --mat-dialog-container-shape: 0;
+
+    margin-top: 0;
+    border-radius: 0;
+  }
+}
+
+:host {
+  display: flex;
+  flex-direction: column;
+  width: min(40rem, 100vw);
+  max-height: 76dvh;
+  color: var(--litopia-text);
+}
+
+.field {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 0.5rem 0.5rem 1.25rem;
+  border-bottom: 2px solid var(--litopia-primary);
+}
+
+input {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  border: 0;
+  // The line under the field and the caret show the focus, that never leaves it
+  outline: none;
+  background: transparent;
+  color: inherit;
+  // Smaller, iPhones would zoom on the page
+  font: inherit;
+  font-size: 1.1rem;
+
+  &::placeholder {
+    color: var(--litopia-text-soft);
+    opacity: 1;
+  }
+}
+
+.line-icon {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.close {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+
+  &:hover {
+    background-color: var(--litopia-step-10);
+  }
+}
+
+.results {
+  flex: 1;
+  min-height: 0;
+  padding: 0 0.5rem 0.5rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.heading {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 0.75rem 0.5rem 0.4rem;
+  background-color: var(--litopia-card);
+}
+
+.count {
+  color: var(--litopia-text-soft);
+  font-size: 0.85rem;
+}
+
+.option {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 44px;
+  padding: 0.4rem 0.5rem;
+  // Under the heading that stays at the top, when the arrows go up
+  scroll-margin-top: 3rem;
+  border: 1px solid transparent;
+  border-radius: surfaces.$radius;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  // The arrows go faster than the transition of the site
+  transition: none;
+
+  &[aria-selected="true"] {
+    border-color: var(--litopia-primary);
+    background-color: var(--litopia-card-soft);
+  }
+}
+
+.action {
+  // Under the names: a picture and its gap
+  padding-left: 5.25rem;
+  font-weight: 500;
+}
+
+.die {
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+  margin-top: 0.5rem;
+  padding-left: 1.75rem;
+}
+
+.message {
+  padding: 1.5rem 1rem;
+  text-align: center;
+  overflow-wrap: anywhere;
+
+  p {
+    margin: 0 0 0.5rem;
+  }
+}
+
+.hint {
+  color: var(--litopia-text-soft);
+}
+
+.retry {
+  @include surfaces.pill-button;
+
+  margin-top: 0.5rem;
+}
+
+footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  min-height: 1.4rem;
+  padding: 0.5rem 1rem;
+  border-top: 1px solid var(--litopia-divider);
+  color: var(--litopia-text-soft);
+  font-size: 0.85rem;
+}
+
+kbd {
+  display: inline-block;
+  min-width: 1.2rem;
+  margin-inline: 0.5rem 0.15rem;
+  padding: 0 0.3rem;
+  border: 1px solid var(--litopia-outline);
+  border-radius: 5px;
+  font: inherit;
+  font-size: 0.75rem;
+  text-align: center;
+
+  & + & {
+    margin-left: 0;
+  }
+}
+
+@media screen and (max-width: 750px) {
+  :host {
+    height: 100dvh;
+    max-height: none;
+  }
+}
+
+// The shortcuts of the keyboard mean nothing under a finger
+@media screen and (max-width: 750px), (hover: none) {
+  .keys {
+    display: none;
+  }
+}
