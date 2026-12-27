@@ -1,141 +1,124 @@
 <header>
-  <mat-toolbar class="navbar-container-lg">
-    <span class="litopia-title">LITOPIA</span>
-    <nav>
-      <ul>
-        <li class="nav-link" [class.selected]="checkUrl('/')">
-          <a routerLink="/">Accueil</a>
-        </li>
-        <li class="nav-link" [class.selected]="checkUrl('/archives')">
-          <a routerLink="/archives">🏛️ Archives</a>
-        </li>
-        <li class="nav-link">
-          <a [attr.href]="blueMapUrl">Bluemap</a>
-        </li>
-        <li class="nav-link" [class.selected]="checkUrl('/membres')">
-          <a routerLink="/membres">Membres</a>
-        </li>
-        <li class="nav-link">
-          <a href="https://www.paypal.me/litopia">Nous Soutenir</a>
-        </li>
-      </ul>
-    </nav>
-    <div class="flex-stretch"></div>
-    @if (currentUser(); as user) {
-      <div>
-        @if (!user.logged) {
-          <button
-            mat-stroked-button
-            style="font-size: 13px"
-            color="primary"
-            (click)="login()"
-          >
-            Se connecter
-          </button>
-        }
-        @if (user.logged) {
-          <div>
-            <button
-              mat-icon-button
-              [matMenuTriggerFor]="menu"
-              aria-label="Mon compte"
-            >
-              <img
-                class="pp"
-                src="https://cdn.discordapp.com/avatars/{{ user.discordID }}/{{
-                  user.discordAvatar
-                }}.png"
-                referrerpolicy="no-referrer"
-                alt=""
-              />
-            </button>
-            <mat-menu #menu="matMenu">
-              <p mat-menu-item [disableRipple]="true">
-                Bienvenue {{ user.discordNickname }} !
-              </p>
-              <button mat-menu-item (click)="logout()">
-                <mat-icon>exit_to_app</mat-icon>
-                <span>Déconnexion</span>
-              </button>
-            </mat-menu>
-          </div>
-        }
-      </div>
-    }
-    <app-theme-chooser></app-theme-chooser>
-  </mat-toolbar>
+  <a class="logo" routerLink="/" aria-label="Litopia, accueil">
+    <span class="block" aria-hidden="true">L</span>
+    <span class="name">
+      LITOPIA
+      <small>Archive 2015–2026</small>
+    </span>
+  </a>
 
-  <mat-toolbar class="topbar-container-sm">
-    <span class="litopia-title">LITOPIA</span>
-    <div class="flex-stretch"></div>
-    @if (currentUser(); as user) {
-      @if (!user.logged) {
-        <button
-          mat-stroked-button
-          style="font-size: 13px"
-          color="primary"
-          (click)="login()"
-        >
-          Se connecter
+  <nav aria-label="Navigation principale">
+    <ul>
+      @for (tab of tabs; track tab.id) {
+        <li>
+          <a
+            [routerLink]="tab.path"
+            [class.current]="tab === currentTab()"
+            [attr.aria-current]="tab === currentTab() ? 'true' : null"
+          >
+            <mat-icon aria-hidden="true">{{ tab.icon }}</mat-icon>
+            <span class="label">{{ tab.label }}</span>
+            <span class="short-label">{{ tab.shortLabel }}</span>
+          </a>
+        </li>
+      }
+    </ul>
+  </nav>
+
+  <div class="tools">
+    <button
+      type="button"
+      class="search"
+      aria-label="Rechercher"
+      aria-keyshortcuts="Control+K Meta+K"
+      [disabled]="!search"
+      [title]="search ? '' : 'La recherche arrive bientôt'"
+      (click)="search?.open()"
+    >
+      <mat-icon aria-hidden="true">search</mat-icon>
+      <span class="hint" aria-hidden="true">Rechercher…</span>
+      <kbd aria-hidden="true">{{ shortcut() }}</kbd>
+    </button>
+
+    @if (search) {
+      <button
+        mat-icon-button
+        type="button"
+        class="die"
+        [class.rolling]="isRolling()"
+        matTooltip="Une fiche au hasard"
+        aria-label="Surprends-moi : ouvrir une fiche au hasard"
+        (click)="rollDie()"
+      >
+        <mat-icon>casino</mat-icon>
+      </button>
+    }
+
+    <a
+      mat-icon-button
+      class="support"
+      href="https://www.paypal.me/litopia"
+      matTooltip="Soutenir Litopia"
+      aria-label="Soutenir Litopia sur PayPal"
+    >
+      <mat-icon>favorite_border</mat-icon>
+    </a>
+
+    <app-theme-chooser class="themes" #themes />
+
+    <!-- Its room is kept until the site knows who is there -->
+    <div class="account" [class.unknown]="!isStatusKnown()">
+      @if (currentUser().logged) {
+        @if (profile(); as path) {
+          <a class="avatar" [routerLink]="path" aria-label="Ma fiche">
+            <img [src]="avatar()" alt="" referrerpolicy="no-referrer" />
+          </a>
+        } @else {
+          <span class="avatar">
+            <img [src]="avatar()" alt="" referrerpolicy="no-referrer" />
+          </span>
+        }
+      } @else {
+        <button type="button" class="login" (click)="login()">
+          <mat-icon aria-hidden="true">account_circle</mat-icon>
+          <span>Se connecter</span>
         </button>
       }
-      <app-theme-chooser></app-theme-chooser>
-      <button mat-icon-button [matMenuTriggerFor]="more" aria-label="Plus">
-        <mat-icon>more_vert</mat-icon>
+    </div>
+
+    <button
+      mat-icon-button
+      type="button"
+      class="more"
+      [class.logged]="currentUser().logged"
+      [matMenuTriggerFor]="more"
+      aria-label="Plus"
+    >
+      <mat-icon>more_vert</mat-icon>
+    </button>
+    <mat-menu #more="matMenu">
+      <button mat-menu-item [matMenuTriggerFor]="themes.menu() ?? null">
+        <mat-icon>light</mat-icon>
+        <span>Thème</span>
       </button>
-      <mat-menu #more="matMenu">
-        <a mat-menu-item [attr.href]="blueMapUrl">
-          <mat-icon>map</mat-icon>
-          <span>Bluemap</span>
-        </a>
-        <a mat-menu-item href="https://www.paypal.me/litopia">
-          <mat-icon>favorite</mat-icon>
-          <span>Nous Soutenir</span>
-        </a>
-        <a mat-menu-item routerLink="/reglement">
-          <mat-icon>gavel</mat-icon>
-          <span>Règlement</span>
-        </a>
-        @if (user.logged) {
-          <button mat-menu-item (click)="logout()">
-            <mat-icon>exit_to_app</mat-icon>
-            <span>Déconnexion</span>
-          </button>
-        }
-      </mat-menu>
-    }
-  </mat-toolbar>
-
-  <mat-toolbar class="navbar-container-sm">
-    <nav>
-      <ul class="nav-sub-container">
-        <li class="nav-link" [class.selected]="checkUrl('/')">
-          <a mat-button routerLink="/">
-            <div class="nav-button-text">
-              <mat-icon>home</mat-icon>
-              <span>Accueil</span>
-            </div>
-          </a>
-        </li>
-
-        <li class="nav-link" [class.selected]="checkUrl('/archives')">
-          <a mat-button routerLink="/archives">
-            <div class="nav-button-text">
-              <mat-icon>archive</mat-icon>
-              <span>Archives</span>
-            </div>
-          </a>
-        </li>
-
-        <li class="nav-link" [class.selected]="checkUrl('/membres')">
-          <a mat-button routerLink="/membres">
-            <div class="nav-button-text">
-              <mat-icon>groupe</mat-icon>
-              <span>Membres</span>
-            </div>
-          </a>
-        </li>
-      </ul>
-    </nav>
-  </mat-toolbar>
+      <a mat-menu-item [attr.href]="blueMapUrl">
+        <mat-icon>map</mat-icon>
+        <span>BlueMap</span>
+      </a>
+      <a mat-menu-item routerLink="/reglement">
+        <mat-icon>gavel</mat-icon>
+        <span>Règlement</span>
+      </a>
+      <a mat-menu-item href="https://www.paypal.me/litopia">
+        <mat-icon>favorite_border</mat-icon>
+        <span>Soutenir Litopia</span>
+      </a>
+      @if (currentUser().logged) {
+        <button mat-menu-item (click)="logout()">
+          <mat-icon>exit_to_app</mat-icon>
+          <span>Déconnexion</span>
+        </button>
+      }
+    </mat-menu>
+  </div>
 </header>

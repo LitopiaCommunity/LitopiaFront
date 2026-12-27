@@ -1,4 +1,9 @@
-import { NgModule, inject, provideEnvironmentInitializer, signal } from '@angular/core';
+import {
+  NgModule,
+  inject,
+  provideEnvironmentInitializer,
+  signal,
+} from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { provideHttpClient, withXhr } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
@@ -7,7 +12,6 @@ import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatDialogModule } from '@angular/material/dialog';
 import { MatIconModule, MatIconRegistry } from '@angular/material/icon';
 import { MatMenuModule } from '@angular/material/menu';
-import { MatToolbarModule } from '@angular/material/toolbar';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { DomSanitizer } from '@angular/platform-browser';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
@@ -21,6 +25,7 @@ import { User } from '../app/auth/services/auth-user';
 import { AuthenticationService } from '../app/auth/services/authentication.service';
 import { FooterComponent } from '../app/layout/footer/footer.component';
 import { NavbarComponent } from '../app/layout/navbar/navbar.component';
+import { SectionNavComponent } from '../app/layout/section-nav/section-nav.component';
 import { ThemeChooserComponent } from '../app/layout/navbar/theme-chooser/theme-chooser.component';
 import { AProposComponent } from '../app/pages/acceuil/a-propos/a-propos.component';
 import { AcceuilComponent } from '../app/pages/acceuil/acceuil.component';
@@ -34,7 +39,10 @@ import { provideFrenchLocale } from '../app/utils/french-locale';
 import { PictureContentDeliveryComponent } from '../app/utils/picture-content-delivery/picture-content-delivery.component';
 
 /** Stockage en mémoire, pour ne pas écrire dans le localStorage du navigateur de test. */
-export class MemoryStorage implements Pick<Storage, 'getItem' | 'setItem' | 'removeItem' | 'clear'> {
+export class MemoryStorage implements Pick<
+  Storage,
+  'getItem' | 'setItem' | 'removeItem' | 'clear'
+> {
   private readonly items = new Map<string, string>();
 
   getItem(key: string): string | null {
@@ -59,6 +67,7 @@ export class FakeAuthenticationService {
   readonly user = new BehaviorSubject<Partial<User>>({ logged: false });
   readonly currentUserObs = this.user.asObservable();
   readonly currentUser = signal<Partial<User>>({ logged: false });
+  readonly isStatusKnown = signal(true);
   login = vi.fn();
   logout = vi.fn();
   updateUserStatus = vi.fn();
@@ -99,9 +108,9 @@ const APP_DECLARATIONS = [
     NoopAnimationsModule,
     RouterModule,
     FooterComponent,
+    SectionNavComponent,
     PictureContentDeliveryComponent,
     AppearDirective,
-    MatToolbarModule,
     MatIconModule,
     MatButtonModule,
     MatMenuModule,

@@ -20,6 +20,8 @@ export interface User extends logged{
   discordNickname: string;
   discordAvatar: string;
   minecraftNickname: string;
+  /** Where the API of the site writes the Minecraft account. */
+  minecraftUser?: { minecraftUUID: string; minecraftNickname: string } | null;
   role: UserRole;
   candidature: string;
   candidatureProposalAt:Date;

@@ -1,17 +1,28 @@
+// The header is sticky: it stays as long as this box, that holds the whole page
+:host {
+  display: block;
+}
+
 main {
+  --bars-height: calc(var(--header-height) + var(--bottom-nav-height));
+
   display: flex;
   flex-direction: column;
   position: relative;
-  margin-top: 80px;
-  min-height: calc(100vh - 80px);
-  min-height: calc(100dvh - 80px); // 100vh ignores the address bar of phones
+  min-height: calc(100vh - var(--bars-height));
+  min-height: calc(
+    100dvh - var(--bars-height)
+  ); // 100vh ignores the address bar of phones
+}
+
+app-section-nav:not(.empty) + main {
+  --bars-height: calc(
+    var(--header-height) + var(--section-nav-height) + var(--bottom-nav-height)
+  );
 }
 
 @media screen and (max-width: 750px) {
   main {
-    margin-top: 60px;
-    min-height: calc(100vh - 60px * 2);
-    min-height: calc(100dvh - 60px * 2);
-    margin-bottom: 60px;
+    margin-bottom: var(--bottom-nav-height);
   }
 }

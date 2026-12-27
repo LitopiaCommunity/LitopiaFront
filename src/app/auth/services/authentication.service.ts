@@ -5,6 +5,7 @@ import {
   OnDestroy,
   PLATFORM_ID,
   Signal,
+  signal,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { HttpClient } from '@angular/common/http';
@@ -30,6 +31,9 @@ export class AuthenticationService implements OnDestroy {
   public currentUserObs: Observable<Partial<User>>;
   /** The same user as a signal, for templates. */
   public readonly currentUser: Signal<Partial<User>>;
+  private readonly statusKnown = signal(false);
+  /** False until the site has said whether the visitor is connected: `logged: false` is then a guess. */
+  public readonly isStatusKnown = this.statusKnown.asReadonly();
 
   constructor(
     @Inject(PLATFORM_ID) private platformId: object,
@@ -166,9 +170,11 @@ export class AuthenticationService implements OnDestroy {
           ...value,
           logged: true,
         });
+        this.statusKnown.set(true);
       },
       error: () => {
         this.currentUserSubject.next({ logged: false });
+        this.statusKnown.set(true);
       },
     });
   }
