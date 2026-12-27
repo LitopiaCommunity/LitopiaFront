@@ -1,0 +1,190 @@
+@use "src/app/archive/surfaces" as surfaces;
+
+$plot: 8.5rem;
+
+:host {
+  // The colour of the season, darker or lighter with the theme: it must be seen on the card
+  --bar-color: color-mix(
+    in srgb,
+    var(--season-color, var(--litopia-primary)) 72%,
+    var(--litopia-text)
+  );
+
+  display: block;
+  margin-bottom: 1.5rem;
+}
+
+.chart {
+  display: flex;
+  // Room for the outline of the focus
+  padding: 3px 3px 0;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.column {
+  display: grid;
+  flex: 1 0 1.75rem;
+  grid-template-rows: $plot 1.25rem 1.1rem;
+  max-width: 5rem;
+  color: var(--litopia-text-soft);
+  font-size: 0.75rem;
+  letter-spacing: 0;
+  line-height: 1.25rem;
+  text-align: center;
+}
+
+.column > button,
+.silence {
+  border-bottom: 2px solid var(--litopia-outline);
+}
+
+.column > button {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-end;
+  min-width: 0;
+  padding: 0 2px;
+  border-width: 0 0 2px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid var(--litopia-text);
+  }
+}
+
+// When it slides, its edge fades: there is more to see on that side
+@supports (animation-timeline: scroll()) {
+  @property --fade-left {
+    syntax: "<length>";
+    inherits: false;
+    initial-value: 0px;
+  }
+
+  @property --fade-right {
+    syntax: "<length>";
+    inherits: false;
+    initial-value: 0px;
+  }
+
+  .chart {
+    mask-image: linear-gradient(
+      90deg,
+      transparent,
+      #000 var(--fade-left) calc(100% - var(--fade-right)),
+      transparent
+    );
+    // Without anything to slide, the animation has no effect
+    animation: edges linear both;
+    animation-timeline: scroll(self inline);
+  }
+}
+
+@keyframes edges {
+  from {
+    --fade-left: 0px;
+    --fade-right: 3rem;
+  }
+
+  10%,
+  90% {
+    --fade-left: 3rem;
+    --fade-right: 3rem;
+  }
+
+  to {
+    --fade-left: 3rem;
+    --fade-right: 0px;
+  }
+}
+
+// A stack of blocks
+.bar {
+  flex: none;
+  box-sizing: border-box;
+  max-height: calc(100% - 1.4rem);
+  background:
+    repeating-linear-gradient(
+      0deg,
+      transparent 0 7px,
+      rgb(0 0 0 / 22%) 7px 8px
+    ),
+    var(--bar-color);
+  transform-origin: bottom;
+  transition: opacity var(--motion-fast);
+}
+
+.count {
+  line-height: 1.4rem;
+}
+
+.diamonds {
+  color: var(--litopia-gold);
+}
+
+button:hover .bar {
+  box-shadow: inset 0 0 0 100px rgb(255 255 255 / 18%);
+}
+
+// The other months step back
+.chart:has([aria-pressed="true"]) .bar {
+  opacity: 0.35;
+}
+
+.chart button[aria-pressed="true"] {
+  color: var(--litopia-text);
+  font-weight: 600;
+
+  .bar {
+    opacity: 1;
+  }
+}
+
+.year {
+  color: var(--litopia-text);
+  font-weight: 600;
+  text-align: left;
+}
+
+.new-year:not(:first-child) {
+  border-left: 1px dashed var(--litopia-divider);
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 1rem;
+  min-height: 44px;
+  margin: 0.25rem 0 0;
+  color: var(--litopia-text-soft);
+  font-size: 0.9rem;
+
+  strong {
+    color: var(--litopia-text);
+  }
+
+  button {
+    @include surfaces.pill-button;
+  }
+}
+
+@media screen and (max-width: 750px) {
+  $plot: 7rem;
+
+  // Up to the edges of its card: more than a year holds without sliding
+  .chart {
+    margin: 0 -1rem;
+  }
+
+  .column {
+    flex-basis: 1.45rem;
+    min-width: 1.45rem;
+    grid-template-rows: $plot 1.25rem 1.1rem;
+    font-size: 0.7rem;
+  }
+}

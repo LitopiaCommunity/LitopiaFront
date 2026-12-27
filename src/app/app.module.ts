@@ -18,12 +18,13 @@ import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
 import { NavbarComponent } from './layout/navbar/navbar.component';
-import { MatToolbarModule } from '@angular/material/toolbar';
 import { MatIconModule, MatIconRegistry } from '@angular/material/icon';
 import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatTooltipModule } from '@angular/material/tooltip';
+import { SectionNavComponent } from './layout/section-nav/section-nav.component';
+import { SurpriseButtonComponent } from './layout/surprise-button/surprise-button.component';
 import { ThemeChooserComponent } from './layout/navbar/theme-chooser/theme-chooser.component';
 import { AcceuilComponent } from './pages/acceuil/acceuil.component';
 import { NotFoundComponent } from './pages/not-found/not-found.component';
@@ -71,9 +72,10 @@ import { provideSearch } from './recherche/search.provider';
     BrowserAnimationsModule,
     AppRoutingModule,
     FooterComponent,
+    SectionNavComponent,
+    SurpriseButtonComponent,
     PictureContentDeliveryComponent,
     AppearDirective,
-    MatToolbarModule,
     MatIconModule,
     MatButtonModule,
     MatMenuModule,

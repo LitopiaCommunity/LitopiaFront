@@ -1,25 +1,362 @@
-mat-toolbar a,mat-toolbar .litopia-title{
-  transition: color 0.3s ease-in-out;
+// The bar and what it holds. Its height is in styles.scss, with what depends on it.
+:host {
+  display: contents;
 }
 
-.flex-stretch {
+header {
   display: flex;
-  flex-grow: 1;
+  align-items: center;
+  gap: 1rem;
+  box-sizing: border-box;
+  // Not fixed: the page starts under it without having to know its height. Nothing here can have a
+  // transform nor a filter: the navigation of the phones would no longer stay at the bottom.
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  height: var(--header-height);
+  padding: 0 max(1rem, 50% - 584px);
+  border-bottom: 2px solid var(--litopia-primary);
+  background-color: var(--litopia-app-bar);
+  color: var(--litopia-text);
 }
 
-// nav li class nav-link style
-.nav-link a {
-  margin: auto;
+a {
+  color: inherit;
   text-decoration: none;
-  font-size: 13px;
-  line-height: 20px;
-  color: unset;
 }
 
-.pp{
-  border-radius: 50%;
-  object-fit: cover;
-  height: 24px;
-  width: 24px;
+a:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--litopia-text);
+  outline-offset: 2px;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  border-radius: 6px;
+}
+
+// A block: lit from above, in the shade below
+.block {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 38px;
+  height: 38px;
+  background-color: var(--litopia-primary);
+  box-shadow:
+    inset 0 5px 0 rgb(255 255 255 / 35%),
+    inset 0 -5px 0 rgb(0 0 0 / 25%);
+  color: #181e24;
+  font-size: 1.3rem;
+  font-weight: 600;
+  transition: transform var(--motion-fast) var(--motion-settle);
+}
+
+.logo:hover .block {
+  transform: translateY(-3px) rotate(-6deg);
+}
+
+.name {
+  font-size: 1.15rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  line-height: 1.25;
+  white-space: nowrap;
+
+  small {
+    display: block;
+    color: var(--litopia-text-soft);
+    font-size: 0.7rem;
+    font-weight: 400;
+    letter-spacing: 0.02em;
+  }
+}
+
+ul {
+  display: flex;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+nav a {
   display: block;
+  position: relative;
+  padding: 0 0.8rem;
+  border-radius: 22px;
+  font-size: 0.95rem;
+  font-weight: 500;
+  line-height: 44px;
+  white-space: nowrap;
+
+  &:hover {
+    background-color: var(--litopia-step-10);
+  }
+
+  // The orange of the light theme cannot be read as a text: it goes behind it
+  &.current {
+    background-color: color-mix(
+      in srgb,
+      var(--litopia-primary) 25%,
+      transparent
+    );
+    font-weight: 600;
+  }
+
+  mat-icon,
+  .short-label {
+    display: none;
+  }
+}
+
+.tools {
+  display: flex;
+  align-items: center;
+  gap: 0.15rem;
+  margin-left: auto;
+}
+
+// The menu « Plus » opens it: its room goes to the search and to the die
+.themes {
+  display: none;
+}
+
+app-surprise-button {
+  margin-right: 0.25rem;
+}
+
+.search {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  margin-right: 0.35rem;
+  padding: 0 0.6rem 0 0.85rem;
+  border: 1px solid var(--litopia-outline);
+  border-radius: 22px;
+  background-color: var(--litopia-background);
+  color: var(--litopia-text-soft);
+  font: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+
+  &:hover {
+    border-color: var(--litopia-text);
+    color: var(--litopia-text);
+  }
+}
+
+kbd {
+  // Its room, before the browser says which key it is
+  min-width: 2.9rem;
+  padding: 0.1rem 0.4rem;
+  box-sizing: border-box;
+  border-radius: 10px;
+  background-color: var(--litopia-step-10);
+  color: var(--litopia-text);
+  font: inherit;
+  font-size: 0.75rem;
+  line-height: 1.5;
+  text-align: center;
+  white-space: nowrap;
+
+  &:empty {
+    visibility: hidden;
+  }
+}
+
+.account {
+  display: flex;
+  justify-content: flex-end;
+  margin-left: 0.35rem;
+
+  &.unknown {
+    visibility: hidden;
+  }
+}
+
+.login {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 44px;
+  padding: 0 1rem;
+  border: 0;
+  border-radius: 22px;
+  background-color: var(--litopia-primary);
+  // Both primary colours are light
+  color: #181e24;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+
+  mat-icon {
+    display: none;
+  }
+
+  &:hover {
+    filter: brightness(1.08);
+  }
+}
+
+.avatar {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+
+  img {
+    width: 34px;
+    height: 34px;
+    border-radius: 6px;
+    object-fit: contain;
+    transition: transform var(--motion-fast) var(--motion-settle);
+  }
+}
+
+a.avatar:hover img {
+  transform: translateY(-3px);
+}
+
+// Less room: the search is only its lens
+@media screen and (max-width: 1240px) {
+  header {
+    gap: 0.75rem;
+  }
+
+  .search {
+    width: 44px;
+    margin: 0;
+    padding: 0;
+    justify-content: center;
+    border-color: transparent;
+    background: none;
+    color: var(--litopia-text);
+  }
+
+  .hint,
+  kbd {
+    display: none;
+  }
+}
+
+@media screen and (max-width: 1000px) {
+  // The menu « Plus » has it too
+  .name small,
+  .support {
+    display: none;
+  }
+
+  .login {
+    width: 44px;
+    padding: 0;
+    justify-content: center;
+    background: none;
+    color: var(--litopia-text);
+
+    mat-icon {
+      display: block;
+    }
+
+    span {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+  }
+
+  nav a {
+    padding: 0 0.7rem;
+  }
+}
+
+// The smallest phones: the die is still at the end of the pages
+@media screen and (max-width: 345px) {
+  app-surprise-button {
+    display: none;
+  }
+}
+
+// A phone: the logo and the tools at the top, the tabs under the thumb
+@media screen and (max-width: 750px) {
+  header {
+    padding: 0 0.25rem 0 0.75rem;
+  }
+
+  .block {
+    width: 34px;
+    height: 34px;
+  }
+
+  nav {
+    position: fixed;
+    inset: auto 0 0;
+    box-sizing: border-box;
+    height: var(--bottom-nav-height);
+    border-top: 2px solid var(--litopia-primary);
+    background-color: var(--litopia-app-bar);
+  }
+
+  ul {
+    gap: 0;
+    height: 100%;
+  }
+
+  li {
+    flex: 1;
+  }
+
+  nav a {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    padding: 0;
+    border-radius: 0;
+    font-size: 0.75rem;
+    letter-spacing: 0;
+    line-height: 1.3;
+
+    &:hover,
+    &.current {
+      background: none;
+    }
+
+    &:focus-visible {
+      outline-offset: -3px;
+    }
+
+    mat-icon {
+      display: grid;
+      place-items: center;
+      width: 3.5rem;
+      height: 1.75rem;
+      border-radius: 1rem;
+    }
+
+    &.current mat-icon {
+      background-color: color-mix(
+        in srgb,
+        var(--litopia-primary) 30%,
+        transparent
+      );
+    }
+
+    .label {
+      display: none;
+    }
+
+    .short-label {
+      display: inline;
+    }
+  }
 }

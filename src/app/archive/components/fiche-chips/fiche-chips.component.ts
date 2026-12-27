@@ -1,4 +1,10 @@
-import { Component, computed, input, linkedSignal } from '@angular/core';
+import {
+  booleanAttribute,
+  Component,
+  computed,
+  input,
+  linkedSignal,
+} from '@angular/core';
 import { FicheRef } from '../../../apis/archive-api';
 import { FicheLinkComponent } from '../fiche-link/fiche-link.component';
 import { injectUnfold } from '../unfold';
@@ -18,6 +24,9 @@ export class FicheChipsComponent {
   readonly fiches = input.required<readonly FicheRef[]>();
   /** The button that shows them all on a phone: « Voir les 32 groupes ». */
   readonly showAll = input('Tout voir');
+
+  /** Folded on a computer too. */
+  readonly short = input(false, { transform: booleanAttribute });
 
   // Another fiche starts again folded
   readonly expanded = linkedSignal({

@@ -1,4 +1,37 @@
-<nav aria-label="Sommaire">
+@if (steps(); as steps) {
+  <!-- Always in sight: which season it is, and the way to its neighbours -->
+  <div class="season" [style.--season-color]="steps.color">
+    @if (steps.previous; as season) {
+      <a
+        class="step"
+        [routerLink]="pathOf(season)"
+        [appSeasonPreload]="season.slug"
+        [attr.aria-label]="'Saison précédente : ' + season.name"
+        [title]="season.name"
+        ><span aria-hidden="true">‹</span></a
+      >
+    }
+    <a
+      class="here"
+      [routerLink]="pathOf(steps.season)"
+      [attr.aria-label]="
+        steps.isHere ? 'Haut de la page' : steps.season.name
+      "
+      >{{ steps.season.label }}</a
+    >
+    @if (steps.next; as season) {
+      <a
+        class="step"
+        [routerLink]="pathOf(season)"
+        [appSeasonPreload]="season.slug"
+        [attr.aria-label]="'Saison suivante : ' + season.name"
+        [title]="season.name"
+        ><span aria-hidden="true">›</span></a
+      >
+    }
+  </div>
+}
+<nav aria-label="Sommaire" [class.beside]="steps()">
   <p>Sommaire</p>
   <!-- On a phone, in the place of the title -->
   <button
@@ -6,9 +39,9 @@
     [attr.aria-expanded]="open()"
     (click)="open.set(!open())"
   >
-    Sommaire
+    <span class="word" [class.said]="current()">Sommaire</span>
     @if (current(); as section) {
-      <span>{{ section.title() }}</span>
+      <span class="current">{{ section.title() }}</span>
     }
   </button>
   <ul [class.open]="open()">

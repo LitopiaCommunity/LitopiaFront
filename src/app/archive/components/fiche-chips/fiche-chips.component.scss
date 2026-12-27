@@ -29,12 +29,24 @@ button {
   display: none;
 }
 
+// Without JavaScript, the button would not answer: all of them are shown
+@media (scripting: enabled) {
+  .short .folded-on-phone {
+    display: none;
+  }
+
+  button.short {
+    @include surfaces.pill-button;
+
+    margin-top: 1rem;
+  }
+}
+
 @media screen and (max-width: 750px) {
   li {
     min-height: 44px;
   }
 
-  // Without JavaScript, the button would not answer: all of them are shown
   @media (scripting: enabled) {
     .folded-on-phone {
       display: none;

@@ -1,13 +1,16 @@
 import { Component, computed, inject, linkedSignal } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import {
-  ArchivePubliqueService,
   EventCard,
   Media,
   Season,
   SeasonPage,
 } from '../../apis/archive-api';
 import { foundView, injectFichePage } from '../../archive/archive-page';
+import { activityOf } from '../../archive/components/activity-chart/activity';
+import { ActivityChartComponent } from '../../archive/components/activity-chart/activity-chart.component';
+import { AnecdoteCardComponent } from '../../archive/components/anecdote-card/anecdote-card.component';
+import { anecdotesOf } from '../../archive/components/anecdote-card/anecdotes';
 import { CitedInComponent } from '../../archive/components/cited-in/cited-in.component';
 import { CoverImageComponent } from '../../archive/components/cover-image/cover-image.component';
 import { EventListComponent } from '../../archive/components/event-list/event-list.component';
@@ -15,7 +18,10 @@ import { FicheChipsComponent } from '../../archive/components/fiche-chips/fiche-
 import { FicheFallbackComponent } from '../../archive/components/fiche-fallback/fiche-fallback.component';
 import { FicheLayoutComponent } from '../../archive/components/fiche-layout/fiche-layout.component';
 import { FicheSectionComponent } from '../../archive/components/fiche-section/fiche-section.component';
-import { GalleryComponent } from '../../archive/components/gallery/gallery.component';
+import {
+  GalleryComponent,
+  galleryMedia,
+} from '../../archive/components/gallery/gallery.component';
 import {
   Fact,
   Figure,
@@ -23,11 +29,16 @@ import {
 } from '../../archive/components/infobox/infobox.component';
 import { LevelSwitchComponent } from '../../archive/components/level-switch/level-switch.component';
 import { MomentListComponent } from '../../archive/components/moment-list/moment-list.component';
+import { NextChapterComponent } from '../../archive/components/next-chapter/next-chapter.component';
 import { PictureCardComponent } from '../../archive/components/picture-card/picture-card.component';
+import {
+  MIN_FAN,
+  PictureFanComponent,
+} from '../../archive/components/picture-fan/picture-fan.component';
 import { PlayerListComponent } from '../../archive/components/player-list/player-list.component';
-import { PreviousNextComponent } from '../../archive/components/previous-next/previous-next.component';
 import { RichTextComponent } from '../../archive/components/rich-text/rich-text.component';
 import { figure } from '../../archive/components/infobox/figure';
+import { TerrainComponent } from '../../archive/components/terrain/terrain.component';
 import { seasonPeriod, seasonYears } from '../../archive/dates';
 import { seasonSentence } from '../../archive/fact-sentence';
 import { worldPath } from '../../archive/fiche-path';
@@ -41,9 +52,17 @@ import {
 } from '../../archive/french-text';
 import { ofWorld, placeType } from '../../archive/labels';
 import { countAt, Level } from '../../archive/level';
-import { picturedFirst, RefTable, refsOf, refTable } from '../../archive/refs';
+import {
+  picturedFirst,
+  refDetail,
+  RefTable,
+  refsOf,
+  refTable,
+} from '../../archive/refs';
+import { SeasonPages } from '../../archive/season-pages.service';
 import { timelineOpening, undatedLast } from '../../archive/timeline';
 import { seasonTrail } from '../../archive/trail';
+import { RevealDirective } from '../../motion/reveal.directive';
 import { SeasonMapComponent } from './season-map/season-map.component';
 
 /** With fewer great moments than this, the important events are added to them. */
@@ -54,6 +73,10 @@ const MIN_OPENING_WIDTH = 1280;
 const OPENING_CHOICES = 4;
 /** Two rows of three. The others are on the page of the places of the season. */
 const MAX_PLACES = 6;
+/** The groups that have a picture, before the names of all of them. */
+const MAX_GROUPS = 3;
+/** The pictures that open the gallery, side by side. */
+const MAX_FAN = 7;
 
 /**
  * The page of a season, as a chapter: a large picture, the essential in one screen, the great
@@ -62,6 +85,8 @@ const MAX_PLACES = 6;
 @Component({
   selector: 'app-saison',
   imports: [
+    ActivityChartComponent,
+    AnecdoteCardComponent,
     CitedInComponent,
     CoverImageComponent,
     EventListComponent,
@@ -73,21 +98,25 @@ const MAX_PLACES = 6;
     InfoboxComponent,
     LevelSwitchComponent,
     MomentListComponent,
+    NextChapterComponent,
     PictureCardComponent,
+    PictureFanComponent,
     PlayerListComponent,
-    PreviousNextComponent,
+    RevealDirective,
     RichTextComponent,
     RouterLink,
     SeasonMapComponent,
+    TerrainComponent,
   ],
   templateUrl: './saison.component.html',
   styleUrl: './saison.component.scss',
 })
 export class SaisonComponent {
-  private readonly archive = inject(ArchivePubliqueService);
+  private readonly seasons = inject(SeasonPages);
+  private readonly router = inject(Router);
 
   readonly page = injectFichePage({
-    load: (slug) => this.archive.getSeasonPage(slug),
+    load: (slug) => this.seasons.load(slug),
     seo: seasonSeo,
   });
 
@@ -102,6 +131,7 @@ export class SaisonComponent {
     const opening = timelineOpening(undatedLast(view.events), moments);
     const pictures = openingFirst(view.media, moments);
     const storyImage = storyImageOf(pictures, moments);
+    const imageCount = galleryMedia(view.media).length;
     return {
       ...view,
       table: refs,
@@ -114,14 +144,22 @@ export class SaisonComponent {
       moments,
       pictures,
       storyImage,
+      // Never twice the same large picture
+      largePictures: pictures.slice(1),
       gallery: unseenFirst(view.media, [
         pictures[0]?.thumb,
         pictures[storyImage]?.thumb,
         ...moments.map(({ thumb }) => thumb),
       ]),
       ...opening,
+      fanSize: imageCount < MIN_FAN ? 0 : Math.min(MAX_FAN, imageCount),
+      anecdotes: anecdotesOf(view.events, moments),
+      months: opening.timeline.length > 0 ? activityOf(view.events) : [],
       playerRefs: refsOf(view.players, refs),
       groupRefs: refsOf(view.groups, refs),
+      mainGroups: refsOf(view.groups, refs)
+        .filter(({ thumb }) => thumb)
+        .slice(0, MAX_GROUPS),
       placeRefs: picturedFirst(refsOf(view.mainPlaces, refs)).slice(
         0,
         MAX_PLACES,
@@ -130,6 +168,12 @@ export class SaisonComponent {
       nextRef: refOf(view.next, refs),
       citing: refsOf(view.citedBy, refs),
     };
+  });
+
+  /** At most one: a list, so that the page of another season is a new one. */
+  readonly fiches = computed(() => {
+    const fiche = this.fiche();
+    return fiche ? [fiche] : [];
   });
 
   // Another season starts again with its own level
@@ -142,11 +186,31 @@ export class SaisonComponent {
     return fiche?.firstLevel === this.level() ? fiche.maxEvents : Infinity;
   });
 
+  /** The month chosen on the chart. Another level, or another season, shows them all again. */
+  readonly month = linkedSignal<unknown, string | null>({
+    source: () => [this.fiche(), this.level()],
+    computation: () => null,
+  });
+  /** All its events, whatever their level: that is what its bar counts. */
+  readonly monthEvents = computed(
+    () => this.fiche()?.months.find(({ id }) => id === this.month())?.events,
+  );
+
   protected readonly formatNumber = formatNumber;
   protected readonly readingTime = readingTime;
   protected readonly placeType = placeType;
+  protected readonly refDetail = refDetail;
   protected readonly ofWorld = ofWorld;
   protected readonly worldPath = worldPath;
+
+  /** From a hill of the ground to its month, in the timeline. */
+  protected showMonth(month: string) {
+    this.month.set(month);
+    void this.router.navigate([], {
+      fragment: 'chronologie',
+      queryParamsHandling: 'preserve',
+    });
+  }
 }
 
 /** « Du 28 juin 2020 au 10 juillet 2021 · Minecraft 1.16.x » */

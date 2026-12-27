@@ -1,4 +1,5 @@
-import { Component } from '@angular/core';
+import { Component, viewChild } from '@angular/core';
+import { MatMenu } from '@angular/material/menu';
 import { ThemesChooserService } from '../../../utils/themes-chooser.service';
 
 @Component({
@@ -8,6 +9,9 @@ import { ThemesChooserService } from '../../../utils/themes-chooser.service';
   styleUrls: ['./theme-chooser.component.scss'],
 })
 export class ThemeChooserComponent {
+  /** Also opened from the menu « Plus » of a phone, that has no room for the button. */
+  readonly menu = viewChild(MatMenu);
+
   constructor(private themeChooser: ThemesChooserService) {}
 
   setSystemMode() {

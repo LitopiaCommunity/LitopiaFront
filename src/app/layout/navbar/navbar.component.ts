@@ -1,47 +1,98 @@
-import { Component, inject } from '@angular/core';
-import { ThemesChooserService } from '../../utils/themes-chooser.service';
+import {
+  afterNextRender,
+  Component,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
+import { toObservable, toSignal } from '@angular/core/rxjs-interop';
+import { catchError, map, Observable, of, switchMap, tap } from 'rxjs';
+import { ArchivePubliqueService } from '../../apis/archive-api';
 import { AuthenticationService } from '../../auth/services/authentication.service';
-import { injectCurrentUrl } from '../../utils/current-url';
 import { RuntimeConfigService } from '../../runtime-config.service';
+import { injectCurrentUrl } from '../../utils/current-url';
+import { playerHead } from '../../utils/user-default';
+import { NAV_TABS, placeInSite } from '../navigation';
+import { SITE_SEARCH } from '../site-search';
+import {
+  keepProfile,
+  MinecraftAccount,
+  minecraftAccount,
+  profilePath,
+  readProfile,
+} from './profile-link';
 
+/**
+ * The header of the site. Its only navigation is written once: under 751 px, the styles put it at the
+ * bottom of the screen, under the thumb.
+ */
 @Component({
   selector: 'app-navbar',
   standalone: false,
   templateUrl: './navbar.component.html',
-  styleUrls: [
-    './navbar.component.scss',
-    'navbar.desktop.component.scss',
-    'navbar.mobile.component.scss',
-    'navbar.theme.component.scss',
-  ],
+  styleUrls: ['./navbar.component.scss'],
 })
 export class NavbarComponent {
+  private readonly authentication = inject(AuthenticationService);
+  private readonly archive = inject(ArchivePubliqueService);
   private readonly currentUrl = injectCurrentUrl();
-  readonly currentUser = inject(AuthenticationService).currentUser;
 
-  constructor(
-    private themesChooser: ThemesChooserService,
-    private authenticationService: AuthenticationService,
-    private runtimeConfig: RuntimeConfigService,
-  ) {}
+  protected readonly search = inject(SITE_SEARCH);
+  protected readonly blueMapUrl = inject(RuntimeConfigService).blueMapUrl;
+  protected readonly tabs = NAV_TABS;
+  readonly currentTab = computed(() => placeInSite(this.currentUrl())?.tab);
 
-  get accent() {
-    return this.themesChooser.accent;
-  }
+  /** The server does not know the keyboard of the visitor: nothing is written until then. */
+  readonly shortcut = signal('');
 
-  checkUrl(s: string) {
-    return this.currentUrl() === s;
+  readonly currentUser = this.authentication.currentUser;
+  readonly isStatusKnown = this.authentication.isStatusKnown;
+  private readonly account = computed(() =>
+    minecraftAccount(this.currentUser()),
+  );
+  /** His Minecraft head, or else his picture on Discord. */
+  readonly avatar = computed(() => {
+    const { discordID, discordAvatar } = this.currentUser();
+    const account = this.account();
+    if (account) {
+      return playerHead(account.uuid);
+    }
+    return discordAvatar
+      ? `https://cdn.discordapp.com/avatars/${discordID}/${discordAvatar}.png`
+      : 'https://cdn.discordapp.com/embed/avatars/0.png';
+  });
+  /** Null: no Minecraft account, or his address is not known yet. */
+  readonly profile = toSignal(
+    toObservable(this.account).pipe(
+      switchMap((account) => (account ? this.profileOf(account) : of(null))),
+    ),
+    { initialValue: null },
+  );
+
+  constructor() {
+    afterNextRender(() =>
+      this.shortcut.set(
+        /Mac|iP(hone|ad)/.test(navigator.platform) ? '⌘K' : 'Ctrl K',
+      ),
+    );
   }
 
   login() {
-    this.authenticationService.login();
+    void this.authentication.login();
   }
 
   logout() {
-    this.authenticationService.logout();
+    void this.authentication.logout();
   }
 
-  get blueMapUrl() {
-    return this.runtimeConfig.blueMapUrl;
+  private profileOf(account: MinecraftAccount): Observable<string> {
+    const known = readProfile(account);
+    return known
+      ? of(known)
+      : this.archive.getPlayerCards().pipe(
+          map(({ players }) => profilePath(account, players)),
+          tap((path) => keepProfile(account, path)),
+          catchError(() => of(profilePath(account, []))),
+        );
   }
 }

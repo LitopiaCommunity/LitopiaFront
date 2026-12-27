@@ -1,16 +1,28 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { ErrorHandler, inject, Signal } from '@angular/core';
+import {
+  ErrorHandler,
+  inject,
+  Injectable,
+  Signal,
+  signal,
+} from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import {
   catchError,
+  connect,
+  defer,
   distinctUntilChanged,
+  finalize,
   map,
+  merge,
   Observable,
   of,
   startWith,
   switchMap,
+  takeUntil,
   tap,
+  timer,
 } from 'rxjs';
 import { LOAD_FROM_SERVER } from '../utils/load-from-server';
 import { PageSeo, SeoService } from '../utils/seo.service';
@@ -22,6 +34,21 @@ export type MissingView = 'loading' | 'missing' | 'error';
 
 export type PageState<View> =
   { status: MissingView } | { status: 'found'; view: View };
+
+/** In milliseconds: how long the previous fiche stays, before the page says that it is loading. */
+const PATIENCE = 1500;
+
+/**
+ * From a fiche to another of the same type, the first one stays, dimmed, until the second one is there:
+ * no empty page in between. The layout of the fiches reads it.
+ */
+@Injectable({ providedIn: 'root' })
+export class FicheChange {
+  /** The visitor waits for the next fiche. */
+  readonly isPending = signal(false);
+  /** The fiche that is shown has taken the place of another one. */
+  readonly isReplacing = signal(false);
+}
 
 interface PageOptions<View> {
   seo: (view: View) => PageSeo;
@@ -42,20 +69,47 @@ export function injectFichePage<View>(
   const toPageState = injectToPageState(options);
   const showFailure = injectShowFailure();
   const askServerAgain = injectAskServerAgain();
+  const change = inject(FicheChange);
   const slug$ = inject(ActivatedRoute).paramMap.pipe(
     map((params) => params.get('slug') ?? ''),
     distinctUntilChanged(),
   );
+  let isShown = false;
+
+  const wait = (state$: Observable<PageState<View>>) =>
+    defer(() => {
+      change.isReplacing.set(isShown);
+      if (!isShown) {
+        return state$.pipe(startWith(LOADING));
+      }
+      change.isPending.set(true);
+      return state$.pipe(
+        connect((answer$) =>
+          merge(
+            answer$,
+            timer(PATIENCE).pipe(
+              map(() => LOADING),
+              takeUntil(answer$),
+            ),
+          ),
+        ),
+        tap(() => change.isPending.set(false)),
+        finalize(() => change.isPending.set(false)),
+      );
+    });
 
   return toSignal(
     slug$.pipe(
       switchMap((slug) =>
-        isSlug(slug) ? options.load(slug).pipe(toPageState) : of(MISSING),
+        isSlug(slug) ? options.load(slug).pipe(toPageState, wait) : of(MISSING),
       ),
       map((state) =>
         state.status === 'missing' && askServerAgain() ? LOADING : state,
       ),
-      tap(({ status }) => showFailure(status)),
+      tap(({ status }) => {
+        isShown = status === 'found';
+        showFailure(status);
+      }),
     ),
     { initialValue: LOADING },
   );
@@ -71,6 +125,7 @@ export function injectListPage<View>(
   return toSignal(
     options.load().pipe(
       toPageState,
+      startWith(LOADING),
       map((state) => (state.status === 'missing' ? FAILED : state)),
       tap(({ status }) => showFailure(status)),
     ),
@@ -104,7 +159,6 @@ function injectToPageState<View>({ seo }: PageOptions<View>) {
         errorHandler.handleError(error);
         return of(FAILED);
       }),
-      startWith(LOADING),
     );
 }
 

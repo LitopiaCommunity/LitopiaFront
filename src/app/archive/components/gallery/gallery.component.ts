@@ -10,6 +10,11 @@ import { injectGalleryOpener } from './open-gallery';
 const FOLD_FROM = 12;
 const MAX_SHOWN = 8;
 
+/** What a gallery shows, among the media of a fiche: neither the sounds nor the links. */
+export function galleryMedia(media: readonly Media[]): Media[] {
+  return media.filter(({ kind }) => kind === 'image' || kind === 'video');
+}
+
 /** The images and videos of a fiche. A click opens the viewer; without JavaScript, the original file. */
 @Component({
   selector: 'app-gallery',
@@ -22,9 +27,11 @@ export class GalleryComponent {
   /** The mediaCount of a view that only gives the best ones: « 24 images sur 385 ». */
   readonly total = input(0);
 
-  readonly shown = computed(() =>
-    this.media().filter(({ kind }) => kind === 'image' || kind === 'video'),
-  );
+  /** The first ones that the page already shows above: only the viewer keeps them. */
+  readonly skip = input(0);
+
+  readonly shown = computed(() => galleryMedia(this.media()));
+  readonly listed = computed(() => this.shown().slice(this.skip()));
 
   // Another fiche starts again folded
   readonly expanded = linkedSignal({
@@ -32,7 +39,7 @@ export class GalleryComponent {
     computation: () => false,
   });
   readonly isFolded = computed(
-    () => !this.expanded() && this.shown().length > FOLD_FROM,
+    () => !this.expanded() && this.listed().length > FOLD_FROM,
   );
 
   protected readonly maxShown = MAX_SHOWN;

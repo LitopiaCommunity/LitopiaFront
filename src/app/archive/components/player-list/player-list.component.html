@@ -18,7 +18,12 @@
       [class.folded]="isFolded() && $index >= maxShown"
       [class.folded-on-phone]="isFolded() && $index >= maxOnPhone"
     >
-      <app-player-head [name]="player.name" [mcUuid]="player.mcUuid" />
+      <app-player-head
+        appReveal
+        [revealOrder]="$index < maxWave ? $index : maxWave"
+        [name]="player.name"
+        [mcUuid]="player.mcUuid"
+      />
       <app-fiche-link class="stretched" [fiche]="player" />
     </li>
   }

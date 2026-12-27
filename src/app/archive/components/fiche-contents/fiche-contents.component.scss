@@ -40,10 +40,70 @@ a {
   }
 }
 
+// Only in the bars: beside the page, the table of contents is a list
+.season {
+  display: none;
+}
+
+@mixin season-steps {
+  display: flex;
+  flex: none;
+  align-items: stretch;
+  border-radius: 22px;
+  overflow: hidden;
+  background-color: var(--season-color);
+
+  // Dark on every colour of season
+  a {
+    min-width: 40px;
+    box-sizing: border-box;
+    padding: 0 0.5rem;
+    border: 0;
+    border-radius: 0;
+    color: #181e24;
+    font-weight: 600;
+    line-height: 44px;
+    text-align: center;
+    white-space: nowrap;
+    text-decoration: none;
+
+    &:hover {
+      background-color: rgb(255 255 255 / 30%);
+    }
+
+    &:focus-visible {
+      outline: 2px solid #181e24;
+      outline-offset: -4px;
+    }
+  }
+
+  .step {
+    font-size: 1.4rem;
+  }
+
+  .here:first-child {
+    padding-left: 1rem;
+  }
+
+  .here:last-child {
+    padding-right: 1rem;
+  }
+}
+
 // A bar above the sections
 @media screen and (min-width: 751px) {
   :host(.bar) {
     @include surfaces.panel;
+
+    display: flex;
+    gap: 0.5rem;
+
+    .season {
+      @include season-steps;
+
+      // As tall as a row of links, even when they take two
+      align-self: flex-start;
+    }
 
     padding: 0.25rem;
     // Fills what its round corners leave open, under the bar of the site
@@ -61,7 +121,7 @@ a {
       margin: 0;
     }
 
-    a {
+    nav a {
       padding: 0 1rem;
       border: 0;
       border-radius: 22px;
@@ -75,7 +135,7 @@ a {
       &[aria-current] {
         background-color: color-mix(
           in srgb,
-          var(--litopia-primary) 18%,
+          var(--season-color, var(--litopia-primary)) 28%,
           transparent
         );
       }
@@ -83,11 +143,44 @@ a {
   }
 }
 
+// Tighter, to stay on one line
+@media screen and (min-width: 751px) and (max-width: 1000px) {
+  :host(.bar) nav a {
+    padding: 0 0.6rem;
+    font-size: 0.9rem;
+  }
+}
+
 @media screen and (max-width: 750px) {
   :host {
     @include surfaces.panel;
 
+    display: flex;
     padding: 0;
+  }
+
+  nav {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .season {
+    @include season-steps;
+
+    border-radius: surfaces.$radius 0 0 surfaces.$radius;
+  }
+
+  // The season and the section say it
+  .beside .said {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .beside .current::before {
+    content: none;
   }
 
   p {
@@ -108,9 +201,12 @@ a {
     font-weight: 600;
     cursor: pointer;
 
-    span {
+    .current {
+      overflow: hidden;
       color: var(--litopia-text-soft);
       font-weight: 400;
+      text-overflow: ellipsis;
+      white-space: nowrap;
 
       &::before {
         content: "· ";

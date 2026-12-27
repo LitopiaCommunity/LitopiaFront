@@ -48,12 +48,25 @@ h3 {
   }
 }
 
-.places {
+app-anecdote-card {
+  margin: 1.5rem 0;
+}
+
+app-picture-fan:has(+ app-gallery li) {
+  margin-bottom: 1.25rem;
+}
+
+.places,
+.groups {
   @include surfaces.picture-grid;
 }
 
 app-picture-card {
   height: 100%;
+}
+
+.groups {
+  margin-bottom: 1rem;
 }
 
 .all-places {

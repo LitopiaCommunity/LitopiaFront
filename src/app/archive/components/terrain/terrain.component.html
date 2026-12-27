@@ -1,0 +1,14 @@
+<svg [attr.viewBox]="viewBox" preserveAspectRatio="none" focusable="false">
+  <path class="turf" [attr.d]="turf()" />
+  <path class="soil" [attr.d]="soil()" />
+</svg>
+@for (place of places(); track place.id) {
+  <button
+    type="button"
+    tabindex="-1"
+    [disabled]="place.isEmpty"
+    (click)="chosen.emit(place.id)"
+  >
+    <span>{{ place.label }}</span>
+  </button>
+}

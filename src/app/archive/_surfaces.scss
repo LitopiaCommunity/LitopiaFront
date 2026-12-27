@@ -29,15 +29,33 @@ $no-picture: color-mix(
   var(--litopia-card)
 );
 
-/// For a card that is a link: it comes forward under the mouse.
+/// For a card that is a link: under the mouse or at the keyboard it rises like a block, whose side then
+/// shows, and a click pushes it back.
 @mixin lifted-on-hover {
   transition:
-    transform 0.15s,
-    border-color 0.15s;
+    transform var(--motion-fast) var(--motion-ease),
+    box-shadow var(--motion-fast) var(--motion-ease),
+    border-color var(--motion-fast);
 
-  &:hover {
-    border-color: var(--litopia-outline);
-    transform: translateY(-2px);
+  &:hover,
+  &:has(:focus-visible) {
+    border-color: color-mix(
+      in srgb,
+      var(--season-color, var(--litopia-primary)) 60%,
+      var(--litopia-outline)
+    );
+    box-shadow: 0 4px 0
+      color-mix(
+        in srgb,
+        var(--season-color, var(--litopia-primary)) 55%,
+        var(--litopia-background)
+      );
+    transform: translateY(-4px);
+  }
+
+  &:active {
+    box-shadow: none;
+    transform: none;
   }
 }
 

@@ -1,5 +1,10 @@
 <!-- Takes the focus after a jump: Tab then goes on from here -->
-<section [id]="anchor()" tabindex="-1" [class.plain]="plain()">
+<section
+  [id]="anchor()"
+  tabindex="-1"
+  [class.plain]="plain()"
+  [class.tinted]="tinted()"
+>
   <div class="heading">
     <h2>{{ title() }}</h2>
     @if (badge(); as text) {

@@ -1,0 +1,242 @@
+@use "src/app/archive/surfaces" as surfaces;
+@use "src/app/motion/motion" as motion;
+
+:host {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2.6fr);
+  gap: 1.25rem;
+  margin-top: 2rem;
+}
+
+.previous,
+.next {
+  @include surfaces.on-picture;
+  @include surfaces.lifted-on-hover;
+
+  --image-radius: 0;
+  --image-height: 100%;
+
+  position: relative;
+  isolation: isolate;
+  min-height: 17rem;
+  border: 1px solid var(--litopia-divider);
+  border-radius: surfaces.$radius;
+  overflow: hidden;
+}
+
+.next:first-child {
+  grid-column: 1 / -1;
+}
+
+app-archive-image {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+
+p {
+  margin: 0;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+
+  // The whole card leads there
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+
+  &:focus-visible {
+    outline: none;
+
+    &::after {
+      outline: 3px solid var(--litopia-primary);
+      outline-offset: -3px;
+      border-radius: surfaces.$radius;
+    }
+  }
+}
+
+.label {
+  color: var(--litopia-text-soft);
+  font-size: 0.85rem;
+  font-weight: 400;
+}
+
+.previous {
+  display: flex;
+  align-items: flex-end;
+
+  p {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+    padding: 3rem 1.25rem 1rem;
+    background: linear-gradient(0deg, surfaces.veil(90%), surfaces.veil(0%));
+    font-size: 1.15rem;
+    font-weight: 600;
+  }
+}
+
+// The colour of the season that comes, and its picture behind an edge of blocks
+.next {
+  display: flex;
+  background-color: color-mix(in srgb, var(--season-color) 30%, #0e141b);
+
+  app-archive-image {
+    inset: 0 0 0 auto;
+    width: 27rem;
+    max-width: 62%;
+    clip-path: polygon(
+      0 0,
+      100% 0,
+      100% 100%,
+      96px 100%,
+      96px calc(100% - 32px),
+      64px calc(100% - 32px),
+      64px calc(100% - 96px),
+      96px calc(100% - 96px),
+      96px calc(100% - 128px),
+      32px calc(100% - 128px),
+      32px 96px,
+      64px 96px,
+      64px 32px,
+      0 32px
+    );
+  }
+
+  .text {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    // It stops where the picture begins
+    width: calc(100% - min(27rem, 62%));
+    padding: 1.5rem 0 1.5rem 1.75rem;
+  }
+
+  a {
+    margin: 0.25rem 0 0.75rem;
+    font-size: clamp(1.5rem, 3vw, 2.2rem);
+    font-weight: 600;
+    line-height: 1.15;
+    text-wrap: balance;
+
+    &::before {
+      content: "→" / "";
+      float: right;
+      margin-left: 0.75rem;
+      transition: transform var(--motion-fast) var(--motion-ease);
+    }
+  }
+
+  &:hover a::before {
+    transform: translateX(6px);
+  }
+
+  p {
+    font-size: 0.95rem;
+    line-height: 1.5;
+  }
+}
+
+.last {
+  background-color: color-mix(in srgb, var(--season-color) 34%, #0e141b);
+
+  .text {
+    width: auto;
+    max-width: 60ch;
+  }
+}
+
+// Its room is kept: the players are counted when the visitor gets here
+.returning {
+  min-height: 7rem;
+
+  .heads {
+    display: flex;
+    height: 2.25rem;
+    margin-bottom: 0.5rem;
+  }
+
+  app-player-head {
+    width: 2.25rem;
+    height: 2.25rem;
+    margin-right: -0.4rem;
+  }
+
+  &.known {
+    @include motion.allowed {
+      animation: arrive var(--motion-base) var(--motion-ease);
+    }
+  }
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@media screen and (max-width: 1000px) {
+  :host {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .previous {
+    order: 2;
+    min-height: 8rem;
+  }
+}
+
+@media screen and (max-width: 750px) {
+  :host {
+    gap: 0.75rem;
+    margin-top: 1rem;
+  }
+
+  .next {
+    display: block;
+    min-height: 0;
+    padding-top: 9rem;
+
+    app-archive-image {
+      inset: 0 0 auto;
+      width: auto;
+      max-width: none;
+      height: 10rem;
+      clip-path: polygon(
+        0 0,
+        100% 0,
+        100% calc(100% - 24px),
+        80% calc(100% - 24px),
+        80% calc(100% - 12px),
+        60% calc(100% - 12px),
+        60% 100%,
+        35% 100%,
+        35% calc(100% - 12px),
+        15% calc(100% - 12px),
+        15% calc(100% - 24px),
+        0 calc(100% - 24px)
+      );
+    }
+
+    .text {
+      width: auto;
+      padding: 1.25rem 1rem 1rem;
+    }
+  }
+
+  .last {
+    padding-top: 0;
+  }
+
+  // The heads and three lines; before they are known, the room of the sentence of most seasons
+  .returning {
+    min-height: 6.75rem;
+  }
+}

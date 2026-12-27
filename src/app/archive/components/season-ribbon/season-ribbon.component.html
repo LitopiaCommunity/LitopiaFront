@@ -1,0 +1,23 @@
+<nav aria-label="Les saisons" #band>
+  <ol [style.--count]="items().length" [style.--index]="index()">
+    @for (item of items(); track item.season.id) {
+      <li [style.--season-color]="item.color">
+        <a
+          [routerLink]="item.path"
+          [attr.aria-label]="item.season.name"
+          [attr.aria-current]="$index === index() ? 'true' : null"
+          [appFichePreview]="item.ref"
+          [appSeasonPreload]="item.season.slug"
+          >{{ item.season.label }}</a
+        >
+      </li>
+    }
+    @if (index() >= 0) {
+      <li
+        class="marker"
+        aria-hidden="true"
+        [style.--season-color]="items()[index()].color"
+      ></li>
+    }
+  </ol>
+</nav>

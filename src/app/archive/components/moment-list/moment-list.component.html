@@ -1,19 +1,39 @@
-<ol>
+<ol [class.threaded]="threaded()">
   @for (event of events(); track event.id) {
     <li
+      [appReveal]="features().has(event) ? '' : $even ? 'left' : 'right'"
+      [class.feature]="features().has(event)"
       [class.pictured]="event.thumb"
+      [class.major]="event.level === 1"
       [class.half]="halves().has(event)"
+      [class.second]="halves().get(event) === 2"
       [style.--season-color]="colors[event.season]"
     >
       @if (event.thumb) {
-        <!-- 16/9, like most screenshots -->
-        <app-archive-image
-          [path]="event.thumb"
-          [season]="event.season"
-          [width]="16"
-          [height]="9"
-          [neverMuchCut]="true"
-        />
+        <div class="picture">
+          <!-- 16/9, like most screenshots -->
+          <app-archive-image
+            [path]="event.thumb"
+            [season]="event.season"
+            [width]="16"
+            [height]="9"
+            [neverMuchCut]="!features().has(event)"
+          />
+          @if (wantsOriginal() && features().get(event); as original) {
+            <!-- Invisible until it is loaded, like the one that opens the page -->
+            <img
+              class="original"
+              loading="lazy"
+              [src]="archiveFile(original)"
+              alt=""
+              decoding="async"
+              fetchpriority="low"
+              referrerpolicy="no-referrer"
+              (load)="image.classList.add('loaded')"
+              #image
+            />
+          }
+        </div>
       }
       <div class="text">
         <p class="date">
