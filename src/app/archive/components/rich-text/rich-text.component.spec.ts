@@ -53,6 +53,12 @@ describe('RichTextComponent', () => {
     expect(element.querySelector('em')).toBeNull();
   });
 
+  it('garde un lien écrit entre deux tirets bas', () => {
+    const element = render('_Entre [Loff](loffguerrier) et [_VnoM_](torium)_');
+    expect(element.textContent?.trim()).toBe('_Entre Loff et _VnoM__');
+    expect(element.querySelectorAll('a').length).toBe(2);
+  });
+
   it('sépare les paragraphes et garde les listes', () => {
     const element = render('Un.\n\nDeux.\n\n- **Trois**\n- [Quatre](sekori)');
     expect(element.querySelectorAll('p').length).toBe(2);

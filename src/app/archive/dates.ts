@@ -89,10 +89,21 @@ export function seasonPeriod({ start, startPrecision, end }: Period): string {
       ? `du ${from} au ${formatDate(end, 'day')}`
       : `depuis le ${from}`;
   }
-  // When the start is vague, the end is often only the start of the next season: no day either
-  return end
-    ? `${startsWithVowel(from) ? 'd’' : 'de '}${from} à ${formatDate(end, 'month')}`
-    : `depuis ${from}`;
+  if (!end) {
+    return `depuis ${from}`;
+  }
+  const to = formatDate(end, endPrecision(startPrecision));
+  return `${startsWithVowel(from) ? 'd’' : 'de '}${from} à ${to}`;
+}
+
+/** A vague start often goes with an end that is only the start of the next season: no day either. */
+function endPrecision(startPrecision: SeasonStartPrecision): DatePrecision {
+  return startPrecision === 'day' ? 'day' : 'month';
+}
+
+/** For the structured data: null as long as the season is not over. */
+export function machineSeasonEnd({ startPrecision, end }: Period) {
+  return machineDate(end, endPrecision(startPrecision));
 }
 
 /** « 2020-2021 », « 2017 », « depuis 2026 » */

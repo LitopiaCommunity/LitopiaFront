@@ -10,6 +10,7 @@ import {
   PlayerLinkType,
   RouteKind,
 } from '../apis/archive-api';
+import { quoted } from './french-text';
 
 /** A kind of thing, as a title and inside a sentence. */
 interface Noun {
@@ -58,7 +59,7 @@ export const EVENT_KINDS: Record<EventKind, string> = {
   archive: 'Archive',
 };
 
-export const PLACE_TYPES: Record<PlaceType, Noun> = {
+const PLACE_TYPES: Record<PlaceType, Noun> = {
   base: feminine('Base'),
   ville: feminine('Ville'),
   village: masculine('Village'),
@@ -73,7 +74,7 @@ export const PLACE_TYPES: Record<PlaceType, Noun> = {
   autre: masculine('Lieu'),
 };
 
-export const GROUP_TYPES: Record<GroupType, Noun> = {
+const GROUP_TYPES: Record<GroupType, Noun> = {
   corporation: feminine('Corporation'),
   faction: feminine('Faction'),
   nation: feminine('Nation'),
@@ -87,32 +88,52 @@ export const GROUP_TYPES: Record<GroupType, Noun> = {
   autre: masculine('Groupe'),
 };
 
-/** The end of « une base … », « les 307 lieux … ». */
-export const OF_WORLD: Record<PlaceSeason, string> = {
-  kraftopia: 'de Kraftopia',
-  s1: 'de la saison 1',
-  s2: 'de la saison 2',
-  pirate: 'de la saison Pirate',
-  oubliee: 'de la saison Oubliée',
-  noel: 'de la saison de Noël',
-  litorona: 'de la saison LitoronaVirus',
-  s4: 'de la saison 4',
-  bettermc: 'de la saison Better MC',
-  s5: 'de la saison 5',
-  s6: 'de la saison 6',
-  s7: 'de la saison 7',
-  s8: 'de la saison 8',
-  ultime: 'de l’Ultime Saison',
-  'crea-2019-2021': 'du serveur créatif 2019-2021',
-  'crea-2021-2023': 'du serveur créatif 2021-2023',
-  'crea-2023-2026': 'du serveur créatif 2023-2026',
+/** A type added to the archive after the last generation of its client is « Lieu ». */
+export function placeType(type: string | null): Noun {
+  return PLACE_TYPES[type as PlaceType] ?? PLACE_TYPES.autre;
+}
+
+/** A type added to the archive after the last generation of its client is « Groupe ». */
+export function groupType(type: string | null): Noun {
+  return GROUP_TYPES[type as GroupType] ?? GROUP_TYPES.autre;
+}
+
+/** The seasons and the creative servers, inside a sentence. */
+const WORLDS: Record<PlaceSeason, string> = {
+  kraftopia: 'Kraftopia',
+  s1: 'la saison 1',
+  s2: 'la saison 2',
+  pirate: 'la saison Pirate',
+  oubliee: 'la saison Oubliée',
+  noel: 'la saison de Noël',
+  litorona: 'la saison LitoronaVirus',
+  s4: 'la saison 4',
+  bettermc: 'la saison Better MC',
+  s5: 'la saison 5',
+  s6: 'la saison 6',
+  s7: 'la saison 7',
+  s8: 'la saison 8',
+  ultime: 'l’Ultime Saison',
+  'crea-2019-2021': 'le serveur créatif 2019-2021',
+  'crea-2021-2023': 'le serveur créatif 2021-2023',
+  'crea-2023-2026': 'le serveur créatif 2023-2026',
 };
 
+/** « la saison 4 ». The name is only used for a season that this site does not know yet. */
+export function theWorld(id: string, name: string): string {
+  return WORLDS[id as PlaceSeason] ?? quoted(name);
+}
+
+/** « de la saison 4 », « du serveur créatif 2019-2021 » */
+export function ofWorld(id: string, name: string): string {
+  return `de ${theWorld(id, name)}`.replace(/^de le /, 'du ');
+}
+
 /** « de la saison 4 de Litopia ». Kraftopia came before Litopia. */
-export function ofWorldOfLitopia(world: PlaceSeason): string {
-  return world === 'kraftopia'
-    ? OF_WORLD[world]
-    : `${OF_WORLD[world]} de Litopia`;
+export function ofWorldOfLitopia(id: string, name: string): string {
+  return id === 'kraftopia'
+    ? ofWorld(id, name)
+    : `${ofWorld(id, name)} de Litopia`;
 }
 
 export const DIMENSIONS: Record<Dimension, string> = {

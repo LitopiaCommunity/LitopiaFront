@@ -3,7 +3,6 @@ import {
   GroupPage,
   Media,
   PlacePage,
-  PlaceSeason,
   PlayerPage,
   SeasonPage,
   WorldPage,
@@ -25,7 +24,7 @@ import {
   worldSentence,
 } from './fact-sentence';
 import { plainText } from './french-text';
-import { OF_WORLD } from './labels';
+import { ofWorld } from './labels';
 import { refTable } from './refs';
 import {
   eventData,
@@ -143,7 +142,7 @@ export function worldSeo(view: WorldPage): PageSeo {
 /** « Les 307 lieux de la saison 4 » */
 export function worldTitle({ world, places }: WorldPage): string {
   const count = places.length > 1 ? `${places.length} ` : '';
-  return `Les ${count}lieux ${OF_WORLD[world.id as PlaceSeason]}`;
+  return `Les ${count}lieux ${ofWorld(world.id, world.shortName)}`;
 }
 
 export function listSeo(

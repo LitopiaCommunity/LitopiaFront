@@ -1,6 +1,6 @@
-import { FicheRef, GroupType, PlaceType } from '../apis/archive-api';
+import { FicheRef } from '../apis/archive-api';
 import { ficheDate } from './dates';
-import { FICHE_TYPES, GROUP_TYPES, PLACE_TYPES } from './labels';
+import { FICHE_TYPES, groupType, placeType } from './labels';
 
 /**
  * Every fiche that a view names, by id. The lists and the texts of a view only hold ids:
@@ -29,9 +29,9 @@ export function refDetail(ref: FicheRef): string {
 function ownDetail(ref: FicheRef): string {
   switch (ref.type) {
     case 'place':
-      return PLACE_TYPES[ref.kind as PlaceType].label;
+      return placeType(ref.kind).label;
     case 'group':
-      return GROUP_TYPES[ref.kind as GroupType].label;
+      return groupType(ref.kind).label;
     case 'event':
     case 'season':
       return ficheDate(ref);

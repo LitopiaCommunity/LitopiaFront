@@ -6,6 +6,7 @@ import {
   SEASONS,
   WORLDS,
 } from '../../testing/archive/views';
+import { PlaceSeason, PlaceType, Season } from '../apis/archive-api';
 import {
   eventSentence,
   groupSentence,
@@ -46,14 +47,52 @@ describe('la phrase factuelle', () => {
         'avec MrSolarius, loffguerrier, Sekori et 2 autres, à « Chez Torium ».',
     );
     expect(seasonSentence(SEASONS.poor)).toBe(
-      'Litopia Saison 8 — Vallée Fleurie est une saison du serveur Minecraft Litopia, ' +
-        'jouée du 28 juin 2024 au 25 juillet 2026, en version 1.21.x, avec 66 joueurs, 80 événements et 109 lieux.',
+      'La saison 8 du serveur Minecraft Litopia s’est jouée ' +
+        'du 28 juin 2024 au 25 juillet 2026, en version 1.21.x, avec 66 joueurs, 80 événements et 109 lieux.',
     );
     expect(groupSentence(GROUPS.poor)).toBe(
       'ZebiCorps © est une corporation de Litopia, active pendant 1 saison (Saison 4).',
     );
     expect(playerSentence(PLAYERS.poor)).toBe(
       '_Alexiis_ est un joueur de Litopia, avec 1 saison (Saison 5).',
+    );
+  });
+
+  it('distingue la saison en cours, et Kraftopia qui n’était pas Litopia', () => {
+    const { season } = SEASONS.rich;
+    const sentenceOf = (changes: Partial<Season>) =>
+      seasonSentence({ ...SEASONS.rich, season: { ...season, ...changes } });
+
+    expect(
+      sentenceOf({ id: 'ultime', start: '2026-07-25', end: null }),
+    ).toMatch(
+      /^L’Ultime Saison du serveur Minecraft Litopia se joue depuis le 25 juillet 2026, /,
+    );
+    expect(
+      sentenceOf({
+        id: 'kraftopia',
+        start: '2014-01-01',
+        startPrecision: 'year',
+        end: '2017-01-01',
+      }),
+    ).toMatch(
+      /^Kraftopia est le serveur Minecraft d’avant Litopia, joué de 2014 à janvier 2017, /,
+    );
+  });
+
+  it('reste une phrase quand l’archive a un type ou une saison de plus', () => {
+    const place = {
+      ...PLACES.rich.place,
+      type: 'port' as PlaceType,
+      season: 's9' as PlaceSeason,
+      owners: [],
+      coord: null,
+    };
+    const refs = [{ ...PLACES.rich.refs[0], id: 's9', name: 'Saison 9' }];
+    expect(
+      plain(placeSentence({ ...PLACES.rich, place, refs, neighbours: [] })),
+    ).toBe(
+      'Base de Dreidro et Itsvmade est un lieu de « Saison 9 » de Litopia.',
     );
   });
 

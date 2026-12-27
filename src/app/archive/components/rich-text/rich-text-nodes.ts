@@ -27,7 +27,8 @@ function toNodes(token: Token, refs: RefTable): RichTextNode[] {
   // Nicknames such as _Alexiis_ keep their underscores: the archive only uses asterisks
   const isEmphasis = token.type === 'em' || token.type === 'strong';
   if (isEmphasis && token.raw.startsWith('_')) {
-    return [{ kind: 'text', text: token.raw }];
+    const underscores = textNode(token.type === 'em' ? '_' : '__');
+    return [underscores, ...childrenOf(token, refs), underscores];
   }
   const children = childrenOf(token, refs);
   switch (token.type) {
@@ -48,7 +49,7 @@ function toNodes(token: Token, refs: RefTable): RichTextNode[] {
     case 'br':
       return [{ kind: 'break' }];
     case 'escape':
-      return [{ kind: 'text', text: token['text'] }];
+      return [textNode(token['text'])];
     case 'link': {
       const fiche = refs.get(token['href']);
       return fiche ? [{ kind: 'fiche', fiche, children }] : children;
@@ -63,7 +64,11 @@ function childrenOf(token: Token, refs: RefTable): RichTextNode[] {
   const parts = partsOf(token);
   return parts
     ? parts.flatMap((part) => toNodes(part, refs))
-    : [{ kind: 'text', text: token.raw }];
+    : [textNode(token.raw)];
+}
+
+function textNode(text: string): RichTextNode {
+  return { kind: 'text', text };
 }
 
 function partsOf(token: Token): Token[] | undefined {

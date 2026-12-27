@@ -6,6 +6,7 @@ import {
   SEASONS,
   WORLDS,
 } from '../../testing/archive/views';
+import { SeasonPage } from '../apis/archive-api';
 import {
   eventData,
   groupData,
@@ -57,6 +58,24 @@ describe('les données structurées', () => {
         'Base de Dreidro et Itsvmade',
         'https://litopia.fr/lieux/s4-base-de-dreidro-et-itsvmade',
       ],
+    ]);
+  });
+
+  it('ne datent pas une saison plus précisément que la page', () => {
+    const datesOf = (view: SeasonPage) => {
+      const [season] = nodesOf(seasonData(view, SUMMARY));
+      return [season['startDate'], season['endDate']];
+    };
+    const kraftopia = {
+      ...SEASONS.rich.season,
+      start: '2014-01-01',
+      startPrecision: 'year' as const,
+      end: '2017-01-01',
+    };
+    expect(datesOf(SEASONS.rich)).toEqual(['2020-06-28', '2021-07-10']);
+    expect(datesOf({ ...SEASONS.rich, season: kraftopia })).toEqual([
+      '2014',
+      '2017-01',
     ]);
   });
 

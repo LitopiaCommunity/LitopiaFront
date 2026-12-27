@@ -15,7 +15,7 @@ import {
 import { RichTextComponent } from '../../archive/components/rich-text/rich-text.component';
 import { placeSentence } from '../../archive/fact-sentence';
 import { placeSeo } from '../../archive/fiche-seo';
-import { DIMENSIONS, PLACE_TYPES } from '../../archive/labels';
+import { DIMENSIONS, placeType } from '../../archive/labels';
 import { RefTable, refsOf, refTable } from '../../archive/refs';
 import { placeTrail } from '../../archive/trail';
 
@@ -55,7 +55,7 @@ export class LieuComponent {
       table: refs,
       trail: placeTrail(view),
       sentence: placeSentence(view),
-      type: PLACE_TYPES[view.place.type].label,
+      type: placeType(view.place.type).label,
       image: mainImage(view),
       facts: placeFacts(view, refs),
       citing: refsOf(view.citedBy, refs),
@@ -72,7 +72,7 @@ function placeFacts({ place }: PlacePage, refs: RefTable): Fact[] {
   const { coord } = place;
   return [
     { label: 'Monde', fiches: refsOf([place.season], refs) },
-    { label: 'Type', text: PLACE_TYPES[place.type].label },
+    { label: 'Type', text: placeType(place.type).label },
     { label: 'Bâti par', fiches: refsOf(place.owners, refs) },
     {
       label: 'Coordonnées',

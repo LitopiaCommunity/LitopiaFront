@@ -27,6 +27,10 @@ export function enumerate(
   return new Intl.ListFormat('fr').format(items);
 }
 
+export function capitalized(text: string): string {
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
 /** In French quotation marks. Those that the name already holds become “inner” ones. */
 export function quoted(name: string): string {
   if (/^«[^«]*»$/.test(name)) {

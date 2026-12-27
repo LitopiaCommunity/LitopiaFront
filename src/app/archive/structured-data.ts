@@ -7,7 +7,7 @@ import {
   WorldPage,
 } from '../apis/archive-api';
 import { SITE_URL } from '../utils/seo.service';
-import { machineDate } from './dates';
+import { machineDate, machineSeasonEnd } from './dates';
 import { fichePath } from './fiche-path';
 import { foundersOf } from './founders';
 import { refsOf, RefTable, refTable } from './refs';
@@ -40,7 +40,7 @@ export function seasonData(view: SeasonPage, summary: PageSummary): object {
     ...describe(trail, summary),
     name: season.name,
     startDate: machineDate(season.start, season.startPrecision),
-    endDate: season.end,
+    endDate: machineSeasonEnd(season),
     partOfSeries: {
       '@type': 'CreativeWorkSeries',
       name: 'Litopia',

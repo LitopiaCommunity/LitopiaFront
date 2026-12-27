@@ -3,21 +3,29 @@ import {
   GroupPage,
   PlacePage,
   PlaceNeighbour,
-  PlaceSeason,
   PlayerPage,
+  Season,
   SeasonPage,
   WorldPage,
 } from '../apis/archive-api';
 import { ficheDate, seasonPeriod } from './dates';
 import { foundersOf } from './founders';
-import { counted, enumerate, formatNumber, quoted } from './french-text';
 import {
-  GROUP_TYPES,
+  capitalized,
+  counted,
+  enumerate,
+  formatNumber,
+  quoted,
+} from './french-text';
+import {
+  groupType,
   IN_DIMENSION,
   ofWorldOfLitopia,
-  PLACE_TYPES,
+  placeType,
+  theWorld,
 } from './labels';
 import { namesOf, RefTable, refsOf, refTable } from './refs';
+import { worldName } from './trail';
 
 /**
  * The first sentence of each fiche, made of the only facts that are known. It is what search
@@ -35,14 +43,19 @@ export function seasonSentence(view: SeasonPage): string {
     view.events.length > 0 && counted(view.events.length, 'événement'),
     view.placeCount > 0 && counted(view.placeCount, 'lieu', 'lieux'),
   ]);
-  return sentence(
-    `${season.name} est une saison du serveur Minecraft Litopia`,
-    [
-      `jouée ${seasonPeriod(season)}`,
-      season.mcVersion && `en version ${season.mcVersion}`,
-      counts.length > 0 && `avec ${enumerate(counts)}`,
-    ],
-  );
+  return sentence(`${seasonStart(season)} ${seasonPeriod(season)}`, [
+    season.mcVersion && `en version ${season.mcVersion}`,
+    counts.length > 0 && `avec ${enumerate(counts)}`,
+  ]);
+}
+
+/** « La saison 4 du serveur Minecraft Litopia s’est jouée », before its dates */
+function seasonStart({ id, shortName, end }: Season): string {
+  if (id === 'kraftopia') {
+    return 'Kraftopia est le serveur Minecraft d’avant Litopia, joué';
+  }
+  const verb = end ? 's’est jouée' : 'se joue';
+  return `${capitalized(theWorld(id, shortName))} du serveur Minecraft Litopia ${verb}`;
 }
 
 export function eventSentence(view: EventPage): string {
@@ -51,7 +64,7 @@ export function eventSentence(view: EventPage): string {
   const players = namesOf(event.players, refs);
   const [place] = refsOf(event.places, refs);
   return sentence(
-    `${quoted(event.title)} est un événement ${ofWorldOfLitopia(event.season)} (${ficheDate(event)})`,
+    `${quoted(event.title)} est un événement ${ofWorldOfLitopia(event.season, worldName(event.season, refs))} (${ficheDate(event)})`,
     [
       players.length > 0 && `avec ${enumerate(players, MAX_NAMES)}`,
       place && `à ${quoted(place.name)}`,
@@ -62,12 +75,12 @@ export function eventSentence(view: EventPage): string {
 export function placeSentence(view: PlacePage): string {
   const { place } = view;
   const refs = refTable(view.refs);
-  const type = PLACE_TYPES[place.type];
+  const type = placeType(place.type);
   const owners = namesOf(place.owners, refs);
   const built = type.feminine ? 'bâtie par' : 'bâti par';
   const parent = place.parent && refs.get(place.parent);
   return sentence(
-    `${place.name} est ${type.withArticle} ${ofWorldOfLitopia(place.season)}`,
+    `${place.name} est ${type.withArticle} ${ofWorldOfLitopia(place.season, worldName(place.season, refs))}`,
     [
       owners.length > 0 &&
         `${place.type === 'naturel' ? 'lié à' : built} ${enumerate(owners, MAX_NAMES)}`,
@@ -82,7 +95,7 @@ export function placeSentence(view: PlacePage): string {
 export function groupSentence(view: GroupPage): string {
   const { group } = view;
   const refs = refTable(view.refs);
-  const type = GROUP_TYPES[group.type];
+  const type = groupType(group.type);
   const seasons = namesOf(group.seasons, refs);
   const founders = namesOf(foundersOf(group), refs);
   return sentence(`${group.name} est ${type.withArticle} de Litopia`, [
@@ -112,7 +125,7 @@ export function playerSentence(view: PlayerPage): string {
 }
 
 export function worldSentence({ world, places }: WorldPage): string {
-  const ofWorld = ofWorldOfLitopia(world.id as PlaceSeason);
+  const ofWorld = ofWorldOfLitopia(world.id, world.shortName);
   if (places.length === 0) {
     return `On ne connaît plus aucun lieu ${ofWorld}.`;
   }

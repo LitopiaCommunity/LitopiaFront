@@ -10,7 +10,7 @@ import { GalleryComponent } from '../../archive/components/gallery/gallery.compo
 import { RichTextComponent } from '../../archive/components/rich-text/rich-text.component';
 import { groupSentence } from '../../archive/fact-sentence';
 import { groupSeo } from '../../archive/fiche-seo';
-import { GROUP_TYPES } from '../../archive/labels';
+import { groupType } from '../../archive/labels';
 import { refsOf, refTable } from '../../archive/refs';
 import { groupTrail } from '../../archive/trail';
 
@@ -48,7 +48,7 @@ export class GroupeComponent {
       table: refs,
       trail: groupTrail(view),
       sentence: groupSentence(view),
-      type: GROUP_TYPES[view.group.type].label,
+      type: groupType(view.group.type).label,
       citing: refsOf(view.citedBy, refs),
     };
   });
