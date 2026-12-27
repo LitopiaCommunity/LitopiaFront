@@ -56,9 +56,9 @@ export class MemoryStorage implements Pick<Storage, 'getItem' | 'setItem' | 'rem
 export class FakeAuthenticationService {
   readonly user = new BehaviorSubject<Partial<User>>({ logged: false });
   readonly currentUserObs = this.user.asObservable();
-  login = jasmine.createSpy('login');
-  logout = jasmine.createSpy('logout');
-  updateUserStatus = jasmine.createSpy('updateUserStatus');
+  login = vi.fn();
+  logout = vi.fn();
+  updateUserStatus = vi.fn();
 
   get currentUserValue(): Partial<User> {
     return this.user.value;

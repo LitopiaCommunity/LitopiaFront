@@ -32,7 +32,7 @@ jobs:
       - name: Lint
         run: npm run lint
 
-      - name: Tests (Chrome sans fenêtre)
+      - name: Tests (Vitest)
         run: npm run test:ci
 
       - name: Build SSR
