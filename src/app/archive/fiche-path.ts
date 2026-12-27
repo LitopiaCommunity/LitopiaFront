@@ -14,6 +14,8 @@ export const FICHE_FOLDERS: Record<FicheType, string> = {
 export const LIST_PATHS = {
   chronicles: '/chroniques/recit',
   worlds: '/lieux',
+  /** Reserved: no place can have « cercles » for a slug. */
+  circles: '/lieux/cercles',
   groups: '/groupes',
   members: '/membres',
 };
@@ -29,6 +31,16 @@ export function fichePath(type: FicheType, slug: string): string {
  */
 export function isSlug(text: string): boolean {
   return text !== '' && !/[/\\]/.test(text);
+}
+
+/** /carte: the map of a world, with all its places. */
+export const ATLAS_FOLDER = 'carte';
+/** Where /carte leads: the season with the most places. */
+export const FIRST_ATLAS_WORLD = 's4';
+
+/** The state of the page goes after it: ?dimension=&lieu=&toit= */
+export function atlasPath(world: string): string {
+  return `/${ATLAS_FOLDER}/${encodeURIComponent(world)}`;
 }
 
 /** The list of all the places of a season or of a creative server. */
