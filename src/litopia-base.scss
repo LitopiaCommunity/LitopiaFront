@@ -233,12 +233,6 @@ img {
 }
 
 .mid-screen-section {
-  &.screen-section-compact {
-    height: 12rem;
-    & app-picture-content-delivery > img {
-      height: 12rem;
-    }
-  }
   position: relative;
   width: 100%;
   height: 50vh;
@@ -289,11 +283,6 @@ img {
   align-content: center;
   align-items: center;
   height: 100%;
-
-  .profile-img {
-    width: 5rem;
-    height: 5rem;
-  }
 }
 
 .call-to-action-container {

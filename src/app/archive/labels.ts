@@ -1,6 +1,5 @@
 import {
   Dimension,
-  EventKind,
   FicheType,
   GroupRelationType,
   GroupType,
@@ -51,12 +50,6 @@ export const FICHE_TYPES_PLURAL: Record<FicheType, string> = {
   world: 'Serveurs créatifs',
   group: 'Groupes',
   player: 'Joueurs',
-};
-
-export const EVENT_KINDS: Record<EventKind, string> = {
-  jalon: 'Jalon',
-  chronique: 'Chronique',
-  archive: 'Archive',
 };
 
 const PLACE_TYPES: Record<PlaceType, Noun> = {
