@@ -1,15 +1,43 @@
 @if (view(); as view) {
-  <app-fiche-layout [title]="title" [trail]="trail" [sentence]="description">
-    <ul>
-      @for (group of view.groups; track group.id) {
-        <li>
-          <app-fiche-link
-            [fiche]="{ type: 'group', slug: group.slug, name: group.name }"
-          />
-          : {{ group.summary }}
-        </li>
+  <app-fiche-layout [title]="title" [trail]="trail" [lead]="description">
+    <div ficheIntro class="types" role="group" aria-label="Type de groupe">
+      <button
+        type="button"
+        [attr.aria-pressed]="type() === null"
+        (click)="type.set(null)"
+      >
+        Tous <span>{{ view.groups.length }}</span>
+      </button>
+      @for (choice of choices(); track choice.type) {
+        <button
+          type="button"
+          [attr.aria-pressed]="type() === choice.type"
+          (click)="type.set(choice.type)"
+        >
+          {{ choice.label }} <span>{{ choice.count }}</span>
+        </button>
       }
-    </ul>
+    </div>
+    <p ficheIntro class="result" role="status">
+      {{ type() ? counted(found().length, "groupe") : "" }}
+    </p>
+
+    @for (shelf of shelves(); track shelf.anchor) {
+      <app-fiche-section
+        plain
+        [anchor]="shelf.anchor"
+        [title]="shelf.title"
+        [badge]="formatNumber(shelf.groups.length)"
+      >
+        <ul class="groups">
+          @for (group of shelf.groups; track group.id) {
+            <li [class.pictured]="group.thumb">
+              <app-group-card [group]="group" />
+            </li>
+          }
+        </ul>
+      </app-fiche-section>
+    }
   </app-fiche-layout>
 } @else {
   <app-fiche-fallback [status]="page().status" />
