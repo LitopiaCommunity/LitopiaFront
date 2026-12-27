@@ -35,33 +35,46 @@ export class CountUpDirective {
   constructor() {
     inject(DestroyRef).onDestroy(() => this.stop());
     afterNextRender({
-      earlyRead: () => this.motion.isAllowed() && !this.isAlreadyRead(),
-      write: (isCounting) => {
+      earlyRead: () => {
+        const isInWindow =
+          this.motion.isAllowed() &&
+          this.element.getBoundingClientRect().top < window.innerHeight;
+        return {
+          isCounting:
+            this.motion.isAllowed() && !(isInWindow && this.isFirstPage()),
+          isInWindow,
+        };
+      },
+      write: ({ isCounting, isInWindow }) => {
         if (isCounting) {
-          this.prepare();
+          this.prepare(isInWindow);
         }
       },
     });
   }
 
   /** The server has already shown it: it would go back before the eyes of the visitor. */
-  private isAlreadyRead(): boolean {
-    const isFirstPage = (this.router.lastSuccessfulNavigation()?.id ?? 1) <= 1;
-    return (
-      isFirstPage &&
-      this.element.getBoundingClientRect().top < window.innerHeight
-    );
+  private isFirstPage(): boolean {
+    return (this.router.lastSuccessfulNavigation()?.id ?? 1) <= 1;
   }
 
-  /** Before the page is painted: nobody sees the real number go back. */
-  private prepare() {
+  /**
+   * Before the page is painted: nobody sees the real number go back. In the window, even at its very
+   * edge, it counts at once: a number that waits there would be read, and it is not the real one.
+   */
+  private prepare(isInWindow: boolean) {
     const text = this.element.firstChild;
     if (!(text instanceof Text)) {
       return;
     }
     const number = text.data;
     text.data = this.textAt(0);
-    const forget = this.onScreen.once(this.element, () => this.count(text));
+    let forget: () => void = () => undefined;
+    if (isInWindow) {
+      this.count(text);
+    } else {
+      forget = this.onScreen.once(this.element, () => this.count(text));
+    }
     // A printed page shows the real numbers
     const finish = () => {
       this.stop();

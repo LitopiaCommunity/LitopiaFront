@@ -4,6 +4,7 @@ import {
   provideZonelessChangeDetection,
 } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { Router } from '@angular/router';
 import { Motion } from './motion.service';
 import { CountUpDirective } from './count-up.directive';
 import { RevealDirective } from './reveal.directive';
@@ -128,6 +129,25 @@ describe('un nombre qui se compte', () => {
     window.dispatchEvent(new Event('beforeprint'));
     expect(other.nativeElement.querySelector('strong').textContent).toBe('95');
     document.documentElement.style.removeProperty('--motion-slow');
+  });
+});
+
+describe('un nombre au bord de l’écran', () => {
+  it('se compte tout de suite, sans attendre le défilement', async () => {
+    fakeBrowser({ top: 100 });
+    const frames = vi.fn();
+    vi.stubGlobal('requestAnimationFrame', frames);
+    // Not the first page, that the server has already shown
+    TestBed.configureTestingModule({
+      providers: [
+        {
+          provide: Router,
+          useValue: { lastSuccessfulNavigation: () => ({ id: 2 }) },
+        },
+      ],
+    });
+    await render();
+    expect(frames).toHaveBeenCalled();
   });
 });
 
