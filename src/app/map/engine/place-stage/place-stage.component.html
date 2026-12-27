@@ -1,0 +1,16 @@
+<bluemap-map
+  [mapId]="opening().mapId"
+  [camera]="opening().start"
+  [flyDurationMs]="0"
+  [interactive]="isExploring()"
+  [terrainFollowing]="isExploring() && scene().followsGround"
+  [adaptive]="false"
+  [hiresViewDistance]="view.details"
+  [lowresViewDistance]="view.relief"
+  [maxPixelRatio]="view.pixelRatio"
+  [rendering]="rendering"
+  (mapLoaded)="onMapLoaded()"
+  (mapIdle)="onIdle($event)"
+  (mapError)="onError($event)"
+  (contextLost)="failed.emit()"
+/>

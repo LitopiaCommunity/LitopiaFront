@@ -1,0 +1,65 @@
+<div class="poster">
+  <ng-content select="[mapPoster]">
+    <app-archive-image
+      [path]="poster()"
+      [alt]="typeset(name())"
+      [eager]="eager()"
+      [fallback]="typeset(name())"
+    />
+  </ng-content>
+  @if (stillPicture(); as picture) {
+    <img class="still" [src]="picture" alt="" />
+  }
+</div>
+
+<div class="stage"><ng-container #stage /></div>
+
+@if (canOpen()) {
+  <div class="tools">
+    @if (state() === "live") {
+      <button
+        type="button"
+        [attr.aria-pressed]="isExploring()"
+        (click)="toggleExploring()"
+      >
+        Explorer
+      </button>
+    }
+    <button
+      type="button"
+      [attr.aria-label]="isOpen() ? null : 'Voir en 3D : ' + typeset(name())"
+      (click)="toggle()"
+    >
+      {{ isOpen() ? "Revenir à l’image" : "Voir en 3D" }}
+    </button>
+  </div>
+}
+
+<div class="messages" role="status">
+  @switch (state()) {
+    @case ("loading") {
+      <p>Chargement de la carte 3D…</p>
+    }
+    @case ("failed") {
+      <p>La carte 3D ne répond pas : l’image reste là.</p>
+    }
+    @case ("live") {
+      @if (isTerrainOnly()) {
+        <p>
+          La carte finale de cette saison est perdue. Celle-ci montre le monde
+          avant les constructions des joueurs.
+        </p>
+      }
+      @if (isExploring()) {
+        <p>
+          @if (isTouch()) {
+            Un doigt déplace la carte, deux doigts la tournent et l’approchent.
+          } @else {
+            Glisser déplace la carte, le clic droit la tourne, la molette
+            l’approche. Échap rend la caméra.
+          }
+        </p>
+      }
+    }
+  }
+</div>

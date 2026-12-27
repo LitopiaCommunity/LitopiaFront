@@ -10,12 +10,13 @@ const COMPUTER = '(min-width: 751px) and (hover: hover) and (pointer: fine)';
  */
 export function injectWantsOriginal(): Signal<boolean> {
   const wantsOriginal = signal(false);
-  afterNextRender(() =>
-    wantsOriginal.set(
-      window.matchMedia(COMPUTER).matches && !savesData(navigator),
-    ),
-  );
+  afterNextRender(() => wantsOriginal.set(canLoadMuch()));
   return wantsOriginal.asReadonly();
+}
+
+/** In a browser only: a computer, whose visitor does not save his data. */
+export function canLoadMuch(): boolean {
+  return window.matchMedia(COMPUTER).matches && !savesData(navigator);
 }
 
 /** Only some browsers tell it. */

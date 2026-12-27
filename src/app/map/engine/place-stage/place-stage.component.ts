@@ -1,0 +1,229 @@
+import {
+  Component,
+  computed,
+  DestroyRef,
+  effect,
+  ElementRef,
+  inject,
+  input,
+  linkedSignal,
+  output,
+  untracked,
+  viewChild,
+} from '@angular/core';
+import {
+  BluemapCamera,
+  BluemapErrorEvent,
+  BluemapMapComponent,
+  BluemapRendering,
+} from '@litopiacommunity/bluemap-angular';
+import { Motion } from '../../../motion/motion.service';
+import { targetOf } from '../camera-path';
+import type { PlaceScene } from '../place-scene';
+
+/** In blocks. The relief is what weighs most, and a small view hardly shows what is far. */
+const COMPUTER_VIEW = { relief: 500, details: 128, pixelRatio: 1.5 };
+const PHONE_VIEW = { relief: 500, details: 96, pixelRatio: 1 };
+/** What a Galaxy S9+ can draw and keep, measured in LitopiaElytra. */
+const PHONE_LIMITS: BluemapRendering = {
+  hiresTriangleLimit: 1.8e6,
+  hiresHeldTriangles: 3e6,
+};
+
+/** In milliseconds: a map that receives nothing for this long is out of order. */
+const PATIENCE = 10_000;
+/** Then the map shows, even if tiles are still on their way: they arrive under the eyes of the visitor. */
+const WAIT_FOR_TILES = 3_000;
+const FLIGHT = 2_200;
+
+/** Someone who explores looks at the ground in front of him, not at the sky. */
+const EXPLORING = { distance: 40, highestAngle: 1.3 };
+
+/** A place on its map: the camera moves as the archive says, until the visitor takes it. */
+@Component({
+  selector: 'app-place-stage',
+  imports: [BluemapMapComponent],
+  templateUrl: './place-stage.component.html',
+  styles: ':host { display: block; height: 100%; }',
+})
+export class PlaceStageComponent {
+  /** On the same map, the camera flies to the next one. */
+  readonly scene = input.required<PlaceScene>();
+  /** The visitor holds the camera. Once he lets it go, it comes back to the place. */
+  readonly isExploring = input(false);
+
+  /** There is something to see: the first tiles are there. Again after each change of map. */
+  readonly shown = output<void>();
+  /** Nothing comes, or this device cannot draw it. The map is to be removed. */
+  readonly failed = output<void>();
+
+  private readonly motion = inject(Motion);
+  private readonly element =
+    inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  private readonly map = viewChild.required(BluemapMapComponent);
+
+  private readonly mapId = computed(() => this.scene().mapId);
+  /** Where a map opens. A flight inside the same map is asked for in `moveTo`. */
+  protected readonly opening = linkedSignal<PlaceScene, PlaceScene>({
+    source: this.scene,
+    computation: (scene, previous) =>
+      previous?.value.mapId === scene.mapId ? previous.value : scene,
+  });
+
+  private readonly isReady = linkedSignal({
+    source: this.mapId,
+    computation: () => false,
+  });
+  private readonly hasWaited = linkedSignal({
+    source: this.mapId,
+    computation: () => false,
+  });
+
+  private readonly isPhone = window.matchMedia('(pointer: coarse)').matches;
+  protected readonly view = this.isPhone ? PHONE_VIEW : COMPUTER_VIEW;
+  protected readonly rendering = this.isPhone ? PHONE_LIMITS : undefined;
+
+  /** The camera is where the scene starts: true for a map that has just opened. */
+  private isInPlace = false;
+  /** Counts the movements: a flight that ends too late starts nothing. */
+  private movement = 0;
+  private stallTimer?: ReturnType<typeof setTimeout>;
+  private tilesTimer?: ReturnType<typeof setTimeout>;
+
+  constructor() {
+    inject(DestroyRef).onDestroy(() => {
+      this.movement++;
+      clearTimeout(this.stallTimer);
+      clearTimeout(this.tilesTimer);
+    });
+    effect(() => this.watchLoading());
+    effect(() => {
+      const scene = this.scene();
+      const isExploring = this.isExploring();
+      if (this.isReady()) {
+        untracked(() => void this.moveTo(scene, isExploring));
+      }
+    });
+  }
+
+  /** What is on the screen now; null when there is nothing to keep. */
+  async snapshot(timeout: number): Promise<string | null> {
+    return this.isReady() ? this.map().snapshot({ timeoutMs: timeout }) : null;
+  }
+
+  protected onMapLoaded() {
+    clearTimeout(this.tilesTimer);
+    this.tilesTimer = setTimeout(
+      () => this.hasWaited.set(true),
+      WAIT_FOR_TILES,
+    );
+  }
+
+  protected onIdle({ loaded }: { loaded: number }) {
+    if (loaded > 0) {
+      this.show();
+    } else if (!this.isReady()) {
+      this.failed.emit();
+    }
+  }
+
+  protected onError({ severity, kind }: BluemapErrorEvent) {
+    // A tile that fails is asked for again, and leaves the others in place
+    if (severity === 'error' && kind !== 'tile') {
+      this.failed.emit();
+    }
+  }
+
+  private show() {
+    if (!this.isReady()) {
+      clearTimeout(this.stallTimer);
+      clearTimeout(this.tilesTimer);
+      this.isInPlace = this.opening() === this.scene();
+      this.isReady.set(true);
+      this.shown.emit();
+    }
+  }
+
+  /** Each sign of life of the map gives it more time. */
+  private watchLoading() {
+    this.mapId();
+    if (this.isReady()) {
+      return;
+    }
+    const map = this.map();
+    map.status();
+    map.loading();
+    const loaded = map.tiles()?.loaded ?? 0;
+    if (this.hasWaited() && loaded > 0) {
+      untracked(() => this.show());
+      return;
+    }
+    this.waitForNews();
+  }
+
+  private waitForNews() {
+    clearTimeout(this.stallTimer);
+    this.stallTimer = setTimeout(() => {
+      // Out of sight, the engine rests: it is not late
+      if (this.isInSight()) {
+        this.failed.emit();
+      } else {
+        this.waitForNews();
+      }
+    }, PATIENCE);
+  }
+
+  private isInSight(): boolean {
+    const { top, bottom } = this.element.getBoundingClientRect();
+    return !document.hidden && bottom > 0 && top < window.innerHeight;
+  }
+
+  private async moveTo(scene: PlaceScene, isExploring: boolean) {
+    const movement = ++this.movement;
+    const map = this.map();
+    if (isExploring) {
+      this.isInPlace = false;
+      map.stopDrive();
+      const camera = map.getLiveCamera();
+      if (camera?.mode === 'free') {
+        await this.fly(explorable(camera));
+      }
+      return;
+    }
+    if (!this.isInPlace) {
+      map.stopDrive();
+      await this.fly(scene.start);
+      if (movement !== this.movement) {
+        return;
+      }
+    }
+    // From now on, any other scene is a flight away
+    this.isInPlace = false;
+    if (scene.path && this.motion.isAllowed()) {
+      map.drive(scene.path);
+    }
+  }
+
+  private fly(camera: BluemapCamera): Promise<void> {
+    return this.map().flyTo(camera, {
+      durationMs: this.motion.isAllowed() ? FLIGHT : 0,
+    });
+  }
+}
+
+/** The free camera has no point to turn around: the one in front of it becomes that point. */
+function explorable({
+  position,
+  rotation,
+  angle,
+}: BluemapCamera): BluemapCamera {
+  const { distance, highestAngle } = EXPLORING;
+  const lowered = Math.min(angle, highestAngle);
+  return {
+    mode: 'perspective',
+    position: targetOf(position, distance, lowered, rotation),
+    distance,
+    angle: lowered,
+    rotation,
+  };
+}
