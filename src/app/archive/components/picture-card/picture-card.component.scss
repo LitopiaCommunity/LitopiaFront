@@ -54,7 +54,8 @@ p {
 // Two by two on a phone: no room for the summary
 @container (max-width: 12rem) {
   .text {
-    font-size: 0.95rem;
+    padding: 0.6rem;
+    font-size: 0.9rem;
     letter-spacing: 0;
   }
 

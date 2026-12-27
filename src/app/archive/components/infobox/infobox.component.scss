@@ -61,7 +61,8 @@ dl {
 
 dl > div {
   display: grid;
-  grid-template-columns: 5rem minmax(0, 1fr);
+  // Wider for « Coordonnées »
+  grid-template-columns: minmax(5rem, max-content) minmax(0, 1fr);
   gap: 0.75rem;
   padding: 0.6rem 0;
   font-size: 0.95rem;
