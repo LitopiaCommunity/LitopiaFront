@@ -1,0 +1,130 @@
+@use "src/app/archive/surfaces" as surfaces;
+
+$date-width: 10rem;
+$dot: 14px;
+
+ol,
+p {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+// The date, the line with its dot, the text: like the timeline of a season
+li {
+  display: flex;
+  gap: 1.25rem;
+  position: relative;
+  padding-bottom: 0.75rem;
+
+  &:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    top: 1.5rem;
+    bottom: -0.25rem;
+    left: calc($date-width + 1.25rem + $dot / 2 - 1px);
+    width: 2px;
+    background-color: var(--litopia-divider);
+  }
+
+  &::before {
+    content: "";
+    box-sizing: border-box;
+    flex: 0 0 $dot;
+    order: 1;
+    height: $dot;
+    margin-top: 5px;
+    border: 3px solid var(--season-color);
+    border-radius: 50%;
+  }
+
+  &.major::before {
+    background-color: var(--season-color);
+    box-shadow: 0 0 0 4px
+      color-mix(in srgb, var(--season-color) 30%, transparent);
+  }
+}
+
+.date {
+  flex: 0 0 $date-width;
+  color: var(--litopia-text-soft);
+  font-size: 0.85rem;
+  line-height: 1.5rem;
+  text-align: right;
+}
+
+.text {
+  flex: 1;
+  order: 2;
+  min-width: 0;
+  overflow-wrap: anywhere;
+
+  p {
+    max-width: 65ch;
+    color: var(--litopia-text-soft);
+    font-size: 0.9rem;
+    line-height: 1.5;
+  }
+}
+
+a,
+strong {
+  font-weight: 500;
+}
+
+a {
+  color: var(--litopia-link-event);
+  text-underline-offset: 0.2em;
+
+  &:not(:hover) {
+    text-decoration: none;
+  }
+
+  // A click anywhere on the line opens the event
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+}
+
+.major a {
+  font-weight: 600;
+}
+
+summary {
+  @include surfaces.pill-button;
+
+  margin: 0.5rem 0;
+
+  // The small triangle of Safari
+  &::-webkit-details-marker {
+    display: none;
+  }
+}
+
+details ol {
+  margin-top: 0.75rem;
+}
+
+// The line on the left, the date above the title
+@media screen and (max-width: 750px) {
+  li {
+    display: block;
+    padding-left: 1.75rem;
+
+    &::before {
+      position: absolute;
+      left: 0;
+      width: $dot;
+    }
+
+    &:not(:last-child)::after {
+      left: calc($dot / 2 - 1px);
+    }
+  }
+
+  .date {
+    text-align: left;
+  }
+}

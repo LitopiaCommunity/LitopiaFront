@@ -1,0 +1,16 @@
+<ul>
+  @for (member of members(); track member.player.id) {
+    <li>
+      <app-player-head
+        [name]="member.player.name"
+        [mcUuid]="member.player.mcUuid"
+      />
+      <div>
+        <app-fiche-link class="stretched" [fiche]="member.player" />
+        @if (member.detail) {
+          <p>{{ member.detail }}</p>
+        }
+      </div>
+    </li>
+  }
+</ul>

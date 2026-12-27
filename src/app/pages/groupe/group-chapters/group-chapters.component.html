@@ -1,0 +1,67 @@
+<ol>
+  @for (chapter of chapters(); track chapter.season.id) {
+    <li [style.--season-color]="colorOf(chapter.season)">
+      <div class="text">
+        <h3><app-fiche-link [fiche]="chapter.season" /></h3>
+        @if (chapter.summary) {
+          <p class="summary">{{ chapter.summary }}</p>
+        }
+        @if (chapter.places.length > 0) {
+          <p>
+            On n’en connaît que
+            @for (place of chapter.places; track place.id) {
+              <app-fiche-link [fiche]="place" />{{ $last ? "." : ", " }}
+            }
+          </p>
+        }
+        @if (chapter.members.length > 0) {
+          <ul class="members">
+            @for (member of chapter.members; track member.player.id) {
+              <li>
+                <app-player-head
+                  [name]="member.player.name"
+                  [mcUuid]="member.player.mcUuid"
+                />
+                <span>
+                  <app-fiche-link [fiche]="member.player" />
+                  @if (member.role) {
+                    <small>, {{ member.role }}</small>
+                  }
+                </span>
+              </li>
+            }
+          </ul>
+        }
+      </div>
+      @if (chapter.illustration; as fiche) {
+        <figure>
+          <app-archive-image [path]="fiche.thumb" [width]="16" [height]="9" />
+          <figcaption>
+            <app-fiche-link
+              class="stretched"
+              [fiche]="fiche"
+              [preview]="false"
+            />
+          </figcaption>
+        </figure>
+      }
+      @if (chapter.context || chapter.implications) {
+        <details>
+          <summary>
+            Lire la suite<span class="for-readers">
+              : {{ chapter.season.name }}</span
+            >
+          </summary>
+          @if (chapter.context) {
+            <p>{{ chapter.context }}</p>
+          }
+          @if (chapter.implications) {
+            <p>
+              <strong>Ce que cela a changé.</strong> {{ chapter.implications }}
+            </p>
+          }
+        </details>
+      }
+    </li>
+  }
+</ol>
