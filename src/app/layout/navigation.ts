@@ -80,6 +80,7 @@ const ALL_TABS: readonly NavTab[] = [
   },
 ];
 
+export const [CHRONICLES_TAB] = ALL_TABS;
 export const NAV_TABS = ALL_TABS.filter(({ isHidden }) => !isHidden);
 
 /** The tab and the view of an address. Null for the home page, the rules, a missing page. */
@@ -100,6 +101,10 @@ export function placeInSite(
 export function seasonInAddress(url: string): string | null {
   const [, folder, slug] = pathOf(url).split('/');
   return folder === 'saisons' && slug ? slug : null;
+}
+
+export function isHomePage(url: string): boolean {
+  return pathOf(url) === '/';
 }
 
 function pathOf(url: string): string {

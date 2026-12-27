@@ -36,9 +36,13 @@
         </div>
       </div>
       <div class="call-to-action-container">
-        <a mat-flat-button color="primary" routerLink="/archives">
-          <span>Découvrir les Archives</span>
-          <mat-icon>history</mat-icon>
+        <a mat-flat-button color="primary" [routerLink]="storyPath">
+          <span>Lire l’histoire</span>
+          <mat-icon>auto_stories</mat-icon>
+        </a>
+        <a mat-stroked-button class="second" routerLink="/archives">
+          <span>Télécharger les mondes</span>
+          <mat-icon>cloud_download</mat-icon>
         </a>
       </div>
     </article>

@@ -135,13 +135,9 @@ nav a {
   font-size: 0.9rem;
   cursor: pointer;
 
-  &:hover:enabled {
+  &:hover {
     border-color: var(--litopia-text);
     color: var(--litopia-text);
-  }
-
-  &:disabled {
-    cursor: not-allowed;
   }
 }
 
@@ -161,28 +157,6 @@ kbd {
 
   &:empty {
     visibility: hidden;
-  }
-}
-
-.die:hover mat-icon {
-  transform: rotate(18deg);
-}
-
-.die mat-icon {
-  transition: transform var(--motion-fast) var(--motion-settle);
-}
-
-.rolling mat-icon {
-  animation: roll 500ms linear infinite;
-}
-
-@keyframes roll {
-  50% {
-    transform: translateY(-5px) rotate(180deg);
-  }
-
-  to {
-    transform: rotate(360deg);
   }
 }
 
@@ -242,7 +216,7 @@ a.avatar:hover img {
 }
 
 // Less room: the search is only its lens
-@media screen and (max-width: 1200px) {
+@media screen and (max-width: 1240px) {
   header {
     gap: 0.75rem;
   }
@@ -263,7 +237,7 @@ a.avatar:hover img {
   }
 }
 
-@media screen and (max-width: 900px) {
+@media screen and (max-width: 1000px) {
   // The menu « Plus » has them too
   .name small,
   .support,

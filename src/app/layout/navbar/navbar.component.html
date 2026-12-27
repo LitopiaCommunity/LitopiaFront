@@ -26,32 +26,19 @@
   </nav>
 
   <div class="tools">
-    <button
-      type="button"
-      class="search"
-      aria-label="Rechercher"
-      aria-keyshortcuts="Control+K Meta+K"
-      [disabled]="!search"
-      [title]="search ? '' : 'La recherche arrive bientôt'"
-      (click)="search?.open()"
-    >
-      <mat-icon aria-hidden="true">search</mat-icon>
-      <span class="hint" aria-hidden="true">Rechercher…</span>
-      <kbd aria-hidden="true">{{ shortcut() }}</kbd>
-    </button>
-
     @if (search) {
       <button
-        mat-icon-button
         type="button"
-        class="die"
-        [class.rolling]="isRolling()"
-        matTooltip="Une fiche au hasard"
-        aria-label="Surprends-moi : ouvrir une fiche au hasard"
-        (click)="rollDie()"
+        class="search"
+        aria-label="Rechercher"
+        aria-keyshortcuts="Control+K Meta+K"
+        (click)="search.open()"
       >
-        <mat-icon>casino</mat-icon>
+        <mat-icon aria-hidden="true">search</mat-icon>
+        <span class="hint" aria-hidden="true">Rechercher…</span>
+        <kbd aria-hidden="true">{{ shortcut() }}</kbd>
       </button>
+      <app-surprise-button class="in-header" />
     }
 
     <a

@@ -1,4 +1,5 @@
 import { Component, signal } from '@angular/core';
+import { LIST_PATHS } from '../../../archive/fiche-path';
 
 @Component({
   selector: 'app-fullscreen-img-text',
@@ -10,6 +11,7 @@ import { Component, signal } from '@angular/core';
   ],
 })
 export class FullscreenImgTextComponent {
+  protected readonly storyPath = LIST_PATHS.chronicles;
   private readonly appeared = signal<ReadonlySet<string>>(new Set());
 
   isAppear(title: string) {

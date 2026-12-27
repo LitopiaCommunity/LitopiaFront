@@ -1,10 +1,15 @@
 import { Component, computed, effect, inject, untracked } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { SeasonRibbonComponent } from '../../archive/components/season-ribbon/season-ribbon.component';
 import { PageSeason, SeasonCards } from '../../archive/season-cards.service';
 import { RuntimeConfigService } from '../../runtime-config.service';
 import { injectCurrentUrl } from '../../utils/current-url';
-import { placeInSite, seasonInAddress } from '../navigation';
+import {
+  CHRONICLES_TAB,
+  isHomePage,
+  placeInSite,
+  seasonInAddress,
+} from '../navigation';
 
 /**
  * The second bar, under the header: the pages of the current tab, and for the chronicles the way to each
@@ -15,17 +20,33 @@ import { placeInSite, seasonInAddress } from '../navigation';
   imports: [RouterLink, SeasonRibbonComponent],
   templateUrl: './section-nav.component.html',
   styleUrl: './section-nav.component.scss',
-  host: { '[class.empty]': '!place()' },
+  host: { '[class.empty]': '!tab()' },
 })
 export class SectionNavComponent {
   private readonly seasonCards = inject(SeasonCards);
   private readonly pageSeason = inject(PageSeason);
+  private readonly router = inject(Router);
   private readonly currentUrl = injectCurrentUrl();
 
   protected readonly blueMapUrl = inject(RuntimeConfigService).blueMapUrl;
 
   readonly place = computed(() => placeInSite(this.currentUrl()));
-  readonly hasRibbon = computed(() => this.place()?.tab.id === 'chronicles');
+  /** Before the first navigation, the router says « / » for every page. */
+  private readonly isAtHome = computed(
+    () =>
+      isHomePage(this.currentUrl()) &&
+      !!(
+        this.router.currentNavigation() ??
+        this.router.lastSuccessfulNavigation()
+      ),
+  );
+  /** The home page opens on the ten years too: nothing invites more to look around. */
+  readonly tab = computed(
+    () =>
+      this.place()?.tab ??
+      (this.isAtHome() ? CHRONICLES_TAB : null),
+  );
+  readonly hasRibbon = computed(() => this.tab() === CHRONICLES_TAB);
   /** The address first: the marker leaves as soon as the visitor clicks. */
   readonly season = computed(
     () => seasonInAddress(this.currentUrl()) ?? this.pageSeason.current(),

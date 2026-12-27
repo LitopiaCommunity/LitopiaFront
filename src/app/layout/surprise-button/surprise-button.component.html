@@ -1,0 +1,11 @@
+@if (search) {
+  <button
+    type="button"
+    [class.rolling]="isRolling()"
+    title="Ouvrir une fiche au hasard"
+    (click)="roll()"
+  >
+    <mat-icon aria-hidden="true">casino</mat-icon>
+    <span>Surprends-moi</span>
+  </button>
+}

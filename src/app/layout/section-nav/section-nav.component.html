@@ -1,9 +1,9 @@
-@if (place(); as place) {
+@if (tab(); as tab) {
   <div class="bar" [class.with-ribbon]="hasRibbon()">
-    <nav [attr.aria-label]="place.tab.label">
+    <nav [attr.aria-label]="tab.label">
       <ul>
-        @for (view of place.tab.views; track view.label) {
-          @let isCurrent = view === place.view && (!hasRibbon() || isOnStory());
+        @for (view of tab.views; track view.label) {
+          @let isCurrent = view === place()?.view && (!hasRibbon() || isOnStory());
           <li>
             @if (view.path; as path) {
               <a

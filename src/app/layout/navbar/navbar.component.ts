@@ -6,7 +6,7 @@ import {
   signal,
 } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
-import { catchError, map, Observable, of, switchMap } from 'rxjs';
+import { catchError, map, Observable, of, switchMap, tap } from 'rxjs';
 import { ArchivePubliqueService } from '../../apis/archive-api';
 import { AuthenticationService } from '../../auth/services/authentication.service';
 import { RuntimeConfigService } from '../../runtime-config.service';
@@ -15,13 +15,12 @@ import { playerHead } from '../../utils/user-default';
 import { NAV_TABS, placeInSite } from '../navigation';
 import { SITE_SEARCH } from '../site-search';
 import {
+  keepProfile,
   MinecraftAccount,
   minecraftAccount,
   profilePath,
+  readProfile,
 } from './profile-link';
-
-/** The die keeps rolling at least this long, in milliseconds: one must see it. */
-const ROLL_TIME = 500;
 
 /**
  * The header of the site. Its only navigation is written once: under 751 px, the styles put it at the
@@ -45,7 +44,6 @@ export class NavbarComponent {
 
   /** The server does not know the keyboard of the visitor: nothing is written until then. */
   readonly shortcut = signal('');
-  readonly isRolling = signal(false);
 
   readonly currentUser = this.authentication.currentUser;
   readonly isStatusKnown = this.authentication.isStatusKnown;
@@ -87,24 +85,14 @@ export class NavbarComponent {
     void this.authentication.logout();
   }
 
-  /** The time that the archive takes to answer becomes the roll of a die. */
-  async rollDie() {
-    if (!this.search || this.isRolling()) {
-      return;
-    }
-    this.isRolling.set(true);
-    try {
-      await new Promise((resolve) => setTimeout(resolve, ROLL_TIME));
-      await this.search.openRandomFiche();
-    } finally {
-      this.isRolling.set(false);
-    }
-  }
-
   private profileOf(account: MinecraftAccount): Observable<string> {
-    return this.archive.getPlayerCards().pipe(
-      map(({ players }) => profilePath(account, players)),
-      catchError(() => of(profilePath(account, []))),
-    );
+    const known = readProfile(account);
+    return known
+      ? of(known)
+      : this.archive.getPlayerCards().pipe(
+          map(({ players }) => profilePath(account, players)),
+          tap((path) => keepProfile(account, path)),
+          catchError(() => of(profilePath(account, []))),
+        );
   }
 }

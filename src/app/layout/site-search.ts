@@ -10,7 +10,7 @@ export interface SiteSearch {
 
 /**
  * Where the search plugs into the header: `{ provide: SITE_SEARCH, useExisting: SearchLauncher }`.
- * Without it, the button is there but turned off, and the die is not shown.
+ * Without it, neither the button nor the die is shown.
  */
 export const SITE_SEARCH = new InjectionToken<SiteSearch | null>(
   'SITE_SEARCH',

@@ -41,10 +41,20 @@ describe('la seconde barre', () => {
     http.expectNone((request) => request.url.includes('worlds'));
   });
 
-  it('disparaît sur l’accueil', async () => {
-    const { element } = await render('/');
+  it('disparaît là où aucun onglet n’est allumé', async () => {
+    const { element } = await render('/reglement');
     expect(element.classList).toContain('empty');
     expect(element.children.length).toBe(0);
+  });
+
+  it('montre les dix ans sur l’accueil, sans saison choisie', async () => {
+    const { fixture, element, http } = await render('/');
+    http
+      .expectOne((request) => request.url.endsWith('/pages/worlds.json'))
+      .flush(LISTS.worlds);
+    fixture.detectChanges();
+    expect(element.querySelectorAll('app-season-ribbon a').length).toBe(14);
+    expect(current(element)).toEqual([]);
   });
 
   it('mène à chacune des 14 saisons, et suit celle de la page', async () => {

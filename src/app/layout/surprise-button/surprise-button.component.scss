@@ -1,0 +1,76 @@
+:host {
+  display: block;
+
+  &:empty {
+    display: none;
+  }
+}
+
+button {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 1rem 0 0.75rem;
+  border: 0;
+  border-radius: 22px;
+  // The orange of the first prototype, in both themes
+  background-color: #f5a524;
+  color: #181e24;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+
+  &:hover {
+    filter: brightness(1.08);
+
+    mat-icon {
+      transform: rotate(18deg);
+    }
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--litopia-text);
+    outline-offset: 2px;
+  }
+}
+
+mat-icon {
+  flex: none;
+  transition: transform var(--motion-fast) var(--motion-settle);
+}
+
+.rolling mat-icon {
+  animation: roll 500ms linear infinite;
+}
+
+@keyframes roll {
+  50% {
+    transform: translateY(-5px) rotate(180deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+// In the header, the die alone when there is little room
+@media screen and (max-width: 1240px) {
+  :host(.in-header) {
+    button {
+      justify-content: center;
+      padding: 0;
+    }
+
+    span {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+  }
+}

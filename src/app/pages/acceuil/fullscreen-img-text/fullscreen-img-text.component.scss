@@ -15,6 +15,21 @@
   }
 }
 
+.call-to-action-container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+// Over a picture
+.second {
+  background-color: color-mix(
+    in srgb,
+    var(--litopia-card) 80%,
+    transparent
+  );
+}
+
 .bg-img{
   background-image: url("/assets/images/compressed/litopia-port-s4-256.webp");
   background-size:cover;

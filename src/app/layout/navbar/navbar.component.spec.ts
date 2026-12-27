@@ -37,7 +37,10 @@ describe('NavbarComponent', () => {
   const click = (selector: string) =>
     element.querySelector<HTMLElement>(selector)!.click();
 
-  afterEach(() => vi.clearAllMocks());
+  afterEach(() => {
+    vi.clearAllMocks();
+    sessionStorage.clear();
+  });
 
   it('n’a qu’une navigation, et ses trois onglets', async () => {
     await render();
@@ -66,22 +69,19 @@ describe('NavbarComponent', () => {
 
     vi.useFakeTimers();
     try {
-      click('.die');
-      click('.die');
+      click('app-surprise-button button');
+      click('app-surprise-button button');
       await vi.runAllTimersAsync();
     } finally {
       vi.useRealTimers();
     }
     expect(search.openRandomFiche).toHaveBeenCalledTimes(1);
-    expect(fixture.componentInstance.isRolling()).toBe(false);
   });
 
-  it('sans recherche branchée, éteint le bouton et cache le dé', async () => {
+  it('sans recherche branchée, cache le bouton et le dé', async () => {
     await render(false);
-    expect(element.querySelector<HTMLButtonElement>('.search')!.disabled).toBe(
-      true,
-    );
-    expect(element.querySelector('.die')).toBeNull();
+    expect(element.querySelector('.search')).toBeNull();
+    expect(element.querySelector('app-surprise-button button')).toBeNull();
   });
 
   it('lance la connexion depuis le bouton « Se connecter »', async () => {
@@ -117,6 +117,14 @@ describe('NavbarComponent', () => {
     const avatar = element.querySelector('a.avatar')!;
     expect(avatar.getAttribute('href')).toBe('/membre/dreidro');
     expect(avatar.querySelector('img')!.src).toContain('aa-bb');
+
+    // The next page does not ask for all the players again
+    const next = TestBed.createComponent(NavbarComponent);
+    next.detectChanges();
+    TestBed.inject(HttpTestingController).expectNone(() => true);
+    expect(
+      next.nativeElement.querySelector('a.avatar').getAttribute('href'),
+    ).toBe('/membre/dreidro');
   });
 
   it('range la carte en ligne et la déconnexion dans le menu', async () => {

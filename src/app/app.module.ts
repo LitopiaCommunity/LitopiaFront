@@ -12,7 +12,7 @@ import {
   withHttpTransferCacheOptions,
   withNoIncrementalHydration,
 } from '@angular/platform-browser';
-import { FRESH_REQUEST } from './pages/profil/fresh-request';
+import { FRESH_REQUEST } from './utils/fresh-request';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 
 import { AppRoutingModule } from './app-routing.module';
@@ -24,6 +24,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { SectionNavComponent } from './layout/section-nav/section-nav.component';
+import { SurpriseButtonComponent } from './layout/surprise-button/surprise-button.component';
 import { ThemeChooserComponent } from './layout/navbar/theme-chooser/theme-chooser.component';
 import { AcceuilComponent } from './pages/acceuil/acceuil.component';
 import { NotFoundComponent } from './pages/not-found/not-found.component';
@@ -71,6 +72,7 @@ import { provideFrenchLocale } from './utils/french-locale';
     AppRoutingModule,
     FooterComponent,
     SectionNavComponent,
+    SurpriseButtonComponent,
     PictureContentDeliveryComponent,
     AppearDirective,
     MatIconModule,
