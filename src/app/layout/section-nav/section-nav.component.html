@@ -3,7 +3,8 @@
     <nav [attr.aria-label]="tab.label">
       <ul>
         @for (view of tab.views; track view.label) {
-          @let isCurrent = view === place()?.view && (!hasRibbon() || isOnStory());
+          @let isCurrent =
+            view === place()?.view && (!hasRibbon() || isOnStory());
           @if (!view.isHidden) {
             <li>
               @if (view.path; as path) {

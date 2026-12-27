@@ -55,6 +55,15 @@ const PAGES: [string, string, object, string][] = [
   ],
   ['/lieux/monde/s1', 'worlds/s1', WORLDS.poor, 'Les lieux de la saison 1'],
   ['/lieux', 'worlds', LISTS.worlds, 'Les lieux de Litopia'],
+  [
+    '/lieux/cercles',
+    'worlds',
+    LISTS.worlds,
+    'Les lieux de Litopia, en cercles',
+  ],
+  ['/carte/s1', 'worlds/s1', WORLDS.poor, 'L’Atlas de la saison 1'],
+  // Without a world, the one that has the most places
+  ['/carte', 'worlds/s4', WORLDS.rich, 'L’Atlas de Kraftopia'],
   ['/groupes', 'groups', LISTS.groups, 'Les groupes de Litopia'],
   [
     '/chroniques/recit',

@@ -1,5 +1,5 @@
 import { testDirectory } from '../testing/archive/directory';
-import { isFichePath, resolveRedirect } from './redirects';
+import { isFichePath, redirectStatus, resolveRedirect } from './redirects';
 
 describe('resolveRedirect', () => {
   const directory = testDirectory();
@@ -18,6 +18,16 @@ describe('resolveRedirect', () => {
       '/evenements/x-s2-01-ancien-titre':
         '/evenements/x-s2-01-le-farceur-a-l-obsidienne',
     });
+  });
+
+  it('ouvre l’Atlas sur une saison, sans que ce soit pour toujours', () => {
+    expectRedirects({
+      '/carte': '/carte/s4',
+      '/carte/s4': null,
+      '/lieux/cercles': null,
+    });
+    expect(redirectStatus('/carte')).toBe(302);
+    expect(redirectStatus('/chroniques')).toBe(301);
   });
 
   it('mène d’un événement absorbé à celui qui l’a remplacé', () => {
@@ -85,7 +95,6 @@ describe('resolveRedirect', () => {
       '/': null,
       '/membres': null,
       '/lieux': null,
-      '/carte': null,
       '/jouer': null,
       '/saisons/s4': null,
       [C011]: null,
@@ -101,7 +110,12 @@ describe('resolveRedirect', () => {
   });
 
   it('ne mène jamais à une adresse elle-même redirigée', () => {
-    const paths = ['/chroniques', '/membre', '/nous-rejoindre', '/membres/profile/PEWI7'];
+    const paths = [
+      '/chroniques',
+      '/membre',
+      '/nous-rejoindre',
+      '/membres/profile/PEWI7',
+    ];
     for (const { id, type } of directory.entries) {
       if (type === 'event') {
         paths.push(`/evenements/${id}`);

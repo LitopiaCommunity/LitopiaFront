@@ -18,7 +18,11 @@ import { ArchiveDirectoryLoader } from './src/server/archive-directory-loader';
 import { cleanPath } from './src/server/clean-path';
 import { PageCache, RenderedPage } from './src/server/page-cache';
 import { PlaceTreesLoader } from './src/server/place-trees-loader';
-import { isFichePath, resolveRedirect } from './src/server/redirects';
+import {
+  isFichePath,
+  redirectStatus,
+  resolveRedirect,
+} from './src/server/redirects';
 import { sitemapFile, sitemapIndex } from './src/server/sitemap';
 
 function getApiBasePath(): string {
@@ -129,7 +133,7 @@ export function app(): express.Express {
       return;
     }
     const query = req.originalUrl.slice(req.path.length);
-    res.redirect(301, target + query);
+    res.redirect(redirectStatus(path), target + query);
   });
 
   server.use(compression());
