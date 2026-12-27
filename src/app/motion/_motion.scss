@@ -1,0 +1,46 @@
+// How everything moves on the site, in one place: change a value here and it changes everywhere, in the
+// styles and in the directives of this folder, that read the same variables.
+//
+//   @use "src/app/motion/motion" as motion;
+//
+// Each thing moves once, or when the visitor acts on it. Only transform and opacity move, so that a
+// modest phone can follow.
+
+@mixin tokens {
+  // Under the mouse
+  --motion-fast: 150ms;
+  // What arrives
+  --motion-base: 420ms;
+  // An opening, a count
+  --motion-slow: 700ms;
+  // Between two things that arrive one after the other
+  --motion-step: 45ms;
+  // How far they come from
+  --motion-distance: 22px;
+  --motion-ease: cubic-bezier(0.2, 0.7, 0.3, 1);
+  // A block that is put down: it goes a little too far, then settles
+  --motion-settle: cubic-bezier(0.3, 1.45, 0.5, 1);
+}
+
+/// For animations tied to the scroll: the global rule on reduced motion only shortens durations.
+@mixin allowed {
+  @media (prefers-reduced-motion: no-preference) {
+    @content;
+  }
+}
+
+/// Where the browser can tie an animation to the scroll. Elsewhere, write the final state.
+@mixin on-scroll {
+  @include allowed {
+    @supports (animation-timeline: view()) {
+      @content;
+    }
+  }
+}
+
+/// The parallax, the depth: only for a computer with a mouse.
+@mixin on-computer {
+  @media screen and (min-width: 751px) and (hover: hover) and (pointer: fine) {
+    @content;
+  }
+}

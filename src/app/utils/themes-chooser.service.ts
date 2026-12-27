@@ -9,6 +9,9 @@ import { BehaviorSubject } from 'rxjs';
 import { OverlayContainer } from '@angular/cdk/overlay';
 import { isPlatformBrowser, DOCUMENT } from '@angular/common';
 
+/** In milliseconds, a little more than the transition of the colours. */
+const CHANGE_TIME = 350;
+
 type Theme = 'dark' | 'light';
 interface ThemeSettings {
   theme: Theme;
@@ -21,6 +24,7 @@ interface ThemeSettings {
 export class ThemesChooserService {
   settings: BehaviorSubject<ThemeSettings>;
   private renderer: Renderer2;
+  private changeTimer?: ReturnType<typeof setTimeout>;
 
   constructor(
     private overlay: OverlayContainer,
@@ -57,6 +61,7 @@ export class ThemesChooserService {
     theme: 'dark' | 'light',
     overrideSystemTheme?: boolean,
   ) {
+    this.softenChange();
     this.settings.next({
       theme,
       overrideSystemTheme:
@@ -64,6 +69,17 @@ export class ThemesChooserService {
           ? overrideSystemTheme
           : this.settings.value.overrideSystemTheme,
     });
+  }
+
+  /** The colours slide from one theme to the other: see .theme-changing in styles.scss. */
+  private softenChange() {
+    const { classList } = this.document.documentElement;
+    classList.add('theme-changing');
+    clearTimeout(this.changeTimer);
+    this.changeTimer = setTimeout(
+      () => classList.remove('theme-changing'),
+      CHANGE_TIME,
+    );
   }
 
   private setDark() {

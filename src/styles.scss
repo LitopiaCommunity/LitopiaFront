@@ -2,6 +2,7 @@
 @use "sass:map";
 @use "sass:string";
 @use "@angular/material" as mat;
+@use "./app/motion/motion" as motion;
 @use "./litopia-base" as base;
 @use "./theme-colors" as theme-colors;
 
@@ -424,6 +425,14 @@ body.mat-app-background {
 }
 
 html {
+  @include motion.tokens;
+
+  // The bars of the site. The pages of before still have these numbers in their styles.
+  --header-height: 80px;
+  --section-nav-height: 52px;
+  // On a phone only
+  --bottom-nav-height: 0px;
+
   scroll-behavior: smooth;
   // Under the fixed header. The router reads it too, to scroll to an anchor (app-routing.module.ts)
   scroll-padding-top: 100px;
@@ -438,6 +447,9 @@ html {
 
 @media screen and (max-width: 750px) {
   html {
+    --header-height: 60px;
+    --bottom-nav-height: 60px;
+
     scroll-padding-top: 80px;
   }
 
@@ -453,10 +465,16 @@ body {
   padding: 0;
 }
 
-* {
+// Only while the theme changes (ThemesChooserService): all the time, thousands of elements would start
+// to move as soon as a page opens
+.theme-changing * {
   transition:
     background-color 0.3s ease-in-out,
     border 0.3s ease-in-out;
+}
+
+.tabular-numbers {
+  font-variant-numeric: tabular-nums;
 }
 
 @media (prefers-reduced-motion: reduce) {
