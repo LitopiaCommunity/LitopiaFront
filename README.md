@@ -30,7 +30,7 @@ npm run local-archive -- <dossier>   # http://localhost:4341
 npm run start:local-archive          # http://localhost:4200, dans un autre terminal
 ```
 
-`<dossier>/v1/…` est servi sous `/api/archive/v1/…`. Ce qui n'est pas dans le dossier est lu sur litopia.fr, en lecture seule. Relancer `local-archive` après avoir ajouté des fichiers.
+`<dossier>` est celui qu'écrit `npm run vues` dans LitopiaArchive. `<dossier>/v1/…` est servi sous `/api/archive/v1/…`. Ce qui n'est pas dans le dossier est lu sur litopia.fr, en lecture seule. Relancer `local-archive` après avoir ajouté des fichiers.
 
 Avec le site construit : `API_BASE_PATH=http://localhost:4341 npm run serve:ssr`.
 
@@ -41,6 +41,7 @@ Avec le site construit : `API_BASE_PATH=http://localhost:4341 npm run serve:ssr`
 - Une page lit une seule vue, avec `injectFichePage()` ou `injectListPage()`. Elles s'occupent aussi du code HTTP et des balises pour les moteurs.
 - Une vue ne donne que des identifiants. Sa table `refs` dit leur nom et leur adresse : `refsOf(view.players, refTable(view.refs))`.
 - `<app-fiche-layout>` est le cadre d'une page. Son sommaire se fait seul, à partir des `<app-fiche-section>`.
+- Une nouvelle saison, un nouveau type de lieu ou de groupe : régénérer le client et publier le site avant l'archive. D'ici là, le site écrit « Lieu », « Groupe » ou le nom de la saison.
 - Une adresse s'écrit avec `fichePath()`, un texte de l'archive s'affiche avec `<app-rich-text>`.
 - De vraies vues, une riche et une pauvre par type, sont dans `src/testing/archive/views.ts` pour les tests.
 
@@ -60,10 +61,11 @@ npm run serve:ssr         # http://localhost:4000
 
 `server.ts` assemble les modules de `src/server/`. `ng serve` ne passe pas par lui : pour les essayer, il faut le site construit.
 
-- **Index de l'archive** : `search.json`, gardé en mémoire et relu quand l'archive change (vérifié toutes les 5 minutes).
+- **Index de l'archive** : `search.json`, gardé en mémoire et relu quand il change (vérifié toutes les 5 minutes, avec son ETag).
+- **Adresses** : barre finale, barres répétées et paramètres « ;a=1 » sont retirés, dans la même 301 que ci-dessous.
 - **Redirections** : une ancienne adresse, un identifiant seul ou un pseudo mènent en une 301 à l'adresse de la fiche.
-- **Cache** : une page rendue sert 10 minutes, ou jusqu'au prochain changement de l'archive. L'en-tête `X-Page-Cache` dit si elle en vient. Le serveur ne voit donc jamais les paramètres (`?…`) : ils ne s'appliquent que dans le navigateur.
-- **Panne** : une page qui n'a pas pu lire l'API répond 503, jamais 404, et n'est pas gardée.
+- **Cache** : une page rendue sert 10 minutes, ou jusqu'au prochain changement de l'index. Un texte modifié dans l'archive peut donc attendre 10 minutes. L'en-tête `X-Page-Cache` dit si elle en vient. Le serveur ne voit donc jamais les paramètres (`?…`) : ils ne s'appliquent que dans le navigateur.
+- **Panne** : une page qui n'a pas pu lire l'API répond 503, jamais 404, et n'est pas gardée. Une page qui échoue pendant le rendu répond 500, et l'erreur est dans le journal. Si l'archive ne répond pas du tout et que l'index n'a jamais été lu, une fiche attend deux délais de 5 secondes.
 - **Sitemaps** : `/sitemap.xml` et `/sitemaps/<type>.xml`, écrits depuis l'index.
 
 ## Publier

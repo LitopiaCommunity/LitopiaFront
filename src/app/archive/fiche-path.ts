@@ -23,6 +23,14 @@ export function fichePath(type: FicheType, slug: string): string {
   return `/${FICHE_FOLDERS[type]}/${encodeURIComponent(slug)}`;
 }
 
+/**
+ * Whether this end of an address can be a slug. With a slash in it (« ..%2Findex »),
+ * the archive would answer with another file than the view of a fiche.
+ */
+export function isSlug(text: string): boolean {
+  return text !== '' && !/[/\\]/.test(text);
+}
+
 /** The list of all the places of a season or of a creative server. */
 export function worldPath(id: string): string {
   return fichePath('world', id);

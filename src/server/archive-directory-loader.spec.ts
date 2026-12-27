@@ -11,18 +11,23 @@ const ALEX = {
 };
 
 describe('ArchiveDirectoryLoader', () => {
-  let files: Record<string, unknown>;
+  /** What the archive holds; null when it is out of order. */
+  let entries: object[] | null;
+  let etag: string;
   let onChange: ReturnType<typeof vi.fn<() => void>>;
   let loader: ArchiveDirectoryLoader;
   let fetchFile: ReturnType<typeof vi.fn>;
 
   beforeEach(() => {
-    files = { 'index.json': { version: 'v1' }, 'search.json': [ALEX] };
-    fetchFile = vi.fn(async (url: string) => {
-      const content = files[url.replace('https://archive.test/v1/', '')];
-      return content
-        ? new Response(JSON.stringify(content))
-        : new Response(null, { status: 502 });
+    entries = [ALEX];
+    etag = '"v1"';
+    fetchFile = vi.fn(async (_url: string, { headers }: RequestInit) => {
+      if (!entries) {
+        return new Response(null, { status: 502 });
+      }
+      return new Headers(headers).get('If-None-Match') === etag
+        ? new Response(null, { status: 304 })
+        : new Response(JSON.stringify(entries), { headers: { etag } });
     });
     vi.stubGlobal('fetch', fetchFile);
     vi.spyOn(console, 'warn').mockReturnValue();
@@ -45,23 +50,26 @@ describe('ArchiveDirectoryLoader', () => {
 
     expect(first?.findById('player', 'alex')?.name).toBe('Alex');
     expect(second).toBe(first);
+    expect(fetchFile).toHaveBeenCalledTimes(1);
+    expect(fetchFile.mock.calls[0][0]).toBe(
+      'https://archive.test/v1/search.json',
+    );
+  });
+
+  it('ne recharge pas un index qui n’a pas changé', async () => {
+    await loader.refresh();
+    const directory = loader.directory;
+    await loader.refresh();
+
     expect(fetchFile).toHaveBeenCalledTimes(2);
-  });
-
-  it('ne recharge pas l’index si la version est la même', async () => {
-    await loader.refresh();
-    await loader.refresh();
-
+    expect(loader.directory).toBe(directory);
     expect(onChange).toHaveBeenCalledTimes(1);
-    expect(fetchFile).toHaveBeenCalledTimes(3);
   });
 
-  it('suit une nouvelle version, et le signale', async () => {
+  it('suit un index qui change, et le signale', async () => {
     await loader.refresh();
-    files = {
-      'index.json': { version: 'v2' },
-      'search.json': [{ ...ALEX, name: 'Alexandre' }],
-    };
+    entries = [{ ...ALEX, name: 'Alexandre' }];
+    etag = '"v2"';
     await loader.refresh();
 
     expect(loader.directory?.findById('player', 'alex')?.name).toBe('Alexandre');
@@ -72,22 +80,22 @@ describe('ArchiveDirectoryLoader', () => {
     await loader.refresh();
     const directory = loader.directory;
 
-    files = { 'index.json': { version: 'v2' } };
+    entries = null;
     await loader.refresh();
     expect(loader.directory).toBe(directory);
     expect(onChange).toHaveBeenCalledTimes(1);
 
-    files['search.json'] = [ALEX];
+    entries = [ALEX];
+    etag = '"v2"';
     await loader.refresh();
     expect(loader.directory).not.toBe(directory);
   });
 
   it('n’a pas d’index tant que l’archive n’a jamais répondu, mais réessaie à chaque demande', async () => {
-    const search = files['search.json'];
-    delete files['search.json'];
+    entries = null;
     expect(await loader.getDirectory()).toBeUndefined();
 
-    files['search.json'] = search;
+    entries = [ALEX];
     expect(await loader.getDirectory()).toBeDefined();
   });
 

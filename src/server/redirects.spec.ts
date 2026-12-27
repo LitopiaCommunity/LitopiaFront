@@ -64,7 +64,6 @@ describe('resolveRedirect', () => {
   it('garde le pseudo exact d’un membre sans fiche', () => {
     expectRedirects({
       '/membres/profile/PEWI7': '/membre/PEWI7',
-      '/membres/profile/a%2Fb': '/membre/a%2Fb',
       '/membre/PEWI7': null,
     });
   });
@@ -95,6 +94,8 @@ describe('resolveRedirect', () => {
       '/lieux/monde/s4': null,
       '/groupes/inconnu': null,
       '/membre/%E0': null,
+      '/lieux/..%2F..%2Findex': null,
+      '/membres/profile/a%2Fb': null,
       '/constructor/s4': null,
     });
   });

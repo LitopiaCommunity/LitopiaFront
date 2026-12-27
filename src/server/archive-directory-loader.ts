@@ -2,25 +2,27 @@ import { ArchiveDirectory, DirectoryEntry } from './archive-directory';
 
 const LOAD_TIMEOUT = 5_000;
 const REFRESH_INTERVAL = 5 * 60_000;
+const NOT_MODIFIED = 304;
 
 /** Keeps in memory the directory of the archive, and follows its changes. */
 export class ArchiveDirectoryLoader {
   /** The last directory read; undefined as long as the archive has never answered. */
   directory?: ArchiveDirectory;
 
-  private version?: string;
+  /** The mark that the archive gives to each content of the file. */
+  private etag?: string;
   private loading?: Promise<void>;
 
   /**
    * @param archiveUrl where the public files of the archive are, for example https://litopia.fr/api/archive/v1
-   * @param onChange called each time the archive has changed
+   * @param onChange called each time the directory has changed
    */
   constructor(
     private readonly archiveUrl: string,
     private readonly onChange: () => void,
   ) {}
 
-  /** Loads the directory now, then looks for a new version every five minutes. */
+  /** Loads the directory now, then looks for a change every five minutes. */
   start() {
     void this.refresh();
     setInterval(() => void this.refresh(), REFRESH_INTERVAL).unref();
@@ -47,23 +49,19 @@ export class ArchiveDirectoryLoader {
   }
 
   private async loadIfChanged() {
-    const signal = AbortSignal.timeout(LOAD_TIMEOUT);
-    // The version is read first: if the archive changes in between, the next refresh sees it
-    const { version } = await this.read<{ version: string }>('index.json', signal);
-    if (version === this.version) {
+    const response = await fetch(`${this.archiveUrl}/search.json`, {
+      signal: AbortSignal.timeout(LOAD_TIMEOUT),
+      headers: this.etag ? { 'If-None-Match': this.etag } : {},
+    });
+    if (response.status === NOT_MODIFIED) {
       return;
     }
-    const entries = await this.read<DirectoryEntry[]>('search.json', signal);
-    this.directory = new ArchiveDirectory(entries);
-    this.version = version;
-    this.onChange();
-  }
-
-  private async read<Content>(file: string, signal: AbortSignal): Promise<Content> {
-    const response = await fetch(`${this.archiveUrl}/${file}`, { signal });
     if (!response.ok) {
-      throw new Error(`${file} answered ${response.status}`);
+      throw new Error(`the archive answered ${response.status}`);
     }
-    return (await response.json()) as Content;
+    const entries = (await response.json()) as DirectoryEntry[];
+    this.directory = new ArchiveDirectory(entries);
+    this.etag = response.headers.get('etag') ?? undefined;
+    this.onChange();
   }
 }

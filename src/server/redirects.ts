@@ -2,6 +2,7 @@ import { FicheType } from '../app/apis/archive-api';
 import {
   FICHE_FOLDERS,
   fichePath,
+  isSlug,
   LIST_PATHS,
 } from '../app/archive/fiche-path';
 import { ArchiveDirectory, DirectoryEntry } from './archive-directory';
@@ -112,7 +113,7 @@ function parseFichePath(path: string): FicheAddress | null {
   const folder = path.slice(1, lastSlash);
   const type = TYPE_OF_FOLDER.get(folder);
   const end = decode(path.slice(lastSlash + 1));
-  return type && end ? { folder, type, end } : null;
+  return type && end && isSlug(end) ? { folder, type, end } : null;
 }
 
 /** Null for a malformed address, such as /membre/%E0. */

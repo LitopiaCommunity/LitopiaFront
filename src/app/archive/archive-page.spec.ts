@@ -1,3 +1,4 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Meta, Title } from '@angular/platform-browser';
@@ -13,13 +14,14 @@ interface View {
 }
 
 let load: (slug: string) => Observable<View>;
-const failure = (status: number) => () => throwError(() => ({ status }));
+const failure = (status: number) => () =>
+  throwError(() => new HttpErrorResponse({ status }));
 
 @Component({ selector: 'app-test-fiche', template: '{{ page().status }}' })
 class TestFicheComponent {
   readonly page = injectFichePage<View>({
     load: (slug) => load(slug),
-    seo: (view) => ({ title: view.name }),
+    seo: (view) => ({ title: view.name.trim() }),
   });
 }
 
@@ -110,6 +112,28 @@ describe('une page de l’archive', () => {
     expect(TestBed.inject(Meta).getTag('name="robots"')?.content).toBe(
       'noindex',
     );
+  });
+
+  it('traite comme une panne une vue qu’elle ne sait pas lire, et l’écrit dans le journal', async () => {
+    const log = vi.spyOn(console, 'error').mockReturnValue();
+    load = () => of({} as View);
+    const harness = await RouterTestingHarness.create('/fiche/incomplete');
+
+    expect(text(harness)).toBe('error');
+    expect(response.status).toHaveBeenCalledWith(503);
+    expect(log).toHaveBeenCalled();
+    log.mockRestore();
+  });
+
+  it('ne lit pas l’archive pour une adresse qui sortirait des fiches', async () => {
+    const loadView = vi.fn(() => of({ name: 'index' }));
+    load = loadView;
+    const harness = await RouterTestingHarness.create(
+      '/fiche/..%2F..%2Findex',
+    );
+
+    expect(text(harness)).toBe('missing');
+    expect(loadView).not.toHaveBeenCalled();
   });
 
   it('traite une liste absente comme une panne', async () => {

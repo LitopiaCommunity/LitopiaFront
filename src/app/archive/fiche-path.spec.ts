@@ -1,4 +1,4 @@
-import { fichePath } from './fiche-path';
+import { fichePath, isSlug } from './fiche-path';
 
 describe('fichePath', () => {
   it('range chaque type de fiche sous son adresse', () => {
@@ -15,5 +15,14 @@ describe('fichePath', () => {
 
   it('donne l’adresse des lieux d’un monde', () => {
     expect(fichePath('world', 'crea-2019-2021')).toBe('/lieux/monde/crea-2019-2021');
+  });
+});
+
+describe('isSlug', () => {
+  it('refuse un morceau d’adresse qui mènerait à un autre fichier', () => {
+    expect(isSlug('s2-chez-torium')).toBe(true);
+    expect(isSlug('../../index')).toBe(false);
+    expect(isSlug('..\\index')).toBe(false);
+    expect(isSlug('')).toBe(false);
   });
 });

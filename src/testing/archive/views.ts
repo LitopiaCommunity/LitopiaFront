@@ -26,7 +26,10 @@ import worldCards from './v1/pages/worlds.json';
 import kraftopiaPlaces from './v1/pages/worlds/kraftopia.json';
 import s1Places from './v1/pages/worlds/s1.json';
 
-/** Real views of the archive: for each type, a fiche with a lot to show and one with almost nothing. */
+/**
+ * Real views of the archive: for each type, a fiche with a lot to show and one with almost nothing.
+ * The other files of v1/pages only serve check-site; vue-incomplete.json is broken on purpose.
+ */
 
 export const SEASONS = {
   rich: s4 as unknown as SeasonPage,

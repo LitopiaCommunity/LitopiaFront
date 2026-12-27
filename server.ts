@@ -9,6 +9,7 @@ import { environment } from './src/environments/environment';
 import { SITE_URL } from './src/app/utils/seo.service';
 import { SSR_RESPONSE } from './src/app/utils/ssr-response';
 import { ArchiveDirectoryLoader } from './src/server/archive-directory-loader';
+import { cleanPath } from './src/server/clean-path';
 import { PageCache, RenderedPage } from './src/server/page-cache';
 import { isFichePath, resolveRedirect } from './src/server/redirects';
 import { sitemapFile, sitemapIndex } from './src/server/sitemap';
@@ -72,13 +73,6 @@ async function renderPage(path: string): Promise<RenderedPage> {
   return { status, html: Buffer.from(injectRuntimeConfig(html)) };
 }
 
-/** One address per page: /archives/ is /archives. */
-function withoutTrailingSlash(path: string): string {
-  return path.length > 1 && path.endsWith('/')
-    ? '/' + path.replace(/^[/\\]+|\/+$/g, '')
-    : path;
-}
-
 // The Express app is exported so that it can be used by serverless Functions.
 export function app(): express.Express {
   const server = express();
@@ -98,9 +92,9 @@ export function app(): express.Express {
     next();
   });
 
-  // One redirect at most: the trailing slash and the old address are corrected together
+  // One redirect at most: the way it is written and the old address are corrected together
   server.use(async (req, res, next) => {
-    const path = withoutTrailingSlash(req.path);
+    const path = cleanPath(req.path);
     const directory = isFichePath(path)
       ? await archive.getDirectory()
       : undefined;

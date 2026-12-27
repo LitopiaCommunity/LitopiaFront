@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { inject, Signal } from '@angular/core';
+import { ErrorHandler, inject, Signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import {
@@ -15,6 +15,7 @@ import {
 import { LOAD_FROM_SERVER } from '../utils/load-from-server';
 import { PageSeo, SeoService } from '../utils/seo.service';
 import { injectPageStatus } from '../utils/ssr-response';
+import { isSlug } from './fiche-path';
 
 /** What there is to show while there is no view. */
 export type MissingView = 'loading' | 'missing' | 'error';
@@ -38,7 +39,8 @@ export interface ListPageOptions<View> extends PageOptions<View> {
 export function injectFichePage<View>(
   options: FichePageOptions<View>,
 ): Signal<PageState<View>> {
-  const describe = injectDescribe(options);
+  const toPageState = injectToPageState(options);
+  const showFailure = injectShowFailure();
   const askServerAgain = injectAskServerAgain();
   const slug$ = inject(ActivatedRoute).paramMap.pipe(
     map((params) => params.get('slug') ?? ''),
@@ -47,11 +49,13 @@ export function injectFichePage<View>(
 
   return toSignal(
     slug$.pipe(
-      switchMap((slug) => options.load(slug).pipe(toPageState())),
+      switchMap((slug) =>
+        isSlug(slug) ? options.load(slug).pipe(toPageState) : of(MISSING),
+      ),
       map((state) =>
         state.status === 'missing' && askServerAgain() ? LOADING : state,
       ),
-      tap(describe),
+      tap(({ status }) => showFailure(status)),
     ),
     { initialValue: LOADING },
   );
@@ -61,13 +65,14 @@ export function injectFichePage<View>(
 export function injectListPage<View>(
   options: ListPageOptions<View>,
 ): Signal<PageState<View>> {
-  const describe = injectDescribe(options);
+  const toPageState = injectToPageState(options);
+  const showFailure = injectShowFailure();
 
   return toSignal(
     options.load().pipe(
-      toPageState(),
+      toPageState,
       map((state) => (state.status === 'missing' ? FAILED : state)),
-      tap(describe),
+      tap(({ status }) => showFailure(status)),
     ),
     { initialValue: LOADING },
   );
@@ -79,30 +84,37 @@ export function foundView<View>(state: PageState<View>): View | null {
 }
 
 const LOADING = { status: 'loading' } as const;
+const MISSING = { status: 'missing' } as const;
 const FAILED = { status: 'error' } as const;
 
-function toPageState<View>() {
+/** Writes the tags of the view as soon as it arrives. */
+function injectToPageState<View>({ seo }: PageOptions<View>) {
+  const seoService = inject(SeoService);
+  const errorHandler = inject(ErrorHandler);
+
   return (view$: Observable<View>): Observable<PageState<View>> =>
     view$.pipe(
+      tap((view) => seoService.generateTags(seo(view))),
       map((view): PageState<View> => ({ status: 'found', view })),
-      catchError((error: HttpErrorResponse) =>
-        of<PageState<View>>({
-          status: error.status === 404 ? 'missing' : 'error',
-        }),
-      ),
-      startWith<PageState<View>>(LOADING),
+      catchError((error: unknown) => {
+        if (error instanceof HttpErrorResponse) {
+          return of(error.status === 404 ? MISSING : FAILED);
+        }
+        // The archive has answered, but with a view that this site cannot read
+        errorHandler.handleError(error);
+        return of(FAILED);
+      }),
+      startWith(LOADING),
     );
 }
 
-/** A missing fiche shows the 404 page, which sets its own status and tags. */
-function injectDescribe<View>({ seo }: PageOptions<View>) {
+/** The status and the tags of a failure. A missing fiche shows the 404 page, which sets its own. */
+function injectShowFailure() {
   const seoService = inject(SeoService);
   const setPageStatus = injectPageStatus();
 
-  return (state: PageState<View>) => {
-    if (state.status === 'found') {
-      seoService.generateTags(seo(state.view));
-    } else if (state.status === 'error') {
+  return (status: PageState<unknown>['status']) => {
+    if (status === 'error') {
       setPageStatus(503);
       seoService.generateTags({
         title: 'Litopia - Page indisponible',

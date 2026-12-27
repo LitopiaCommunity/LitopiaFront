@@ -1,6 +1,6 @@
 /**
  * Contrôle le site construit : codes de réponse, redirections, cache, sitemaps, contenu des pages,
- * et ce qu'il répond quand l'API est coupée. Sans réseau : l'archive est lue dans un dossier.
+ * et ce qu'il répond quand l'API est coupée ou donne une vue illisible. Sans réseau : l'archive est lue dans un dossier.
  *
  *   npm run build:ssr
  *   node tools/check-site.mjs                        avec les données d'essai du dépôt
@@ -61,6 +61,8 @@ const REDIRECTS = {
     "/evenements/c011-a-qui-appartient-cette-ile",
   "/evenements/c055": "/evenements/c011-a-qui-appartient-cette-ile",
   "/lieux/s2-maison-de-hobbit-de-mumix": "/lieux/s2-chez-mumix",
+  "//membres": "/membres",
+  "/membres;a=1": "/membres",
   "/membre/miche-2-pain": "/membre/miette-2-pain",
   "/membre/bushimizo": "/membre/wehttam1024",
   "/membre/Dreidro": "/membre/dreidro",
@@ -76,6 +78,15 @@ const REDIRECTS = {
   "/nous-rejoindre/2": "/archives",
   "/nous-rejoindre/3": "/archives",
 };
+
+/**
+ * Les redirections qui mènent encore à une 404. PEWI7 est un membre sans fiche d'archive : à retirer
+ * quand /membre/:slug lira aussi son profil du site (étape 7 du plan).
+ */
+const TARGETS_TO_COME = ["/membre/PEWI7"];
+
+/** Un lieu des données d'essai, sans ses événements : le gabarit de la page échoue. */
+const UNREADABLE_PAGE = "/lieux/vue-incomplete";
 
 const problems = [];
 
@@ -166,12 +177,27 @@ async function checkRedirect(from, to) {
     `${from} répond ${response.status} vers ${location}, au lieu de 301 vers ${to}`,
   );
   const target = await ask(SITE + to);
-  check(target.status !== 301, `${from} demande plus d'une redirection`);
+  check(
+    target.status === 200 || TARGETS_TO_COME.includes(to),
+    `${from} mène à ${to}, qui répond ${target.status}`,
+  );
 }
 
 async function checkMissingPage(path) {
   const { status } = await ask(SITE + path);
   check(status === 404, `${path} répond ${status} au lieu de 404`);
+}
+
+/** Une vue que le site ne sait pas lire : une erreur, jamais une page vide gardée en cache. */
+async function checkUnreadablePage(path) {
+  for (const visit of ["première", "seconde"]) {
+    const response = await ask(SITE + path);
+    const cache = response.headers.get("x-page-cache");
+    check(
+      response.status === 500 && cache === "MISS",
+      `${path}, ${visit} visite : ${response.status} ${cache} au lieu de 500 MISS`,
+    );
+  }
 }
 
 /** Toutes les adresses des sitemaps. */
@@ -259,7 +285,7 @@ async function startServers(folder) {
 
 // ---------- le déroulé ----------
 
-async function checkSite(checkEverySitemapPage) {
+async function checkSite(folder, checkEverySitemapPage) {
   for (const path of [...PAGES, ...ARCHIVE_PAGES]) {
     await checkPage(path);
     await checkCache(path);
@@ -268,7 +294,13 @@ async function checkSite(checkEverySitemapPage) {
     await checkRedirect(from, to);
   }
   await checkMissingPage("/evenements/inconnu");
+  await checkMissingPage("/lieux/..%2f..%2findex");
   await checkMissingPage("/sitemaps/inconnu.xml");
+
+  if (folder === TEST_FOLDER) {
+    console.log("Les deux erreurs qui suivent sont voulues :");
+    await checkUnreadablePage(UNREADABLE_PAGE);
+  }
 
   const sitemapPaths = await readSitemaps();
   if (checkEverySitemapPage) {
@@ -291,9 +323,10 @@ if (!existsSync(SITE_SCRIPT)) {
   process.exit(1);
 }
 
+const archiveFolder = positionals[0] ?? TEST_FOLDER;
 try {
-  await startServers(positionals[0] ?? TEST_FOLDER);
-  await checkSite(values.sitemap);
+  await startServers(archiveFolder);
+  await checkSite(archiveFolder, values.sitemap);
 } finally {
   servers.forEach((server) => server.kill());
 }
