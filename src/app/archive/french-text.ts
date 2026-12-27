@@ -61,7 +61,7 @@ export function quoted(name: string): string {
 
 /**
  * A text of the archive as it is printed in French: curved apostrophes, and no line that ends inside
- * « 5 000 » or « 28 juin 2020 », after « or before a mark that takes a space (» : ; ! ?).
+ * « 5 000 », « 28 juin 2020 » or « 20 h », after « or before a mark that takes a space (» : ; ! ?).
  */
 export function typeset(text: string): string {
   return (
@@ -72,6 +72,7 @@ export function typeset(text: string): string {
       .replace(/ (?=[»:;!?])/g, NO_BREAK_SPACE)
       .replace(/(?<=\d) (?=\d{3}(?!\d))/g, NO_BREAK_SPACE)
       .replace(SPACES_OF_DATES, NO_BREAK_SPACE)
+      .replace(/(?<=\d) (?=h(?!\p{L}))/gu, NO_BREAK_SPACE)
   );
 }
 

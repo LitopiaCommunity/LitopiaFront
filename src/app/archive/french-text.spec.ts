@@ -59,6 +59,12 @@ describe('typeset', () => {
     );
   });
 
+  it('ne coupe pas une heure', () => {
+    expect(typeset('17 septembre 2022, 20 h, avec 20 habitants')).toBe(
+      '17\u00a0septembre\u00a02022, 20\u00a0h, avec 20 habitants',
+    );
+  });
+
   it('ne coupe pas un nombre, ni ne touche aux dates en chiffres', () => {
     expect(typeset('de 5 000 à 40 000 blocs, le 28 06 2020')).toBe(
       'de 5\u00a0000 à 40\u00a0000 blocs, le 28 06 2020',
