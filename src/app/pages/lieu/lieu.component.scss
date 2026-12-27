@@ -8,8 +8,11 @@
 }
 
 // Under a large picture, it opens the panel
-app-fiche-layout:has(app-banner-image) .description {
-  margin-top: 0;
+app-fiche-layout:has(app-banner-image) {
+  app-part-of,
+  .description:not(app-part-of + *) {
+    margin-top: 0;
+  }
 }
 
 .live-map,
@@ -33,6 +36,14 @@ h3 {
   app-player-list + & {
     margin-top: 1.75rem;
   }
+}
+
+app-picture-fan:has(+ app-gallery li) {
+  margin-bottom: 1.25rem;
+}
+
+app-fiche-cards {
+  display: block;
 }
 
 .roads {

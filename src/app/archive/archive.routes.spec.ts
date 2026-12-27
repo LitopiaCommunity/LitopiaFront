@@ -77,6 +77,10 @@ describe('les pages de l’archive', () => {
     TestBed.inject(HttpTestingController)
       .expectOne((request) => request.url.endsWith(`/v1/pages/${file}.json`))
       .flush(view);
+    // The pages of places also ask which place holds which
+    TestBed.inject(HttpTestingController)
+      .match(({ url }) => url.startsWith('/arborescences/'))
+      .forEach((request) => request.flush({}));
     harness.detectChanges();
 
     const page = harness.routeNativeElement!;

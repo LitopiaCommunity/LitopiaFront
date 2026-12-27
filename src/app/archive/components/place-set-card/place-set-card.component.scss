@@ -1,0 +1,178 @@
+@use "src/app/archive/surfaces" as surfaces;
+@use "src/app/motion/motion" as motion;
+
+$tint: var(--season-color, var(--litopia-primary));
+
+// The card looks at its own width, whatever the grid that holds it
+:host {
+  display: block;
+  position: relative;
+  // The cards under the first one
+  z-index: 0;
+  padding-top: 12px;
+  container-type: inline-size;
+}
+
+// The pile: what is inside shows above the card, and opens a little under the mouse
+:host::before,
+:host::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  box-sizing: border-box;
+  height: 2rem;
+  border: 1px solid var(--litopia-divider);
+  border-radius: surfaces.$radius surfaces.$radius 0 0;
+  transition: transform var(--motion-fast) var(--motion-ease);
+}
+
+:host::before {
+  inset: 0 1.5rem auto;
+  background-color: color-mix(in srgb, #{$tint} 30%, var(--litopia-card));
+}
+
+:host::after {
+  inset: 6px 0.75rem auto;
+  background-color: color-mix(in srgb, #{$tint} 55%, var(--litopia-card));
+}
+
+.frame {
+  @include surfaces.panel;
+  @include surfaces.lifted-on-hover;
+
+  // The frame has the round corners
+  --image-radius: 0;
+
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  box-sizing: border-box;
+  height: 100%;
+  overflow: hidden;
+}
+
+:host:hover::before {
+  transform: translateY(-9px) rotate(-0.8deg);
+}
+
+:host:hover::after {
+  transform: translateY(-7px) rotate(0.5deg);
+}
+
+.text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.35rem;
+  min-width: 0;
+  padding: 0.9rem 1rem 1rem;
+  font-size: 1.1rem;
+  font-weight: 600;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem 0.75rem;
+}
+
+.count,
+p {
+  color: var(--litopia-text-soft);
+  font-size: 0.85rem;
+  font-weight: 400;
+}
+
+.count strong {
+  color: var(--litopia-text);
+  font-size: 1.1rem;
+}
+
+p {
+  display: -webkit-box;
+  overflow: hidden;
+  margin: 0;
+  line-height: 1.5;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+// Always at the bottom: they are on one line from a card to the next one
+.tiles {
+  --image-radius: 4px;
+
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.35rem;
+  margin-top: auto;
+  padding-top: 0.4rem;
+
+  app-archive-image {
+    transition: transform var(--motion-base) var(--motion-settle);
+
+    @for $i from 2 through 8 {
+      &:nth-child(#{$i}) {
+        transition-delay: ($i - 1) * 25ms;
+      }
+    }
+  }
+}
+
+@include motion.on-computer {
+  .frame:hover .tiles app-archive-image {
+    transform: translateY(-4px);
+  }
+}
+
+// On the whole width: the picture on the left, at its real size
+@container (min-width: 40rem) {
+  :host(.large) .frame {
+    flex-direction: row;
+  }
+
+  :host(.large) .cover {
+    --image-height: 100%;
+
+    flex: 0 0 min(26rem, 45%);
+  }
+
+  :host(.large) .text {
+    gap: 0.6rem;
+    padding: 1.5rem;
+    font-size: 1.6rem;
+  }
+
+  :host(.large) .count,
+  :host(.large) p {
+    font-size: 1rem;
+  }
+
+  :host(.large) .count strong {
+    font-size: 1.6rem;
+  }
+
+  :host(.large) .tiles {
+    gap: 0.5rem;
+  }
+}
+
+// Two by two on a phone: the names are on the fiche
+@container (max-width: 13rem) {
+  .text {
+    padding: 0.7rem;
+    font-size: 0.95rem;
+  }
+
+  p {
+    display: none;
+  }
+
+  .count,
+  .count strong {
+    font-size: 0.8rem;
+  }
+}

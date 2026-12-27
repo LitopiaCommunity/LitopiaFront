@@ -1,5 +1,6 @@
 import { Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { map, Observable, of, switchMap } from 'rxjs';
 import {
   ArchivePubliqueService,
   EventCard,
@@ -21,17 +22,24 @@ import { FicheFallbackComponent } from '../../archive/components/fiche-fallback/
 import { FicheLayoutComponent } from '../../archive/components/fiche-layout/fiche-layout.component';
 import { FicheLinkComponent } from '../../archive/components/fiche-link/fiche-link.component';
 import { FicheSectionComponent } from '../../archive/components/fiche-section/fiche-section.component';
-import { GalleryComponent } from '../../archive/components/gallery/gallery.component';
+import {
+  GalleryComponent,
+  galleryMedia,
+} from '../../archive/components/gallery/gallery.component';
 import {
   Fact,
   InfoboxComponent,
 } from '../../archive/components/infobox/infobox.component';
 import { MomentListComponent } from '../../archive/components/moment-list/moment-list.component';
+import {
+  MIN_FAN,
+  PictureFanComponent,
+} from '../../archive/components/picture-fan/picture-fan.component';
 import { PlayerListComponent } from '../../archive/components/player-list/player-list.component';
 import { RichTextComponent } from '../../archive/components/rich-text/rich-text.component';
 import { placeSentence } from '../../archive/fact-sentence';
 import { galleryOf } from '../../archive/gallery-order';
-import { worldPath } from '../../archive/fiche-path';
+import { fichePath, worldPath } from '../../archive/fiche-path';
 import { placeSeo } from '../../archive/fiche-seo';
 import { counted, formatNumber } from '../../archive/french-text';
 import {
@@ -41,10 +49,15 @@ import {
   placeType,
   ROUTE_KINDS,
 } from '../../archive/labels';
+import { insideOf, NO_TREE, PlaceTree } from '../../archive/place-tree';
+import { PlaceTrees } from '../../archive/place-trees.service';
 import { RefTable, refsOf, refTable } from '../../archive/refs';
 import { placeTrail, worldName } from '../../archive/trail';
+import { RevealDirective } from '../../motion/reveal.directive';
 import { RuntimeConfigService } from '../../runtime-config.service';
 import { liveMapUrl } from './live-map';
+import { PartOfComponent } from './part-of/part-of.component';
+import { PlaceInsideComponent } from './place-inside/place-inside.component';
 
 /** In pixels: a smaller picture is too blurred to open the page. It then stays on the side. */
 const MIN_OPENING_WIDTH = 1280;
@@ -54,10 +67,17 @@ const LONG_DESCRIPTION = 900;
 const MAX_MOMENTS = 3;
 /** Beyond, the events that are shown before « Voir les autres événements ». */
 const MAX_FIRST_EVENTS = 6;
+/** The pictures that open the gallery, side by side. */
+const MAX_FAN = 7;
+
+/** The view of the archive, and which place holds which around this one. */
+interface PlaceWithTree extends PlacePage {
+  tree: PlaceTree;
+}
 
 /**
- * The page of a place: what it is, who built it and where, then its other versions, what it holds, what
- * happened there and what is around. Most places only have a few lines and a picture.
+ * The page of a place: what it is, who built it and where, the spawn or the village that it belongs to,
+ * what it holds, then its other versions, what happened there and what is around. Most places only have a few lines and a picture.
  */
 @Component({
   selector: 'app-lieu',
@@ -74,7 +94,11 @@ const MAX_FIRST_EVENTS = 6;
     GalleryComponent,
     InfoboxComponent,
     MomentListComponent,
+    PartOfComponent,
+    PictureFanComponent,
+    PlaceInsideComponent,
     PlayerListComponent,
+    RevealDirective,
     RichTextComponent,
     RouterLink,
   ],
@@ -83,10 +107,14 @@ const MAX_FIRST_EVENTS = 6;
 })
 export class LieuComponent {
   private readonly archive = inject(ArchivePubliqueService);
+  private readonly placeTrees = inject(PlaceTrees);
   private readonly runtimeConfig = inject(RuntimeConfigService);
 
   readonly page = injectFichePage({
-    load: (slug) => this.archive.getPlacePage(slug),
+    load: (slug) =>
+      this.archive
+        .getPlacePage(slug)
+        .pipe(switchMap((view) => this.withTree(view))),
     seo: placeSeo,
   });
 
@@ -102,6 +130,17 @@ export class LieuComponent {
     const opening = view.media.find(({ kind }) => kind === 'image');
     const moments = momentsOf(view.events, opening);
     const versionCards = versionCardsOf(place, refs);
+    const siblings = (place.parent && view.tree[place.parent]) || [];
+    const parent = (place.parent && refs.get(place.parent)) || null;
+    const isSibling = (id: string) => siblings.includes(id);
+    // The page already shows what is inside
+    const inside = insideOf(place.id, view.tree);
+    const isAround = (id: string) => !isSibling(id) && !inside.includes(id);
+    const gallery = galleryOf(view.media, [
+      opening?.thumb,
+      ...moments.map(({ thumb }) => thumb),
+    ]);
+    const imageCount = galleryMedia(gallery).length;
     return {
       ...view,
       table: refs,
@@ -121,7 +160,11 @@ export class LieuComponent {
         versionCards.map(({ fiche }) => fiche.season),
       ),
       versionCards,
-      childCards: view.children.flatMap((id) => cardOf(id, refs)),
+      openingThumb: opening?.thumb,
+      parent,
+      siblingCount: Math.max(0, siblings.length - 1),
+      siblingCards: cardsAround(view, refs, isSibling),
+      childRefs: refsOf(view.children, refs),
       roads: roadsOf(view, refs),
       ownerRefs: refsOf(place.owners, refs),
       // Alone, the owners are already in the infobox
@@ -133,21 +176,30 @@ export class LieuComponent {
       eventSeasons: view.events.some(({ season }) => season !== place.season)
         ? refs
         : undefined,
-      gallery: galleryOf(view.media, [
-        opening?.thumb,
-        ...moments.map(({ thumb }) => thumb),
-      ]),
-      isNearby: view.neighbours.some(({ distance }) => distance !== null),
-      neighbourCards: view.neighbours.flatMap(({ place: id, distance }) =>
-        cardOf(id, refs, distance === null ? null : awayBy(distance)),
+      gallery,
+      fanSize: imageCount < MIN_FAN ? 0 : Math.min(MAX_FAN, imageCount),
+      isNearby: view.neighbours.some(
+        ({ place: id, distance }) => distance !== null && isAround(id),
       ),
+      neighbourCards: cardsAround(view, refs, isAround),
       citing: refsOf(view.citedBy, refs),
     };
   });
 
   protected readonly maxFirstEvents = MAX_FIRST_EVENTS;
   protected readonly formatNumber = formatNumber;
+  protected readonly fichePath = fichePath;
   protected readonly worldPath = worldPath;
+
+  /** A place on its own needs no tree: nothing more is asked for it. */
+  private withTree(view: PlacePage): Observable<PlaceWithTree> {
+    const { place, children } = view;
+    const tree$ =
+      place.parent || children.length > 0
+        ? this.placeTrees.around(place)
+        : of(NO_TREE);
+    return tree$.pipe(map((tree) => ({ ...view, tree })));
+  }
 }
 
 function placeFacts(place: Place, refs: RefTable): Fact[] {
@@ -188,16 +240,25 @@ function placeFacts(place: Place, refs: RefTable): Fact[] {
   ];
 }
 
-/** « Base · à 98 blocs ». Nothing for a fiche that the view does not name. */
-function cardOf(
-  id: string,
+/** « Base · à 98 blocs », for the neighbours that `isKept` keeps. */
+function cardsAround(
+  { neighbours }: PlacePage,
   refs: RefTable,
-  detail: string | null = null,
+  isKept: (id: string) => boolean,
 ): FicheCardItem[] {
-  return refsOf([id], refs).map((fiche) => ({
-    fiche,
-    detail: [placeType(fiche.kind).label, detail].filter(Boolean).join(' · '),
-  }));
+  return neighbours
+    .filter(({ place }) => isKept(place))
+    .flatMap(({ place, distance }) =>
+      refsOf([place], refs).map((fiche) => ({
+        fiche,
+        detail: [
+          placeType(fiche.kind).label,
+          distance !== null && awayBy(distance),
+        ]
+          .filter(Boolean)
+          .join(' · '),
+      })),
+    );
 }
 
 /** « Sa version en créatif » for a place of a season, « Sa version en survie » for a creative one. */

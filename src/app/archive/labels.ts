@@ -67,6 +67,21 @@ const PLACE_TYPES: Record<PlaceType, Noun> = {
   autre: masculine('Lieu'),
 };
 
+const PLACE_TYPES_PLURAL: Record<PlaceType, string> = {
+  base: 'Bases',
+  ville: 'Villes',
+  village: 'Villages',
+  shop: 'Boutiques',
+  'quartier-commercant': 'Quartiers commerçants',
+  monument: 'Monuments',
+  ferme: 'Fermes',
+  infrastructure: 'Infrastructures',
+  spawn: 'Spawns',
+  'lieu-event': 'Lieux d’événement',
+  naturel: 'Lieux naturels',
+  autre: 'Autres',
+};
+
 const GROUP_TYPES: Record<GroupType, Noun> = {
   corporation: feminine('Corporation'),
   faction: feminine('Faction'),
@@ -84,6 +99,11 @@ const GROUP_TYPES: Record<GroupType, Noun> = {
 /** A type added to the archive after the last generation of its client is « Lieu ». */
 export function placeType(type: string | null): Noun {
   return PLACE_TYPES[type as PlaceType] ?? PLACE_TYPES.autre;
+}
+
+/** The title of a list of places. */
+export function placeTypePlural(type: string | null): string {
+  return PLACE_TYPES_PLURAL[type as PlaceType] ?? PLACE_TYPES_PLURAL.autre;
 }
 
 /** A type added to the archive after the last generation of its client is « Groupe ». */

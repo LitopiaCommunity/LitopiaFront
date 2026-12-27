@@ -1,0 +1,29 @@
+<div class="frame">
+  <app-archive-image
+    class="cover"
+    [path]="cover()"
+    [season]="set().place.season"
+    icon="place"
+  />
+  <div class="text">
+    <span class="meta">
+      <app-badge tone="place">{{ type() }}</app-badge>
+      <span class="count">
+        <strong>{{ count() }}</strong> {{ set().count > 1 ? "lieux" : "lieu" }}
+        à l’intérieur
+      </span>
+    </span>
+    <app-fiche-link class="stretched" [fiche]="set().place" [preview]="false" />
+    @if (names(); as text) {
+      <p>{{ text }}</p>
+    }
+    @if (tiles().length > 0) {
+      <!-- The names say it -->
+      <div class="tiles" aria-hidden="true">
+        @for (thumb of tiles(); track thumb) {
+          <app-archive-image [path]="thumb" />
+        }
+      </div>
+    }
+  </div>
+</div>

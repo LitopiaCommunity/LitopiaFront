@@ -1,0 +1,97 @@
+@use "src/app/archive/surfaces" as surfaces;
+
+:host {
+  @include surfaces.panel;
+
+  display: block;
+  margin-top: 1rem;
+  padding: 1.25rem 1.5rem;
+}
+
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+li {
+  break-inside: avoid;
+  padding: 0.2rem 0;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+a {
+  color: var(--litopia-link-place);
+  text-underline-offset: 0.2em;
+
+  &:not(:hover) {
+    text-decoration: none;
+  }
+}
+
+.sets,
+.alone {
+  columns: 3;
+  column-gap: 2rem;
+}
+
+.sets > ul > li {
+  // The spawn of a season is longer than a column
+  break-inside: auto;
+  padding: 0 0 1rem;
+
+  > a {
+    font-weight: 600;
+  }
+}
+
+// The branch, from the name of the set down to its last place
+.sets li > ul {
+  margin: 0.25rem 0 0 0.35rem;
+  padding-left: 0.9rem;
+  border-left: 2px solid
+    color-mix(in srgb, var(--season-color) 60%, transparent);
+  font-size: 0.95rem;
+}
+
+.count {
+  margin-left: 0.4rem;
+  padding: 0 0.45rem;
+  border-radius: 999px;
+  background-color: color-mix(
+    in srgb,
+    var(--season-color) 25%,
+    var(--litopia-card)
+  );
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+h3 {
+  @include surfaces.sub-title(1rem);
+}
+
+@media screen and (max-width: 1000px) {
+  .sets,
+  .alone {
+    columns: 2;
+  }
+}
+
+@media screen and (max-width: 750px) {
+  :host {
+    padding: 0.75rem 1rem;
+  }
+
+  .sets,
+  .alone {
+    columns: 1;
+  }
+
+  // Easier to touch
+  a {
+    display: inline-block;
+    padding: 0.4rem 0;
+  }
+}

@@ -53,13 +53,16 @@ export function eventTrail({ event, refs }: EventPage): Trail {
   ];
 }
 
+/** With the place that holds it: from a house, « Retour » leads to its village. */
 export function placeTrail({ place, refs }: PlacePage): Trail {
+  const table = refTable(refs);
+  const parent = place.parent && table.get(place.parent);
   return [
     WORLDS,
-    {
-      name: worldName(place.season, refTable(refs)),
-      path: worldPath(place.season),
-    },
+    { name: worldName(place.season, table), path: worldPath(place.season) },
+    ...(parent
+      ? [{ name: parent.name, path: fichePath('place', parent.slug) }]
+      : []),
     { name: place.name, path: fichePath('place', place.slug) },
   ];
 }

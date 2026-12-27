@@ -5,16 +5,20 @@ import { RouterTestingHarness } from '@angular/router/testing';
 import { AppTestingModule } from '../../../testing/app-testing.module';
 import { EVENTS, PLACES, SEASONS } from '../../../testing/archive/views';
 import { EventCard, FicheRef, Place, PlacePage } from '../../apis/archive-api';
+import { PlaceTree } from '../../archive/place-tree';
 import { ARCHIVE_ROUTES } from '../../archive/archive.routes';
 
 /** The page of a place, once its view has arrived. */
-async function render(view: PlacePage) {
+async function render(view: PlacePage, tree: PlaceTree = {}) {
   const harness = await RouterTestingHarness.create(
     `/lieux/${view.place.slug}`,
   );
   TestBed.inject(HttpTestingController)
     .expectOne((request) => request.url.includes('/v1/pages/places/'))
     .flush(view);
+  TestBed.inject(HttpTestingController)
+    .match(({ url }) => url.startsWith('/arborescences/'))
+    .forEach((request) => request.flush(tree));
   harness.detectChanges();
   return { harness, page: harness.routeNativeElement! };
 }
@@ -174,6 +178,75 @@ describe('la fiche d’un lieu', () => {
     section.querySelector('button')!.click();
     harness.detectChanges();
     expect(section.querySelectorAll('.folded').length).toBe(0);
+  });
+
+  it('met les quartiers en avant, puis range le reste par type', async () => {
+    const children = placeRefs(14).map((child, index) => ({
+      ...child,
+      kind: index < 8 ? 'base' : index < 12 ? 'monument' : 'ferme',
+    }));
+    const { page } = await render(
+      unknownWith(
+        { id: 'ville', season: 's4' },
+        {
+          children: children.map(({ id }) => id),
+          refs: [...UNKNOWN.refs, ...children],
+        },
+      ),
+      { ville: children.map(({ id }) => id), p0: ['a', 'b'] },
+    );
+
+    expect(texts(page, '#sur-place app-place-set-card a')).toEqual(['Lieu 0']);
+    expect(texts(page, '#sur-place app-place-set-card .count')).toEqual([
+      '2 lieux à l’intérieur',
+    ]);
+    expect(texts(page, '#sur-place h3')).toEqual([
+      'Bases 7',
+      'Monuments 4',
+      'Et aussi 2',
+    ]);
+  });
+
+  it('mène d’un sous-lieu à son ensemble et à ses voisins', async () => {
+    const [parent, sibling, other] = placeRefs(3);
+    const { page } = await render(
+      unknownWith(
+        { id: 'maison', parent: parent.id },
+        {
+          neighbours: [
+            { place: sibling.id, distance: 12 },
+            { place: other.id, distance: 300 },
+          ],
+          refs: [...UNKNOWN.refs, parent, sibling, other],
+        },
+      ),
+      { [parent.id]: ['maison', sibling.id, 'phare'] },
+    );
+
+    expect(texts(page, 'app-part-of a')).toEqual([parent.name]);
+    expect(page.querySelector('app-part-of')!.textContent).toContain(
+      'avec 2 autres lieux',
+    );
+    expect(texts(page, 'nav ol a').at(-1)).toBe(parent.name);
+    expect(texts(page, '#ensemble app-fiche-cards a')).toEqual([sibling.name]);
+    expect(texts(page, '#voisins app-fiche-cards a')).toEqual([other.name]);
+  });
+
+  it('garde l’ensemble et les voisins sans l’arborescence', async () => {
+    const [parent, sibling] = placeRefs(2);
+    const { page } = await render(
+      unknownWith(
+        { id: 'maison', parent: parent.id },
+        {
+          neighbours: [{ place: sibling.id, distance: 12 }],
+          refs: [...UNKNOWN.refs, parent, sibling],
+        },
+      ),
+    );
+
+    expect(texts(page, 'app-part-of a')).toEqual([parent.name]);
+    expect(texts(page, '#voisins app-fiche-cards a')).toEqual([sibling.name]);
+    expect(page.querySelector('#ensemble')).toBeNull();
   });
 
   it('dit de quand vient une autre version, et si on en est sûr', async () => {

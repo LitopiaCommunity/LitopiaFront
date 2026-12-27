@@ -9,6 +9,13 @@
     [sentence]="fiche.sentence"
     [season]="fiche.place.season"
   >
+    @if (fiche.parent; as parent) {
+      <app-part-of
+        ficheIntro
+        [parent]="parent"
+        [siblingCount]="fiche.siblingCount"
+      />
+    }
     @if (fiche.place.description; as text) {
       <app-rich-text
         ficheIntro
@@ -42,28 +49,30 @@
       }
     </app-infobox>
 
-    @if (fiche.versionCards.length > 0) {
-      <app-fiche-section anchor="versions" [title]="fiche.versionsTitle">
-        <app-fiche-cards [cards]="fiche.versionCards" />
-      </app-fiche-section>
-    }
-    @if (fiche.childCards.length > 0) {
+    @if (fiche.childRefs.length > 0) {
       <app-fiche-section
+        tinted
         anchor="sur-place"
         title="On y trouve"
-        [badge]="formatNumber(fiche.childCards.length)"
+        [badge]="formatNumber(fiche.childRefs.length)"
       >
-        <app-fiche-cards
-          [cards]="fiche.childCards"
-          [showAll]="'Voir les ' + fiche.childCards.length + ' lieux'"
+        <app-place-inside
+          [places]="fiche.childRefs"
+          [tree]="fiche.tree"
+          [seen]="fiche.openingThumb"
         />
+      </app-fiche-section>
+    }
+    @if (fiche.versionCards.length > 0) {
+      <app-fiche-section anchor="versions" [title]="fiche.versionsTitle">
+        <app-fiche-cards appReveal [cards]="fiche.versionCards" />
       </app-fiche-section>
     }
     @if (fiche.roads.length > 0) {
       <app-fiche-section anchor="chemins" title="Chemins">
         <ul class="roads">
           @for (road of fiche.roads; track road.id) {
-            <li>
+            <li appReveal [revealOrder]="$index">
               <strong>{{ road.name }}</strong>
               <span class="detail">{{ road.detail }}</span>
               @if (road.destinations.length > 0) {
@@ -128,7 +137,23 @@
         title="Galerie"
         [badge]="formatNumber(fiche.gallery.length)"
       >
-        <app-gallery [media]="fiche.gallery" />
+        @if (fiche.fanSize > 0) {
+          <app-picture-fan [media]="fiche.gallery" [count]="fiche.fanSize" />
+        }
+        <app-gallery [media]="fiche.gallery" [skip]="fiche.fanSize" />
+      </app-fiche-section>
+    }
+    @if (fiche.siblingCards.length > 0) {
+      <app-fiche-section anchor="ensemble" title="Dans le même ensemble">
+        <app-fiche-cards appReveal [cards]="fiche.siblingCards" />
+        @if (fiche.parent && fiche.siblingCount > fiche.siblingCards.length) {
+          <a
+            class="all-places"
+            [routerLink]="fichePath('place', fiche.parent.slug)"
+          >
+            Voir tout l’ensemble
+          </a>
+        }
       </app-fiche-section>
     }
     @if (fiche.neighbourCards.length > 0) {
@@ -136,7 +161,7 @@
         anchor="voisins"
         [title]="fiche.isNearby ? 'Lieux voisins' : 'D’autres lieux'"
       >
-        <app-fiche-cards [cards]="fiche.neighbourCards" />
+        <app-fiche-cards appReveal [cards]="fiche.neighbourCards" />
         <a class="all-places" [routerLink]="worldPath(fiche.place.season)">
           Tous les lieux {{ fiche.ofWorld }}
         </a>
