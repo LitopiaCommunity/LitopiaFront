@@ -8,14 +8,16 @@ import {
   GROUPS,
   LISTS,
   PLACES,
-  PLAYERS,
   SEASONS,
   WORLDS,
 } from '../../testing/archive/views';
 import { ARCHIVE_ROUTES } from './archive.routes';
 import { typeset } from './french-text';
 
-/** Address of the page, file of its view, view, title. */
+/**
+ * Address of the page, file of its view, view, title. The page of a player also reads the site: it has
+ * its own tests.
+ */
 const PAGES: [string, string, object, string][] = [
   ['/saisons/s4', 'seasons/s4', SEASONS.rich, 'Litopia Saison 4'],
   [
@@ -45,8 +47,6 @@ const PAGES: [string, string, object, string][] = [
   ['/lieux/crea', 'places/crea', PLACES.poor, PLACES.poor.place.name],
   ['/groupes/likorp', 'groups/likorp', GROUPS.rich, GROUPS.rich.group.name],
   ['/groupes/zebicorps', 'groups/zebicorps', GROUPS.poor, 'ZebiCorps ©'],
-  ['/membre/dreidro', 'players/dreidro', PLAYERS.rich, 'Dreidro'],
-  ['/membre/alexiis', 'players/alexiis', PLAYERS.poor, '_Alexiis_'],
   [
     '/lieux/monde/kraftopia',
     'worlds/kraftopia',

@@ -8,7 +8,11 @@
   }
 </ng-template>
 
-<div class="opening" [class.banner]="banner()">
+<div
+  class="opening"
+  [class.banner]="banner()"
+  [class.low]="banner()?.length === 0"
+>
   <div class="top">
     <a class="back" [href]="parentPath()" (click)="goBack($event)">
       <span aria-hidden="true">←</span> Retour
@@ -25,7 +29,9 @@
     </nav>
   </div>
   @if (banner(); as media) {
-    <app-banner-image [media]="media" />
+    <ng-content select="[ficheBanner]">
+      <app-banner-image [media]="media" />
+    </ng-content>
     <header><ng-container [ngTemplateOutlet]="heading" /></header>
   }
 </div>

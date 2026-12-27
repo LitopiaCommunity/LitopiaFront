@@ -1,0 +1,32 @@
+@for (group of groups(); track group.type) {
+  <h3>{{ titles[group.type] }}</h3>
+  <ul>
+    @for (link of group.links; track link.player.id) {
+      <li [class.folded]="isFolded() && $index >= maxByType">
+        <app-player-head
+          [name]="link.player.name"
+          [mcUuid]="link.player.mcUuid"
+        />
+        <div>
+          <p class="name">
+            <app-fiche-link class="stretched" [fiche]="link.player" />
+            @if (link.isGuess) {
+              <app-badge>Lien probable</app-badge>
+            }
+          </p>
+          @if (link.seasons) {
+            <p class="seasons">{{ link.seasons }}</p>
+          }
+          @if (link.note; as text) {
+            <p>{{ typeset(text) }}</p>
+          }
+        </div>
+      </li>
+    }
+  </ul>
+}
+@if (isFolded()) {
+  <button type="button" (click)="unfold(expanded)">
+    Voir les {{ count() }} liens
+  </button>
+}

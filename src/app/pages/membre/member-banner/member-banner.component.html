@@ -1,0 +1,22 @@
+@if (pictures().length > 0) {
+  <app-banner-image [media]="pictures()" />
+} @else {
+  <app-picture-content-delivery
+    name="litopia-comunity"
+    alt=""
+    [fullScreenImg]="true"
+  />
+}
+@if (skin(); as src) {
+  @if (!failed()) {
+    <img
+      class="skin"
+      width="237"
+      height="522"
+      [src]="src"
+      [alt]="'Skin de ' + name()"
+      referrerpolicy="no-referrer"
+      (appImageError)="failed.set(true)"
+    />
+  }
+}

@@ -1,0 +1,129 @@
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+// The name, the bar, the hours, the dates
+li {
+  display: grid;
+  grid-template-columns: 11rem minmax(0, 1fr);
+  align-items: center;
+  gap: 0 1.25rem;
+  position: relative;
+  min-height: 44px;
+  padding: 0 0.5rem;
+  font-weight: 500;
+  line-height: 1.4;
+
+  .timed & {
+    grid-template-columns: 11rem minmax(0, 1fr) 5.5rem 20rem;
+  }
+
+  & + li {
+    border-top: 1px solid var(--litopia-divider);
+  }
+
+  &:hover {
+    background-color: var(--litopia-card-soft);
+  }
+
+  // Each at its place, even when another one is missing
+  .timed & {
+    .bar {
+      grid-column: 2;
+    }
+
+    .hours {
+      grid-column: 3;
+    }
+
+    .dates {
+      grid-column: 4;
+    }
+  }
+}
+
+// The colour of the season, also without a bar
+app-fiche-link::before {
+  content: "";
+  display: inline-block;
+  width: 0.75rem;
+  height: 0.75rem;
+  margin-right: 0.6rem;
+  border-radius: 50%;
+  background-color: var(--season-color);
+}
+
+.bar {
+  height: 0.75rem;
+  border-radius: 6px;
+  background-color: var(--litopia-step-5);
+
+  // At least a point, for a few minutes
+  span {
+    display: block;
+    min-width: 0.75rem;
+    height: 100%;
+    border-radius: inherit;
+    background-color: var(--season-color);
+  }
+}
+
+.hours {
+  text-align: right;
+}
+
+.dates,
+p {
+  color: var(--litopia-text-soft);
+  font-size: 0.9rem;
+  font-weight: 400;
+}
+
+p {
+  margin: 1rem 0 0;
+}
+
+@media screen and (max-width: 1000px) {
+  .timed li {
+    grid-template-columns: 11rem minmax(0, 1fr) 5.5rem;
+  }
+
+  .timed li {
+    padding-block: 0.4rem;
+  }
+
+  .timed li .dates {
+    grid-column: 1 / -1;
+    padding-left: 1.35rem;
+  }
+}
+
+// The name and the hours, then the bar, then the dates
+@media screen and (max-width: 750px) {
+  li,
+  .timed li {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.35rem 0.75rem;
+    padding: 0.75rem 0;
+  }
+
+  .timed li {
+    .bar {
+      grid-row: 2;
+      grid-column: 1 / -1;
+      height: 0.5rem;
+    }
+
+    .hours {
+      grid-column: 2;
+    }
+  }
+
+  .dates,
+  .timed li .dates {
+    grid-column: 1 / -1;
+    padding-left: 0;
+  }
+}

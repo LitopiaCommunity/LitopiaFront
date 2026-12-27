@@ -20,6 +20,7 @@ import { FicheSectionComponent } from '../fiche-section/fiche-section.component'
 
 /**
  * The frame of every page of the archive. It takes, between its tags:
+ * - `ficheBanner`: what replaces the picture that opens the page;
  * - `ficheIntro`: what follows the first words of the fiche;
  * - `ficheImage`: the main image, at the top of the infobox;
  * - `ficheInfobox`: the infobox, on the right (under the introduction on a phone);
@@ -51,7 +52,7 @@ export class FicheLayoutComponent {
   readonly tone = input<BadgeTone>('neutral');
   /** Under the title, in one line: dates, a version. */
   readonly subtitle = input<string>();
-  /** The images of the fiche: the first one opens the page. */
+  /** The images of the fiche: the first one opens the page. Without any, the opening is lower. */
   readonly banner = input<readonly Media[]>();
   /** A few words that make one want to read on: the summary of the fiche. */
   readonly lead = input<string | null>();

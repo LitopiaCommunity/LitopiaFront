@@ -1,0 +1,82 @@
+@use "src/app/archive/surfaces" as surfaces;
+
+figure {
+  margin: 0;
+}
+
+figcaption {
+  margin-bottom: 1rem;
+  color: var(--litopia-text-soft);
+  font-size: 0.9rem;
+}
+
+// The words of the player, not those of the archive
+blockquote {
+  max-width: 75ch;
+  margin: 0;
+  padding-left: 1.25rem;
+  border-left: 3px solid var(--season-color, var(--litopia-primary));
+  overflow-wrap: anywhere;
+
+  &:focus {
+    outline: none;
+  }
+
+  // Written by Markdown: these elements do not come from the template
+  ::ng-deep {
+    > :first-child {
+      margin-top: 0;
+    }
+
+    > :last-child {
+      margin-bottom: 0;
+    }
+
+    h3,
+    h4,
+    h5,
+    h6 {
+      margin: 1.25rem 0 0.5rem;
+      font-size: 1.1rem;
+      line-height: 1.4;
+      font-weight: 600;
+    }
+
+    a {
+      color: var(--litopia-text);
+    }
+
+    img {
+      width: auto;
+      max-width: 100%;
+    }
+
+    pre {
+      white-space: pre-wrap;
+      font: inherit;
+    }
+  }
+}
+
+// Without JavaScript, the button would not answer: the whole text is shown
+@media (scripting: enabled) {
+  .folded {
+    max-height: 22rem;
+    overflow: hidden;
+    mask-image: linear-gradient(#000 60%, transparent);
+  }
+}
+
+button {
+  @include surfaces.pill-button;
+
+  margin-top: 1rem;
+
+  @media (scripting: none) {
+    display: none;
+  }
+}
+
+p {
+  margin: 0;
+}

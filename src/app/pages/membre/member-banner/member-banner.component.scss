@@ -1,0 +1,63 @@
+@use "src/app/archive/surfaces" as surfaces;
+
+:host {
+  display: block;
+  position: relative;
+  overflow: hidden;
+}
+
+app-picture-content-delivery {
+  display: block;
+  aspect-ratio: 16 / 9;
+}
+
+app-picture-content-delivery ::ng-deep img {
+  width: 100%;
+  height: 100%;
+  border-radius: 0;
+  object-fit: cover;
+}
+
+// Over the veil of the picture. A click goes through him.
+.skin {
+  position: absolute;
+  bottom: -4%;
+  left: 1rem;
+  z-index: 1;
+  width: auto;
+  height: 85%;
+  border-radius: 0;
+  filter: drop-shadow(0 6px 14px rgb(0 0 0 / 55%));
+  pointer-events: none;
+}
+
+// The layout gives the height, and writes the name over the picture
+@media screen and (min-width: 751px) {
+  :host {
+    position: absolute;
+    inset: 0;
+  }
+
+  app-picture-content-delivery {
+    height: 100%;
+    aspect-ratio: auto;
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        90deg,
+        surfaces.veil(88%),
+        surfaces.veil(35%)
+      );
+    }
+  }
+
+  // On the left of « Voir l’image »
+  .skin {
+    right: calc(max(1rem, 50% - 584px) + 10rem);
+    left: auto;
+    height: 82%;
+  }
+}

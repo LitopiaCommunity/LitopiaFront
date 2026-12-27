@@ -1,120 +1,168 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { HttpTestingController } from '@angular/common/http/testing';
-import { MembresComponent, SortType } from './membres.component';
-import { UserEntity } from '../../apis/litopia-api';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AppTestingModule } from '../../../testing/app-testing.module';
+import { FicheRef, PlayerCard, PlayerCards } from '../../apis/archive-api';
+import { UserEntity } from '../../apis/litopia-api';
 import { SSR_RESPONSE } from '../../utils/ssr-response';
+import { MembresComponent } from './membres.component';
 
 function member(
-  discordNickname: string,
+  name: string,
   role: UserEntity.RoleEnum,
   lastActivity: string,
-  minecraftNickname?: string,
+  minecraftUUID?: string,
 ): UserEntity {
   return {
-    discordID: discordNickname,
-    discordNickname,
+    discordID: name,
+    discordNickname: name,
     discordAvatar: '',
     role,
     candidature: '',
     candidatureProposalAt: '2020-01-01',
     candidatureAcceptedAt: '2020-01-02',
     lastActivity,
-    minecraftUser: minecraftNickname
-      ? { minecraftNickname, minecraftUUID: 'uuid-' + minecraftNickname }
+    minecraftUser: minecraftUUID
+      ? { minecraftNickname: name, minecraftUUID }
       : null,
-  } as UserEntity;
+  };
 }
+
+const player = (
+  slug: string,
+  name: string,
+  mcUuids: string[],
+  group: string | null = null,
+): PlayerCard => ({
+  id: slug,
+  slug,
+  name,
+  mcName: null,
+  mcUuids,
+  seasons: ['s4'],
+  group,
+});
+
+const USERS = [
+  member('ModKap', 'litopien', '2026-01-01', 'aa-1'),
+  member('PEWI7', 'active-litopien', '2026-06-01', 'b2'),
+  member('diabronda', 'candidate', '2012-12-12'),
+  member('mumix_', 'litogod', '2026-01-01', 'c3'),
+];
+const PLAYERS: PlayerCards = {
+  players: [
+    player('modka', 'modka', ['a0', 'AA1'], 'likorp'),
+    player('mumix', 'mumix_', ['c3']),
+    player('torium', 'Torium', []),
+  ],
+  refs: [{ id: 'likorp', name: 'LICorp' } as FicheRef],
+};
 
 describe('MembresComponent', () => {
   let fixture: ComponentFixture<MembresComponent>;
-  let httpMock: HttpTestingController;
+  const response = { status: vi.fn() };
 
-  beforeEach(async () => {
-    localStorage.removeItem('membersSearch');
-    localStorage.removeItem('membersSort');
-
-    await TestBed.configureTestingModule({
-      imports: [AppTestingModule, MembresComponent],
-    }).compileComponents();
-
-    httpMock = TestBed.inject(HttpTestingController);
-    fixture = TestBed.createComponent(MembresComponent);
-    fixture.detectChanges();
-
-    const requests = httpMock.match((req) =>
-      req.url.endsWith('/api/users/by-roles'),
-    );
-    for (const request of requests) {
-      const roles = request.request.params.getAll('userRoles') ?? [];
-      if (roles.includes('litopien')) {
-        request.flush([
-          member('Alex', 'litopien', '2026-01-01', 'AlexMC'),
-          member('Zoe', 'active-litopien', '2026-06-01'),
-          member('Bob', 'candidate', '2025-01-01'),
-        ]);
-      } else {
-        request.flush([]);
-      }
-    }
-    fixture.detectChanges();
-  });
-
-  afterEach(() => {
-    httpMock.verify();
-    localStorage.removeItem('membersSearch');
-    localStorage.removeItem('membersSort');
-  });
-
-  function displayedNames(): string[] {
-    return Array.from(
-      (fixture.nativeElement as HTMLElement).querySelectorAll(
-        '.litopien__grid .user-name',
-      ),
-    ).map((name) => name.textContent?.trim() ?? '');
-  }
-
-  it('affiche les membres, du plus récemment actif au plus ancien', () => {
-    expect(displayedNames()).toEqual(['Zoe', 'AlexMC', 'Bob']);
-  });
-
-  it('trie par nom Discord', () => {
-    fixture.componentInstance.sortControl.setValue(SortType.PLAYER_NAME);
-    fixture.detectChanges();
-    expect(displayedNames()).toEqual(['AlexMC', 'Bob', 'Zoe']);
-  });
-
-  it('filtre sur le pseudo Minecraft à partir de trois lettres', () => {
-    fixture.componentInstance.searchControl.setValue('ale');
-    fixture.detectChanges();
-    expect(displayedNames()).toEqual(['AlexMC']);
-
-    fixture.componentInstance.searchControl.setValue('al');
-    fixture.detectChanges();
-    expect(displayedNames().length).toBe(3);
-  });
-
-  it('retient la recherche pour la prochaine visite', () => {
-    fixture.componentInstance.searchControl.setValue('zoe');
-    expect(localStorage.getItem('membersSearch')).toBe('zoe');
-  });
-});
-
-describe('MembresComponent, quand l’API ne répond pas', () => {
-  it('répond 503, pour qu’une liste vide ne passe pas pour la vraie', () => {
-    const response = { status: vi.fn() };
+  beforeEach(() => {
+    localStorage.clear();
+    response.status.mockClear();
     TestBed.configureTestingModule({
       imports: [AppTestingModule, MembresComponent],
       providers: [{ provide: SSR_RESPONSE, useValue: response }],
     });
-    TestBed.createComponent(MembresComponent);
-
-    TestBed.inject(HttpTestingController)
-      .match((req) => req.url.endsWith('/api/users/by-roles'))
-      .forEach((request) =>
-        request.flush(null, { status: 502, statusText: 'Bad Gateway' }),
-      );
-
-    expect(response.status).toHaveBeenCalledWith(503);
   });
+
+  afterEach(() => localStorage.clear());
+
+  function answer(address: string, body: object | null) {
+    const request = TestBed.inject(HttpTestingController).expectOne((req) =>
+      req.url.endsWith(address),
+    );
+    if (body) {
+      request.flush(body);
+    } else {
+      request.flush(null, { status: 502, statusText: 'Bad Gateway' });
+    }
+  }
+
+  function render(
+    users: UserEntity[] | null = USERS,
+    players: PlayerCards | null = PLAYERS,
+  ) {
+    fixture = TestBed.createComponent(MembresComponent);
+    answer('/api/users/by-roles', users);
+    answer('/v1/pages/players.json', players);
+    fixture.detectChanges();
+    // The saved search and sort only apply once the page is shown
+    TestBed.tick();
+    fixture.detectChanges();
+  }
+
+  const texts = (selector: string) =>
+    [...(fixture.nativeElement as HTMLElement).querySelectorAll(selector)].map(
+      (found) => found.textContent?.trim(),
+    );
+  const names = () => texts('.litopien__grid .user-name');
+
+  it('réunit les membres du site et les joueurs de l’archive', () => {
+    render();
+
+    // The latest activity first; what is not known comes last, the latest season first
+    expect(names()).toEqual(['PEWI7', 'modka', 'Torium', 'diabronda']);
+    expect(texts('.admin .user-name')).toEqual(['mumix_']);
+    expect(texts('.group')).toEqual(['LICorp']);
+    expect(response.status).not.toHaveBeenCalled();
+  });
+
+  it('mène directement à la page de chacun', () => {
+    render();
+    const links = (fixture.nativeElement as HTMLElement).querySelectorAll(
+      'app-profil-card a',
+    );
+    // Nobody can find diabronda, who has neither a fiche nor a Minecraft account
+    expect([...links].map((link) => link.getAttribute('href'))).toEqual([
+      '/membre/mumix',
+      '/membre/PEWI7',
+      '/membre/modka',
+      '/membre/torium',
+    ]);
+  });
+
+  it('trie par nom', () => {
+    render();
+    fixture.componentInstance.sortControl.setValue('playerName');
+    fixture.detectChanges();
+    expect(names()).toEqual(['diabronda', 'modka', 'PEWI7', 'Torium']);
+  });
+
+  it('cherche aussi sous le pseudo du site, sans majuscules', () => {
+    render();
+    fixture.componentInstance.searchControl.setValue('modkap');
+    fixture.detectChanges();
+    expect(names()).toEqual(['modka']);
+
+    fixture.componentInstance.searchControl.setValue('personne');
+    fixture.detectChanges();
+    expect(texts('[role=status]')).toEqual(['Aucun membre de ce nom.']);
+  });
+
+  it('retient la recherche et le tri pour la prochaine visite', () => {
+    render();
+    fixture.componentInstance.searchControl.setValue('o');
+    fixture.componentInstance.sortControl.setValue('playerName');
+
+    render();
+    expect(names()).toEqual(['diabronda', 'modka', 'Torium']);
+  });
+
+  it.each<[string, UserEntity[] | null, PlayerCards | null, string[]]>([
+    ['du site', null, PLAYERS, ['modka', 'mumix_', 'Torium']],
+    ['de l’archive', USERS, null, ['PEWI7', 'ModKap', 'diabronda']],
+    ['des deux', null, null, []],
+  ])(
+    'répond 503 pendant une panne %s, pour ne pas passer pour la vraie liste',
+    (_, users, players, expected) => {
+      render(users, players);
+      expect(names()).toEqual(expected);
+      expect(response.status).toHaveBeenCalledWith(503);
+    },
+  );
 });

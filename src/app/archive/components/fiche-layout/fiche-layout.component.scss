@@ -92,6 +92,11 @@ h1 {
     height: clamp(24rem, 62vh, 42rem);
     border-bottom: 3px solid var(--season-color, var(--litopia-primary));
 
+    // Nothing to look at: the page starts sooner
+    &.low {
+      height: 20rem;
+    }
+
     app-banner-image {
       position: absolute;
       inset: 0;

@@ -1,32 +1,33 @@
-import { CommonModule } from '@angular/common';
-import { Component, computed, inject, Signal } from '@angular/core';
+import { afterNextRender, Component, computed, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
+import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
-import { SeoService } from '../../utils/seo.service';
-import { injectPageStatus } from '../../utils/ssr-response';
-import { UserEntity, UsersService } from '../../apis/litopia-api';
-import { catchError, of } from 'rxjs';
-import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { tap } from 'rxjs';
+import { UserEntity } from '../../apis/litopia-api';
 import { FooterComponent } from '../../layout/footer/footer.component';
 import { PageHeaderComponent } from '../../layout/page-header/page-header.component';
+import { SeoService } from '../../utils/seo.service';
+import { injectPageStatus } from '../../utils/ssr-response';
+import { matching, sorted, SortType } from './member-cards';
+import { MemberCardsService } from './member-cards.service';
 import { ProfilCardComponent } from './profil-card/profil-card.component';
 
-export enum SortType {
-  LAST_ACTIVITY = 'lastActivity',
-  ARIVAL_DATE = 'arivalDate',
-  PLAYER_NAME = 'playerName',
-  PLAYER_ROLE = 'playerRole',
-}
+const SAVED_SEARCH = 'membersSearch';
+const SAVED_SORT = 'membersSort';
+
+const SORTS: readonly { type: SortType; label: string }[] = [
+  { type: 'lastActivity', label: 'Date d’activité' },
+  { type: 'arivalDate', label: 'Date d’arrivée' },
+  { type: 'playerRole', label: 'Rôle' },
+  { type: 'playerName', label: 'Nom' },
+];
 
 @Component({
   selector: 'app-membres',
-  standalone: true,
   imports: [
-    CommonModule,
-    ReactiveFormsModule,
     FooterComponent,
     MatFormFieldModule,
     MatIconModule,
@@ -34,141 +35,82 @@ export enum SortType {
     MatSelectModule,
     PageHeaderComponent,
     ProfilCardComponent,
+    ReactiveFormsModule,
   ],
   templateUrl: './membres.component.html',
   styleUrls: ['./membres.component.scss'],
 })
 export class MembresComponent {
-  private readonly seo = inject(SeoService);
-  private readonly userService = inject(UsersService);
   private readonly setPageStatus = injectPageStatus();
 
-  readonly searchControl = new FormControl<string>(
-    this.saved('membersSearch') || '',
-  );
-  readonly sortControl = new FormControl<SortType>(
-    (this.saved('membersSort') as SortType) || SortType.LAST_ACTIVITY,
-  );
+  readonly searchControl = new FormControl('', { nonNullable: true });
+  readonly sortControl = new FormControl<SortType>('lastActivity', {
+    nonNullable: true,
+  });
   private readonly search = toSignal(this.searchControl.valueChanges, {
-    initialValue: this.searchControl.value,
+    initialValue: '',
   });
   private readonly sort = toSignal(this.sortControl.valueChanges, {
     initialValue: this.sortControl.value,
   });
 
-  private readonly allMembers = this.loadByRoles([
-    'inactive-litopien',
-    'pretopien',
-    'litopien',
-    'active-litopien',
-    'candidate',
-  ]);
-  readonly uniqueGods = this.loadByRoles(['unique-god']);
-  readonly litogods = this.loadByRoles(['litogod']);
+  /** Undefined until the answers arrive. */
+  private readonly list = toSignal(
+    inject(MemberCardsService)
+      .load()
+      .pipe(
+        // A list that is not whole must not pass for the real one
+        tap(({ isIncomplete }) => isIncomplete && this.setPageStatus(503)),
+      ),
+  );
+  private readonly cards = computed(() => this.list()?.cards ?? []);
 
-  /** The members shown: filtered by the search, then sorted. */
-  readonly members = computed(() =>
-    this.sortUsers(
-      this.filterUsers(this.allMembers() ?? [], this.search()),
-      this.sort(),
+  readonly uniqueGods = computed(() => this.withRole('unique-god'));
+  readonly litogods = computed(() => this.withRole('litogod'));
+  private readonly others = computed(() =>
+    this.cards().filter(
+      ({ role }) => role !== 'unique-god' && role !== 'litogod',
     ),
   );
+  /** The members shown: filtered by the search, then sorted. */
+  readonly members = computed(() =>
+    sorted(matching(this.others(), this.search()), this.sort()),
+  );
+  readonly isEmptySearch = computed(
+    () => this.others().length > 0 && this.members().length === 0,
+  );
+
+  protected readonly sorts = SORTS;
 
   constructor() {
-    this.seo.generateTags({
+    inject(SeoService).generateTags({
       title: 'Litopia - Membres',
-      description: 'Retrouvez la liste des membres de Litopia',
+      description:
+        'Tous les joueurs de Litopia depuis 2015 : leur page, leurs saisons, leurs groupes et leur candidature de l’époque.',
     });
 
-    if (this.isBrowser()) {
-      this.searchControl.valueChanges.subscribe((value) => {
-        localStorage.setItem('membersSearch', value || '');
-      });
-
-      this.sortControl.valueChanges.subscribe((value) => {
-        localStorage.setItem('membersSort', value || SortType.LAST_ACTIVITY);
-      });
-    }
-  }
-
-  private isBrowser(): boolean {
-    return typeof window !== 'undefined';
-  }
-
-  private saved(key: string): string | null {
-    return this.isBrowser() ? localStorage.getItem(key) : null;
-  }
-
-  /** Undefined until the answer arrives; an empty list and a 503 page if the request fails. */
-  private loadByRoles(
-    roles: Parameters<UsersService['usersControllerGetUserByRoles']>[0],
-  ): Signal<UserEntity[] | undefined> {
-    return toSignal(
-      this.userService
-        .usersControllerGetUserByRoles(roles)
-        .pipe(
-          catchError(() => {
-            this.setPageStatus(503);
-            return of<UserEntity[]>([]);
-          }),
-        ),
-    );
-  }
-
-  private filterUsers(
-    users: UserEntity[],
-    search: string | null,
-  ): UserEntity[] {
-    if (!search || search.length < 3) {
-      return users;
-    }
-    return users.filter(
-      (user) =>
-        user.discordNickname.toLowerCase().includes(search.toLowerCase()) ||
-        (user.minecraftUser &&
-          user.minecraftUser.minecraftNickname
-            .toLowerCase()
-            .includes(search.toLowerCase())),
-    );
-  }
-
-  private sortUsers(users: UserEntity[], sort: SortType | null): UserEntity[] {
-    if (!sort) {
-      return users;
-    }
-    return [...users].sort((a, b) => this.compareUsers(a, b, sort));
-  }
-
-  private compareUsers(a: UserEntity, b: UserEntity, sort: SortType): number {
-    switch (sort) {
-      case SortType.LAST_ACTIVITY:
-        return (
-          new Date(b.lastActivity).getTime() -
-          new Date(a.lastActivity).getTime()
-        );
-      case SortType.ARIVAL_DATE:
-        return (
-          new Date(b.candidatureAcceptedAt).getTime() -
-          new Date(a.candidatureAcceptedAt).getTime()
-        );
-      case SortType.PLAYER_NAME:
-        return a.discordNickname.localeCompare(b.discordNickname);
-      case SortType.PLAYER_ROLE: {
-        const order = [
-          'litogod',
-          'unique-god',
-          'active-litopien',
-          'litopien',
-          'pretopien',
-          'candidate',
-          'inactive-litopien',
-        ];
-        return order.indexOf(a.role) - order.indexOf(b.role);
+    // Not before: the page must first be the one that the server has rendered
+    afterNextRender(() => {
+      this.searchControl.setValue(localStorage.getItem(SAVED_SEARCH) ?? '');
+      const sort = SORTS.find(
+        ({ type }) => type === localStorage.getItem(SAVED_SORT),
+      );
+      if (sort) {
+        this.sortControl.setValue(sort.type);
       }
-      default:
-        return 0;
-    }
+      this.searchControl.valueChanges.subscribe((value) =>
+        localStorage.setItem(SAVED_SEARCH, value),
+      );
+      this.sortControl.valueChanges.subscribe((value) =>
+        localStorage.setItem(SAVED_SORT, value),
+      );
+    });
   }
 
-  protected readonly SortType = SortType;
+  private withRole(role: UserEntity.RoleEnum) {
+    return sorted(
+      this.cards().filter((card) => card.role === role),
+      'lastActivity',
+    );
+  }
 }

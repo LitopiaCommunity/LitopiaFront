@@ -1,26 +1,24 @@
-import { DatePipe, NgClass } from '@angular/common';
+import { NgTemplateOutlet } from '@angular/common';
 import { Component, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { UserEntity } from '../../../apis/litopia-api';
-import {
-  getProfilePicture,
-  getRole,
-  getUserName,
-} from '../../../utils/user-default';
+import { PlayerHeadComponent } from '../../../archive/components/player-head/player-head.component';
+import { siteDate } from '../../../archive/dates';
+import { counted, typeset } from '../../../archive/french-text';
+import { roleLabel } from '../../../utils/user-default';
+import { MemberCard } from '../member-cards';
 
+/** A member of the list. It leads to his page. */
 @Component({
   selector: 'app-profil-card',
-  standalone: true,
-  imports: [RouterLink, NgClass, DatePipe],
+  imports: [NgTemplateOutlet, PlayerHeadComponent, RouterLink],
   templateUrl: './profil-card.component.html',
-  styleUrls: [
-    './profil-card.component.scss',
-    './profil-card.theme.component.scss',
-  ],
+  styleUrl: './profil-card.component.scss',
 })
 export class ProfilCardComponent {
-  readonly user = input<UserEntity>();
-  protected readonly getRole = getRole;
-  protected readonly getUserName = getUserName;
-  protected readonly getProfilePicture = getProfilePicture;
+  readonly member = input.required<MemberCard>();
+
+  protected readonly counted = counted;
+  protected readonly roleLabel = roleLabel;
+  protected readonly siteDate = siteDate;
+  protected readonly typeset = typeset;
 }
