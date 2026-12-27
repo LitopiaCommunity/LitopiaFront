@@ -9,9 +9,11 @@ import {
   WorldCard,
   WorldPage,
 } from '../../app/apis/archive-api';
+import { FactionsView } from '../../app/archive/factions/factions-view';
 import chronicles from './v1/pages/chronicles.json';
 import c011 from './v1/pages/events/c011-a-qui-appartient-cette-ile.json';
 import s8Record from './v1/pages/events/x-log-s8-record.json';
+import factions from './v1/pages/factions.json';
 import groupCards from './v1/pages/groups.json';
 import licorp from './v1/pages/groups/likorp.json';
 import zebicorps from './v1/pages/groups/zebicorps.json';
@@ -72,3 +74,6 @@ export const LISTS = {
   worlds: worldCards as unknown as WorldCard[],
   groups: groupCards as unknown as GroupCards,
 };
+
+/** All the groups, their players and their ties: what the archive is expected to publish. */
+export const FACTIONS = factions as unknown as FactionsView;

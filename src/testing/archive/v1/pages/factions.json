@@ -1,0 +1,3812 @@
+{
+  "groups": [
+    {
+      "id": "alliance-d-elendil",
+      "slug": "alliance-d-elendil",
+      "name": "Alliance d'Elendil",
+      "type": "alliance",
+      "seasons": [
+        {
+          "season": "s6",
+          "eventCount": 2
+        },
+        {
+          "season": "s7",
+          "eventCount": 2
+        },
+        {
+          "season": "s8",
+          "eventCount": 3
+        },
+        {
+          "season": "ultime",
+          "eventCount": 0
+        }
+      ]
+    },
+    {
+      "id": "barba-go-industries",
+      "slug": "barba-go-industries",
+      "name": "Barba&Go Industries",
+      "type": "corporation",
+      "seasons": [
+        {
+          "season": "s4",
+          "eventCount": 4
+        }
+      ]
+    },
+    {
+      "id": "black-stone-industries",
+      "slug": "black-stone-industries",
+      "name": "Black stone industries",
+      "type": "corporation",
+      "seasons": [
+        {
+          "season": "s4",
+          "eventCount": 1
+        }
+      ]
+    },
+    {
+      "id": "burfa",
+      "slug": "burfa",
+      "name": "BurFa",
+      "type": "corporation",
+      "seasons": [
+        {
+          "season": "s4",
+          "eventCount": 1
+        }
+      ]
+    },
+    {
+      "id": "confrerie-de-la-patoune",
+      "slug": "confrerie-de-la-patoune",
+      "name": "Confrérie de la Patoune",
+      "type": "confrerie",
+      "seasons": [
+        {
+          "season": "s8",
+          "eventCount": 3
+        }
+      ]
+    },
+    {
+      "id": "confrerie-des-commeres",
+      "slug": "confrerie-des-commeres",
+      "name": "Confrérie des Commères ©",
+      "type": "corporation",
+      "seasons": [
+        {
+          "season": "s4",
+          "eventCount": 7
+        },
+        {
+          "season": "s8",
+          "eventCount": 2
+        }
+      ]
+    },
+    {
+      "id": "crew-lag",
+      "slug": "crew-lag",
+      "name": "Le Crew-Lag",
+      "type": "corporation",
+      "seasons": [
+        {
+          "season": "s4",
+          "eventCount": 2
+        }
+      ]
+    },
+    {
+      "id": "culte-de-raptor-jesus",
+      "slug": "culte-de-raptor-jesus",
+      "name": "Culte de Raptor Jesus",
+      "type": "culte",
+      "seasons": [
+        {
+          "season": "s4",
+          "eventCount": 8
+        }
+      ]
+    },
+    {
+      "id": "culte-du-prince",
+      "slug": "culte-du-prince",
+      "name": "Culte du Prince",
+      "type": "culte",
+      "seasons": [
+        {
+          "season": "s4",
+          "eventCount": 1
+        }
+      ]
+    },
+    {
+      "id": "dlc",
+      "slug": "dlc",
+      "name": "DLC",
+      "type": "corporation",
+      "seasons": [
+        {
+          "season": "s4",
+          "eventCount": 3
+        }
+      ]
+    },
+    {
+      "id": "duche-de-som-ouere",
+      "slug": "duche-de-som-ouere",
+      "name": "Duché de Som-Ouère",
+      "type": "nation",
+      "seasons": [
+        {
+          "season": "s4",
+          "eventCount": 0
+        },
+        {
+          "season": "s7",
+          "eventCount": 1
+        }
+      ]
+    },
+    {
+      "id": "empire-liponia",
+      "slug": "empire-liponia",
+      "name": "Empire Liponia",
+      "type": "nation",
+      "seasons": [
+        {
+          "season": "s7",
+          "eventCount": 2
+        }
+      ]
+    },
+    {
+      "id": "empire-quadrilla",
+      "slug": "empire-quadrilla",
+      "name": "Empire Quadrilla",
+      "type": "nation",
+      "seasons": [
+        {
+          "season": "s4",
+          "eventCount": 1
+        }
+      ]
+    },
+    {
+      "id": "entreprise-steam",
+      "slug": "entreprise-steam",
+      "name": "Entreprise Steam",
+      "type": "corporation",
+      "seasons": [
+        {
+          "season": "s4",
+          "eventCount": 5
+        }
+      ]
+    },
+    {
+      "id": "fa-i-te-international",
+      "slug": "fa-i-te-international",
+      "name": "FA'I'TE International ™",
+      "type": "corporation",
+      "seasons": [
+        {
+          "season": "s4",
+          "eventCount": 2
+        }
+      ]
+    },
+    {
+      "id": "glyphosate-corp",
+      "slug": "glyphosate-corp",
+      "name": "Glyphosate Corp",
+      "type": "corporation",
+      "seasons": [
+        {
+          "season": "s4",
+          "eventCount": 3
+        }
+      ]
+    },
+    {
+      "id": "golden-apple",
+      "slug": "golden-apple",
+      "name": "Golden Apple",
+      "type": "corporation",
+      "seasons": [
+        {
+          "season": "s4",
+          "eventCount": 3
+        }
+      ]
+    },
+    {
+      "id": "leatitia-and-co",
+      "slug": "leatitia-and-co",
+      "name": "Leatitia And CO",
+      "type": "corporation",
+      "seasons": [
+        {
+          "season": "s4",
+          "eventCount": 1
+        }
+      ]
+    },
+    {
+      "id": "les-plus-de-10",
+      "slug": "les-plus-de-10",
+      "name": "Les + de 10",
+      "type": "corporation",
+      "seasons": [
+        {
+          "season": "s4",
+          "eventCount": 2
+        }
+      ]
+    },
+    {
+      "id": "likorp",
+      "slug": "likorp",
+      "name": "LICorp (Litopian ImproV Corporation)",
+      "type": "corporation",
+      "seasons": [
+        {
+          "season": "s4",
+          "eventCount": 4
+        },
+        {
+          "season": "bettermc",
+          "eventCount": 0
+        },
+        {
+          "season": "s5",
+          "eventCount": 9
+        },
+        {
+          "season": "s6",
+          "eventCount": 9
+        },
+        {
+          "season": "s7",
+          "eventCount": 5
+        },
+        {
+          "season": "s8",
+          "eventCount": 7
+        },
+        {
+          "season": "ultime",
+          "eventCount": 3
+        }
+      ]
+    },
+    {
+      "id": "litodieux",
+      "slug": "litodieux",
+      "name": "Litodieux",
+      "type": "staff",
+      "seasons": [
+        {
+          "season": "s1",
+          "eventCount": 1
+        },
+        {
+          "season": "s2",
+          "eventCount": 8
+        },
+        {
+          "season": "pirate",
+          "eventCount": 18
+        },
+        {
+          "season": "oubliee",
+          "eventCount": 15
+        },
+        {
+          "season": "noel",
+          "eventCount": 4
+        },
+        {
+          "season": "litorona",
+          "eventCount": 9
+        },
+        {
+          "season": "s4",
+          "eventCount": 32
+        },
+        {
+          "season": "bettermc",
+          "eventCount": 11
+        },
+        {
+          "season": "s5",
+          "eventCount": 13
+        },
+        {
+          "season": "s6",
+          "eventCount": 14
+        },
+        {
+          "season": "s7",
+          "eventCount": 16
+        },
+        {
+          "season": "s8",
+          "eventCount": 10
+        },
+        {
+          "season": "ultime",
+          "eventCount": 7
+        }
+      ]
+    },
+    {
+      "id": "litopiacommunity",
+      "slug": "litopiacommunity",
+      "name": "LitopiaCommunity",
+      "type": "equipe",
+      "seasons": [
+        {
+          "season": "s4",
+          "eventCount": 1
+        }
+      ]
+    },
+    {
+      "id": "llamadream",
+      "slug": "llamadream",
+      "name": "LlamaDream™",
+      "type": "corporation",
+      "seasons": [
+        {
+          "season": "s4",
+          "eventCount": 4
+        }
+      ]
+    },
+    {
+      "id": "loff-co",
+      "slug": "loff-co",
+      "name": "LOFF&CO",
+      "type": "corporation",
+      "seasons": [
+        {
+          "season": "s4",
+          "eventCount": 2
+        }
+      ]
+    },
+    {
+      "id": "racailles-corps",
+      "slug": "racailles-corps",
+      "name": "Racailles Corps ©",
+      "type": "corporation",
+      "seasons": [
+        {
+          "season": "s4",
+          "eventCount": 9
+        }
+      ]
+    },
+    {
+      "id": "royaume-de-l-amogus",
+      "slug": "royaume-de-l-amogus",
+      "name": "Royaume de l'AMOGUS",
+      "type": "nation",
+      "seasons": [
+        {
+          "season": "s8",
+          "eventCount": 5
+        }
+      ]
+    },
+    {
+      "id": "royaume-de-la-montagne",
+      "slug": "royaume-de-la-montagne",
+      "name": "Royaume de la Montagne",
+      "type": "nation",
+      "seasons": [
+        {
+          "season": "s4",
+          "eventCount": 10
+        }
+      ]
+    },
+    {
+      "id": "snce",
+      "slug": "snce",
+      "name": "Société Nationale des Chemins de l'Est",
+      "type": "corporation",
+      "seasons": [
+        {
+          "season": "s4",
+          "eventCount": 1
+        }
+      ]
+    },
+    {
+      "id": "soirees-among-us",
+      "slug": "soirees-among-us",
+      "name": "Les joueurs d'Among Us",
+      "type": "rassemblement",
+      "seasons": [
+        {
+          "season": "s4",
+          "eventCount": 2
+        }
+      ]
+    },
+    {
+      "id": "sus-society",
+      "slug": "sus-society",
+      "name": "SuS Society",
+      "type": "corporation",
+      "seasons": [
+        {
+          "season": "s8",
+          "eventCount": 2
+        },
+        {
+          "season": "ultime",
+          "eventCount": 2
+        }
+      ]
+    },
+    {
+      "id": "team-chaton",
+      "slug": "team-chaton",
+      "name": "Team Chaton",
+      "type": "equipe",
+      "seasons": [
+        {
+          "season": "s4",
+          "eventCount": 1
+        }
+      ]
+    },
+    {
+      "id": "team-ronron",
+      "slug": "team-ronron",
+      "name": "Team Ronron",
+      "type": "equipe",
+      "seasons": [
+        {
+          "season": "s8",
+          "eventCount": 4
+        }
+      ]
+    },
+    {
+      "id": "team-tardis",
+      "slug": "team-tardis",
+      "name": "Team Tardis",
+      "type": "equipe",
+      "seasons": [
+        {
+          "season": "s4",
+          "eventCount": 1
+        },
+        {
+          "season": "bettermc",
+          "eventCount": 0
+        }
+      ]
+    },
+    {
+      "id": "tribunal-de-litopia",
+      "slug": "tribunal-de-litopia",
+      "name": "Tribunal de Litopia",
+      "type": "autre",
+      "seasons": [
+        {
+          "season": "s4",
+          "eventCount": 1
+        }
+      ]
+    },
+    {
+      "id": "trois-exiles",
+      "slug": "trois-exiles",
+      "name": "Les trois exilés",
+      "type": "equipe",
+      "seasons": [
+        {
+          "season": "s2",
+          "eventCount": 4
+        }
+      ]
+    },
+    {
+      "id": "turtle-inc",
+      "slug": "turtle-inc",
+      "name": "Turtle Inc.",
+      "type": "corporation",
+      "seasons": [
+        {
+          "season": "s4",
+          "eventCount": 2
+        }
+      ]
+    },
+    {
+      "id": "union-litopiste",
+      "slug": "union-litopiste",
+      "name": "Union Litopiste",
+      "type": "faction",
+      "seasons": [
+        {
+          "season": "noel",
+          "eventCount": 3
+        },
+        {
+          "season": "s5",
+          "eventCount": 7
+        },
+        {
+          "season": "s6",
+          "eventCount": 1
+        }
+      ]
+    },
+    {
+      "id": "village-de-kirova",
+      "slug": "village-de-kirova",
+      "name": "Village de Kirova",
+      "type": "rassemblement",
+      "seasons": [
+        {
+          "season": "s7",
+          "eventCount": 3
+        }
+      ]
+    },
+    {
+      "id": "volkindustries",
+      "slug": "volkindustries",
+      "name": "VolkIndustries",
+      "type": "corporation",
+      "seasons": [
+        {
+          "season": "s4",
+          "eventCount": 2
+        }
+      ]
+    },
+    {
+      "id": "xilidia",
+      "slug": "xilidia",
+      "name": "Principauté de Xilidia",
+      "type": "nation",
+      "seasons": [
+        {
+          "season": "s4",
+          "eventCount": 22
+        },
+        {
+          "season": "bettermc",
+          "eventCount": 0
+        },
+        {
+          "season": "s5",
+          "eventCount": 3
+        },
+        {
+          "season": "s6",
+          "eventCount": 0
+        },
+        {
+          "season": "ultime",
+          "eventCount": 1
+        }
+      ]
+    },
+    {
+      "id": "zebicorps",
+      "slug": "zebicorps",
+      "name": "ZebiCorps ©",
+      "type": "corporation",
+      "seasons": [
+        {
+          "season": "s4",
+          "eventCount": 1
+        }
+      ]
+    }
+  ],
+  "players": [
+    {
+      "id": "aarthoss",
+      "slug": "aarthoss",
+      "name": "Aarthoss",
+      "mcUuid": "26c13316-ee35-49ab-bdf8-2632c0625507",
+      "seasons": ["s7"],
+      "eventCount": 1,
+      "group": null,
+      "seasonGroups": []
+    },
+    {
+      "id": "abeegillr",
+      "slug": "abeegillr",
+      "name": "Abeegillr",
+      "mcUuid": "c86fbc98-a563-4999-9cdd-711afee7ae48",
+      "seasons": ["s4", "bettermc", "s5", "s6", "s7", "s8"],
+      "eventCount": 19,
+      "group": "union-litopiste",
+      "seasonGroups": [
+        {
+          "season": "s5",
+          "group": "union-litopiste"
+        },
+        {
+          "season": "s6",
+          "group": "union-litopiste"
+        }
+      ]
+    },
+    {
+      "id": "ahzred",
+      "slug": "ahzred",
+      "name": "Ahzred",
+      "mcUuid": "9b59c960-e6ad-474a-a600-89db9cfa8214",
+      "seasons": [
+        "s2",
+        "pirate",
+        "oubliee",
+        "s4",
+        "bettermc",
+        "s6",
+        "s7",
+        "s8"
+      ],
+      "eventCount": 9,
+      "group": null,
+      "seasonGroups": []
+    },
+    {
+      "id": "akemaa",
+      "slug": "akemaa",
+      "name": "Akemaa",
+      "mcUuid": "bf709d83-b499-4386-848d-aa0a7df1bbe7",
+      "seasons": ["s6"],
+      "eventCount": 0,
+      "group": null,
+      "seasonGroups": []
+    },
+    {
+      "id": "akraft1",
+      "slug": "akraft1",
+      "name": "Akraft1",
+      "mcUuid": "bfa17419-146c-4a81-94c7-8009346caf6c",
+      "seasons": [
+        "s2",
+        "pirate",
+        "oubliee",
+        "noel",
+        "litorona",
+        "s4",
+        "bettermc",
+        "s5",
+        "s6",
+        "s8"
+      ],
+      "eventCount": 26,
+      "group": null,
+      "seasonGroups": []
+    },
+    {
+      "id": "aldrik",
+      "slug": "aldrik",
+      "name": "Aldrik_",
+      "mcUuid": "79f1d615-fe1a-48b3-a38d-7b0a79f18d22",
+      "seasons": ["pirate", "oubliee", "s4", "s6", "s8"],
+      "eventCount": 9,
+      "group": null,
+      "seasonGroups": []
+    },
+    {
+      "id": "alexiis",
+      "slug": "alexiis",
+      "name": "_Alexiis_",
+      "mcUuid": "6b8f15d9-43f6-4305-a826-d043e2c8536e",
+      "seasons": ["s5"],
+      "eventCount": 0,
+      "group": null,
+      "seasonGroups": []
+    },
+    {
+      "id": "alfor",
+      "slug": "alfor",
+      "name": "Alfor",
+      "mcUuid": "f1e5d84f-e71b-44e5-a569-ee58830d2b13",
+      "seasons": [
+        "s2",
+        "pirate",
+        "oubliee",
+        "litorona",
+        "s4",
+        "bettermc",
+        "s5",
+        "s7",
+        "s8"
+      ],
+      "eventCount": 41,
+      "group": null,
+      "seasonGroups": []
+    },
+    {
+      "id": "amjd92",
+      "slug": "amjd92",
+      "name": "amjd92",
+      "mcUuid": "610495d7-b884-432e-897b-c48853127975",
+      "seasons": ["s4"],
+      "eventCount": 2,
+      "group": null,
+      "seasonGroups": []
+    },
+    {
+      "id": "antte1905",
+      "slug": "antte1905",
+      "name": "Antte1905",
+      "mcUuid": "844840f9-3356-4d2a-8424-ca4b9d50df8f",
+      "seasons": ["s7", "s8", "ultime"],
+      "eventCount": 9,
+      "group": "royaume-de-l-amogus",
+      "seasonGroups": [
+        {
+          "season": "s8",
+          "group": "royaume-de-l-amogus"
+        }
+      ]
+    },
+    {
+      "id": "aragorn67340",
+      "slug": "aragorn67340",
+      "name": "Aragorn67340",
+      "mcUuid": "1f754db4-1384-433d-b03a-9b92ba3d7cf0",
+      "seasons": ["s4"],
+      "eventCount": 7,
+      "group": "crew-lag",
+      "seasonGroups": [
+        {
+          "season": "s4",
+          "group": "xilidia"
+        }
+      ]
+    },
+    {
+      "id": "arnix01-tv",
+      "slug": "arnix01-tv",
+      "name": "Arnix01_Tv",
+      "mcUuid": "c70ed115-be20-4074-8afa-54b8ff42a15a",
+      "seasons": ["pirate"],
+      "eventCount": 0,
+      "group": null,
+      "seasonGroups": []
+    },
+    {
+      "id": "artixxgaming",
+      "slug": "artixxgaming",
+      "name": "ArtixxGaming",
+      "mcUuid": "41cd69b7-2fb3-4e16-95e0-b39dc570f6de",
+      "seasons": ["s2"],
+      "eventCount": 0,
+      "group": null,
+      "seasonGroups": []
+    },
+    {
+      "id": "arzizaneur",
+      "slug": "arzizaneur",
+      "name": "Arzizaneur",
+      "mcUuid": "68b8ea28-7520-4766-bda1-b4abfb233f51",
+      "seasons": ["s4"],
+      "eventCount": 1,
+      "group": null,
+      "seasonGroups": []
+    },
+    {
+      "id": "asmallrock",
+      "slug": "asmallrock",
+      "name": "ASmallRock_",
+      "mcUuid": "e0db4a17-485a-4949-9a36-47bdeb0a6e29",
+      "seasons": [],
+      "eventCount": 0,
+      "group": null,
+      "seasonGroups": []
+    },
+    {
+      "id": "asuk6",
+      "slug": "asuk6",
+      "name": "asuk6",
+      "mcUuid": "7649a357-6dc0-447d-92a6-7efe09542156",
+      "seasons": ["s7", "s8"],
+      "eventCount": 2,
+      "group": null,
+      "seasonGroups": []
+    },
+    {
+      "id": "athaus",
+      "slug": "athaus",
+      "name": "Athaus_",
+      "mcUuid": "eee573fc-c21d-4291-864c-ee9e75c745ce",
+      "seasons": ["s4"],
+      "eventCount": 0,
+      "group": null,
+      "seasonGroups": []
+    },
+    {
+      "id": "autaka",
+      "slug": "autaka",
+      "name": "Autaka_",
+      "mcUuid": "306d2981-4043-4b59-98b0-b14eeec0556c",
+      "seasons": ["noel", "s4", "s6", "s8"],
+      "eventCount": 3,
+      "group": null,
+      "seasonGroups": []
+    },
+    {
+      "id": "azpoulp",
+      "slug": "azpoulp",
+      "name": "AzPoulp",
+      "mcUuid": "d4715b2f-4b1f-4404-ae42-42b9cc684a62",
+      "seasons": ["s6"],
+      "eventCount": 0,
+      "group": null,
+      "seasonGroups": []
+    },
+    {
+      "id": "babypomme",
+      "slug": "babypomme",
+      "name": "BabyPomme",
+      "mcUuid": "3a21cefa-0b27-4fc1-89ea-7550e25bdbbf",
+      "seasons": ["s4"],
+      "eventCount": 0,
+      "group": null,
+      "seasonGroups": []
+    },
+    {
+      "id": "baldus-maximus",
+      "slug": "baldus-maximus",
+      "name": "Baldus_Maximus",
+      "mcUuid": "b2fb079a-43f9-4759-93ec-17a08fdbe252",
+      "seasons": ["oubliee", "litorona", "s4", "bettermc", "s6"],
+      "eventCount": 11,
+      "group": null,
+      "seasonGroups": []
+    },
+    {
+      "id": "barbanice",
+      "slug": "barbanice",
+      "name": "Barbanice",
+      "mcUuid": "acbb4896-cd29-4455-86df-2cee10ff16dd",
+      "seasons": ["pirate", "oubliee", "noel", "s4"],
+      "eventCount": 32,
+      "group": "barba-go-industries",
+      "seasonGroups": [
+        {
+          "season": "s4",
+          "group": "barba-go-industries"
+        }
+      ]
+    },
+    {
+      "id": "barberonde",
+      "slug": "barberonde",
+      "name": "BarbeRonde",
+      "mcUuid": "dbdebcfe-a288-44fe-ad0b-cb93412be609",
+      "seasons": ["pirate"],
+      "eventCount": 0,
+      "group": null,
+      "seasonGroups": []
+    },
+    {
+      "id": "beabi",
+      "slug": "beabi",
+      "name": "Beabi_",
+      "mcUuid": "a5def821-5497-439e-9d7a-37b0687a6cf8",
+      "seasons": [],
+      "eventCount": 0,
+      "group": null,
+      "seasonGroups": []
+    },
+    {
+      "id": "beelzezboub",
+      "slug": "beelzezboub",
+      "name": "Beelzezboub",
+      "mcUuid": "4520d363-d5bd-4ef7-bcdb-e07061dab6e6",
+      "seasons": ["s4", "s6", "s7"],
+      "eventCount": 0,
+      "group": null,
+      "seasonGroups": []
+    },
+    {
+      "id": "bidougame",
+      "slug": "bidougame",
+      "name": "Bidougame_",
+      "mcUuid": "2bbb1db7-beea-478f-831d-43f61798b1cd",
+      "seasons": [
+        "s2",
+        "pirate",
+        "oubliee",
+        "s4",
+        "bettermc",
+        "s5",
+        "s6",
+        "s8",
+        "ultime"
+      ],
+      "eventCount": 52,
+      "group": "litodieux",
+      "seasonGroups": [
+        {
+          "season": "pirate",
+          "group": "litodieux"
+        },
+        {
+          "season": "oubliee",
+          "group": "litodieux"
+        }
+      ]
+    },
+    {
+      "id": "blacksword",
+      "slug": "blacksword",
+      "name": "_BlackSword",
+      "mcUuid": "fe29e73e-4427-4479-8a8c-8840b5373724",
+      "seasons": ["s4"],
+      "eventCount": 0,
+      "group": null,
+      "seasonGroups": []
+    },
+    {
+      "id": "blazphem",
+      "slug": "blazphem",
+      "name": "Blazphem",
+      "mcUuid": "0aa09144-ff7a-4742-a087-b4d372a19484",
+      "seasons": ["s2"],
+      "eventCount": 0,
+      "group": null,
+      "seasonGroups": []
+    },
+    {
+      "id": "blueeeberries-tv",
+      "slug": "blueeeberries-tv",
+      "name": "blueeeberries_tv",
+      "mcUuid": "3679870b-d322-4fbf-9086-3d68edee3c15",
+      "seasons": ["bettermc"],
+      "eventCount": 1,
+      "group": null,
+      "seasonGroups": []
+    },
+    {
+      "id": "bombyx-14",
+      "slug": "bombyx-14",
+      "name": "Bombyx_14",
+      "mcUuid": "93a7062f-8e1c-44ef-bc9f-c19832484408",
+      "seasons": ["s4", "bettermc", "s7", "s8"],
+      "eventCount": 11,
+      "group": null,
+      "seasonGroups": []
+    },
+    {
+      "id": "bretagne",
+      "slug": "bretagne",
+      "name": "Bretagne",
+      "mcUuid": "2e4ad6e9-f1be-4596-9962-8653e8bb8a2f",
+      "seasons": ["s2"],
+      "eventCount": 0,
+      "group": null,
+      "seasonGroups": []
+    },
+    {
+      "id": "bukiie",
+      "slug": "bukiie",
+      "name": "Bukiie",
+      "mcUuid": "fd333fdd-bb4c-4753-98c8-ff0a0420dbf9",
+      "seasons": ["s5", "s6"],
+      "eventCount": 0,
+      "group": null,
+      "seasonGroups": []
+    },
+    {
+      "id": "byflowz",
+      "slug": "byflowz",
+      "name": "ByFlowZ",
+      "mcUuid": "b63d07df-07a9-4c48-bda2-4446e9b1718c",
+      "seasons": ["pirate", "s4"],
+      "eventCount": 2,
+      "group": null,
+      "seasonGroups": []
+    },
+    {
+      "id": "canardidou",
+      "slug": "canardidou",
+      "name": "Canardidou",
+      "mcUuid": "b8d194a0-1bab-42f1-a074-8f507c69aee6",
+      "seasons": ["s6", "s7"],
+      "eventCount": 5,
+      "group": null,
+      "seasonGroups": []
+    },
+    {
+      "id": "captainalbarlock",
+      "slug": "captainalbarlock",
+      "name": "CaptainAlbarlock",
+      "mcUuid": "ae7d6804-ea1c-4b6d-80e8-5628be22a47a",
+      "seasons": ["pirate", "oubliee"],
+      "eventCount": 26,
+      "group": null,
+      "seasonGroups": []
+    },
+    {
+      "id": "captainskill666",
+      "slug": "captainskill666",
+      "name": "captainskill666",
+      "mcUuid": "e5d1b540-16ec-45a0-984f-37915bd9bb1c",
+      "seasons": ["s2"],
+      "eventCount": 0,
+      "group": null,
+      "seasonGroups": []
+    },
+    {
+      "id": "cherub96x",
+      "slug": "cherub96x",
+      "name": "CHERUB96X",
+      "mcUuid": "c4274bf0-cab5-4619-81fe-4fa597b64ce7",
+      "seasons": ["pirate", "oubliee"],
+      "eventCount": 5,
+      "group": null,
+      "seasonGroups": []
+    },
+    {
+      "id": "chnouk",
+      "slug": "chnouk",
+      "name": "chnouk",
+      "mcUuid": "00554845-55e8-4aa3-818b-b275a212e60a",
+      "seasons": ["pirate"],
+      "eventCount": 0,
+      "group": null,
+      "seasonGroups": []
+    },
+    {
+      "id": "chtidelire59",
+      "slug": "chtidelire59",
+      "name": "Chtidelire59",
+      "mcUuid": "8761d11e-3ae2-4300-a69b-29f4ce239f7c",
+      "seasons": ["pirate"],
+      "eventCount": 0,
+      "group": null,
+      "seasonGroups": []
+    },
+    {
+      "id": "darckem",
+      "slug": "darckem",
+      "name": "Darckem",
+      "mcUuid": "0eae85bb-b42a-465c-8517-6e01cd17aca5",
+      "seasons": ["s4"],
+      "eventCount": 0,
+      "group": null,
+      "seasonGroups": []
+    },
+    {
+      "id": "delnojutsu",
+      "slug": "delnojutsu",
+      "name": "DelNoJutsu",
+      "mcUuid": "c797c867-12c0-4487-b8ed-a37812a66f21",
+      "seasons": ["s4"],
+      "eventCount": 1,
+      "group": null,
+      "seasonGroups": []
+    },
+    {
+      "id": "derneos",
+      "slug": "derneos",
+      "name": "derneos",
+      "mcUuid": "fa63dd06-fed2-4a08-8389-b1bc5612fccf",
+      "seasons": ["s2", "pirate"],
+      "eventCount": 17,
+      "group": "litodieux",
+      "seasonGroups": [
+        {
+          "season": "s2",
+          "group": "litodieux"
+        },
+        {
+          "season": "pirate",
+          "group": "litodieux"
+        }
+      ]
+    },
+    {
+      "id": "diabless",
+      "slug": "diabless",
+      "name": "Diabless",
+      "mcUuid": "30acd8e9-74bf-4215-b6a7-1e718b174f5e",
+      "seasons": ["s4", "s6"],
+      "eventCount": 2,
+      "group": null,
+      "seasonGroups": []
+    },
+    {
+      "id": "diabronda",
+      "slug": "diabronda",
+      "name": "diabronda",
+      "mcUuid": "f699744f-63a4-4de9-a20e-dee59b949f73",
+      "seasons": ["s7"],
+      "eventCount": 3,
+      "group": null,
+      "seasonGroups": []
+    },
+    {
+      "id": "dllanga",
+      "slug": "dllanga",
+      "name": "Dllanga",
+      "mcUuid": "8d91b10f-6a6e-4218-b380-e4d404c28113",
+      "seasons": ["pirate", "oubliee"],
+      "eventCount": 3,
+      "group": null,
+      "seasonGroups": []
+    },
+    {
+      "id": "donnla",
+      "slug": "donnla",
+      "name": "Donnla",
+      "mcUuid": "cf88c392-5dbb-4548-bd02-28e786134063",
+      "seasons": ["s4", "s8"],
+      "eventCount": 25,
+      "group": "culte-de-raptor-jesus",
+      "seasonGroups": [
+        {
+          "season": "s4",
+          "group": "xilidia"
+        }
+      ]
+    },
+    {
+      "id": "draxday",
+      "slug": "draxday",
+      "name": "Draxday",
+      "mcUuid": "45fa2d1f-4def-41be-b16d-71167f223939",
+      "seasons": ["s2"],
+      "eventCount": 0,
+      "group": null,
+      "seasonGroups": []
+    },
+    {
+      "id": "dreidro",
+      "slug": "dreidro",
+      "name": "Dreidro",
+      "mcUuid": "0d3c0aa5-cdef-42fc-8f1a-64cdd692ac7c",
+      "seasons": ["s4", "bettermc", "s5", "s6", "s7", "s8", "ultime"],
+      "eventCount": 100,
+      "group": "litodieux",
+      "seasonGroups": [
+        {
+          "season": "s4",
+          "group": "dlc"
+        },
+        {
+          "season": "bettermc",
+          "group": "litodieux"
+        },
+        {
+          "season": "s5",
+          "group": "likorp"
+        },
+        {
+          "season": "s6",
+          "group": "alliance-d-elendil"
+        },
+        {
+          "season": "s7",
+          "group": "litodieux"
+        },
+        {
+          "season": "s8",
+          "group": "likorp"
+        },
+        {
+          "season": "ultime",
+          "group": "litodieux"
+        }
+      ]
+    },
+    {
+      "id": "drfloflo",
+      "slug": "drfloflo",
+      "name": "DrFloflo",
+      "mcUuid": "fdc49d80-b36e-4991-a4e8-c360ca7e2b41",
+      "seasons": ["s2", "pirate", "s8"],
+      "eventCount": 20,
+      "group": "litodieux",
+      "seasonGroups": [
+        {
+          "season": "s2",
+          "group": "litodieux"
+        }
+      ]
+    },
+    {
+      "id": "dunaci",
+      "slug": "dunaci",
+      "name": "Dunaci",
+      "mcUuid": "4b917aa1-80c1-4d35-85e8-e165599b46c5",
+      "seasons": ["s4"],
+      "eventCount": 2,
+      "group": null,
+      "seasonGroups": []
+    },
+    {
+      "id": "eadenn",
+      "slug": "eadenn",
+      "name": "Eadenn",
+      "mcUuid": "4591478d-837a-4c73-88fa-43bc62e0c5e1",
+      "seasons": ["s4", "bettermc", "s6", "s7", "s8", "ultime"],
+      "eventCount": 28,
+      "group": "likorp",
+      "seasonGroups": [
+        {
+          "season": "s7",
+          "group": "village-de-kirova"
+        },
+        {
+          "season": "s8",
+          "group": "likorp"
+        }
+      ]
+    },
+    {
+      "id": "ecapitaine",
+      "slug": "ecapitaine",
+      "name": "Ecapitaine",
+      "mcUuid": "7dc20d59-02b8-4861-a6f6-0ebf6ac8c6e4",
+      "seasons": ["s2"],
+      "eventCount": 0,
+      "group": null,
+      "seasonGroups": []
+    },
+    {
+      "id": "eggyscorp",
+      "slug": "eggyscorp",
+      "name": "EGGYScorp",
+      "mcUuid": "a3846972-8b40-4f3e-aa7b-ce5b25d7b154",
+      "seasons": ["s7", "s8", "ultime"],
+      "eventCount": 13,
+      "group": "royaume-de-l-amogus",
+      "seasonGroups": [
+        {
+          "season": "s8",
+          "group": "royaume-de-l-amogus"
+        }
+      ]
+    },
+    {
+      "id": "ekash",
+      "slug": "ekash",
+      "name": "_eKash_",
+      "mcUuid": "504d898c-58e4-4a66-ab9f-f1972ce7a598",
+      "seasons": ["s4"],
+      "eventCount": 1,
+      "group": null,
+      "seasonGroups": []
+    },
+    {
+      "id": "elchutenoix",
+      "slug": "elchutenoix",
+      "name": "ElChuteNoix",
+      "mcUuid": "94015b3f-c141-4d77-a10a-33a45845a968",
+      "seasons": ["s4"],
+      "eventCount": 2,
+      "group": null,
+      "seasonGroups": []
+    },
+    {
+      "id": "elrey2b",
+      "slug": "elrey2b",
+      "name": "Elrey2b",
+      "mcUuid": "e9bbf42c-6020-46e3-ae8b-7a673361362e",
+      "seasons": ["s6"],
+      "eventCount": 0,
+      "group": null,
+      "seasonGroups": []
+    },
+    {
+      "id": "eoxyn",
+      "slug": "eoxyn",
+      "name": "Eoxyn",
+      "mcUuid": "1ebf7b39-3612-436a-b1d2-159e4dd4f0d2",
+      "seasons": ["s8"],
+      "eventCount": 4,
+      "group": null,
+      "seasonGroups": []
+    },
+    {
+      "id": "era-heathers",
+      "slug": "era-heathers",
+      "name": "Era_Heathers",
+      "mcUuid": "bec01642-81ae-4ff8-8c6b-e0c4b70a44ec",
+      "seasons": ["oubliee", "litorona", "s4", "bettermc", "s6", "s8"],
+      "eventCount": 39,
+      "group": "black-stone-industries",
+      "seasonGroups": [
+        {
+          "season": "s4",
+          "group": "empire-quadrilla"
+        }
+      ]
+    },
+    {
+      "id": "execrable",
+      "slug": "execrable",
+      "name": "execrable",
+      "mcUuid": "20c523d4-dadc-4dac-b029-ae3fd838a18c",
+      "seasons": ["s8"],
+      "eventCount": 1,
+      "group": null,
+      "seasonGroups": []
+    },
+    {
+      "id": "explo",
+      "slug": "explo",
+      "name": "Explo",
+      "mcUuid": null,
+      "seasons": [],
+      "eventCount": 0,
+      "group": null,
+      "seasonGroups": []
+    },
+    {
+      "id": "f0xerr",
+      "slug": "f0xerr",
+      "name": "F0xerR",
+      "mcUuid": "cef4b445-b9b5-4f78-800d-a7ba58d3af4e",
+      "seasons": ["s2", "pirate", "litorona", "s4"],
+      "eventCount": 9,
+      "group": "litodieux",
+      "seasonGroups": [
+        {
+          "season": "s2",
+          "group": "litodieux"
+        },
+        {
+          "season": "litorona",
+          "group": "litodieux"
+        }
+      ]
+    },
+    {
+      "id": "flowe",
+      "slug": "flowe",
+      "name": "Flowe",
+      "mcUuid": "9dc7c53e-a153-4c16-a509-79f8a5fd21b4",
+      "seasons": ["s4"],
+      "eventCount": 3,
+      "group": null,
+      "seasonGroups": []
+    },
+    {
+      "id": "flyj3t",
+      "slug": "flyj3t",
+      "name": "FlyJ3t",
+      "mcUuid": "86b9fa9c-b190-4083-aeaa-f08cfc9dc002",
+      "seasons": ["pirate"],
+      "eventCount": 0,
+      "group": null,
+      "seasonGroups": []
+    },
+    {
+      "id": "foudecheshire",
+      "slug": "foudecheshire",
+      "name": "FouDeCheshire",
+      "mcUuid": "32fd63ec-eadd-474f-93f8-8b64a84d0ff2",
+      "seasons": ["s4"],
+      "eventCount": 4,
+      "group": null,
+      "seasonGroups": []
+    },
+    {
+      "id": "gingersong",
+      "slug": "gingersong",
+      "name": "GingerSong",
+      "mcUuid": "d6bab89c-9f41-4145-a576-f9061cbdb4f8",
+      "seasons": [
+        "s2",
+        "pirate",
+        "oubliee",
+        "noel",
+        "litorona",
+        "s4",
+        "bettermc",
+        "s5",
+        "s7",
+        "s8",
+        "ultime"
+      ],
+      "eventCount": 120,
+      "group": "litodieux",
+      "seasonGroups": [
+        {
+          "season": "pirate",
+          "group": "litodieux"
+        },
+        {
+          "season": "oubliee",
+          "group": "litodieux"
+        },
+        {
+          "season": "s4",
+          "group": "team-tardis"
+        },
+        {
+          "season": "bettermc",
+          "group": "team-tardis"
+        },
+        {
+          "season": "s5",
+          "group": "litodieux"
+        },
+        {
+          "season": "s8",
+          "group": "team-ronron"
+        }
+      ]
+    },
+    {
+      "id": "glorte",
+      "slug": "glorte",
+      "name": "Glorte",
+      "mcUuid": "c6de4fe4-f067-4d78-9c40-e53ae2235521",
+      "seasons": ["s8"],
+      "eventCount": 0,
+      "group": null,
+      "seasonGroups": []
+    },
+    {
+      "id": "gorilletenebreux",
+      "slug": "gorilletenebreux",
+      "name": "GorilleTenebreux",
+      "mcUuid": "95397345-7b9f-49cd-b5ce-400d2926e4fe",
+      "seasons": ["pirate"],
+      "eventCount": 0,
+      "group": null,
+      "seasonGroups": []
+    },
+    {
+      "id": "gouloh",
+      "slug": "gouloh",
+      "name": "Gouloh",
+      "mcUuid": "df71552d-9ee9-4710-982e-39cfd1eeaea5",
+      "seasons": ["s4"],
+      "eventCount": 1,
+      "group": null,
+      "seasonGroups": []
+    },
+    {
+      "id": "grito",
+      "slug": "grito",
+      "name": "Grito",
+      "mcUuid": "c23c72e3-0c19-4e24-9021-8c5f824651de",
+      "seasons": ["s2"],
+      "eventCount": 0,
+      "group": null,
+      "seasonGroups": []
+    },
+    {
+      "id": "grostruck",
+      "slug": "grostruck",
+      "name": "GrosTruck",
+      "mcUuid": "5b09bffa-0b89-4abd-a7f1-770fb04f2bbe",
+      "seasons": ["s4"],
+      "eventCount": 0,
+      "group": null,
+      "seasonGroups": []
+    },
+    {
+      "id": "h2zoo",
+      "slug": "h2zoo",
+      "name": "h2zoo",
+      "mcUuid": "61cd21b2-fe34-4442-9dd1-b6916ee5b6d6",
+      "seasons": ["s2"],
+      "eventCount": 0,
+      "group": null,
+      "seasonGroups": []
+    },
+    {
+      "id": "haris",
+      "slug": "haris",
+      "name": "Haris",
+      "mcUuid": "85234df0-b47f-4d8e-a086-ff6ceee5084c",
+      "seasons": ["s2"],
+      "eventCount": 0,
+      "group": null,
+      "seasonGroups": []
+    },
+    {
+      "id": "hartelions",
+      "slug": "hartelions",
+      "name": "Hartelions",
+      "mcUuid": "267931cd-163c-466a-a356-03a60cb24039",
+      "seasons": ["s4"],
+      "eventCount": 0,
+      "group": null,
+      "seasonGroups": []
+    },
+    {
+      "id": "heroicprod",
+      "slug": "heroicprod",
+      "name": "HeroicProd",
+      "mcUuid": "834038f0-5c67-469e-a4b4-7a1016b03bc1",
+      "seasons": ["s2", "pirate", "oubliee", "litorona", "s4", "s8"],
+      "eventCount": 10,
+      "group": "litodieux",
+      "seasonGroups": [
+        {
+          "season": "s2",
+          "group": "litodieux"
+        },
+        {
+          "season": "pirate",
+          "group": "litodieux"
+        },
+        {
+          "season": "oubliee",
+          "group": "litodieux"
+        }
+      ]
+    },
+    {
+      "id": "hikashi",
+      "slug": "hikashi",
+      "name": "Hikashi_",
+      "mcUuid": "ff801264-716d-4d96-9ba4-ef9062b31192",
+      "seasons": ["pirate"],
+      "eventCount": 0,
+      "group": null,
+      "seasonGroups": []
+    },
+    {
+      "id": "ialion",
+      "slug": "ialion",
+      "name": "ialion",
+      "mcUuid": "1d46ef05-29e1-47f0-a3f3-f59574b73096",
+      "seasons": ["s7", "s8", "ultime"],
+      "eventCount": 32,
+      "group": "sus-society",
+      "seasonGroups": [
+        {
+          "season": "s8",
+          "group": "sus-society"
+        },
+        {
+          "season": "ultime",
+          "group": "sus-society"
+        }
+      ]
+    },
+    {
+      "id": "iritont",
+      "slug": "iritont",
+      "name": "Iritont",
+      "mcUuid": "9d5b3e57-d740-44f5-9bd1-dac325227c10",
+      "seasons": ["s8"],
+      "eventCount": 0,
+      "group": null,
+      "seasonGroups": []
+    },
+    {
+      "id": "itsvmade",
+      "slug": "itsvmade",
+      "name": "Itsvmade",
+      "mcUuid": "b2b9659b-3e53-4653-a419-7762e56bb3cd",
+      "seasons": ["s4", "bettermc", "s5", "s6"],
+      "eventCount": 13,
+      "group": "xilidia",
+      "seasonGroups": [
+        {
+          "season": "s4",
+          "group": "xilidia"
+        }
+      ]
+    },
+    {
+      "id": "ixil",
+      "slug": "ixil",
+      "name": "Ixil_",
+      "mcUuid": "c38bb9ba-677f-4988-990f-6295ef3fe797",
+      "seasons": ["s4", "bettermc", "s5", "s6", "s8", "ultime"],
+      "eventCount": 95,
+      "group": "xilidia",
+      "seasonGroups": [
+        {
+          "season": "s4",
+          "group": "xilidia"
+        },
+        {
+          "season": "bettermc",
+          "group": "xilidia"
+        },
+        {
+          "season": "s5",
+          "group": "xilidia"
+        },
+        {
+          "season": "s6",
+          "group": "xilidia"
+        },
+        {
+          "season": "ultime",
+          "group": "xilidia"
+        }
+      ]
+    },
+    {
+      "id": "jamesadams",
+      "slug": "jamesadams",
+      "name": "JamesAdams",
+      "mcUuid": "33293bc1-9e2a-4622-ab1f-0c456d2a47f6",
+      "seasons": ["s2"],
+      "eventCount": 0,
+      "group": null,
+      "seasonGroups": []
+    },
+    {
+      "id": "jessicaa15",
+      "slug": "jessicaa15",
+      "name": "Jessicaa15",
+      "mcUuid": "ab89e62c-b40a-4a77-90de-a2900affaa88",
+      "seasons": ["s2"],
+      "eventCount": 0,
+      "group": null,
+      "seasonGroups": []
+    },
+    {
+      "id": "johnnynelson",
+      "slug": "johnnynelson",
+      "name": "JohnnyNelson",
+      "mcUuid": "ab0ce46d-6ddb-4029-8eb3-3a457d656601",
+      "seasons": ["s4"],
+      "eventCount": 0,
+      "group": null,
+      "seasonGroups": []
+    },
+    {
+      "id": "jsepacoa",
+      "slug": "jsepacoa",
+      "name": "Jsepacoa",
+      "mcUuid": "7de72327-88b6-4c7e-9f36-c35293c14a3f",
+      "seasons": ["s4", "bettermc", "s5", "s6", "s7", "s8", "ultime"],
+      "eventCount": 50,
+      "group": "duche-de-som-ouere",
+      "seasonGroups": [
+        {
+          "season": "s4",
+          "group": "duche-de-som-ouere"
+        },
+        {
+          "season": "s5",
+          "group": "union-litopiste"
+        },
+        {
+          "season": "s7",
+          "group": "duche-de-som-ouere"
+        },
+        {
+          "season": "s8",
+          "group": "litodieux"
+        }
+      ]
+    },
+    {
+      "id": "judi-co",
+      "slug": "judi-co",
+      "name": "judi_Co",
+      "mcUuid": "630cdaa9-ac72-4327-a410-fac941c5546c",
+      "seasons": ["s4", "bettermc", "s5", "s6", "s8"],
+      "eventCount": 6,
+      "group": null,
+      "seasonGroups": []
+    },
+    {
+      "id": "jul505",
+      "slug": "jul505",
+      "name": "jul505",
+      "mcUuid": "fad0127f-970c-4554-b356-272c8b131468",
+      "seasons": ["s4"],
+      "eventCount": 7,
+      "group": "golden-apple",
+      "seasonGroups": [
+        {
+          "season": "s4",
+          "group": "golden-apple"
+        }
+      ]
+    },
+    {
+      "id": "kardi",
+      "slug": "kardi",
+      "name": "Kardi_",
+      "mcUuid": "bac30637-fc69-46c1-a90c-3d72003fb185",
+      "seasons": ["s4", "bettermc", "s5", "s6", "s7", "s8", "ultime"],
+      "eventCount": 121,
+      "group": "likorp",
+      "seasonGroups": [
+        {
+          "season": "s4",
+          "group": "likorp"
+        },
+        {
+          "season": "s5",
+          "group": "likorp"
+        },
+        {
+          "season": "s6",
+          "group": "likorp"
+        },
+        {
+          "season": "s7",
+          "group": "likorp"
+        },
+        {
+          "season": "s8",
+          "group": "likorp"
+        },
+        {
+          "season": "ultime",
+          "group": "likorp"
+        }
+      ]
+    },
+    {
+      "id": "keftapvp",
+      "slug": "keftapvp",
+      "name": "Titis",
+      "mcUuid": "c430da3e-78ed-4a7f-97f2-22a18cee74ff",
+      "seasons": ["s7", "s8"],
+      "eventCount": 1,
+      "group": null,
+      "seasonGroups": []
+    },
+    {
+      "id": "kermin",
+      "slug": "kermin",
+      "name": "Kermin",
+      "mcUuid": "d93182af-3308-4502-9b8c-95e673d6bafe",
+      "seasons": ["s2"],
+      "eventCount": 0,
+      "group": null,
+      "seasonGroups": []
+    },
+    {
+      "id": "khaled-dz",
+      "slug": "khaled-dz",
+      "name": "Khaled_DZ",
+      "mcUuid": "04eb9a51-944c-4578-9a26-41427373f9f7",
+      "seasons": ["s7", "s8"],
+      "eventCount": 1,
+      "group": null,
+      "seasonGroups": []
+    },
+    {
+      "id": "kirova51",
+      "slug": "kirova51",
+      "name": "Kirova51",
+      "mcUuid": "3d22cdc4-9553-4ec2-bd74-2eb61f8a958d",
+      "seasons": ["s4", "bettermc", "s5", "s6", "s7", "s8", "ultime"],
+      "eventCount": 100,
+      "group": "likorp",
+      "seasonGroups": [
+        {
+          "season": "s4",
+          "group": "likorp"
+        },
+        {
+          "season": "s5",
+          "group": "likorp"
+        },
+        {
+          "season": "s6",
+          "group": "likorp"
+        },
+        {
+          "season": "s7",
+          "group": "likorp"
+        },
+        {
+          "season": "s8",
+          "group": "likorp"
+        },
+        {
+          "season": "ultime",
+          "group": "likorp"
+        }
+      ]
+    },
+    {
+      "id": "kitten-fight",
+      "slug": "kitten-fight",
+      "name": "Kitten_Fight",
+      "mcUuid": "f5952a5f-6a2a-4a5f-ba8c-ce577bfd91d0",
+      "seasons": ["s4", "bettermc"],
+      "eventCount": 4,
+      "group": null,
+      "seasonGroups": []
+    },
+    {
+      "id": "kloela",
+      "slug": "kloela",
+      "name": "Kloela",
+      "mcUuid": "77b33d3b-d57f-4bb2-ac1f-9bb16da8ec0c",
+      "seasons": ["s4"],
+      "eventCount": 17,
+      "group": "racailles-corps",
+      "seasonGroups": [
+        {
+          "season": "s4",
+          "group": "racailles-corps"
+        }
+      ]
+    },
+    {
+      "id": "knat-knat",
+      "slug": "knat-knat",
+      "name": "knat_knat",
+      "mcUuid": "d1227b85-b754-42f4-a2b7-d39a7fd46789",
+      "seasons": ["s4"],
+      "eventCount": 0,
+      "group": null,
+      "seasonGroups": []
+    },
+    {
+      "id": "kraan",
+      "slug": "kraan",
+      "name": "Kraan",
+      "mcUuid": "e1cbdc71-2d99-4f1e-9be5-0f35a9d95720",
+      "seasons": ["pirate"],
+      "eventCount": 0,
+      "group": null,
+      "seasonGroups": []
+    },
+    {
+      "id": "lamakira",
+      "slug": "lamakira",
+      "name": "Lamakira",
+      "mcUuid": "8eff4dad-213b-46bb-bc18-b7a18dcf775f",
+      "seasons": ["s5"],
+      "eventCount": 0,
+      "group": null,
+      "seasonGroups": []
+    },
+    {
+      "id": "le-clasheurs",
+      "slug": "le-clasheurs",
+      "name": "Le_Clasheurs",
+      "mcUuid": "43144cae-cf34-40b3-b624-b07bfda99143",
+      "seasons": ["pirate"],
+      "eventCount": 0,
+      "group": null,
+      "seasonGroups": []
+    },
+    {
+      "id": "le-monde-daury",
+      "slug": "le-monde-daury",
+      "name": "le_monde_daury",
+      "mcUuid": "85a5b6d3-34e6-49c2-b0b4-fb22ba93d2ba",
+      "seasons": ["s7", "s8"],
+      "eventCount": 6,
+      "group": "empire-liponia",
+      "seasonGroups": [
+        {
+          "season": "s7",
+          "group": "empire-liponia"
+        }
+      ]
+    },
+    {
+      "id": "lebaronrouge8",
+      "slug": "lebaronrouge8",
+      "name": "LeBaronRouge8",
+      "mcUuid": "2c9cd0a1-0d67-4b7a-b642-fd597ccc65e5",
+      "seasons": ["s2", "pirate"],
+      "eventCount": 0,
+      "group": null,
+      "seasonGroups": []
+    },
+    {
+      "id": "lechatonsouscoke",
+      "slug": "lechatonsouscoke",
+      "name": "LeChatonSousCoke",
+      "mcUuid": "ff6016e6-1ceb-4f99-b437-a55653b46c38",
+      "seasons": [
+        "oubliee",
+        "noel",
+        "litorona",
+        "s4",
+        "bettermc",
+        "s5",
+        "s6",
+        "s7",
+        "s8",
+        "ultime"
+      ],
+      "eventCount": 56,
+      "group": "litopiacommunity",
+      "seasonGroups": [
+        {
+          "season": "s4",
+          "group": "litopiacommunity"
+        },
+        {
+          "season": "s5",
+          "group": "union-litopiste"
+        }
+      ]
+    },
+    {
+      "id": "lenneu",
+      "slug": "lenneu",
+      "name": "Lenneu",
+      "mcUuid": "5dcd5ecf-ea23-4e8d-a25f-c57ac4bcf021",
+      "seasons": ["pirate"],
+      "eventCount": 0,
+      "group": null,
+      "seasonGroups": []
+    },
+    {
+      "id": "lightsmc",
+      "slug": "lightsmc",
+      "name": "LightsMC",
+      "mcUuid": "6a5045cd-1487-4f42-9e0c-6aa5792212e7",
+      "seasons": ["s4"],
+      "eventCount": 0,
+      "group": null,
+      "seasonGroups": []
+    },
+    {
+      "id": "linyolum",
+      "slug": "linyolum",
+      "name": "Linyolum",
+      "mcUuid": "4b14bb35-04b1-4d7f-a092-9621c51a80ff",
+      "seasons": ["pirate"],
+      "eventCount": 0,
+      "group": null,
+      "seasonGroups": []
+    },
+    {
+      "id": "lioncringe",
+      "slug": "lioncringe",
+      "name": "Lioncringe",
+      "mcUuid": "e023c5a2-10a4-44c0-a8f8-33b465ae67ce",
+      "seasons": ["s8"],
+      "eventCount": 0,
+      "group": null,
+      "seasonGroups": []
+    },
+    {
+      "id": "lisasarha",
+      "slug": "lisasarha",
+      "name": "Lisasarha",
+      "mcUuid": "5fa6c944-ccfb-446b-a612-fdf2c313f2b8",
+      "seasons": ["pirate", "oubliee", "noel", "s4", "s5", "s6", "s8"],
+      "eventCount": 6,
+      "group": null,
+      "seasonGroups": []
+    },
+    {
+      "id": "liveisbad",
+      "slug": "liveisbad",
+      "name": "LiveIsBad",
+      "mcUuid": "b91820d4-8ed0-4134-a590-a8a51cbd021c",
+      "seasons": ["pirate"],
+      "eventCount": 0,
+      "group": null,
+      "seasonGroups": []
+    },
+    {
+      "id": "loffguerrier",
+      "slug": "loffguerrier",
+      "name": "loffguerrier",
+      "mcUuid": "c7387598-366a-4ad0-b45a-16ff8ad40fbd",
+      "seasons": [
+        "kraftopia",
+        "s1",
+        "s2",
+        "pirate",
+        "oubliee",
+        "litorona",
+        "s4",
+        "bettermc",
+        "s5",
+        "s6"
+      ],
+      "eventCount": 101,
+      "group": "litodieux",
+      "seasonGroups": [
+        {
+          "season": "s1",
+          "group": "litodieux"
+        },
+        {
+          "season": "s2",
+          "group": "litodieux"
+        },
+        {
+          "season": "pirate",
+          "group": "litodieux"
+        },
+        {
+          "season": "oubliee",
+          "group": "litodieux"
+        },
+        {
+          "season": "litorona",
+          "group": "litodieux"
+        },
+        {
+          "season": "s4",
+          "group": "loff-co"
+        },
+        {
+          "season": "bettermc",
+          "group": "litodieux"
+        },
+        {
+          "season": "s5",
+          "group": "litodieux"
+        }
+      ]
+    },
+    {
+      "id": "lordshua",
+      "slug": "lordshua",
+      "name": "LordShua",
+      "mcUuid": "c216fdc9-a217-43cc-82c4-327dc0eb7240",
+      "seasons": ["pirate"],
+      "eventCount": 0,
+      "group": null,
+      "seasonGroups": []
+    },
+    {
+      "id": "louma29",
+      "slug": "louma29",
+      "name": "Louma29",
+      "mcUuid": "f2bafd7a-5e4b-4994-a9b3-04b9c689a45e",
+      "seasons": ["s6"],
+      "eventCount": 0,
+      "group": null,
+      "seasonGroups": []
+    },
+    {
+      "id": "louxario",
+      "slug": "louxario",
+      "name": "Louxario",
+      "mcUuid": "41f30f6c-71fb-4964-8413-7cad6b668bf7",
+      "seasons": ["s4", "s6"],
+      "eventCount": 1,
+      "group": null,
+      "seasonGroups": []
+    },
+    {
+      "id": "luanyu",
+      "slug": "luanyu",
+      "name": "Luanyu",
+      "mcUuid": "e2f2d262-39a8-4281-a33a-52c41476a2b6",
+      "seasons": ["bettermc", "s5", "s6", "s7", "s8", "ultime"],
+      "eventCount": 57,
+      "group": "alliance-d-elendil",
+      "seasonGroups": [
+        {
+          "season": "s5",
+          "group": "union-litopiste"
+        },
+        {
+          "season": "s6",
+          "group": "alliance-d-elendil"
+        }
+      ]
+    },
+    {
+      "id": "madame",
+      "slug": "madame",
+      "name": "_Madame_",
+      "mcUuid": "87c5da94-dc08-4777-8228-84bdb3d93aa8",
+      "seasons": ["s2"],
+      "eventCount": 0,
+      "group": null,
+      "seasonGroups": []
+    },
+    {
+      "id": "mathemathique",
+      "slug": "mathemathique",
+      "name": "mathemathique",
+      "mcUuid": "79ae3b88-bf3e-4819-84ce-f1c08ec70e30",
+      "seasons": [
+        "s2",
+        "pirate",
+        "oubliee",
+        "noel",
+        "litorona",
+        "s4",
+        "bettermc",
+        "s5",
+        "s6",
+        "s7",
+        "s8",
+        "ultime"
+      ],
+      "eventCount": 178,
+      "group": "litodieux",
+      "seasonGroups": [
+        {
+          "season": "s2",
+          "group": "litodieux"
+        },
+        {
+          "season": "pirate",
+          "group": "litodieux"
+        },
+        {
+          "season": "oubliee",
+          "group": "litodieux"
+        },
+        {
+          "season": "noel",
+          "group": "litodieux"
+        },
+        {
+          "season": "litorona",
+          "group": "litodieux"
+        },
+        {
+          "season": "s4",
+          "group": "team-tardis"
+        },
+        {
+          "season": "bettermc",
+          "group": "litodieux"
+        },
+        {
+          "season": "s5",
+          "group": "union-litopiste"
+        },
+        {
+          "season": "s6",
+          "group": "union-litopiste"
+        },
+        {
+          "season": "s7",
+          "group": "litodieux"
+        },
+        {
+          "season": "s8",
+          "group": "litodieux"
+        },
+        {
+          "season": "ultime",
+          "group": "litodieux"
+        }
+      ]
+    },
+    {
+      "id": "matspark",
+      "slug": "matspark",
+      "name": "MatSpark",
+      "mcUuid": "7ce52522-6c6d-447f-96da-5b7c0fd58bfa",
+      "seasons": ["s2"],
+      "eventCount": 0,
+      "group": null,
+      "seasonGroups": []
+    },
+    {
+      "id": "mc-cartman",
+      "slug": "mc-cartman",
+      "name": "Mc_Cartman",
+      "mcUuid": "ff7f4352-1633-4e63-9e56-554fd234df2f",
+      "seasons": ["s7", "s8", "ultime"],
+      "eventCount": 6,
+      "group": "royaume-de-l-amogus",
+      "seasonGroups": [
+        {
+          "season": "s8",
+          "group": "royaume-de-l-amogus"
+        }
+      ]
+    },
+    {
+      "id": "megastunt",
+      "slug": "megastunt",
+      "name": "MegaStunt",
+      "mcUuid": "03df3c19-b966-4f07-8209-ce30176ec73d",
+      "seasons": [
+        "pirate",
+        "oubliee",
+        "litorona",
+        "s4",
+        "bettermc",
+        "s5",
+        "s8"
+      ],
+      "eventCount": 46,
+      "group": "soirees-among-us",
+      "seasonGroups": [
+        {
+          "season": "litorona",
+          "group": "litodieux"
+        },
+        {
+          "season": "s4",
+          "group": "litopiacommunity"
+        }
+      ]
+    },
+    {
+      "id": "miette-2-pain",
+      "slug": "miette-2-pain",
+      "name": "Miette_2_Pain",
+      "mcUuid": "a2bb1391-1ad1-4c95-8b5f-907418684dbe",
+      "seasons": ["s4", "bettermc", "s5", "s6", "s7", "s8", "ultime"],
+      "eventCount": 112,
+      "group": "litodieux",
+      "seasonGroups": [
+        {
+          "season": "s4",
+          "group": "xilidia"
+        },
+        {
+          "season": "s5",
+          "group": "union-litopiste"
+        },
+        {
+          "season": "s6",
+          "group": "likorp"
+        },
+        {
+          "season": "s7",
+          "group": "litodieux"
+        },
+        {
+          "season": "s8",
+          "group": "litodieux"
+        }
+      ]
+    },
+    {
+      "id": "minill",
+      "slug": "minill",
+      "name": "Minill_",
+      "mcUuid": "3a8ae727-6ca8-459a-bddf-17b21944f3a1",
+      "seasons": ["s4"],
+      "eventCount": 1,
+      "group": null,
+      "seasonGroups": []
+    },
+    {
+      "id": "missgameuse-27",
+      "slug": "missgameuse-27",
+      "name": "missgameuse_27",
+      "mcUuid": "42d74a2e-0ced-4eca-94bd-253d415e54d6",
+      "seasons": ["pirate"],
+      "eventCount": 0,
+      "group": null,
+      "seasonGroups": []
+    },
+    {
+      "id": "misterlogik",
+      "slug": "misterlogik",
+      "name": "MisterLogik",
+      "mcUuid": "c8d489f8-02d7-4416-9fc5-9bd14b5f7b42",
+      "seasons": ["s4"],
+      "eventCount": 1,
+      "group": null,
+      "seasonGroups": []
+    },
+    {
+      "id": "mitralyx",
+      "slug": "mitralyx",
+      "name": "Mitralyx",
+      "mcUuid": "6e9486b2-fd96-4459-8db6-af58561ef2eb",
+      "seasons": ["s7"],
+      "eventCount": 2,
+      "group": null,
+      "seasonGroups": []
+    },
+    {
+      "id": "mmepanda1239",
+      "slug": "mmepanda1239",
+      "name": "MmePanda1239",
+      "mcUuid": "ee3e2366-1be9-4290-99c5-17387459015d",
+      "seasons": ["s8"],
+      "eventCount": 0,
+      "group": null,
+      "seasonGroups": []
+    },
+    {
+      "id": "moakarov",
+      "slug": "moakarov",
+      "name": "MoaKarov",
+      "mcUuid": "e8acc3ba-0f22-42cd-8377-9cf1486152a8",
+      "seasons": ["s4"],
+      "eventCount": 1,
+      "group": null,
+      "seasonGroups": []
+    },
+    {
+      "id": "modka",
+      "slug": "modka",
+      "name": "modka",
+      "mcUuid": "48e08e48-fd1f-4a51-9eaa-1f5a743a87dd",
+      "seasons": ["s6", "s7"],
+      "eventCount": 2,
+      "group": null,
+      "seasonGroups": []
+    },
+    {
+      "id": "most-lacrymo",
+      "slug": "most-lacrymo",
+      "name": "Most_lacrymo",
+      "mcUuid": "08e222fd-3d15-42d3-82e3-8ba9a6fdab93",
+      "seasons": ["pirate"],
+      "eventCount": 0,
+      "group": null,
+      "seasonGroups": []
+    },
+    {
+      "id": "mrpineau",
+      "slug": "mrpineau",
+      "name": "MrPineau",
+      "mcUuid": "f6d3f362-8e8c-4a6a-96bf-d7e3fedf8f6d",
+      "seasons": ["pirate"],
+      "eventCount": 0,
+      "group": null,
+      "seasonGroups": []
+    },
+    {
+      "id": "mrsolarius",
+      "slug": "mrsolarius",
+      "name": "MrSolarius",
+      "mcUuid": "3f94e55a-a73a-4efc-ad66-a5d17c6e5789",
+      "seasons": [
+        "kraftopia",
+        "s1",
+        "s2",
+        "pirate",
+        "oubliee",
+        "noel",
+        "litorona",
+        "s4",
+        "bettermc",
+        "s5",
+        "s6",
+        "s7",
+        "s8",
+        "ultime"
+      ],
+      "eventCount": 278,
+      "group": "litodieux",
+      "seasonGroups": [
+        {
+          "season": "s1",
+          "group": "litodieux"
+        },
+        {
+          "season": "s2",
+          "group": "trois-exiles"
+        },
+        {
+          "season": "pirate",
+          "group": "litodieux"
+        },
+        {
+          "season": "oubliee",
+          "group": "litodieux"
+        },
+        {
+          "season": "noel",
+          "group": "litodieux"
+        },
+        {
+          "season": "litorona",
+          "group": "litodieux"
+        },
+        {
+          "season": "s4",
+          "group": "team-tardis"
+        },
+        {
+          "season": "bettermc",
+          "group": "team-tardis"
+        },
+        {
+          "season": "s5",
+          "group": "union-litopiste"
+        },
+        {
+          "season": "s6",
+          "group": "alliance-d-elendil"
+        },
+        {
+          "season": "s7",
+          "group": "alliance-d-elendil"
+        },
+        {
+          "season": "s8",
+          "group": "alliance-d-elendil"
+        },
+        {
+          "season": "ultime",
+          "group": "litodieux"
+        }
+      ]
+    },
+    {
+      "id": "mspector",
+      "slug": "mspector",
+      "name": "MSpector",
+      "mcUuid": "f0f0d722-fd02-4649-b478-80443cc9c544",
+      "seasons": ["s6", "s8"],
+      "eventCount": 2,
+      "group": null,
+      "seasonGroups": []
+    },
+    {
+      "id": "mumix",
+      "slug": "mumix",
+      "name": "mumix_",
+      "mcUuid": "99be58a8-7a22-424d-bd4e-4cf691b8cc89",
+      "seasons": [
+        "s2",
+        "pirate",
+        "oubliee",
+        "noel",
+        "litorona",
+        "s4",
+        "bettermc",
+        "s5",
+        "s6",
+        "s7",
+        "s8",
+        "ultime"
+      ],
+      "eventCount": 172,
+      "group": "litodieux",
+      "seasonGroups": [
+        {
+          "season": "noel",
+          "group": "litodieux"
+        },
+        {
+          "season": "litorona",
+          "group": "litodieux"
+        },
+        {
+          "season": "s4",
+          "group": "confrerie-des-commeres"
+        },
+        {
+          "season": "bettermc",
+          "group": "team-tardis"
+        },
+        {
+          "season": "s5",
+          "group": "litodieux"
+        },
+        {
+          "season": "s6",
+          "group": "litodieux"
+        },
+        {
+          "season": "s7",
+          "group": "litodieux"
+        },
+        {
+          "season": "s8",
+          "group": "confrerie-des-commeres"
+        },
+        {
+          "season": "ultime",
+          "group": "litodieux"
+        }
+      ]
+    },
+    {
+      "id": "nat1f",
+      "slug": "nat1f",
+      "name": "NAT1F",
+      "mcUuid": "21d814c4-265e-417c-9d3c-1f24492242ef",
+      "seasons": [],
+      "eventCount": 0,
+      "group": null,
+      "seasonGroups": []
+    },
+    {
+      "id": "nawasaki",
+      "slug": "nawasaki",
+      "name": "Nawasaki",
+      "mcUuid": "3b137c60-d205-4f46-a128-9011e17ddb9b",
+      "seasons": ["s2", "pirate"],
+      "eventCount": 0,
+      "group": null,
+      "seasonGroups": []
+    },
+    {
+      "id": "neburfa",
+      "slug": "neburfa",
+      "name": "NeburFa",
+      "mcUuid": "6b24f2cb-d7b8-4b5a-9cc5-c54b865035a3",
+      "seasons": ["s4"],
+      "eventCount": 9,
+      "group": "burfa",
+      "seasonGroups": [
+        {
+          "season": "s4",
+          "group": "burfa"
+        }
+      ]
+    },
+    {
+      "id": "nerakill",
+      "slug": "nerakill",
+      "name": "Nerakill",
+      "mcUuid": "8b1726d5-ae6f-4607-870d-6d3c00089c27",
+      "seasons": ["noel"],
+      "eventCount": 0,
+      "group": null,
+      "seasonGroups": []
+    },
+    {
+      "id": "newben",
+      "slug": "newben",
+      "name": "Newben",
+      "mcUuid": "6b996b1b-8b5e-4d0b-9652-d046d61ef4d2",
+      "seasons": ["s2", "pirate", "oubliee", "s4"],
+      "eventCount": 1,
+      "group": null,
+      "seasonGroups": []
+    },
+    {
+      "id": "nightblade99",
+      "slug": "nightblade99",
+      "name": "NightBlade99",
+      "mcUuid": "16ed8b16-e4a0-4418-a11b-9c3f8fc4f6af",
+      "seasons": ["s4"],
+      "eventCount": 3,
+      "group": "leatitia-and-co",
+      "seasonGroups": [
+        {
+          "season": "s4",
+          "group": "leatitia-and-co"
+        }
+      ]
+    },
+    {
+      "id": "nkta",
+      "slug": "nkta",
+      "name": "NKTA_",
+      "mcUuid": "41f4775d-ddb1-4cc8-9eac-baa9c04e3a67",
+      "seasons": ["s8"],
+      "eventCount": 1,
+      "group": null,
+      "seasonGroups": []
+    },
+    {
+      "id": "noexwolf",
+      "slug": "noexwolf",
+      "name": "NoeXWolf",
+      "mcUuid": "34360b06-392c-400f-b514-b77cf6c05f9a",
+      "seasons": ["s4", "s7"],
+      "eventCount": 26,
+      "group": "turtle-inc",
+      "seasonGroups": [
+        {
+          "season": "s4",
+          "group": "turtle-inc"
+        }
+      ]
+    },
+    {
+      "id": "nonalaviolence",
+      "slug": "nonalaviolence",
+      "name": "NonALaViolence",
+      "mcUuid": "1fa137d7-014a-4b54-82fa-de49b437be94",
+      "seasons": ["s8"],
+      "eventCount": 0,
+      "group": null,
+      "seasonGroups": []
+    },
+    {
+      "id": "nuggettss",
+      "slug": "nuggettss",
+      "name": "Nuggettss",
+      "mcUuid": "8882df81-6634-484f-af87-85764dea0f62",
+      "seasons": ["s4"],
+      "eventCount": 1,
+      "group": null,
+      "seasonGroups": []
+    },
+    {
+      "id": "olhune",
+      "slug": "olhune",
+      "name": "Olhune",
+      "mcUuid": "a15e8137-a8fe-425f-bf42-31bbaa86d28d",
+      "seasons": ["s2", "pirate"],
+      "eventCount": 0,
+      "group": null,
+      "seasonGroups": []
+    },
+    {
+      "id": "omilbu",
+      "slug": "omilbu",
+      "name": "omilbu",
+      "mcUuid": "a72f289a-bbe9-489f-b62e-2c2a7683ea11",
+      "seasons": ["s4"],
+      "eventCount": 0,
+      "group": null,
+      "seasonGroups": []
+    },
+    {
+      "id": "onimara",
+      "slug": "onimara",
+      "name": "onimara",
+      "mcUuid": "c71406bc-ad5d-4eaa-8ef9-a82aa88c4686",
+      "seasons": ["s2"],
+      "eventCount": 0,
+      "group": null,
+      "seasonGroups": []
+    },
+    {
+      "id": "ophelieclff",
+      "slug": "ophelieclff",
+      "name": "OphelieClff",
+      "mcUuid": "3f543998-8046-4f43-ae51-dbb2e463cefb",
+      "seasons": ["s2"],
+      "eventCount": 0,
+      "group": null,
+      "seasonGroups": []
+    },
+    {
+      "id": "panda-guerrier",
+      "slug": "panda-guerrier",
+      "name": "Panda_Guerrier",
+      "mcUuid": "605503a3-00c3-46f5-a668-0a6dfe97fd57",
+      "seasons": ["s2", "pirate", "s4"],
+      "eventCount": 2,
+      "group": null,
+      "seasonGroups": []
+    },
+    {
+      "id": "papysweek",
+      "slug": "papysweek",
+      "name": "PapySweek",
+      "mcUuid": "55c73895-dec5-45b9-b2d2-836eb1975fd1",
+      "seasons": ["pirate"],
+      "eventCount": 0,
+      "group": null,
+      "seasonGroups": []
+    },
+    {
+      "id": "phineasetferb",
+      "slug": "phineasetferb",
+      "name": "phineasetferb",
+      "mcUuid": "4a64835f-05b0-4f76-aa2e-e7234d2724bf",
+      "seasons": ["pirate", "oubliee", "noel"],
+      "eventCount": 1,
+      "group": null,
+      "seasonGroups": []
+    },
+    {
+      "id": "pitagore",
+      "slug": "pitagore",
+      "name": "pitagore",
+      "mcUuid": "be2f2573-423c-470d-80ae-e8969d4a17d5",
+      "seasons": ["s2", "pirate"],
+      "eventCount": 0,
+      "group": null,
+      "seasonGroups": []
+    },
+    {
+      "id": "plasma-chan",
+      "slug": "plasma-chan",
+      "name": "Plasma_chan",
+      "mcUuid": "46fbd137-64cc-409c-a5e2-5b507fcb52a6",
+      "seasons": ["pirate", "s8"],
+      "eventCount": 3,
+      "group": null,
+      "seasonGroups": []
+    },
+    {
+      "id": "ppal",
+      "slug": "ppal",
+      "name": "ppal_",
+      "mcUuid": "2363c537-df6c-4f6c-9872-a7c4e87520e6",
+      "seasons": ["s4"],
+      "eventCount": 4,
+      "group": "xilidia",
+      "seasonGroups": [
+        {
+          "season": "s4",
+          "group": "xilidia"
+        }
+      ]
+    },
+    {
+      "id": "primarklight",
+      "slug": "primarklight",
+      "name": "primarklight",
+      "mcUuid": "5410c298-afd9-4234-aca4-4b785f29d9ac",
+      "seasons": ["s7"],
+      "eventCount": 3,
+      "group": "empire-liponia",
+      "seasonGroups": [
+        {
+          "season": "s7",
+          "group": "empire-liponia"
+        }
+      ]
+    },
+    {
+      "id": "ptitruc",
+      "slug": "ptitruc",
+      "name": "Ptitruc",
+      "mcUuid": "57cecfe6-8904-4c4e-8beb-609c316f588d",
+      "seasons": ["pirate", "oubliee", "noel", "s4", "s5", "s6", "s8"],
+      "eventCount": 47,
+      "group": "racailles-corps",
+      "seasonGroups": [
+        {
+          "season": "s4",
+          "group": "racailles-corps"
+        }
+      ]
+    },
+    {
+      "id": "pxdah",
+      "slug": "pxdah",
+      "name": "Pxdah",
+      "mcUuid": "59670e9e-1c02-4307-bbc8-41f88f4ed687",
+      "seasons": ["s7"],
+      "eventCount": 0,
+      "group": null,
+      "seasonGroups": []
+    },
+    {
+      "id": "rampaj",
+      "slug": "rampaj",
+      "name": "Rampaj",
+      "mcUuid": "1379e1cd-6e4c-441b-a088-2cc0ecc69521",
+      "seasons": ["s4"],
+      "eventCount": 6,
+      "group": "volkindustries",
+      "seasonGroups": [
+        {
+          "season": "s4",
+          "group": "volkindustries"
+        }
+      ]
+    },
+    {
+      "id": "recrute",
+      "slug": "recrute",
+      "name": "Recrute",
+      "mcUuid": null,
+      "seasons": ["s4"],
+      "eventCount": 1,
+      "group": null,
+      "seasonGroups": []
+    },
+    {
+      "id": "rehark",
+      "slug": "rehark",
+      "name": "RehArk",
+      "mcUuid": "e80bd04d-302b-4e2f-8968-e5b53b94c73c",
+      "seasons": [
+        "s2",
+        "pirate",
+        "oubliee",
+        "noel",
+        "litorona",
+        "s4",
+        "bettermc",
+        "s5",
+        "s6",
+        "s7",
+        "s8",
+        "ultime"
+      ],
+      "eventCount": 46,
+      "group": "litodieux",
+      "seasonGroups": [
+        {
+          "season": "s2",
+          "group": "trois-exiles"
+        },
+        {
+          "season": "pirate",
+          "group": "litodieux"
+        },
+        {
+          "season": "oubliee",
+          "group": "litodieux"
+        },
+        {
+          "season": "s4",
+          "group": "black-stone-industries"
+        },
+        {
+          "season": "bettermc",
+          "group": "litodieux"
+        },
+        {
+          "season": "s5",
+          "group": "litodieux"
+        }
+      ]
+    },
+    {
+      "id": "reinnomm",
+      "slug": "reinnomm",
+      "name": "Reinnomm",
+      "mcUuid": "08f4b4a8-f699-459d-9b92-eea1a58645c4",
+      "seasons": ["s4"],
+      "eventCount": 1,
+      "group": null,
+      "seasonGroups": []
+    },
+    {
+      "id": "rihokoo",
+      "slug": "rihokoo",
+      "name": "Rihokoo",
+      "mcUuid": "18c457b4-e2bb-4abb-9079-2a3470d16582",
+      "seasons": ["s2"],
+      "eventCount": 0,
+      "group": null,
+      "seasonGroups": []
+    },
+    {
+      "id": "romecyti",
+      "slug": "romecyti",
+      "name": "Romecyti",
+      "mcUuid": "260ab012-5e33-49b1-9d7d-760e496d02e3",
+      "seasons": ["pirate", "s4", "s6"],
+      "eventCount": 2,
+      "group": null,
+      "seasonGroups": []
+    },
+    {
+      "id": "rutabaga",
+      "slug": "rutabaga",
+      "name": "Rutabaga__",
+      "mcUuid": "f0633398-74c1-4cf8-bbf3-84c4b922b302",
+      "seasons": ["pirate", "oubliee", "litorona", "s4", "bettermc", "s5"],
+      "eventCount": 41,
+      "group": "racailles-corps",
+      "seasonGroups": [
+        {
+          "season": "s4",
+          "group": "racailles-corps"
+        }
+      ]
+    },
+    {
+      "id": "sacha270wsm",
+      "slug": "sacha270wsm",
+      "name": "sacha270wsm",
+      "mcUuid": "08a870e6-3e24-40ad-b252-838d3d875b8e",
+      "seasons": ["ultime"],
+      "eventCount": 0,
+      "group": null,
+      "seasonGroups": []
+    },
+    {
+      "id": "sekori",
+      "slug": "sekori",
+      "name": "Sekori",
+      "mcUuid": "74bf54c1-0581-469c-8163-c4fd4f7d40ae",
+      "seasons": ["s2", "pirate", "oubliee", "litorona", "s4"],
+      "eventCount": 30,
+      "group": "litodieux",
+      "seasonGroups": [
+        {
+          "season": "s2",
+          "group": "litodieux"
+        },
+        {
+          "season": "pirate",
+          "group": "litodieux"
+        }
+      ]
+    },
+    {
+      "id": "shaevelgo",
+      "slug": "shaevelgo",
+      "name": "Shaevelgo",
+      "mcUuid": "30c27f17-9574-4f0a-a877-a94e7988b3a3",
+      "seasons": ["pirate", "litorona", "s4", "s8", "ultime"],
+      "eventCount": 27,
+      "group": "barba-go-industries",
+      "seasonGroups": [
+        {
+          "season": "s4",
+          "group": "barba-go-industries"
+        }
+      ]
+    },
+    {
+      "id": "shawter",
+      "slug": "shawter",
+      "name": "Shawter",
+      "mcUuid": "eec95e49-7c60-4076-8fe2-e8f6b5bb1b01",
+      "seasons": ["pirate"],
+      "eventCount": 0,
+      "group": null,
+      "seasonGroups": []
+    },
+    {
+      "id": "sissouille",
+      "slug": "sissouille",
+      "name": "Sissouille",
+      "mcUuid": "efa24e23-a4ac-47ce-9647-c633f30f0de0",
+      "seasons": ["s2"],
+      "eventCount": 0,
+      "group": null,
+      "seasonGroups": []
+    },
+    {
+      "id": "skipium",
+      "slug": "skipium",
+      "name": "Skipium",
+      "mcUuid": "5771a4e8-6ffa-48a3-bf70-5409ad42a976",
+      "seasons": ["pirate"],
+      "eventCount": 0,
+      "group": null,
+      "seasonGroups": []
+    },
+    {
+      "id": "skizuno",
+      "slug": "skizuno",
+      "name": "Skizuno",
+      "mcUuid": "811bd869-b06d-4fba-a61c-beb64097d9ed",
+      "seasons": ["s2", "pirate", "oubliee", "s4", "s5", "s8"],
+      "eventCount": 42,
+      "group": null,
+      "seasonGroups": []
+    },
+    {
+      "id": "skorpio1705",
+      "slug": "skorpio1705",
+      "name": "Skorpio1705",
+      "mcUuid": "6e613a14-1528-450f-afe6-d14ea0c4b0ca",
+      "seasons": ["ultime"],
+      "eventCount": 0,
+      "group": null,
+      "seasonGroups": []
+    },
+    {
+      "id": "sliizetv",
+      "slug": "sliizetv",
+      "name": "SliiZetv",
+      "mcUuid": "2b119540-54b9-40cb-ba97-c617373b2a66",
+      "seasons": ["pirate"],
+      "eventCount": 1,
+      "group": null,
+      "seasonGroups": []
+    },
+    {
+      "id": "slmon22",
+      "slug": "slmon22",
+      "name": "slmon22",
+      "mcUuid": "6bcac222-eb6c-44b3-b5d5-15d4676d9771",
+      "seasons": ["s7", "s8"],
+      "eventCount": 1,
+      "group": null,
+      "seasonGroups": []
+    },
+    {
+      "id": "slurdan",
+      "slug": "slurdan",
+      "name": "Slurdan",
+      "mcUuid": "a79471d4-dab6-498f-9fe2-27d5d7b22269",
+      "seasons": ["pirate"],
+      "eventCount": 0,
+      "group": null,
+      "seasonGroups": []
+    },
+    {
+      "id": "snowskieur",
+      "slug": "snowskieur",
+      "name": "snowskieur",
+      "mcUuid": "0ad0bc14-abdb-4edb-9f12-0ef4836b14c3",
+      "seasons": ["pirate"],
+      "eventCount": 0,
+      "group": null,
+      "seasonGroups": []
+    },
+    {
+      "id": "ssiizz",
+      "slug": "ssiizz",
+      "name": "ssiizz_",
+      "mcUuid": "02a02920-b515-4978-ae5f-b6639b49e160",
+      "seasons": ["s7", "s8", "ultime"],
+      "eventCount": 15,
+      "group": null,
+      "seasonGroups": []
+    },
+    {
+      "id": "supernovaad",
+      "slug": "supernovaad",
+      "name": "SuperNovaad",
+      "mcUuid": "7802b37c-1de5-4257-854d-7c88306ada62",
+      "seasons": [
+        "pirate",
+        "oubliee",
+        "noel",
+        "litorona",
+        "s4",
+        "s5",
+        "s6",
+        "s8"
+      ],
+      "eventCount": 29,
+      "group": null,
+      "seasonGroups": []
+    },
+    {
+      "id": "tacos-3viandes",
+      "slug": "tacos-3viandes",
+      "name": "Tacos_3viandes",
+      "mcUuid": "9820a4fc-0b35-4b6b-bb9d-c6a2cccd1c2d",
+      "seasons": ["s4"],
+      "eventCount": 0,
+      "group": null,
+      "seasonGroups": []
+    },
+    {
+      "id": "tanyuom",
+      "slug": "tanyuom",
+      "name": "tanyuom",
+      "mcUuid": "ed524503-e621-432b-89b7-b490d992096e",
+      "seasons": [
+        "s2",
+        "pirate",
+        "oubliee",
+        "noel",
+        "s4",
+        "s5",
+        "s6",
+        "s7",
+        "s8"
+      ],
+      "eventCount": 27,
+      "group": "confrerie-des-commeres",
+      "seasonGroups": [
+        {
+          "season": "s4",
+          "group": "confrerie-des-commeres"
+        }
+      ]
+    },
+    {
+      "id": "thegrouik",
+      "slug": "thegrouik",
+      "name": "TheGrouik_",
+      "mcUuid": "d19da485-d5c8-4ff4-8d3a-bcc2cd9bf727",
+      "seasons": ["s4"],
+      "eventCount": 1,
+      "group": "les-plus-de-10",
+      "seasonGroups": [
+        {
+          "season": "s4",
+          "group": "les-plus-de-10"
+        }
+      ]
+    },
+    {
+      "id": "theredstonemaker",
+      "slug": "theredstonemaker",
+      "name": "TheRedstoneMaker",
+      "mcUuid": "015ae851-59a9-4799-8aed-6b115218d0a2",
+      "seasons": ["litorona", "s4", "bettermc", "s8", "ultime"],
+      "eventCount": 43,
+      "group": "glyphosate-corp",
+      "seasonGroups": [
+        {
+          "season": "s4",
+          "group": "xilidia"
+        }
+      ]
+    },
+    {
+      "id": "tiirex",
+      "slug": "tiirex",
+      "name": "Tiirex",
+      "mcUuid": "a5e2452a-9eb2-4977-a7f8-0831c2d0ce93",
+      "seasons": [],
+      "eventCount": 0,
+      "group": null,
+      "seasonGroups": []
+    },
+    {
+      "id": "tim-el-ricard-hombre",
+      "slug": "tim-el-ricard-hombre",
+      "name": "Tim el Ricard hombre",
+      "mcUuid": "649e996c-3638-4c64-947c-7009a50db038",
+      "seasons": ["s4"],
+      "eventCount": 1,
+      "group": null,
+      "seasonGroups": []
+    },
+    {
+      "id": "timault",
+      "slug": "timault",
+      "name": "Timault",
+      "mcUuid": "5ddae7c8-e85d-4126-85e5-92e48bbc3e9f",
+      "seasons": [],
+      "eventCount": 0,
+      "group": null,
+      "seasonGroups": []
+    },
+    {
+      "id": "tipego",
+      "slug": "tipego",
+      "name": "Tipego",
+      "mcUuid": "9141e6a7-15ba-44f4-9307-d3d31c2a67d3",
+      "seasons": ["s2"],
+      "eventCount": 0,
+      "group": null,
+      "seasonGroups": []
+    },
+    {
+      "id": "torium",
+      "slug": "torium",
+      "name": "Torium",
+      "mcUuid": "f29fbd56-3743-474d-aba6-3687dc68e5fd",
+      "seasons": ["s2", "pirate", "s8"],
+      "eventCount": 2,
+      "group": null,
+      "seasonGroups": []
+    },
+    {
+      "id": "towatchdaero",
+      "slug": "towatchdaero",
+      "name": "TowatchDaero",
+      "mcUuid": "c2eaca07-69f7-49e6-b2f2-fb01f17992ec",
+      "seasons": ["s4", "bettermc"],
+      "eventCount": 16,
+      "group": "llamadream",
+      "seasonGroups": [
+        {
+          "season": "s4",
+          "group": "llamadream"
+        }
+      ]
+    },
+    {
+      "id": "toxiic90",
+      "slug": "toxiic90",
+      "name": "Toxiic90",
+      "mcUuid": "a8f8c4de-6e9b-4b4c-9316-31d2572641d5",
+      "seasons": ["pirate"],
+      "eventCount": 0,
+      "group": null,
+      "seasonGroups": []
+    },
+    {
+      "id": "tukipoy",
+      "slug": "tukipoy",
+      "name": "Tukipoy",
+      "mcUuid": "011d0df9-35cf-4b2b-94c0-51d29f524603",
+      "seasons": ["s8"],
+      "eventCount": 11,
+      "group": null,
+      "seasonGroups": []
+    },
+    {
+      "id": "tyliano",
+      "slug": "tyliano",
+      "name": "Tyliano",
+      "mcUuid": "cbc36b7f-8377-4902-b5fb-04f24296f6f3",
+      "seasons": ["oubliee"],
+      "eventCount": 0,
+      "group": null,
+      "seasonGroups": []
+    },
+    {
+      "id": "underflau",
+      "slug": "underflau",
+      "name": "UnderFlau",
+      "mcUuid": "fdc1b680-4778-437e-9b39-b17cb9d46df0",
+      "seasons": ["s2", "pirate"],
+      "eventCount": 0,
+      "group": null,
+      "seasonGroups": []
+    },
+    {
+      "id": "undred12",
+      "slug": "undred12",
+      "name": "Undred12",
+      "mcUuid": "b56511c3-eb6a-4862-92bc-8a04eae752ef",
+      "seasons": ["s4"],
+      "eventCount": 4,
+      "group": "crew-lag",
+      "seasonGroups": [
+        {
+          "season": "s4",
+          "group": "xilidia"
+        }
+      ]
+    },
+    {
+      "id": "ursisluvme",
+      "slug": "ursisluvme",
+      "name": "urSisLuvMe",
+      "mcUuid": "ab23f058-4057-4887-bf21-b383d8607b57",
+      "seasons": [],
+      "eventCount": 0,
+      "group": null,
+      "seasonGroups": []
+    },
+    {
+      "id": "vallad",
+      "slug": "vallad",
+      "name": "Vallad",
+      "mcUuid": "c0d25aa0-eeae-4b5a-ba64-8abda79eb963",
+      "seasons": ["s4", "bettermc"],
+      "eventCount": 1,
+      "group": null,
+      "seasonGroups": []
+    },
+    {
+      "id": "vnom",
+      "slug": "vnom",
+      "name": "_VnoM_",
+      "mcUuid": "f5bfeec3-d341-4e54-9621-a2909f025751",
+      "seasons": ["s4"],
+      "eventCount": 0,
+      "group": null,
+      "seasonGroups": []
+    },
+    {
+      "id": "voldufrelon",
+      "slug": "voldufrelon",
+      "name": "Voldufrelon",
+      "mcUuid": "582bf930-5ad4-445f-afa8-7b3a529efaac",
+      "seasons": ["s7", "s8"],
+      "eventCount": 8,
+      "group": null,
+      "seasonGroups": []
+    },
+    {
+      "id": "vxmillennium",
+      "slug": "vxmillennium",
+      "name": "VxMillennium",
+      "mcUuid": "f762b8bf-25a4-4c8b-9d17-00cf388024c1",
+      "seasons": ["s4", "bettermc", "s6"],
+      "eventCount": 16,
+      "group": "team-tardis",
+      "seasonGroups": [
+        {
+          "season": "s4",
+          "group": "team-tardis"
+        },
+        {
+          "season": "bettermc",
+          "group": "team-tardis"
+        }
+      ]
+    },
+    {
+      "id": "wait4",
+      "slug": "wait4",
+      "name": "Wait4",
+      "mcUuid": "011cdb44-2ee2-43b1-b742-d59615e6bdd0",
+      "seasons": ["s8"],
+      "eventCount": 7,
+      "group": null,
+      "seasonGroups": []
+    },
+    {
+      "id": "wehttam1024",
+      "slug": "wehttam1024",
+      "name": "BushiMizo",
+      "mcUuid": "4a21c20b-61e7-4db3-ba2a-1b519e1a04b4",
+      "seasons": ["s4", "bettermc", "s5", "s6", "s8"],
+      "eventCount": 23,
+      "group": "xilidia",
+      "seasonGroups": [
+        {
+          "season": "s4",
+          "group": "xilidia"
+        }
+      ]
+    },
+    {
+      "id": "weller-69",
+      "slug": "weller-69",
+      "name": "Weller_69",
+      "mcUuid": "044086f0-2a25-4e8e-bfcd-36140aeb236e",
+      "seasons": ["s6"],
+      "eventCount": 0,
+      "group": null,
+      "seasonGroups": []
+    },
+    {
+      "id": "whiterod",
+      "slug": "whiterod",
+      "name": "WhiteRod",
+      "mcUuid": "e8f635ad-dfbb-417f-875f-49a365d7621c",
+      "seasons": ["s2", "pirate", "litorona", "s4", "s8"],
+      "eventCount": 17,
+      "group": "trois-exiles",
+      "seasonGroups": [
+        {
+          "season": "s2",
+          "group": "trois-exiles"
+        },
+        {
+          "season": "pirate",
+          "group": "litodieux"
+        }
+      ]
+    },
+    {
+      "id": "willox79",
+      "slug": "willox79",
+      "name": "Willox79",
+      "mcUuid": "8cf362b5-144d-4007-a767-67325ffe7af5",
+      "seasons": [
+        "s2",
+        "pirate",
+        "oubliee",
+        "noel",
+        "litorona",
+        "s4",
+        "bettermc",
+        "s5",
+        "s6",
+        "s7",
+        "s8"
+      ],
+      "eventCount": 53,
+      "group": null,
+      "seasonGroups": []
+    },
+    {
+      "id": "xardt",
+      "slug": "xardt",
+      "name": "Xardt",
+      "mcUuid": "d7f9c05e-2957-40d4-b682-617975903251",
+      "seasons": ["s4"],
+      "eventCount": 2,
+      "group": null,
+      "seasonGroups": []
+    },
+    {
+      "id": "xevilior",
+      "slug": "xevilior",
+      "name": "Xevilior",
+      "mcUuid": "0d851e3e-fff6-4c34-a9b3-ba0e22ea7552",
+      "seasons": ["pirate", "oubliee", "s4", "bettermc", "s5", "s7", "s8"],
+      "eventCount": 35,
+      "group": "litodieux",
+      "seasonGroups": [
+        {
+          "season": "s4",
+          "group": "litodieux"
+        },
+        {
+          "season": "s8",
+          "group": "team-ronron"
+        }
+      ]
+    },
+    {
+      "id": "xwoon",
+      "slug": "xwoon",
+      "name": "xWoon_",
+      "mcUuid": "f9b52aba-5511-46b2-95bb-4bf796d76c6f",
+      "seasons": ["s4"],
+      "eventCount": 0,
+      "group": null,
+      "seasonGroups": []
+    },
+    {
+      "id": "yaaqs",
+      "slug": "yaaqs",
+      "name": "Yaaqs",
+      "mcUuid": "b07b857b-8e51-4fd3-bf73-8d9fa788432d",
+      "seasons": ["s2", "pirate"],
+      "eventCount": 0,
+      "group": null,
+      "seasonGroups": []
+    },
+    {
+      "id": "yartez29",
+      "slug": "yartez29",
+      "name": "Yartez29",
+      "mcUuid": "288987e2-330d-4450-98e8-4aa2a957d6a0",
+      "seasons": ["s8"],
+      "eventCount": 2,
+      "group": null,
+      "seasonGroups": []
+    },
+    {
+      "id": "yeriof",
+      "slug": "yeriof",
+      "name": "yeriof",
+      "mcUuid": "b58ae33a-d4cd-4f54-9d8f-e519b6f0e76e",
+      "seasons": ["s7"],
+      "eventCount": 0,
+      "group": null,
+      "seasonGroups": []
+    },
+    {
+      "id": "yolsivaas",
+      "slug": "yolsivaas",
+      "name": "Yolsivaas",
+      "mcUuid": "7d29028a-5415-45a7-86ef-4f3f4bd3196e",
+      "seasons": ["s2"],
+      "eventCount": 0,
+      "group": null,
+      "seasonGroups": []
+    },
+    {
+      "id": "yorvska",
+      "slug": "yorvska",
+      "name": "Yorvska",
+      "mcUuid": "8013d020-d981-4711-a129-10e0915d288e",
+      "seasons": ["s7", "s8", "ultime"],
+      "eventCount": 23,
+      "group": "sus-society",
+      "seasonGroups": [
+        {
+          "season": "s8",
+          "group": "sus-society"
+        },
+        {
+          "season": "ultime",
+          "group": "sus-society"
+        }
+      ]
+    },
+    {
+      "id": "youplay4me",
+      "slug": "youplay4me",
+      "name": "YouPlay4Me",
+      "mcUuid": "afab8c2c-ab04-40d2-bf75-7c8e9d5b5ec9",
+      "seasons": ["oubliee"],
+      "eventCount": 0,
+      "group": null,
+      "seasonGroups": []
+    },
+    {
+      "id": "zhearyx",
+      "slug": "zhearyx",
+      "name": "ZheaRyX",
+      "mcUuid": "86edd3d5-fdae-448e-94ea-78bea754d3c7",
+      "seasons": ["oubliee"],
+      "eventCount": 2,
+      "group": null,
+      "seasonGroups": []
+    },
+    {
+      "id": "zoaltor12",
+      "slug": "zoaltor12",
+      "name": "Zoaltor12",
+      "mcUuid": "9edd41c0-ce63-4319-a910-881175580abe",
+      "seasons": ["s2", "pirate"],
+      "eventCount": 0,
+      "group": null,
+      "seasonGroups": []
+    },
+    {
+      "id": "zoodiak",
+      "slug": "zoodiak",
+      "name": "Zoodiak",
+      "mcUuid": "73c46b11-a5a5-4634-837f-df8fb08a238c",
+      "seasons": ["s8"],
+      "eventCount": 0,
+      "group": null,
+      "seasonGroups": []
+    },
+    {
+      "id": "zycl0n",
+      "slug": "zycl0n",
+      "name": "Zycl0n",
+      "mcUuid": "54767d39-ac83-4ccb-bf87-4a24e435f6e7",
+      "seasons": ["pirate"],
+      "eventCount": 0,
+      "group": null,
+      "seasonGroups": []
+    }
+  ],
+  "ties": [
+    {
+      "from": "alliance-d-elendil",
+      "to": "litodieux",
+      "type": "allie",
+      "directed": false,
+      "seasons": ["s6", "s7", "s8", "ultime"],
+      "notes": [
+        "Les Litodieux font entrer Litopia dans l’alliance comme serveur ami en mars 2023, puis y annoncent les ouvertures de saison et les events."
+      ]
+    },
+    {
+      "from": "black-stone-industries",
+      "to": "entreprise-steam",
+      "type": "allie",
+      "directed": false,
+      "seasons": ["s4"],
+      "notes": [
+        "Era_Heathers mène les deux entreprises, et RehArk, patron de la poste, dessine avec elle La chaumière du chat noir."
+      ]
+    },
+    {
+      "from": "confrerie-de-la-patoune",
+      "to": "likorp",
+      "type": "filiale",
+      "directed": true,
+      "seasons": ["s8"],
+      "notes": [
+        "La confrérie est une branche de la LiKorp : son sanctuaire se cache à Nouvelle Venise, base de la LiKorp construite par Kirova et Eadenn."
+      ]
+    },
+    {
+      "from": "confrerie-des-commeres",
+      "to": "racailles-corps",
+      "type": "rival",
+      "directed": false,
+      "seasons": ["s4"],
+      "notes": [
+        "La Forge des Commères et la librairie de Racailles Corps se disputent la clientèle des enchantements à coups de baisses de prix pendant l’été 2020."
+      ]
+    },
+    {
+      "from": "crew-lag",
+      "to": "xilidia",
+      "type": "allie",
+      "directed": false,
+      "seasons": ["s4"],
+      "notes": [
+        "Aragorn et Undred sont chargés de la planification de la Principauté de Xilidia et y ouvrent une ambassade."
+      ]
+    },
+    {
+      "from": "culte-de-raptor-jesus",
+      "to": "xilidia",
+      "type": "allie",
+      "directed": false,
+      "seasons": ["s4"],
+      "notes": [
+        "Le 12 octobre 2020, Ixil_ fait de Donnla le Grand électeur chargé de la religion de Xilidia, et le culte tient le monopole religieux de la principauté."
+      ]
+    },
+    {
+      "from": "culte-de-raptor-jesus",
+      "to": "xilidia",
+      "type": "rival",
+      "directed": false,
+      "seasons": ["s4"],
+      "notes": [
+        "À partir de fin octobre 2020, l’église dénonce l’expansionnisme de Xilidia et boycotte ses produits ; la principauté lui retire le monopole religieux en décembre."
+      ]
+    },
+    {
+      "from": "culte-de-raptor-jesus",
+      "to": "culte-du-prince",
+      "type": "rival",
+      "directed": false,
+      "seasons": ["s4"],
+      "notes": [
+        "En décembre 2020, le Culte du Prince prend la place de Raptor Jesus comme religion de Xilidia."
+      ]
+    },
+    {
+      "from": "culte-de-raptor-jesus",
+      "to": "empire-quadrilla",
+      "type": "rival",
+      "directed": false,
+      "seasons": ["s4"],
+      "notes": [
+        "À la proclamation de l’Empire Quadrilla, l’église demande à s’assurer de ses intentions pacifiques : de la méfiance, sans conflit."
+      ]
+    },
+    {
+      "from": "empire-quadrilla",
+      "to": "xilidia",
+      "type": "allie",
+      "directed": false,
+      "seasons": ["s4"],
+      "notes": [
+        "Le soir de la proclamation, Ixil_ reconnaît au nom de Xilidia la souveraineté d’Era sur l’Empire Quadrilla."
+      ]
+    },
+    {
+      "from": "golden-apple",
+      "to": "snce",
+      "type": "allie",
+      "directed": false,
+      "seasons": ["s4"],
+      "notes": [
+        "Deux sociétés de Miette : le Shoglin brade ses livres Agilité des âmes pour accompagner l’ouverture du chemin de la SNCE."
+      ]
+    },
+    {
+      "from": "likorp",
+      "to": "union-litopiste",
+      "type": "ennemi",
+      "directed": false,
+      "seasons": ["s5"],
+      "notes": [
+        "Capitalistes contre communistes : guerre froide de jeu de rôle, trône de l’Union sous le volcan et reddition de Solarius."
+      ]
+    },
+    {
+      "from": "likorp",
+      "to": "union-litopiste",
+      "type": "rival",
+      "directed": false,
+      "seasons": ["s6"],
+      "notes": [
+        "La rivalité ne survit plus qu’en blague, « communiste » contre « likorpiste »."
+      ]
+    },
+    {
+      "from": "likorp",
+      "to": "xilidia",
+      "type": "allie",
+      "directed": false,
+      "seasons": ["s5", "ultime"],
+      "notes": [
+        "Ixil prend la défense de la LiKorp contre le « dictateur Solarius ».",
+        "La principauté renaissante remercie la LiKorp pour son « aimable présent »."
+      ]
+    },
+    {
+      "from": "likorp",
+      "to": "village-de-kirova",
+      "type": "scission",
+      "directed": false,
+      "seasons": ["s7"],
+      "notes": [
+        "Kirova quitte le commerce de la LiKorp pour fonder un village en autarcie."
+      ]
+    },
+    {
+      "from": "likorp",
+      "to": "litodieux",
+      "type": "rival",
+      "directed": false,
+      "seasons": ["s5"],
+      "notes": [
+        "En décembre 2021, les usines privées de la LiKorp divisent le staff, partagé entre libre choix et esprit de partage."
+      ]
+    },
+    {
+      "from": "litodieux",
+      "to": "alliance-d-elendil",
+      "type": "membre-de",
+      "directed": true,
+      "seasons": ["s6", "s7", "s8"],
+      "notes": [
+        "Après un vote de la communauté, les Litodieux font entrer Litopia dans l’Alliance d’Elendil comme serveur ami en mars 2023."
+      ]
+    },
+    {
+      "from": "litodieux",
+      "to": "union-litopiste",
+      "type": "allie",
+      "directed": false,
+      "seasons": ["noel", "s5", "s6"],
+      "notes": [
+        "L’Union Litopiste suit Solarius et l’idéal de partage de la saison de Noël ; en Saison 6, les annonces du staff se signent « Ici la commune »."
+      ]
+    },
+    {
+      "from": "litodieux",
+      "to": "litopiacommunity",
+      "type": "filiale",
+      "directed": false,
+      "seasons": ["s4"],
+      "notes": [
+        "Solarius crée en juin 2021 l’organisation GitHub du site et y invite des membres du staff."
+      ]
+    },
+    {
+      "from": "llamadream",
+      "to": "tribunal-de-litopia",
+      "type": "ennemi",
+      "directed": false,
+      "seasons": ["s4"],
+      "notes": [
+        "Le Tribunal de Litopia poursuit LlamaDream™ dans le premier procès de jeu de rôle du serveur, faute de marquage CL sur Rocco."
+      ]
+    },
+    {
+      "from": "royaume-de-l-amogus",
+      "to": "sus-society",
+      "type": "successeur",
+      "directed": false,
+      "seasons": ["s8"],
+      "notes": [
+        "À la rentrée 2024, les joueurs du Royaume de l’AMOGUS ouvrent leurs commerces au spawn sous le nom de SuS Society, qui prend la suite du royaume."
+      ]
+    },
+    {
+      "from": "royaume-de-la-montagne",
+      "to": "xilidia",
+      "type": "ennemi",
+      "directed": false,
+      "seasons": ["s4"],
+      "notes": [
+        "Ixil déclare la guerre à la Montagne après la mort du golem Daniel ; la Montagne refuse les excuses du prince, puis la rivalité se poursuit en farces malgré une ambassade."
+      ]
+    },
+    {
+      "from": "likorp",
+      "to": "royaume-de-la-montagne",
+      "type": "filiale",
+      "directed": true,
+      "seasons": ["s4"],
+      "notes": [
+        "Kirova fonde la Litopian ImproV Corporation au lendemain de l’achèvement de la Montagne, qui en est la première base."
+      ]
+    },
+    {
+      "from": "sus-society",
+      "to": "royaume-de-l-amogus",
+      "type": "filiale",
+      "directed": false,
+      "seasons": ["s8"],
+      "notes": [
+        "La SuS Society est la branche commerciale du Royaume de l’AMOGUS : mêmes joueurs, même thème Among Us, et le royaume continue d’exister pendant qu’elle tient ses boutiques."
+      ]
+    },
+    {
+      "from": "union-litopiste",
+      "to": "xilidia",
+      "type": "rival",
+      "directed": false,
+      "seasons": ["s5"],
+      "notes": [
+        "En janvier 2022, Ixil_ dénonce le « Dicatateur Solarius » et ses partisans défendent le régime : une joute de jeu de rôle."
+      ]
+    },
+    {
+      "from": "village-de-kirova",
+      "to": "confrerie-de-la-patoune",
+      "type": "successeur",
+      "directed": false,
+      "seasons": ["s8"],
+      "notes": [
+        "À la Saison 8, Kirova et Eadenn quittent le Village pour Nouvelle Venise, où Kirova fonde la Confrérie de la Patoune."
+      ]
+    },
+    {
+      "from": "culte-du-prince",
+      "to": "xilidia",
+      "type": "filiale",
+      "directed": true,
+      "seasons": ["s4"],
+      "notes": [
+        "Le culte du Prince est le culte d’État proclamé par Xilidia en décembre 2020."
+      ]
+    },
+    {
+      "from": "likorp",
+      "to": "litodieux",
+      "type": "allie",
+      "directed": false,
+      "seasons": ["s6", "s7"],
+      "notes": ["Kardi_ et Kirova51 rejoignent les Litodieux pour la Saison 7."]
+    },
+    {
+      "from": "likorp",
+      "to": "sus-society",
+      "type": "allie",
+      "directed": false,
+      "seasons": ["ultime"],
+      "notes": ["Yorvska, premier client."]
+    }
+  ]
+}

@@ -1,0 +1,111 @@
+@use "src/app/archive/factions/group-types" as group-types;
+@use "src/app/archive/surfaces" as surfaces;
+
+:host {
+  display: block;
+
+  // Up to the edges of the panel
+  @media screen and (max-width: 750px) {
+    --type-filter-beyond: 1rem;
+  }
+}
+
+.sentence {
+  margin: 1rem 0;
+  color: var(--litopia-text-soft);
+}
+
+.players {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+li {
+  @include group-types.colors;
+  @include surfaces.soft-card;
+  @include surfaces.lifted-on-hover;
+
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  position: relative;
+  box-sizing: border-box;
+  min-height: 44px;
+  max-width: 100%;
+  padding: 0.3rem 0.7rem 0.3rem 0.4rem;
+  font-size: 0.9rem;
+  letter-spacing: 0;
+  line-height: 1.25;
+
+  // The side of the player
+  &[data-type] {
+    border-left: 4px solid var(--type-color);
+  }
+
+  &.folded {
+    display: none;
+  }
+}
+
+app-player-head {
+  flex: 0 0 1.75rem;
+  height: 1.75rem;
+  font-size: 0.8rem;
+}
+
+.names {
+  display: grid;
+  min-width: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+// Above the link of the player, that covers the card
+.group {
+  position: relative;
+  z-index: 1;
+  font-size: 0.8rem;
+  font-weight: 400;
+}
+
+button {
+  @include surfaces.pill-button;
+
+  margin-top: 1rem;
+}
+
+@media screen and (max-width: 750px) {
+  .players {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  li {
+    gap: 0.35rem;
+    padding: 0.25rem 0.2rem 0.25rem 0.3rem;
+    // So that the longest names, of 16 letters, hold on one line
+    font-size: 0.74rem;
+    letter-spacing: -0.02em;
+
+    &.folded-on-phone {
+      display: none;
+    }
+  }
+
+  app-player-head {
+    flex-basis: 1.35rem;
+    height: 1.35rem;
+  }
+
+  .names {
+    font-weight: 500;
+  }
+
+  .group {
+    font-size: 0.75rem;
+  }
+}
