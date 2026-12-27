@@ -2,7 +2,14 @@
   Et aussi <app-badge>{{ counted(count(), "événement") }}</app-badge>
 </h3>
 @if (events(); as events) {
-  <app-event-list compact [events]="events" [max]="maxEvents" />
+  @if (months().length > 0) {
+    <app-activity-chart [months]="months()" [(month)]="month" />
+  }
+  @if (monthEvents(); as events) {
+    <app-event-list compact [events]="events" />
+  } @else {
+    <app-event-list compact [events]="events" [max]="maxEvents" />
+  }
 } @else if (loading()) {
   <p>Chargement…</p>
 } @else {

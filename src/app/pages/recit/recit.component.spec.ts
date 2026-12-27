@@ -84,6 +84,33 @@ describe('la page du récit', () => {
     expect(page.querySelector('section#s4')).not.toBeNull();
   });
 
+  it('dessine dix ans de collines, qui mènent chacune à sa saison', async () => {
+    const { harness, page } = await render(chronicles);
+    const hills =
+      page.querySelectorAll<HTMLButtonElement>('app-terrain button');
+
+    expect(hills.length).toBe(14);
+    expect(hills[7].textContent).toContain('Saison 4 : 206 événements');
+    // One of the pictures of the seasons, another one every day
+    expect(
+      page.querySelectorAll('.opening.banner app-banner-image').length,
+    ).toBe(1);
+
+    hills[7].click();
+    await settle(harness);
+    expect(TestBed.inject(Router).url).toBe('/chroniques/recit#s4');
+  });
+
+  it('propose la suite en bas de la page', async () => {
+    const { page } = await render(storyOf(chapterOf('s4')));
+    const ways = [...page.querySelectorAll('app-keep-exploring a')];
+    expect(ways.map((way) => way.getAttribute('href'))).toEqual([
+      '/lieux',
+      '/groupes',
+      '/membres',
+    ]);
+  });
+
   it('ouvre un chapitre sur son image, et mène à la fiche de la saison', async () => {
     const { page } = await render(storyOf(chapterOf('s4')));
 
@@ -92,7 +119,9 @@ describe('la page du récit', () => {
       'Chapitre 8 · 2020-2021',
     ]);
     expect(
-      page.querySelector('app-banner-image a')!.getAttribute('href'),
+      page
+        .querySelector('app-chapter app-banner-image a')!
+        .getAttribute('href'),
     ).toContain(chapterOf('s4').image!.src);
     const more = page.querySelector('.more a')!;
     expect(more.textContent).toContain('Ouvrir la fiche de la saison 4');
@@ -112,9 +141,9 @@ describe('la page du récit', () => {
 
   it('ne charge d’avance que l’image du premier chapitre', async () => {
     const { page } = await render(chronicles);
-    const loading = [...page.querySelectorAll('app-banner-image')].map(
-      (banner) => banner.querySelector('img')!.getAttribute('loading'),
-    );
+    const loading = [
+      ...page.querySelectorAll('app-chapter app-banner-image'),
+    ].map((banner) => banner.querySelector('img')!.getAttribute('loading'));
     expect(loading).toEqual([null, ...Array(13).fill('lazy')]);
   });
 
@@ -135,7 +164,7 @@ describe('la page du récit', () => {
     expect(page.querySelector('.cover .lead')!.textContent).toContain(
       poor.description.slice(0, 20),
     );
-    expect(page.querySelector('app-banner-image')).toBeNull();
+    expect(page.querySelector('app-chapter app-banner-image')).toBeNull();
     expect(page.querySelector('.moments, figure')).toBeNull();
     expect(page.querySelector('app-chapter-events')).toBeNull();
   });
@@ -159,6 +188,15 @@ describe('les niveaux du récit', () => {
     seasonRequests()[0].flush(SEASONS.rich);
     await settle(harness);
     expect(page.querySelectorAll('.timeline li').length).toBe(17);
+    // A month of the chart shows all its events, whatever their level
+    const july = page.querySelector<HTMLButtonElement>(
+      'app-chapter-events [aria-label^="Juillet 2020"]',
+    )!;
+    july.click();
+    harness.detectChanges();
+    expect(page.querySelectorAll('.timeline li').length).toBe(41);
+    july.click();
+    harness.detectChanges();
     expect(page.querySelector('app-chapter-events details')).toBeNull();
 
     // The same view holds the other level

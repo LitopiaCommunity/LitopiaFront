@@ -3,11 +3,15 @@ import {
   Cover,
   EventCard,
   Media,
+  PlaceSeason,
   SeasonStartPrecision,
 } from '../../apis/archive-api';
 import { seasonPeriod, seasonYears } from '../../archive/dates';
 import { capitalized, counted } from '../../archive/french-text';
+import { ofTheDay } from '../../archive/components/anecdote-card/anecdotes';
+import { Hill } from '../../archive/components/terrain/terrain.component';
 import { countAt, Level, LEVELS } from '../../archive/level';
+import { SEASON_COLORS } from '../../archive/season-colors';
 
 /** A chapter about a season, that always has a beginning. A creative server has none. */
 export interface SeasonChapter extends Chapter {
@@ -68,6 +72,27 @@ export function chapterFigures(chapter: Chapter): string {
     .filter(([count]) => count > 0)
     .map((figure) => counted(...figure).replace(' ', '\u00a0'))
     .join(' · ');
+}
+
+/** The picture of each season. The one of another season opens the page every day. */
+export function coversOf(chapters: readonly SeasonChapter[]): Media[] {
+  const covers = chapters.flatMap(({ id, image }) =>
+    image ? [coverMedia(id, image)] : [],
+  );
+  const opening = ofTheDay(covers);
+  return opening
+    ? [opening, ...covers.filter((cover) => cover !== opening)]
+    : [];
+}
+
+/** The ground under it: ten years, a hill per season, as high as what the archive tells of it. */
+export function hillsOf(chapters: readonly SeasonChapter[]): Hill[] {
+  return chapters.map(({ id, shortName, eventCount }) => ({
+    id,
+    label: shortName,
+    events: { length: eventCount },
+    color: SEASON_COLORS[id as PlaceSeason],
+  }));
 }
 
 /** Above this number of moments, their list leaves room for a second picture. */

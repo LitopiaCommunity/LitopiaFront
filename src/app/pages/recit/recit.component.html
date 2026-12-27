@@ -1,10 +1,17 @@
 @if (story(); as story) {
   <app-fiche-layout
+    [banner]="story.covers"
     [title]="title"
     [subtitle]="story.subtitle"
     [trail]="trail"
     [lead]="lead"
   >
+    <app-terrain
+      ficheGround
+      seed="recit"
+      [months]="story.hills"
+      (chosen)="goTo($event)"
+    />
     <app-level-switch
       ficheIntro
       [level]="level()"
@@ -19,6 +26,7 @@
         }
       </div>
     </div>
+    <app-keep-exploring [current]="trail[0].path" />
   </app-fiche-layout>
 } @else {
   <app-fiche-fallback [status]="page().status" />
