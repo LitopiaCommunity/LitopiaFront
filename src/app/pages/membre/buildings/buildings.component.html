@@ -1,4 +1,6 @@
-@if (pictured().length > 0) {
+@if (isFan()) {
+  <app-place-fan [places]="pictured()" />
+} @else if (pictured().length > 0) {
   <ul>
     @for (place of pictured(); track place.id) {
       <li>

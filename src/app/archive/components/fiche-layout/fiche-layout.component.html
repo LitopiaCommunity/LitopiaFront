@@ -41,6 +41,8 @@
   }
 </div>
 
+<ng-content select="[ficheHeadline]" />
+
 <article [class.wide]="isWide()">
   <div class="intro">
     @if (!banner()) {

@@ -1,6 +1,6 @@
 <ul>
   @for (item of groups(); track item.group.id) {
-    <li>
+    <li appReveal [revealOrder]="$index % 3">
       <p class="type">{{ groupType(item.group.kind).label }}</p>
       <app-fiche-link class="stretched" [fiche]="item.group" />
       @for (part of item.parts; track $index) {

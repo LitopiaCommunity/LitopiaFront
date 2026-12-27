@@ -30,6 +30,7 @@ import { TerrainComponent } from '../terrain/terrain.component';
  * The frame of every page of the archive. It takes, between its tags:
  * - `ficheGround`: a terrain that tells something, in the place of the one under the picture;
  * - `ficheBanner`: what replaces the picture that opens the page;
+ * - `ficheHeadline`: what the page says first, in large, between its opening and its introduction;
  * - `ficheIntro`: what follows the first words of the fiche;
  * - `ficheImage`: the main image, at the top of the infobox;
  * - `ficheInfobox`: the infobox, on the right (under the introduction on a phone);

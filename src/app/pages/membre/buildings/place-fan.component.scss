@@ -1,0 +1,27 @@
+:host {
+  margin-bottom: 1.25rem;
+}
+
+a {
+  cursor: pointer;
+  text-decoration: none;
+}
+
+img {
+  height: 100%;
+  object-fit: cover;
+}
+
+// Its veil covers the whole picture, once open
+@media screen and (min-width: 751px) {
+  .caption {
+    box-sizing: border-box;
+    width: max(100%, 23rem);
+  }
+}
+
+strong {
+  display: block;
+  font-size: 1.05rem;
+  font-weight: 600;
+}

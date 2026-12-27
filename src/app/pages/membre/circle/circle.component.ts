@@ -5,6 +5,7 @@ import { PlayerHeadComponent } from '../../../archive/components/player-head/pla
 import { injectUnfold } from '../../../archive/components/unfold';
 import { typeset } from '../../../archive/french-text';
 import { PLAYER_LINKS } from '../../../archive/labels';
+import { RevealDirective } from '../../../motion/reveal.directive';
 import { CircleGroup } from '../circle';
 
 /** Above this number of links, only the first ones of each type are shown. */
@@ -14,7 +15,12 @@ const MAX_BY_TYPE = 4;
 /** The players around a player, with what links them. */
 @Component({
   selector: 'app-member-circle',
-  imports: [BadgeComponent, FicheLinkComponent, PlayerHeadComponent],
+  imports: [
+    BadgeComponent,
+    FicheLinkComponent,
+    PlayerHeadComponent,
+    RevealDirective,
+  ],
   templateUrl: './circle.component.html',
   styleUrl: './circle.component.scss',
 })

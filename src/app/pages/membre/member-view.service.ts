@@ -1,12 +1,18 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { catchError, map, Observable, of, switchMap, throwError } from 'rxjs';
-import { ArchivePubliqueService, PlayerPage } from '../../apis/archive-api';
+import {
+  ArchivePubliqueService,
+  EventCard,
+  PlayerPage,
+} from '../../apis/archive-api';
 import { siteDate } from '../../archive/dates';
+import { anecdotesOf } from '../../archive/components/anecdote-card/anecdotes';
 import { isShownAt } from '../../archive/level';
 import { theWorld } from '../../archive/labels';
 import { freshRequest } from '../../utils/fresh-request';
 import { injectTransferred } from '../../utils/transferred';
+import { greatMoments } from './great-moments';
 import {
   publicProfile,
   SiteProfile,
@@ -14,6 +20,8 @@ import {
 } from './site-profile.service';
 
 const MANY_EVENTS = 100;
+/** The small stories that such a player keeps: enough for the die to go on for a while. */
+const MAX_STORIES = 12;
 
 /** All that is known about a member: his fiche in the archive, and his profile on the site. */
 export interface MemberView {
@@ -110,19 +118,29 @@ function accountsOf({ player }: PlayerPage): string[] {
 
 /**
  * The page is sent with its view: what it does not show would only make it heavier. The minor events of
- * a player who has hundreds of them lose the few words that only their preview says.
+ * a player who has hundreds of them lose the few words that only their preview says, but for some stories.
  */
 function withoutUnusedFacts(page: PlayerPage): PlayerPage {
   const isHeavy = page.events.length > MANY_EVENTS;
+  const stories = isHeavy ? someStories(page.events) : [];
   return {
     ...page,
     player: { ...page.player, stats: [] },
     events: page.events.map((event) =>
-      isHeavy && !isShownAt('detaille', event)
+      isHeavy && !isShownAt('detaille', event) && !stories.includes(event)
         ? { ...event, summary: null }
         : event,
     ),
   };
+}
+
+/** From the first years to the last ones. */
+function someStories(events: readonly EventCard[]): EventCard[] {
+  const stories = anecdotesOf(events, greatMoments(events));
+  const step = Math.max(1, stories.length / MAX_STORIES);
+  return stories.filter(
+    (_, index) => Math.floor(index / step) !== Math.floor((index - 1) / step),
+  );
 }
 
 function pageOfProfile(profile: SiteProfile): PlayerPage {

@@ -1,0 +1,199 @@
+@use "src/app/archive/surfaces" as surfaces;
+@use "src/app/motion/motion" as motion;
+
+:host {
+  @include surfaces.panel;
+
+  // The colour of the season, that can also be read as a text
+  --ink: color-mix(
+    in srgb,
+    var(--season-color, var(--litopia-primary)) 45%,
+    var(--litopia-text)
+  );
+
+  display: block;
+  box-sizing: border-box;
+  width: calc(100% - 2rem);
+  max-width: 1168px;
+  margin: 1.25rem auto 0;
+  overflow: hidden;
+  background: linear-gradient(
+      100deg,
+      color-mix(in srgb, var(--season-color, transparent) 26%, transparent),
+      transparent 75%
+    )
+    var(--litopia-card);
+}
+
+p {
+  margin: 0;
+  font-size: 1.35rem;
+  line-height: 1.5;
+  text-wrap: balance;
+}
+
+strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.tenure {
+  padding: 1.25rem 1.5rem;
+
+  .length {
+    font-size: 2.6rem;
+    line-height: 1.1;
+    white-space: nowrap;
+  }
+}
+
+.years {
+  display: flex;
+  gap: 4px;
+  margin-top: 0.9rem;
+}
+
+.year {
+  display: block;
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 12rem;
+  color: var(--litopia-text-soft);
+  font-size: 0.7rem;
+  letter-spacing: 0;
+  line-height: 1.4;
+  text-align: center;
+}
+
+.block {
+  display: block;
+  box-sizing: border-box;
+  height: 1.6rem;
+  margin-bottom: 0.25rem;
+  // Light on the top and the left, like a block in an inventory
+  border: 3px solid;
+  border-color: rgb(255 255 255 / 40%) rgb(0 0 0 / 25%) rgb(0 0 0 / 25%)
+    rgb(255 255 255 / 40%);
+  background-color: var(--season-color);
+
+  .silent & {
+    border: 2px dashed var(--litopia-outline);
+    background: none;
+  }
+}
+
+// One year after the other, they are put down
+@include motion.allowed {
+  .block {
+    animation: put-down var(--motion-base) var(--motion-settle) backwards;
+    animation-delay: calc(var(--order) * var(--motion-step));
+  }
+}
+
+@keyframes put-down {
+  from {
+    opacity: 0;
+    transform: translateY(-1.25rem);
+  }
+}
+
+ul {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  .tenure + & {
+    border-top: 1px solid var(--litopia-divider);
+  }
+}
+
+li {
+  flex: 1 1 8rem;
+}
+
+a {
+  display: block;
+  position: relative;
+  padding: 1rem 0.5rem 1.1rem;
+  color: var(--litopia-text);
+  font-size: 0.95rem;
+  line-height: 1.3;
+  text-align: center;
+  text-decoration: none;
+
+  strong {
+    display: block;
+    font-size: 2.9rem;
+    line-height: 1.1;
+    transition: transform var(--motion-fast) var(--motion-ease);
+  }
+
+  &:hover,
+  &:focus-visible {
+    background-color: color-mix(
+      in srgb,
+      var(--season-color, var(--litopia-primary)) 16%,
+      transparent
+    );
+
+    strong {
+      transform: translateY(-3px);
+    }
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--litopia-text);
+    outline-offset: -4px;
+  }
+}
+
+@media screen and (max-width: 1100px) {
+  a strong {
+    font-size: 2.3rem;
+  }
+
+  li {
+    flex-basis: 6.5rem;
+  }
+}
+
+@media screen and (max-width: 750px) {
+  :host {
+    margin-top: 1rem;
+  }
+
+  .tenure {
+    padding: 1rem;
+
+    .length {
+      font-size: 2.2rem;
+    }
+  }
+
+  p {
+    font-size: 1.15rem;
+  }
+
+  .years {
+    gap: 3px;
+  }
+
+  .year {
+    font-size: 0.6rem;
+  }
+
+  li {
+    flex-basis: 30%;
+  }
+
+  a {
+    padding: 0.75rem 0.25rem;
+    font-size: 0.85rem;
+
+    strong {
+      font-size: 2rem;
+    }
+  }
+}

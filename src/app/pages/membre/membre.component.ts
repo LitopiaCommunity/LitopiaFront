@@ -18,6 +18,8 @@ import {
 } from 'rxjs';
 import { FicheRef, Media, PlayerPage } from '../../apis/archive-api';
 import { foundView, injectFichePage } from '../../archive/archive-page';
+import { AnecdoteCardComponent } from '../../archive/components/anecdote-card/anecdote-card.component';
+import { anecdotesOf } from '../../archive/components/anecdote-card/anecdotes';
 import { CitedInComponent } from '../../archive/components/cited-in/cited-in.component';
 import { EventListComponent } from '../../archive/components/event-list/event-list.component';
 import { FicheFallbackComponent } from '../../archive/components/fiche-fallback/fiche-fallback.component';
@@ -38,7 +40,7 @@ import { hasPlayerFacts, playerSentence } from '../../archive/fact-sentence';
 import { playerSeo } from '../../archive/fiche-seo';
 import { galleryOf } from '../../archive/gallery-order';
 import { formatNumber } from '../../archive/french-text';
-import { Level, levelCountsOf } from '../../archive/level';
+import { countAt, Level, levelCountsOf } from '../../archive/level';
 import { refsOf, refTable } from '../../archive/refs';
 import { timelineOpening } from '../../archive/timeline';
 import { playerTrail } from '../../archive/trail';
@@ -55,6 +57,7 @@ import { circleOf } from './circle';
 import { CircleComponent } from './circle/circle.component';
 import { greatMoments } from './great-moments';
 import { GroupsComponent } from './groups/groups.component';
+import { HeadlineComponent } from './headline/headline.component';
 import { MemberBannerComponent } from './member-banner/member-banner.component';
 import {
   candidatureSentence,
@@ -64,23 +67,27 @@ import {
 import { playerGroups } from './memberships';
 import {
   hasDetails,
+  hasSeasonChart,
   mainSeason,
   playedSeasonRows,
   totalHours,
 } from './played-seasons';
+import { SeasonChartComponent } from './season-chart/season-chart.component';
 import { SeasonsComponent } from './seasons/seasons.component';
 import { SiteProfile } from './site-profile.service';
+import { recordYear, tenureOf } from './tenure';
 
 /** With fewer events, the candidature comes first for those who can read it. */
 const WELL_KNOWN_FROM = 3;
 
 /**
- * The page of a player: his skin in front of one of his pictures, who he is, his seasons, his great
+ * The page of a player: his skin in front of one of his pictures, his numbers, who he is, his seasons, his great
  * moments, the players around him, what he built, and the candidature with which he arrived.
  */
 @Component({
   selector: 'app-membre',
   imports: [
+    AnecdoteCardComponent,
     BuildingsComponent,
     CandidatureComponent,
     CircleComponent,
@@ -91,11 +98,13 @@ const WELL_KNOWN_FROM = 3;
     FicheSectionComponent,
     GalleryComponent,
     GroupsComponent,
+    HeadlineComponent,
     InfoboxComponent,
     LevelSwitchComponent,
     MemberBannerComponent,
     MomentListComponent,
     RichTextComponent,
+    SeasonChartComponent,
     SeasonsComponent,
   ],
   templateUrl: './membre.component.html',
@@ -160,6 +169,12 @@ export class MembreComponent {
     return view && { ...view, ...ficheOf(view.page) };
   });
 
+  /** At most one: a list, so that the page of another player is a new one. */
+  readonly fiches = computed(() => {
+    const fiche = this.fiche();
+    return fiche ? [fiche] : [];
+  });
+
   /** Apart: a new profile must not close what the visitor has unfolded. */
   readonly siteFiche = computed(() => {
     const profile = this.profile();
@@ -193,11 +208,14 @@ export class MembreComponent {
 function ficheOf(page: PlayerPage) {
   const { player, events } = page;
   const refs = refTable(page.refs);
-  const seasons = playedSeasonRows(player, refs);
+  const seasons = playedSeasonRows(player, refs, events);
   const moments = greatMoments(events);
   const opening = timelineOpening(events, moments);
   // A name alone is not worth a section: the infobox gives it
-  const hasSeasonDetails = seasons.some(hasDetails);
+  const hasChart = hasSeasonChart(seasons);
+  const hasSeasonSection = hasChart || seasons.some(hasDetails);
+  const levelCounts = levelCountsOf(events);
+  const essentialCount = countAt('essentiel', levelCounts);
   const places = {
     built: refsOf(page.built, refs),
     lived: refsOf(page.lived, refs),
@@ -219,19 +237,25 @@ function ficheOf(page: PlayerPage) {
     sentence: hasPlayerFacts(page) ? playerSentence(page) : undefined,
     pictures,
     seasons,
-    hasSeasonDetails,
-    lonelySeasons: hasSeasonDetails ? [] : seasons.map(({ season }) => season),
+    hasSeasonSection,
+    hasSeasonChart: hasChart,
+    record: recordYear(events),
+    lonelySeasons: hasSeasonSection ? [] : seasons.map(({ season }) => season),
     mainSeason: mainSeason(seasons),
+    tenure: tenureOf(player, events),
+    essentialCount,
     figures: playerFigures(page, {
-      seasons: hasSeasonDetails ? seasons.length : 0,
+      essentials: essentialCount,
+      seasons: hasSeasonSection ? seasons.length : 0,
       hours: totalHours(seasons),
       images: gallery.length > 0 ? page.mediaCount : 0,
       hasTimeline: opening.timeline.length > 0,
     }),
     isWellKnown: events.length >= WELL_KNOWN_FROM,
     moments,
+    anecdotes: anecdotesOf(events, moments),
     ...opening,
-    levelCounts: levelCountsOf(events),
+    levelCounts,
     circle: circleOf(player.links, refs),
     places,
     hasPlaces: page.built.length + page.lived.length + page.creative.length > 0,
@@ -242,27 +266,30 @@ function ficheOf(page: PlayerPage) {
   };
 }
 
+/** His numbers, without the zeros. */
 function playerFigures(
-  page: PlayerPage,
-  {
-    seasons,
-    hours,
-    images,
-    hasTimeline,
-  }: { seasons: number; hours: number; images: number; hasTimeline: boolean },
+  { events, built, lived, groups }: PlayerPage,
+  known: {
+    essentials: number;
+    seasons: number;
+    hours: number;
+    images: number;
+    hasTimeline: boolean;
+  },
 ): Figure[] {
   return [
-    figure(seasons, 'saison', 'saisons', 'saisons'),
-    figure(hours, 'heure de jeu', 'heures de jeu', 'saisons'),
     figure(
-      page.events.length,
+      events.length,
       'événement',
       'événements',
-      hasTimeline ? 'chronologie' : 'moments',
+      known.hasTimeline ? 'chronologie' : 'moments',
     ),
-    figure(page.built.length, 'lieu bâti', 'lieux bâtis', 'constructions'),
-    figure(page.groups.length, 'groupe', 'groupes', 'groupes'),
-    figure(images, 'image', 'images', 'galerie'),
+    figure(known.seasons, 'saison', 'saisons', 'saisons'),
+    figure(known.essentials, 'temps fort', 'temps forts', 'moments'),
+    figure(built.length + lived.length, 'lieu', 'lieux', 'constructions'),
+    figure(groups.length, 'groupe', 'groupes', 'groupes'),
+    figure(known.images, 'image', 'images', 'galerie'),
+    figure(known.hours, 'heure de jeu', 'heures de jeu', 'saisons'),
   ].filter(({ count }) => count > 0);
 }
 

@@ -1,0 +1,302 @@
+@use "src/app/archive/surfaces" as surfaces;
+
+$above: 10rem;
+$below: 6.5rem;
+$value: 1.4rem;
+
+:host {
+  // The colour of the season, darker or lighter with the theme: it must be seen on the card
+  --bar-ink: 72%;
+
+  display: block;
+}
+
+ol,
+dl,
+p {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  margin-bottom: 0.5rem;
+  color: var(--litopia-text-soft);
+  font-size: 0.85rem;
+}
+
+.key::before {
+  content: "";
+  display: inline-block;
+  width: 0.8rem;
+  height: 0.8rem;
+  margin-right: 0.45rem;
+  background-color: var(--litopia-text-soft);
+  vertical-align: -0.05rem;
+}
+
+.hours-key::before {
+  box-sizing: border-box;
+  border: 2px solid var(--litopia-text-soft);
+  background-color: transparent;
+}
+
+ol {
+  display: flex;
+}
+
+li {
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 9rem;
+
+  --bar-color: color-mix(
+    in srgb,
+    var(--season-color) var(--bar-ink),
+    var(--litopia-text)
+  );
+}
+
+a {
+  display: grid;
+  // The events stand on the ground, the name is written on it, the hours are dug under it
+  grid-template-rows: ($above + $value) auto auto;
+  height: 100%;
+  color: var(--litopia-text);
+  font-size: 0.8rem;
+  letter-spacing: 0;
+  text-align: center;
+  text-decoration: none;
+
+  &:hover {
+    background-color: var(--litopia-step-5);
+
+    .name {
+      text-decoration: underline;
+      text-underline-offset: 0.2em;
+    }
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--litopia-text);
+    outline-offset: 2px;
+  }
+}
+
+.events,
+.hours {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.events {
+  grid-row: 1;
+  justify-content: flex-end;
+}
+
+.value {
+  line-height: $value;
+  font-variant-numeric: tabular-nums;
+}
+
+.events .value {
+  font-weight: 600;
+}
+
+.hours .value {
+  color: var(--litopia-text-soft);
+  font-size: 0.75rem;
+  white-space: nowrap;
+}
+
+.name {
+  display: flex;
+  grid-row: 2;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.6rem;
+  border-top: 3px solid var(--season-color);
+  font-size: 0.72rem;
+  font-weight: 500;
+  line-height: 1.25;
+}
+
+.with-hours .name {
+  border-bottom: 1px solid var(--litopia-divider);
+}
+
+.bar {
+  flex: none;
+  box-sizing: border-box;
+  width: 62%;
+  max-width: 3.25rem;
+}
+
+// A stack of blocks
+.events .bar {
+  height: calc(var(--share) * #{$above});
+  background:
+    repeating-linear-gradient(
+      0deg,
+      transparent 0 9px,
+      rgb(0 0 0 / 22%) 9px 10px
+    ),
+    var(--bar-color);
+  transform-origin: bottom;
+}
+
+// A hole
+.hours {
+  grid-row: 3;
+  height: $below + $value;
+
+  .bar {
+    height: calc(var(--share) * #{$below});
+    border: solid var(--bar-color);
+    border-width: 0 2px 2px;
+    background-color: color-mix(in srgb, var(--season-color) 22%, transparent);
+  }
+}
+
+.record {
+  margin-top: 1rem;
+  font-size: 1.05rem;
+}
+
+.note {
+  margin-top: 0.75rem;
+  color: var(--litopia-text-soft);
+  font-size: 0.85rem;
+}
+
+details {
+  margin-top: 1rem;
+}
+
+summary {
+  @include surfaces.pill-button;
+
+  // The small triangle of Safari
+  &::-webkit-details-marker {
+    display: none;
+  }
+}
+
+dl {
+  margin-top: 0.75rem;
+  font-size: 0.9rem;
+
+  div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1rem;
+    padding: 0.35rem 0;
+  }
+
+  div + div {
+    border-top: 1px solid var(--litopia-divider);
+  }
+}
+
+dt {
+  flex: 0 0 9rem;
+  font-weight: 500;
+}
+
+dd {
+  margin: 0;
+  color: var(--litopia-text-soft);
+}
+
+// Too narrow for fourteen names side by side: a row for each season, its two bars one above the other
+@media screen and (max-width: 1150px) {
+  ol {
+    display: block;
+  }
+
+  li {
+    max-width: none;
+  }
+
+  li + li {
+    border-top: 1px solid var(--litopia-divider);
+  }
+
+  a {
+    grid-template-rows: auto auto;
+    grid-template-columns: 6.25rem minmax(0, 1fr);
+    align-content: center;
+    gap: 2px 0.75rem;
+    box-sizing: border-box;
+    min-height: 48px;
+    padding: 0.4rem 0;
+    text-align: left;
+  }
+
+  .name,
+  .with-hours .name {
+    grid-row: 1 / 3;
+    justify-content: flex-start;
+    min-height: 0;
+    padding-left: 0.5rem;
+    border: 0;
+    border-left: 4px solid var(--season-color);
+    font-size: 0.82rem;
+  }
+
+  .events,
+  .hours {
+    grid-column: 2;
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 0.5rem;
+    height: auto;
+  }
+
+  .events {
+    grid-row: 1;
+  }
+
+  ol:not(.with-hours) .events {
+    grid-row: 1 / 3;
+  }
+
+  .hours {
+    grid-row: 2;
+  }
+
+  .value {
+    line-height: 1.1rem;
+  }
+
+  // The number comes after its bar, in both rows, and keeps its room
+  .events .value {
+    order: 1;
+  }
+
+  .events .bar,
+  .hours .bar {
+    width: calc(var(--share) * (100% - 4rem));
+    max-width: none;
+    height: 12px;
+  }
+
+  .events .bar {
+    background:
+      repeating-linear-gradient(
+        90deg,
+        transparent 0 9px,
+        rgb(0 0 0 / 22%) 9px 10px
+      ),
+      var(--bar-color);
+  }
+
+  .hours .bar {
+    height: 8px;
+    border-width: 1px 2px 1px 0;
+  }
+}

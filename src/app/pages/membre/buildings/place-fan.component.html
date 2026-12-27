@@ -1,0 +1,19 @@
+<ul>
+  @for (place of places(); track place.id) {
+    <li>
+      <a [routerLink]="fichePath('place', place.slug)">
+        <img
+          [src]="archiveFile(place.thumb!)"
+          alt=""
+          loading="lazy"
+          decoding="async"
+          referrerpolicy="no-referrer"
+        />
+        <span class="caption">
+          <strong>{{ typeset(place.name) }}</strong>
+          {{ typeset(refDetail(place)) }}
+        </span>
+      </a>
+    </li>
+  }
+</ul>

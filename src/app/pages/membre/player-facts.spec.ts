@@ -1,4 +1,4 @@
-import { EventCard, Player } from '../../apis/archive-api';
+import { EventCard, Player, SeasonId } from '../../apis/archive-api';
 import { PLAYERS } from '../../../testing/archive/views';
 import { refTable } from '../../archive/refs';
 import {
@@ -9,12 +9,14 @@ import { circleOf } from './circle';
 import { greatMoments } from './great-moments';
 import { playerGroups } from './memberships';
 import {
+  hasSeasonChart,
   hoursLabel,
   mainSeason,
   playedSeasonRows,
   presenceLabel,
   totalHours,
 } from './played-seasons';
+import { recordYear, tenureOf } from './tenure';
 
 const REFS = refTable(PLAYERS.rich.refs);
 const DREIDRO = PLAYERS.rich.player;
@@ -35,7 +37,7 @@ describe('les saisons d’un joueur', () => {
         },
       ],
     };
-    const rows = playedSeasonRows(player, REFS);
+    const rows = playedSeasonRows(player, REFS, PLAYERS.rich.events);
 
     expect(rows.length).toBe(DREIDRO.seasons.length);
     expect(rows[0].hours).toBeCloseTo(600);
@@ -43,10 +45,11 @@ describe('les saisons d’un joueur', () => {
     expect(rows[1]).toMatchObject({ hours: null, firstSeen: null });
     expect(totalHours(rows)).toBe(600);
     expect(mainSeason(rows)).toBe('s4');
+    expect(totalHours([{ ...rows[0], hours: 0.7 }])).toBe(0);
   });
 
   it('sans temps de jeu, ont la dernière pour principale', () => {
-    const rows = playedSeasonRows({ ...DREIDRO, playedSeasons: [] }, REFS);
+    const rows = playedSeasonRows({ ...DREIDRO, playedSeasons: [] }, REFS, []);
     expect(mainSeason(rows)).toBe('ultime');
     expect(mainSeason([])).toBeNull();
   });
@@ -54,6 +57,96 @@ describe('les saisons d’un joueur', () => {
   it('disent les durées simplement', () => {
     expect(hoursLabel(0.4)).toBe('moins d’une heure');
     expect(hoursLabel(41.2)).toBe('41 h');
+  });
+});
+
+describe('le graphique des saisons', () => {
+  const rows = playedSeasonRows(DREIDRO, REFS, PLAYERS.rich.events);
+
+  it('compte tous les événements', () => {
+    const counted = rows.reduce((sum, { eventCount }) => sum + eventCount, 0);
+    expect(counted).toBe(PLAYERS.rich.events.length);
+    expect(hasSeasonChart(rows)).toBe(true);
+  });
+
+  it('demande de quoi comparer', () => {
+    expect(hasSeasonChart(rows.slice(0, 1))).toBe(false);
+    const withoutEvents = rows.map((row) => ({ ...row, eventCount: 0 }));
+    expect(hasSeasonChart(withoutEvents)).toBe(false);
+  });
+});
+
+describe('l’ancienneté d’un joueur', () => {
+  const event = (
+    date: string | null,
+    datePrecision = 'day',
+    season = 's4',
+    endDate: string | null = null,
+  ) => ({ date, datePrecision, season, endDate }) as unknown as EventCard;
+  const nobody = { seasons: [], playedSeasons: [] };
+
+  it('va de sa première à sa dernière trace, avec une virgule', () => {
+    const tenure = tenureOf(nobody, [
+      event('2015-01-01', 'year', 'kraftopia'),
+      event('2020-05-01'),
+      event('2020-06-01'),
+      event('2026-08-05', 'day', 'ultime'),
+      event(null, 'season'),
+    ])!;
+    expect(tenure.since).toBe('2015');
+    expect(tenure.length).toBe('11,6 ans');
+    expect(tenure.years.length).toBe(12);
+    expect(tenure.years[1]).toEqual({
+      year: 2016,
+      eventCount: 0,
+      season: null,
+    });
+    expect(tenure.years[5]).toEqual({
+      year: 2020,
+      eventCount: 2,
+      season: 's4',
+    });
+  });
+
+  it('compte aussi les jours où il a joué', () => {
+    const [played] = DREIDRO.playedSeasons;
+    const player = {
+      seasons: ['s4' as const],
+      playedSeasons: [
+        { ...played, firstSeen: '2020-07-01', lastSeen: '2021-12-31' },
+      ],
+    };
+    expect(tenureOf(player, [event('2020-08-01')])).toMatchObject({
+      since: 'le 1er juillet 2020',
+      length: '1,5 an',
+      isOneSeason: false,
+    });
+  });
+
+  it('ne compte pas en années le temps d’une saison', () => {
+    const oneSeason = { seasons: ['s7' as const], playedSeasons: [] };
+    const events = [event('2023-03-01', 'month'), event('2023-06-01')];
+    expect(tenureOf(oneSeason, events)).toMatchObject({
+      since: 'mars 2023',
+      length: null,
+      isOneSeason: true,
+    });
+    const twoSeasons = { ...oneSeason, seasons: ['s6', 's7'] as SeasonId[] };
+    expect(tenureOf(twoSeasons, events)!.isOneSeason).toBe(false);
+  });
+
+  it('se tait sans aucune date', () => {
+    expect(tenureOf(nobody, [event(null, 'season')])).toBeNull();
+  });
+
+  it('a une année record, s’il y en a une seule', () => {
+    const events = [event('2020-01-01'), event('2021-01-01')];
+    expect(recordYear(events)).toBeNull();
+    expect(recordYear(events.slice(1))).toBeNull();
+    expect(recordYear([...events, event('2021-02-01')])).toEqual({
+      year: 2021,
+      count: 2,
+    });
   });
 });
 

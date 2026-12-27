@@ -101,8 +101,8 @@ describe('la fiche d’un joueur', () => {
 
     expect(texts(page, 'h1')).toEqual(['Dreidro']);
     expect(texts(page, 'h2')).toEqual([
-      'Saisons',
-      'Grands moments',
+      'Ses saisons',
+      'Temps forts',
       'Chronologie',
       'Son cercle',
       'Groupes',
@@ -111,14 +111,34 @@ describe('la fiche d’un joueur', () => {
       'Candidature',
       'Cité dans',
     ]);
-    expect(texts(page, '.figures li')).toEqual([
-      '7 saisons',
-      '905 heures de jeu',
+    expect(texts(page, 'app-member-headline li')).toEqual([
       '100 événements',
-      '26 lieux bâtis',
+      '7 saisons',
+      '7 temps forts',
+      '34 lieux',
       '6 groupes',
       '326 images',
+      '905 heures de jeu',
     ]);
+    expect(texts(page, 'app-member-headline p')[0]).toMatch(
+      /^Dans les archives depuis le 25 août 2020, soit \d(,\d)? ans d’histoire\.$/,
+    );
+    const columns = [
+      ...page.querySelectorAll('app-member-season-chart li a'),
+    ].map((link) => [
+      link.getAttribute('href'),
+      link.getAttribute('aria-label')!.replace(/\s/g, ' '),
+    ]);
+    expect(columns.length).toBe(7);
+    expect(columns[0]).toEqual([
+      '/saisons/s4',
+      'Saison 4 : 32 événements, 591 h de jeu, du 25 août 2020 au 12 mars 2021',
+    ]);
+    expect(texts(page, 'app-member-season-chart .record')).toEqual([
+      'Année record : 2021 (33 événements)',
+    ]);
+    expect(page.querySelector('app-anecdote-card')).not.toBeNull();
+    expect(page.querySelectorAll('app-place-fan li').length).toBe(6);
     // The role of the site is more recent than the one of the archive
     expect(texts(page, 'app-badge')[0]).toBe('Litodieu');
     expect(texts(page, '.subtitle')).toEqual([

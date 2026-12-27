@@ -1,4 +1,4 @@
-import { FicheRef, Player, SeasonId } from '../../apis/archive-api';
+import { EventCard, FicheRef, Player, SeasonId } from '../../apis/archive-api';
 import { formatDate } from '../../archive/dates';
 import { formatNumber } from '../../archive/french-text';
 import { RefTable, refsOf } from '../../archive/refs';
@@ -6,6 +6,7 @@ import { RefTable, refsOf } from '../../archive/refs';
 /** A season of a player, all his accounts together. */
 export interface PlayedSeasonRow {
   season: FicheRef;
+  eventCount: number;
   /** Null when no save of the world tells it. */
   hours: number | null;
   firstSeen: string | null;
@@ -16,12 +17,14 @@ export interface PlayedSeasonRow {
 export function playedSeasonRows(
   { seasons, playedSeasons }: Player,
   refs: RefTable,
+  events: readonly EventCard[],
 ): PlayedSeasonRow[] {
   return refsOf(seasons, refs).map((season) => {
     const played = playedSeasons.filter((entry) => entry.season === season.id);
     const hours = known(played.map(({ playtimeHours }) => playtimeHours));
     return {
       season,
+      eventCount: events.filter((event) => event.season === season.id).length,
       hours: hours.length > 0 ? hours.reduce((sum, time) => sum + time) : null,
       firstSeen:
         known(played.map(({ firstSeen }) => firstSeen)).sort()[0] ?? null,
@@ -38,8 +41,16 @@ export function hasDetails({ hours, firstSeen }: PlayedSeasonRow): boolean {
   return hours !== null || firstSeen !== null;
 }
 
+/** Whether a chart has something to compare: events, and at least two seasons that tell something. */
+export function hasSeasonChart(rows: readonly PlayedSeasonRow[]): boolean {
+  const telling = rows.filter((row) => row.eventCount > 0 || hasDetails(row));
+  return telling.length > 1 && rows.some(({ eventCount }) => eventCount > 0);
+}
+
+/** Zero for less than an hour: it is not worth a large number. */
 export function totalHours(rows: readonly PlayedSeasonRow[]): number {
-  return Math.round(rows.reduce((sum, { hours }) => sum + (hours ?? 0), 0));
+  const total = rows.reduce((sum, { hours }) => sum + (hours ?? 0), 0);
+  return total < 1 ? 0 : Math.round(total);
 }
 
 /** Where he played the most, or else the last one: it gives its colour to the page. */
