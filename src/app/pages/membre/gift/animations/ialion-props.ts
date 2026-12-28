@@ -4,15 +4,21 @@ import type {
   PropModel,
 } from '../../../../characters/animation/prop-model';
 import { moved } from '../../../../characters/animation/toolbox/models';
+import { bellyOf } from './ialion-burp-props';
 
 /** The side of a block of the statue. */
 const BLOCK = 8;
-/** Greys close to each other: the statue must be one, not a chessboard. */
-const STONES = [0x8d8d92, 0x96969b, 0x87878c, 0x929297, 0x9b9b9f] as const;
-const DARK_STONES = [0x66666c, 0x6e6e74, 0x606066] as const;
-const VISOR = 0xd3202b;
-const THROAT = 0x6b1836;
-const GUM = 0xc93f63;
+/** Darks close to each other: the statue must be one, not a chessboard. */
+const STONES = [0x3a3842, 0x403e49, 0x35333d, 0x3d3b46, 0x44414d] as const;
+const DARK_STONES = [0x26242c, 0x2a2831, 0x222027] as const;
+/** The light behind it: without it, one would lose it in the night. */
+const BACKLIGHT = 0x8f7fc4;
+const VISOR = 0x4a0a14;
+const VISOR_FRAME = 0x17090d;
+const GLARE = 0xff8f88;
+/** As black as an oven: only the teeth come out of it. */
+const THROAT = 0x050305;
+const GUM = 0x3a0d1c;
 const TONGUE = 0xff7fa3;
 const IVORY = 0xfff3d2;
 const HAIR = 0x5b3a22;
@@ -21,11 +27,26 @@ const WIDTH = 3 * BLOCK;
 const DEPTH = 2 * BLOCK;
 const SHELL = 3;
 /** The belly, from the feet of the statue: all of it is a mouth. */
-const BELLY = { from: 10, height: 2 * BLOCK };
+export const BELLY = { from: 10, height: 2 * BLOCK };
 
 /** Where the front of the belly turns, at its foot, and where the head turns, at its back. */
 export const JAW_HINGE = { up: BELLY.from, front: DEPTH / 2 };
 export const HEAD_HINGE = { up: BELLY.from + BELLY.height, front: -DEPTH / 2 };
+
+/** A thin edge of light on its outline: it stands behind what it goes around, a little larger. */
+function backlight(
+  x: number,
+  up: number,
+  back: number,
+  [width, height]: readonly [number, number],
+): PropBox {
+  return {
+    at: [x, up, back - 0.3],
+    size: [width + 1.4, height + 0.7, 0.6],
+    colors: [BACKLIGHT],
+    isLit: true,
+  };
+}
 
 /** Block after block, never twice the same grey side by side. */
 function wall(
@@ -81,7 +102,7 @@ function lowerTooth(x: number, up: number, length: number): PropModel {
 }
 
 /**
- * The one of the picture that Abeegillr took: all in stone, a red visor on one side of the face, the bag on the
+ * The one of the picture that Abeegillr took: all in dark stone, a red visor on one side of the face, the bag on the
  * other side. Shut, nothing tells that its belly opens. This part never moves: legs, back, sides and bag.
  */
 export const STATUE: PropModel = [
@@ -90,7 +111,7 @@ export const STATUE: PropModel = [
   {
     at: [0, 6, 0],
     size: [WIDTH - 0.4, 4, DEPTH - 0.4],
-    colors: [STONES[2]],
+    colors: [DARK_STONES[2]],
   },
   {
     at: [0, BELLY.from, (SHELL - DEPTH) / 2],
@@ -120,6 +141,10 @@ export const STATUE: PropModel = [
     },
   ]),
   ...moved(wall({ rows: 2, depth: 10 }, DARK_STONES), [2 * BLOCK - 1, 13, -1]),
+  backlight(-BLOCK, 0, -5.5, [BLOCK, BLOCK]),
+  backlight(BLOCK, 0, -5.5, [BLOCK, BLOCK]),
+  backlight(0, BLOCK, -DEPTH / 2, [WIDTH, BELLY.from + BELLY.height - BLOCK]),
+  backlight(2 * BLOCK - 1, 13, -6, [BLOCK, 2 * BLOCK]),
 ];
 
 /** The whole front of its belly, from its hinge: it falls towards the visitor. */
@@ -154,7 +179,20 @@ export const STATUE_HEAD: PropModel = [
     size: [16.6, 8.4, 3],
     colors: [VISOR],
   },
-  { at: [-7.8, 9.4, DEPTH + 1], size: [5.2, 1.7, 0.6], colors: [0xff9a94] },
+  // Its edge, sunk in the shadow
+  {
+    at: [-3.6, 3.2, DEPTH - 0.6],
+    size: [18.2, 10, 2.4],
+    colors: [VISOR_FRAME],
+  },
+  {
+    at: [-7.8, 9.4, DEPTH + 1],
+    size: [5.2, 1.7, 0.6],
+    colors: [GLARE],
+    isLit: true,
+  },
+  backlight(0, 0, 0, [WIDTH, 2 * BLOCK - 1]),
+  backlight(0, 2 * BLOCK - 1, 2.5, [WIDTH - 5, 2.6]),
   {
     at: [0, -0.4, DEPTH / 2],
     size: [WIDTH - 2 * SHELL - 0.6, 0.6, DEPTH - 2 * SHELL],
@@ -164,6 +202,12 @@ export const STATUE_HEAD: PropModel = [
     upperTooth(x, DEPTH - 5.2, Math.abs(x) > 5 ? 9 : 6.5),
   ),
 ];
+
+/** Swollen with what it swallowed, around the middle of its belly. */
+export const SWOLLEN_BELLY: PropModel = bellyOf(
+  [STONES[0], 0x3e3c47, 0x43414d],
+  BACKLIGHT,
+);
 
 /** One ring of the tongue, around its middle. */
 export const TONGUE_RING: PropModel = [
