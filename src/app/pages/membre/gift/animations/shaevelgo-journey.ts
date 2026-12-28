@@ -1,5 +1,5 @@
 import { progress } from '../../../../characters/animation/keyframes';
-import { clamp } from '../../../../characters/animation/pose';
+import { clamp, mix } from '../../../../characters/animation/pose';
 import type { PropModel } from '../../../../characters/animation/prop-model';
 import type { PropTrack } from '../../../../characters/animation/story';
 import {
@@ -25,6 +25,8 @@ export const FULL_SPEED = 0.35;
 export const BRAKE = 1.3;
 export const STOPPED = 1.58;
 export const MILLION = 2.24;
+/** The counter gets to 999 999 while he brakes. */
+const STALLED = STOPPED - 0.12;
 
 /** The height of the ground. */
 export const GROUND = SLAB.height;
@@ -38,9 +40,9 @@ export const OUT_OF_NETHER = 1.04;
 export const CROSSINGS = [INTO_NETHER, OUT_OF_NETHER] as const;
 
 const SPEED = 130;
-/** The veil of a portal holds him back for a moment, so that the visitor sees him go through. */
-const HOLD_TIME = 0.26;
-const HELD_BACK = 16;
+/** The veil of a portal holds him back a little: he comes at full speed, and the hold of the timing does the rest. */
+const HOLD_TIME = 0.16;
+const HELD_BACK = 8;
 
 /** How much of the road has gone by: it is the road that moves, he stays in front of the visitor. */
 function roadGoneBy(seconds: number): number {
@@ -164,7 +166,7 @@ export function blocksAt(seconds: number): number {
   if (seconds >= MILLION) {
     return 1_000_000;
   }
-  const part = progress(seconds, START, STOPPED - 0.12, 'linear');
+  const part = progress(seconds, START, STALLED, 'linear');
   return Math.floor(10 ** (6 * part ** 0.7)) - 1;
 }
 
@@ -199,13 +201,15 @@ export function counter(gone: number): PropTrack[] {
   // Larger from the million on, never before
   const won = (seconds: number) =>
     progress(seconds, MILLION, MILLION + 0.12, 'snap');
-  const caseAt = (seconds: number) => ({
+  const caseAt = (seconds: number, onScreen: number) => ({
     size:
       COUNTER_SIZE * sizeBetween(seconds, 0, gone) * (1 + 0.1 * won(seconds)),
-    // It shakes as long as it races
+    // It shakes more and more as long as it races, and stalls with a jolt
     y:
       COUNTER_Y +
-      (seconds < STOPPED ? Math.sin(seconds * 95) * 0.35 : 0) +
+      (seconds < STALLED
+        ? Math.sin(onScreen * 95) * mix(0.15, 0.7, seconds / STALLED)
+        : -1.6 * arc(seconds, STALLED, STALLED + 0.1)) +
       won(seconds) * 0.6,
   });
   const strokes = Array.from({ length: DIGITS }, (_, rank) =>
@@ -213,8 +217,8 @@ export function counter(gone: number): PropTrack[] {
       const letter = 'ABCDEFG'[stroke];
       return {
         model,
-        placeAt: (seconds) => {
-          const { size, y } = caseAt(seconds);
+        placeAt: (seconds, onScreen = seconds) => {
+          const { size, y } = caseAt(seconds, onScreen);
           const written = String(blocksAt(seconds)).padStart(DIGITS, ' ');
           const isLit =
             written[rank] !== ' ' &&
@@ -234,8 +238,8 @@ export function counter(gone: number): PropTrack[] {
   return [
     {
       model: COUNTER_CASE,
-      placeAt: (seconds) => ({
-        ...caseAt(seconds),
+      placeAt: (seconds, onScreen = seconds) => ({
+        ...caseAt(seconds, onScreen),
         x: COUNTER_X,
         z: COUNTER_Z,
       }),

@@ -1,3 +1,4 @@
+import { StoryClock } from '../../../../characters/animation/story-clock';
 import {
   itHoldsItsKeyPoses,
   itLeavesTimeToRead,
@@ -30,9 +31,36 @@ describe('Le million de blocs de Shaevelgo', () => {
   itHoldsItsKeyPoses(STORY, [
     'one-is-missing',
     'reads-it',
+    'who-is-it',
     'lifts-the-sign',
     'so-proud',
   ]);
+
+  it('va vite quand il bouge : la course, le freinage et les coups', () => {
+    const { seconds, timing } = STORY.animation;
+    const { beats } = new StoryClock(seconds, timing);
+    const lasting = (name: string) => {
+      const beat = beats.find((one) => one.name === name)!;
+      return beat.holdsFrom - beat.start;
+    };
+    const run = ['meadow', 'nether', 'desert'].map(lasting);
+    expect(run.reduce((sum, one) => sum + one)).toBeLessThan(1.8);
+    expect(lasting('brakes')).toBeLessThan(0.3);
+    expect(lasting('last-step')).toBeLessThan(0.35);
+    expect(lasting('plants-it')).toBeLessThan(0.15);
+    expect(lasting('behind-him')).toBeLessThan(0.2);
+  });
+
+  it('les pèlerins se regardent avant de crier, puis font face', () => {
+    const headsAt = (seconds: number) =>
+      pilgrims({ thud: 3, up: 3.3, gone: 4.4 }).map(
+        ({ poseAt }) => poseAt(seconds)!.head[1],
+      );
+    const [left, right] = headsAt(3.24);
+    expect(left).toBeGreaterThan(0.5);
+    expect(right).toBeLessThan(-0.5);
+    headsAt(3.3).forEach((turn) => expect(turn).toBeCloseTo(0));
+  });
 
   it('laisse dormir les pèlerins pendant les tenues', () => {
     const places = (seconds: number, onScreen: number) =>

@@ -123,9 +123,9 @@ export function portal(crossed: number): PropTrack[] {
     { model: FRAME, placeAt: (seconds) => partOf(seconds, [0, 0, 0]) },
     {
       model: VEIL,
-      placeAt: (seconds) => {
+      placeAt: (seconds, onScreen = seconds) => {
         const place = partOf(seconds, [0, 0, 0]);
-        return place && { ...place, shade: seconds * SWIRL };
+        return place && { ...place, shade: onScreen * SWIRL };
       },
     },
     {

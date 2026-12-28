@@ -59,7 +59,9 @@ const DREIDRO: Pilgrim = {
 const OUTSIDE = { raised: -2.95, open: 0.45 };
 
 const JUMP = 0.3;
-const SPIN = 0.44;
+const SPIN = 0.34;
+/** Before they shout, they look at each other. */
+const GLANCE = 0.16;
 /** Per second of the screen, in radians: they neither freeze nor slow down with the story. */
 const HOPS = 7;
 const WAVES = 11;
@@ -90,7 +92,12 @@ function poseOf(
   /** His head goes up long before he does. */
   const waking = progress(seconds, thud + late, thud + late + 0.12, 'snap');
   const sleeping = 1 - waking;
+  const glance =
+    progress(seconds, first - GLANCE, first - GLANCE + 0.05) -
+    progress(seconds, first - 0.04, first);
   const hop =
+    // The shock of the monument lifts them off the ground
+    arc(seconds, thud, thud + 0.1) * 1.8 +
     arc(seconds, up, cheers) * 2 +
     progress(seconds, cheers, cheers + 0.06) *
       Math.abs(Math.sin(onScreen * HOPS + late * 9)) *
@@ -122,7 +129,7 @@ function poseOf(
     // Asleep, he hides the eyes of his skin, that never shut
     head: [
       sleeping * (0.95 + breath) - waking * 0.1,
-      0,
+      inside.side * 0.75 * glance,
       nod * sleeping + waking * Math.sin(onScreen * 5 + home) * 0.12,
     ],
     rightArm: arm(-1),
