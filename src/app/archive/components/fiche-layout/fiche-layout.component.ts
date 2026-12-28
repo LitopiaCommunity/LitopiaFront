@@ -83,6 +83,8 @@ export class FicheLayoutComponent {
   readonly lead = input<string | null>();
   /** The fact sentence. */
   readonly sentence = input<string>();
+  /** The headline takes the whole window: nobody can reach what is behind it. */
+  readonly isCovered = input(false);
   /** Gives its colour to the page. */
   readonly season = input<PlaceSeason | null>(null);
 

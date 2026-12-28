@@ -1,0 +1,103 @@
+@use "src/app/archive/surfaces" as surfaces;
+@use "src/pixel/pixel" as pixel;
+@use "src/app/motion/motion" as motion;
+
+// Its height never changes: the page keeps that much room under the circles
+:host {
+  @include surfaces.panel;
+
+  --pixel-icon-dot: 1px;
+
+  display: grid;
+  grid-template: 2.75rem 46px / auto minmax(0, 1fr);
+  gap: 0.6rem 0.75rem;
+  box-sizing: border-box;
+  padding: 0.6rem 0.75rem 0.8rem;
+  border-top: 4px solid var(--season-color, var(--litopia-primary));
+  box-shadow: surfaces.$floating-shadow;
+
+  @include motion.allowed {
+    animation: rise var(--motion-base) var(--motion-ease);
+  }
+}
+
+app-archive-image {
+  --image-height: 100%;
+  --image-radius: 0;
+  --type-icon-dot: 1px;
+
+  width: 3.5rem;
+  height: 100%;
+  overflow: hidden;
+  box-shadow: pixel.$block;
+}
+
+.words {
+  align-self: center;
+  min-width: 0;
+}
+
+h2,
+p {
+  overflow: hidden;
+  margin: 0;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+h2 {
+  font-size: 1.05rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+p {
+  color: var(--litopia-text-soft);
+  font-size: 0.85rem;
+  line-height: 1.4;
+}
+
+.ways {
+  display: flex;
+  grid-column: 1 / -1;
+  gap: 0.5rem;
+
+  > * {
+    @include surfaces.pill-button;
+
+    flex: 1 1 0;
+    justify-content: center;
+    gap: 0.4rem;
+    padding: 0 0.4rem 2px;
+    white-space: nowrap;
+
+    &:focus-visible {
+      outline: 3px solid var(--litopia-primary);
+      outline-offset: 2px;
+    }
+  }
+
+  .page {
+    background-color: var(--litopia-primary);
+    // Both primary colours are light
+    color: #181e24;
+
+    &:hover {
+      background-color: var(--litopia-primary);
+      filter: brightness(1.08);
+    }
+  }
+
+  .atlas {
+    flex: none;
+    width: 44px;
+    padding: 0 0 2px;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(var(--motion-distance));
+  }
+}

@@ -5,6 +5,7 @@
     tone="place"
     [trail]="trail"
     [lead]="description"
+    [isCovered]="isWhole()"
   >
     <div ficheBanner class="sky"></div>
     <div
@@ -12,13 +13,32 @@
       class="stage"
       [class.chosen]="chosen()"
       [class.large]="isLarge()"
+      [class.whole]="isWhole()"
+      [class.compact]="isCompact()"
       role="region"
       [attr.aria-label]="title"
       #stage
     >
-      <div class="tools">
+      <div class="tools" [attr.inert]="isIn3d() ? '' : null">
         <nav aria-label="Cercles qui contiennent celui-ci">
-          <ol>
+          @if (isCompact()) {
+            <!-- Not `disabled`: the focus would be lost once among the seasons -->
+            <button
+              type="button"
+              class="up"
+              title="Remonter d’un niveau"
+              [attr.aria-label]="
+                above()?.parent
+                  ? 'Remonter à ' + typeset(above()!.name)
+                  : 'Remonter aux saisons'
+              "
+              [attr.aria-disabled]="above() ? null : 'true'"
+              (click)="goUp()"
+            >
+              <app-pixel-icon name="arrow" />
+            </button>
+          }
+          <ol #way>
             <li>
               <button
                 type="button"
@@ -50,17 +70,31 @@
           >
             Créatif
           </button>
-          <a [routerLink]="listPath()">Voir en liste</a>
+          @if (isCompact()) {
+            <button
+              type="button"
+              class="types"
+              aria-controls="circle-types"
+              [attr.aria-expanded]="isLegendOpen()"
+              (click)="isLegendOpen.set(!isLegendOpen())"
+            >
+              Types
+            </button>
+          }
+          <a [routerLink]="listPath()">{{
+            isCompact() ? "En liste" : "Voir en liste"
+          }}</a>
         </div>
       </div>
 
-      <div class="circles">
+      <div class="circles" [attr.inert]="isIn3d() ? '' : null">
         <app-circle-map
           [tree]="tree"
           [focus]="focus()!"
           [chosen]="chosen()"
           [family]="family()"
           [oneLevel]="isNarrow()"
+          [gestures]="gestures()"
           (picked)="choose($event)"
           (aroundChange)="around.set($event)"
           #map
@@ -73,6 +107,18 @@
             −
           </button>
         </div>
+        <button
+          type="button"
+          class="frame"
+          [title]="isWhole() ? 'Réduire les cercles' : 'Agrandir les cercles'"
+          [attr.aria-label]="
+            isWhole() ? 'Réduire les cercles' : 'Agrandir les cercles'
+          "
+          (click)="toggleWhole()"
+        >
+          <app-pixel-icon [name]="isWhole() ? 'cross' : 'enlarge'" />
+          <span class="word">{{ isWhole() ? "Réduire" : "Agrandir" }}</span>
+        </button>
         <p class="status" role="status">
           @switch (creativeStatus()) {
             @case ("loading") {
@@ -85,7 +131,13 @@
         </p>
       </div>
 
-      <div class="legend" role="group" aria-label="Montrer un type de lieu">
+      <div
+        id="circle-types"
+        class="legend"
+        role="group"
+        aria-label="Montrer un type de lieu"
+        [hidden]="isCompact() && !isLegendOpen()"
+      >
         @for (entry of families; track entry.family) {
           <button
             type="button"
@@ -96,13 +148,28 @@
             {{ entry.label }}
           </button>
         }
+        @if (isCompact()) {
+          <p>En pointillé, l’emplacement ou la carte du lieu sont perdus.</p>
+        }
       </div>
 
-      @if (chosen(); as circle) {
+      @if (isNarrow() && chosen(); as circle) {
+        <app-circle-card
+          [circle]="circle"
+          [has3d]="!!view3d()"
+          [attr.inert]="isIn3d() ? '' : null"
+          (viewAsked)="open3d()"
+        />
+      } @else if (isCompact()) {
+        @if (!above()) {
+          <p class="hint">
+            Un appui entre dans une saison, deux doigts approchent.
+          </p>
+        }
+      } @else if (chosen(); as circle) {
         <app-circle-panel
           [circle]="circle"
           [start]="start()"
-          [isSheet]="isNarrow()"
           [(isLarge)]="wantsLarge"
           (picked)="choose($event)"
           (closed)="close()"
@@ -135,6 +202,27 @@
             </li>
           </ul>
           <a [routerLink]="listsPath">Parcourir les lieux en listes</a>
+        </div>
+      }
+
+      @if (isIn3d() && view3d(); as view) {
+        <div
+          class="in-3d"
+          role="region"
+          [attr.aria-label]="typeset(view.name) + ', en 3D'"
+        >
+          <app-place-map
+            still
+            unnamed
+            immersed
+            [views]="view.views"
+            [name]="view.name"
+            [poster]="view.poster"
+            [type]="view.type"
+            [start]="start3d()"
+            (closed)="close3d()"
+          />
+          <p>{{ typeset(view.name) }}</p>
         </div>
       }
     </div>

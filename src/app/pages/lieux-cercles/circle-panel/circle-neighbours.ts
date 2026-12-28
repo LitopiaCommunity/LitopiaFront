@@ -35,6 +35,11 @@ export function spawnOf({ kind, children }: Circle): Circle | null {
   );
 }
 
+/** The place to show for a circle: itself, or the spawn of a season. */
+export function shownIn(circle: Circle): Circle | null {
+  return circle.place ? circle : spawnOf(circle);
+}
+
 /** Those that hold others, the largest first, then those that have a picture. */
 function mostTellingFirst(circles: readonly Circle[]): Circle[] {
   return [...circles].sort(

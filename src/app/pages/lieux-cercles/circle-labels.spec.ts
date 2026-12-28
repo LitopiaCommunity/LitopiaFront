@@ -69,6 +69,20 @@ describe('les noms sur les cercles', () => {
     ).toBe(true);
   });
 
+  it('nomme sur deux lignes un ensemble trop étroit pour une seule', () => {
+    const edges = [280, 330, 375, 450].flatMap((side) =>
+      labelsOn('s4', { width: side, height: side }).filter(
+        ({ kind }) => kind === 'edge',
+      ),
+    );
+
+    expect(edges.some(({ lines }) => lines.length === 2)).toBe(true);
+    for (const { id, lines } of edges) {
+      expect(lines.length).toBeLessThanOrEqual(2);
+      expect(lines.join(' ')).toBe(byId.get(id)!.name);
+    }
+  });
+
   it('ne montre les images qu’en approchant', () => {
     const frame = { width: 820, height: 560 };
     const kraftopia = viewOf(byId.get('kraftopia')!);

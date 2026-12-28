@@ -1,4 +1,8 @@
-import { CircleGestures, listenToGestures } from './circle-gestures';
+import {
+  CircleGestures,
+  GestureOwner,
+  listenToGestures,
+} from './circle-gestures';
 
 function pointer(type: string, init: PointerEventInit = {}) {
   return new PointerEvent(type, {
@@ -10,12 +14,18 @@ function pointer(type: string, init: PointerEventInit = {}) {
 describe('les gestes sur les cercles', () => {
   let element: HTMLElement;
   let gestures: { [Name in keyof CircleGestures]: ReturnType<typeof vi.fn> };
+  let owner: GestureOwner;
   let stop: () => void;
 
   beforeEach(() => {
     element = document.body.appendChild(document.createElement('div'));
     gestures = { move: vi.fn(), zoom: vi.fn(() => true) };
-    stop = listenToGestures(element, gestures as unknown as CircleGestures);
+    owner = 'shared';
+    stop = listenToGestures(
+      element,
+      gestures as unknown as CircleGestures,
+      () => owner,
+    );
   });
 
   afterEach(() => {
@@ -74,5 +84,27 @@ describe('les gestes sur les cercles', () => {
     element.dispatchEvent(pointer('pointerdown', touch(2, 150)));
     window.dispatchEvent(pointer('pointermove', touch(2, 250)));
     expect(gestures.zoom.mock.calls[0][0]).toBe(2);
+  });
+
+  it('donne tout aux cercles quand ils ont la fenêtre', () => {
+    owner = 'circles';
+    const finger = { pointerId: 1, pointerType: 'touch' };
+    element.dispatchEvent(pointer('pointerdown', { ...finger, clientY: 0 }));
+    window.dispatchEvent(pointer('pointermove', { ...finger, clientY: 40 }));
+    expect(gestures.move).toHaveBeenCalledWith(0, 40);
+
+    // Without a click before, and even at the end of the zoom
+    gestures.zoom.mockReturnValue(false);
+    expect(wheel().defaultPrevented).toBe(true);
+    expect(gestures.zoom).toHaveBeenCalledTimes(1);
+  });
+
+  it('laisse tout à la page quand ils ne sont qu’une image', () => {
+    owner = 'page';
+    element.dispatchEvent(pointer('pointerdown', { clientX: 0 }));
+    window.dispatchEvent(pointer('pointermove', { clientX: 60 }));
+    expect(wheel().defaultPrevented).toBe(false);
+    expect(gestures.move).not.toHaveBeenCalled();
+    expect(gestures.zoom).not.toHaveBeenCalled();
   });
 });

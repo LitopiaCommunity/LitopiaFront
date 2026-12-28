@@ -69,16 +69,14 @@ p {
 }
 
 app-place-map {
+  // Its messages stay above the title
+  --ground-height: 7.25rem;
+
   height: 100%;
   aspect-ratio: auto;
 }
 
-// Its messages stay above the title
-:host(:not(.sheet)) app-place-map {
-  --ground-height: 7.25rem;
-}
-
-:host(:not(.sheet)) .tall-title app-place-map {
+.tall-title app-place-map {
   --ground-height: 9.75rem;
 }
 
@@ -454,130 +452,6 @@ h3 {
   }
 }
 
-// ---------- a sheet at the bottom of the window ----------
-:host(.sheet) {
-  overflow: hidden;
-  // Under the bars of the site, a little of the circles stays in sight
-  max-height: calc(
-    100dvh - var(--header-height) - var(--section-nav-height) - var(
-        --bottom-nav-height
-      ) -
-      2rem
-  );
-  border-top: 4px solid $tint;
-  box-shadow:
-    0 calc(-1 * var(--pixel-dot)) 0 var(--pixel-edge),
-    0 -10px 0 var(--pixel-cast);
-
-  @include motion.allowed {
-    animation: rise var(--motion-base) var(--motion-ease);
-  }
-
-  .scene {
-    flex: none;
-    height: min(16rem, 31dvh);
-
-    &::after {
-      display: none;
-    }
-
-    @include motion.allowed {
-      animation: unroll var(--motion-base) var(--motion-ease);
-    }
-
-    &.bare {
-      height: 8rem;
-    }
-  }
-
-  .body {
-    flex: 0 1 auto;
-    // Its height is the one of what it holds
-    container-type: normal;
-  }
-
-  .text {
-    gap: 1.25rem;
-    padding: 0.25rem 1rem 0.75rem;
-  }
-
-  .words {
-    align-items: stretch;
-  }
-
-  .tiles {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .links {
-    padding-inline: 1rem;
-
-    > * {
-      flex: 1 1 auto;
-      justify-content: center;
-      padding-inline: 0.75rem;
-    }
-  }
-
-  h2 {
-    margin-top: 0.3rem;
-    color: var(--litopia-text);
-    font:
-      600 1.15rem/1.25 "Poppins",
-      sans-serif;
-    text-shadow: none;
-    text-wrap: wrap;
-  }
-}
-
-.handle {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 100%;
-  min-height: 28px;
-  padding: 0;
-  background: none;
-  box-shadow: none;
-  touch-action: none;
-
-  &:hover {
-    background: none;
-  }
-
-  &:active {
-    box-shadow: none;
-    transform: none;
-  }
-
-  &::before {
-    content: "";
-    width: 48px;
-    height: 6px;
-    background-color: color-mix(in srgb, #{$tint} 70%, var(--litopia-text));
-    box-shadow: var(--pixel-outline);
-  }
-}
-
-.head {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: start;
-  gap: 0.75rem;
-
-  app-archive-image {
-    --image-height: 100%;
-
-    width: 5.5rem;
-    height: 4.5rem;
-    box-shadow: pixel.$block;
-  }
-
-  &:has(app-archive-image) {
-    grid-template-columns: auto minmax(0, 1fr) auto;
-  }
-}
-
 @keyframes come-in {
   from {
     opacity: 0;
@@ -599,19 +473,5 @@ h3 {
 
   to {
     clip-path: inset(0);
-  }
-}
-
-@keyframes rise {
-  from {
-    opacity: 0;
-    transform: translateY(40%);
-  }
-}
-
-@keyframes unroll {
-  from {
-    opacity: 0;
-    transform: translateY(24px);
   }
 }

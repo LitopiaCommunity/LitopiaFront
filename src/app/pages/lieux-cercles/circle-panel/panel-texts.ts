@@ -8,9 +8,9 @@ import { placeType } from '../../../archive/labels';
 import { Circle } from '../circle-tree';
 
 export interface PanelLink {
+  /** Of the Atlas: only its drawing on a phone. */
+  icon?: 'map';
   label: string;
-  /** On a phone, beside the first link. */
-  short: string;
   path: string;
   query?: Params;
 }
@@ -55,7 +55,6 @@ export function panelTexts(circle: Circle): PanelTexts {
       links: [
         {
           label: 'Ouvrir sa fiche',
-          short: 'Fiche',
           path: fichePath('place', id),
         },
         ...atlasLinks(circle),
@@ -64,7 +63,6 @@ export function panelTexts(circle: Circle): PanelTexts {
   }
   const listed = {
     label: 'Voir en liste',
-    short: 'Liste',
     path: worldPath(world?.id ?? id),
   };
   const count: PanelFact = {
@@ -103,7 +101,6 @@ export function panelTexts(circle: Circle): PanelTexts {
         ? [
             {
               label: 'Lire la saison',
-              short: 'Saison',
               path: fichePath('season', id),
             },
           ]
@@ -121,8 +118,8 @@ function atlasLinks({ id, world, place }: Circle): PanelLink[] {
   return world?.map && isThere
     ? [
         {
+          icon: 'map' as const,
           label: 'Voir dans l’Atlas',
-          short: 'Atlas',
           path: atlasPath(world.id),
           ...(place && { query: { lieu: id } }),
         },

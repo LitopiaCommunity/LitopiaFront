@@ -20,11 +20,17 @@ a {
   transition: opacity var(--motion-base);
 }
 
+// The link says how its circle is drawn, by these properties. Not by `a:hover circle`: on the circles that the
+// browser adds to those of the server, Chrome does not see that such a rule starts or stops to apply
 circle {
-  stroke: var(--family);
-  stroke-width: 1.5px;
+  stroke: var(--ring, var(--family));
+  stroke-width: var(--ring-width, 1.5px);
   vector-effect: non-scaling-stroke;
-  fill: color-mix(in srgb, var(--family) var(--strength), transparent);
+  fill: color-mix(
+    in srgb,
+    var(--family) calc(var(--strength) + var(--lift, 0%)),
+    transparent
+  );
   transition: fill var(--motion-fast);
 }
 
@@ -41,10 +47,7 @@ circle {
 .world {
   --family: var(--season-color);
   --strength: 13%;
-
-  circle {
-    stroke-width: 2px;
-  }
+  --ring-width: 2px;
 }
 
 .set {
@@ -63,7 +66,7 @@ circle {
   --strength: 10%;
 
   circle {
-    stroke-dasharray: 3 3;
+    stroke-dasharray: var(--ring-dash, 3 3);
   }
 }
 
@@ -75,23 +78,19 @@ circle {
   pointer-events: none;
 }
 
-a:hover circle {
-  fill: color-mix(
-    in srgb,
-    var(--family) calc(var(--strength) + 14%),
-    transparent
-  );
+a:hover {
+  --lift: 14%;
 }
 
-a[aria-current] circle {
-  stroke: var(--litopia-text);
-  stroke-width: 3px;
+a[aria-current] {
+  --ring: var(--litopia-text);
+  --ring-width: 3px;
 }
 
-a:focus-visible circle {
-  stroke: var(--litopia-text);
-  stroke-width: 4px;
-  stroke-dasharray: none;
+a:focus-visible {
+  --ring: var(--litopia-text);
+  --ring-width: 4px;
+  --ring-dash: none;
 }
 
 image {

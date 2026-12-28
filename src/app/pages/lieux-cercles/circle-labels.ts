@@ -145,17 +145,25 @@ function labelOf(
   textWidth: TextWidth,
 ): CircleLabel | null {
   if (kind === 'world' || children.length > 0) {
-    const label: CircleLabel = {
+    const fontSize = FONT_SIZES[kind === 'world' ? 'world' : 'edge'];
+    // A world is always named, however small it is
+    const lines =
+      kind === 'world'
+        ? [name]
+        : onEdge(name, 2 * r - FRAME_WIDTH, (text) =>
+            textWidth(text, fontSize),
+          );
+    if (!lines) {
+      return null;
+    }
+    return {
       id,
-      lines: [name],
+      lines,
       x,
       y: y - r,
-      fontSize: FONT_SIZES[kind === 'world' ? 'world' : 'edge'],
+      fontSize,
       kind: kind === 'world' ? 'world' : 'edge',
     };
-    // A world is always named, however small it is
-    const fits = textWidth(name, label.fontSize) + FRAME_WIDTH <= 2 * r;
-    return kind === 'world' || fits ? label : null;
   }
   const isPictured = !!place?.thumb;
   if (isPictured && r < MIN_RADIUS_ON_PICTURE) {
@@ -191,6 +199,32 @@ function linesIn(
     }
   }
   return null;
+}
+
+/** On one line or, in a smaller circle, on two of about the same width: more would hide what it holds. */
+function onEdge(
+  name: string,
+  room: number,
+  widthOf: (text: string) => number,
+): string[] | null {
+  if (widthOf(name) <= room) {
+    return [name];
+  }
+  const words = name.split(' ');
+  let best: string[] | null = null;
+  let least = room;
+  for (let count = 1; count < words.length; count++) {
+    const lines = [
+      words.slice(0, count).join(' '),
+      words.slice(count).join(' '),
+    ];
+    const width = Math.max(...lines.map(widthOf));
+    if (width <= least) {
+      best = lines;
+      least = width;
+    }
+  }
+  return best;
 }
 
 function wrapped(
