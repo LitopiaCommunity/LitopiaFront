@@ -18,6 +18,8 @@
   letter-spacing: 0;
   line-height: 1.35;
   text-align: center;
+  // No year alone on the last line
+  text-wrap: balance;
 }
 
 // One in the place of the other: the plaque keeps its size
