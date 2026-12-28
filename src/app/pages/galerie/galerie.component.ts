@@ -96,9 +96,25 @@ export class GalerieComponent {
   );
   private readonly chapters = viewChildren(GalleryChapterComponent);
   private readonly current = injectCurrentSection(this.chapters);
+  private readonly currentMonth = injectCurrentSection(
+    computed(() => this.chapters().flatMap((chapter) => chapter.monthViews())),
+  );
   readonly position = computed((): TimePosition | null => {
     const season = this.current()?.season();
-    return season ? { id: season.id, progress: 0.5, label: '' } : null;
+    if (!season) {
+      return null;
+    }
+    const view = this.currentMonth();
+    const month = view?.season().id === season.id ? view.month() : null;
+    const isCounted = !!month && view!.isCounted();
+    return {
+      id: season.id,
+      // Along the season, once all its pictures are counted
+      progress: isCounted
+        ? (month.first + month.count / 2) / season.imageCount
+        : 0.5,
+      label: '',
+    };
   });
 
   protected readonly title = TITLE;

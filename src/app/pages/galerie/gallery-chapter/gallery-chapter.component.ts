@@ -5,42 +5,48 @@ import {
   ElementRef,
   inject,
   input,
+  linkedSignal,
   signal,
+  untracked,
   viewChild,
+  viewChildren,
 } from '@angular/core';
-import { rxResource } from '@angular/core/rxjs-interop';
-import { RouterLink } from '@angular/router';
+import { rxResource, toSignal } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import {
   ArchivePubliqueService,
-  GalleryImage,
   GallerySeason,
   PlaceSeason,
+  SeasonGallery,
 } from '../../../apis/archive-api';
-import { ArchiveImageComponent } from '../../../archive/components/archive-image/archive-image.component';
 import { BadgeComponent } from '../../../archive/components/badge/badge.component';
 import { injectGalleryOpener } from '../../../archive/components/gallery/open-gallery';
-import { injectArchiveFile } from '../../../archive/archive-file';
 import { fichePath } from '../../../archive/fiche-path';
 import { counted, formatNumber, typeset } from '../../../archive/french-text';
 import { ofWorld } from '../../../archive/labels';
 import { RecentViews } from '../../../archive/recent-views.service';
 import { RefTable, refTable } from '../../../archive/refs';
+import { SeasonCards } from '../../../archive/season-cards.service';
 import { SEASON_COLORS } from '../../../archive/season-colors';
-import { RevealDirective } from '../../../motion/reveal.directive';
+import { Motion } from '../../../motion/motion.service';
 import { onceNear } from '../../../utils/once-near';
-import { wallPictures } from '../pictures';
+import { GalleryMonthComponent } from '../gallery-month/gallery-month.component';
+import { firstOf, UNDATED, WallMonth, wallMonths } from '../months';
+import { WallPicture, wallPictures } from '../pictures';
 
 /** How many pictures come each time the visitor gets near the end of the wall. */
 const PORTION = 48;
+/** « 2020-07 », in the address « #s4-2020-07 » */
+const MONTH = new RegExp(`^(\\d{4}-\\d{2}|${UNDATED})$`);
 
 /**
- * The pictures of a season on a wall, whole, in rows of the same height. First the best ones; the others
- * follow by date when the visitor asks for them, portion after portion as he goes down.
+ * The pictures of a season on a wall, whole, month after month. First the best ones; all of them take their
+ * place in their month when the visitor asks for them, portion after portion as he goes down.
  */
 @Component({
   selector: 'app-gallery-chapter',
-  imports: [ArchiveImageComponent, BadgeComponent, RevealDirective, RouterLink],
+  imports: [BadgeComponent, GalleryMonthComponent, RouterLink],
   templateUrl: './gallery-chapter.component.html',
   styleUrl: './gallery-chapter.component.scss',
   host: { '[style.--season-color]': 'color()' },
@@ -52,40 +58,55 @@ export class GalleryChapterComponent {
 
   /** For the map of the time, that follows the visitor. */
   readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  readonly monthViews = viewChildren(GalleryMonthComponent);
 
   private readonly archive = inject(ArchivePubliqueService);
   private readonly recent = inject(RecentViews);
+  private readonly motion = inject(Motion);
+  private readonly seasonCards = inject(SeasonCards);
 
   private readonly isUnfolded = signal(false);
-  private readonly portions = signal(0);
-  private readonly wantsFocus = signal(false);
+  private readonly portions = signal(1);
+  private readonly wantsStart = signal(false);
+
+  private readonly fragment = toSignal(inject(ActivatedRoute).fragment);
+  /** The month of the address, until the visitor is there. */
+  private readonly wantedMonth = linkedSignal(() => {
+    const [season, ...month] = (this.fragment() ?? '').split('-');
+    const id = month.join('-');
+    return season === this.season().id && MONTH.test(id) ? id : null;
+  });
 
   private readonly whole = rxResource({
     params: () => (this.isUnfolded() ? this.season().id : undefined),
     stream: ({ params: id }) => this.loadWhole(id),
   });
-
-  private readonly best = computed(() =>
-    wallPictures(this.season().images, this.refs()),
+  /** Without it, reading the value of a failed request would throw. */
+  readonly isWhole = computed(
+    () => (this.isUnfolded() && this.whole.hasValue()) || this.missing() === 0,
   );
-  /** The others, by date. Without them, reading the value of a failed request would throw. */
-  private readonly others = computed(() => {
-    if (!this.isUnfolded() || !this.whole.hasValue()) {
-      return [];
-    }
-    const { images, refs } = this.whole.value();
-    return wallPictures(this.withoutBest(images), refTable(refs));
+
+  private readonly end = computed(
+    () =>
+      this.seasonCards.all().find(({ id }) => id === this.season().id)?.end ??
+      null,
+  );
+  /** All those that are there: the best ones, then the whole season. */
+  private readonly allMonths = computed(() => {
+    const pictures =
+      this.isUnfolded() && this.whole.hasValue()
+        ? this.picturesOf(this.whole.value())
+        : wallPictures(this.season().images, this.refs(), this.end());
+    return wallMonths(pictures);
   });
-
-  readonly shown = computed(() => [
-    ...this.best(),
-    ...this.others().slice(0, this.portions() * PORTION),
-  ]);
+  private readonly limit = computed(() => this.portions() * PORTION);
+  readonly months = computed(() => firstOf(this.allMonths(), this.limit()));
   /** What the viewer goes through: all of them, even those that are not on the wall yet. */
-  private readonly images = computed(() =>
-    [...this.best(), ...this.others()].map(({ image }) => image),
+  private readonly pictures = computed(() => inOrder(this.allMonths()));
+  readonly shownCount = computed(() =>
+    Math.min(this.limit(), this.pictures().length),
   );
-  readonly hasMore = computed(() => this.shown().length < this.images().length);
+  readonly hasMore = computed(() => this.shownCount() < this.pictures().length);
   readonly missing = computed(() =>
     this.isUnfolded()
       ? 0
@@ -103,31 +124,56 @@ export class GalleryChapterComponent {
   );
   readonly path = computed(() => fichePath('season', this.season().id));
 
-  private readonly firstCount = computed(() => this.best().length);
-  protected readonly portion = PORTION;
-  protected readonly archiveFile = injectArchiveFile();
   protected readonly counted = counted;
-  protected readonly fichePath = fichePath;
   protected readonly formatNumber = formatNumber;
   protected readonly ofWorld = ofWorld;
   protected readonly typeset = typeset;
 
   private readonly openViewer = injectGalleryOpener();
-  private readonly end = viewChild<ElementRef<HTMLElement>>('end');
+  private readonly section =
+    viewChild.required<ElementRef<HTMLElement>>('section');
+  private readonly endOfWall = viewChild<ElementRef<HTMLElement>>('end');
 
   constructor() {
-    // The button that asked for them is gone, and the focus with it
+    // The best ones have gone to their months, and the button that asked for the others is gone with the
+    // focus: the visitor starts from the first month
     afterRenderEffect(() => {
-      if (this.wantsFocus() && this.others().length > 0) {
-        const pictures = this.element.querySelectorAll<HTMLElement>('.picture');
-        pictures[this.firstCount()]?.focus({ preventScroll: true });
-        this.wantsFocus.set(false);
+      if (this.wantsStart() && this.isUnfolded() && this.isWhole()) {
+        this.wantsStart.set(false);
+        this.goTo(this.section().nativeElement);
+        this.element
+          .querySelector<HTMLElement>('.picture')
+          ?.focus({ preventScroll: true });
       }
+    });
+
+    // To a month that is not on the wall yet: its season unfolds as far as it
+    afterRenderEffect(() => {
+      const wanted = this.wantedMonth();
+      if (!wanted || this.whole.error()) {
+        return;
+      }
+      this.isUnfolded.set(true);
+      if (!this.whole.hasValue()) {
+        return;
+      }
+      const month = this.allMonths().find(({ id }) => id === wanted);
+      if (month && month.first + 1 > this.limit()) {
+        this.portions.set(Math.ceil((month.first + 1) / PORTION));
+        return;
+      }
+      untracked(() => {
+        const view = this.monthViews().find(
+          (shown) => shown.month().id === month?.id,
+        );
+        this.wantedMonth.set(null);
+        this.goTo(view?.start() ?? this.section().nativeElement);
+      });
     });
 
     // Each portion pushes the end of the wall further down: it is watched again
     afterRenderEffect((onCleanup) => {
-      const end = this.end()?.nativeElement;
+      const end = this.endOfWall()?.nativeElement;
       this.portions();
       if (end) {
         onCleanup(
@@ -140,11 +186,16 @@ export class GalleryChapterComponent {
   /** The viewer goes through the whole season, even before the wall has unfolded. */
   protected open(event: MouseEvent, index: number) {
     const { id, imageCount } = this.season();
-    const images = this.images();
+    const images = this.pictures().map(({ image }) => image);
+    const shown = new Set(images.map((image) => image.id));
     const later = {
       total: imageCount,
-      load: async () =>
-        this.withoutBest((await firstValueFrom(this.loadWhole(id))).images),
+      load: async () => {
+        const view = await firstValueFrom(this.loadWhole(id));
+        return inOrder(wallMonths(this.picturesOf(view)))
+          .map(({ image }) => image)
+          .filter((image) => !shown.has(image.id));
+      },
     };
     void this.openViewer(
       event,
@@ -154,15 +205,20 @@ export class GalleryChapterComponent {
     );
   }
 
+  private picturesOf({ images, refs, world }: SeasonGallery): WallPicture[] {
+    return wallPictures(images, refTable(refs), world.end);
+  }
+
   private loadWhole(id: string) {
     return this.recent.get(`gallery/${id}`, () =>
       this.archive.getSeasonGallery(id),
     );
   }
 
-  private withoutBest(images: readonly GalleryImage[]): GalleryImage[] {
-    const best = new Set(this.season().images.map(({ id }) => id));
-    return images.filter(({ id }) => !best.has(id));
+  private goTo(element: HTMLElement) {
+    element.scrollIntoView({
+      behavior: this.motion.isAllowed() ? 'smooth' : 'instant',
+    });
   }
 
   /**
@@ -174,12 +230,16 @@ export class GalleryChapterComponent {
       return;
     }
     event.preventDefault();
-    this.portions.set(1);
-    this.wantsFocus.set(true);
+    this.wantsStart.set(true);
     this.isUnfolded.set(true);
   }
 
   protected retry() {
     this.whole.reload();
   }
+}
+
+/** As they stand on the wall. */
+function inOrder(months: readonly WallMonth[]): WallPicture[] {
+  return months.flatMap(({ pictures, screens }) => [...pictures, ...screens]);
 }

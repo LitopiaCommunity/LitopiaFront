@@ -1,0 +1,59 @@
+<!-- Above the name: what holds at the top of the window must not hide the first pictures -->
+<span #start class="anchor" [id]="anchor()"></span>
+<h3>
+  <a [routerLink]="[]" [fragment]="anchor()" queryParamsHandling="preserve">{{
+    typeset(month().label)
+  }}</a>
+  &ngsp;
+  @if (isCounted()) {
+    <span class="count">{{ counted(month().count, "image") }}</span>
+  }
+</h3>
+@if (month().pictures.length > 0) {
+  <ul>
+    @for (picture of month().pictures; track picture.image.id) {
+      <li
+        [style.--share]="picture.share"
+        [style.--mates]="picture.mates"
+        [style.--ratio]="picture.ratio"
+        appReveal
+        [revealOrder]="$index % 12"
+      >
+        <a
+          class="picture"
+          [href]="archiveFile(picture.image.src)"
+          (click)="open($event, $index)"
+        >
+          <app-archive-image
+            [path]="picture.image.thumb ?? picture.image.src"
+            [alt]="typeset(picture.alt)"
+            [season]="season().id"
+            [width]="picture.ratio"
+            [height]="1"
+            [neverMuchCut]="true"
+            fallback="Image indisponible"
+          />
+        </a>
+        <div class="legend">
+          @if (picture.image.caption; as caption) {
+            <!-- Already said by the image -->
+            <p aria-hidden="true">{{ typeset(caption) }}</p>
+          }
+          @if (picture.source; as source) {
+            <a
+              [routerLink]="fichePath(source.type, source.slug)"
+              [attr.data-type]="source.type"
+              >{{ typeset(source.name) }}</a
+            >
+          }
+        </div>
+      </li>
+    }
+  </ul>
+}
+@if (month().screens.length > 0) {
+  <app-screen-shelf
+    [pictures]="month().screens"
+    (opened)="open($event.event, month().pictures.length + $event.index)"
+  />
+}
