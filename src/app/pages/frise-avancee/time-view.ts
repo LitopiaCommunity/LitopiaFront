@@ -37,7 +37,7 @@ export function dateOf(day: Day): string {
 }
 
 /** Of what nothing covers. */
-export function openWidth({ width, right }: Frame): number {
+function openWidth({ width, right }: Frame): number {
   return Math.max(1, width - right);
 }
 

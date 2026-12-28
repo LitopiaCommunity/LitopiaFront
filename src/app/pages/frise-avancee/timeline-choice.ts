@@ -13,7 +13,7 @@ export const TIMELINE_LEVELS = [
   { value: 'fourni', label: 'Fourni', level: 3 },
   { value: 'tout', label: 'Tout', level: 4 },
 ] as const;
-export const ALL_LEVELS = 4;
+const ALL_LEVELS = 4;
 
 /** What the address says. */
 export interface AdvancedChoice {
