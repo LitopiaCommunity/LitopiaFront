@@ -110,7 +110,7 @@ function onTrack(distance: number): OnTrack {
 }
 
 /** Where the temple hides all of him. */
-const HIDDEN = FRONT + 0.475 * CIRCLE;
+const HIDDEN = FRONT + 0.495 * CIRCLE;
 const OUT_AGAIN = FRONT + 0.525 * CIRCLE;
 const PARKED = 3;
 
@@ -142,7 +142,7 @@ const cartAt = (seconds: number) =>
 /** The temple is narrower than a minecart with its rider: behind it, both are smaller, and nobody sees it. */
 const sizeOnTrack = (seconds: number) =>
   1 -
-  0.5 *
+  0.6 *
     (progress(seconds, HIDES - 0.08, HIDES + 0.02) -
       progress(seconds, COMES_OUT - 0.02, COMES_OUT + 0.08));
 /** The joints of the rails. */
@@ -565,11 +565,15 @@ const pakoUp = (seconds: number) =>
   0.6 * progress(seconds, PAKO_RISES, PAKO_RISES + 0.18, 'snap');
 
 /** Where he looks, one after the other: 0 at the visitor. */
-const PAKO_LOOKS: readonly (readonly [seconds: number, turn: number])[] = [
-  // Is it over? He looks for the noise, on both sides
-  [PAKO_PEEKS + 0.16, -0.55],
-  [PAKO_PEEKS + 0.32, 0.5],
-  [PAKO_LOOKED - 0.12, 0],
+const PAKO_LOOKS: readonly (readonly [
+  seconds: number,
+  turn: number,
+  takes?: number,
+])[] = [
+  // Is it over? He looks for the noise, on both sides, long enough to see that there is nobody
+  [PAKO_PEEKS + 0.16, -0.55, 0.06],
+  [PAKO_PEEKS + 0.3, 0.5, 0.07],
+  [PAKO_LOOKED - 0.06, 0, 0.06],
   // There is the minecart
   [COMES_OUT - 0.04, -0.75],
   [ON_HIS_FEET + 0.08, 0],
@@ -579,8 +583,8 @@ const PAKO_LOOKS: readonly (readonly [seconds: number, turn: number])[] = [
 ];
 const pakoTurn = (seconds: number) =>
   PAKO_LOOKS.reduce(
-    (turn, [from, looks]) =>
-      mix(turn, looks, progress(seconds, from, from + 0.12)),
+    (turn, [from, looks, takes = 0.12]) =>
+      mix(turn, looks, progress(seconds, from, from + takes)),
     0,
   );
 
@@ -630,9 +634,11 @@ const TIMING: StoryTiming = {
     { name: 'oh-oh', until: WORRIED, hold: 0.4 },
     { name: 'charges', until: KNOCKED },
     { name: 'picked-up', until: RECLINES },
-    { name: 'lounges', until: SPEEDS_UP, lasts: 1.2 },
+    { name: 'lounges', until: SPEEDS_UP, lasts: 1.6 },
     { name: 'around', until: HIDES },
-    { name: 'who-is-there', until: PAKO_LOOKED, hold: 0.25 },
+    { name: 'nobody', until: PAKO_PEEKS, lasts: 0.32 },
+    { name: 'who-is-there', until: PAKO_PEEKS + 0.16, hold: 0.1 },
+    { name: 'looks-around', until: PAKO_LOOKED, lasts: 1.1, hold: 0.25 },
     { name: 'pako-rises', until: COMES_OUT },
     { name: 'comes-out', until: STOPPED },
     { name: 'flung', until: ON_HIS_FEET },

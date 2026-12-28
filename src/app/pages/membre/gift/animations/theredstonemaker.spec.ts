@@ -12,7 +12,7 @@ describe('Le « tadadam » de TheRedstoneMaker', () => {
     'tadadam',
     'what-is-that',
     'oh-oh',
-    'who-is-there',
+    'looks-around',
     'et-voila',
     'who-did-that',
     'face-to-face',
@@ -83,16 +83,29 @@ describe('Le « tadadam » de TheRedstoneMaker', () => {
   });
 
   it('prend le temps de se prélasser, puis file autour du temple', () => {
-    expect(lasting('lounges')).toBeGreaterThan(1);
+    expect(lasting('lounges')).toBeGreaterThan(1.4);
     expect(lasting('around')).toBeLessThan(lasting('lounges') / 2);
   });
 
   it('ne montre Pako qu’une fois le wagonnet caché', () => {
-    const { start } = beatOf('who-is-there');
-    expect(placeOn(PAKO, start - 0.01)?.size ?? 0).toBe(0);
+    const { start, end } = beatOf('nobody');
     // Nothing at all happens first
-    expect(placeOn(PAKO, start + 0.12)?.size ?? 0).toBe(0);
-    expect(placeOn(PAKO, start + 0.35)!.size).toBeCloseTo(1);
+    for (let at = start; at < end - 0.01; at += 1 / 60) {
+      expect(placeOn(PAKO, at)?.size ?? 0).toBe(0);
+    }
+    expect(end - start).toBeGreaterThanOrEqual(0.3);
+    expect(end - start).toBeLessThanOrEqual(0.5);
+    expect(placeOn(PAKO, end + 0.1)!.size).toBeCloseTo(1);
+  });
+
+  it('laisse Pako chercher : un côté, puis l’autre, le temps de regarder', () => {
+    const turns = imagesOf('looks-around').map(
+      (at) => placeOn(PAKO, at)!.turn!,
+    );
+    const looking = (side: (turn: number) => boolean) =>
+      turns.filter(side).length / 60;
+    expect(looking((turn) => turn < -0.5)).toBeGreaterThan(0.2);
+    expect(looking((turn) => turn > 0.2)).toBeGreaterThan(0.2);
   });
 
   it('laisse comprendre le levier avant que tout s’en aille', () => {
