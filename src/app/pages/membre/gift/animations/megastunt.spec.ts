@@ -1,3 +1,5 @@
+import { poseAt } from '../../../../characters/animation/keyframes';
+import { StoryClock } from '../../../../characters/animation/story-clock';
 import {
   itHoldsItsKeyPoses,
   itLeavesTimeToRead,
@@ -27,7 +29,28 @@ describe('L’idée de MegaStunt', () => {
   });
   // One has read it before he leaves the ground: the crouch counts, the word does not move
   itLeavesTimeToRead(STORY, { text: 'UTOPIA', from: GOLDEN, until: WINDS_UP });
-  itHoldsItsKeyPoses(STORY, ['gives-up', 'idea', 'steps-back', 'utopia']);
+  itHoldsItsKeyPoses(STORY, [
+    'tilts-his-head',
+    'almost-has-it',
+    'gives-up',
+    'idea',
+    'steps-back',
+    'utopia',
+  ]);
+
+  it('fait les cent pas sans se presser, et cherche avant de trouver', () => {
+    const { frames, seconds, timing } = STORY.animation;
+    const clock = new StoryClock(seconds, timing);
+    const walks = clock.beats.filter(({ name }) => name?.startsWith('paces-'));
+    expect(walks.length).toBe(2);
+    for (const { from, until, start, end } of walks) {
+      const { x: left } = poseAt(frames, from);
+      const { x: right } = poseAt(frames, until);
+      // In pixels of a skin per second: he used to run at 50
+      expect(Math.abs(right - left) / (end - start)).toBeLessThan(12);
+    }
+    expect(clock.screenAt(IDEA)).toBeGreaterThan(8);
+  });
 
   it('montre l’ampoule éteinte, puis l’allume d’un coup', () => {
     expect(bulb.placeAt(IDEA)?.size).toBeGreaterThan(0.9);
