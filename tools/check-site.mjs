@@ -188,7 +188,7 @@ function isJson(text) {
 }
 
 /**
- * Sans places.json, le site montre tous les lieux à plat, sans se plaindre : les ensembles et le poids
+ * Sans circles.json, le site montre tous les lieux à plat, sans se plaindre : les ensembles et le poids
  * de leurs pages ne seraient pas contrôlés.
  */
 async function checkPlaceTree(world) {
@@ -196,7 +196,7 @@ async function checkPlaceTree(world) {
   const tree = response.status === 200 ? await response.json() : {};
   check(
     Object.keys(tree).length > 0,
-    `l'arborescence de ${world} répond ${response.status}, sans aucun ensemble : places.json manque-t-il au dossier ?`,
+    `l'arborescence de ${world} répond ${response.status}, sans aucun ensemble : circles.json manque-t-il au dossier ?`,
   );
 }
 

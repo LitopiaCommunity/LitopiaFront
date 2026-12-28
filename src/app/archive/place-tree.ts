@@ -1,4 +1,4 @@
-import { FicheRef, Place } from '../apis/archive-api';
+import { CirclePlace, FicheRef, Place } from '../apis/archive-api';
 import { RefTable, refsOf } from './refs';
 
 /** The places of a world that hold others: their id, then the ids of what is directly inside. */
@@ -8,15 +8,15 @@ export const NO_TREE: PlaceTree = {};
 
 /** The tree of each world, by its id. */
 export function placeTrees(
-  places: readonly Pick<Place, 'id' | 'season' | 'parent'>[],
+  places: readonly Pick<CirclePlace, 'id' | 'world' | 'parent'>[],
 ): Map<string, PlaceTree> {
   const trees = new Map<string, Record<string, string[]>>();
-  for (const { id, season, parent } of places) {
+  for (const { id, world, parent } of places) {
     if (!parent) {
       continue;
     }
-    const tree = trees.get(season) ?? {};
-    trees.set(season, tree);
+    const tree = trees.get(world) ?? {};
+    trees.set(world, tree);
     (tree[parent] ??= []).push(id);
   }
   return trees;
