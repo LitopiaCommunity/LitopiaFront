@@ -92,17 +92,20 @@ const STROKING_HIS_CHIN: DrawnPose = {
   head: [0.54, -0.2, 0.1],
   bend: 0.14,
 };
-/** Then he looks for it up there, from one side to the other. */
+/** Then he looks for it up there, from one side to the other: his whole body follows. */
 const LOOKING_HIGHER: DrawnPose = {
   ...PONDERING,
   head: [-0.4, -0.4, 0.12],
   bend: -0.05,
+  lean: 0.06,
+  turn: -0.6,
 };
 const LOOKING_THERE_TOO: DrawnPose = {
   ...PONDERING,
   head: [-0.45, 0.5, -0.16],
   bend: -0.08,
-  lean: -0.04,
+  lean: -0.08,
+  turn: 0.15,
 };
 /** One finger up: snow! */
 const IDEA: DrawnPose = {
@@ -239,7 +242,7 @@ const TIMING: StoryTiming = {
     { name: 'gets-up-again', until: 1.42, lasts: 0.18 },
     { name: 'ponders', until: 1.5, lasts: 0.3, hold: 0.25 },
     { name: 'strokes-his-chin', until: 1.62, lasts: 0.72, hold: 0.12 },
-    { name: 'looks-higher', until: 1.72, lasts: 0.3, hold: 0.2 },
+    { name: 'looks-higher', until: 1.72, lasts: 0.3, hold: 0.35 },
     { name: 'and-there', until: 1.84, lasts: 0.36, hold: 0.3 },
     { name: 'idea', until: 2.02, lasts: 0.18, hold: 0.3 },
     { name: 'last-crouch', until: 2.46, lasts: 0.24, hold: 0.1 },
@@ -249,11 +252,11 @@ const TIMING: StoryTiming = {
     { name: 'gathers', until: 3.24, lasts: 0.2, hold: 0.12 },
     { name: 'hooray', until: 4.16 },
     { name: 'dances', until: 5 },
-    { name: 'admires', until: 5.2, lasts: 0.28, hold: 0.4 },
+    { name: 'admires', until: 5.2, lasts: 0.28, hold: 0.25 },
     { name: 'the-other-side', until: MOVES, lasts: 0.36, hold: 0.25 },
     { name: 'feels-it-move', until: SINKING, lasts: 0.16, hold: 0.32 },
     { name: 'nothing-below', until: FALLING, hold: 0.09 },
-    { name: 'falls', until: LANDED },
+    { name: 'falls', until: LANDED, hold: 0.3 },
     { name: 'leaves', until: SECONDS },
   ],
 };

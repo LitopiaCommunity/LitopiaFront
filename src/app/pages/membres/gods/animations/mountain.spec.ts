@@ -14,12 +14,14 @@ import {
 describe('La Montagne de Kirova51', () => {
   itHoldsItsKeyPoses({ animation: MOUNTAIN, aura: 'snow' }, [
     'ponders',
+    'looks-higher',
     'and-there',
     'idea',
     'silence',
     'admires',
     'the-other-side',
     'feels-it-move',
+    'falls',
   ]);
 
   const { frames, seconds: drawnSeconds, timing, props } = MOUNTAIN;
@@ -47,8 +49,32 @@ describe('La Montagne de Kirova51', () => {
 
   it('réfléchit pour de bon avant la neige', () => {
     const thinks = beatOf('and-there').end - beatOf('ponders').start;
-    expect(thinks).toBeGreaterThan(1.5);
+    expect(thinks).toBeGreaterThan(2.2);
     expect(thinks).toBeLessThan(3);
+  });
+
+  it('se frotte le menton pendant qu’il réfléchit', () => {
+    const { from, until } = beatOf('strokes-his-chin');
+    const heights = Array.from(
+      { length: 41 },
+      (_unused, step) =>
+        poseAt(frames, from + ((until - from) * step) / 40).rightArm[0],
+    );
+    const moves = heights
+      .slice(1)
+      .map((height, rank) => Math.sign(height - heights[rank]))
+      .filter((way) => way !== 0);
+    const turnings = moves.filter(
+      (way, rank) => rank > 0 && way !== moves[rank - 1],
+    );
+    expect(turnings.length).toBeGreaterThanOrEqual(2);
+    expect(Math.max(...heights) - Math.min(...heights)).toBeGreaterThan(0.2);
+  });
+
+  it('cherche là-haut avec tout son corps', () => {
+    const higher = poseAt(frames, beatOf('looks-higher').until);
+    const there = poseAt(frames, beatOf('and-there').until);
+    expect(there.turn - higher.turn).toBeGreaterThan(0.5);
   });
 
   it('laisse un silence avant « ayéééé »', () => {
@@ -71,8 +97,8 @@ describe('La Montagne de Kirova51', () => {
       LAYERS.map(() => 0),
     );
     expect(poseAt(frames, FALLING).y).toBeGreaterThanOrEqual(TOP);
-    const { start, end } = beatOf('falls');
-    expect(end - start).toBeLessThan(0.25);
+    const { start, holdsFrom } = beatOf('falls');
+    expect(holdsFrom - start).toBeLessThan(0.25);
   });
 
   it('fait trembler la montagne seulement quand elle va partir', () => {
