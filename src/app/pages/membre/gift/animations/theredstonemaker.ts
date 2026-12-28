@@ -428,7 +428,8 @@ function topAt(seconds: number): PropPlace {
 export const STORY: CharacterStory = {
   aura: 'glint',
   animation: {
-    caption: '« (tadadam) !!! » : son île quasi autonome, Saison\u00a04',
+    caption:
+      '«\u00a0(tadadam)\u00a0!!!\u00a0»\u00a0: son île quasi autonome, Saison\u00a04',
     seconds: SECONDS,
     zoom: 1,
     frames,
