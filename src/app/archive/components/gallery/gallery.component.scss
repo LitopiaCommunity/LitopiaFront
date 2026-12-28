@@ -14,6 +14,10 @@ ul {
   list-style: none;
 }
 
+ul + app-screen-shelf {
+  margin-top: 1rem;
+}
+
 // Without JavaScript, the button would not answer: all the images are shown
 @media (scripting: enabled) {
   .folded {

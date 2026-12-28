@@ -23,17 +23,14 @@ import { FicheFallbackComponent } from '../../archive/components/fiche-fallback/
 import { FicheLayoutComponent } from '../../archive/components/fiche-layout/fiche-layout.component';
 import { FicheLinkComponent } from '../../archive/components/fiche-link/fiche-link.component';
 import { FicheSectionComponent } from '../../archive/components/fiche-section/fiche-section.component';
-import {
-  GalleryComponent,
-  galleryMedia,
-} from '../../archive/components/gallery/gallery.component';
+import { GalleryComponent } from '../../archive/components/gallery/gallery.component';
 import {
   Fact,
   InfoboxComponent,
 } from '../../archive/components/infobox/infobox.component';
 import { MomentListComponent } from '../../archive/components/moment-list/moment-list.component';
 import {
-  fanSizeOf,
+  galleryFanSize,
   PictureFanComponent,
 } from '../../archive/components/picture-fan/picture-fan.component';
 import { PlayerListComponent } from '../../archive/components/player-list/player-list.component';
@@ -148,7 +145,6 @@ export class LieuComponent {
       opening?.thumb,
       ...moments.map(({ thumb }) => thumb),
     ]);
-    const imageCount = galleryMedia(gallery).length;
     const isOpeningLarge = (opening?.w ?? 0) >= MIN_OPENING_WIDTH;
     const sights = this.runtimeConfig.isMap3dOn ? sightsOf(view, refs) : [];
     return {
@@ -191,7 +187,7 @@ export class LieuComponent {
         ? refs
         : undefined,
       gallery,
-      fanSize: fanSizeOf(imageCount),
+      fanSize: galleryFanSize(gallery),
       isNearby: view.neighbours.some(
         ({ place: id, distance }) => distance !== null && isAround(id),
       ),

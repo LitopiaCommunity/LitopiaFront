@@ -1,32 +1,43 @@
 @if (total() > shown().length) {
   <p>Une sélection de {{ shown().length }} images sur {{ total() }}.</p>
 }
-<ul>
-  @for (item of listed(); track item.id) {
-    <li [class.folded]="isFolded() && $index >= maxShown">
-      <a
-        [href]="archiveFile(item.src)"
-        (click)="open($event, shown(), skip() + $index)"
-      >
-        <app-archive-image
-          [path]="thumbOf(item)"
-          [alt]="item.caption ?? 'Image sans légende'"
-          [fallback]="
-            item.kind === 'image'
-              ? 'Image indisponible'
-              : '▶ ' + (item.caption ?? 'Vidéo')
-          "
-        />
-        @if (item.caption) {
-          <!-- Already said by the image -->
-          <span class="caption" aria-hidden="true">
-            <span>{{ typeset(item.caption) }}</span>
-          </span>
-        }
-      </a>
-    </li>
-  }
-</ul>
+@if (listed().length > 0) {
+  <ul>
+    @for (item of listed(); track item.id) {
+      <li [class.folded]="$index >= maxShown()">
+        <a
+          [href]="archiveFile(item.src)"
+          (click)="open($event, shown(), skip() + $index)"
+        >
+          <app-archive-image
+            [path]="thumbOf(item)"
+            [alt]="item.caption ?? 'Image sans légende'"
+            [fallback]="
+              item.kind === 'image'
+                ? 'Image indisponible'
+                : '▶ ' + (item.caption ?? 'Vidéo')
+            "
+          />
+          @if (item.caption) {
+            <!-- Already said by the image -->
+            <span class="caption" aria-hidden="true">
+              <span>{{ typeset(item.caption) }}</span>
+            </span>
+          }
+        </a>
+      </li>
+    }
+  </ul>
+}
+@if (screens().length > 0) {
+  <app-screen-shelf
+    [pictures]="screens()"
+    [maxShown]="maxScreensShown()"
+    (opened)="
+      open($event.event, shown(), skip() + listed().length + $event.index)
+    "
+  />
+}
 @if (isFolded()) {
   <button type="button" (click)="unfold(expanded)">
     Voir les {{ shown().length }} images

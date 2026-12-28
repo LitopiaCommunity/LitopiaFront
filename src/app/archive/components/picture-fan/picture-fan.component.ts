@@ -2,6 +2,7 @@ import { Component, computed, input } from '@angular/core';
 import { Media } from '../../../apis/archive-api';
 import { injectArchiveFile } from '../../archive-file';
 import { typeset } from '../../french-text';
+import { isFromScreen } from '../../screen-pictures';
 import { galleryMedia } from '../gallery/gallery.component';
 import { injectGalleryOpener } from '../gallery/open-gallery';
 
@@ -13,6 +14,13 @@ const MAX_FAN = 7;
 /** How many pictures of a gallery open it as a fan; 0 when it is too small for one. */
 export function fanSizeOf(imageCount: number): number {
   return imageCount < MIN_FAN ? 0 : Math.min(MAX_FAN, imageCount);
+}
+
+/** The same for a gallery, whose pictures of a screen stay small. */
+export function galleryFanSize(media: readonly Media[]): number {
+  return fanSizeOf(
+    galleryMedia(media).filter((item) => !isFromScreen(item)).length,
+  );
 }
 
 /**
