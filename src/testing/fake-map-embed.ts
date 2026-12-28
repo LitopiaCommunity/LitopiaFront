@@ -4,8 +4,10 @@ import type {
   BluemapEmbedFactory,
 } from '@litopiacommunity/bluemap-angular';
 import type {
+  HiresSource,
   MapEmbed,
   MapEmbedOptions,
+  MapEmbedSetMapOptions,
 } from '@litopiacommunity/bluemap-embed';
 
 type Listener = (event: never) => void;
@@ -15,6 +17,7 @@ const SKY_COLOR = { r: 0.5, g: 0.7, b: 1 };
 /** The map engine without WebGL nor network: it records what it is asked for, and says what a test tells it. */
 export class FakeMapEmbed {
   mapId: string;
+  hiresSources: MapEmbedOptions['hiresSources'];
   isInteractive: boolean;
   isDestroyed = false;
   drive = vi.fn(() => true);
@@ -22,8 +25,12 @@ export class FakeMapEmbed {
   flyTo = vi.fn(async (camera: Partial<BluemapCamera>) => {
     this.camera = { ...this.camera, ...camera };
   });
-  setMap = vi.fn(async (mapId: string) => {
+  setMap = vi.fn(async (mapId: string, options?: MapEmbedSetMapOptions) => {
     this.mapId = mapId;
+    this.hiresSources = options?.hiresSources;
+  });
+  setHiresSources = vi.fn(async (sources: readonly HiresSource[]) => {
+    this.hiresSources = sources;
   });
   snapshot = vi.fn(async () => 'data:image/jpeg;base64,');
 
@@ -40,8 +47,9 @@ export class FakeMapEmbed {
   private camera: BluemapCamera;
   private readonly listeners = new Map<string, Set<Listener>>();
 
-  constructor({ mapId, camera, interactive }: MapEmbedOptions) {
+  constructor({ mapId, camera, hiresSources, interactive }: MapEmbedOptions) {
     this.mapId = mapId;
+    this.hiresSources = hiresSources;
     this.camera = camera;
     this.isInteractive = !!interactive;
   }

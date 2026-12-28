@@ -1,6 +1,7 @@
 import type { BluemapCamera } from '@litopiacommunity/bluemap-angular';
+import type { HiresSource } from '@litopiacommunity/bluemap-core';
 import type { NetherRoof, PlaceType, PlaceView } from '../../apis/archive-api';
-import { type ArchiveMap, findMap, mapIdAt } from '../map-catalogue';
+import { type ArchiveMap, findMap, roofShownOn } from '../map-catalogue';
 import {
   type CameraPath,
   type CameraPose,
@@ -10,10 +11,15 @@ import {
 } from './camera-path';
 import { defaultPose, indoorPose } from './default-pose';
 import { groundOf } from './ground';
+import { hiresSourcesOf } from './roof-sources';
 
 /** What a map shows of a place. */
 export interface PlaceScene {
   mapId: string;
+  /** What it shows of the roof of the Nether. Null: it has none. */
+  roof: NetherRoof | null;
+  /** Where its detailed tiles come from, for that roof. They belong to `mapId`. */
+  hiresSources: readonly HiresSource[];
   start: BluemapCamera;
   /** Null: the camera stays where it starts. */
   path: CameraPath | null;
@@ -45,12 +51,14 @@ export async function findScene(
   }
   // A camera set in another dimension shows something else
   const framing = camera?.dimension === coord.dimension ? camera : null;
-  const mapId = mapIdAt(archiveMap, coord.y, roof ?? framing?.toit);
+  const shownRoof = roofShownOn(archiveMap, roof ?? framing?.toit);
 
   const followsGround =
     coord.dimension !== 'nether' && framing?.orbite !== false;
   const sceneAt = (pose: CameraPose, path: CameraPath | null): PlaceScene => ({
-    mapId,
+    mapId: archiveMap.id,
+    roof: shownRoof,
+    hiresSources: hiresSourcesOf(archiveMap, shownRoof),
     start: toEngineCamera(pose),
     path,
     followsGround,
@@ -62,7 +70,7 @@ export async function findScene(
   if (framing) {
     return sceneAt(framing, pathOf(framing));
   }
-  if (mapId === archiveMap.roof?.full) {
+  if (shownRoof === 'plein') {
     // Dug in the rock. Without it, the place shows from outside like any other
     return sceneAt(indoorPose(coord), null);
   }

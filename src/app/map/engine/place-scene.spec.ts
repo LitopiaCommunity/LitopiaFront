@@ -1,4 +1,4 @@
-import { Camera, NetherRoof, PlaceView } from '../../apis/archive-api';
+import { Camera, PlaceView } from '../../apis/archive-api';
 import { ArchiveMap } from '../map-catalogue';
 import { eyeOf } from './camera-path';
 import { defaultPose } from './default-pose';
@@ -64,57 +64,51 @@ describe('ce que la carte montre d’un lieu', () => {
     expect(await sceneOf({ coord })).toBeNull();
   });
 
-  it('entre dans le toit du Nether, sans tourner dans la roche', async () => {
+  describe('dans le toit du Nether', () => {
     const coord = { x: 0, y: 109, z: 0, dimension: 'nether' } as const;
-    // Its camera shows the surface: it does not count
-    const scene = await sceneOf({ coord });
-    expect(scene).toMatchObject({
-      mapId: 'complet',
-      path: null,
-      followsGround: false,
-    });
-    expect(scene?.start.distance).toBeLessThan(10);
-  });
+    const nether = { coord, camera: null };
 
-  it('montre un lieu du toit de l’extérieur quand la roche n’y est pas', async () => {
-    const nether = MAPS[1];
-    const roof = { ...nether.roof!, built: 'bati', isBuiltReady: true };
-    const coord = { x: 0, y: 109, z: 0, dimension: 'nether' } as const;
-    const scene = await findScene(
-      { ...VIEW, coord },
-      [{ ...nether, roof }],
-      OPTIONS,
-    );
-    expect(scene?.mapId).toBe('bati');
-    expect(scene?.path).not.toBeNull();
-    expect(scene?.start.distance).toBeGreaterThan(50);
-  });
-
-  it('garde le toit que l’archive a choisi pour le lieu', async () => {
-    const coord = { x: 0, y: 109, z: 0, dimension: 'nether' } as const;
-    const camera: Camera = { ...CAMERA, dimension: 'nether', toit: 'masque' };
-    expect((await sceneOf({ coord, camera }))?.mapId).toBe('litopia_s4_nether');
-    const scene = await sceneOf({ coord, camera }, { roof: 'plein' });
-    expect(scene?.mapId).toBe('complet');
-    expect(scene?.start.distance).toBe(50);
-  });
-
-  it('se place selon le toit que le visiteur demande', async () => {
-    const nether = MAPS[1];
-    const roof = { ...nether.roof!, built: 'bati', isBuiltReady: true };
-    const coord = { x: 0, y: 109, z: 0, dimension: 'nether' } as const;
-    const wanting = (roofWanted: NetherRoof) =>
-      findScene({ ...VIEW, coord }, [{ ...nether, roof }], {
-        ...OPTIONS,
-        roof: roofWanted,
+    it('montre ses constructions, de l’extérieur', async () => {
+      const scene = await sceneOf(nether);
+      expect(scene).toMatchObject({
+        mapId: 'litopia_s4_nether',
+        roof: 'bati',
+        hiresSources: [{}, { mapId: 'complet', minY: 90, maxY: 127 }],
+        followsGround: false,
       });
-    const inside = await wanting('plein');
-    expect(inside?.mapId).toBe('complet');
-    expect(inside?.start.distance).toBeLessThan(10);
+      expect(scene?.path).not.toBeNull();
+      expect(scene?.start.distance).toBeGreaterThan(50);
+    });
 
-    const outside = await wanting('masque');
-    expect(outside?.mapId).toBe('litopia_s4_nether');
-    expect(outside?.start.distance).toBeGreaterThan(50);
+    it('ne suit pas une caméra réglée dans une autre dimension', async () => {
+      const camera: Camera = { ...CAMERA, toit: 'masque' };
+      expect((await sceneOf({ coord, camera }))?.roof).toBe('bati');
+    });
+
+    it('garde le toit que l’archive a choisi, puis celui du visiteur', async () => {
+      const camera: Camera = { ...CAMERA, dimension: 'nether', toit: 'masque' };
+      expect(await sceneOf({ coord, camera })).toMatchObject({
+        roof: 'masque',
+        hiresSources: [],
+      });
+      const scene = await sceneOf({ coord, camera }, { roof: 'plein' });
+      expect(scene).toMatchObject({
+        mapId: 'litopia_s4_nether',
+        roof: 'plein',
+        hiresSources: [{ mapId: 'complet' }],
+        start: { distance: 50 },
+      });
+    });
+
+    it('entre dans la roche quand le visiteur la demande, sans tourner dedans', async () => {
+      const inside = await sceneOf(nether, { roof: 'plein' });
+      expect(inside?.path).toBeNull();
+      expect(inside?.start.distance).toBeLessThan(10);
+
+      const outside = await sceneOf(nether, { roof: 'masque' });
+      expect(outside?.hiresSources).toEqual([]);
+      expect(outside?.start.distance).toBeGreaterThan(50);
+    });
   });
 });
 

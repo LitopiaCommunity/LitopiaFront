@@ -19,7 +19,8 @@ import {
   BluemapMapComponent,
   BluemapRendering,
 } from '@litopiacommunity/bluemap-angular';
-import type { ColorValue } from '@litopiacommunity/bluemap-core';
+import type { ColorValue, HiresSource } from '@litopiacommunity/bluemap-core';
+import type { NetherRoof } from '../../../apis/archive-api';
 import {
   injectArchiveFile,
   playerFaceFile,
@@ -57,12 +58,14 @@ export interface AtlasView {
   /** Where its maps are. */
   folder: string;
   mapId: string;
+  /** What it shows of the roof of the Nether. Null: it has none. */
+  roof: NetherRoof | null;
+  /** Where its detailed tiles come from, for that roof. They belong to `mapId`. */
+  hiresSources: readonly HiresSource[];
   /** Null: from where the visitor is. */
   camera: BluemapCamera | null;
   /** Not in the Nether: its ground is its roof, and the camera would jump over it. */
   followsGround: boolean;
-  /** What the previous map showed from the same camera: it stays under the pins until this one is there. */
-  still: string | null;
 }
 
 /**
@@ -82,15 +85,13 @@ const PHONE_LIMITS: BluemapRendering = {
 const PATIENCE = 15_000;
 /** Then the map shows, even if tiles are still on their way. */
 const WAIT_FOR_TILES = 2_500;
-/** What the next map waits for the last picture of this one. */
-const SNAPSHOT_TIME = 300;
 const FLIGHT = 1_800;
 /** In blocks: farther, the flight goes over the mountains, and takes longer. */
 const FAR = 400;
 const LONG_FLIGHT = 3_200;
 
-/** In blocks: from there on, the engine loads no detailed tile, only the relief. */
-const ONLY_RELIEF = 1_000;
+/** In blocks: from there on, the detailed tiles are a spot in the middle of the relief, then nothing at all. */
+const FAR_FROM_DETAILS = 450;
 /** In blocks: closer, all the pins are large. */
 const NEAR = 700;
 /** Closer still, the camera is in a room: the pins of the places behind the walls would fill it. */
@@ -140,7 +141,6 @@ const FAR_LIGHT = 0.4;
     '(wheel)': 'takeCamera()',
     '(keydown)': 'takeCamera()',
     '[style]': 'icons',
-    '[class.holding]': '!!still()',
   },
 })
 export class AtlasStageComponent {
@@ -161,8 +161,8 @@ export class AtlasStageComponent {
   /** The first tiles are there. Again after each change of map. */
   readonly shown = output<void>();
   readonly failed = output<void>();
-  /** Whether the camera is too far for the detailed tiles. */
-  readonly onlyRelief = output<boolean>();
+  /** Whether the camera is too far to see the detailed tiles. */
+  readonly farFromDetails = output<boolean>();
 
   private readonly motion = inject(Motion);
   private readonly element =
@@ -196,8 +196,6 @@ export class AtlasStageComponent {
             view,
           },
   });
-
-  protected readonly still = linkedSignal(() => this.view().still);
 
   protected readonly icons = PIN_ICONS;
   private readonly isPageVisible = injectIsPageVisible();
@@ -316,20 +314,11 @@ export class AtlasStageComponent {
     });
   }
 
-  /** What is on the screen, without its pins. Null when nothing is drawn, or not in time. */
-  async snapshot(): Promise<string | null> {
-    return this.isShown
-      ? this.map().snapshot({ timeoutMs: SNAPSHOT_TIME })
-      : this.still();
-  }
-
   protected takeKeys(isListening: boolean) {
     listenToKeys(this.element, isListening);
   }
 
   protected takeCamera() {
-    // It would not move with the camera
-    this.still.set(null);
     this.isCameraTaken = true;
     this.followed.set(null);
   }
@@ -393,8 +382,8 @@ export class AtlasStageComponent {
     if (!camera) {
       return;
     }
-    this.onlyRelief.emit(
-      camera.mode !== 'free' && camera.distance >= ONLY_RELIEF,
+    this.farFromDetails.emit(
+      camera.mode !== 'free' && camera.distance >= FAR_FROM_DETAILS,
     );
     const chosen = this.chosen();
     const pointed = this.pointedPlace();
@@ -487,7 +476,6 @@ export class AtlasStageComponent {
       clearTimeout(this.stallTimer);
       clearTimeout(this.tilesTimer);
       this.isShown = true;
-      this.still.set(null);
       this.shown.emit();
       this.placeLabels();
     }

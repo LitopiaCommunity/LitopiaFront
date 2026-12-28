@@ -1,4 +1,10 @@
-import { above, beside, poseOver, withoutExpeditions } from './overview';
+import {
+  above,
+  beside,
+  poseOnPath,
+  poseOver,
+  withoutExpeditions,
+} from './overview';
 
 const ROOM = { width: 1280, height: 640, left: 0, right: 0, bottom: 0 };
 const at = (x: number, z: number, y: number | null = 64) => ({ x, y, z });
@@ -29,6 +35,18 @@ describe('la vue d’ensemble d’un monde', () => {
   it('se passe de la hauteur, et n’existe pas sans lieu', () => {
     expect(poseOver([at(0, 0, null)], ROOM)?.y).toBe(70);
     expect(poseOver([], ROOM)).toBeNull();
+  });
+
+  it('s’approche du milieu d’un chemin, sur son plus long morceau', () => {
+    const corner = [at(0, 0, 111), at(1000, 0, 111), at(1000, 200, 111)];
+    expect(poseOnPath([[at(0, 5)], corner], ROOM)).toMatchObject({
+      x: 600,
+      y: 111,
+      z: 0,
+      distance: 45,
+    });
+    expect(poseOnPath([[at(7, 9)]], ROOM)).toMatchObject({ x: 7, z: 9 });
+    expect(poseOnPath([[]], ROOM)).toBeNull();
   });
 
   it('se décale à l’opposé du panneau, quel que soit le sens de la caméra', () => {

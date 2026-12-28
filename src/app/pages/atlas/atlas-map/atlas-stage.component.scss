@@ -4,22 +4,10 @@ app-atlas-stage {
   position: relative;
   height: 100%;
 
-  // The next map is still black: the picture of the last one shows through it, under the pins
-  &.holding canvas {
-    opacity: 0;
-  }
-
   &:focus-visible {
     outline: 3px solid var(--litopia-primary);
     outline-offset: -3px;
   }
-}
-
-.atlas-still {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
 }
 
 .atlas-pin,
