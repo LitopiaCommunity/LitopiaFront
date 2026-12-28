@@ -88,7 +88,7 @@ export interface Light {
 }
 
 /** Null: the lamp is off. */
-export type LightAt = (seconds: number) => Light | null;
+export type LightAt = (seconds: number, onScreen: number) => Light | null;
 
 /** The points of the patch that the rays aim at: the two outer ones touch its edge. */
 function aim({ lamp, patch, radius }: Light, side: number) {
@@ -160,10 +160,10 @@ function moteAt(
 /** Eight short strokes around the lamp. */
 const HALO: PropModel = [
   ...[-1, 1].flatMap((side) => [
-    { at: [side * 7.6, -0.45, 0] as const, size: [2.4, 0.9, 0.3] as const },
-    { at: [0, side * 7.6 - 1.2, 0] as const, size: [0.9, 2.4, 0.3] as const },
+    { at: [side * 7, -0.45, 0] as const, size: [2.4, 0.9, 0.3] as const },
+    { at: [0, side * 7 - 1.2, 0] as const, size: [0.9, 2.4, 0.3] as const },
     ...[-1, 1].map((other) => ({
-      at: [side * 5.1, other * 5.1 - 0.55, 0] as const,
+      at: [side * 4.7, other * 4.7 - 0.55, 0] as const,
       size: [1.1, 1.1, 0.3] as const,
     })),
   ]),
@@ -177,7 +177,7 @@ export function beam(lightAt: LightAt): PropTrack[] {
   ): PropTrack => ({
     model,
     placeAt: (seconds, onScreen = seconds) => {
-      const light = lightAt(seconds);
+      const light = lightAt(seconds, onScreen);
       return light && placeAt(light, onScreen);
     },
   });

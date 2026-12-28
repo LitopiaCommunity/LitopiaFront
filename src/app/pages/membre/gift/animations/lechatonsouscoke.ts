@@ -35,6 +35,7 @@ import {
   FIRST_MISS,
   LIT,
   ON_HEAD,
+  PRESSED_FOR,
   REACHES_IT,
   SECOND_MISS,
   SECOND_PLACE,
@@ -176,32 +177,33 @@ const DROPPING: DrawnPose = {
   rightLeg: [-0.5, -0.15],
   leftLeg: [-0.5, 0.15],
 };
-/** All four paws in front, to stop: he slides on. */
+/** All four paws in front, to stop: he slides on, thrown back. */
 const SKIDDING: DrawnPose = {
-  turn: TO_THE_LEFT,
-  x: -7.5,
+  turn: TO_THE_LEFT - 0.1,
+  x: -4.5,
   z: -4,
   bend: 0.55,
-  lean: -0.16,
+  lean: -0.3,
   rightArm: [-1.75, -0.3],
   leftArm: [-1.75, 0.3],
   rightLeg: [-1.05, -0.25],
   leftLeg: [-0.75, 0.25],
   head: [-0.1, 0.2, 0],
 };
-/** The light went between his paws: his head has already turned to it. */
+/** His hindquarters overtake him. The light went between his paws: his head has already turned to it. */
 const SKIDDED_AWAY: DrawnPose = {
   ...SKIDDING,
-  x: -11.5,
+  turn: -0.45,
+  x: -12,
   bend: 0.8,
-  lean: -0.05,
-  head: [-0.1, 1.3, 0.1],
+  lean: 0.08,
+  head: [-0.1, 1.2, 0.1],
 };
 /** Not quite sideways: the visitor sees his face. */
 const TO_THE_TOWER = TO_THE_RIGHT - 0.15;
 const FACING_BACK: DrawnPose = {
   turn: TO_THE_TOWER,
-  x: -10,
+  x: -11.5,
   z: -4.5,
   bend: 1.3,
   rightArm: [-1.5, -0.15],
@@ -213,7 +215,7 @@ const FACING_BACK: DrawnPose = {
 /** On his back legs, over the light. */
 const SWATTING: DrawnPose = {
   turn: TO_THE_TOWER,
-  x: -0.5,
+  x: -3.5,
   z: -5,
   bend: 0.75,
   rightLeg: [-0.5, -0.2],
@@ -222,25 +224,31 @@ const SWATTING: DrawnPose = {
   leftArm: [-2.4, 0.1],
   head: [-0.2, 0, 0],
 };
-/** One paw falls while the other one goes up. */
+/** He turns to each place that the light has jumped to. */
+const SWAT_PLACES = [
+  { x: -5, z: -6, turn: 0.9 },
+  { x: 0, z: -5, turn: -0.8 },
+  { x: 0, z: -6, turn: 1 },
+] as const;
+/** One paw falls while the other one goes up. His back legs stay behind: they would hide it. */
 const swat = (rank: number): DrawnPose => {
   const isRight = rank % 2 === 0;
   return {
     ...SWATTING,
-    x: -0.5 + rank * 0.8,
-    bend: 1.3,
+    ...SWAT_PLACES[rank],
+    bend: 1.45,
     lean: isRight ? 0.1 : -0.1,
-    rightArm: isRight ? [-1.5, 0.15] : [-3, -0.2],
-    leftArm: isRight ? [-3, 0.2] : [-1.5, -0.15],
-    rightLeg: [-0.85, -0.25],
-    leftLeg: [-0.7, 0.25],
-    head: [-0.75, isRight ? 0.25 : -0.25, isRight ? 0.12 : -0.12],
+    rightArm: isRight ? [-2.05, 0] : [-3.5, -0.3],
+    leftArm: isRight ? [-3.5, 0.3] : [-2.05, 0],
+    rightLeg: [-0.25, -0.2],
+    leftLeg: [0.1, 0.2],
+    head: [-1.05, 0, isRight ? 0.12 : -0.12],
   };
 };
 /** It goes round behind him: his eyes first, as low as he can. */
 const LOSING_IT: DrawnPose = {
   ...SWATTING,
-  x: 2.5,
+  x: 1.5,
   bend: 0.5,
   rightArm: [-1.2, -0.5],
   leftArm: [-1.2, 0.5],
@@ -249,7 +257,7 @@ const LOSING_IT: DrawnPose = {
 const CREEPING: DrawnPose = {
   ...ON_THE_WATCH,
   turn: 0,
-  x: 3.5,
+  x: 2.8,
   z: -5.5,
   y: 1.5,
   bend: 0.8,
@@ -522,7 +530,7 @@ const slipping = (seconds: number, part: number): DrawnPose => {
   return {
     ...DROPPING,
     // Backwards, as a spring
-    x: mix(5, 6.5, part),
+    x: mix(5, 7, part),
     y: 0.8 + 0.5 * Math.abs(swing),
     rightLeg: [-0.1 + swing * 0.95, -0.15],
     leftLeg: [-0.1 - swing * 0.95, 0.15],
@@ -567,10 +575,10 @@ const TIMING: StoryTiming = {
     { name: 'skids', until: SKIDDED, hold: 0.12 },
     { name: 'turns-round', until: FACES_BACK },
     { name: 'dashes-back', until: REACHES_IT },
-    { name: 'swats', until: SWATTED },
+    { name: 'swats', until: SWATTED, lasts: 0.84 },
     { name: 'crouches', until: CROUCHED, hold: 0.1 },
-    { name: 'one-step', until: FIRST_STEP, lasts: 0.28, hold: 0.14 },
-    { name: 'two-steps', until: TEASES, lasts: 0.28, hold: 0.09 },
+    { name: 'one-step', until: FIRST_STEP, lasts: 0.2, hold: 0.06 },
+    { name: 'two-steps', until: TEASES, lasts: 0.2, hold: 0.04 },
     { name: 'comes-near', until: TEMPTS, lasts: 0.18, hold: 0.25 },
     { name: 'goes-away', until: WIGGLES_FROM, lasts: 0.18, hold: 0.12 },
     { name: 'wiggles', until: WIGGLED, lasts: 0.64 },
@@ -630,7 +638,7 @@ function lampAt(seconds: number): PropPlace {
 }
 
 /** On the ground, then on his head: from there, it does not leave him. */
-function lightAt(seconds: number): Light | null {
+function lightAt(seconds: number, onScreen: number): Light | null {
   if (seconds < LIT) {
     return null;
   }
@@ -638,7 +646,9 @@ function lightAt(seconds: number): Light | null {
   return {
     lamp: [x, y, z],
     patch:
-      seconds < ON_HEAD ? spotAt(seconds) : topOfHead(poseAt(FRAMES, seconds)),
+      seconds < ON_HEAD
+        ? spotAt(seconds, onScreen)
+        : topOfHead(poseAt(FRAMES, seconds)),
     // The brim of his hat of light hides where the rays end
     radius: seconds < ON_HEAD ? SPOT_RADIUS : 3.5,
     strength:
@@ -648,11 +658,15 @@ function lightAt(seconds: number): Light | null {
 }
 
 /** The strokes of the halo turn around the patch, even while the drawing is held. */
-function spotOnTheGround(seconds: number, turn = 0): PropPlace | null {
+function spotOnTheGround(
+  seconds: number,
+  onScreen: number,
+  turn = 0,
+): PropPlace | null {
   if (seconds < LIT || seconds >= ON_HEAD) {
     return null;
   }
-  const [x, y, z] = spotAt(seconds);
+  const [x, y, z] = spotAt(seconds, onScreen);
   return {
     x,
     y: y + 0.2,
@@ -698,7 +712,7 @@ const FRAMES: readonly Keyframe[] = [
   ...running({ from: DROPPED, to: BOLTS }, slipping),
   ...running(
     { from: BOLTS, to: BRAKES - 0.06 },
-    straightTo({ x: 6.5, z: -4 }, { ...SKIDDING, x: -5.5 }),
+    straightTo({ x: 7, z: -4 }, { ...SKIDDING, x: -2.5 }),
   ),
   { at: BRAKES, pose: SKIDDING, ease: 'linear' },
   { at: SKIDDED, pose: SKIDDED_AWAY },
@@ -710,14 +724,13 @@ const FRAMES: readonly Keyframe[] = [
   ),
   ...running(
     { from: FACES_BACK, to: REACHES_IT - 0.06 },
-    straightTo(FACING_BACK, { ...SWATTING, x: -2 }),
+    straightTo(FACING_BACK, { ...SWATTING, x: -5 }),
   ),
   { at: REACHES_IT, pose: SWATTING, ease: 'linear' },
-  ...SWATS.map((at, rank): Keyframe => ({
-    at,
-    pose: swat(rank),
-    ease: 'drop',
-  })),
+  ...SWATS.flatMap((at, rank): Keyframe[] => [
+    { at, pose: swat(rank), ease: 'drop' },
+    { at: at + PRESSED_FOR, pose: swat(rank) },
+  ]),
   { at: SWATTED, pose: swat(SWATS.length - 1) },
   { at: 2.95, pose: LOSING_IT },
   { at: 3.13, pose: CREEPING },
@@ -795,11 +808,15 @@ export const STORY: CharacterStory = {
       { model: LIGHTHOUSE, placeAt: towerAt },
       { model: LAMP, placeAt: lampAt },
       ...beam(lightAt),
-      { model: LIGHT_SPOT, placeAt: (seconds) => spotOnTheGround(seconds) },
+      {
+        model: LIGHT_SPOT,
+        placeAt: (seconds, onScreen = seconds) =>
+          spotOnTheGround(seconds, onScreen),
+      },
       {
         model: SPOT_HALO,
         placeAt: (seconds, onScreen = seconds) =>
-          spotOnTheGround(seconds, onScreen * HALO_SPEED),
+          spotOnTheGround(seconds, onScreen, onScreen * HALO_SPEED),
       },
       {
         model: LIGHT_SPOT,
