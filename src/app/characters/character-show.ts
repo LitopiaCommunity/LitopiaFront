@@ -41,8 +41,11 @@ export interface ShowSettings {
   places: () => CharacterPlace[];
   /** What must be over before they leave their pictures. */
   arrival?: () => Promise<void>;
-  /** On a screen without a mouse, they all play, one after the other. */
-  isTour?: boolean;
+  /**
+   * They stand next to each other. The one at the end of the row comes towards the middle while he plays and,
+   * on a screen without a mouse, they all play, one after the other.
+   */
+  isRow?: boolean;
 }
 
 /** What one of them plays now. */
@@ -205,6 +208,7 @@ export class CharacterShow {
     const canvas = document.createElement('canvas');
     const stage = new Stage(canvas, {
       isSparing,
+      isRow: this.settings.isRow ?? false,
       onPlay: (rank, caption) =>
         this.zone.run(() => this.onPlay(rank, caption)),
       onLost: () => this.zone.run(() => this.sleep()),
@@ -223,7 +227,7 @@ export class CharacterShow {
     }
     this.runOnlyWhenSeen(stage, life);
     this.followPointer(stage, canvas, life);
-    if (isSparing && this.settings.isTour) {
+    if (isSparing && this.settings.isRow) {
       stage.choose(this.wanted);
       stage.playInTurn();
     } else if (isSparing && this.wanted !== null) {

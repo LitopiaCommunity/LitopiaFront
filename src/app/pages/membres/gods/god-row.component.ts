@@ -63,7 +63,7 @@ export class GodRowComponent {
     places: () =>
       placesIn(this.row().nativeElement, this.stage().nativeElement),
     arrival: () => this.arrival(),
-    isTour: true,
+    isRow: true,
   });
   protected readonly labels = LABELS;
   /** The story that one of them plays. */

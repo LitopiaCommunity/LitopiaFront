@@ -1,4 +1,4 @@
-import type { WebGLRenderer } from 'three';
+import { Group, Scene, type WebGLRenderer } from 'three';
 import { greeting } from '../animation/greeting';
 import { CharacterStory } from '../animation/story';
 import { CharacterPlace, CharacterStage } from './character-stage';
@@ -7,6 +7,20 @@ const FILES = { outfit: '/outfit.json', skin: '/skin.png', cape: '/cape.png' };
 const STORY: CharacterStory = {
   animation: greeting('Bonjour'),
   aura: 'glint',
+};
+/** What he uses is on his left, up to 22 pixels of a skin from his feet. */
+const WIDE_STORY: CharacterStory = {
+  ...STORY,
+  animation: {
+    ...STORY.animation,
+    zoom: 1,
+    props: [
+      {
+        model: [{ at: [0, 0, 0], size: [4, 4, 4], colors: [0xffffff] }],
+        placeAt: () => ({ x: -20, y: 0, z: 0 }),
+      },
+    ],
+  },
 };
 const IMAGE = 1 / 60;
 
@@ -70,11 +84,12 @@ describe('CharacterStage', () => {
     vi.clearAllMocks();
   });
 
-  function createStage() {
+  function createStage(isRow = true) {
     const created = new CharacterStage(
       document.createElement('canvas'),
       {
         isSparing: false,
+        isRow,
         onPlay: (rank, caption) => played.push([rank, caption]),
         onLost,
       },
@@ -201,6 +216,59 @@ describe('CharacterStage', () => {
     expect(new Set(starts())).toEqual(new Set([0]));
   });
 
+  it('passe le tour de ceux que cachent les barres du site', async () => {
+    const bars = { scrollPaddingTop: '124px' } as CSSStyleDeclaration;
+    vi.spyOn(window, 'getComputedStyle').mockReturnValue(bars);
+    await dressBoth();
+    stage.resize({ width: 600, height: 700 }, [
+      place(100),
+      place(300, { bottom: 500 }),
+    ]);
+    stage.playInTurn();
+    wait(8);
+    expect(new Set(starts())).toEqual(new Set([1]));
+  });
+
+  it('commence le tour par le premier de la rangée, et suit son ordre', async () => {
+    await dressBoth();
+    stage.playInTurn();
+    wait(14);
+    expect(starts().slice(0, 3)).toEqual([0, 1, 0]);
+  });
+
+  /** Where he stands, in pixels of a skin, before, during and after his story. */
+  async function positionsAtTheEdge() {
+    await stage.add(0, WIDE_STORY, FILES);
+    stage.resize({ width: 600, height: 300 }, [place(50)]);
+    stage.start();
+    wait(0.5);
+    const x = () => {
+      const [scene] = renderer.render.mock.lastCall as [Scene];
+      return scene.children.find((child) => child instanceof Group)!.position.x;
+    };
+    const before = x();
+    stage.choose(0);
+    wait(1.5);
+    const during = x();
+    stage.choose(null);
+    wait(4);
+    return { before, during, after: x() };
+  }
+
+  it('éloigne du bord celui qui joue, le temps de son histoire', async () => {
+    const { before, during, after } = await positionsAtTheEdge();
+    expect(before).toBeLessThan(11);
+    expect(during).toBeGreaterThan(22);
+    expect(after).toBeCloseTo(before, 1);
+  });
+
+  it('laisse à sa place celui qui est seul, même si son histoire déborde', async () => {
+    stage.dispose();
+    stage = createStage(false);
+    const { before, during } = await positionsAtTheEdge();
+    expect(during).toBe(before);
+  });
+
   it('mesure les dieux sur une vraie image, pas sur un socle', async () => {
     const top = () => {
       renderer.render.mockClear();
@@ -232,7 +300,7 @@ describe('CharacterStage', () => {
     const canvas = document.createElement('canvas');
     const lost = new CharacterStage(
       canvas,
-      { isSparing: false, onPlay: vi.fn(), onLost },
+      { isSparing: false, isRow: true, onPlay: vi.fn(), onLost },
       renderer as unknown as WebGLRenderer,
     );
     lost.start();

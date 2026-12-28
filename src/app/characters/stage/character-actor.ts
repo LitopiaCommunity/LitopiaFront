@@ -23,6 +23,7 @@ import { Prop } from './body/prop';
 import { Outfit } from './character-outfit';
 import { ParticleLayer } from './particle-layer';
 import { pixelTexture } from './pixel-texture';
+import { Reach, reachOf, slideInto } from './reach';
 
 /** From his picture to his life: the first image is the one that the visitor was looking at. */
 const WAKING = 0.5;
@@ -33,6 +34,8 @@ const LEAVING = 0.25;
 /** How fast his head and his size follow what they are asked, per second. */
 const RESPONSIVENESS = 8;
 const ZOOM = 1.14;
+/** Between what he uses and the edge of the canvas: their shadow. */
+const EDGE = 1;
 /** In front of his neighbours while he plays. */
 const FORWARD = 26;
 const HOP_SECONDS = 0.32;
@@ -81,6 +84,12 @@ export class CharacterActor {
   private last: { pose: Pose; seconds: number } | null = null;
   private gaze: Gaze = { right: -0.4, down: 0 };
   private zoom = 1;
+  /** The middle of his pedestal, and how far the canvas goes: null when he never moves away from it. */
+  private home: { x: number; width: number | null } = { x: 0, width: null };
+  /** At the end of a line, he comes towards the middle while he plays: nothing of his story is cut. */
+  private slide = 0;
+  /** Measured the first time he plays. */
+  private reach: Reach | null = null;
 
   constructor(
     private readonly story: CharacterStory,
@@ -125,12 +134,21 @@ export class CharacterActor {
     return this.story.animation;
   }
 
+  /** On his pedestal, in a canvas of that width; null: he stays there while he plays, even if it is cut. */
+  standAt(x: number, y: number, z: number, width: number | null) {
+    this.home = { x, width };
+    this.root.position.set(x + this.slide, y, z);
+  }
+
   play(seconds: number) {
     this.playingSince = seconds;
     this.leavingSince = null;
     this.burst = cast(this.animation.bursts ?? [], this.random);
     if (this.props.length === 0) {
       this.buildProps();
+    }
+    if (this.home.width !== null) {
+      this.reach ??= this.measure();
     }
   }
 
@@ -168,13 +186,7 @@ export class CharacterActor {
     this.follow(gaze, elapsed);
     const played = hasEnded ? null : since;
     this.stand(this.poseOf(moment, played), moment);
-    for (const { prop, track } of this.props) {
-      const place =
-        played === null
-          ? null
-          : (this.animation.props?.[track].placeAt(played) ?? null);
-      prop.put(place && { ...place, size: (place.size ?? 1) * staying });
-    }
+    this.putProps(played, staying);
     return hasEnded;
   }
 
@@ -212,16 +224,50 @@ export class CharacterActor {
     });
   }
 
+  /** Null: he uses nothing. */
+  private putProps(played: number | null, staying: number) {
+    for (const { prop, track } of this.props) {
+      const place =
+        played === null
+          ? null
+          : (this.animation.props?.[track].placeAt(played) ?? null);
+      prop.put(place && { ...place, size: (place.size ?? 1) * staying });
+    }
+  }
+
+  /** Leaves him in a pose of his animation: the image that follows puts him right. */
+  private measure(): Reach {
+    const { frames, seconds } = this.animation;
+    return reachOf(this.root, seconds, (moment) => {
+      this.body.take(poseAt(frames, moment));
+      this.putProps(moment, 1);
+    });
+  }
+
   private follow(gaze: Gaze, elapsed: number) {
     const part = 1 - Math.exp(-elapsed * RESPONSIVENESS);
     this.gaze = {
       right: mix(this.gaze.right, gaze.right, part),
       down: mix(this.gaze.down, gaze.down, part),
     };
-    const zoom =
-      this.isPlaying && !this.isLeaving ? (this.animation.zoom ?? ZOOM) : 1;
+    const isPerforming = this.isPlaying && !this.isLeaving;
+    const zoom = isPerforming ? (this.animation.zoom ?? ZOOM) : 1;
     this.zoom = mix(this.zoom, zoom, part);
     this.root.scale.setScalar(this.zoom);
+    this.slide = mix(this.slide, isPerforming ? this.slideFor(zoom) : 0, part);
+    this.root.position.x = this.home.x + this.slide;
+  }
+
+  private slideFor(zoom: number): number {
+    const { x, width } = this.home;
+    if (!this.reach || width === null) {
+      return 0;
+    }
+    const { left, right } = this.reach;
+    return slideInto(width, x, {
+      left: left * zoom + EDGE,
+      right: right * zoom + EDGE,
+    });
   }
 
   private poseOf(
