@@ -1,31 +1,34 @@
 /**
- * How a page of the book turns. It is cut in upright strips that each lean a little more than the one before:
- * together they bend like paper. Every place is worked out beforehand and only `transform` and `opacity` move,
- * so that the browser plays it alone, without the page being drawn again.
+ * How a page of the book turns, in pixels: it is cut in upright strips that each lean a little more than the
+ * one before, and together they bend like paper. Each strip is seen from above: it shows as many of its
+ * columns of dots as it has room for, and rises by whole dots. Nothing is stretched nor slanted: from one
+ * image to the next, every dot stays on the grid of the book. The images are all worked out beforehand.
  */
 
-/** Enough for a bend. A page alone is narrower, and for a phone: each strip costs it some time. */
-export const STRIPS = 9;
-const SINGLE_STRIPS = 6;
-const TIMING: KeyframeAnimationOptions = { duration: 600, fill: 'both' };
-/** The back of a single page, once it is past the binding. */
-const FADE: Keyframe[] = [
-  { opacity: 1 },
-  { opacity: 1, offset: 0.55 },
-  { opacity: 0, offset: 0.85 },
-  { opacity: 0 },
-];
-/** How many moments are worked out: the browser goes straight from one to the next. */
-const MOMENTS = 36;
+/** Enough for a bend. A page alone has fewer, for a phone: each strip costs it some time. */
+export const STRIPS = 12;
+const SINGLE_STRIPS = 9;
+/** Few images, as in the games: it shows that the page moves from dot to dot. */
+const IMAGES = 18;
+const TIMING: KeyframeAnimationOptions = { duration: 680, fill: 'both' };
+/** Straight to the next image, with nothing between them. */
+const JUMP = 'steps(1)';
+/** The back of a single page: nothing of the page before is left under it when it fades. */
+const FADE: Keyframe[] = [1, 1, 1, 1, 1, 1, 1, 0.66, 0.33, 0].map(
+  (opacity) => ({ opacity, easing: JUMP }),
+);
 /** The edge that the finger holds leaves first, and the binding follows: the part of the time between them. */
 const LEAD = 0.34;
-/** How dark a strip gets when it stands up. */
+/** How dark a strip gets when it stands up, and in how many tones. */
 const FRONT_SHADE = 0.42;
 const BACK_SHADE = 0.34;
+const TONES = 4;
+/** What stands up is seen higher, by this part of its height. */
+const RISE = 0.075;
 /** A shadow goes further than the page, by this part of its height. */
 const SLANT = 0.35;
 
-/** Where a strip is: its edge on the side of the binding, in pixels, and how much it leans, in degrees. */
+/** Where a strip is: its edge on the side of the binding, in dots, and how much it leans, in degrees. */
 export interface Lean {
   x: number;
   z: number;
@@ -73,6 +76,39 @@ export function shadowsOf(
   };
 }
 
+/** What one sees of a strip, in dots from the binding. */
+export interface Slice {
+  left: number;
+  right: number;
+  rise: number;
+  isBack: boolean;
+  /** Between 0 and 1. */
+  shade: number;
+}
+
+const inTones = (value: number) => Math.round(value * TONES) / TONES;
+
+/** The strips of a page at a moment, on the grid of dots: there is never a gap between two of them. */
+export function slicesAt(
+  time: number,
+  pageDots: number,
+  count = STRIPS,
+): Slice[] {
+  const strips = leaningStrips(time, pageDots / count, count);
+  return strips.slice(0, -1).map(({ x, z, angle }, index) => {
+    const next = strips[index + 1];
+    const ends = [Math.round(x), Math.round(next.x)];
+    const upright = 1 - Math.abs(Math.cos((angle * Math.PI) / 180));
+    return {
+      left: Math.min(...ends),
+      right: Math.max(...ends),
+      rise: Math.round(((z + next.z) / 2) * RISE),
+      isBack: angle > 90,
+      shade: inTones(upright ** 0.8),
+    };
+  });
+}
+
 /** What is drawn on the page: the book before and after, and where its pages are in it. */
 export interface PageTurn {
   stage: HTMLElement;
@@ -80,13 +116,15 @@ export interface PageTurn {
   after: HTMLElement;
   /** Only one page. Its back is blank, and it fades on its way out: there is nothing on the left. */
   isSingle: boolean;
+  /** The size of a dot of the book, in pixels. */
+  dot: number;
 }
 
-/** In pixels of the book: what surrounds the pages, and stays in place. See book-drawings.mjs. */
-const TOP = 16;
-const EDGE = 24;
+/** In dots: what surrounds the pages, and stays in place. See book-drawings.mjs. */
+const TOP = 5;
+const EDGE = 7;
 /** On a single page, the binding is at its left. */
-const SINGLE_BINDING = 16;
+const SINGLE_BINDING = 5;
 
 /** Turns the page. It ends when the new one lies flat, for the book itself to take its place. */
 export async function turnPage({
@@ -94,15 +132,15 @@ export async function turnPage({
   before,
   after,
   isSingle,
+  dot,
 }: PageTurn): Promise<void> {
   const { offsetWidth: width, offsetHeight: height } = stage;
-  const binding = isSingle ? SINGLE_BINDING : width / 2;
-  const pageWidth = width - EDGE - binding;
-  // Whole pixels: the letters stay sharp from a strip to the next
+  const top = TOP * dot;
+  const binding = isSingle ? SINGLE_BINDING * dot : width / 2;
+  const pageDots = Math.round((width - binding) / dot) - EDGE;
   const count = isSingle ? SINGLE_STRIPS : STRIPS;
-  const stripWidth = Math.ceil(pageWidth / count);
 
-  const copy = (book: HTMLElement, left: number, top: number) => {
+  const copy = (book: HTMLElement, left: number) => {
     const clone = book.cloneNode(true) as HTMLElement;
     Object.assign(clone.style, {
       position: 'absolute',
@@ -121,74 +159,100 @@ export async function turnPage({
   const all = (selector: string) => [
     ...stage.querySelectorAll<HTMLElement>(selector),
   ];
-  stage.style.perspectiveOrigin = `${binding}px 45%`;
   const [rest] = all('.rest');
   if (isSingle) {
     rest.remove();
   } else {
-    rest.append(copy(before, 0, 0));
+    const page = copy(before, 0);
+    page.style.top = '0';
+    rest.append(page);
   }
+
+  const images = Array.from({ length: IMAGES + 1 }, (_, index) => ({
+    slices: slicesAt(index / IMAGES, pageDots, count),
+    shadows: shadowsOf(
+      leaningStrips(index / IMAGES, pageDots / count, count),
+      pageDots,
+    ),
+  }));
+  type Image = (typeof images)[number];
+  const play = (element: Element, frame: (image: Image) => Keyframe) =>
+    element.animate(
+      images.map((image) => ({ ...frame(image), easing: JUMP })),
+      TIMING,
+    ).finished;
+
   const blank = before.cloneNode() as HTMLElement;
-  const strips = all('.strip');
-  strips.splice(count).forEach((strip) => strip.remove());
-  strips.forEach((strip, index) => {
-    const start = index * stripWidth;
-    // It goes a little under the next one, or a line would show between them
-    const end = Math.min(start + stripWidth + 1, pageWidth);
-    Object.assign(strip.style, {
+  const fronts = all('.front');
+  const backs = all('.back');
+  [...fronts.splice(count), ...backs.splice(count)].forEach((face) =>
+    face.remove(),
+  );
+
+  /** One side of a strip: what it lacks of room hides its columns on the side of the next strip. */
+  const playFace = (face: HTMLElement, index: number, isBack: boolean) => {
+    // Rounded, a strip may take one dot more than it has: it borrows it from the next one, the last one from
+    // the one before
+    const isLast = index === count - 1;
+    const start = Math.round((index * pageDots) / count) - (isLast ? 1 : 0);
+    const end = Math.round(((index + 1) * pageDots) / count) + (isLast ? 0 : 1);
+    const dots = end - start;
+    const faceWidth = dots * dot;
+    const from = binding + (isBack ? -start * dot - faceWidth : start * dot);
+    Object.assign(face.style, {
       left: `${binding}px`,
-      top: `${TOP}px`,
-      width: `${end - start}px`,
-      height: `${height - TOP - EDGE}px`,
+      top: `${top}px`,
+      width: `${faceWidth}px`,
+      height: `${height - top - EDGE * dot}px`,
     });
-    const [front, back] = strip.children;
-    front.prepend(copy(before, binding + start, TOP));
-    if (isSingle) {
+    if (isBack && isSingle) {
       // The same paper seen from behind
-      const paper = copy(blank, -(binding + end), TOP);
+      const paper = copy(blank, -(binding + start * dot + faceWidth));
       paper.style.transform = 'scaleX(-1)';
       paper.style.transformOrigin = 'left';
-      back.prepend(paper);
+      face.prepend(paper);
+      face.animate(FADE, TIMING);
     } else {
-      back.prepend(copy(after, binding - end, TOP));
+      face.prepend(copy(isBack ? after : before, from));
     }
-  });
-
-  const moments = Array.from({ length: MOMENTS + 1 }, (_, index) =>
-    leaningStrips(index / MOMENTS, stripWidth, count),
-  );
-  const play = (element: Element, frame: (moment: Lean[]) => Keyframe) =>
-    element.animate(moments.map(frame), TIMING).finished;
-
-  const moves = strips.flatMap((strip, index) => {
-    const rise = (moment: Lean[]) => {
-      const { angle } = moment[index];
-      return (1 - Math.abs(Math.cos((angle * Math.PI) / 180))) ** 0.8;
-    };
-    const [front, back] = strip.querySelectorAll('.shade');
-    const leaving = strip.lastElementChild;
-    if (isSingle && leaving) {
-      leaving.animate(FADE, TIMING);
-    }
+    // The last one keeps the edge of the page
+    const isHeldLeft = isBack === isLast;
+    const [shade] = face.querySelectorAll(':scope > .shade');
     return [
-      play(strip, (moment) => {
-        const { x, z, angle } = moment[index];
+      play(face, ({ slices }) => {
+        const slice = slices[index];
+        const hidden = Math.max(0, dots - (slice.right - slice.left)) * dot;
+        const x = isHeldLeft ? slice.left : slice.right - dots;
         return {
-          transform: `translate3d(${x.toFixed(2)}px, 0, ${z.toFixed(2)}px) rotateY(${(-angle).toFixed(2)}deg)`,
+          visibility:
+            slice.isBack === isBack && slice.right > slice.left
+              ? 'visible'
+              : 'hidden',
+          transform: `translate(${x * dot}px, ${-slice.rise * dot}px)`,
+          clipPath: isHeldLeft
+            ? `inset(0 ${hidden}px 0 0)`
+            : `inset(0 0 0 ${hidden}px)`,
         };
       }),
-      play(front, (moment) => ({ opacity: FRONT_SHADE * rise(moment) })),
-      play(back, (moment) => ({ opacity: BACK_SHADE * rise(moment) })),
+      play(shade, ({ slices }) => ({
+        opacity: (isBack ? BACK_SHADE : FRONT_SHADE) * slices[index].shade,
+      })),
     ];
-  });
+  };
+
+  const moves = [
+    ...fronts.flatMap((face, index) => playFace(face, index, false)),
+    ...backs.flatMap((face, index) => playFace(face, index, true)),
+  ];
   for (const side of ['left', 'right'] as const) {
     const [shadow] = all(`.${side} .shadow`);
+    const away = side === 'left' ? 1 : -1;
     moves.push(
-      play(shadow, (moment) => {
-        const shadows = shadowsOf(moment, pageWidth);
+      play(shadow, ({ shadows }) => {
+        const hidden = Math.round((1 - shadows[side]) * pageDots);
         return {
-          transform: `scaleX(${shadows[side].toFixed(3)})`,
-          opacity: between01(shadows.height * 2.5),
+          transform: `translateX(${away * hidden * dot}px)`,
+          opacity: inTones(between01(shadows.height * 2.5)),
         };
       }),
     );

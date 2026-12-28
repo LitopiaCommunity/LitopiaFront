@@ -28,10 +28,13 @@ import { STRIPS, turnPage } from './page-turn';
 /** In milliseconds: the page does not wait longer for the next picture. */
 const LONGEST_WAIT = 250;
 
-/** The wind of the page. */
-const RIBBON_SWAY = [0, -14, 10, -5, 2, 0].map((angle) => ({
-  transform: `skewX(${angle}deg)`,
+/** The wind of the page: the drawings of the bookmark one after the other, by their ranks among five. */
+const RIBBON_SWAY = [0, 1, 2, 2, 1, 0, 3, 4, 3, 0, 1, 0, 0].map((rank) => ({
+  backgroundPositionX: `${rank * 25}%`,
+  easing: 'steps(1)',
 }));
+/** In pixels, if the styles do not say it. */
+const USUAL_DOT = 3;
 
 /**
  * « Le saviez-vous ? »: a small story in an open book, and the page that turns to tell another one. None
@@ -125,12 +128,13 @@ export class AnecdoteCardComponent {
     const stage = this.stage()?.nativeElement;
     if (stage) {
       book.animate(RIBBON_SWAY, { duration: 900, pseudoElement: '::after' });
-      const single = getComputedStyle(stage).getPropertyValue('--single');
+      const styles = getComputedStyle(stage);
       await turnPage({
         stage,
         before,
         after: book,
-        isSingle: single.trim() === '1',
+        isSingle: styles.getPropertyValue('--single').trim() === '1',
+        dot: parseFloat(styles.getPropertyValue('--dot')) || USUAL_DOT,
       });
     }
     this.isTurning.set(false);

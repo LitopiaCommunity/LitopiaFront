@@ -26,16 +26,14 @@
   </button>
 </section>
 @if (isTurning()) {
-  <!-- The page that turns, in strips that bend: page-turn.ts fills it with copies of the book -->
+  <!-- The page that turns, in strips that bend: page-turn.ts fills them with copies of the book -->
   <div class="stage" aria-hidden="true" inert #stage>
     <div class="rest"></div>
     <div class="ground left"><div class="shadow"></div></div>
     <div class="ground right"><div class="shadow"></div></div>
     @for (strip of strips; track strip) {
-      <div class="strip">
-        <div class="face front"><div class="shade"></div></div>
-        <div class="face back"><div class="shade"></div></div>
-      </div>
+      <div class="face front"><div class="shade"></div></div>
+      <div class="face back"><div class="shade"></div></div>
     }
   </div>
 }
