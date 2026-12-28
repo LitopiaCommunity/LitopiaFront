@@ -1,19 +1,27 @@
-import { TextWidth } from '../timeline-layout';
+import { TextWidth, TextWidths } from '../timeline-layout';
 
-/** The width of the titles: of the events, in Poppins, and of the great moments, in Litopixel. */
-export interface TitleWidths {
-  small: TextWidth;
-  large: TextWidth;
+/** The fonts of the drawing. The great moments are elements of the page: theirs is the one of its styles. */
+export const FONTS: Record<keyof TextWidths, string> = {
+  titles: '13px Poppins, sans-serif',
+  dates: '15px Poppins, sans-serif',
+  date: '12px Poppins, sans-serif',
+  milestone: '16px Litopixel, Poppins, sans-serif',
+};
+/** The titles that count more are bold. */
+export function bold(font: string): string {
+  return `600 ${font}`;
 }
 
 /** Where nothing can measure them: rather too wide. */
-export const estimatedWidths: TitleWidths = {
-  small: (text) => text.length * 7.4,
-  large: (text) => text.length * 9,
+export const estimatedWidths: TextWidths = {
+  titles: (text) => text.length * 7.4,
+  dates: (text) => text.length * 8.6,
+  date: (text) => text.length * 6.6,
+  milestone: (text) => text.length * 9,
 };
 
-/** The fonts are the ones of the styles of the stage. */
-export function widthsIn(document: Document): TitleWidths {
+/** Every title has the room of a bold one. */
+export function widthsIn(document: Document): TextWidths {
   const context = document.createElement('canvas').getContext?.('2d');
   if (!context) {
     return estimatedWidths;
@@ -31,7 +39,9 @@ export function widthsIn(document: Document): TitleWidths {
     };
   };
   return {
-    small: measured('600 13px Poppins, sans-serif'),
-    large: measured('16px Litopixel, Poppins, sans-serif'),
+    titles: measured(bold(FONTS.titles)),
+    dates: measured(bold(FONTS.dates)),
+    date: measured(FONTS.date),
+    milestone: measured(FONTS.milestone),
   };
 }

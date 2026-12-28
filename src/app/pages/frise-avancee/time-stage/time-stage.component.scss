@@ -5,8 +5,6 @@ $strip: 32px;
 $axis: 30px;
 $milestones-top: 34px;
 $milestones-line: 24px;
-$names: 208px;
-$names-on-phone: 104px;
 // Under them, what moves; over them, what the visitor reads
 $back: 0;
 $front: 2;
@@ -25,7 +23,7 @@ $gold: #f5b82e;
   isolation: isolate;
   outline: none;
   user-select: none;
-  // A finger moves the time; up and down, it scrolls the rows, or the page
+  // A finger moves the time; up and down, it scrolls the page
   touch-action: pan-y;
 
   &.aiming {
@@ -68,18 +66,6 @@ button {
     var(--litopia-background);
   box-shadow: inset 2px 0 0
     color-mix(in srgb, var(--season-color) 55%, transparent);
-
-  &.pale {
-    filter: grayscale(0.85) opacity(0.55);
-  }
-
-  &.lit {
-    background-color: color-mix(
-      in srgb,
-      var(--season-color) 16%,
-      var(--litopia-background)
-    );
-  }
 
   a {
     @include pixel.letters(16px, 24px);
@@ -252,8 +238,6 @@ button {
     #{$milestones-top} + var(--milestone-lines) * #{$milestones-line}
   );
   overflow: hidden;
-  // Never over the names of the rows
-  clip-path: inset(0 0 0 var(--names, 0));
   pointer-events: none;
 }
 
@@ -281,16 +265,12 @@ button {
     top: 22px;
     // The last ones end with the story, rather than out of the window
     left: calc(var(--shift) - 2px);
-    max-width: 330px;
+    max-width: var(--milestone-width);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    // Readable over the lines of the axis
-    text-shadow:
-      2px 0 0 var(--litopia-background),
-      -2px 0 0 var(--litopia-background),
-      0 2px 0 var(--litopia-background),
-      0 -2px 0 var(--litopia-background);
+    // Readable over the lines of the axis, like the titles of the drawing
+    background-color: color-mix(in srgb, var(--litopia-card) 72%, transparent);
   }
 
   &[data-line="1"] .title {
@@ -305,23 +285,6 @@ button {
     top: 94px;
   }
 
-  // From its gem down to its title
-  &[data-line="1"]::before,
-  &[data-line="2"]::before,
-  &[data-line="3"]::before {
-    content: "";
-    position: absolute;
-    top: 20px;
-    left: 0;
-    width: 2px;
-    height: 28px;
-    background-color: color-mix(in srgb, var(--season-color) 60%, transparent);
-  }
-
-  &[data-line="2"]::before {
-    height: 52px;
-  }
-
   &:hover,
   &.chosen {
     z-index: 1;
@@ -334,6 +297,16 @@ button {
       color: var(--litopia-gold);
     }
   }
+}
+
+// From its gem down to its title
+.stem {
+  position: absolute;
+  top: 22px;
+  left: 0;
+  width: 2px;
+  height: calc(var(--line) * #{$milestones-line} + 2px);
+  background-color: color-mix(in srgb, var(--season-color) 60%, transparent);
 }
 
 // A cut stone, dot by dot
@@ -411,313 +384,16 @@ canvas {
   position: absolute;
   top: 0;
   // The size that the painter gives it, whatever the screen
-  width: calc(100% - var(--names, 0px));
-  height: 100%;
-  pointer-events: none;
-
-  &[hidden] {
-    display: none;
-  }
-}
-
-.scroller {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-
-  &.rows {
-    overflow-y: auto;
-    scrollbar-width: thin;
-    scrollbar-color: var(--litopia-primary) transparent;
-  }
-}
-
-.all-rows {
-  position: relative;
-  min-height: 100%;
-}
-
-// Nothing goes over the names of the rows
-.clip {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  pointer-events: none;
-}
-
-.event,
-.crowd {
-  position: absolute;
-  top: 0;
   left: 0;
-  pointer-events: auto;
-}
-
-.event {
-  display: flex;
-  align-items: center;
-  color: var(--litopia-text);
-  text-decoration: none;
-  cursor: pointer;
+  width: 100%;
+  height: 100%;
+  // The painter measures and draws without the letter spacing of the page
+  letter-spacing: normal;
+  pointer-events: none;
 }
 
 .pale {
   opacity: 0.16;
-}
-
-.event:hover,
-.event.chosen {
-  z-index: 1;
-}
-
-.plate {
-  display: flex;
-  box-sizing: border-box;
-  width: 100%;
-  height: 100%;
-  background-color: var(--litopia-card);
-  box-shadow:
-    inset 4px 0 0 var(--season-color),
-    var(--pixel-raised),
-    var(--pixel-outline),
-    0 5px 0 var(--pixel-cast);
-  transition:
-    transform var(--motion-fast) steps(3),
-    box-shadow var(--motion-fast) steps(3);
-
-  img,
-  .no-picture {
-    flex: none;
-    width: 58px;
-    height: 100%;
-    object-fit: cover;
-    box-shadow: 2px 0 0 var(--pixel-edge);
-  }
-
-  .words {
-    display: flex;
-    flex: 1;
-    flex-direction: column;
-    justify-content: space-between;
-    min-width: 0;
-    padding: 5px 8px 5px 10px;
-  }
-
-  .title {
-    display: -webkit-box;
-    overflow: hidden;
-    font-size: 13px;
-    font-weight: 500;
-    line-height: 17px;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-  }
-
-  .date {
-    margin-top: auto;
-    overflow: hidden;
-    color: var(--litopia-text-soft);
-    font-size: 11px;
-    line-height: 14px;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  // The colour of the season goes over the picture
-  img {
-    border-left: 4px solid var(--season-color);
-    box-sizing: border-box;
-  }
-
-  [data-level="1"] > & {
-    background-color: color-mix(
-      in srgb,
-      var(--season-color) 34%,
-      var(--litopia-card)
-    );
-  }
-
-  [data-level="2"] > & {
-    background-color: color-mix(
-      in srgb,
-      var(--season-color) 22%,
-      var(--litopia-card)
-    );
-
-    .title {
-      font-weight: 600;
-    }
-  }
-
-  // A small story, in the background
-  [data-level="4"] > & {
-    background-color: color-mix(in srgb, var(--litopia-card) 72%, transparent);
-    box-shadow:
-      inset 2px 0 0 var(--season-color),
-      0 0 0 1px var(--litopia-outline);
-
-    .title {
-      font-weight: 400;
-    }
-  }
-}
-
-.large .plate {
-  background-color: color-mix(
-    in srgb,
-    var(--season-color) 30%,
-    var(--litopia-card)
-  );
-
-  &::before {
-    @include pixel.grass(2px);
-  }
-
-  img,
-  .no-picture {
-    width: 124px;
-  }
-
-  .words {
-    justify-content: flex-start;
-    padding: 12px 12px 7px;
-  }
-
-  .title {
-    @include pixel.letters(16px, 20px);
-  }
-
-  .summary {
-    display: -webkit-box;
-    overflow: hidden;
-    margin-top: 2px;
-    color: var(--litopia-text-soft);
-    font-size: 12px;
-    line-height: 16px;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 3;
-  }
-}
-
-.no-picture {
-  display: grid;
-  place-items: center;
-  background-color: color-mix(in srgb, var(--season-color) 50%, #12171c);
-
-  .gem {
-    transform: scale(2);
-  }
-}
-
-.pictures {
-  position: absolute;
-  bottom: 0;
-  left: 4px;
-  padding: 0 5px;
-  background-color: var(--pixel-edge);
-  color: #fefefe;
-  font-size: 10px;
-  font-weight: 600;
-  line-height: 15px;
-}
-
-.event:hover .plate,
-.event.chosen .plate {
-  box-shadow:
-    inset 4px 0 0 var(--season-color),
-    var(--pixel-raised),
-    var(--pixel-outline),
-    0 0 0 5px $gold;
-  transform: translateY(-2px);
-
-  .title {
-    color: inherit;
-  }
-}
-
-.crowd {
-  padding: 0 4px;
-  border: 0;
-  background: none;
-  color: var(--litopia-text-soft);
-  font:
-    600 11px/14px "Poppins",
-    sans-serif;
-  cursor: zoom-in;
-
-  &:hover {
-    background-color: $gold;
-    color: #181e24;
-  }
-}
-
-// ---------- the rows ----------
-.lanes-title {
-  @include pixel.letters;
-
-  position: absolute;
-  top: 0;
-  left: 0;
-  z-index: $front;
-  box-sizing: border-box;
-  width: $names;
-  margin: 0;
-  padding: 4px 8px 0 14px;
-  pointer-events: none;
-}
-
-.lane {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  box-shadow: inset 0 -2px 0
-    color-mix(in srgb, var(--litopia-text) 10%, transparent);
-
-  button {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.5rem;
-    box-sizing: border-box;
-    width: $names;
-    height: 100%;
-    padding: 0 10px 2px 14px;
-    border: 0;
-    background-color: var(--litopia-card);
-    box-shadow:
-      var(--pixel-raised),
-      2px 0 0 var(--pixel-edge);
-    color: var(--litopia-text);
-    font: inherit;
-    font-size: 0.85rem;
-    line-height: 1.2;
-    text-align: left;
-    cursor: pointer;
-
-    &:disabled {
-      cursor: inherit;
-    }
-
-    &:not(:disabled):hover {
-      background-color: var(--litopia-step-10);
-    }
-  }
-
-  span {
-    display: -webkit-box;
-    overflow: hidden;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-  }
-
-  small {
-    flex: none;
-    padding: 1px 6px;
-    background-color: var(--litopia-step-10);
-    font-size: 0.75rem;
-    font-variant-numeric: tabular-nums;
-  }
 }
 
 // ---------- under the pointer ----------
@@ -764,7 +440,6 @@ canvas {
 
 // What appears is put down like a block
 @media (prefers-reduced-motion: no-preference) {
-  .event > .plate,
   .milestone > .gem {
     animation: put-down 180ms steps(4);
   }
@@ -788,17 +463,6 @@ canvas {
 }
 
 @media screen and (max-width: 750px) {
-  .lanes-title {
-    width: $names-on-phone;
-    padding-left: 8px;
-  }
-
-  .lane button {
-    width: $names-on-phone;
-    padding: 0 6px 2px 8px;
-    font-size: 0.72rem;
-  }
-
   .cursor {
     display: none;
   }

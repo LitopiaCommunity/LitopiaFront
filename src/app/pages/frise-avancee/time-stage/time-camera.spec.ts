@@ -2,7 +2,7 @@ import { Frame, shownPeriod } from '../time-view';
 import { TimeCamera } from './time-camera';
 
 const WHOLE = { from: 0, to: 1000 };
-const FRAME: Frame = { width: 1000, left: 0, right: 0 };
+const FRAME: Frame = { width: 1000, right: 0 };
 
 describe('TimeCamera', () => {
   let frames: FrameRequestCallback[];

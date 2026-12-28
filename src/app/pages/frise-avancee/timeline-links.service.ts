@@ -8,7 +8,7 @@ import {
 import { RecentViews } from '../../archive/recent-views.service';
 import { LinkTable } from './timeline-choice';
 
-/** Who, where and with which pictures each event happened. Only for the browser: the server gives it. */
+/** Who and where each event happened. Only for the browser: the server gives it. */
 @Injectable({ providedIn: 'root' })
 export class TimelineLinksService {
   private readonly http = inject(HttpClient);

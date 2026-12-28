@@ -1,7 +1,7 @@
 /** What the hand does over the time, in pixels of the window. */
 export interface StageGestures {
   /** The mouse or a finger takes the time with it. */
-  drag(dx: number, dy: number): void;
+  drag(dx: number): void;
   /** The hand lets go: its last speed, in pixels per millisecond. */
   release(speed: number): void;
   /**
@@ -60,7 +60,7 @@ export function listenToStage(
         event.shiftKey || Math.abs(event.deltaX) > Math.abs(event.deltaY);
       if (isAcross && !event.ctrlKey) {
         event.preventDefault();
-        gestures.drag(-(event.deltaX || event.deltaY) * unit, 0);
+        gestures.drag(-(event.deltaX || event.deltaY) * unit);
         return;
       }
       const speedOfWheel = event.ctrlKey ? TOUCHPAD_SPEED : WHEEL_SPEED;
@@ -105,7 +105,7 @@ export function listenToStage(
     if (pointers.size === 2) {
       const after = spread(pointers);
       travelled = Infinity;
-      gestures.drag(after.x - before.x, 0);
+      gestures.drag(after.x - before.x);
       gestures.pinch(after.distance / before.distance, after.x);
       return;
     }
@@ -113,7 +113,7 @@ export function listenToStage(
     if (travelled > CLICK_DISTANCE) {
       const time = Math.max(1, event.timeStamp - lastMove);
       speed = 0.6 * speed + 0.4 * ((to.x - from.x) / time);
-      gestures.drag(to.x - from.x, to.y - from.y);
+      gestures.drag(to.x - from.x);
     }
     lastMove = event.timeStamp;
   });

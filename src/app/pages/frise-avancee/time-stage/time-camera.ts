@@ -36,7 +36,7 @@ export class TimeCamera {
   private glide: Glide | null = null;
   /** Where a flight goes. */
   private goal: Period | null = null;
-  private frame: Frame = { width: 1, left: 0, right: 0 };
+  private frame: Frame = { width: 1, right: 0 };
 
   constructor(
     private readonly whole: () => Period,
@@ -48,8 +48,6 @@ export class TimeCamera {
   resize(frame: Frame) {
     const isFirst = this.rest() === null;
     const wasWhole = this.isWhole();
-    const { left } = this.frame;
-    const { from, scale } = this.view();
     this.frame = frame;
     if (isFirst) {
       this.jump(viewOver(this.whole(), frame));
@@ -59,7 +57,7 @@ export class TimeCamera {
     } else if (wasWhole) {
       this.show(this.whole());
     } else {
-      this.jump({ from: from + (frame.left - left) / scale, scale });
+      this.jump(this.view());
     }
   }
 

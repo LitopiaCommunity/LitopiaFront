@@ -24,19 +24,7 @@
           (focusin)="hasSearched.set(true)"
           (picked)="find($event)"
         />
-        <div class="group" role="group" aria-label="Ranger par">
-          <span class="name" aria-hidden="true">Rangées</span>
-          @for (row of rowKinds; track row.kind) {
-            <button
-              type="button"
-              [attr.aria-pressed]="choice().rows === row.kind"
-              (click)="choose({ rangees: row.kind })"
-            >
-              {{ row.label }}
-            </button>
-          }
-        </div>
-        <div class="group extra" role="group" aria-label="Niveau de détail">
+        <div class="group" role="group" aria-label="Niveau de détail">
           <span class="name" aria-hidden="true">Niveau</span>
           @for (one of story.levels; track one.value) {
             <button
@@ -51,57 +39,7 @@
             </button>
           }
         </div>
-        <label class="extra">
-          <span class="name">Images</span>
-          <select
-            [class.held]="choice().pictures"
-            (change)="choose({ images: pictures.value || null })"
-            #pictures
-          >
-            <option value="" [selected]="!choice().pictures">
-              Peu importe
-            </option>
-            @for (part of pictureChoices; track part.title) {
-              @if (part.title) {
-                <optgroup [label]="part.title">
-                  @for (one of part.options; track one.value) {
-                    <option
-                      [value]="one.value"
-                      [selected]="choice().pictures === one.value"
-                    >
-                      {{ one.label }}
-                    </option>
-                  }
-                </optgroup>
-              } @else {
-                @for (one of part.options; track one.value) {
-                  <option
-                    [value]="one.value"
-                    [selected]="choice().pictures === one.value"
-                  >
-                    {{ one.label }}
-                  </option>
-                }
-              }
-            }
-          </select>
-        </label>
-        <label class="extra">
-          <span class="name">Saison</span>
-          <select
-            [class.held]="choice().season"
-            (change)="chooseSeason(season.value || null)"
-            #season
-          >
-            <option value="" [selected]="!choice().season">Toutes</option>
-            @for (one of story.seasons; track one.id) {
-              <option [value]="one.id" [selected]="choice().season === one.id">
-                {{ one.shortName }}
-              </option>
-            }
-          </select>
-        </label>
-        <div class="walk extra">
+        <div class="walk">
           <button
             type="button"
             class="tour"
@@ -134,21 +72,13 @@
         [silences]="story.silences"
         [events]="kept()"
         [milestones]="milestones()"
-        [lanes]="lanes()"
-        [lanesKey]="choice().rows + '/' + choice().subject"
-        [lanesTitle]="lanesTitle()"
-        [areLanesFiches]="choice().rows !== 'lieu'"
         [level]="choice().level"
-        [season]="choice().season"
         [chosen]="openEvent()?.event?.id ?? null"
         [covered]="covered()"
-        [pictureCounts]="pictureCounts()"
-        [thumbOf]="thumbOf()"
         (pointerdown)="takeOver()"
         (wheel)="takeOver()"
         (eventPicked)="pickEvent($event)"
         (seasonPicked)="pickSeason($event)"
-        (lanePicked)="pickLane($event)"
         (rested)="onRest($event)"
         #stage
       />
@@ -176,11 +106,8 @@
         }
         @if (isReady() && kept().length === 0 && status() === null) {
           <p class="status" role="status">
-            Aucun événement ne répond à ces choix.
-            <button
-              type="button"
-              (click)="choose({ images: null, avec: null })"
-            >
+            Aucun événement ne lui est lié.
+            <button type="button" (click)="choose({ avec: null })">
               Tout remontrer
             </button>
           </p>
@@ -268,7 +195,7 @@
     </p>
     <p>
       <strong>À partager.</strong> L’adresse de la page garde la période, le
-      rangement, les filtres et la fiche ouverte.
+      niveau de détail et la fiche ouverte.
     </p>
   </section>
   <app-footer />

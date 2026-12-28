@@ -1,23 +1,28 @@
 import { TimelineEvent } from '../../apis/archive-api';
 import { LISTS } from '../../../testing/archive/views';
 import {
-  CARD_WIDTH,
   dated,
   DatedEvent,
   detailAt,
   greatFirst,
-  LARGE_CARD_WIDTH,
   levelAt,
   place,
-  placeLanes,
   placeMilestones,
+  TextWidths,
+  TITLE_START,
 } from './timeline-layout';
 import { dateOf, dayOf } from './time-view';
 
 const [model] = LISTS.timeline.events;
 const START = dayOf('2020-01-01');
-const ROOM = { top: 0, height: 200, name: '' };
+const ROOM = { top: 0, height: 200 };
 const textWidth = (text: string) => text.length * 7;
+const WIDTHS: TextWidths = {
+  titles: textWidth,
+  dates: textWidth,
+  date: textWidth,
+  milestone: textWidth,
+};
 
 /** Days after the start, then levels. */
 function eventsAt(...places: [day: number, level: number][]): DatedEvent[] {
@@ -33,8 +38,8 @@ function eventsAt(...places: [day: number, level: number][]): DatedEvent[] {
 }
 
 describe('les niveaux de détail', () => {
-  it('passe des blocs aux titres, puis aux cartes', () => {
-    expect([0.3, 1, 10].map(detailAt)).toEqual(['dots', 'titles', 'cards']);
+  it('passe des blocs aux titres, puis ajoute les dates', () => {
+    expect([0.3, 1, 10].map(detailAt)).toEqual(['dots', 'titles', 'dates']);
   });
 
   it('ne montre les petites histoires que de près, sauf aux premiers niveaux', () => {
@@ -52,8 +57,8 @@ describe('place', () => {
         1 + (index % 4),
       ]),
     );
-    for (const scale of [0.3, 1, 5]) {
-      const { items, crowds } = place(events, scale, START, ROOM, textWidth);
+    for (const scale of [0.3, 1, 8]) {
+      const { items, crowds } = place(events, scale, START, ROOM, WIDTHS);
       for (const one of items) {
         const over = items.filter(
           (other) =>
@@ -71,9 +76,9 @@ describe('place', () => {
     }
   });
 
-  it('donne les premières rangées aux grands événements', () => {
+  it('donne les premières lignes aux grands événements', () => {
     const events = eventsAt([0, 4], [0, 3], [0, 2]);
-    const { items } = place(greatFirst(events), 0.3, START, ROOM, textWidth);
+    const { items } = place(greatFirst(events), 0.3, START, ROOM, WIDTHS);
     expect(items.map(({ event }) => event.level)).toEqual([2, 3, 4]);
     expect(items[0].y).toBeLessThan(items[2].y);
   });
@@ -88,7 +93,7 @@ describe('place', () => {
       ),
     );
     const shown = (chosen: string | null) =>
-      place(events, 1, START, ROOM, textWidth, chosen).items.map(
+      place(events, 1, START, ROOM, WIDTHS, chosen).items.map(
         ({ event }) => event.id,
       );
     expect(shown(null)).not.toContain('e39');
@@ -97,13 +102,30 @@ describe('place', () => {
     expect(shown('e0')).toEqual(shown(null));
   });
 
-  it('fait d’un moment essentiel une grande carte, s’il a la place', () => {
-    const events = eventsAt([0, 1]);
-    const [large] = place(events, 5, START, ROOM, textWidth).items;
-    expect([large.isLarge, large.width]).toEqual([true, LARGE_CARD_WIDTH]);
-    const row = { ...ROOM, height: 70 };
-    const [small] = place(events, 5, START, row, textWidth).items;
-    expect([small.isLarge, small.width]).toEqual([false, CARD_WIDTH]);
+  it('garde un titre entier de près, et la place de sa date', () => {
+    const [short, long] = eventsAt([0, 2], [100, 2]);
+    long.event.title = 'x'.repeat(50);
+    short.date = 'du 28 juin au 3 juillet 2020';
+    const widthsAt = (scale: number) =>
+      place([short, long], scale, START, ROOM, WIDTHS).items.map(
+        ({ width }) => width - TITLE_START,
+      );
+    expect(widthsAt(1)[0]).toBeLessThan(textWidth(short.date));
+    expect(widthsAt(1)[1]).toBeLessThan(textWidth(long.event.title));
+    expect(widthsAt(8)[0]).toBeGreaterThan(textWidth(short.date));
+    expect(widthsAt(8)[1]).toBeGreaterThan(textWidth(long.event.title));
+  });
+
+  it('agrandit les blocs quand la fenêtre est haute', () => {
+    const events = eventsAt([0, 2], [0, 2]);
+    const linesIn = (height: number) => {
+      const room = { top: 0, height };
+      const { items } = place(events, 0.3, START, room, WIDTHS);
+      return items[1].y - items[0].y;
+    };
+    expect(linesIn(300)).toBe(14);
+    expect(linesIn(600)).toBe(20);
+    expect(linesIn(5000)).toBe(22);
   });
 });
 
@@ -128,23 +150,5 @@ describe('placeMilestones', () => {
       textWidth,
     );
     expect(last.x + last.shift + textWidth('Événement 0')).toBeLessThan(100);
-  });
-});
-
-describe('placeLanes', () => {
-  const lanes = (count: number) =>
-    Array.from({ length: count }, (_, index) => ({
-      id: String(index),
-      label: '',
-      events: [],
-    }));
-
-  it('partage la hauteur, puis laisse défiler', () => {
-    expect(placeLanes(lanes(5), 400, 'dots').at(-1)).toMatchObject({
-      top: 320,
-      height: 80,
-    });
-    const last = placeLanes(lanes(100), 400, 'dots').at(-1)!;
-    expect(last.top).toBeGreaterThan(400);
   });
 });

@@ -1,37 +1,14 @@
-import {
-  Event,
-  Media,
-  MediaTag,
-  PlayerCards,
-  SearchEntry,
-} from '../apis/archive-api';
+import { Event, PlayerCards, SearchEntry } from '../apis/archive-api';
 import { PlaceTree } from './place-tree';
 
 /**
- * Who, where and with which pictures each event happened: what the views of the timeline leave out, and that
- * its rows and its filters need. The server makes it from the public files of the archive, so that the
- * browser does not read their four megabytes.
+ * Who and where each event happened: what the views of the timeline leave out, and that its search and its
+ * sheets need. The server makes it from the public files of the archive, so that the browser does not read
+ * their megabytes.
  */
 
 /** Where server.ts answers with it. */
 export const TIMELINE_LINKS_PATH = '/frise/liens.json';
-
-/** What the pictures of an event can show. */
-export const PICTURE_KINDS = [
-  'belle',
-  'batiment',
-  'paysage',
-  'joueurs',
-  'shader',
-  'carte',
-  'irl',
-  'nether',
-  'end',
-  'interieur',
-  'nuit',
-  'sunset',
-] as const;
-export type PictureKind = (typeof PICTURE_KINDS)[number];
 
 /** A player, a group or a place that an event names. */
 export interface LinkedFiche {
@@ -53,9 +30,6 @@ export interface EventLinks {
   places: number[];
   /** The other stories of the same subject, by their id. */
   related: string[];
-  pictureCount: number;
-  /** For each kind that its pictures show, the best one. Null: not to be shown out of its gallery. */
-  pictures: Partial<Record<PictureKind, string | null>>;
 }
 
 export interface TimelineLinks {
@@ -72,14 +46,9 @@ export type LinkedEvent = Pick<
   | 'players'
   | 'groups'
   | 'places'
-  | 'media'
   | 'related'
   | 'details'
   | 'detailOf'
->;
-export type LinkedPicture = Pick<
-  Media,
-  'id' | 'kind' | 'src' | 'thumb' | 'tags' | 'belle' | 'tagged' | 'sensitive'
 >;
 export type NamedFiche = Pick<
   SearchEntry,
@@ -88,7 +57,6 @@ export type NamedFiche = Pick<
 
 export interface LinkSources {
   events: readonly LinkedEvent[];
-  pictures: ReadonlyMap<string, LinkedPicture>;
   fiches: readonly NamedFiche[];
   players: PlayerCards['players'];
   /** Which place holds which, in every season. */
@@ -107,7 +75,6 @@ export function timelineLinks(sources: LinkSources): TimelineLinks {
         groups: groups.of(event.groups),
         places: places.of(event.places),
         related: relatedTo(event),
-        ...picturesOf(event, sources.pictures),
       } satisfies EventLinks,
     ]),
   );
@@ -171,50 +138,5 @@ function named(
     fiches
       .filter(({ type }) => type === wanted)
       .map(({ id, slug, name, kind }) => [id, { id, slug, name, kind }]),
-  );
-}
-
-function picturesOf(
-  event: LinkedEvent,
-  known: ReadonlyMap<string, LinkedPicture>,
-): Pick<EventLinks, 'pictureCount' | 'pictures'> {
-  const shown = event.media
-    .map((id) => known.get(id))
-    .filter((picture) => picture?.kind === 'image')
-    .filter((picture) => picture !== undefined)
-    .sort((one, other) => rank(other) - rank(one));
-  const pictures: EventLinks['pictures'] = {};
-  for (const kind of PICTURE_KINDS) {
-    const matching = shown.filter((picture) => shows(picture, kind));
-    if (matching.length > 0) {
-      // A photo of real life stays in the gallery of its event
-      const best = matching.find(({ sensitive }) => !sensitive);
-      pictures[kind] = best && kind !== 'irl' ? (best.thumb ?? best.src) : null;
-    }
-  }
-  return { pictureCount: shown.length, pictures };
-}
-
-function shows(picture: LinkedPicture, kind: PictureKind): boolean {
-  const has = (tag: MediaTag) => picture.tags.includes(tag);
-  switch (kind) {
-    case 'belle':
-      return (
-        picture.belle ||
-        (picture.tagged && has('screenshot') && !has('annotation'))
-      );
-    case 'sunset':
-      return has('sunset') || has('sunrise');
-    default:
-      return has(kind);
-  }
-}
-
-/** The most beautiful first, then the captures of the game, and last what somebody has drawn on. */
-function rank({ belle, tags }: LinkedPicture): number {
-  return (
-    (belle ? 4 : 0) +
-    (tags.includes('screenshot') ? 2 : 0) -
-    (tags.includes('annotation') ? 1 : 0)
   );
 }

@@ -7,7 +7,6 @@ import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { AppTestingModule } from '../../../testing/app-testing.module';
 import eventFiles from '../../../testing/archive/v1/events.json';
-import mediaFiles from '../../../testing/archive/v1/media.json';
 import playerCards from '../../../testing/archive/v1/pages/players.json';
 import searchIndex from '../../../testing/archive/v1/search.json';
 import {
@@ -22,7 +21,6 @@ import { typeset } from '../../archive/french-text';
 import { ARCHIVE_ROUTES } from '../../archive/archive.routes';
 import {
   LinkedEvent,
-  LinkedPicture,
   NamedFiche,
   timelineLinks,
 } from '../../archive/timeline-links';
@@ -30,9 +28,6 @@ import {
 const { timeline } = LISTS;
 const LINKS = timelineLinks({
   events: eventFiles as unknown as LinkedEvent[],
-  pictures: new Map(
-    (mediaFiles as unknown as LinkedPicture[]).map((one) => [one.id, one]),
-  ),
   fiches: searchIndex as unknown as NamedFiche[],
   players: playerCards.players as never,
   trees: [],
@@ -230,19 +225,14 @@ describe('la frise avancée', () => {
     );
   });
 
-  it('ne dit à personne qu’un sujet est sensible, et ignore l’ancien filtre', async () => {
+  it('ne dit à personne qu’un sujet est sensible', async () => {
     const id = 'c005';
     const label = eventFiles.find((event) => event.id === id)!.sensitive;
     expect(label).not.toBeNull();
-    const { harness, page } = await render('?sensibles=seuls');
-    const count = text(page, '[role="status"]');
-    await harness.navigateByUrl(ADDRESS);
-    await settle(harness);
-    expect(text(page, '[role="status"]')).toBe(count);
-
-    // As a card, under the pointer and in the sheet
+    const { harness, page } = await render();
+    // Under the pointer and in the sheet
     await harness.navigateByUrl(
-      `${ADDRESS}?sensibles=sans&fiche=${id}&du=2018-04-01&au=2018-04-20`,
+      `${ADDRESS}?fiche=${id}&du=2018-03-30&au=2018-04-19`,
     );
     await settle(harness);
     const { event } = EVENTS.rich;
@@ -250,11 +240,12 @@ describe('la frise avancée', () => {
       one.flush({ ...EVENTS.rich, event: { ...event, sensitive: label } }),
     );
     await settle(harness);
-    const card = page.querySelector(`.event[data-event="${id}"]`)!;
-    card.dispatchEvent(
+    // On the first line, one day after the left edge: a day is 70 pixels wide
+    page.querySelector('app-time-stage')!.dispatchEvent(
       new PointerEvent('pointermove', {
         pointerType: 'mouse',
-        clientX: 700,
+        clientX: 80,
+        clientY: 14,
         bubbles: true,
       }),
     );
@@ -276,18 +267,15 @@ describe('la frise avancée', () => {
     expect(text(page, 'app-timeline-sheet h2')).toBe(first);
   });
 
-  it('range les événements par groupe, et ouvre le groupe', async () => {
-    const { harness, page } = await render();
-    button(page, 'Groupes').click();
-    await settle(harness);
-    expect(query()['rangees']).toBe('groupe');
-    expect(page.querySelectorAll('.lane').length).toBe(1);
-    page.querySelector<HTMLElement>('.lane button')!.click();
-    await settle(harness);
-    expect(query()['fiche']).toBe('likorp');
-    expect(page.querySelectorAll('app-timeline-sheet .events li').length).toBe(
-      2,
+  it('ouvre les anciennes adresses, sans leurs rangées ni leurs filtres', async () => {
+    const { harness, page } = await render(
+      '?rangees=groupe&images=nether&saison=s4&sensibles=seuls',
     );
+    const count = text(page, '[role="status"]');
+    expect(count).toMatch(/^\d+ événements sur la frise$/);
+    await harness.navigateByUrl(ADDRESS);
+    await settle(harness);
+    expect(text(page, '[role="status"]')).toBe(count);
   });
 
   it('ne garde que les événements d’une fiche', async () => {
@@ -296,12 +284,14 @@ describe('la frise avancée', () => {
     await settle(harness);
     expect(query()['avec']).toBe('likorp');
     expect(text(page, '.alone')).toContain('Seulement');
-    // The time has come close to both of them
-    const cards = [...page.querySelectorAll<HTMLElement>('.event')];
-    expect(cards.map(({ dataset }) => dataset['event'])).toEqual([
-      'j59',
-      'c330',
-    ]);
+    expect(text(page, '[role="status"]')).toBe('2 événements sur la frise');
+    const lit = page.querySelectorAll<HTMLElement>('.milestone:not(.pale)');
+    expect([...lit].map(({ dataset }) => dataset['event'])).toEqual(['j59']);
+
+    button(page, 'Tout remontrer').click();
+    await settle(harness);
+    expect(query()['avec']).toBeUndefined();
+    expect(page.querySelectorAll('.milestone.pale').length).toBe(0);
   });
 
   it('demande les saisons qui manquent quand l’adresse ouvre une petite histoire', async () => {

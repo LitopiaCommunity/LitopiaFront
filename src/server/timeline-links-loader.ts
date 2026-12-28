@@ -1,7 +1,6 @@
 import { PlayerCards } from '../app/apis/archive-api';
 import {
   LinkedEvent,
-  LinkedPicture,
   timelineLinks,
   TimelineLinks,
 } from '../app/archive/timeline-links';
@@ -10,15 +9,11 @@ import { ArchiveFileLoader } from './archive-file-loader';
 import { PlaceTreesLoader } from './place-trees-loader';
 
 /**
- * Who, where and with which pictures each event happened, for the rows and the filters of the timeline. Made
- * again only when one of the files of the archive has changed.
+ * Who and where each event happened, for the search and the sheets of the timeline. Made again only when one
+ * of the files of the archive has changed.
  */
 export class TimelineLinksLoader {
   private readonly events: ArchiveFileLoader<LinkedEvent[], LinkedEvent[]>;
-  private readonly pictures: ArchiveFileLoader<
-    LinkedPicture[],
-    Map<string, LinkedPicture>
-  >;
   private readonly players: ArchiveFileLoader<PlayerCards, PlayerCards>;
   private links?: TimelineLinks;
   /** How many times the links have been forgotten. */
@@ -40,24 +35,10 @@ export class TimelineLinksLoader {
           players: event.players,
           groups: event.groups,
           places: event.places,
-          media: event.media,
           related: event.related,
           details: event.details,
           detailOf: event.detailOf,
         })),
-      forget,
-    );
-    this.pictures = new ArchiveFileLoader(
-      `${archiveUrl}/media.json`,
-      (media) =>
-        new Map(
-          media
-            .filter(({ kind }) => kind === 'image')
-            .map(({ id, kind, src, thumb, tags, belle, tagged, sensitive }) => [
-              id,
-              { id, kind, src, thumb, tags, belle, tagged, sensitive },
-            ]),
-        ),
       forget,
     );
     this.players = new ArchiveFileLoader(
@@ -69,7 +50,6 @@ export class TimelineLinksLoader {
 
   start() {
     this.events.start();
-    this.pictures.start();
     this.players.start();
   }
 
@@ -84,13 +64,12 @@ export class TimelineLinksLoader {
     if (this.links) {
       return this.links;
     }
-    const [events, pictures, players, directory] = await Promise.all([
+    const [events, players, directory] = await Promise.all([
       this.events.get(),
-      this.pictures.get(),
       this.players.get(),
       this.directory.getDirectory(),
     ]);
-    if (!events || !pictures || !players || !directory) {
+    if (!events || !players || !directory) {
       return undefined;
     }
     // After the files: the first time that they come is a change too
@@ -101,7 +80,6 @@ export class TimelineLinksLoader {
     );
     const links = timelineLinks({
       events,
-      pictures,
       fiches: directory.entries,
       players: players.players,
       trees: trees.filter((tree) => tree !== undefined),

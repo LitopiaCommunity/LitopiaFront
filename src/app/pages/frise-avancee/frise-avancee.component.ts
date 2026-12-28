@@ -28,7 +28,6 @@ import { FicheFallbackComponent } from '../../archive/components/fiche-fallback/
 import { ficheDate } from '../../archive/dates';
 import { LIST_PATHS } from '../../archive/fiche-path';
 import { counted, typeset } from '../../archive/french-text';
-import { PictureKind } from '../../archive/timeline-links';
 import { FooterComponent } from '../../layout/footer/footer.component';
 import { PixelIconComponent } from '../../pixel/pixel-icon.component';
 import { totalCounts } from '../frise/story-line';
@@ -38,14 +37,11 @@ import { TimeStageComponent } from './time-stage/time-stage.component';
 import { dayOf, Period } from './time-view';
 import {
   advancedChoiceFrom,
-  lanesBy,
   PARAMS,
   periodParams,
-  PICTURE_CHOICES,
-  ROW_KINDS,
   TIMELINE_LEVELS,
 } from './timeline-choice';
-import { byTime, dated, DatedEvent, Lane } from './timeline-layout';
+import { byTime, dated, DatedEvent } from './timeline-layout';
 import { TimelineLinksService } from './timeline-links.service';
 import { TimelineSearchComponent } from './timeline-search/timeline-search.component';
 import {
@@ -57,7 +53,7 @@ import { TimelineSheetComponent } from './timeline-sheet/timeline-sheet.componen
 
 const TITLE = 'La frise avancée de Litopia';
 const DESCRIPTION =
-  'Toute l’histoire de Litopia sur un axe du temps, à zoomer, à filtrer et à ranger par groupe, par joueur ou par type de lieu.';
+  'Toute l’histoire de Litopia sur un axe du temps, à zoomer et à fouiller : un joueur, un groupe ou un lieu à la fois.';
 
 /** Under this width, the sheet comes over the time: see also the styles. */
 const NARROW = '(max-width: 1000px)';
@@ -83,8 +79,8 @@ const AROUND_SUBJECT = 30;
 
 /**
  * The timeline of those who search: the time goes from left to right, across the whole page. It is zoomed,
- * dragged, sorted in rows and filtered; a click opens a fiche beside it. The address holds all of that. The
- * server only writes the page around it, the simple timeline says the same in words.
+ * dragged and searched; a click opens a fiche beside it. The address holds all of that. The server only writes
+ * the page around it, the simple timeline says the same in words.
  */
 @Component({
   selector: 'app-frise-avancee',
@@ -156,9 +152,8 @@ export class FriseAvanceeComponent {
     requireSync: true,
   });
   readonly choice = computed(() =>
-    advancedChoiceFrom(
-      (name) => (this.isReady() ? this.params().get(name) : null),
-      this.story()?.seasons ?? [],
+    advancedChoiceFrom((name) =>
+      this.isReady() ? this.params().get(name) : null,
     ),
   );
 
@@ -203,22 +198,18 @@ export class FriseAvanceeComponent {
     this.linkTable.hasValue() ? this.linkTable.value() : null,
   );
 
-  /** What the filters leave. The season only dims the others. */
+  /** All of them, or only those of the subject that the visitor keeps. */
   protected readonly kept = computed(() => {
-    const { pictures, subject } = this.choice();
-    const table = this.table();
-    const seasons = this.story()?.seasons ?? [];
-    if (!pictures && !subject) {
+    const { subject } = this.choice();
+    if (!subject) {
       return this.events();
     }
-    const isSeason = seasons.some(({ id }) => id === subject);
-    return this.events().filter(
-      ({ event }) =>
-        (!pictures || !!table?.hasPicture(event, pictures)) &&
-        (!subject ||
-          (isSeason
-            ? event.season === subject
-            : event.id === subject || !!table?.names(event, subject))),
+    const table = this.table();
+    const isSeason = this.story()?.seasons.some(({ id }) => id === subject);
+    return this.events().filter(({ event }) =>
+      isSeason
+        ? event.season === subject
+        : event.id === subject || !!table?.names(event, subject),
     );
   });
   /** Those that the visitor can reach, whatever the distance. */
@@ -226,40 +217,6 @@ export class FriseAvanceeComponent {
     const { level } = this.choice();
     return this.kept().filter(({ event }) => event.level <= level);
   });
-  protected readonly lanes = computed(() => {
-    const { rows, subject } = this.choice();
-    const table = this.table();
-    return rows && table
-      ? lanesBy(rows, this.reachable(), table, subject)
-      : null;
-  });
-
-  /** « 41 groupes » */
-  protected readonly lanesTitle = computed(() => {
-    const count = this.lanes()?.length ?? 0;
-    switch (this.choice().rows) {
-      case 'groupe':
-        return counted(count, 'groupe');
-      case 'joueur':
-        return counted(count, 'joueur');
-      default:
-        return counted(count, 'type de lieu', 'types de lieux');
-    }
-  });
-
-  protected readonly pictureCounts = computed(() => {
-    const table = this.table();
-    return (event: TimelineEvent) => table?.of(event)?.pictureCount ?? 0;
-  });
-  /** The picture that the filter asks for, rather than the best one of the event. */
-  protected readonly thumbOf = computed(() => {
-    const table = this.table();
-    const { pictures } = this.choice();
-    return (event: TimelineEvent) =>
-      (pictures && table?.of(event)?.pictures[pictures as PictureKind]) ??
-      event.thumb;
-  });
-
   // ---------- the fiche beside the time ----------
   readonly open = computed(() => this.subjectOf(this.choice().open));
   protected readonly openEvent = computed(() => {
@@ -297,8 +254,6 @@ export class FriseAvanceeComponent {
 
   protected readonly title = 'Frise avancée';
   protected readonly simplePath = LIST_PATHS.timeline;
-  protected readonly rowKinds = ROW_KINDS;
-  protected readonly pictureChoices = PICTURE_CHOICES;
   protected readonly typeset = typeset;
 
   /** « du/au » as this page has last written them: another value comes from « Previous » or from a link. */
@@ -372,14 +327,6 @@ export class FriseAvanceeComponent {
     void this.change(params, true);
   }
 
-  protected chooseSeason(id: string | null) {
-    this.choose({ [PARAMS.season]: id });
-    const band = this.story()?.bands.find(({ season }) => season.id === id);
-    if (band) {
-      this.stage()?.show(withMargin(band, 0.04));
-    }
-  }
-
   /** The visitor moves the time himself: it no longer goes anywhere else. */
   protected takeOver() {
     this.isArriving = false;
@@ -406,13 +353,6 @@ export class FriseAvanceeComponent {
     const season = this.story()?.seasons.find((one) => one.id === id);
     if (season) {
       this.openFiche({ type: 'season', season });
-    }
-  }
-
-  protected pickLane({ id }: Lane) {
-    const subject = this.subjectOf(id);
-    if (subject) {
-      this.openFiche(subject);
     }
   }
 
@@ -467,10 +407,9 @@ export class FriseAvanceeComponent {
 
   /** A memory at random: those with a picture come out three times more. */
   protected surprise() {
-    const { season } = this.choice();
-    const drawn = this.reachable()
-      .filter(({ event }) => !season || event.season === season)
-      .flatMap((one) => (one.event.thumb ? [one, one, one] : [one]));
+    const drawn = this.reachable().flatMap((one) =>
+      one.event.thumb ? [one, one, one] : [one],
+    );
     const chosen = drawn[Math.floor(Math.random() * drawn.length)];
     if (chosen) {
       this.follow({ type: 'event', dated: chosen });
@@ -491,12 +430,7 @@ export class FriseAvanceeComponent {
     const isHere =
       target === this.element.ownerDocument.body ||
       this.element.contains(target);
-    if (
-      this.open() &&
-      isHere &&
-      !event.defaultPrevented &&
-      !isUnfolded(target)
-    ) {
+    if (this.open() && isHere && !event.defaultPrevented) {
       event.preventDefault();
       this.close();
     }
@@ -628,7 +562,7 @@ export class FriseAvanceeComponent {
     }
   }
 
-  /** From the first to the last event that the filters leave. */
+  /** From the first to the last event that are kept. */
   private showKept() {
     const events = this.kept();
     if (events.length > 0) {
@@ -712,13 +646,6 @@ export class FriseAvanceeComponent {
         },
       });
   }
-}
-
-/** A list of the browser is open: Escape closes it first. Not all of them can tell. */
-function isUnfolded(target: Element): boolean {
-  return (
-    CSS.supports?.('selector(:open)') === true && target.matches('select:open')
-  );
 }
 
 function keyOf(period: Period | null): string {

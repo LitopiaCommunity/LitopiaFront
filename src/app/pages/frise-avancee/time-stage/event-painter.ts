@@ -3,49 +3,49 @@ import { typeset } from '../../../archive/french-text';
 import { SEASON_COLORS } from '../../../archive/season-colors';
 import {
   Crowd,
+  Detail,
   MAX_TITLE_WIDTH,
   Placed,
-  TextWidth,
+  TextWidths,
   TITLE_START,
 } from '../timeline-layout';
+import { bold, FONTS } from './title-width';
 
 /**
  * Draws the blocks of the events, with their titles or not. From far away there are hundreds of them, and all
- * of them move at each step of a zoom: as elements of the page, a phone could not follow. The cards, of which
- * a few dozen are in sight, are real elements.
+ * of them move at each step of a zoom: as elements of the page, a phone could not follow.
  */
 
 /** What there is to draw, and where the window is over it. */
 export interface Scene {
   items: readonly Placed[];
   crowds: readonly Crowd[];
-  /** In pixels of the drawing, what is at the top left corner of the canvas. */
+  /** In pixels of the drawing, what is at the left edge of the canvas. */
   left: number;
-  top: number;
   width: number;
   height: number;
   /** The ids of the event whose sheet is open, and of the one under the pointer. */
   chosen: string | null;
   hovered: string | null;
-  /** The season that stays lit. Null: all of them. */
-  season: string | null;
 }
 
 interface Palette {
   text: string;
   soft: string;
   edge: string;
+  plate: string;
 }
 
-/** The side of a block, by the level of its event. */
-const SIDES = [0, 12, 11, 8, 6];
-/** The middle of a block, from the day of its event and from the top of its row. */
+/** The side of a block, by the level of its event. The first level has a line of its own, above. */
+const SIDES: Record<number, number> = { 1: 12, 2: 11, 3: 8, 4: 6 };
+/** The middle of a block, from the day of its event and from the top of its line. */
 const BLOCK_X = 6;
 const BLOCK_Y = 7;
-const TITLE_BLOCK_Y = 11;
+const TITLE_BLOCK_Y = { titles: 10, dates: 12 };
+const DATE_Y = 29;
 const GOLD = '#f5b82e';
-const PALE = 0.16;
-const TITLE_FONT = '13px Poppins, sans-serif';
+/** Behind a title: the lines of the axis do not cross its letters. */
+const PLATE = 0.72;
 const CROWD_FONT = '600 11px Poppins, sans-serif';
 
 /** In milliseconds: a block that comes is put down, in steps. */
@@ -57,7 +57,7 @@ const OPENING = 900;
 
 export class EventPainter {
   private readonly context: CanvasRenderingContext2D | null;
-  private palette: Palette = { text: '', soft: '', edge: '' };
+  private palette: Palette = { text: '', soft: '', edge: '', plate: '' };
   private readonly titles = new Map<string, string>();
   /** When each block has come. */
   private births = new Map<string, number>();
@@ -65,7 +65,7 @@ export class EventPainter {
 
   constructor(
     private readonly canvas: HTMLCanvasElement,
-    private readonly widthOf: () => TextWidth,
+    private readonly widths: () => TextWidths,
     private readonly isMoving: () => boolean,
   ) {
     this.context = canvas.getContext?.('2d') ?? null;
@@ -78,6 +78,7 @@ export class EventPainter {
       text: style.getPropertyValue('--litopia-text'),
       soft: style.getPropertyValue('--litopia-text-soft'),
       edge: style.getPropertyValue('--pixel-edge'),
+      plate: style.getPropertyValue('--litopia-card'),
     };
   }
 
@@ -119,8 +120,6 @@ export class EventPainter {
       const { id } = item.event;
       if (id === scene.chosen || id === scene.hovered) {
         raised = item;
-        // In several rows at once, when there are rows
-        this.drawEvent(context, item, scene, 0, true);
         continue;
       }
       const age = isMoving ? (now - born) / PUT_DOWN : 1;
@@ -148,7 +147,7 @@ export class EventPainter {
       context.fillText(
         `+${count}`,
         Math.round(x - scene.left),
-        Math.round(y - scene.top) + 7,
+        Math.round(y) + 7,
       );
     }
     return isComing;
@@ -162,48 +161,54 @@ export class EventPainter {
     falling: number,
     isRaised: boolean,
   ) {
-    const { event, detail } = item;
+    const { event, detail, date, growth } = item;
     const x = Math.round(item.x - scene.left);
-    const y = Math.round(item.y - scene.top - falling * FALL);
-    if (y < -30 || y > scene.height) {
-      return;
+    const y = Math.round(item.y - falling * FALL);
+    const alpha = 1 - falling * 0.7;
+    const side = Math.round(SIDES[event.level] * growth) + (isRaised ? 4 : 0);
+    const middle =
+      y + (detail === 'dots' ? BLOCK_Y * growth : TITLE_BLOCK_Y[detail]);
+    if (detail !== 'dots') {
+      context.globalAlpha = alpha * (isRaised ? 1 : PLATE);
+      context.fillStyle = this.palette.plate;
+      context.fillRect(x - 2, y, Math.round(item.width) + 2, item.height);
+      if (isRaised) {
+        context.fillStyle = GOLD;
+        context.fillRect(x - 2, y + item.height, item.width + 2, 2);
+      }
     }
-    const isPale = scene.season !== null && scene.season !== event.season;
-    context.globalAlpha = (isPale ? PALE : 1) * (1 - falling * 0.7);
-
-    const isTitled = detail === 'titles';
-    const side = SIDES[event.level] + (isRaised ? 4 : 0);
-    const middle = y + (isTitled ? TITLE_BLOCK_Y : BLOCK_Y);
+    context.globalAlpha = alpha;
     drawBlock(
       context,
-      Math.round(x + BLOCK_X - side / 2),
+      Math.round(x + BLOCK_X * growth - side / 2),
       Math.round(middle - side / 2),
       side,
-      isRaised || event.level === 1
-        ? GOLD
-        : SEASON_COLORS[event.season as PlaceSeason],
+      isRaised ? GOLD : SEASON_COLORS[event.season as PlaceSeason],
       this.palette.edge,
     );
-    if (isTitled) {
-      const isBold = event.level <= 2;
-      context.font = isBold ? `600 ${TITLE_FONT}` : TITLE_FONT;
-      context.fillStyle =
-        event.level === 4 && !isRaised ? this.palette.soft : this.palette.text;
-      context.fillText(this.titleOf(event.title), x + TITLE_START, middle + 1);
-      if (isRaised) {
-        const width = item.width - TITLE_START;
-        context.fillStyle = GOLD;
-        context.fillRect(x + TITLE_START, middle + 9, width, 2);
-      }
+    if (detail === 'dots') {
+      return;
+    }
+    const font = FONTS[detail];
+    context.font = event.level <= 2 ? bold(font) : font;
+    context.fillStyle =
+      event.level === 4 && !isRaised ? this.palette.soft : this.palette.text;
+    const title = this.titleOf(event.title, detail);
+    context.fillText(title, x + TITLE_START, middle + 1);
+    if (detail === 'dates') {
+      context.font = FONTS.date;
+      context.fillStyle = this.palette.soft;
+      context.fillText(typeset(date), x + TITLE_START, y + DATE_Y);
     }
   }
 
   /** Cut where its room ends. */
-  private titleOf(title: string): string {
-    let shown = this.titles.get(title);
+  private titleOf(title: string, detail: Exclude<Detail, 'dots'>): string {
+    const key = `${detail}/${title}`;
+    let shown = this.titles.get(key);
     if (shown === undefined) {
-      const widthOf = this.widthOf();
-      const room = MAX_TITLE_WIDTH - TITLE_START;
+      const widthOf = this.widths()[detail];
+      const room = MAX_TITLE_WIDTH[detail];
       shown = typeset(title);
       if (widthOf(shown) > room) {
         let end = shown.length;
@@ -212,7 +217,7 @@ export class EventPainter {
         }
         shown = shown.slice(0, end).trimEnd() + '…';
       }
-      this.titles.set(title, shown);
+      this.titles.set(key, shown);
     }
     return shown;
   }

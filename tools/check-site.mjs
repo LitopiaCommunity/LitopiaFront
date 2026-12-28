@@ -76,10 +76,10 @@ const ARCHIVE_PAGES = [
 
 /** Une autre façon de voir une page de la liste : elle répond, mais reste hors des moteurs de recherche. */
 const UNLISTED_PAGE = "/chroniques/frise/avancee";
-/** Qui, où et avec quelles images : les rangées et les filtres de cette page. */
+/** Qui et où : la recherche et les fiches de cette page. */
 const TIMELINE_LINKS = "/frise/liens.json";
 /** Ce dont elle est faite. Un dossier qui n'a que des vues ne les a pas. */
-const RAW_FILES = ["v1/events.json", "v1/media.json"];
+const RAW_FILES = ["v1/events.json"];
 
 /** Adresse demandée → adresse de la page, en une seule redirection. */
 const REDIRECTS = {

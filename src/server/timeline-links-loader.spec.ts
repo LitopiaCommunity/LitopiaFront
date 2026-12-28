@@ -1,12 +1,10 @@
 import events from '../testing/archive/v1/events.json';
-import media from '../testing/archive/v1/media.json';
 import players from '../testing/archive/v1/pages/players.json';
 import { testDirectory } from '../testing/archive/directory';
 import { TimelineLinksLoader } from './timeline-links-loader';
 
 const FILES: Record<string, unknown> = {
   '/v1/events.json': events,
-  '/v1/media.json': media,
   '/v1/pages/players.json': players,
 };
 
@@ -43,7 +41,7 @@ describe('TimelineLinksLoader', () => {
     const links = await loader.get();
     expect(Object.keys(links!.events)).toEqual(events.map(({ id }) => id));
     expect(await loader.get()).toBe(links);
-    expect(fetch).toHaveBeenCalledTimes(3);
+    expect(fetch).toHaveBeenCalledTimes(2);
 
     loader.forget();
     expect(await loader.get()).not.toBe(links);

@@ -41,7 +41,7 @@ describe('listenToStage', () => {
     point('pointerdown', 100);
     point('pointermove', 160);
     point('pointerup', 160);
-    expect(gestures.drag).toHaveBeenCalledWith(60, 0);
+    expect(gestures.drag).toHaveBeenCalledWith(60);
     expect(click().defaultPrevented).toBe(true);
   });
 
@@ -84,7 +84,7 @@ describe('listenToStage', () => {
 
   it('se déplace avec une molette de côté', () => {
     wheel({ deltaX: 40, deltaY: 2 });
-    expect(gestures.drag).toHaveBeenCalledWith(-40, 0);
+    expect(gestures.drag).toHaveBeenCalledWith(-40);
     expect(gestures.wheel).not.toHaveBeenCalled();
   });
 

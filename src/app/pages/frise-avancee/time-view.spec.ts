@@ -16,7 +16,7 @@ import {
 } from './time-view';
 
 const WHOLE = { from: dayOf('2014-11-01'), to: dayOf('2026-12-31') };
-const FRAME: Frame = { width: 1600, left: 0, right: 0 };
+const FRAME: Frame = { width: 1600, right: 0 };
 
 describe('la vue sur le temps', () => {
   it('va d’une date à un jour, et en revient', () => {
@@ -26,9 +26,9 @@ describe('la vue sur le temps', () => {
 
   it('garde sous le pointeur le jour qui s’y trouve', () => {
     const view = viewOver(WHOLE, FRAME);
-    const day = dayAt(700, view, FRAME);
+    const day = dayAt(700, view);
     const closer = zoomedAt(view, 8, 700, WHOLE, FRAME);
-    expect(xOf(day, closer, FRAME)).toBeCloseTo(700, 5);
+    expect(xOf(day, closer)).toBeCloseTo(700, 5);
   });
 
   it('ne sort jamais de l’histoire', () => {
@@ -41,9 +41,9 @@ describe('la vue sur le temps', () => {
   });
 
   it('laisse voir la fin de l’histoire à côté de la fiche', () => {
-    const frame = { ...FRAME, left: 200, right: 400 };
+    const frame = { ...FRAME, right: 400 };
     const view = kept({ from: 1e6, scale: 10 }, WHOLE, frame);
-    expect(xOf(WHOLE.to, view, frame)).toBeCloseTo(1200, 5);
+    expect(xOf(WHOLE.to, view)).toBeCloseTo(1200, 5);
   });
 
   it('arrive exactement là où mène un vol, en prenant de la hauteur s’il va loin', () => {

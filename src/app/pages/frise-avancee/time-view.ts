@@ -19,8 +19,6 @@ export interface Period {
 /** The window over the time, in pixels. */
 export interface Frame {
   width: number;
-  /** Taken by the names of the rows. */
-  left: number;
   /** Under the sheet. */
   right: number;
 }
@@ -39,16 +37,16 @@ export function dateOf(day: Day): string {
 }
 
 /** Of what nothing covers. */
-export function openWidth({ width, left, right }: Frame): number {
-  return Math.max(1, width - left - right);
+export function openWidth({ width, right }: Frame): number {
+  return Math.max(1, width - right);
 }
 
-export function xOf(day: Day, view: TimeView, frame: Frame): number {
-  return frame.left + (day - view.from) * view.scale;
+export function xOf(day: Day, view: TimeView): number {
+  return (day - view.from) * view.scale;
 }
 
-export function dayAt(x: number, view: TimeView, frame: Frame): Day {
-  return view.from + (x - frame.left) / view.scale;
+export function dayAt(x: number, view: TimeView): Day {
+  return view.from + x / view.scale;
 }
 
 /** The days in sight, sheet left out. */
@@ -80,10 +78,10 @@ export function zoomedAt(
   whole: Period,
   frame: Frame,
 ): TimeView {
-  const day = dayAt(x, view, frame);
+  const day = dayAt(x, view);
   // The scale first: at the end of the zoom, the time would otherwise slide
   const { scale } = kept({ ...view, scale: view.scale * factor }, whole, frame);
-  return kept({ from: day - (x - frame.left) / scale, scale }, whole, frame);
+  return kept({ from: day - x / scale, scale }, whole, frame);
 }
 
 /** `days` on each side of a day, and more if the window cannot come that close to the ends. */
