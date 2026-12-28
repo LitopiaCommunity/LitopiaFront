@@ -52,14 +52,16 @@ describe('la seconde barre', () => {
     expect(element.classList).toContain('empty');
   });
 
-  it('montre les dix ans sur l’accueil, sans saison choisie', async () => {
-    const { fixture, element, http } = await render('/');
-    http
-      .expectOne((request) => request.url.endsWith('/pages/worlds.json'))
-      .flush(LISTS.worlds);
-    fixture.detectChanges();
-    expect(element.querySelectorAll('app-season-ribbon a').length).toBe(14);
-    expect(current(element)).toEqual([]);
+  it('ne se montre pas sur l’accueil, et revient en le quittant', async () => {
+    const { goTo, element, http } = await render('/');
+    expect(element.classList).toContain('empty');
+    expect(element.children.length).toBe(0);
+    http.expectNone((request) => request.url.includes('worlds'));
+
+    await goTo('/membres');
+    expect(element.classList).not.toContain('empty');
+    await goTo('/');
+    expect(element.classList).toContain('empty');
   });
 
   it('mène à chacune des 14 saisons, et suit celle de la page', async () => {
