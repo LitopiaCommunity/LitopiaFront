@@ -1,6 +1,12 @@
 import { poseAt } from '../../../../characters/animation/keyframes';
 import { STORY } from './miette-2-pain';
-import { GROUND, HOLE } from './miette-2-pain-props';
+import {
+  FLAT_JELLY,
+  GROUND,
+  HOLE,
+  JELLY,
+  TALL_JELLY,
+} from './miette-2-pain-props';
 
 const { frames, seconds, props = [] } = STORY.animation;
 const moments = Array.from(
@@ -22,13 +28,18 @@ describe('Le deuxième trou de Miette', () => {
   });
 
   it('montre un seul cube à la fois, du trou à sa tête', () => {
-    const cubes = props.slice(-4);
+    const cubes = props.filter(({ model }) =>
+      [JELLY, FLAT_JELLY, TALL_JELLY].includes(model),
+    );
+    const isThere = (seconds: number, on?: string) =>
+      cubes.some((cube) => cube.on === on && cube.placeAt(seconds) !== null);
+    expect(cubes).toHaveLength(4);
     for (const moment of moments) {
       const shown = cubes.filter(({ placeAt }) => placeAt(moment) !== null);
       expect(shown.length).toBeLessThanOrEqual(1);
     }
-    expect(cubes.every(({ placeAt }) => placeAt(3) === null)).toBe(true);
-    expect(cubes[0].placeAt(3.3)).not.toBeNull();
-    expect(cubes[3].placeAt(4)).not.toBeNull();
+    expect(isThere(3) || isThere(3, 'head')).toBe(false);
+    expect(isThere(3.3)).toBe(true);
+    expect(isThere(4, 'head')).toBe(true);
   });
 });

@@ -81,6 +81,22 @@ const CACTUS: PropModel = [
   },
 ];
 
+/** Dry twigs and stones, on the half where nothing happens yet. */
+const DRY_BUSH: PropModel = [
+  { at: [11, GROUND, -12], size: [0.9, 4.4, 0.9], colors: [0x8a5a2b] },
+  { at: [9.4, GROUND + 1.6, -12], size: [2.4, 0.8, 0.8], colors: [0x7a4e24] },
+  { at: [8.4, GROUND + 2.2, -12], size: [0.8, 3, 0.8], colors: [0x9c6b36] },
+  { at: [12.5, GROUND + 2.6, -12], size: [2.4, 0.8, 0.8], colors: [0x7a4e24] },
+  { at: [13.6, GROUND + 3.2, -12], size: [0.8, 2.8, 0.8], colors: [0x9c6b36] },
+];
+const STONES: PropModel = [
+  { at: [23.4, GROUND, -4], size: [3, 1.8, 2.6], colors: [0xb08d57] },
+  { at: [24.4, GROUND, -0.6], size: [1.6, 1, 1.6], colors: [0x9a7a4a] },
+  { at: [15.5, 4.6, FRONT], size: [4, 1.8, 0.5], colors: [0xb08d57] },
+  { at: [6, 1.4, FRONT], size: [2.6, 1.4, 0.5], colors: [0x9a7a4a] },
+  { at: [-17, 5.4, FRONT], size: [2.8, 1.5, 0.5], colors: [0xb08d57] },
+];
+
 export const DESERT: PropModel = [
   ...layer([0, 3.5], DEEP_SAND),
   ...layer([3.5, 8], SHADED_SAND),
@@ -88,6 +104,8 @@ export const DESERT: PropModel = [
   ...abyss(-HOLE),
   ...abyss(HOLE),
   ...CACTUS,
+  ...DRY_BUSH,
+  ...STONES,
 ];
 
 /** What closes a hole before he opens it: three by two pieces, that fly away. */
@@ -195,6 +213,16 @@ export const SAND_GRAINS: ParticleKind = {
   speed: [40, 72],
   spread: 0.9,
   gravity: 170,
+};
+
+/** Thick enough to hide him while he disappears. */
+export const SAND_SPLASH: ParticleKind = {
+  ...SAND_GRAINS,
+  size: [7, 10],
+  life: [0.18, 0.32],
+  speed: [42, 80],
+  spread: 0.6,
+  gravity: 230,
 };
 
 export const BREADCRUMBS: ParticleKind = {

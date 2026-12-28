@@ -23,6 +23,7 @@ import {
   JELLY_DROPS,
   RIM,
   SAND_GRAINS,
+  SAND_SPLASH,
   SHOVEL,
   TALL_JELLY,
 } from './miette-2-pain-props';
@@ -31,8 +32,8 @@ const READY = 0.13;
 const FIRST_HOLE = 0.36;
 const DIVES = 2;
 const TREMBLES = 2.12;
-const SECOND_HOLE = 2.4;
-const TOP = 2.62;
+const SECOND_HOLE = 2.35;
+const TOP = 2.64;
 const LANDS = 2.86;
 const JELLY_LEAVES = 3.14;
 const JELLY_LANDS = 3.48;
@@ -62,23 +63,33 @@ function sunk(depth: number, pose: DrawnPose): DrawnPose {
 }
 
 const RAISED: DrawnPose = {
-  rightArm: [-2.7, -0.45],
+  rightArm: [-2.45, -0.25],
   leftArm: [-2.3, -0.35],
   bend: -0.25,
   head: [0.1, 0, 0],
 };
 const PLUNGED: DrawnPose = {
-  rightArm: [-0.3, 0.1],
-  leftArm: [-0.5, -0.35],
-  bend: 0.55,
-  head: [-0.15, 0, 0],
+  rightArm: [-0.55, -0.25],
+  leftArm: [-0.75, -0.35],
+  bend: 0.5,
+  head: [-0.1, 0.2, 0],
+  turn: -0.75,
+};
+/** Deeper, he reaches up to the edge of the hole. */
+const REACHING: DrawnPose = {
+  ...PLUNGED,
+  x: -HOLE + 3,
+  z: HOLE_DEPTH_MIDDLE - 2,
+  rightArm: [-1.05, -0.1],
+  bend: 0.35,
 };
 /** The sand goes over his shoulder. */
 const THROWING: DrawnPose = {
-  rightArm: [-2.5, -0.55],
+  rightArm: [-2.8, -0.1],
   leftArm: [-1.9, -0.45],
   bend: -0.2,
   head: [0, -0.35, 0.12],
+  turn: 0.1,
 };
 
 const ONLY_HIS_HEAD: DrawnPose = {
@@ -96,6 +107,16 @@ const hidden = (x: number): DrawnPose => ({
   z: HOLE_DEPTH_MIDDLE,
   size: 0.24,
 });
+
+/** The sand goes first, then his head comes out of it, then the rest. */
+const COMES_OUT: Keyframe[] = [
+  { at: SECOND_HOLE, pose: { ...ONLY_HIS_HEAD, x: HOLE, y: 0, size: 0.4 } },
+  {
+    at: SECOND_HOLE + 0.07,
+    pose: { ...ONLY_HIS_HEAD, x: HOLE },
+    ease: 'linear',
+  },
+];
 
 /** As stiff as a slice of bread that leaves the toaster. */
 const TOAST: DrawnPose = {
@@ -143,9 +164,9 @@ const OH_WELL = between({
 
 const digging: Keyframe[] = [
   { at: 0.52, pose: sunk(3, THROWING), ease: 'snap' },
-  { at: 0.64, pose: sunk(9, PLUNGED), ease: 'drop' },
+  { at: 0.64, pose: sunk(9, REACHING), ease: 'drop' },
   { at: 0.78, pose: sunk(8, THROWING), ease: 'snap' },
-  { at: 0.9, pose: sunk(15, PLUNGED), ease: 'drop' },
+  { at: 0.9, pose: sunk(15, REACHING), ease: 'drop' },
   { at: 1.04, pose: sunk(14, THROWING), ease: 'snap' },
   { at: 1.18, pose: ONLY_HIS_HEAD, ease: 'drop' },
 ];
@@ -158,7 +179,9 @@ const nothingToSee: Keyframe[] = [
   { at: 1.63, pose: looking(0.95), ease: 'snap' },
   { at: 1.76, pose: looking(0.95) },
   { at: 1.85, pose: looking(0, -0.1), ease: 'snap' },
-  { at: DIVES, pose: looking(0, -0.1) },
+  { at: 1.89, pose: looking(0, -0.1) },
+  // A little run-up, then nobody
+  { at: DIVES, pose: { ...looking(0, -0.3), y: 2.6 } },
 ];
 
 /** The desert rises under him, and sinks with him at the end. */
@@ -191,7 +214,7 @@ function clods(
         const shiver = Math.sin(seconds * 95 + rank * 2) * 0.12 * swell;
         return {
           x: (middle + x) * risen,
-          y: (GROUND - 0.05 + swell * (column === 0 ? 4 : 2.2)) * risen,
+          y: (GROUND - 0.05 + swell * (column === 0 ? 2.8 : 1.6)) * risen,
           z: z * risen,
           roll: shiver,
           spin: shiver - column * swell * 0.2,
@@ -199,10 +222,13 @@ function clods(
         };
       }
       const part = age / FLIGHT;
+      // The one in front of him stays low, not to hide him
+      const height = column === 0 && row > 0 ? 3 : 11 + (rank % 3) * 4;
       return {
         x: middle + x + (column * 9 + (rank % 2) - 0.5) * part,
-        y: GROUND + arc(age, 0, FLIGHT) * (11 + (rank % 3) * 4),
-        z: z + row * 7 * part,
+        y: GROUND + arc(age, 0, FLIGHT) * height,
+        // At once out of the way of his legs, then further
+        z: z + row * (4.5 * Math.min(1, age / 0.03) + 4 * part),
         roll: part * row * 5,
         spin: -part * (column * 4 + 1),
         size: 0.9 * (1 - part ** 3),
@@ -236,9 +262,10 @@ const jellyInTheAir: PropTrack = {
     }
     const part = progress(seconds, JELLY_LEAVES, JELLY_LANDS, 'linear');
     return {
-      x: mix(-HOLE, 0, part),
-      y: mix(0, GROUND + 32, part) + arc(part, 0, 1) * 12,
-      z: HOLE_DEPTH_MIDDLE,
+      // Around his tilted head, never behind it
+      x: mix(-HOLE, 0, part) - arc(part, 0, 1) * 4,
+      y: mix(0, GROUND + 32, part) + arc(part, 0, 1) * 14,
+      z: HOLE_DEPTH_MIDDLE + arc(part, 0, 1) * 5,
       spin: -Math.sin(part * Math.PI) * 0.35,
       size: 0.95,
     };
@@ -283,10 +310,10 @@ const shovel: PropTrack = {
     return {
       x: 0,
       // His hand slides along the handle: the deeper he is, the less room there is under him
-      y: 2 * first + 8 * second + 18 * third,
+      y: 2 * first + 10 * second + 14 * third,
       z: 0,
       // It goes on from his arm, then digs towards him: in front, it would come out of the desert
-      roll: Math.PI / 2 - 0.25 + 0.65 * Math.max(first, second, third),
+      roll: Math.PI / 2 - 0.25 + 0.65 * first + 1.15 * Math.max(second, third),
       size:
         progress(seconds, 0, 0.1, 'snap') -
         progress(seconds, 1.05, 1.11, 'linear'),
@@ -324,20 +351,25 @@ export const STORY: CharacterStory = {
         at: 0.25,
         pose: {
           ...RAISED,
-          x: -HOLE,
+          x: -HOLE + 4,
           y: GROUND + 2.5,
           rightLeg: [-1, -0.2],
           leftLeg: [-0.6, 0.2],
         },
       },
-      { at: FIRST_HOLE, pose: sunk(3, PLUNGED), ease: 'drop' },
+      {
+        at: FIRST_HOLE,
+        pose: sunk(3, { ...PLUNGED, x: -HOLE + 5 }),
+        ease: 'drop',
+      },
       ...digging,
       ...nothingToSee,
-      { at: DIVES + 0.09, pose: hidden(-HOLE), ease: 'drop' },
+      { at: DIVES + 0.05, pose: hidden(-HOLE), ease: 'linear' },
       { at: DIVES + 0.16, pose: hidden(HOLE) },
-      { at: SECOND_HOLE - 0.02, pose: hidden(HOLE) },
+      { at: SECOND_HOLE - 0.03, pose: hidden(HOLE) },
+      ...COMES_OUT,
       {
-        at: SECOND_HOLE + 0.02,
+        at: SECOND_HOLE + 0.13,
         pose: { ...TOAST, x: HOLE, y: 3, z: HOLE_DEPTH_MIDDLE },
         ease: 'linear',
       },
@@ -400,11 +432,12 @@ export const STORY: CharacterStory = {
         width: 6,
       })),
       {
-        at: DIVES + 0.02,
-        kind: SAND_GRAINS,
-        count: 7,
-        from: [-HOLE, GROUND, 0],
-        width: 8,
+        at: DIVES - 0.05,
+        until: DIVES - 0.01,
+        kind: SAND_SPLASH,
+        count: 16,
+        from: [-HOLE, GROUND + 1, 6],
+        width: 11,
       },
       {
         at: SECOND_HOLE,
