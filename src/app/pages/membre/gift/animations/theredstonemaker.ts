@@ -187,15 +187,16 @@ const PULLING: DrawnPose = {
   leftLeg: [0.6, 0.1],
   head: [0.1, -0.3, 0],
 };
-/** His eyes run after the current. */
+/** His eyes run after the current, along the ground, on the side of the visitor. */
 const FOLLOWING: DrawnPose = {
   ...PULLING,
+  turn: 0.85,
   bend: 0.25,
   rightArm: [-0.9, 0],
   leftArm: [0.5, 0.4],
   rightLeg: [-0.55, -0.1],
   leftLeg: [0.4, 0.1],
-  head: [0.05, 0.55, 0],
+  head: [0.4, -0.75, 0],
 };
 /** One arm towards the cherry tree, without a look at it. */
 const TOWARDS_TREE: DrawnPose = {
@@ -629,15 +630,15 @@ const TIMING: StoryTiming = {
     { name: 'oh-oh', until: WORRIED, hold: 0.4 },
     { name: 'charges', until: KNOCKED },
     { name: 'picked-up', until: RECLINES },
-    { name: 'lounges', until: SPEEDS_UP },
+    { name: 'lounges', until: SPEEDS_UP, lasts: 1.2 },
     { name: 'around', until: HIDES },
     { name: 'who-is-there', until: PAKO_LOOKED, hold: 0.25 },
     { name: 'pako-rises', until: COMES_OUT },
     { name: 'comes-out', until: STOPPED },
     { name: 'flung', until: ON_HIS_FEET },
-    { name: 'et-voila', until: PRESENTED, hold: 0.6 },
-    { name: 'click', until: DARK, hold: 0.3 },
-    { name: 'who-did-that', until: UNDERSTOOD, hold: 0.12 },
+    { name: 'et-voila', until: PRESENTED, hold: 0.45 },
+    { name: 'click', until: DARK, hold: 0.2 },
+    { name: 'who-did-that', until: UNDERSTOOD, hold: 0.25 },
     { name: 'collapses', until: PAKO_DOWN },
     { name: 'face-to-face', until: FACE_TO_FACE, hold: 0.3 },
     { name: 'both-look', until: BOTH_LOOK, hold: 0.45 },

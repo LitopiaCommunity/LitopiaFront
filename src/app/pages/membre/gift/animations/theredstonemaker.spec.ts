@@ -1,0 +1,107 @@
+import { itHoldsItsKeyPoses } from '../../../../../testing/story-rules';
+import { poseAt } from '../../../../characters/animation/keyframes';
+import type { PropModel } from '../../../../characters/animation/prop-model';
+import { StoryClock } from '../../../../characters/animation/story-clock';
+import { STORY } from './theredstonemaker';
+import { LEVER_HANDLE, MINECART, PAKO } from './theredstonemaker-props';
+
+describe('Le « tadadam » de TheRedstoneMaker', () => {
+  itHoldsItsKeyPoses(STORY, [
+    'watch-this',
+    'wait-for-it',
+    'tadadam',
+    'what-is-that',
+    'oh-oh',
+    'who-is-there',
+    'et-voila',
+    'who-did-that',
+    'face-to-face',
+    'both-look',
+  ]);
+
+  const { frames, seconds: drawnSeconds, timing, props } = STORY.animation;
+  const clock = new StoryClock(drawnSeconds, timing);
+  const beatOf = (name: string) =>
+    clock.beats.find((one) => one.name === name)!;
+  const lasting = (name: string) => beatOf(name).holdsFrom - beatOf(name).start;
+  const poseOn = (seconds: number) => poseAt(frames, clock.at(seconds).drawn);
+  const placeOn = (model: PropModel, seconds: number) =>
+    props!
+      .find((prop) => prop.model === model)!
+      .placeAt(clock.at(seconds).drawn, seconds);
+
+  /** From one image to the next, at 60 Hz, over a beat. */
+  const imagesOf = (name: string) => {
+    const { start, holdsFrom } = beatOf(name);
+    return Array.from(
+      { length: Math.floor((holdsFrom - start) * 60) },
+      (_unused, image) => start + image / 60,
+    );
+  };
+
+  it('va vite quand il agit : le levier, le saut, la charge, l’éjection', () => {
+    expect(lasting('pulls')).toBeLessThan(0.3);
+    expect(lasting('dam')).toBeLessThan(0.35);
+    expect(lasting('charges')).toBeLessThan(0.3);
+    expect(lasting('flung')).toBeLessThan(0.3);
+  });
+
+  it('se tait avant « DAM », accroupi, puis décolle d’un coup', () => {
+    const { holdsFrom, end } = beatOf('wait-for-it');
+    expect(end - holdsFrom).toBeLessThanOrEqual(0.5);
+    expect(poseOn(end - 0.01).bend).toBeGreaterThan(0.5);
+    const climbs = imagesOf('dam').map(
+      (at) => poseOn(at + 1 / 60).y - poseOn(at).y,
+    );
+    expect(Math.max(...climbs)).toBeGreaterThan(1.5);
+  });
+
+  it('voit le wagonnet avant d’être fauché : il ne bouge pas les pieds', () => {
+    const { start } = beatOf('tadadam');
+    for (let at = start; at < beatOf('charges').holdsFrom; at += 1 / 60) {
+      expect(poseOn(at).x).toBeCloseTo(-13);
+    }
+    // Towards the minecart, then towards the visitor
+    expect(poseOn(beatOf('what-is-that').end - 0.01).head[1]).toBeLessThan(
+      -0.8,
+    );
+    expect(Math.abs(poseOn(beatOf('oh-oh').end - 0.01).head[1])).toBeLessThan(
+      0.3,
+    );
+  });
+
+  it('laisse le wagonnet trépigner, prendre son élan, puis charger', () => {
+    const { holdsFrom, end } = beatOf('oh-oh');
+    const heights = [0.05, 0.1, 0.15, 0.2].map(
+      (after) => placeOn(MINECART, holdsFrom + after)!.y,
+    );
+    expect(new Set(heights).size).toBeGreaterThan(1);
+    const waits = placeOn(MINECART, end - 0.01)!.x;
+    const along = imagesOf('charges').map((at) => placeOn(MINECART, at)!.x);
+    expect(Math.min(...along)).toBeLessThan(waits - 1.5);
+    expect(along[along.length - 1]).toBeGreaterThan(waits + 1.5);
+  });
+
+  it('prend le temps de se prélasser, puis file autour du temple', () => {
+    expect(lasting('lounges')).toBeGreaterThan(1);
+    expect(lasting('around')).toBeLessThan(lasting('lounges') / 2);
+  });
+
+  it('ne montre Pako qu’une fois le wagonnet caché', () => {
+    const { start } = beatOf('who-is-there');
+    expect(placeOn(PAKO, start - 0.01)?.size ?? 0).toBe(0);
+    // Nothing at all happens first
+    expect(placeOn(PAKO, start + 0.12)?.size ?? 0).toBe(0);
+    expect(placeOn(PAKO, start + 0.35)!.size).toBeCloseTo(1);
+  });
+
+  it('laisse comprendre le levier avant que tout s’en aille', () => {
+    const cut = beatOf('click').holdsFrom;
+    const up = placeOn(LEVER_HANDLE, cut)!.roll!;
+    expect(up).toBeLessThan(placeOn(LEVER_HANDLE, cut - 0.3)!.roll! - 1);
+    expect(beatOf('collapses').start - cut).toBeGreaterThan(0.5);
+    expect(poseOn(beatOf('who-did-that').end - 0.01).head[1]).toBeGreaterThan(
+      0.6,
+    );
+  });
+});
