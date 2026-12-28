@@ -1,4 +1,4 @@
-import { loadGuestOutfit, loadOutfit } from './character-outfit';
+import { loadOutfit, plainOutfit } from './character-outfit';
 
 const FILES = { outfit: '/outfit.json', skin: '/skin.png', cape: '/cape.png' };
 
@@ -90,29 +90,8 @@ describe('loadOutfit', () => {
     await expect(loadOutfit(FILES)).rejects.toThrow('No picture');
   });
 
-  describe('pour un invité', () => {
-    const COLORS = { skin: 0xffd9a0, hair: 0xf5a055, clothes: 0x8a4a2a };
-
-    it('prend son vrai skin et sa vraie cape', async () => {
-      answer({ model: 'slim', hasCape: true });
-      const outfit = await loadGuestOutfit(FILES, COLORS);
-      expect(outfit.model).toBe('slim');
-      expect(outfit.cape).not.toBeNull();
-    });
-
-    it('vient en couleurs unies quand son skin manque ou n’arrive pas', async () => {
-      const plain = { model: 'classic', cape: null };
-      answer({ model: 'slim', hasCape: true });
-      pictures = {};
-      expect(await loadGuestOutfit(FILES, COLORS)).toMatchObject(plain);
-      expect(await loadGuestOutfit(undefined, COLORS)).toMatchObject(plain);
-
-      vi.useFakeTimers();
-      vi.stubGlobal('Image', class {});
-      const late = loadGuestOutfit(FILES, COLORS);
-      await vi.advanceTimersByTimeAsync(5_000);
-      expect(await late).toMatchObject(plain);
-      vi.useRealTimers();
-    });
+  it('peint en couleurs unies un invité sans skin', () => {
+    const colors = { skin: 0xffd9a0, hair: 0xf5a055, clothes: 0x8a4a2a };
+    expect(plainOutfit(colors)).toMatchObject({ model: 'classic', cape: null });
   });
 });

@@ -16,6 +16,7 @@ import { Motion } from '../../../motion/motion.service';
 import { MemberBannerComponent } from './member-banner.component';
 
 const GINGERSONG = 'd6bab89c-9f41-4145-a576-f9061cbdb4f8';
+const SHAEVELGO = '30c27f17-9574-4f0a-a877-a94e7988b3a3';
 const SOMEONE = '00000000-0000-4000-8000-000000000001';
 
 /** Stands for the 3D: it notes what the page asks. */
@@ -98,11 +99,11 @@ describe('MemberBannerComponent', () => {
   }
 
   /** His page, once the part that makes him live has arrived. */
-  async function openHisPage(isMotionAllowed = true) {
+  async function openHisPage(isMotionAllowed = true, mcUuid = GINGERSONG) {
     vi.spyOn(TestBed.inject(Motion), 'isAllowed').mockReturnValue(
       isMotionAllowed,
     );
-    create(GINGERSONG);
+    create(mcUuid);
     const [block] = await fixture.getDeferBlocks();
     await block.render(DeferBlockState.Complete);
     vi.stubGlobal(
@@ -159,6 +160,24 @@ describe('MemberBannerComponent', () => {
     ]);
     expect(find('img.skin')?.classList).toContain('alive');
     expect(stage.settings.isSparing).toBe(false);
+  });
+
+  it('donne à la scène les fichiers des invités, dans l’ordre de l’histoire', async () => {
+    await openHisPage(true, SHAEVELGO);
+    hasHappened.set(true);
+    const stage = await awake();
+    const [[, story, his, guestFiles]] = stage.add.mock.calls;
+    const guests = story.animation.guests!;
+    const plain = (mcUuid: string) => mcUuid.replaceAll('-', '');
+    expect(plain(his.skin)).toContain(plain(SHAEVELGO));
+    expect(guests).toHaveLength(2);
+    expect(guestFiles).toHaveLength(2);
+    guests.forEach(({ mcUuid }, rank) => {
+      const { outfit, skin, cape } = guestFiles![rank];
+      for (const file of [outfit, skin, cape]) {
+        expect(plain(file)).toContain(plain(mcUuid));
+      }
+    });
   });
 
   it('joue au survol, au clavier et au clic', async () => {

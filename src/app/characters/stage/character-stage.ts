@@ -1,8 +1,6 @@
 import {
   AmbientLight,
   DirectionalLight,
-  Material,
-  Mesh,
   OrthographicCamera,
   Scene,
   Vector3,
@@ -10,9 +8,10 @@ import {
 } from 'three';
 import { Gaze, gestureAt } from '../animation/idle';
 import { CharacterStory } from '../animation/story';
+import { disposeMeshes } from './body/dispose-meshes';
 import { createGrain } from './body/prop';
 import { depthOf, CharacterActor, RowMoment } from './character-actor';
-import { loadGuestOutfit, loadOutfit, OutfitFiles } from './character-outfit';
+import { loadOutfit, OutfitFiles } from './character-outfit';
 import { ParticleLayer } from './particle-layer';
 
 /** Where a character stands on the canvas, in pixels of the page: his picture. */
@@ -103,33 +102,34 @@ export class CharacterStage {
     this.scene.add(this.particles.points);
   }
 
-  /** Dresses him and puts him on the stage, with the guests of his story. Fails without his skin. */
+  /**
+   * Dresses him and puts him on the stage. Fails without his skin. He does not wait for the guests of his story: they
+   * are in plain colours until their skins are there.
+   */
   async add(
     rank: number,
     story: CharacterStory,
     files: OutfitFiles,
     guestFiles: readonly OutfitFiles[] = [],
   ) {
-    const { guests = [] } = story.animation;
-    const [outfit, ...guestOutfits] = await Promise.all([
-      loadOutfit(files),
-      ...guests.map(({ colors }, guest) =>
-        loadGuestOutfit(guestFiles[guest], colors),
-      ),
-    ]);
+    const guestOutfits = guestFiles.map((guest) =>
+      loadOutfit(guest).catch(() => null),
+    );
+    const outfit = await loadOutfit(files);
     if (this.isDisposed) {
       return;
     }
-    const actor = new CharacterActor(
-      story,
-      rank,
-      outfit,
-      this.grain,
-      guestOutfits,
-    );
+    const actor = new CharacterActor(story, rank, outfit, this.grain);
     this.actors.set(rank, actor);
     this.scene.add(actor.root);
     this.place(rank, actor);
+    guestOutfits.forEach((loading, guest) => {
+      void loading.then((guestOutfit) => {
+        if (guestOutfit && !this.isDisposed) {
+          actor.dressGuest(guest, guestOutfit);
+        }
+      });
+    });
   }
 
   resize({ width, height }: StageSize, places: readonly CharacterPlace[]) {
@@ -201,12 +201,7 @@ export class CharacterStage {
     this.stop();
     this.isDisposed = true;
     this.canvas.removeEventListener('webglcontextlost', this.onLost);
-    this.scene.traverse((object) => {
-      if (object instanceof Mesh) {
-        object.geometry.dispose();
-        (object.material as Material).dispose();
-      }
-    });
+    disposeMeshes(this.scene);
     for (const actor of this.actors.values()) {
       actor.dispose();
     }

@@ -23,8 +23,6 @@ export interface Outfit {
 
 const PATIENCE = 12_000;
 const CAPE_RATIO = 2;
-/** The one whose page it is does not wait longer for his guests. */
-const GUEST_PATIENCE = 4_000;
 
 /** Fails without a skin: he then keeps his picture. A missing cape only leaves him without one. */
 export async function loadOutfit(files: OutfitFiles): Promise<Outfit> {
@@ -44,30 +42,9 @@ export async function loadOutfit(files: OutfitFiles): Promise<Outfit> {
   };
 }
 
-/** Never fails: a guest without his skin comes in plain colours. */
-export async function loadGuestOutfit(
-  files: OutfitFiles | undefined,
-  colors: GuestColors,
-): Promise<Outfit> {
-  const plain = (): Outfit => ({
-    skin: drawPlainSkin(colors),
-    model: 'classic',
-    cape: null,
-  });
-  if (!files) {
-    return plain();
-  }
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  const late = new Promise<Outfit>((resolve) => {
-    timer = setTimeout(() => resolve(plain()), GUEST_PATIENCE);
-  });
-  try {
-    return await Promise.race([loadOutfit(files), late]);
-  } catch {
-    return plain();
-  } finally {
-    clearTimeout(timer);
-  }
+/** Until his skin is there, or when it is missing, a guest comes in plain colours. */
+export function plainOutfit(colors: GuestColors): Outfit {
+  return { skin: drawPlainSkin(colors), model: 'classic', cape: null };
 }
 
 /** Null: an archive from before the capes, or that does not answer. */

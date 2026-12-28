@@ -1,5 +1,13 @@
-import type { WebGLRenderer } from 'three';
+import {
+  Mesh,
+  type MeshLambertMaterial,
+  type Object3D,
+  type Scene,
+  type Texture,
+  type WebGLRenderer,
+} from 'three';
 import { greeting } from '../animation/greeting';
+import { STATUE } from '../animation/pose';
 import { CharacterStory } from '../animation/story';
 import { CharacterPlace, CharacterStage } from './character-stage';
 
@@ -9,6 +17,25 @@ const STORY: CharacterStory = {
   aura: 'glint',
 };
 const IMAGE = 1 / 60;
+/** From one second on, someone else is there. */
+const WITH_GUEST: CharacterStory = {
+  ...STORY,
+  animation: {
+    ...STORY.animation,
+    guests: [
+      {
+        mcUuid: 'someone',
+        colors: { skin: 0xffffff, hair: 0, clothes: 0 },
+        poseAt: (seconds) => (seconds < 1 ? null : { ...STATUE, x: 20 }),
+      },
+    ],
+  },
+};
+const GUEST_FILES = {
+  outfit: '/guest.json',
+  skin: '/guest.png',
+  cape: '/guest-cape.png',
+};
 
 describe('CharacterStage', () => {
   /** What the browser would call at the next image. */
@@ -16,6 +43,8 @@ describe('CharacterStage', () => {
   let now: number;
   let stage: CharacterStage;
   let played: [rank: number, caption: string | null][];
+  /** The skin of the guest: it arrives, or it does not exist. */
+  let answerGuest: (isThere: boolean) => void;
   const onLost = vi.fn();
   const renderer = {
     setClearColor: vi.fn(),
@@ -40,10 +69,16 @@ describe('CharacterStage', () => {
       'Image',
       class {
         onload?: () => void;
+        onerror?: () => void;
         naturalWidth = 64;
         naturalHeight = 64;
-        set src(_: string) {
-          queueMicrotask(() => this.onload?.());
+        set src(address: string) {
+          if (address === GUEST_FILES.skin) {
+            answerGuest = (isThere) =>
+              isThere ? this.onload?.() : this.onerror?.();
+          } else {
+            queueMicrotask(() => this.onload?.());
+          }
         }
       },
     );
@@ -226,6 +261,109 @@ describe('CharacterStage', () => {
     expect(renderer.forceContextLoss).toHaveBeenCalledTimes(1);
     stage.start();
     expect(asked.size).toBe(0);
+  });
+
+  describe('avec un invité', () => {
+    const REST = STORY.animation.seconds + 0.2;
+
+    async function dress() {
+      await stage.add(0, WITH_GUEST, FILES, [GUEST_FILES]);
+      stage.start();
+      wait(0.1);
+    }
+
+    /** On the stage after the hero, in the order of the story. */
+    function guest(): Object3D {
+      const [scene] = renderer.render.mock.lastCall as unknown as [Scene];
+      const actor = scene.children.find(({ type }) => type === 'Group')!;
+      return actor.children[1];
+    }
+
+    function texture(): Texture {
+      const boxes: Mesh[] = [];
+      guest().traverse((one) => one instanceof Mesh && boxes.push(one));
+      return (boxes[0].material as MeshLambertMaterial).map!;
+    }
+
+    function isReleased(released: Texture): () => boolean {
+      let isGone = false;
+      released.addEventListener('dispose', () => (isGone = true));
+      return () => isGone;
+    }
+
+    async function guestSkin(isThere: boolean) {
+      answerGuest(isThere);
+      await new Promise((done) => setTimeout(done));
+    }
+
+    it('ne le montre que pendant l’histoire, à son moment', async () => {
+      await dress();
+      expect(guest().visible).toBe(false);
+      stage.perform(0);
+      wait(0.8);
+      expect(guest().visible).toBe(false);
+      wait(0.4);
+      expect(guest().visible).toBe(true);
+      wait(REST);
+      expect(guest().visible).toBe(false);
+    });
+
+    it('le retire aussi quand l’histoire est coupée', async () => {
+      await dress();
+      await stage.add(1, STORY, FILES);
+      stage.perform(0);
+      wait(1.2);
+      expect(guest().visible).toBe(true);
+      stage.perform(1);
+      wait(0.4);
+      expect(guest().visible).toBe(false);
+    });
+
+    it('n’attend pas son skin, et ne le change jamais sous les yeux du visiteur', async () => {
+      await dress();
+      const plain = texture();
+      const isPlainReleased = isReleased(plain);
+      stage.perform(0);
+      wait(1.2);
+      expect(starts()).toEqual([0]);
+      await guestSkin(true);
+      wait(0.1);
+      expect(texture()).toBe(plain);
+      wait(REST);
+      expect(texture()).not.toBe(plain);
+      expect(isPlainReleased()).toBe(true);
+    });
+
+    it('l’habille avant son entrée si son skin arrive à temps', async () => {
+      await dress();
+      const plain = texture();
+      stage.perform(0);
+      wait(0.5);
+      await guestSkin(true);
+      wait(0.7);
+      expect(guest().visible).toBe(true);
+      expect(texture()).not.toBe(plain);
+    });
+
+    it('le garde en couleurs unies quand son skin manque', async () => {
+      await dress();
+      const plain = texture();
+      await guestSkin(false);
+      stage.perform(0);
+      wait(1.2);
+      expect(guest().visible).toBe(true);
+      expect(texture()).toBe(plain);
+    });
+
+    it('rend ses textures, et ne l’habille plus une fois fermée', async () => {
+      await dress();
+      const plain = texture();
+      const isPlainReleased = isReleased(plain);
+      stage.dispose();
+      expect(isPlainReleased()).toBe(true);
+      await guestSkin(true);
+      expect(texture()).toBe(plain);
+    });
   });
 
   it('prévient quand le navigateur reprend la 3D', async () => {

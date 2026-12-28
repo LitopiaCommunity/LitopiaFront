@@ -10,6 +10,7 @@ import {
 } from '../animation/particles';
 import { blendPoses, clamp, mix, Pose, STATUE } from '../animation/pose';
 import { DressedBody } from './body/dressed-body';
+import { GuestBody } from './body/guest-body';
 import { Prop } from './body/prop';
 import { Outfit } from './character-outfit';
 import { ParticleLayer } from './particle-layer';
@@ -58,7 +59,7 @@ export class CharacterActor {
   private readonly dressed: DressedBody;
   private readonly hasCape: boolean;
   /** Those of his story, in the same order: only there while he plays. */
-  private readonly guests: readonly DressedBody[];
+  private readonly guests: readonly GuestBody[];
   private readonly props: { prop: Prop; track: number }[] = [];
   private readonly aura: Particle[];
   private readonly random: () => number;
@@ -77,16 +78,16 @@ export class CharacterActor {
     private readonly rank: number,
     outfit: Outfit,
     private readonly grain: CanvasTexture,
-    guests: readonly Outfit[] = [],
   ) {
     this.dressed = new DressedBody(outfit, rank * 1.9);
     this.hasCape = !!outfit.cape;
-    this.guests = guests.map(
-      (guest, place) => new DressedBody(guest, rank * 1.9 + place + 1),
+    this.guests = (story.animation.guests ?? []).map(
+      ({ colors }, place) => new GuestBody(colors, rank * 1.9 + place + 1),
     );
-    for (const { body } of [this.dressed, ...this.guests]) {
-      this.root.add(body.root);
-    }
+    this.root.add(
+      this.dressed.body.root,
+      ...this.guests.map(({ root }) => root),
+    );
     this.random = seededRandom(rank * 97 + 5);
     this.aura = cast(
       [
@@ -117,6 +118,11 @@ export class CharacterActor {
 
   get animation(): CharacterAnimation {
     return this.story.animation;
+  }
+
+  /** The skin of a guest is there: he wears it as soon as nobody sees him. */
+  dressGuest(guest: number, outfit: Outfit) {
+    this.guests[guest]?.wear(outfit);
   }
 
   play(seconds: number) {
@@ -251,10 +257,8 @@ export class CharacterActor {
           ? null
           : (this.animation.guests?.[rank].poseAt(played) ?? null);
       const size = (pose?.size ?? 0) * this.staying(seconds);
-      guest.body.root.visible = size > 0.01;
-      if (pose && size > 0.01) {
-        guest.stand({ ...pose, size }, seconds, elapsed);
-      }
+      const isThere = pose !== null && size > 0.01;
+      guest.stand(isThere ? { ...pose, size } : null, seconds, elapsed);
     });
   }
 }
