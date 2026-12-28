@@ -35,7 +35,9 @@ describe('l’Atlas', () => {
   let harness: RouterTestingHarness;
   let page: HTMLElement;
 
-  beforeEach(() => {
+  beforeEach(setUp);
+
+  function setUp() {
     fake = fakeEmbedFactory();
     TestBed.configureTestingModule({
       imports: [AppTestingModule],
@@ -47,7 +49,7 @@ describe('l’Atlas', () => {
     vi.spyOn(TestBed.inject(MapEngine), 'isSupported').mockReturnValue(true);
     vi.spyOn(TestBed.inject(Motion), 'isAllowed').mockReturnValue(false);
     vi.spyOn(TestBed.inject(MapCatalogue), 'load').mockResolvedValue(MAPS);
-  });
+  }
 
   afterEach(() => {
     vi.restoreAllMocks();
@@ -359,6 +361,32 @@ describe('l’Atlas', () => {
     const sheet = page.querySelector('app-place-sheet')!;
     expect(sheet.textContent).toContain('blocs');
     expect(button('Nether').getAttribute('aria-pressed')).toBe('true');
+  });
+
+  it('s’approche d’un chemin posé sur le toit du Nether comme d’un chemin creusé dedans', async () => {
+    const [route] = ATLASES.rich.routes;
+    const distances = [];
+    for (const y of [70, 109, 129]) {
+      const segments = [
+        {
+          ...route.segments[0],
+          points: [
+            [0, y, 0],
+            [900, y, 0],
+          ],
+        },
+      ];
+      TestBed.resetTestingModule();
+      setUp();
+      await render(`/carte/s4?chemin=${route.id}`, {
+        ...ATLASES.rich,
+        routes: [{ ...route, segments }],
+      });
+      distances.push((await openMap()).getCamera().distance);
+    }
+    const [below, inside, onTop] = distances;
+    expect(below).toBeGreaterThan(inside);
+    expect(onTop).toBe(inside);
   });
 
   it('ignore une adresse qui nomme un lieu ou une dimension inconnus', async () => {

@@ -524,11 +524,9 @@ const LIVE_VIEW = [
   { x: 600, z: 600 },
 ];
 
+/** In the rock of the roof, or on top of it: a path often goes there, one block above. */
 function isInRoof(points: readonly MapPoint[], { roof }: ArchiveMap): boolean {
-  return (
-    roof !== null &&
-    points.some(({ y }) => y !== null && y >= roof.minY && y <= roof.maxY)
-  );
+  return roof !== null && points.some(({ y }) => y !== null && y >= roof.minY);
 }
 
 /** When neither the archive nor the map knows it. */
