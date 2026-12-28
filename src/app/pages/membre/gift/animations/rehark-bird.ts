@@ -18,6 +18,8 @@ export interface BirdPose {
   sway?: number;
   /** Its head goes down, on top of what its body does. */
   nod?: number;
+  /** Its head tilts, as when a chicken wonders what it sees. */
+  tilt?: number;
   /** Its wings: 0 along its body, 1.6 wide open. */
   flap?: number;
   size?: number;
@@ -64,7 +66,7 @@ const RIGHT_SHOULDER: Point = [4.1, 6.6, 0];
 
 /** A chicken in four pieces, that one pose moves together. */
 export function chicken(
-  poseAt: (seconds: number) => BirdPose | null,
+  poseAt: (seconds: number, onScreen?: number) => BirdPose | null,
   on?: PropHolder,
 ): PropTrack[] {
   const piece = (
@@ -74,14 +76,14 @@ export function chicken(
   ): PropTrack => ({
     model,
     on,
-    placeAt: (seconds) => {
-      const pose = poseAt(seconds);
+    placeAt: (seconds, onScreen) => {
+      const pose = poseAt(seconds, onScreen);
       return pose && hung(pose, joint, bent(pose));
     },
   });
   return [
     piece(BODY, [0, 0, 0], () => ({})),
-    piece(HEAD, NECK, ({ nod }) => ({ roll: nod })),
+    piece(HEAD, NECK, ({ nod, tilt }) => ({ roll: nod, spin: tilt })),
     piece(WING, LEFT_SHOULDER, ({ flap = 0 }) => ({ spin: -flap })),
     piece(WING, RIGHT_SHOULDER, ({ flap = 0 }) => ({ spin: flap })),
   ];

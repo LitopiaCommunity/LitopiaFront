@@ -21,6 +21,7 @@ import {
   pulse,
   sizeBetween,
 } from '../../../../characters/animation/toolbox/timing';
+import type { StoryTiming } from '../../../../characters/animation/story-clock';
 import { type BirdPose, chicken } from './rehark-bird';
 import {
   DRIFTING_FEATHERS,
@@ -32,22 +33,55 @@ import {
   YO,
 } from './rehark-props';
 
+/** He sulks: the visitor has the time to see whom it falls on. */
+const SULKS = 0.2;
+const FALLING_TIME = 0.24;
 /** The first chicken lands on his hood. */
-const POF = 0.27;
-/** It bends down to look at him, and he looks up. */
-const FACE_TO_FACE = 0.8;
-/** The three others, one after the other. */
-const LANDINGS = [1.2, 1.33, 1.46] as const;
-const READY = 1.72;
-const TOP = 1.94;
-const LANDED = 2.14;
+export const POF = SULKS + FALLING_TIME;
+const SQUASHED_AT = POF + 0.07;
+/** Something is sitting on his head. */
+const UPRIGHT = POF + 0.3;
+/** It bends down to look at him; then only, he looks up. */
+const LEANT_OVER = UPRIGHT + 0.26;
+const FACE_TO_FACE = LEANT_OVER + 0.18;
+/** It tilts its head, and he tilts his. */
+const IT_TILTS = FACE_TO_FACE + 0.14;
+const HE_TILTS = IT_TILTS + 0.16;
+/** The three others, one after the other: each one falls once he has looked at the one before. */
+const GLANCE = 0.1;
+export const LANDINGS = [0, 1, 2].map(
+  (rank) => HE_TILTS + FALLING_TIME + rank * (FALLING_TIME + GLANCE),
+);
+const glancedAt = (guest: number) => LANDINGS[guest] + GLANCE;
+/** All of them look at him, and he looks at the visitor. */
+const SURROUNDED = glancedAt(2) + 0.18;
+export const READY = SURROUNDED + 0.18;
+const TOP = READY + 0.22;
+export const LANDED = TOP + 0.2;
 const BEAT = 0.27;
-const BEATS = 4;
-const PECK = LANDED + (BEATS - 1) * BEAT;
-const PARTY_OVER = LANDED + BEATS * BEAT + 0.06;
-const LAID = 3.56;
-const CAUGHT = 3.9;
-const SECONDS = 4.4;
+/** Five steps, then all of them peck. */
+const STEPS = 5;
+const PECK = LANDED + STEPS * BEAT;
+const PECKED = PECK + 0.2;
+/** All of them are gone, in a cloud of feathers. */
+const PARTY_OVER = PECKED + 0.24;
+/** Did anybody see that? */
+const LEFT_CHECKED = PARTY_OVER + 0.16;
+const RIGHT_CHECKED = LEFT_CHECKED + 0.2;
+const NOTHING_HAPPENED = RIGHT_CHECKED + 0.16;
+/** On his head, it squats and pushes: once for nothing, then for good. */
+const FIRST_PUSH = NOTHING_HAPPENED + 0.15;
+const BREATHES_IN = FIRST_PUSH + 0.13;
+export const LAID = NOTHING_HAPPENED + 0.62;
+/** On the edge of his hood, it hesitates: twice towards the void, further each time. */
+export const ON_THE_EDGE = LAID + 0.14;
+const SWING = 0.26;
+export const TIPPED = ON_THE_EDGE + 2 * SWING;
+export const CAUGHT = TIPPED + 0.2;
+const WEIGHED = CAUGHT + 0.16;
+/** It bends over to see what it has done. */
+const ADMIRED = WEIGHED + 0.26;
+const SECONDS = ADMIRED + 0.3;
 
 const SIDEWAYS = -0.62;
 
@@ -59,6 +93,12 @@ const GRUMPY: DrawnPose = {
   leftLeg: [0, 0.14],
   head: [0.16, 0.1, 0],
   turn: SIDEWAYS,
+};
+/** Hmph: chin up, away from the visitor. */
+const SULKING: DrawnPose = {
+  ...GRUMPY,
+  head: [-0.12, 0.42, 0.06],
+  bend: -0.05,
 };
 const SQUASHED: DrawnPose = {
   ...GRUMPY,
@@ -73,6 +113,12 @@ const LOOKING_UP: DrawnPose = {
   turn: -0.98,
   head: [-0.4, 0, 0],
   bend: -0.05,
+};
+/** As the chicken does: who are you? */
+const TILTING: DrawnPose = {
+  ...LOOKING_UP,
+  head: [-0.4, 0, 0.34],
+  lean: 0.05,
 };
 const GLANCE_LEFT: DrawnPose = {
   ...GRUMPY,
@@ -91,6 +137,13 @@ const GLANCE_DOWN: DrawnPose = {
   turn: 0,
   bend: 0.14,
   head: [0.5, 0.1, 0],
+};
+/** Four chickens, and no way out: a long look at the visitor. */
+const DEADPAN: DrawnPose = {
+  ...GRUMPY,
+  turn: 0,
+  bend: -0.04,
+  head: [0.02, 0, 0],
 };
 const WOUND_UP: DrawnPose = { ...CROUCHED, head: [0.3, 0, 0] };
 const POYO: DrawnPose = {
@@ -145,6 +198,18 @@ const PECKING: DrawnPose = {
 };
 /** As if nothing had happened, eyes on the visitor. */
 const INNOCENT: DrawnPose = { ...GRUMPY, turn: -0.2, head: [0.12, 0, 0] };
+/** Only his head moves: to the left of the screen, then to the right. */
+const CHECKING_LEFT: DrawnPose = { ...INNOCENT, head: [0.12, -0.75, 0] };
+const CHECKING_RIGHT: DrawnPose = { ...INNOCENT, head: [0.12, 0.85, 0] };
+/** It pushes, right above him: his head sinks into his shoulders, then comes back when the egg is out. */
+const STRAINING: DrawnPose = { ...INNOCENT, bend: 0.05, head: [0.2, 0, 0] };
+const PRESSED: DrawnPose = { ...INNOCENT, bend: 0.07, head: [0.24, 0, 0] };
+const RELIEVED: DrawnPose = {
+  ...INNOCENT,
+  y: 0.8,
+  bend: -0.03,
+  head: [0.02, 0, 0],
+};
 /** He does not even look. */
 const CATCHING: DrawnPose = {
   ...INNOCENT,
@@ -163,32 +228,47 @@ function danced(beat: number): Keyframe[] {
 const FRAMES: Keyframe[] = [
   { at: 0, pose: {} },
   { at: 0.11, pose: GRUMPY, ease: 'snap' },
-  { at: POF, pose: GRUMPY },
-  { at: POF + 0.07, pose: SQUASHED, ease: 'snap' },
+  { at: SULKS, pose: SULKING },
+  { at: POF, pose: SULKING },
+  { at: SQUASHED_AT, pose: SQUASHED, ease: 'snap' },
   { at: POF + 0.2, pose: { ...GRUMPY, y: 1.2 } },
-  { at: POF + 0.3, pose: GRUMPY },
+  { at: UPRIGHT, pose: GRUMPY },
+  { at: LEANT_OVER, pose: GRUMPY },
   { at: FACE_TO_FACE, pose: LOOKING_UP },
-  { at: LANDINGS[0], pose: LOOKING_UP },
-  { at: LANDINGS[0] + 0.09, pose: GLANCE_LEFT, ease: 'snap' },
-  { at: LANDINGS[1] + 0.01, pose: GLANCE_LEFT },
-  { at: LANDINGS[1] + 0.1, pose: GLANCE_RIGHT, ease: 'snap' },
-  { at: LANDINGS[2] + 0.01, pose: GLANCE_RIGHT },
-  { at: LANDINGS[2] + 0.1, pose: GLANCE_DOWN, ease: 'snap' },
+  { at: IT_TILTS, pose: LOOKING_UP },
+  { at: HE_TILTS, pose: TILTING },
+  { at: LANDINGS[0], pose: TILTING },
+  { at: glancedAt(0), pose: GLANCE_LEFT, ease: 'snap' },
+  { at: LANDINGS[1], pose: GLANCE_LEFT },
+  { at: glancedAt(1), pose: GLANCE_RIGHT, ease: 'snap' },
+  { at: LANDINGS[2], pose: GLANCE_RIGHT },
+  { at: glancedAt(2), pose: GLANCE_DOWN, ease: 'snap' },
+  { at: SURROUNDED, pose: DEADPAN },
   { at: READY, pose: WOUND_UP },
   { at: TOP, pose: POYO, ease: 'snap' },
   { at: LANDED, pose: TOUCHDOWN, ease: 'drop' },
-  ...danced(0),
-  ...danced(1),
-  ...danced(2),
+  ...Array.from({ length: STEPS }, (_, step) => danced(step)).flat(),
   { at: PECK + 0.09, pose: DRAWN_BACK, ease: 'snap' },
   { at: PECK + 0.18, pose: PECKING, ease: 'drop' },
-  { at: PECK + BEAT, pose: PECKING },
-  { at: PARTY_OVER, pose: INNOCENT, ease: 'snap' },
+  { at: PECKED + 0.06, pose: PECKING },
+  { at: PECKED + 0.2, pose: INNOCENT, ease: 'snap' },
+  { at: PARTY_OVER, pose: INNOCENT },
+  { at: LEFT_CHECKED, pose: CHECKING_LEFT },
+  { at: RIGHT_CHECKED, pose: CHECKING_RIGHT },
+  { at: NOTHING_HAPPENED, pose: INNOCENT },
+  { at: FIRST_PUSH, pose: STRAINING },
+  { at: BREATHES_IN, pose: INNOCENT },
+  { at: LAID - 0.06, pose: PRESSED },
+  { at: LAID + 0.06, pose: RELIEVED, ease: 'snap' },
+  { at: ON_THE_EDGE + 0.04, pose: INNOCENT },
   { at: CAUGHT - 0.22, pose: INNOCENT },
   { at: CAUGHT - 0.08, pose: CATCHING, ease: 'snap' },
   { at: CAUGHT, pose: CATCHING },
-  { at: CAUGHT + 0.06, pose: { ...CATCHING, rightArm: [-0.72, -0.88] } },
-  { at: CAUGHT + 0.16, pose: CATCHING },
+  {
+    at: CAUGHT + 0.06,
+    pose: { ...CATCHING, rightArm: [-0.72, -0.88], lean: 0.035 },
+  },
+  { at: WEIGHED, pose: CATCHING },
   { at: SECONDS, pose: CATCHING },
 ];
 
@@ -196,7 +276,7 @@ const FRAMES: Keyframe[] = [
 function partying(seconds: number): Omit<BirdPose, 'x' | 'z'> {
   const crouched = pulse(seconds, READY, 0.16);
   const jumping = arc(seconds, READY, LANDED);
-  const pecking = pulse(seconds, PECK + 0.21, 0.13);
+  const pecking = pulse(seconds, PECKED, 0.13);
   const isDancing = seconds > LANDED && seconds < PECK;
   const beat = (seconds - LANDED) / BEAT;
   const step = isDancing ? Math.abs(Math.sin(beat * Math.PI)) : 0;
@@ -209,25 +289,62 @@ function partying(seconds: number): Omit<BirdPose, 'x' | 'z'> {
   };
 }
 
+/**
+ * How a chicken looks around: its head stays, then jerks to the other side. Not while it stares at him, nor during
+ * the silence and the party.
+ */
+function fidgeting(seconds: number, onScreen: number, phase = 0): number {
+  const isQuiet =
+    progress(seconds, UPRIGHT, UPRIGHT + 0.06) -
+    progress(seconds, glancedAt(0) - 0.06, glancedAt(0)) +
+    progress(seconds, LANDINGS[2], glancedAt(2)) -
+    progress(seconds, PARTY_OVER - 0.06, PARTY_OVER);
+  return (1 - isQuiet) * Math.tanh(5 * Math.sin(onScreen * 6.5 + phase));
+}
+
+/** Out of the picture, above him. */
+const SKY = 40;
+
 /** On his hood until the very end. */
-function perched(seconds: number): BirdPose | null {
+function perched(seconds: number, onScreen = seconds): BirdPose | null {
   const { y, lean = 0, nod = 0, sway, flap = 0 } = partying(seconds);
-  const falling = 1 - progress(seconds, 0.02, POF, 'drop');
+  const falling = 1 - progress(seconds, SULKS, POF, 'drop');
   const curious =
-    progress(seconds, POF + 0.22, FACE_TO_FACE) -
+    progress(seconds, UPRIGHT, LEANT_OVER) -
     progress(seconds, LANDINGS[0], LANDINGS[0] + 0.12);
-  const laying = pulse(seconds, LAID, 0.13);
+  const wondering =
+    progress(seconds, FACE_TO_FACE, IT_TILTS, 'snap') -
+    progress(seconds, LANDINGS[0], LANDINGS[0] + 0.12);
+  const pushing =
+    0.7 * pulse(seconds, FIRST_PUSH, 0.14) +
+    progress(seconds, BREATHES_IN, LAID - 0.1) -
+    progress(seconds, LAID - 0.06, LAID);
+  const laying = pulse(seconds, LAID + 0.04, 0.13);
+  const admiring = progress(seconds, WEIGHED, ADMIRED);
   const bounce = pulse(seconds, POF + 0.17, 0.1);
   return {
     x: 0,
     // He already carries it up: it only flies a little higher
-    y: -1 + falling * 15 + bounce * 1.6 + y * 0.3 + laying * 1.8,
+    y:
+      -1 +
+      falling * SKY +
+      bounce * 1.6 +
+      y * 0.3 +
+      laying * 3 +
+      pushing * (0.5 * Math.sin(onScreen * 45) - 1.3),
     z: -0.5 + curious * 2.6,
-    lean: lean * 0.6 + curious * 0.5,
-    nod: nod + curious * 1.2,
-    sway: (sway ?? 0) + Math.sin(seconds * 60) * laying * 0.12,
-    flap: flap + falling * 1.7 + bounce * 1.2 + laying * 1.1,
-    size: sizeBetween(seconds, -0.08, SECONDS - 0.06),
+    lean: lean * 0.6 + curious * 0.5 - pushing * 0.18,
+    nod: nod + curious * 1.2 + pushing * 0.35 + admiring * 0.55,
+    tilt: wondering * -0.5 + fidgeting(seconds, onScreen) * 0.14,
+    turn: admiring * -0.75,
+    sway: (sway ?? 0) + pushing * 0.17 * Math.sin(onScreen * 38),
+    flap:
+      flap +
+      falling * (1.3 + 0.5 * Math.sin(onScreen * 55)) +
+      bounce * 1.2 +
+      pushing * 0.65 +
+      laying * 1.3,
+    size: sizeBetween(seconds, SULKS - 0.06, SECONDS - 0.06),
   };
 }
 
@@ -241,9 +358,9 @@ function invited(
     height,
   }: { x: number; z: number; turn: number; height: number },
 ) {
-  return (seconds: number): BirdPose | null => {
+  return (seconds: number, onScreen = seconds): BirdPose | null => {
     const { y, flap = 0, ...dance } = partying(seconds);
-    const falling = 1 - progress(seconds, lands - 0.24, lands, 'drop');
+    const falling = 1 - progress(seconds, lands - FALLING_TIME, lands, 'drop');
     const bounce = pulse(seconds, lands + 0.1, 0.09);
     return {
       ...dance,
@@ -251,8 +368,8 @@ function invited(
       y: y + falling * height + bounce * 1.5,
       z,
       turn: turn * (1 - progress(seconds, READY - 0.1, READY)),
-      flap: flap + falling * 1.8 + bounce,
-      size: 1.08 * sizeBetween(seconds, lands - 0.3, PARTY_OVER + 0.12),
+      flap: flap + falling * (1.4 + 0.5 * Math.sin(onScreen * 55)) + bounce,
+      size: 1.08 * sizeBetween(seconds, lands - FALLING_TIME, PARTY_OVER),
     };
   };
 }
@@ -275,29 +392,35 @@ function trophy(side: -1 | 1): PropTrack {
         z: -7,
         turn: side * -0.22,
         spin: side * Math.abs(sway) * 1.1,
-        size: sizeBetween(seconds, READY + 0.04, PARTY_OVER + 0.1),
+        size: sizeBetween(seconds, READY + 0.04, PARTY_OVER),
       };
     },
   };
 }
 
-/** From under the chicken, over the edge of the hood, into his hand. */
-const EGG_PATH = [
-  { at: LAID, x: -2, y: 34.5, z: 1 },
-  { at: LAID + 0.14, x: -6.4, y: 34, z: 2 },
-  { at: CAUGHT, x: -13.5, y: 22.5, z: 5 },
-] as const;
+/** From under the chicken to the edge of the hood, then into his hand. */
+const UNDER_IT = { x: -2, y: 34.5, z: 2 };
+const EDGE = { x: -5.6, y: 34.2, z: 3.6 };
+const HIS_HAND = { x: -13.5, y: 22.5, z: 5 };
 
 function eggAt(seconds: number) {
-  const [laid, edge, hand] = EGG_PATH;
-  const rolled = progress(seconds, laid.at, edge.at, 'drop');
-  const flown = progress(seconds, edge.at, hand.at, 'linear');
+  const rolled = progress(seconds, LAID, ON_THE_EDGE);
+  const flown = progress(seconds, TIPPED, CAUGHT, 'linear');
+  const teetering =
+    progress(seconds, ON_THE_EDGE - 0.04, ON_THE_EDGE) *
+    (1 - progress(seconds, TIPPED - 0.04, TIPPED));
+  const rocking =
+    teetering *
+    mix(0.6, 1.3, progress(seconds, ON_THE_EDGE, TIPPED, 'linear')) *
+    Math.sin(((seconds - ON_THE_EDGE) / SWING) * 2 * Math.PI);
   const bounce = pulse(seconds, CAUGHT + 0.08, 0.08);
   return {
-    x: mix(mix(laid.x, edge.x, rolled), hand.x, flown),
-    y: mix(mix(laid.y, edge.y, rolled), hand.y, flown * flown) + bounce * 1.6,
-    z: mix(mix(laid.z, edge.z, rolled), hand.z, flown),
-    spin: (rolled + flown) * Math.PI,
+    x: mix(mix(UNDER_IT.x, EDGE.x, rolled), HIS_HAND.x, flown) - rocking * 1.4,
+    y:
+      mix(mix(UNDER_IT.y, EDGE.y, rolled), HIS_HAND.y, flown * flown) +
+      bounce * 1.6,
+    z: mix(mix(UNDER_IT.z, EDGE.z, rolled), HIS_HAND.z, flown),
+    spin: rolled * 2 * Math.PI + rocking * 0.6 + flown * 2 * Math.PI,
     size: sizeBetween(seconds, LAID - 0.06, SECONDS - 0.06),
   };
 }
@@ -322,6 +445,38 @@ const sung = (at: number, side: -1 | 1): Burst[] =>
     width: 0,
   }));
 
+/** All that is still is the joke: he sulks, they stare, nobody moves. All that moves is quick. */
+const TIMING: StoryTiming = {
+  beats: [
+    { name: 'sulks', until: SULKS, hold: 0.25 },
+    { name: 'chicken-falls', until: SQUASHED_AT, hold: 0.1 },
+    { name: 'something-up-there', until: UPRIGHT, hold: 0.25 },
+    { name: 'it-leans-over', until: LEANT_OVER },
+    { name: 'nose-to-beak', until: FACE_TO_FACE, hold: 0.2 },
+    { name: 'it-tilts', until: IT_TILTS },
+    { name: 'he-tilts', until: HE_TILTS, hold: 0.35 },
+    { name: 'a-second-one', until: glancedAt(0), hold: 0.25 },
+    { name: 'a-third-one', until: glancedAt(1), hold: 0.1 },
+    { name: 'a-fourth-one', until: glancedAt(2), hold: 0.12 },
+    { name: 'silence', until: SURROUNDED, hold: 0.4 },
+    { name: 'crouches', until: READY, hold: 0.1 },
+    { name: 'poyo', until: LANDED },
+    { name: 'party', until: PECK },
+    { name: 'pecks', until: PECKED, hold: 0.1 },
+    { name: 'as-if-nothing', until: PARTY_OVER, hold: 0.3 },
+    { name: 'checks-left', until: LEFT_CHECKED, hold: 0.32 },
+    { name: 'checks-right', until: RIGHT_CHECKED, hold: 0.26 },
+    { name: 'nobody-saw', until: NOTHING_HAPPENED, hold: 0.35 },
+    { name: 'pushes', until: LAID - 0.06, lasts: 1 },
+    { name: 'lays', until: ON_THE_EDGE },
+    { name: 'egg-teeters', until: TIPPED, lasts: 0.8 },
+    { name: 'catches', until: CAUGHT },
+    { name: 'did-not-look', until: WEIGHED, hold: 0.4 },
+    { name: 'it-admires', until: ADMIRED, hold: 0.35 },
+    { name: 'leaves', until: SECONDS },
+  ],
+};
+
 /**
  * On 9 July 2019, the evening when thirteen players beat the Ender Dragon, SuperNovaad throws « la méga fête de
  * RehArk après le dragon »: a room of stone full of chickens. The day after, RehArk gives it its name:
@@ -337,6 +492,7 @@ export const STORY: CharacterStory = {
     seconds: SECONDS,
     zoom: 1,
     frames: FRAMES,
+    timing: TIMING,
     props: [
       ...chicken(perched, 'head'),
       ...chicken(invited(LANDINGS[0], LEFT_GUEST)),
@@ -360,13 +516,13 @@ export const STORY: CharacterStory = {
       },
       { at: TOP - 0.08, kind: PARTY, count: 12, from: [0, 16, -8], width: 20 },
       ...sung(TOP, -1),
-      ...sung(LANDED + BEAT, 1),
-      ...sung(LANDED + BEAT * 2.4, -1),
-      puff(PARTY_OVER, [LEFT_GUEST.x, 5, 6], 5),
-      puff(PARTY_OVER, [RIGHT_GUEST.x, 5, 6], 5),
-      puff(PARTY_OVER, [FRONT_GUEST.x, 4, 12], 4),
-      puff(PARTY_OVER, [-20.5, 27, -4], 3),
-      puff(PARTY_OVER, [20.5, 27, -4], 3),
+      ...sung(LANDED + BEAT * 1.4, 1),
+      ...sung(LANDED + BEAT * 3.2, -1),
+      puff(PECKED + 0.08, [LEFT_GUEST.x, 5, 6], 5),
+      puff(PECKED + 0.08, [RIGHT_GUEST.x, 5, 6], 5),
+      puff(PECKED + 0.08, [FRONT_GUEST.x, 4, 12], 4),
+      puff(PECKED + 0.08, [-20.5, 27, -4], 3),
+      puff(PECKED + 0.08, [20.5, 27, -4], 3),
       puff(LAID, [-2, 35, 2], 3),
       puff(SECONDS - 0.28, [0, 37, 2], 4),
     ],
