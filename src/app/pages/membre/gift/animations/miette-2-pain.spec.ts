@@ -4,11 +4,13 @@ import type { PropModel } from '../../../../characters/animation/prop-model';
 import type { PropPlace } from '../../../../characters/animation/story';
 import { CharacterBody } from '../../../../characters/stage/body/character-body';
 import { STORY } from './miette-2-pain';
+import { ORBITING } from './miette-2-pain-orbs';
 import {
   ARMOURS,
   BAR,
   BAR_STEPS,
   METALS,
+  ORB,
   written,
 } from './miette-2-pain-props';
 
@@ -104,6 +106,52 @@ describe('Les trois armures de Miette', () => {
   });
 });
 
+describe('La netherite de Miette', () => {
+  it('est presque noire, loin du fer et du diamant', () => {
+    const lightest = (metal: keyof typeof METALS) =>
+      Math.max(...METALS[metal].map(lightOf));
+    expect(lightest('netherite')).toBeLessThan(45);
+    expect(lightOf(METALS.iron[0])).toBeGreaterThan(120);
+    expect(lightOf(METALS.diamond[0])).toBeGreaterThan(80);
+  });
+});
+
+describe('Les orbes de Miette', () => {
+  const orbs = props.filter(({ model }) => model === ORB);
+  const orbsAt = (moment: number) =>
+    orbs.flatMap(({ placeAt }) => placeAt(moment) ?? []);
+
+  it('sont de plus en plus nombreux, jusqu’au niveau 700', () => {
+    const counts = [0.1, 0.8, 1.5, 2.1, 2.5, 3.19].map(
+      (moment) => orbsAt(moment).length,
+    );
+    counts.slice(1).forEach((count, rank) => {
+      expect(count).toBeGreaterThan(counts[rank]);
+    });
+    expect(counts.at(-1)).toBe(ORBITING);
+  });
+
+  it('tournent autour de lui, devant comme derrière', () => {
+    const { x, y, z } = poseAt(frames, 3.19);
+    const swarm = orbsAt(3.19);
+    for (const orb of swarm) {
+      const distance = Math.hypot(orb.x - x, orb.z - z);
+      expect(distance).toBeGreaterThan(8);
+      expect(distance).toBeLessThan(20);
+      expect(orb.y - y).toBeGreaterThan(-2);
+      expect(orb.y - y).toBeLessThan(27);
+    }
+    const inFront = swarm.filter((orb) => orb.z > z).length;
+    expect(inFront).toBeGreaterThan(ORBITING / 3);
+    expect(inFront).toBeLessThan((ORBITING * 2) / 3);
+  });
+
+  it('disparaissent tous d’un coup, avant qu’il se relève', () => {
+    expect(orbsAt(3.3)).toHaveLength(ORBITING);
+    expect(orbsAt(3.43)).toHaveLength(0);
+  });
+});
+
 describe('Le niveau de Miette', () => {
   it('remplit sa barre jusqu’au niveau 700, puis la recommence', () => {
     const bar = props.find(({ model }) => model === BAR)!;
@@ -128,6 +176,11 @@ describe('Le niveau de Miette', () => {
     expect(hundredsAt(4.1)).toEqual([7]);
   });
 });
+
+/** The mean of its three channels, up to 255. */
+function lightOf(color: number): number {
+  return ((color >> 16) + ((color >> 8) & 255) + (color & 255)) / 3;
+}
 
 /** The same boxes at the same places: that text, whatever its colours. */
 function isWritten(model: PropModel, text: string): boolean {
