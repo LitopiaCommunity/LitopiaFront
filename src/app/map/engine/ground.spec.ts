@@ -1,4 +1,5 @@
-import { groundOf, heightIn } from './ground';
+import { stubRelief } from '../../../testing/fake-relief';
+import { groundOf, heightIn, liveGroundOf } from './ground';
 
 const SIDE = 501;
 
@@ -12,7 +13,7 @@ function relief(x: number, z: number, height: number) {
   return { data, width: SIDE } as Pick<ImageData, 'data' | 'width'>;
 }
 
-describe('groundOf', () => {
+describe('le sol d’une carte', () => {
   afterEach(() => {
     vi.useRealTimers();
     vi.unstubAllGlobals();
@@ -57,5 +58,57 @@ describe('groundOf', () => {
     expect(await height).toBeNull();
     // Its download is stopped
     expect(addresses.at(-1)).toBe('');
+  });
+
+  describe('sous une caméra qui voyage', () => {
+    let height: number | null;
+    let addresses: string[];
+
+    beforeEach(() => {
+      vi.useFakeTimers();
+      height = 80;
+      addresses = stubRelief(() => height);
+    });
+
+    it('dit la hauteur dès que la tuile est là, sans la redemander', async () => {
+      const groundAt = liveGroundOf('/maps', 'overworld');
+      expect(groundAt(10.5, -3.2)).toBeNull();
+      await vi.advanceTimersByTimeAsync(0);
+      expect(groundAt(10.5, -3.2)).toBe(80);
+      expect(groundAt(400, -400)).toBe(80);
+      expect(addresses).toEqual(['/maps/overworld/tiles/1/x0/z-1.png']);
+    });
+
+    it('oublie les tuiles qu’elle a laissées loin derrière elle', async () => {
+      const groundAt = liveGroundOf('/maps', 'overworld');
+      for (let column = 0; column < 7; column++) {
+        groundAt(column * 500, 0);
+        // Under the player: always in use
+        groundAt(0, 0);
+      }
+      await vi.advanceTimersByTimeAsync(0);
+      expect(addresses).toHaveLength(7);
+      expect(groundAt(0, 0)).toBe(80);
+      expect(groundAt(3_000, 0)).toBe(80);
+      expect(addresses).toHaveLength(7);
+      expect(groundAt(500, 0)).toBeNull();
+      expect(addresses).toHaveLength(8);
+    });
+
+    it('redemande plus tard une tuile qui a échoué', async () => {
+      height = null;
+      const groundAt = liveGroundOf('/maps', 'overworld');
+      groundAt(0, 0);
+      await vi.advanceTimersByTimeAsync(10_000);
+      expect(groundAt(0, 0)).toBeNull();
+      expect(addresses).toHaveLength(1);
+
+      height = 80;
+      await vi.advanceTimersByTimeAsync(20_000);
+      groundAt(0, 0);
+      await vi.advanceTimersByTimeAsync(0);
+      expect(groundAt(0, 0)).toBe(80);
+      expect(addresses).toHaveLength(2);
+    });
   });
 });
