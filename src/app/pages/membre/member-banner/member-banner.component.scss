@@ -90,12 +90,13 @@ app-picture-content-delivery ::ng-deep img {
   }
 }
 
-// His props stand in front of « Voir l’image »
+// His props cover « Voir l’image »: it makes way for his story
 :host(.gifted.playing) {
   --banner-button-opacity: 0;
 }
 
-// Where the plaque is. It lets the clicks through, down to « Voir l’image »
+// Where the plaque is. It lets the clicks through, down to « Voir l’image », that stays above
+// what he throws: no z-index here, only on the plaque and its button
 .gift {
   display: flex;
   flex-direction: column;
@@ -103,7 +104,6 @@ app-picture-content-delivery ::ng-deep img {
   gap: 0.4rem;
   position: absolute;
   inset: 0;
-  z-index: 1;
   padding: 0.6rem;
   pointer-events: none;
 }
