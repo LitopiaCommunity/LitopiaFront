@@ -67,6 +67,14 @@ L'archive met jusqu'à une minute à démarrer. Sa première recherche de skins 
 - `MAP_3D=off` (ou `false`, `0`, `no`) éteint toutes les cartes 3D : les images restent.
 - Une page cachée du menu (`isHidden`, dans `navigation.ts`) n'est pas dans le plan du site non plus.
 
+### Les dieux du serveur
+
+Sur `/membres`, la rangée des dieux (`src/app/pages/membres/gods/`) est faite d'images ; three.js n'arrive qu'après, sur ordinateur dès que le visiteur la regarde, ailleurs par le bouton « Les réveiller ».
+
+- `animation/` n'a que des nombres (poses, images clés, cape, particules) ; `stage/` est le seul dossier qui importe three, et n'est chargé qu'à la demande.
+- **Ajouter un dieu** : une animation dans `animation/animations/`, puis une ligne dans `animation/gods.ts`, avec l'uuid du compte. Sans cela, il salue. Une animation raconte un fait de l'archive : dire lequel.
+- Le skin, la carrure et la cape viennent de l'archive (`skin.png`, `outfit.json`, `cape.png`). Une archive d'avant les capes les montre sans cape.
+
 ### Les pages de l'archive
 
 `src/app/archive/` contient ce que toutes les fiches partagent ; `src/app/pages/` a un dossier par page.

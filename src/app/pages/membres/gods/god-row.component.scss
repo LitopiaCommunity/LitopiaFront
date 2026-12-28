@@ -1,0 +1,126 @@
+@use "src/app/archive/surfaces" as surfaces;
+
+:host {
+  display: block;
+  position: relative;
+}
+
+.row {
+  position: relative;
+}
+
+.gods {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1.5rem 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    flex: 0 1 9.5rem;
+    position: relative;
+  }
+}
+
+// Larger than the row, so that they can jump. Nothing in it can be clicked: the links stay below
+.stage {
+  position: absolute;
+  inset: -7.5rem -0.75rem -1rem;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+  // The hard shadow of the pictures (member-statue)
+  filter: drop-shadow(4px 4px 0 rgb(0 0 0 / 25%));
+}
+
+// Under the pedestal, over what follows: nothing in the page moves
+.tale {
+  position: absolute;
+  top: calc(100% + 0.6rem);
+  left: 50%;
+  z-index: 2;
+  width: max-content;
+  max-width: 13rem;
+  margin: 0;
+  padding: 0.45rem 0.7rem;
+  border: 2px solid var(--litopia-gold);
+  background-color: var(--litopia-card);
+  color: var(--litopia-text);
+  font-size: 0.8rem;
+  line-height: 1.35;
+  text-align: center;
+  pointer-events: none;
+  translate: -50%;
+  animation: tale var(--motion-fast) var(--motion-settle);
+
+  &::before {
+    content: "";
+    position: absolute;
+    bottom: 100%;
+    left: calc(50% - 4px);
+    width: 8px;
+    height: 6px;
+    background-color: var(--litopia-gold);
+  }
+}
+
+@keyframes tale {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+
+// At the end of the line of the title
+.wake {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 1.6rem);
+}
+
+button {
+  @include surfaces.pill-button;
+}
+
+@media screen and (max-width: 750px) {
+  .gods {
+    gap: 1rem 0.5rem;
+
+    // Three by three
+    li {
+      flex-basis: calc((100% - 1rem) / 3);
+    }
+  }
+
+  // Centred under the first or the last column, it would leave the screen
+  li:nth-child(3n + 1):not(:last-child) .tale {
+    left: 0;
+    translate: none;
+
+    &::before {
+      left: 3rem;
+    }
+  }
+
+  li:nth-child(3n) .tale {
+    right: 0;
+    left: auto;
+    translate: none;
+
+    &::before {
+      right: 3rem;
+      left: auto;
+    }
+  }
+
+  // Its place is kept: the button only comes once the gods are seen
+  .wake {
+    position: static;
+    min-height: 44px;
+    // Room for the story of the last god
+    margin-top: 2.75rem;
+    text-align: center;
+  }
+}

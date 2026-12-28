@@ -16,10 +16,10 @@ import { TypeFilterComponent } from '../../archive/components/type-filter/type-f
 import { capitalized, counted, formatNumber } from '../../archive/french-text';
 import { theWorld } from '../../archive/labels';
 import { MEMBERS } from '../../archive/trail';
-import { RevealDirective } from '../../motion/reveal.directive';
 import { SeoService } from '../../utils/seo.service';
 import { injectPageStatus } from '../../utils/ssr-response';
 import { MemberBannerComponent } from '../membre/member-banner/member-banner.component';
+import { GodRowComponent } from './gods/god-row.component';
 import {
   MemberCard,
   matching,
@@ -29,7 +29,6 @@ import {
   SortType,
 } from './member-cards';
 import { MemberCardsService } from './member-cards.service';
-import { MemberStatueComponent } from './member-statue/member-statue.component';
 import { ProfilCardComponent } from './profil-card/profil-card.component';
 
 const SAVED_SEARCH = 'membersSearch';
@@ -48,12 +47,11 @@ const SORTS: readonly { type: SortType; label: string }[] = [
   imports: [
     FicheLayoutComponent,
     FicheSectionComponent,
+    GodRowComponent,
     KeepExploringComponent,
     MemberBannerComponent,
-    MemberStatueComponent,
     ProfilCardComponent,
     ReactiveFormsModule,
-    RevealDirective,
     TypeFilterComponent,
   ],
   templateUrl: './membres.component.html',

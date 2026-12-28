@@ -1,0 +1,29 @@
+<div class="row" #row>
+  <ul class="gods">
+    @for (member of gods(); track member.name) {
+      <li
+        appReveal
+        [revealOrder]="$index"
+        [class.playing]="tale()?.rank === $index"
+        (pointerenter)="onPointer($event, $index)"
+        (pointerleave)="onPointer($event, null)"
+        (focusin)="onFocus($index)"
+      >
+        <app-member-statue [member]="member" [isAlive]="alive().has($index)" />
+        @if (tale(); as shown) {
+          @if (shown.rank === $index) {
+            <p class="tale" aria-hidden="true">{{ shown.caption }}</p>
+          }
+        }
+      </li>
+    }
+  </ul>
+  <div class="stage" #stage aria-hidden="true"></div>
+</div>
+<div class="wake">
+  @if (canLive()) {
+    <button type="button" [disabled]="state() === 'waking'" (click)="toggle()">
+      {{ labels[state()] }}
+    </button>
+  }
+</div>

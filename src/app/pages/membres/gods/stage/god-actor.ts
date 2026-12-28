@@ -1,0 +1,231 @@
+import { CanvasTexture, Group } from 'three';
+import { BodyMotion } from '../animation/cape-motion';
+import { God, GodAnimation } from '../animation/god-animation';
+import { Gaze, gestureAt, idlePose } from '../animation/idle';
+import { poseAt } from '../animation/keyframes';
+import { cast, Particle, seededRandom } from '../animation/particles';
+import {
+  blendPoses,
+  clamp,
+  mix,
+  Pose,
+  STATUE,
+  turnBetween,
+} from '../animation/pose';
+import { Cape } from './character/cape';
+import { CharacterBody } from './character/character-body';
+import { Prop } from './character/props';
+import { Outfit } from './god-textures';
+import { ParticleLayer } from './particle-layer';
+import { pixelTexture } from './pixel-texture';
+
+/** From his picture to his life: the first image is the one that the visitor was looking at. */
+const WAKING = 0.5;
+const FADE_IN = 0.1;
+const FADE_OUT = 0.28;
+/** How fast his head and his size follow what they are asked, per second. */
+const RESPONSIVENESS = 8;
+const ZOOM = 1.14;
+/** In front of his neighbours while he plays. */
+const FORWARD = 26;
+const HOP_SECONDS = 0.32;
+const HOP_HEIGHT = 3.5;
+/** The particles of his aura start again after that many seconds. */
+const AURA_SECONDS = 9;
+const AURA_COUNT = 9;
+
+/** With a cape, he shows more of his side; the others look at the visitor. */
+const FACING_WITH_CAPE = -1.15;
+const FACING = -0.4;
+
+/** What happens to the whole row at one image. */
+export interface RowMoment {
+  seconds: number;
+  elapsed: number;
+  gesture: ReturnType<typeof gestureAt>;
+  /** When the ground last shook. */
+  shockAt: number;
+}
+
+/** One god on the stage: his body, what he uses, and what he is doing. */
+export class GodActor {
+  /** On his pedestal. */
+  readonly root = new Group();
+  private readonly body: CharacterBody;
+  private readonly cape: Cape | null;
+  private readonly textures: CanvasTexture[];
+  private readonly props: { prop: Prop; track: number }[] = [];
+  private readonly aura: Particle[];
+  private readonly random: () => number;
+
+  private bornAt: number | null = null;
+  /** Null: he is at rest. */
+  private playingSince: number | null = null;
+  private burst: Particle[] = [];
+  private last: { pose: Pose; seconds: number } | null = null;
+  private gaze: Gaze = { right: -0.4, down: 0 };
+  private zoom = 1;
+
+  constructor(
+    private readonly god: God,
+    private readonly rank: number,
+    { skin, model, cape }: Outfit,
+    private readonly grain: CanvasTexture,
+  ) {
+    const texture = pixelTexture(skin);
+    this.textures = [texture];
+    this.body = new CharacterBody(texture, model);
+    this.root.add(this.body.root);
+    this.random = seededRandom(rank * 97 + 5);
+    this.cape = cape && this.hang(cape);
+    this.aura = cast(
+      [
+        {
+          at: 0,
+          until: AURA_SECONDS - 1.8,
+          kind: god.aura,
+          count: AURA_COUNT,
+          from: [0, 6, 2],
+          width: 26,
+        },
+      ],
+      this.random,
+    );
+  }
+
+  get isPlaying(): boolean {
+    return this.playingSince !== null;
+  }
+
+  get animation(): GodAnimation {
+    return this.god.animation;
+  }
+
+  play(seconds: number) {
+    this.playingSince = seconds;
+    this.burst = cast(this.animation.bursts ?? [], this.random);
+    if (this.props.length === 0) {
+      this.buildProps();
+    }
+  }
+
+  /** Whether the ground shook since the image before. */
+  shakes({ seconds, elapsed }: RowMoment): boolean {
+    const since = seconds - (this.playingSince ?? Infinity);
+    return (this.animation.shocks ?? []).some(
+      (at) => at <= since && at > since - elapsed,
+    );
+  }
+
+  /** Returns true when his animation has just ended. */
+  update(moment: RowMoment, gaze: Gaze): boolean {
+    const { seconds, elapsed } = moment;
+    this.bornAt ??= seconds;
+    const since =
+      this.playingSince === null ? null : seconds - this.playingSince;
+    const hasEnded = since !== null && since >= this.animation.seconds;
+    if (hasEnded) {
+      this.playingSince = null;
+    }
+    this.follow(gaze, elapsed);
+    const played = hasEnded ? null : since;
+    this.stand(this.poseOf(moment, played), moment);
+    for (const { prop, track } of this.props) {
+      const place = this.animation.props?.[track].placeAt(played ?? 0);
+      prop.put(played === null ? null : (place ?? null));
+    }
+    return hasEnded;
+  }
+
+  addParticles(layer: ParticleLayer, seconds: number) {
+    const { position } = this.root;
+    if (this.playingSince !== null) {
+      layer.add(this.burst, seconds - this.playingSince, position);
+    } else {
+      const since = seconds + this.rank * 1.3;
+      layer.add(this.aura, since % AURA_SECONDS, position);
+    }
+  }
+
+  dispose() {
+    for (const texture of this.textures) {
+      texture.dispose();
+    }
+  }
+
+  private hang(picture: HTMLCanvasElement): Cape {
+    const texture = pixelTexture(picture);
+    const cape = new Cape(texture, this.rank * 1.9);
+    this.textures.push(texture);
+    this.body.chest.add(cape.root);
+    return cape;
+  }
+
+  private buildProps() {
+    this.animation.props?.forEach(({ kind, isHeld }, track) => {
+      const prop = new Prop(kind, this.grain);
+      (isHeld ? this.body.rightHand : this.root).add(prop.root);
+      this.props.push({ prop, track });
+    });
+  }
+
+  private follow(gaze: Gaze, elapsed: number) {
+    const part = 1 - Math.exp(-elapsed * RESPONSIVENESS);
+    this.gaze = {
+      right: mix(this.gaze.right, gaze.right, part),
+      down: mix(this.gaze.down, gaze.down, part),
+    };
+    const zoom = this.isPlaying ? (this.animation.zoom ?? ZOOM) : 1;
+    this.zoom = mix(this.zoom, zoom, part);
+    this.root.scale.setScalar(this.zoom);
+  }
+
+  private poseOf(
+    { seconds, gesture, shockAt }: RowMoment,
+    played: number | null,
+  ): Pose {
+    const stance = {
+      rank: this.rank,
+      facing: this.cape ? FACING_WITH_CAPE : FACING,
+      hasCape: !!this.cape,
+    };
+    const rest = idlePose(seconds, stance, this.gaze, gesture);
+    const awake = clamp((seconds - (this.bornAt ?? seconds)) / WAKING, 0, 1);
+    const idle = blendPoses(STATUE, rest, awake);
+    if (played === null) {
+      const since = seconds - shockAt - (this.rank % 3) * 0.03;
+      const hop = clamp(since / HOP_SECONDS, 0, 1);
+      return { ...idle, y: idle.y + Math.sin(hop * Math.PI) * HOP_HEIGHT };
+    }
+    const weight = Math.min(
+      1,
+      played / FADE_IN,
+      (this.animation.seconds - played) / FADE_OUT,
+    );
+    return blendPoses(idle, poseAt(this.animation.frames, played), weight);
+  }
+
+  private stand(pose: Pose, { seconds, elapsed }: RowMoment) {
+    this.body.take(pose);
+    this.cape?.move(this.motionTo(pose, elapsed), seconds, elapsed);
+    this.last = { pose, seconds };
+  }
+
+  private motionTo(pose: Pose, elapsed: number): BodyMotion {
+    const from = this.last?.pose ?? pose;
+    const duration = Math.max(elapsed, 1 / 240);
+    const right = (pose.x - from.x) / duration;
+    const near = (pose.z - from.z) / duration;
+    return {
+      forward: right * Math.sin(pose.turn) + near * Math.cos(pose.turn),
+      up: (pose.y - from.y) / duration,
+      turning: turnBetween(from.turn, pose.turn) / duration,
+      legBack: Math.max(pose.rightLeg[0], pose.leftLeg[0], 0),
+    };
+  }
+}
+
+/** How far in front of the others a god is placed: zero at rest. */
+export function depthOf(actor: GodActor): number {
+  return actor.isPlaying ? FORWARD : 0;
+}

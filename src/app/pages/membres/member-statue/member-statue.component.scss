@@ -20,6 +20,10 @@ img {
   :host(:hover) & {
     transform: translateY(-4px);
   }
+
+  &.alive {
+    visibility: hidden;
+  }
 }
 
 app-player-head {

@@ -18,6 +18,8 @@ import { LONG_NAME, MemberCard } from '../member-cards';
 })
 export class MemberStatueComponent {
   readonly member = input.required<MemberCard>();
+  /** He moves in 3D, over his picture (god-row.component): it only keeps his place. */
+  readonly isAlive = input(false);
 
   private readonly archiveFile = injectArchiveFile();
   readonly skin = computed(() => {

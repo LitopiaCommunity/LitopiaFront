@@ -9,6 +9,7 @@
     loading="lazy"
     decoding="async"
     referrerpolicy="no-referrer"
+    [class.alive]="isAlive()"
     (appImageError)="failed.set(true)"
   />
 }
