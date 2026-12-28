@@ -111,7 +111,7 @@ const ANVIL_AT: Point = [-11, 0, 7];
 const RIGHT_CREEPER: Point = [19, 0, 5];
 const LEFT_CREEPER: Point = [-23, 0, 1];
 /** Where the third one stops: one more step, and he is in the forge. */
-const THIRD_AT: Point = [34, 0, 5];
+const THIRD_AT: Point = [32.2, 0, 5];
 
 /** At his anvil, three quarters to the left of the screen. */
 const WORKING: DrawnPose = { turn: -0.75, x: 3 };
