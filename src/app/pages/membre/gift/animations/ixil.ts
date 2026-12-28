@@ -31,6 +31,7 @@ import {
   FRIGHTENED,
   HORNS,
   LEDGE,
+  LIVING_EYES,
   PASSER_BY,
   RUBBLE,
   STONE_ARM,
@@ -48,13 +49,13 @@ const PERCHED = 0.34;
 const PETRIFIED = 0.42;
 /** The statue looks at the passer-by, then away: he turns round too late. */
 const PEEKS = 1.0;
-const LOOKS_AWAY = 1.22;
-const BOO = 1.56;
-const LAUGHS = 2.2;
-const PERCHED_AGAIN = 2.98;
-const LEAVES = 3.3;
-const LANDS = 3.55;
-const SECONDS = 3.9;
+const LOOKS_AWAY = 1.32;
+const BOO = 1.66;
+const LAUGHS = 2.3;
+const PERCHED_AGAIN = 3.08;
+const LEAVES = 3.4;
+const LANDS = 3.65;
+const SECONDS = 4;
 
 /** Squatting, his knees wide apart, his hands between his feet, his chin up. */
 const GARGOYLE: DrawnPose = {
@@ -68,19 +69,21 @@ const GARGOYLE: DrawnPose = {
   leftArm: [-0.95, -0.12],
   head: [-0.62, 0, 0],
 };
-const PEEKING: DrawnPose = { ...GARGOYLE, head: [-0.22, 0.84, -0.46] };
-/** As on his own screenshot: flat above the void, his arms wide open. */
+/** Only his head turns, and it stays level: the visitor sees both eyes. */
+const PEEKING: DrawnPose = { ...GARGOYLE, head: [-0.42, 0.76, -0.42] };
+/** As on his own screenshot: flat above the void, his arms wide open. His wings hold him up. */
 const POUNCING: DrawnPose = {
-  y: LEDGE,
-  x: 3,
+  y: LEDGE + 5,
+  x: 4,
   z: 5,
-  turn: 0.65,
+  turn: 1,
   bend: 1.05,
-  rightLeg: [-0.5, -0.25],
-  leftLeg: [0.55, 0.2],
-  rightArm: [-0.8, -1.95],
+  rightLeg: [0.9, -0.3],
+  leftLeg: [0.6, 0.3],
+  // The sword stays behind him: he only wants to frighten
+  rightArm: [1, -0.9],
   leftArm: [-0.8, 1.95],
-  head: [-0.93, -0.25, 0.22],
+  head: [-0.85, -0.6, 0.35],
 };
 /** One hand on his belly, the other one shows where the passer-by was. */
 const MOCKING: DrawnPose = {
@@ -122,11 +125,16 @@ const FRAMES: readonly Keyframe[] = [
   { at: BOO + 0.07, pose: POUNCING, ease: 'snap' },
   ...alternate(
     [
-      { ...POUNCING, head: [-0.95, 0.05, 0.08], x: 3.6 },
-      { ...POUNCING, head: [-0.87, -0.53, 0.33] },
+      { ...POUNCING, head: [-0.9, -0.4, 0.2], y: LEDGE + 6 },
+      { ...POUNCING, head: [-0.8, -0.8, 0.45] },
     ],
-    { from: BOO + 0.14, step: 0.07, count: 6 },
+    { from: BOO + 0.14, step: 0.07, count: 5 },
   ),
+  {
+    at: LAUGHS - 0.08,
+    pose: { ...MOCKING, x: 1, bend: 0.5, head: [-0.3, 0.3, 0] },
+    ease: 'drop',
+  },
   { at: LAUGHS, pose: { ...MOCKING, bend: -0.15 } },
   ...alternate(
     [
@@ -208,7 +216,9 @@ function wingTrack(side: 1 | -1): PropTrack {
     on: 'chest',
     placeAt: (seconds) => {
       const flap =
-        arc(seconds, BOO - 0.02, BOO + 0.3) + arc(seconds, LEAVES, LANDS);
+        arc(seconds, BOO - 0.02, BOO + 0.24) +
+        arc(seconds, BOO + 0.24, BOO + 0.5) +
+        arc(seconds, LEAVES, LANDS);
       return {
         x: side * 1.5,
         y: 2,
@@ -256,7 +266,7 @@ const ARRIVES = 0.5;
 const STOPS = 0.92;
 const TURNS_ROUND = LOOKS_AWAY + 0.02;
 const FLEES = BOO + 0.42;
-const GONE = 2.42;
+const GONE = 2.52;
 
 /** Little hops: from the right to the door, then back a lot faster. */
 function passerByAt(seconds: number) {
@@ -275,9 +285,20 @@ function passerByAt(seconds: number) {
     y: hops + 14 * leap,
     z: 9,
     turn: facing,
-    size: sizeBetween(seconds, ARRIVES - 0.05, GONE + 0.05),
+    // At once, behind a little cloud
+    size:
+      progress(seconds, ARRIVES - 0.02, ARRIVES + 0.04) -
+      progress(seconds, GONE - 0.04, GONE + 0.02),
   };
 }
+
+/** One « HA » at a time, each one beside the last. */
+const HAS: readonly Point[] = [
+  [-10, 40, 2],
+  [-21, 41, 2],
+  [-11, 39, 2],
+  [-22, 40, 2],
+];
 
 const HIP = 2;
 
@@ -310,6 +331,14 @@ export const STORY: CharacterStory = {
       stone(STONE_ARM, 'right-hand', 0.07),
       stone(STONE_ARM, 'left-hand', 0.07),
       stone(STONE_HEAD, 'head', 0.11),
+      {
+        model: LIVING_EYES,
+        on: 'head',
+        placeAt: (seconds) =>
+          seconds < PEEKS || seconds >= LOOKS_AWAY
+            ? null
+            : { x: 0, y: 0, z: 0 },
+      },
       carried(HORNS, 'head', { from: PETRIFIED + 0.05, to: LANDS + 0.1 }),
       wingTrack(1),
       wingTrack(-1),
@@ -336,7 +365,7 @@ export const STORY: CharacterStory = {
         from: [DOORSTEP, 19, 9],
         width: 0,
       },
-      { at: BOO, kind: RUBBLE, count: 30, from: [0, 22, 7], width: 14 },
+      { at: BOO, kind: RUBBLE, count: 20, from: [0, 22, -6], width: 14 },
       { at: BOO + 0.06, kind: VIOLET_SPARKS, count: 10, from: [-4, 26, 14] },
       {
         at: BOO + 0.06,
@@ -353,14 +382,20 @@ export const STORY: CharacterStory = {
         from: [DOORSTEP, 24, 10],
         width: 6,
       },
-      {
-        at: LAUGHS + 0.05,
-        until: PERCHED_AGAIN - 0.2,
-        kind: 'laugh',
-        count: 6,
-        from: [-9, 40, 2],
-        width: 18,
-      },
+      ...[ARRIVES, GONE].map((at) => ({
+        at: at - 0.05,
+        kind: 'dust' as const,
+        count: 5,
+        from: [FAR, 4, 12] as const,
+        width: 6,
+      })),
+      ...HAS.map((from, rank) => ({
+        at: LAUGHS + 0.05 + rank * 0.2,
+        kind: 'laugh' as const,
+        count: 1,
+        from,
+        width: 0,
+      })),
       { at: LANDS, kind: 'dust', count: 14, from: [0, 1, 9], width: 26 },
     ],
     shocks: [BOO + 0.07],

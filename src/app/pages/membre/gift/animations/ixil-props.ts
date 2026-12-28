@@ -14,6 +14,7 @@ const DEEP = 0x3b3b42;
 const VIOLET = 0x8a3ff0;
 const LILAC = 0xc79bff;
 const MAGENTA = 0xc22a9e;
+const HAIR = 0x2b1b20;
 
 /** The top of the doorway, where he perches. */
 export const LEDGE = 12;
@@ -49,9 +50,15 @@ export const STONE_ARM: PropModel = [
 export const STONE_CHEST: PropModel = [
   { at: [0, -0.4, 0], size: [9.1, 12.8, 5.2], colors: [STONE] },
   { at: [0, 5.6, 0.4], size: [7.4, 4.8, 5.4], colors: [PALE] },
+  // The stripes of his sweatshirt: it is still him
+  { at: [-2.3, -0.5, 2.9], size: [2.3, 5.6, 1], colors: [COLORS.coal] },
+  { at: [0, -0.5, 2.9], size: [2.3, 5.6, 0.8], colors: [0x4a4a52] },
+  { at: [2.3, -0.5, 2.9], size: [2.3, 5.6, 1], colors: [MAGENTA] },
 ];
-/** Hung from the top of the head: horns, a heavy brow, hollow eyes and two fangs. */
+/** Hung from the top of the head: his dark fringe, a heavy brow, hollow eyes and two fangs. */
 export const STONE_HEAD: PropModel = [
+  { at: [0, -2, 4.4], size: [9.8, 2.4, 1.4], colors: [HAIR] },
+  { at: [-3.6, -3.6, 4.6], size: [2.7, 2, 2.2], colors: [HAIR] },
   { at: [0, -8.7, 0], size: [9.5, 9.5, 9.5], colors: [STONE] },
   { at: [0, -3.4, 4.6], size: [9.9, 1.8, 1.8], colors: [PALE] },
   { at: [-2.3, -5.2, 4.5], size: [2.2, 1.8, 0.8], colors: [DEEP] },
@@ -61,6 +68,13 @@ export const STONE_HEAD: PropModel = [
   { at: [-1.9, -8, 4.8], size: [1, 1.3, 0.9], colors: [0xdadade] },
   { at: [1.9, -8, 4.8], size: [1, 1.3, 0.9], colors: [0xdadade] },
 ];
+/** In the hollow ones of the statue, while it looks at someone. */
+export const LIVING_EYES: PropModel = lit([
+  { at: [-2.3, -5.5, 4.9], size: [2.6, 2.3, 0.8], colors: [VIOLET] },
+  { at: [2.3, -5.5, 4.9], size: [2.6, 2.3, 0.8], colors: [VIOLET] },
+  { at: [-1.8, -5.1, 5.2], size: [1.2, 1.4, 0.6], colors: [LILAC] },
+  { at: [2.8, -5.1, 5.2], size: [1.2, 1.4, 0.6], colors: [LILAC] },
+]);
 /** They stay when the stone breaks: he plays the part to the end. */
 export const HORNS: PropModel = [-1, 1].flatMap((side): PropModel => [
   { at: [side * 3.6, 0.3, 1], size: [2.4, 2.4, 2.4], colors: [DARK] },
