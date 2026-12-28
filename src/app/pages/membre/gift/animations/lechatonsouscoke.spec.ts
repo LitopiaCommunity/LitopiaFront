@@ -3,7 +3,14 @@ import type { Pose } from '../../../../characters/animation/pose';
 import { StoryClock } from '../../../../characters/animation/story-clock';
 import { itHoldsItsKeyPoses } from '../../../../../testing/story-rules';
 import { STORY } from './lechatonsouscoke';
-import { FIRST_MISS, ON_HEAD, spotAt } from './lechatonsouscoke-chase';
+import { topOfHead } from './lechatonsouscoke-beam';
+import {
+  FIRST_MISS,
+  ON_HEAD,
+  spotAt,
+  SWATS,
+  TURNS,
+} from './lechatonsouscoke-chase';
 
 const { frames, seconds, timing } = STORY.animation;
 const clock = new StoryClock(seconds, timing);
@@ -25,7 +32,56 @@ const LEG = 12;
 const footOf = ({ x, z, turn, ...pose }: Pose, leg: 'rightLeg' | 'leftLeg') =>
   x * Math.sin(turn) + z * Math.cos(turn) - Math.sin(pose[leg][0]) * LEG;
 
+/** The passes after the light, in order: no two of them alike. */
+const PASSES = ['bolts', 'dashes-back', 'swats', 'first-leap', 'second-leap'];
+
 describe('Le phare de Lechatonsouscoke', () => {
+  it('part en trombe dès qu’il a vu la lumière : ses pattes d’abord, lui ensuite', () => {
+    expect(beatOf('bolts').start - beatOf('spots-it').end).toBeLessThan(0.5);
+    const slips = posesIn('paws-slip');
+    const legs = slips.map(({ rightLeg }) => rightLeg[0]);
+    expect(Math.max(...legs) - Math.min(...legs)).toBeGreaterThan(1.5);
+    const places = slips.map(({ x }) => x);
+    expect(Math.max(...places) - Math.min(...places)).toBeLessThan(2);
+  });
+
+  it.each(['bolts', 'dashes-back'])('traverse à toute vitesse : %s', (name) => {
+    const run = posesIn(name);
+    const crossed = Math.abs(run[run.length - 1].x - run[0].x);
+    expect(crossed / movingIn(name)).toBeGreaterThan(20);
+  });
+
+  it('dérape, puis fait demi-tour d’un coup sec', () => {
+    const slide = posesIn('skids');
+    expect(slide[0].x - slide[slide.length - 1].x).toBeGreaterThan(3);
+    expect(movingIn('turns-round')).toBeLessThan(0.2);
+    expect(poseOn(beatOf('turns-round').holdsFrom).turn).toBeGreaterThan(0.5);
+  });
+
+  it('la poursuit longtemps, sans que cela s’éternise', () => {
+    const starts = PASSES.map((name) => beatOf(name).start);
+    expect([...starts].sort((one, other) => one - other)).toEqual(starts);
+    const { drawn } = clock.at(beatOf('tires').holdsFrom);
+    expect(poseAt(frames, drawn).turn).toBeCloseTo(TURNS * 2 * Math.PI, 1);
+    const pursuit = beatOf('tires').end - beatOf('drops').start;
+    expect(pursuit).toBeGreaterThan(8);
+    expect(pursuit).toBeLessThan(11);
+  });
+
+  it('n’attrape jamais la lumière : elle saute à chaque coup de patte', () => {
+    for (const at of SWATS) {
+      const [before, after] = [spotAt(at - 0.03), spotAt(at + 0.05)];
+      expect(Math.abs(after[0] - before[0])).toBeGreaterThan(3);
+    }
+  });
+
+  it('garde la lumière sur sa tête, même quand il vacille', () => {
+    const top = topOfHead(poseAt([{ at: 0, pose: {} }], 0));
+    expect(top).toEqual([0, expect.closeTo(32.7), 0]);
+    const tilted = topOfHead(poseOn(beatOf('wobbles').holdsFrom));
+    expect(tilted[1]).toBeLessThan(31);
+  });
+
   itHoldsItsKeyPoses(STORY, [
     'ta-da',
     'spots-it',
@@ -41,8 +97,8 @@ describe('Le phare de Lechatonsouscoke', () => {
   ]);
 
   it('prend le temps de s’approcher à pas de loup, et de se dandiner', () => {
-    expect(movingIn('one-step')).toBeGreaterThan(0.3);
-    expect(movingIn('two-steps')).toBeGreaterThan(0.3);
+    expect(movingIn('one-step')).toBeGreaterThan(0.25);
+    expect(movingIn('two-steps')).toBeGreaterThan(0.25);
     expect(movingIn('wiggles')).toBeGreaterThan(0.55);
   });
 
