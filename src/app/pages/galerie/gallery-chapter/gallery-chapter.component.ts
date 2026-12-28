@@ -10,8 +10,10 @@ import {
 } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
+import { firstValueFrom } from 'rxjs';
 import {
   ArchivePubliqueService,
+  GalleryImage,
   GallerySeason,
   PlaceSeason,
 } from '../../../apis/archive-api';
@@ -60,8 +62,7 @@ export class GalleryChapterComponent {
 
   private readonly whole = rxResource({
     params: () => (this.isUnfolded() ? this.season().id : undefined),
-    stream: ({ params: id }) =>
-      this.recent.get(`gallery/${id}`, () => this.archive.getSeasonGallery(id)),
+    stream: ({ params: id }) => this.loadWhole(id),
   });
 
   private readonly best = computed(() =>
@@ -73,11 +74,7 @@ export class GalleryChapterComponent {
       return [];
     }
     const { images, refs } = this.whole.value();
-    const best = new Set(this.season().images.map(({ id }) => id));
-    return wallPictures(
-      images.filter(({ id }) => !best.has(id)),
-      refTable(refs),
-    );
+    return wallPictures(this.withoutBest(images), refTable(refs));
   });
 
   readonly shown = computed(() => [
@@ -140,8 +137,32 @@ export class GalleryChapterComponent {
     });
   }
 
+  /** The viewer goes through the whole season, even before the wall has unfolded. */
   protected open(event: MouseEvent, index: number) {
-    void this.openViewer(event, this.images(), index);
+    const { id, imageCount } = this.season();
+    const images = this.images();
+    const later = {
+      total: imageCount,
+      load: async () =>
+        this.withoutBest((await firstValueFrom(this.loadWhole(id))).images),
+    };
+    void this.openViewer(
+      event,
+      images,
+      index,
+      images.length < imageCount ? later : undefined,
+    );
+  }
+
+  private loadWhole(id: string) {
+    return this.recent.get(`gallery/${id}`, () =>
+      this.archive.getSeasonGallery(id),
+    );
+  }
+
+  private withoutBest(images: readonly GalleryImage[]): GalleryImage[] {
+    const best = new Set(this.season().images.map(({ id }) => id));
+    return images.filter(({ id }) => !best.has(id));
   }
 
   /**

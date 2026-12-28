@@ -64,9 +64,9 @@
 </div>
 
 <div class="bar">
-  @if (count > 1) {
+  @if (total() > 1) {
     <p class="count">
-      {{ index() + 1 }}<span class="of"> / {{ count }}</span>
+      {{ index() + 1 }}<span class="of"> / {{ total() }}</span>
     </p>
   }
   @if (isLoading()) {
@@ -118,7 +118,7 @@
   </div>
 </div>
 
-@if (count > 1) {
+@if (count() > 1) {
   <button
     type="button"
     class="side previous"
@@ -138,7 +138,7 @@
 }
 
 <div class="panel">
-  @if (hasCaptions) {
+  @if (hasCaptions()) {
     <div class="caption" aria-live="polite">
       @for (shown of [item()]; track shown.id) {
         <p>
@@ -150,9 +150,9 @@
       }
     </div>
   }
-  @if (count > 1) {
+  @if (count() > 1) {
     <div class="band" #band role="group" aria-label="Toutes les images">
-      @for (thumb of thumbs; track thumb.id) {
+      @for (thumb of thumbs(); track thumb.id) {
         <!-- A single stop for the keyboard: the arrows do the rest -->
         <button
           type="button"

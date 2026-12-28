@@ -5,6 +5,7 @@ import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { AppTestingModule } from '../../../testing/app-testing.module';
 import { LISTS, SEASON_PARTS } from '../../../testing/archive/views';
+import type { GalleryViewerData } from '../../archive/components/gallery/gallery-viewer/gallery-viewer.component';
 import { ARCHIVE_ROUTES } from '../../archive/archive.routes';
 import { wallPictures } from './pictures';
 
@@ -106,6 +107,35 @@ describe('la galerie', () => {
       media: images,
       index: 1,
     });
+  });
+
+  it('donne à la visionneuse toute la saison, sans déplier le mur', async () => {
+    const { page } = await render();
+    const open = vi.spyOn(TestBed.inject(MatDialog), 'open');
+    const season = page.querySelector('#noel')!;
+    season.querySelector<HTMLAnchorElement>('.picture')!.click();
+    await vi.waitFor(() => expect(open).toHaveBeenCalled());
+    const { media, later } = open.mock.calls[0][1]!.data as GalleryViewerData;
+    expect(media).toHaveLength(3);
+    expect(later!.total).toBe(28);
+    const others = later!.load();
+    seasonGallery()[0].flush(noel);
+    const ids = [...media, ...(await others)].map(({ id }) => id);
+    expect(new Set(ids).size).toBe(28);
+    expect(season.querySelectorAll('li').length).toBe(3);
+  });
+
+  it('n’ouvre qu’une visionneuse pour un double clic', async () => {
+    const { page } = await render();
+    const dialog = TestBed.inject(MatDialog);
+    const open = vi.spyOn(dialog, 'open');
+    const picture = page.querySelector<HTMLAnchorElement>('#s2 .picture')!;
+    picture.click();
+    picture.click();
+    await vi.waitFor(() => expect(open).toHaveBeenCalled());
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(dialog.openDialogs).toHaveLength(1);
+    dialog.closeAll();
   });
 });
 

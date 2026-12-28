@@ -6,6 +6,7 @@ import { Media } from '../../../../apis/archive-api';
 import {
   GalleryViewerComponent,
   GalleryViewerData,
+  LaterMedia,
 } from './gallery-viewer.component';
 
 function mediaOf(id: string, kind: Media['kind'] = 'image'): Media {
@@ -65,13 +66,13 @@ describe('GalleryViewerComponent', () => {
     vi.unstubAllGlobals();
   });
 
-  async function render(media = GALLERY, index = 0) {
+  async function render(media = GALLERY, index = 0, later?: LaterMedia) {
     TestBed.configureTestingModule({
       imports: [AppTestingModule],
       providers: [
         {
           provide: MAT_DIALOG_DATA,
-          useValue: { media, index } satisfies GalleryViewerData,
+          useValue: { media, index, later } satisfies GalleryViewerData,
         },
         {
           provide: MatDialogRef,
@@ -83,6 +84,30 @@ describe('GalleryViewerComponent', () => {
     await fixture.whenStable();
     fixture.detectChanges();
   }
+
+  it('annonce toutes les images, et attend celles qui arrivent', async () => {
+    let arrive!: (media: Media[]) => void;
+    const load = () => new Promise<Media[]>((resolve) => (arrive = resolve));
+    await render(GALLERY, 3, { total: 6, load });
+    expect(text('.count')).toBe('4 / 6');
+    press('ArrowRight');
+    expect(text('.count')).toBe('4 / 6');
+    arrive([mediaOf('gare'), mediaOf('phare')]);
+    await fixture.whenStable();
+    press('ArrowRight');
+    expect(text('.count')).toBe('5 / 6');
+    expect(page().querySelectorAll('.band button').length).toBe(6);
+  });
+
+  it('garde les images qu’elle a quand les autres n’arrivent pas', async () => {
+    await render(GALLERY, 0, {
+      total: 6,
+      load: () => Promise.reject(new Error('502')),
+    });
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(text('.count')).toBe('1 / 4');
+  });
 
   const page = (): HTMLElement => fixture.nativeElement;
   const text = (selector: string) =>

@@ -25,10 +25,18 @@ import { GestureTarget, ViewerGestures } from './viewer-gestures';
 import { ViewerIconComponent } from './viewer-icon.component';
 import { fitted, Size, Zoom } from './zoom';
 
+/** The pictures that the page does not hold yet: they follow the others once they are there. */
+export interface LaterMedia {
+  /** With those that are there already. */
+  total: number;
+  load: () => Promise<readonly Media[]>;
+}
+
 export interface GalleryViewerData {
   media: readonly Media[];
   /** The first one to show. */
   index: number;
+  later?: LaterMedia;
   /** What was clicked: the picture grows from there, and goes back to it. */
   origin?: Element | null;
 }
@@ -81,7 +89,14 @@ export class GalleryViewerComponent implements GestureTarget {
   private readonly stage = viewChild.required<ElementRef<HTMLElement>>('stage');
   private readonly band = viewChild<ElementRef<HTMLElement>>('band');
 
-  readonly count = this.data.media.length;
+  private readonly media = signal(this.data.media);
+  /** The others are on their way. */
+  private readonly isWaiting = signal(!!this.data.later);
+  readonly count = computed(() => this.media().length);
+  /** What the visitor will find here in the end. */
+  readonly total = computed(() =>
+    this.isWaiting() ? (this.data.later?.total ?? this.count()) : this.count(),
+  );
   private readonly turn = signal<Turn>({
     position: 0,
     index: this.data.index,
@@ -89,10 +104,12 @@ export class GalleryViewerComponent implements GestureTarget {
   });
   readonly index = computed(() => this.turn().index);
   readonly position = computed(() => this.turn().position);
-  readonly item = computed(() => this.data.media[this.index()]);
+  readonly item = computed(() => this.media()[this.index()]);
   readonly date = computed(() => {
-    const { date } = this.item();
-    return date && formatDate(date, 'day');
+    const { date, caption } = this.item();
+    const text = date && formatDate(date, 'day');
+    // Some captions already end with it
+    return text && !caption?.includes(text) ? text : null;
   });
 
   /** The originals that are there: only then do the neighbours load theirs. */
@@ -106,25 +123,27 @@ export class GalleryViewerComponent implements GestureTarget {
       !this.broken().has(this.item().src),
   );
   readonly slides = computed(() =>
-    slidesOf(this.turn(), this.count).map((slide) => this.shownSlide(slide)),
+    slidesOf(this.turn(), this.count()).map((slide) => this.shownSlide(slide)),
   );
   /** Far behind the picture: its own colours. The one before stays under it while it comes. */
   readonly glows = computed(() => {
     const { from, index } = this.turn();
     return [...new Set(from ? [from.index, index] : [index])].flatMap(
       (rank) => {
-        const { id, thumb } = this.data.media[rank];
+        const { id, thumb } = this.media()[rank];
         return thumb ? [{ id, src: this.archiveFile(thumb) }] : [];
       },
     );
   });
-  protected readonly thumbs = this.data.media.map((item) => ({
-    id: item.id,
-    src: item.thumb && this.archiveFile(item.thumb),
-    label: typeset(item.caption ?? 'Sans légende'),
-  }));
-  protected readonly hasCaptions = this.data.media.some(
-    ({ caption, date }) => caption || date,
+  protected readonly thumbs = computed(() =>
+    this.media().map((item) => ({
+      id: item.id,
+      src: item.thumb && this.archiveFile(item.thumb),
+      label: typeset(item.caption ?? 'Sans légende'),
+    })),
+  );
+  protected readonly hasCaptions = computed(() =>
+    this.media().some(({ caption, date }) => caption || date),
   );
 
   protected readonly isZoomed = signal(false);
@@ -143,6 +162,7 @@ export class GalleryViewerComponent implements GestureTarget {
 
   constructor() {
     const destroyRef = inject(DestroyRef);
+    void this.receiveOthers();
     // Not those that a dialog above this one receives
     this.dialog
       .keydownEvents()
@@ -170,8 +190,10 @@ export class GalleryViewerComponent implements GestureTarget {
   }
 
   move(by: 1 | -1) {
-    if (this.canMove()) {
-      this.show(step(this.turn(), by, this.count));
+    const isPastEnd = !this.media()[this.index() + by];
+    // From the last one, the first of the others: not back to the beginning just before it arrives
+    if (this.canMove() && !(isPastEnd && this.isWaiting())) {
+      this.show(step(this.turn(), by, this.count()));
     }
   }
 
@@ -182,7 +204,7 @@ export class GalleryViewerComponent implements GestureTarget {
   }
 
   canMove(): boolean {
-    return this.count > 1;
+    return this.count() > 1;
   }
 
   /** The picture that has left is out of the window: its place goes back to the neighbour. */
@@ -277,6 +299,12 @@ export class GalleryViewerComponent implements GestureTarget {
     this.isQuiet.update((isQuiet) => !isQuiet);
   }
 
+  private async receiveOthers() {
+    const others = await this.data.later?.load().catch(() => []);
+    this.media.update((media) => [...media, ...(others ?? [])]);
+    this.isWaiting.set(false);
+  }
+
   private show(turn: Turn) {
     this.gestures?.reset();
     this.element.querySelectorAll('video').forEach((video) => video.pause());
@@ -284,7 +312,7 @@ export class GalleryViewerComponent implements GestureTarget {
   }
 
   private shownSlide(slide: Slide): ShownSlide {
-    const item = this.data.media[slide.index];
+    const item = this.media()[slide.index];
     const distance = Math.abs(slide.position - this.position());
     const isWanted =
       distance === 0 ||
@@ -341,7 +369,7 @@ export class GalleryViewerComponent implements GestureTarget {
         this.goTo(0);
         return true;
       case 'End':
-        this.goTo(this.count - 1);
+        this.goTo(this.count() - 1);
         return true;
       case '+':
       case '=':
