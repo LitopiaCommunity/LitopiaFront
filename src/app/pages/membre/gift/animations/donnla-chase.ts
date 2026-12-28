@@ -39,7 +39,7 @@ const BACK_RIGHT = { x: SEARCHER_X + 14, z: -6, turn: -1.15, tail: 0.9 };
 const OVER_LEFT = { x: SEARCHER_X - 10, y: 10, z: -12, turn: 0 };
 const OVER_RIGHT = { ...OVER_LEFT, x: SEARCHER_X + 10 };
 /** Between the tower and him, in front of everything. */
-export const CAUGHT_AT = { x: -12, z: 9 };
+export const CAUGHT_AT = { x: -12, z: 7.5 };
 
 const STEPS: readonly RaptorStep[] = [
   [0, { ...IN_THE_TOWER, ...HIDDEN, tail: 1.2, size: 0 }],
@@ -203,7 +203,7 @@ const STEPS: readonly RaptorStep[] = [
   [during('the-ship-comes', 0.35), { ...AT_REST, turn: 0.9, look: 0.2 }],
   [
     during('the-ship-comes', 0.7),
-    { x: -16, z: 11, tail: 1.45, nose: -0.75, neck: 0.1, jaw: 0.3 },
+    { x: -16, z: 8.5, tail: 1.45, nose: -0.75, neck: 0.1, jaw: 0.3 },
   ],
   [during('the-ray-comes-down', 0.5), { wag: 0.25 }],
   [during('the-card-falls', 0.1), { crouch: 0.3 }],

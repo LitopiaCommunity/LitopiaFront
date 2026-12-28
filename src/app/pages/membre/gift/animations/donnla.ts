@@ -451,7 +451,7 @@ const CARD_FRONT = 4.5;
 export const CARD_LEAVES = during('the-card-falls', 0.12);
 export const CARD_LANDS = during('the-card-falls', 0.95);
 /** On its back, on the ground, next to the ray. */
-const ON_THE_GROUND = { x: 27, y: 0.8, z: 9 };
+const ON_THE_GROUND = { x: 27, y: 0.8, z: 1 };
 
 function inHisHand(seconds: number): PropPlace {
   const pose = poseAt(FRAMES, seconds);
