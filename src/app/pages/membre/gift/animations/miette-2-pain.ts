@@ -1,481 +1,483 @@
 import {
   type Keyframe,
+  poseAt,
   progress,
 } from '../../../../characters/animation/keyframes';
+import type { Burst } from '../../../../characters/animation/particles';
 import { type DrawnPose, mix } from '../../../../characters/animation/pose';
 import type {
   CharacterStory,
-  PropPlace,
   PropTrack,
 } from '../../../../characters/animation/story';
 import { turned } from '../../../../characters/animation/toolbox/gestures';
-import { arc, pulse } from '../../../../characters/animation/toolbox/timing';
 import {
-  BREADCRUMBS,
-  CLODS,
-  DESERT,
+  pulse,
+  sizeBetween,
+} from '../../../../characters/animation/toolbox/timing';
+import { type Assembly, armourTracks, PIECES } from './miette-2-pain-armour';
+import {
+  BAR,
+  BAR_STEPS,
+  EXPERIENCE,
   FALLING_CRUMBS,
-  FLAT_JELLY,
-  GROUND,
-  HOLE,
-  HOLE_DEPTH_MIDDLE,
-  JELLY,
-  JELLY_DROPS,
-  RIM,
-  SAND_GRAINS,
-  SAND_SPLASH,
-  SHOVEL,
-  TALL_JELLY,
+  LEVEL_GREEN,
+  ORB,
+  sparks,
+  written,
 } from './miette-2-pain-props';
 
-const READY = 0.13;
-const FIRST_HOLE = 0.36;
-const DIVES = 2;
-const TREMBLES = 2.12;
-const SECOND_HOLE = 2.35;
-const TOP = 2.64;
-const LANDS = 2.86;
-const JELLY_LEAVES = 3.14;
-const JELLY_LANDS = 3.48;
-const DESERT_LEAVES = 4.16;
-const DESERT_GONE = 4.4;
-const SECONDS = 4.48;
+const SECONDS = 4.5;
 
-const LEG = 12;
-/** What sticks out of the hole when only his head does. */
-const NECK_DEEP = GROUND + LEG;
+/** Right leg, left leg, chest, right arm, left arm, helmet: faster and faster from one armour to the next. */
+const IRON = [0.44, 0.53, 0.68, 0.81, 0.9, 1.05];
+const DIAMOND = [1.45, 1.52, 1.63, 1.74, 1.81, 1.93];
+const NETHERITE = [2.35, 2.4, 2.49, 2.57, 2.62, 2.73];
+const LEAPS = 3.02;
+/** On one knee, a fist on the ground: level 700. */
+const LANDS = 3.19;
+const STANDS = 3.75;
+const POINTS = 3.88;
+const UNDRESSES = 4.15;
 
-/**
- * So deep in the hole. Below his hips, there is no room left for his legs under the desert: he does the splits,
- * inside the sand, where nobody sees them.
- */
-function sunk(depth: number, pose: DrawnPose): DrawnPose {
-  const folded = Math.max(0, depth - GROUND);
-  const split = Math.acos(1 - folded / LEG);
-  return {
-    z: HOLE_DEPTH_MIDDLE,
-    x: -HOLE,
-    ...pose,
-    y: Math.max(0, GROUND - depth),
-    rightLeg: [0, -split],
-    leftLeg: [0, split],
-  };
-}
-
-const RAISED: DrawnPose = {
-  rightArm: [-2.45, -0.25],
-  leftArm: [-2.3, -0.35],
-  bend: -0.25,
-  head: [0.1, 0, 0],
-};
-const PLUNGED: DrawnPose = {
-  rightArm: [-0.55, -0.25],
-  leftArm: [-0.75, -0.35],
-  bend: 0.5,
-  head: [-0.1, 0.2, 0],
-  turn: -0.75,
-};
-/** Deeper, he reaches up to the edge of the hole. */
-const REACHING: DrawnPose = {
-  ...PLUNGED,
-  x: -HOLE + 3,
-  z: HOLE_DEPTH_MIDDLE - 2,
-  rightArm: [-1.05, -0.1],
-  bend: 0.35,
-};
-/** The sand goes over his shoulder. */
-const THROWING: DrawnPose = {
-  rightArm: [-2.8, -0.1],
-  leftArm: [-1.9, -0.45],
-  bend: -0.2,
-  head: [0, -0.35, 0.12],
-  turn: 0.1,
-};
-
-const ONLY_HIS_HEAD: DrawnPose = {
-  ...sunk(NECK_DEEP, {}),
-  y: -0.8,
-  size: 0.93,
-};
-const looking = (left: number, down = 0): DrawnPose => ({
-  ...ONLY_HIS_HEAD,
-  head: [down, left, left * -0.14],
-});
-/** So small that the desert hides him: he goes from one hole to the other. */
-const hidden = (x: number): DrawnPose => ({
-  x,
-  z: HOLE_DEPTH_MIDDLE,
-  size: 0.24,
-});
-
-/** The sand goes first, then his head comes out of it, then the rest. */
-const COMES_OUT: Keyframe[] = [
-  { at: SECOND_HOLE, pose: { ...ONLY_HIS_HEAD, x: HOLE, y: 0, size: 0.4 } },
-  {
-    at: SECOND_HOLE + 0.07,
-    pose: { ...ONLY_HIS_HEAD, x: HOLE },
-    ease: 'linear',
-  },
-];
-
-/** As stiff as a slice of bread that leaves the toaster. */
-const TOAST: DrawnPose = {
-  rightArm: [0, -0.04],
-  leftArm: [0, 0.04],
-  head: [-0.15, 0, 0],
-};
-const STAR: DrawnPose = {
-  rightArm: [0, -2.2],
-  leftArm: [0, 2.2],
-  rightLeg: [0, -0.55],
-  leftLeg: [0, 0.55],
+const HOVERING: DrawnPose = {
+  y: 4,
+  turn: -0.25,
+  rightArm: [-0.15, -1.05],
+  leftArm: [-0.15, 1.05],
+  rightLeg: [0.1, -0.14],
+  leftLeg: [-0.1, 0.14],
   head: [-0.25, 0, 0],
-};
-/** On the sand, between the two holes. */
-const between = (pose: DrawnPose): DrawnPose =>
-  turned({ y: GROUND, z: HOLE_DEPTH_MIDDLE, ...pose }, 1);
-const LANDING = between({
-  bend: 0.45,
-  rightLeg: [-0.75, -0.1],
-  leftLeg: [-0.75, 0.1],
-  rightArm: [0.4, -0.9],
-  leftArm: [0.4, 0.9],
-});
-const AT_THE_FIRST = between({
-  turn: -0.45,
-  head: [0.5, -0.55, 0],
-  bend: 0.22,
-  rightArm: [0.1, -0.3],
-  leftArm: [-0.2, 0.2],
-});
-const AT_THE_SECOND = between({
-  turn: 0.45,
-  head: [0.5, 0.55, 0],
-  bend: 0.22,
-  rightArm: [-0.2, -0.2],
-  leftArm: [0.1, 0.3],
-});
-const OH_WELL = between({
-  rightArm: [-0.75, -0.85],
-  leftArm: [-0.75, 0.85],
-  head: [-0.05, 0, 0.2],
   bend: -0.08,
-});
+};
+const hovering = (pose: DrawnPose): DrawnPose => ({ ...HOVERING, ...pose });
 
-const digging: Keyframe[] = [
-  { at: 0.52, pose: sunk(3, THROWING), ease: 'snap' },
-  { at: 0.64, pose: sunk(9, REACHING), ease: 'drop' },
-  { at: 0.78, pose: sunk(8, THROWING), ease: 'snap' },
-  { at: 0.9, pose: sunk(15, REACHING), ease: 'drop' },
-  { at: 1.04, pose: sunk(14, THROWING), ease: 'snap' },
-  { at: 1.18, pose: ONLY_HIS_HEAD, ease: 'drop' },
-];
-
-/** Without a face, his bread turns a lot to show where he looks. */
-const nothingToSee: Keyframe[] = [
-  { at: 1.28, pose: looking(0) },
-  { at: 1.38, pose: looking(-0.95), ease: 'snap' },
-  { at: 1.52, pose: looking(-0.95) },
-  { at: 1.63, pose: looking(0.95), ease: 'snap' },
-  { at: 1.76, pose: looking(0.95) },
-  { at: 1.85, pose: looking(0, -0.1), ease: 'snap' },
-  { at: 1.89, pose: looking(0, -0.1) },
-  // A little run-up, then nobody
-  { at: DIVES, pose: { ...looking(0, -0.3), y: 2.6 } },
-];
-
-/** The desert rises under him, and sinks with him at the end. */
-function desertSize(seconds: number): number {
-  return (
-    progress(seconds, 0, READY, 'snap') -
-    progress(seconds, DESERT_LEAVES, DESERT_GONE)
-  );
-}
-
-const FLIGHT = 0.5;
-
-/** The pieces of ground that a hole throws away when it opens. */
-function clods(
-  middle: number,
-  opens: number,
-  trembles: number = opens,
-): PropTrack[] {
-  return CLODS.map(({ model, column, row, x, z }, rank) => ({
-    model,
-    placeAt: (seconds): PropPlace | null => {
-      const age = seconds - opens;
-      if (age >= FLIGHT) {
-        return null;
-      }
-      const risen = desertSize(seconds);
-      if (age < 0) {
-        const swell =
-          opens > trembles ? progress(seconds, trembles, opens, 'linear') : 0;
-        const shiver = Math.sin(seconds * 95 + rank * 2) * 0.12 * swell;
-        return {
-          x: (middle + x) * risen,
-          y: (GROUND - 0.05 + swell * (column === 0 ? 2.8 : 1.6)) * risen,
-          z: z * risen,
-          roll: shiver,
-          spin: shiver - column * swell * 0.2,
-          size: risen,
-        };
-      }
-      const part = age / FLIGHT;
-      // The one in front of him stays low, not to hide him
-      const height = column === 0 && row > 0 ? 3 : 11 + (rank % 3) * 4;
-      return {
-        x: middle + x + (column * 9 + (rank % 2) - 0.5) * part,
-        y: GROUND + arc(age, 0, FLIGHT) * height,
-        // At once out of the way of his legs, then further
-        z: z + row * (4.5 * Math.min(1, age / 0.03) + 4 * part),
-        roll: part * row * 5,
-        spin: -part * (column * 4 + 1),
-        size: 0.9 * (1 - part ** 3),
-      };
-    },
-  }));
-}
-
-function rim(middle: number, opens: number): PropTrack {
-  return {
-    model: RIM,
-    placeAt: (seconds) => {
-      const size =
-        progress(seconds, opens, opens + 0.12, 'snap') * desertSize(seconds);
-      return {
-        x: middle * desertSize(seconds),
-        y: (GROUND - 0.1) * desertSize(seconds),
-        z: HOLE_DEPTH_MIDDLE,
-        size,
-      };
-    },
-  };
-}
-
-/** It jumps from the first hole while he looks at the second one, and lands on his head. */
-const jellyInTheAir: PropTrack = {
-  model: TALL_JELLY,
-  placeAt: (seconds) => {
-    if (seconds < JELLY_LEAVES || seconds >= JELLY_LANDS) {
-      return null;
-    }
-    const part = progress(seconds, JELLY_LEAVES, JELLY_LANDS, 'linear');
-    return {
-      // Around his tilted head, never behind it
-      x: mix(-HOLE, 0, part) - arc(part, 0, 1) * 4,
-      y: mix(0, GROUND + 32, part) + arc(part, 0, 1) * 14,
-      z: HOLE_DEPTH_MIDDLE + arc(part, 0, 1) * 5,
-      spin: -Math.sin(part * Math.PI) * 0.35,
-      size: 0.95,
-    };
+/** He did not expect them: each piece shakes the limb that it closes on. */
+const inIron: Keyframe[] = [
+  {
+    at: IRON[0] + 0.05,
+    pose: hovering({
+      rightLeg: [-0.75, 0.1],
+      lean: -0.12,
+      head: [0.4, -0.45, 0],
+    }),
+    ease: 'snap',
   },
+  {
+    at: IRON[1] + 0.06,
+    pose: hovering({
+      leftLeg: [-0.75, -0.1],
+      lean: 0.12,
+      head: [0.4, 0.45, 0],
+    }),
+    ease: 'snap',
+  },
+  {
+    at: IRON[2] + 0.06,
+    pose: hovering({
+      x: 2.5,
+      z: -3,
+      bend: -0.34,
+      rightArm: [-1, -0.7],
+      leftArm: [-1, 0.7],
+      rightLeg: [-0.5, -0.14],
+      leftLeg: [-0.35, 0.14],
+      head: [0.35, 0, 0],
+    }),
+    ease: 'snap',
+  },
+  {
+    at: IRON[3] + 0.05,
+    pose: hovering({
+      x: 1.5,
+      rightArm: [-0.4, -0.7],
+      leftArm: [-0.2, 1.3],
+      lean: -0.1,
+      head: [0.05, -0.75, 0],
+    }),
+    ease: 'snap',
+  },
+  {
+    at: IRON[4] + 0.06,
+    pose: hovering({
+      rightArm: [-0.2, -1.3],
+      leftArm: [-0.4, 0.7],
+      lean: 0.1,
+      head: [0.05, 0.75, 0],
+    }),
+    ease: 'snap',
+  },
+  {
+    at: IRON[5] + 0.06,
+    pose: hovering({
+      y: 1.6,
+      bend: 0.24,
+      head: [0.35, 0, 0.1],
+      rightArm: [0.2, -0.6],
+      leftArm: [0.2, 0.6],
+      rightLeg: [-0.4, -0.2],
+      leftLeg: [-0.4, 0.2],
+    }),
+    ease: 'snap',
+  },
+  // « Not bad », then he calls for more
+  {
+    at: 1.26,
+    pose: hovering({
+      y: 3,
+      rightArm: [-1.35, 0.1],
+      leftArm: [-1.35, -0.1],
+      head: [0.35, 0.2, 0],
+    }),
+  },
+];
+
+/** He has understood: a whole turn, arms wide open, his cape around him. */
+const TWIRLING: DrawnPose = hovering({
+  y: 6,
+  rightArm: [-0.1, -1.5],
+  leftArm: [-0.1, 1.5],
+  rightLeg: [0.2, -0.1],
+  leftLeg: [-0.3, 0.1],
+  head: [-0.3, 0, 0],
+});
+const inDiamond: Keyframe[] = [
+  { at: 1.42, pose: { ...TWIRLING, turn: -0.5 }, ease: 'snap' },
+  { at: 1.52, pose: { ...TWIRLING, turn: -0.4 } },
+  {
+    at: 1.96,
+    pose: { ...turned(TWIRLING, 1), turn: 2 * Math.PI - 0.25 },
+  },
+];
+const after = (pose: DrawnPose): DrawnPose => turned(hovering(pose), 1);
+
+/** Now they all come at once, and they are heavy: he goes down under them. */
+const inNetherite: Keyframe[] = [
+  {
+    at: 2.22,
+    pose: after({
+      y: 5,
+      rightArm: [-1.5, -0.5],
+      leftArm: [-1.5, 0.5],
+      head: [-0.1, 0, 0],
+      bend: 0.05,
+    }),
+    ease: 'snap',
+  },
+  {
+    at: NETHERITE[1] + 0.04,
+    pose: after({
+      y: 2.4,
+      rightLeg: [-0.5, -0.25],
+      leftLeg: [-0.3, 0.25],
+      rightArm: [-0.9, -0.9],
+      leftArm: [-0.9, 0.9],
+      head: [0.35, 0, 0],
+      bend: 0.15,
+    }),
+    ease: 'drop',
+  },
+  {
+    at: NETHERITE[2] + 0.05,
+    pose: after({
+      y: 1.4,
+      z: -3,
+      bend: -0.36,
+      rightArm: [-0.8, -1.2],
+      leftArm: [-0.8, 1.2],
+      head: [0.3, 0, 0],
+    }),
+    ease: 'snap',
+  },
+  {
+    at: NETHERITE[4] + 0.03,
+    pose: after({
+      y: 0.5,
+      rightArm: [0, -0.8],
+      leftArm: [0, 0.8],
+      head: [0.1, 0, 0],
+    }),
+  },
+  // Both to land and to leap again
+  {
+    at: NETHERITE[5] + 0.07,
+    pose: after({
+      y: 0,
+      bend: 0.55,
+      head: [0.1, 0, 0],
+      rightArm: [0.7, -0.5],
+      leftArm: [0.7, 0.5],
+      rightLeg: [-0.75, -0.3],
+      leftLeg: [-0.75, 0.3],
+    }),
+    ease: 'drop',
+  },
+  {
+    at: 2.87,
+    pose: after({
+      y: 0,
+      bend: 0.6,
+      rightArm: [0.8, -0.5],
+      leftArm: [0.8, 0.5],
+      rightLeg: [-0.8, -0.3],
+      leftLeg: [-0.8, 0.3],
+      head: [0.1, 0, 0],
+    }),
+  },
+];
+
+/** A leg folded under him, the other one far aside, his right fist planted, the other one raised. */
+const LANDING: DrawnPose = after({
+  y: 1,
+  turn: 0.1,
+  bend: 0.82,
+  rightLeg: [-1.25, 0],
+  leftLeg: [0.15, 1.2],
+  rightArm: [-0.82, -0.3],
+  leftArm: [-1, 1.95],
+  head: [-0.4, 0, 0],
+});
+/** Held for half a second: his face looks up from under the helmet. */
+const HEAD_UP: DrawnPose = { ...LANDING, head: [-0.9, -0.25, 0] };
+const HERO: DrawnPose = after({
+  y: 0,
+  turn: -0.3,
+  bend: -0.14,
+  rightLeg: [0, -0.24],
+  leftLeg: [0, 0.24],
+  rightArm: [0.25, -0.62],
+  leftArm: [0.25, 0.62],
+  head: [-0.2, 0.15, 0],
+});
+/** To the next one, already. */
+const POINTING: DrawnPose = {
+  ...HERO,
+  leftArm: [-0.4, 2.35],
+  lean: -0.05,
+  head: [-0.42, 0.65, 0],
 };
 
-/** Squashed, then stretched, then at ease. */
-function jellyOnHisHead(
-  model: PropTrack['model'],
-  isIts: (age: number) => boolean,
+const FRAMES: Keyframe[] = [
+  { at: 0, pose: {} },
+  {
+    at: 0.13,
+    pose: hovering({
+      y: 3,
+      bend: -0.22,
+      rightArm: [-0.2, -1.35],
+      leftArm: [-0.2, 1.35],
+      head: [-0.5, 0, 0],
+    }),
+    ease: 'snap',
+  },
+  { at: IRON[0] - 0.04, pose: hovering({ y: 4.6, head: [-0.1, -0.4, 0] }) },
+  ...inIron,
+  ...inDiamond,
+  ...inNetherite,
+  {
+    at: LEAPS,
+    pose: after({
+      y: 8,
+      turn: -0.4,
+      rightArm: [-2.6, -0.3],
+      leftArm: [0.5, 0.7],
+      rightLeg: [-0.9, -0.1],
+      leftLeg: [0.4, 0.1],
+      head: [0, 0, 0],
+    }),
+  },
+  { at: LANDS, pose: LANDING, ease: 'drop' },
+  { at: LANDS + 0.09, pose: HEAD_UP, ease: 'snap' },
+  { at: STANDS - 0.09, pose: { ...HEAD_UP, bend: 0.77 } },
+  { at: STANDS, pose: HERO, ease: 'snap' },
+  { at: POINTS - 0.05, pose: { ...HERO, y: 0.3 } },
+  { at: POINTS, pose: POINTING, ease: 'snap' },
+  { at: UNDRESSES, pose: POINTING },
+  { at: SECONDS, pose: turned({}, 1) },
+];
+
+/** From the helmet down to the legs. */
+const WHOLE_ARMOUR = PIECES.map(
+  (_, rank) => UNDRESSES + (PIECES.length - 1 - rank) * 0.02,
+);
+const ASSEMBLIES: readonly Assembly[] = [
+  { lands: IRON, leaves: DIAMOND, way: 'across', fall: 0.42 },
+  { lands: DIAMOND, leaves: NETHERITE, way: 'across', fall: 0.42 },
+  { lands: NETHERITE, leaves: WHOLE_ARMOUR, way: 'back', fall: 0.2 },
+];
+
+/** Above his head: he never goes in front of it. */
+const LEVEL_HEIGHT = 47.4;
+/** On a phone, the plaque of the gift covers what is higher than the bar, from 13 to the right. */
+const LEVEL_MIDDLE = -3;
+const BAR_HEIGHT = 43.4;
+const HUD_GONE = SECONDS - 0.04;
+const CELL = 1.2;
+/** When each hundred is reached: a hundred for some pieces, another one for the helmet. */
+const HUNDREDS = [0, IRON[2], IRON[5], DIAMOND[2], DIAMOND[5], NETHERITE[5]];
+const LEVELS = [...HUNDREDS, LANDS];
+
+const flash = (seconds: number) =>
+  Math.max(
+    ...LEVELS.map((at) => (seconds < at ? 0 : pulse(seconds, at, 0.16))),
+  );
+const swell = (seconds: number) =>
+  sizeBetween(seconds, 0, HUD_GONE) *
+  (1 + 0.16 * pulse(seconds, LANDS + 0.08, 0.18));
+
+/** A part of the line, at so many letters' pixels from its middle. */
+function levelPart(
+  text: string,
+  column: number,
+  from: number,
+  to: number,
 ): PropTrack {
   return {
-    model,
-    on: 'head',
+    model: written(text, CELL, [LEVEL_GREEN, 0xffffff]),
     placeAt: (seconds) => {
-      const age = seconds - JELLY_LANDS;
-      return age >= 0 && isIts(age)
-        ? {
-            x: 0,
-            y: 0.4,
-            z: 0,
-            size:
-              1 - progress(seconds, DESERT_LEAVES - 0.05, DESERT_GONE - 0.1),
-          }
-        : null;
+      if (seconds < from || seconds >= to) {
+        return null;
+      }
+      const size = swell(seconds);
+      return {
+        x: LEVEL_MIDDLE + column * CELL * size,
+        y: LEVEL_HEIGHT,
+        z: 0,
+        size,
+        shade: Math.min(0.99, flash(seconds)),
+      };
     },
   };
 }
-const isSquashed = (age: number) => age < 0.1 || (age >= 0.2 && age < 0.27);
-const isStretched = (age: number) => age >= 0.1 && age < 0.2;
 
-/** The three times that the shovel goes into the sand. */
-const STROKES = [FIRST_HOLE, 0.64, 0.9];
-
-const shovel: PropTrack = {
-  model: SHOVEL,
-  on: 'right-hand',
-  placeAt: (seconds) => {
-    const [first, second, third] = STROKES.map((at) =>
-      pulse(seconds, at, 0.13),
-    );
-    return {
-      x: 0,
-      // His hand slides along the handle: the deeper he is, the less room there is under him
-      y: 2 * first + 10 * second + 14 * third,
+const level: PropTrack[] = [
+  levelPart('LVL', -6.5, 0, SECONDS),
+  ...LEVELS.map((at, rank) =>
+    levelPart(`${rank + 1}`, 2.5, at, LEVELS[rank + 1] ?? SECONDS),
+  ),
+  levelPart('00', 8.5, 0, SECONDS),
+  {
+    model: BAR,
+    placeAt: (seconds) => {
+      const next = progress(seconds, POINTS + 0.06, HUD_GONE, 'linear') * 2;
+      return {
+        x: LEVEL_MIDDLE,
+        y: BAR_HEIGHT,
+        z: 0,
+        size: swell(seconds),
+        shade:
+          seconds < POINTS
+            ? progress(seconds, 0.1, LANDS, 'linear') * BAR_STEPS
+            : next,
+      };
+    },
+  },
+  {
+    model: written('>1000', 1, [0xffd34d]),
+    placeAt: (seconds) => ({
+      x: 23.5,
+      y: 35.5,
       z: 0,
-      // It goes on from his arm, then digs towards him: in front, it would come out of the desert
-      roll: Math.PI / 2 - 0.25 + 0.65 * first + 1.15 * Math.max(second, third),
+      size: sizeBetween(seconds, POINTS, HUD_GONE),
+    }),
+  },
+];
+
+const ORBS = 16;
+const ORB_FLIGHT = 0.62;
+const LAST_ORB = LEAPS - 0.1;
+/** Those which would pass in front of him while he twirls stay away: his face and the diamond are enough. */
+const isInTheWay = (rank: number, leaves: number) =>
+  rank % 3 === 0 && leaves > DIAMOND[0] - ORB_FLIGHT && leaves < DIAMOND[5];
+
+/** They rush to him from everywhere, one after the other, and come back from elsewhere. */
+const orbs = Array.from({ length: ORBS }, (_, rank): PropTrack => ({
+  model: ORB,
+  placeAt: (seconds) => {
+    // Some are already on their way at the first image
+    const clock = seconds + ORB_FLIGHT * (1 - rank / ORBS);
+    const turn = Math.floor(clock / ORB_FLIGHT);
+    const leaves = seconds - (clock % ORB_FLIGHT);
+    if (leaves > LAST_ORB - ORB_FLIGHT || isInTheWay(rank, leaves)) {
+      return null;
+    }
+    const part = (clock % ORB_FLIGHT) / ORB_FLIGHT;
+    const angle = (rank * 5 + turn * 3) * 2.4;
+    const { x, y } = poseAt(FRAMES, seconds);
+    const near = part * part;
+    const curl = Math.sin(part * Math.PI) * 6;
+    return {
+      x: mix(Math.cos(angle) * 38, x, near) - Math.sin(angle) * curl,
+      y:
+        mix(20 + Math.sin(angle) * 17, y + 17, near) +
+        Math.cos(angle) * curl * 0.6,
+      z: rank % 3 === 0 ? 7 : -5,
+      spin: seconds * 5 + rank,
       size:
-        progress(seconds, 0, 0.1, 'snap') -
-        progress(seconds, 1.05, 1.11, 'linear'),
+        progress(part, 0, 0.15) *
+        (1 - 0.75 * progress(part, 0.8, 1)) *
+        progress(seconds, 0, 0.1),
+      shade: 0.5 + 0.49 * Math.sin(seconds * 20 + rank),
     };
   },
-};
+}));
+
+/** Where each piece closes, for its sparks. */
+const CLOSES_AT = [
+  [-3, 10, 5],
+  [3, 10, 5],
+  [0, 22, 6],
+  [-10, 22, 4],
+  [10, 22, 4],
+  [0, 36, 5],
+] as const;
+const METAL_NAMES = ['iron', 'diamond', 'netherite'] as const;
+const clanks = [IRON, DIAMOND, NETHERITE].flatMap((lands, armour) =>
+  lands.map((at, rank): Burst => ({
+    at,
+    kind: sparks(METAL_NAMES[armour]),
+    count: rank === 2 ? 5 : 3,
+    from: CLOSES_AT[rank],
+    width: 5,
+  })),
+);
 
 /**
- * In season 7, Miette dug « LE TROU » in the desert, down to the bottom of the world, for a farm of jelly cubes:
- * « une petite irrégularité dans un paysage désertique ». On 17 December 2023, a picture of another huge hole:
- * « bon ben deuxième trou du coup » (place s7-le-trou). The real second one is in the Nether; the toaster and
- * the cube on the bread are ours.
+ * On 25 November 2023, Miette posts a picture of the bar of experience: « lvl 700 ! », then « road to lvl 1000 »
+ * (event c311-miette-niveau-700). The picture shows the level, and tools with the violet tint of enchantments.
+ * Iron, then diamond, then netherite come from what the owner of the site remembers: Miette loves good gear,
+ * « full en netherite ».
  */
 export const STORY: CharacterStory = {
   aura: FALLING_CRUMBS,
   animation: {
     caption:
-      '«\u00a0deuxième trou du coup\u00a0»\u00a0: Miette creuse encore, 2023',
+      '«\u00a0lvl 700\u00a0!\u00a0», et déjà «\u00a0road to lvl 1000\u00a0», 2023',
     seconds: SECONDS,
     zoom: 1,
-    frames: [
-      { at: 0, pose: {} },
-      {
-        at: READY,
-        pose: {
-          ...RAISED,
-          x: -4,
-          y: GROUND + 0.5,
-          rightLeg: [-0.8, -0.15],
-          leftLeg: [0.3, 0.15],
-        },
-        ease: 'snap',
-      },
-      {
-        at: 0.25,
-        pose: {
-          ...RAISED,
-          x: -HOLE + 4,
-          y: GROUND + 2.5,
-          rightLeg: [-1, -0.2],
-          leftLeg: [-0.6, 0.2],
-        },
-      },
-      {
-        at: FIRST_HOLE,
-        pose: sunk(3, { ...PLUNGED, x: -HOLE + 5 }),
-        ease: 'drop',
-      },
-      ...digging,
-      ...nothingToSee,
-      { at: DIVES + 0.05, pose: hidden(-HOLE), ease: 'linear' },
-      { at: DIVES + 0.16, pose: hidden(HOLE) },
-      { at: SECOND_HOLE - 0.03, pose: hidden(HOLE) },
-      ...COMES_OUT,
-      {
-        at: SECOND_HOLE + 0.13,
-        pose: { ...TOAST, x: HOLE, y: 3, z: HOLE_DEPTH_MIDDLE },
-        ease: 'linear',
-      },
-      {
-        at: TOP,
-        pose: { ...STAR, x: 8, y: GROUND + 7.8, z: 0, turn: Math.PI * 1.4 },
-      },
-      { at: LANDS, pose: LANDING, ease: 'drop' },
-      { at: 2.98, pose: AT_THE_FIRST },
-      { at: 3.12, pose: AT_THE_FIRST },
-      { at: 3.26, pose: AT_THE_SECOND },
-      { at: 3.38, pose: AT_THE_SECOND },
-      { at: JELLY_LANDS, pose: between({ head: [0, 0, 0] }) },
-      {
-        at: JELLY_LANDS + 0.08,
-        pose: between({
-          bend: 0.15,
-          head: [0.15, 0, 0],
-          rightLeg: [-0.45, -0.1],
-          leftLeg: [-0.45, 0.1],
-          rightArm: [0.1, -0.5],
-          leftArm: [0.1, 0.5],
-        }),
-      },
-      { at: 3.72, pose: OH_WELL, ease: 'snap' },
-      { at: 3.86, pose: OH_WELL },
-      { at: 3.98, pose: { ...OH_WELL, head: [-0.05, 0, -0.2] } },
-      { at: DESERT_LEAVES, pose: { ...OH_WELL, head: [-0.05, 0, -0.2] } },
-      { at: DESERT_GONE, pose: turned({}, 1) },
-    ],
+    frames: FRAMES,
     props: [
-      {
-        model: DESERT,
-        placeAt: (seconds) => ({ x: 0, y: 0, z: 0, size: desertSize(seconds) }),
-      },
-      ...clods(-HOLE, FIRST_HOLE),
-      ...clods(HOLE, SECOND_HOLE, TREMBLES),
-      rim(-HOLE, FIRST_HOLE),
-      rim(HOLE, SECOND_HOLE),
-      shovel,
-      jellyInTheAir,
-      jellyOnHisHead(FLAT_JELLY, isSquashed),
-      jellyOnHisHead(TALL_JELLY, isStretched),
-      jellyOnHisHead(JELLY, (age) => !isSquashed(age) && !isStretched(age)),
+      ...armourTracks(FRAMES, ASSEMBLIES, (seconds) =>
+        progress(seconds, STANDS, STANDS + 0.14, 'snap'),
+      ),
+      ...orbs,
+      ...level,
     ],
     bursts: [
-      {
-        at: FIRST_HOLE,
-        kind: SAND_GRAINS,
-        count: 14,
-        from: [-HOLE, GROUND, 6],
-        width: 14,
-      },
-      ...[0.5, 0.76, 1.02].map((at) => ({
-        at,
-        until: at + 0.05,
-        kind: SAND_GRAINS,
-        count: 9,
-        from: [-HOLE - 4, GROUND + 6, -6] as const,
-        width: 6,
-      })),
-      {
-        at: DIVES - 0.05,
-        until: DIVES - 0.01,
-        kind: SAND_SPLASH,
-        count: 16,
-        from: [-HOLE, GROUND + 1, 6],
-        width: 11,
-      },
-      {
-        at: SECOND_HOLE,
-        kind: SAND_GRAINS,
-        count: 20,
-        from: [HOLE, GROUND, 5],
-        width: 15,
-      },
-      {
-        at: TOP - 0.04,
-        kind: BREADCRUMBS,
-        count: 14,
-        from: [8, GROUND + 36, 6],
-        width: 10,
-      },
+      ...clanks,
+      // On each side: his knee and his fist stay in sight
+      { at: LANDS, kind: 'dust', count: 3, from: [-17, 1, 2], width: 8 },
+      { at: LANDS, kind: 'dust', count: 3, from: [17, 1, 2], width: 8 },
       {
         at: LANDS,
-        kind: SAND_GRAINS,
-        count: 6,
-        from: [0, GROUND, 5],
-        width: 10,
+        kind: EXPERIENCE,
+        count: 20,
+        from: [0, 14, -6],
+        width: 26,
       },
-      {
-        at: JELLY_LANDS,
-        kind: JELLY_DROPS,
-        count: 6,
-        from: [0, GROUND + 34, -5],
-        width: 12,
-      },
-      {
-        at: DESERT_LEAVES,
-        until: DESERT_LEAVES + 0.12,
-        kind: SAND_GRAINS,
-        count: 12,
-        from: [0, 3, 8],
-        width: 46,
-      },
+      // At both ends of the number, never on it
+      { at: POINTS, kind: 'glint', count: 2, from: [11, 35, -2], width: 1 },
+      { at: POINTS, kind: 'glint', count: 2, from: [36, 41, -2], width: 1 },
     ],
-    shocks: [FIRST_HOLE, SECOND_HOLE, LANDS],
+    shocks: [LANDS],
   },
 };

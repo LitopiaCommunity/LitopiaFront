@@ -1,45 +1,151 @@
+import { CanvasTexture, Group, type Object3D, Vector3 } from 'three';
 import { poseAt } from '../../../../characters/animation/keyframes';
+import type { PropModel } from '../../../../characters/animation/prop-model';
+import type { PropPlace } from '../../../../characters/animation/story';
+import { CharacterBody } from '../../../../characters/stage/body/character-body';
 import { STORY } from './miette-2-pain';
 import {
-  FLAT_JELLY,
-  GROUND,
-  HOLE,
-  JELLY,
-  TALL_JELLY,
+  ARMOURS,
+  BAR,
+  BAR_STEPS,
+  METALS,
+  written,
 } from './miette-2-pain-props';
 
 const { frames, seconds, props = [] } = STORY.animation;
-const moments = Array.from(
-  { length: Math.floor(seconds * 120) },
-  (_, image) => image / 120,
-);
 
-describe('Le deuxième trou de Miette', () => {
-  it('passe d’un trou à l’autre sans qu’on le voie', () => {
-    const between = moments.filter((moment) => {
-      const { x } = poseAt(frames, moment);
-      return moment > 1.5 && moment < 2.4 && Math.abs(x) < HOLE - 0.01;
-    });
-    expect(between.length).toBeGreaterThan(0);
-    for (const moment of between) {
-      const { y, size } = poseAt(frames, moment);
-      expect(y + 32 * size).toBeLessThan(GROUND);
+const tracksOf = (armour: number) => {
+  const models = Object.values(ARMOURS[armour]);
+  return props.filter(({ model }) => models.includes(model));
+};
+const piecesAt = (armour: number, moment: number) =>
+  tracksOf(armour).flatMap(({ placeAt }) => placeAt(moment) ?? []);
+
+/** Whole, still, and with nothing left of the others. */
+const WHOLE = [1.2, 2.2, 3.3];
+
+describe('Les trois armures de Miette', () => {
+  it.each(WHOLE.map((moment, armour) => [armour, moment]))(
+    'la numéro %i est complète à %f s',
+    (armour, moment) => {
+      const pieces = piecesAt(armour, moment);
+      expect(pieces).toHaveLength(6);
+      for (const { size } of pieces) {
+        expect(size).toBeGreaterThanOrEqual(1);
+        expect(size).toBeLessThan(1.1);
+      }
+    },
+  );
+
+  it('se chassent l’une l’autre, et laissent le costume à la fin', () => {
+    expect(piecesAt(0, 0.05)).toHaveLength(0);
+    expect(piecesAt(0, 2.4)).toHaveLength(0);
+    expect(piecesAt(1, 3.2)).toHaveLength(0);
+    expect(piecesAt(2, seconds - 0.1).every(({ size = 1 }) => size < 0.6)).toBe(
+      true,
+    );
+  });
+
+  it('suivent ses membres et sa tête dans tous leurs gestes', () => {
+    const body = new CharacterBody(
+      new CanvasTexture(document.createElement('canvas')),
+      'classic',
+    );
+    const { chest, holders } = body;
+    const hips = holders.waist;
+    const legs = hips.children.filter((child) => child !== chest);
+    const [rightLeg, leftLeg, , rightArm, leftArm, helmet] = tracksOf(2);
+    // The same place, seen from the piece and from the body: ankles, hands, top of the head
+    const attached = [
+      { track: rightLeg, on: hips, height: -10, limb: legs[0], end: -10 },
+      { track: leftLeg, on: hips, height: -10, limb: legs[1], end: -10 },
+      { track: rightArm, on: chest, height: -9, limb: holders['right-hand'] },
+      { track: leftArm, on: chest, height: -9, limb: holders['left-hand'] },
+      { track: helmet, on: chest, height: 8, limb: holders.head, until: 3.6 },
+    ];
+    for (const moment of [2.88, 3.02, 3.19, 3.4, 3.6, 4]) {
+      body.take(poseAt(frames, moment));
+      for (const { track, on, height, limb, end = 0, until = 4 } of attached) {
+        if (moment <= until) {
+          const piece = seenAt(track.placeAt(moment)!, on, height);
+          const skin = limb.localToWorld(new Vector3(0, end, 0));
+          expect(piece.distanceTo(skin)).toBeLessThan(0.15);
+        }
+      }
     }
   });
 
-  it('montre un seul cube à la fois, du trou à sa tête', () => {
-    const cubes = props.filter(({ model }) =>
-      [JELLY, FLAT_JELLY, TALL_JELLY].includes(model),
+  it('gardent le casque fermé à l’atterrissage, puis le relèvent sur son visage', () => {
+    const helmet = tracksOf(2)[5];
+    const [closed, raised] = [3.4, 4].map((moment) => {
+      const { y, roll = 0 } = helmet.placeAt(moment)!;
+      return { y, tilt: roll - poseAt(frames, moment).head[0] };
+    });
+    expect(closed.tilt).toBeCloseTo(0);
+    expect(raised.tilt).toBeLessThan(-0.5);
+    expect(raised.y).toBeGreaterThan(closed.y + 2);
+  });
+
+  it('ont un reflet violet qui avance, sur un métal qui reste reconnaissable', () => {
+    const [first, second] = [3.3, 3.4].map(
+      (moment) => piecesAt(2, moment)[0].shade,
     );
-    const isThere = (seconds: number, on?: string) =>
-      cubes.some((cube) => cube.on === on && cube.placeAt(seconds) !== null);
-    expect(cubes).toHaveLength(4);
-    for (const moment of moments) {
-      const shown = cubes.filter(({ placeAt }) => placeAt(moment) !== null);
-      expect(shown.length).toBeLessThanOrEqual(1);
-    }
-    expect(isThere(3) || isThere(3, 'head')).toBe(false);
-    expect(isThere(3.3)).toBe(true);
-    expect(isThere(4, 'head')).toBe(true);
+    expect(first).not.toBeCloseTo(second ?? 0);
+    Object.values(METALS).forEach((metal, armour) => {
+      for (const { colors, isLit } of ARMOURS[armour].torso.filter(
+        ({ colors }) => colors.length > 1,
+      )) {
+        const bare = colors.filter((color) => metal.includes(color));
+        expect(isLit ?? false).toBe(false);
+        expect(bare.length).toBeGreaterThan(colors.length / 2);
+        expect(bare.length).toBeLessThan(colors.length);
+      }
+    });
   });
 });
+
+describe('Le niveau de Miette', () => {
+  it('remplit sa barre jusqu’au niveau 700, puis la recommence', () => {
+    const bar = props.find(({ model }) => model === BAR)!;
+    const filled = (moment: number) => bar.placeAt(moment)?.shade ?? 0;
+    expect(filled(0.05)).toBe(0);
+    expect(filled(1.5)).toBeGreaterThan(filled(0.8));
+    expect(filled(3.5)).toBe(BAR_STEPS);
+    expect(filled(3.95)).toBeLessThan(1);
+  });
+
+  it('affiche 700 quand il atterrit, et rien d’autre', () => {
+    const hundredsAt = (moment: number) =>
+      [1, 2, 3, 4, 5, 6, 7].filter((hundred) =>
+        props.some(
+          ({ model, placeAt }) =>
+            isWritten(model, `${hundred}`) && placeAt(moment) !== null,
+        ),
+      );
+    expect(hundredsAt(0.2)).toEqual([1]);
+    expect(hundredsAt(3.1)).toEqual([6]);
+    expect(hundredsAt(3.3)).toEqual([7]);
+    expect(hundredsAt(4.1)).toEqual([7]);
+  });
+});
+
+/** The same boxes at the same places: that text, whatever its colours. */
+function isWritten(model: PropModel, text: string): boolean {
+  const placesOf = (boxes: PropModel) =>
+    JSON.stringify(boxes.map(({ at, size }) => [at, size]));
+  return placesOf(model) === placesOf(written(text, 1.2, [0]));
+}
+
+/** Where a point of the piece is, at that height from its joint. */
+function seenAt(place: PropPlace, holder: Object3D, height: number): Vector3 {
+  const { x, y, z, turn = 0, roll = 0, spin = 0 } = place;
+  const piece = new Group();
+  piece.rotation.order = 'YXZ';
+  piece.position.set(x, y, z);
+  piece.rotation.set(roll, turn, spin);
+  holder.add(piece);
+  holder.updateWorldMatrix(true, true);
+  const seen = piece.localToWorld(new Vector3(0, height, 0));
+  holder.remove(piece);
+  return seen;
+}
