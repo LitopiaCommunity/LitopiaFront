@@ -1,5 +1,6 @@
 import { itHoldsItsKeyPoses } from '../../../../../testing/story-rules';
 import { poseAt } from '../../../../characters/animation/keyframes';
+import type { Pose } from '../../../../characters/animation/pose';
 import { StoryClock } from '../../../../characters/animation/story-clock';
 import { FOLDS, ROOF_ON, SHUT, STORY, STOREYS_OUT } from './luanyu';
 import { ROOF, STOREY } from './luanyu-props';
@@ -10,6 +11,44 @@ const beatOf = (name: string) =>
   clock.beats.find((beat) => beat.name === name)!;
 const drawnPoseAt = (onScreen: number) =>
   poseAt(frames, clock.at(onScreen).drawn);
+const anglesOf = ({
+  x,
+  y,
+  turn,
+  bend,
+  lean,
+  head,
+  rightArm,
+  leftArm,
+  rightLeg,
+  leftLeg,
+}: Pose) => [
+  x,
+  y,
+  turn,
+  bend,
+  lean,
+  ...head,
+  ...rightArm,
+  ...leftArm,
+  ...rightLeg,
+  ...leftLeg,
+];
+/** How long nothing of him moves at all, at worst, between two seconds of the screen. */
+function longestFreeze(from: number, to: number): number {
+  let [longest, still] = [0, 0];
+  for (let at = from; at + 1 / 60 <= to; at += 1 / 60) {
+    const [before, after] = [at, at + 1 / 60].map((moment) =>
+      anglesOf(drawnPoseAt(moment)),
+    );
+    const isStill = before.every(
+      (angle, rank) => Math.abs(angle - after[rank]) < 0.004,
+    );
+    still = isStill ? still + 1 / 60 : 0;
+    longest = Math.max(longest, still);
+  }
+  return longest;
+}
 const storeys = props.filter(({ model }) => model === STOREY);
 const roof = props.find(({ model }) => model === ROOF)!;
 
@@ -57,10 +96,44 @@ describe('Le grate-ciel de Luanyu', () => {
 
   it('le laisse se demander d’où sort l’étage, sans se figer', () => {
     const { start, end } = beatOf('where-from');
-    expect(end - start).toBeGreaterThanOrEqual(0.7);
+    expect(end - start).toBeGreaterThanOrEqual(1.1);
+    expect(longestFreeze(start, end)).toBeLessThanOrEqual(0.12);
     // His head goes from one side to the other
     expect(drawnPoseAt(start).head[2]).toBeGreaterThan(0.1);
     expect(drawnPoseAt(end - 0.05).head[2]).toBeLessThan(-0.1);
+  });
+
+  it('prend le visiteur à témoin, puis se penche avant l’étage suivant', () => {
+    const { start, end } = beatOf('where-from');
+    const isFacing = (at: number) => {
+      const { turn, head } = drawnPoseAt(at);
+      return Math.abs(turn + head[1]) < 0.15;
+    };
+    let faces = 0;
+    for (let at = start; at < end; at += 1 / 60) {
+      faces += isFacing(at) ? 1 / 60 : 0;
+    }
+    expect(faces).toBeGreaterThanOrEqual(0.25);
+    expect(isFacing(end - 0.12)).toBe(false);
+  });
+
+  it('doute et tâtonne de tout son corps', () => {
+    const doubt = beatOf('did-it-move');
+    expect(longestFreeze(doubt.start, doubt.end)).toBeLessThanOrEqual(0.12);
+    const { start, holdsFrom } = beatOf('feels-for-it');
+    const leans: number[] = [];
+    for (let at = start; at < holdsFrom; at += 1 / 60) {
+      leans.push(drawnPoseAt(at).lean);
+    }
+    expect(Math.max(...leans) - Math.min(...leans)).toBeGreaterThan(0.07);
+  });
+
+  it('lève un pied pour se tourner vers le visiteur', () => {
+    const { start, holdsFrom } = beatOf('someone-is-watching');
+    const halfway = drawnPoseAt((start + holdsFrom) / 2);
+    expect(halfway.y).toBeGreaterThan(1);
+    expect(halfway.rightLeg[0]).toBeLessThan(-0.3);
+    expect(drawnPoseAt(holdsFrom).y).toBeCloseTo(0);
   });
 
   it('sort le premier étage pendant qu’il regarde le visiteur', () => {

@@ -10,6 +10,7 @@ import {
 import {
   complete,
   type DrawnPose,
+  type HeadAngles,
   mix,
   mixPoses,
 } from '../../../../characters/animation/pose';
@@ -42,7 +43,9 @@ const SHOP_OUT = 1;
 const SMILES = 1.56;
 /** Behind his back, then in his face, then faster and faster. */
 export const STOREYS_OUT = [1.58, 2.2, 2.54, 2.82, 3.04];
-const BENDS_DOWN = 2.12;
+const BENDS_DOWN = 1.96;
+/** How long he wonders where the storey comes from, on the screen. */
+const WONDERS = 1.5;
 /** After a storey comes out, his feet are on the ground again. */
 const LANDS = 0.17;
 const ROOF_OUT = 3.28;
@@ -76,7 +79,7 @@ const TIMING: StoryTiming = {
     { name: 'just-as-planned', until: SMILES, hold: 0.4 },
     { name: 'one-more-floor', until: 1.9, hold: 0.3 },
     { name: 'looks-closer', until: BENDS_DOWN, lasts: 0.3 },
-    { name: 'where-from', until: STOREYS_OUT[1], lasts: 0.8 },
+    { name: 'where-from', until: STOREYS_OUT[1], lasts: WONDERS },
     { name: 'and-another', until: STOREYS_OUT[1] + LANDS, hold: 0.16 },
     { name: 'it-does-not-stop', until: ROOF_OUT },
     { name: 'roof', until: ROOF_ON },
@@ -320,6 +323,42 @@ const PEERING: DrawnPose = {
   rightArm: [0.1, -0.35],
 };
 
+/** To the visitor, hands open: did you see that? */
+const ASKING: DrawnPose = {
+  ...CURIOUS,
+  turn: 0.5,
+  bend: 0.06,
+  lean: 0.05,
+  head: [-0.05, -0.55, 0.2],
+  rightArm: [-0.7, -0.95],
+  leftArm: [-0.7, 0.95],
+};
+
+/** What he does while he wonders, in seconds on the screen: he is never still for long. */
+const WONDERING: readonly { after: number; pose: DrawnPose }[] = [
+  // His nose goes down along the wall, then up
+  { after: 0.16, pose: { ...CURIOUS, bend: 0.52, head: [-0.08, 0.1, 0.24] } },
+  { after: 0.34, pose: { ...CURIOUS, bend: 0.38, head: [-0.45, 0.1, 0.16] } },
+  { after: 0.56, pose: PEERING },
+  { after: 0.7, pose: { ...PEERING, bend: 0.68, head: [-0.3, 0.42, -0.4] } },
+  { after: 0.9, pose: ASKING },
+  {
+    after: 1.04,
+    pose: { ...ASKING, bend: 0, head: [-0.14, -0.55, 0.26] },
+  },
+  { after: 1.18, pose: { ...ASKING, head: [0, -0.5, 0.14] } },
+  // Closer than ever, for the next one
+  { after: 1.38, pose: PEERING },
+  {
+    after: WONDERS,
+    pose: { ...PEERING, bend: 0.7, head: [-0.5, 0.42, -0.3] },
+  },
+];
+const wondering = WONDERING.map(({ after, pose }): Keyframe => ({
+  at: mix(BENDS_DOWN, STOREYS_OUT[1], after / WONDERS),
+  pose,
+}));
+
 /** Each storey startles him more than the one before, and he looks higher. */
 const STARTLED: readonly { turn: number; up: number; x: number }[] = [
   { turn: 0.55, up: 0.1, x: -11.5 },
@@ -387,6 +426,12 @@ const GLANCING: DrawnPose = {
   rightArm: [-0.2, -0.2],
   leftArm: [-0.2, 0.2],
 };
+/** One foot off the ground: he does not turn like a statue. */
+const TURNING_ROUND: DrawnPose = {
+  ...halfway(DWARFED, GLANCING),
+  y: 1.2,
+  rightLeg: [-0.45, -0.15],
+};
 /** « Voilà »: one hand on the hip, the other one towards the building. */
 const PRESENTING: DrawnPose = {
   x: -11,
@@ -415,12 +460,24 @@ const DOUBTING: DrawnPose = {
   lean: -0.38,
   head: [-0.3, 0.7, 0],
 };
+/** Up there too? */
+const DOUBTING_MORE: DrawnPose = {
+  ...DOUBTING,
+  lean: -0.34,
+  head: [-0.52, 0.78, 0.08],
+};
 /** The building is gone, he has not fallen yet. */
 const LEANING_ON_NOTHING: DrawnPose = {
   ...LEANING,
   lean: -0.36,
   head: [0.15, 0.85, 0.1],
 };
+/** His hand looks for the wall: all of him leans after it, and his eyes follow it. */
+const FEELING: readonly { raised: number; lean: number; head: HeadAngles }[] = [
+  { raised: 1.95, lean: -0.42, head: [0.26, 0.9, 0.02] },
+  { raised: 2.65, lean: -0.32, head: [-0.02, 0.76, 0.16] },
+  { raised: 2.05, lean: -0.4, head: [0.22, 0.88, 0.04] },
+];
 /** There is nothing left to lean on. */
 const STUMBLING: DrawnPose = {
   x: -4,
@@ -513,9 +570,7 @@ export const STORY: CharacterStory = {
       ...startle(STARTLED[0], 0),
       { at: 1.9, pose: watching(STARTLED[0]) },
       { at: BENDS_DOWN, pose: CURIOUS },
-      { at: 2.14, pose: CURIOUS },
-      { at: 2.17, pose: PEERING },
-      { at: STOREYS_OUT[1], pose: PEERING },
+      ...wondering,
       ...STARTLED.slice(1).flatMap((step, rank): Keyframe[] => [
         ...startle(step, rank + 1),
         // He never jumps before the next one is out
@@ -528,7 +583,8 @@ export const STORY: CharacterStory = {
       { at: ROOF_ON + 0.08, pose: { ...DWARFED, y: 2.5 } },
       { at: ROOF_ON + 0.18, pose: LOOKING_DOWN, ease: 'drop' },
       { at: ALL_LIT, pose: DWARFED },
-      { at: GLANCES, pose: GLANCING },
+      { at: mix(ALL_LIT, GLANCES, 0.5), pose: TURNING_ROUND },
+      { at: GLANCES, pose: GLANCING, ease: 'drop' },
       { at: VOILA - 0.02, pose: { ...PRESENTING, y: 2 } },
       { at: VOILA + 0.08, pose: PRESENTING, ease: 'drop' },
       { at: SIGN_OUT, pose: PRESENTING },
@@ -545,15 +601,17 @@ export const STORY: CharacterStory = {
       { at: LEANS, pose: LEANING, ease: 'drop' },
       // It moves: one look, then nothing happened
       { at: LEANS + 0.12, pose: DOUBTING, ease: 'snap' },
-      { at: 6.06, pose: DOUBTING },
+      { at: LEANS + 0.2, pose: DOUBTING },
+      { at: LEANS + 0.29, pose: DOUBTING_MORE, ease: 'snap' },
+      { at: 6.06, pose: { ...DOUBTING, head: [-0.4, 0.6, 0.04] } },
       { at: RELIEVED, pose: LEANING },
       { at: FOLDED, pose: LEANING },
       { at: LOOKS_AT_NOTHING, pose: LEANING_ON_NOTHING },
-      // His hand looks for the wall, then he looks at the visitor
-      ...[1.95, 2.65, 2.05].map((raised, rank): Keyframe => ({
+      ...FEELING.map(({ raised, lean, head }, rank): Keyframe => ({
         at: LOOKS_AT_NOTHING + 0.06 * (rank + 1),
-        pose: { ...LEANING_ON_NOTHING, leftArm: [-0.1, raised] },
+        pose: { ...LEANING_ON_NOTHING, lean, head, leftArm: [-0.1, raised] },
       })),
+      // Then he looks at the visitor
       {
         at: GIVES_UP,
         pose: { ...LEANING_ON_NOTHING, head: [-0.05, -0.15, 0] },
