@@ -1,28 +1,201 @@
-import { CharacterAnimation } from '../../../../characters/animation/story';
+import {
+  CharacterAnimation,
+  PropPlace,
+} from '../../../../characters/animation/story';
 import {
   alternate,
   Keyframe,
   progress,
 } from '../../../../characters/animation/keyframes';
 import { DrawnPose, mix } from '../../../../characters/animation/pose';
+import { StoryTiming } from '../../../../characters/animation/story-clock';
+import { laugh } from '../../../../characters/animation/toolbox/gestures';
 import { KEY } from './april-fool-props';
 
 const SAD: DrawnPose = {
-  head: [0.5, 0, 0.1],
+  head: [0.5, -0.3, 0.1],
   bend: 0.18,
-  rightArm: [-0.1, -0.05],
+  rightArm: [-0.25, -0.12],
   leftArm: [-0.1, 0.05],
 };
 const GOODBYE: DrawnPose = {
   ...SAD,
-  rightArm: [0, -2.45],
-  head: [0.3, 0, 0.15],
+  bend: 0.08,
+  rightArm: [0, -2.6],
+  head: [0.2, 0, 0.18],
 };
+const WAVING: DrawnPose = {
+  ...GOODBYE,
+  rightArm: [0, -1.95],
+  head: [0.28, 0, 0.06],
+  lean: 0.03,
+};
+/** At arm's length, his eyes on them. */
+const HANDS_OVER: DrawnPose = {
+  bend: 0.1,
+  rightArm: [0, -Math.PI / 2],
+  leftArm: [-0.1, 0.05],
+  head: [0.2, -0.75, 0],
+};
+const EMPTY_HANDED: DrawnPose = {
+  ...SAD,
+  bend: 0.24,
+  rightArm: [-0.15, -0.1],
+  head: [0.55, -0.6, 0],
+};
+
 /** His back is turned: the visitor sees his cape. */
-const GONE = 2.75;
-const FOOLED = 2.25;
+const GONE = 2.9;
+/** Facing the visitor again, by the other side: he never undoes his turn. */
+const BACK = 2 * Math.PI - 0.1;
+
+const WAVE_START = 0.4;
+const HALF_WAVE = 0.22;
+const HANDED_OVER = 1.75;
+const LANDED = HANDED_OVER + 0.27;
+const LOOKED = LANDED + 0.28;
+const WALK_START = LOOKED + 0.56;
+
+/** How far a leg goes, and how long a step takes: he drags his feet. */
+const SWING = 0.42;
+const STEP = 0.42;
+const STEPS = 5;
+/** From a hip to the ground. */
+const LEG = 12;
+const FAR = 0.86;
+const STOPPED = WALK_START + STEPS * STEP;
+
+const SLUMPED = STOPPED + 0.18;
+const PEEKED = SLUMPED + 0.17;
+const HIDDEN = PEEKED + 0.15;
+const GIGGLE = 0.09;
+const GIGGLES = 6;
+const SILENT = HIDDEN + (GIGGLES + 1) * GIGGLE;
+const GATHERED = SILENT + 0.16;
+const LEAPT = GATHERED + 0.17;
+const BACK_DOWN = LEAPT + 0.15;
+const CHEERED = BACK_DOWN + 0.12;
+const LAUGH_START = CHEERED + 0.1;
+const LAUGHED = LAUGH_START + 7 * 0.12;
+const POINTED = LAUGHED + 0.16;
+const SECONDS = POINTED + 0.35;
+
+const TIMING: StoryTiming = {
+  beats: [
+    { name: 'the-keys', until: 0.2, hold: 0.3 },
+    { name: 'goodbye', until: WAVE_START + 4 * HALF_WAVE },
+    { name: 'hands-them-over', until: HANDED_OVER, hold: 0.4 },
+    { name: 'lets-go', until: LANDED },
+    { name: 'empty-handed', until: LOOKED, hold: 0.3 },
+    { name: 'turns-away', until: WALK_START },
+    { name: 'walks-away', until: STOPPED },
+    { name: 'stops', until: SLUMPED, hold: 0.4 },
+    { name: 'peeks', until: PEEKED, hold: 0.4 },
+    { name: 'hides', until: HIDDEN },
+    { name: 'giggles', until: SILENT, hold: 0.32 },
+    { name: 'winds-up', until: GATHERED, hold: 0.1 },
+    { name: 'leaps', until: BACK_DOWN },
+    { name: 'april-fool', until: CHEERED, hold: 0.4 },
+    { name: 'laughs', until: LAUGHED },
+    { name: 'got-you', until: POINTED, hold: 0.42 },
+    { name: 'leaves', until: SECONDS },
+  ],
+};
+
+/**
+ * Where he is, and how small, once his feet have left that many steps behind: he goes forward as far as his legs
+ * open, so that no foot slides.
+ */
+function walkedTo(steps: number): DrawnPose {
+  const part = steps / STEPS;
+  const size = mix(1, FAR, part);
+  const stride = 2 * LEG * Math.sin(SWING) * Math.sin(GONE);
+  return { turn: GONE, x: stride * steps * mix(1, FAR, part / 2), size };
+}
+
+const TURN_PARTS = 6;
+
+/** Heavily, from one foot to the other: slow to start, slow to end. */
+function turnedAway(_: unknown, rank: number): Keyframe {
+  const part = (rank + 1) / TURN_PARTS;
+  const step = 0.28 * Math.sin(part * 2 * Math.PI);
+  return {
+    at: mix(LOOKED, WALK_START, part),
+    pose: {
+      ...EMPTY_HANDED,
+      turn: GONE * progress(part, 0, 1),
+      head: [mix(0.55, 0.5, part), mix(-0.6, 0, part), 0],
+      rightLeg: [-step, 0],
+      leftLeg: [step, 0],
+    },
+    ease: 'linear',
+  };
+}
+
+/** One foot in front, then the other: half a step to leave, half a step to stop. */
+function footDown(_: unknown, rank: number): Keyframe {
+  const side = rank % 2 === 0 ? 1 : -1;
+  return {
+    at: WALK_START + (rank + 0.5) * STEP,
+    pose: {
+      ...walkedTo(rank + 0.5),
+      rightLeg: [SWING * side, 0],
+      leftLeg: [-SWING * side, 0],
+      rightArm: [-0.3 * side, -0.05],
+      leftArm: [0.3 * side, 0.05],
+      head: [0.55, 0, 0.08 * side],
+      bend: 0.2,
+      lean: 0.035 * side,
+    },
+    ease: 'linear',
+  };
+}
+
+const ARRIVED: DrawnPose = {
+  ...walkedTo(STEPS),
+  head: [0.45, 0, 0],
+  bend: 0.16,
+  rightArm: [0, -0.05],
+  leftArm: [0, 0.05],
+};
+const SLUMP: DrawnPose = { ...ARRIVED, head: [0.62, 0, 0.1], bend: 0.3 };
+/** Over his shoulder, towards those who are sad: are they still there? */
+const PEEK: DrawnPose = {
+  ...ARRIVED,
+  turn: 4.25,
+  head: [-0.05, 1.05, -0.12],
+  bend: 0.05,
+  leftLeg: [-0.2, 0],
+  rightLeg: [0.15, 0],
+};
+const INNOCENT: DrawnPose = {
+  ...ARRIVED,
+  head: [0.35, 0, 0],
+  bend: 0.12,
+};
+/** His shoulders shake: is he crying? */
+const SNORT: DrawnPose = {
+  ...ARRIVED,
+  y: 1.6,
+  bend: 0.22,
+  head: [0.62, 0, 0.1],
+  rightArm: [-0.75, 0.25],
+  leftArm: [-0.75, -0.25],
+};
+const SMOTHERED: DrawnPose = { ...SNORT, y: 0, bend: 0.4 };
+
+const TA_DA: DrawnPose = {
+  turn: BACK,
+  x: 2,
+  rightArm: [0, -2.35],
+  leftArm: [0, 2.35],
+  rightLeg: [0, -0.3],
+  leftLeg: [0, 0.3],
+  head: [-0.2, 0, 0.1],
+  bend: -0.1,
+};
 const LAUGHING: DrawnPose = {
-  turn: 2 * Math.PI - 0.1,
+  turn: BACK,
   x: 2,
   rightArm: [-1.55, 0.1],
   leftArm: [-0.75, -0.55],
@@ -31,36 +204,34 @@ const LAUGHING: DrawnPose = {
   bend: 0.28,
   head: [-0.1, 0, 0.15],
 };
-const LAUGHING_BACK: DrawnPose = {
+/** His finger on the visitor, his other hand on his hip. */
+const GOT_YOU: DrawnPose = {
   ...LAUGHING,
-  bend: -0.28,
-  head: [-0.4, 0, -0.12],
-  y: 1,
+  bend: -0.12,
+  rightArm: [-1.6, 0.25],
+  leftArm: [0.35, 0.75],
+  head: [0.05, 0.1, 0.22],
 };
 
-const WALK_START = 1.15;
-const KEY_DROPPED = 0.9;
 /** From its bits to its ring. */
 const KEY_HEIGHT = 12;
-const STEP = 0.16;
-const STEPS = 5;
 
-function step(_: unknown, rank: number): Keyframe {
-  const side = rank % 2 === 0 ? 1 : -1;
+/** Out of his hand, they turn over and stay planted in the ground, where he leaves them. */
+function leftKeys(seconds: number): PropPlace | null {
+  if (seconds <= HANDED_OVER) {
+    return null;
+  }
+  const flown = progress(seconds, HANDED_OVER, LANDED, 'linear');
+  const since = Math.max(0, seconds - LANDED);
+  const wobble = 0.22 * Math.sin(since * 26) * Math.exp(-since * 9);
   return {
-    at: WALK_START + (rank + 1) * STEP,
-    pose: {
-      turn: GONE,
-      x: mix(0, 11, (rank + 1) / STEPS),
-      y: 0.8,
-      size: mix(1, 0.86, (rank + 1) / STEPS),
-      rightLeg: [0.65 * side, 0],
-      leftLeg: [-0.65 * side, 0],
-      rightArm: [-0.55 * side, -0.05],
-      leftArm: [0.55 * side, 0.05],
-      head: [0.4, 0, 0],
-      bend: 0.12,
-    },
+    x: mix(-13, -14.5, flown),
+    y: mix(23, KEY_HEIGHT, progress(seconds, HANDED_OVER, LANDED, 'drop')),
+    z: mix(1, 2, flown),
+    turn: 0.3 * flown,
+    roll: Math.PI,
+    spin: mix(Math.PI / 2, 0, flown) + wobble,
+    size: 1 - progress(seconds, SECONDS - 0.3, SECONDS - 0.08),
   };
 }
 
@@ -70,89 +241,119 @@ function step(_: unknown, rank: number): Keyframe {
  */
 export const APRIL_FOOL: CharacterAnimation = {
   caption: 'Le faux départ du 1ᵉʳ avril 2021',
-  seconds: 3.9,
+  seconds: SECONDS,
+  timing: TIMING,
   zoom: 1,
   frames: [
     { at: 0, pose: {} },
     { at: 0.2, pose: SAD },
-    ...alternate([GOODBYE, { ...GOODBYE, rightArm: [0, -2.0] }], {
-      from: 0.36,
-      step: 0.13,
+    ...alternate([GOODBYE, WAVING], {
+      from: WAVE_START,
+      step: HALF_WAVE,
       count: 5,
     }),
-    { at: WALK_START, pose: { ...SAD, turn: GONE } },
-    ...Array.from({ length: STEPS }, step),
-    { at: 2.08, pose: { turn: GONE, x: 11, size: 0.86, head: [0.4, 0, 0] } },
+    { at: HANDED_OVER, pose: HANDS_OVER },
+    // Without their weight, his arm goes up
     {
-      at: 2.2,
-      pose: { turn: GONE, x: 11, size: 0.86, head: [-0.1, 0, 0], bend: -0.05 },
+      at: HANDED_OVER + 0.09,
+      pose: { ...HANDS_OVER, rightArm: [0, -1.78], head: [0.3, -0.75, 0] },
+    },
+    { at: LANDED, pose: { ...HANDS_OVER, head: [0.55, -0.75, 0] } },
+    { at: LOOKED, pose: EMPTY_HANDED },
+    ...Array.from({ length: TURN_PARTS }, turnedAway),
+    ...Array.from({ length: STEPS }, footDown),
+    { at: STOPPED, pose: ARRIVED, ease: 'linear' },
+    { at: SLUMPED, pose: SLUMP },
+    { at: PEEKED, pose: PEEK, ease: 'snap' },
+    { at: HIDDEN, pose: INNOCENT, ease: 'snap' },
+    ...alternate([SNORT, SMOTHERED], {
+      from: HIDDEN + GIGGLE,
+      step: GIGGLE,
+      count: GIGGLES,
+    }),
+    { at: SILENT, pose: { ...ARRIVED, head: [0.05, 0, 0], bend: 0 } },
+    {
+      at: GATHERED,
+      pose: {
+        ...ARRIVED,
+        turn: GONE - 0.25,
+        rightLeg: [-0.75, -0.05],
+        leftLeg: [0.55, 0.05],
+        rightArm: [0.8, -0.25],
+        leftArm: [0.8, 0.25],
+        bend: 0.5,
+        head: [0.2, 0, 0],
+      },
     },
     {
-      at: FOOLED + 0.17,
+      at: LEAPT - 0.09,
       pose: {
-        turn: 2 * Math.PI - 0.1,
-        x: 4,
-        y: 6,
+        turn: 4.6,
+        x: 8,
+        y: 5,
+        size: 0.98,
+        rightArm: [0, -1.6],
+        leftArm: [0, 1.6],
+        rightLeg: [0.2, -0.2],
+        leftLeg: [-0.2, 0.2],
+      },
+      ease: 'linear',
+    },
+    {
+      at: LEAPT,
+      pose: {
+        turn: BACK,
+        x: 4.5,
+        y: 7,
         size: 1.08,
-        rightArm: [0, -2.5],
-        leftArm: [0, 2.5],
+        rightArm: [0, -2.6],
+        leftArm: [0, 2.6],
         rightLeg: [0, -0.6],
         leftLeg: [0, 0.6],
         head: [-0.3, 0, 0],
       },
     },
-    { at: 2.62, pose: LAUGHING, ease: 'drop' },
-    ...alternate([LAUGHING_BACK, LAUGHING], {
-      from: 2.75,
-      step: 0.12,
-      count: 8,
-    }),
-    { at: 3.9, pose: LAUGHING },
+    {
+      at: BACK_DOWN,
+      pose: {
+        ...TA_DA,
+        bend: 0.22,
+        head: [0.15, 0, 0],
+        rightArm: [-0.3, -1.6],
+        leftArm: [-0.3, 1.6],
+      },
+      ease: 'drop',
+    },
+    { at: CHEERED, pose: TA_DA, ease: 'snap' },
+    ...laugh(LAUGH_START, { count: 8, pose: LAUGHING }),
+    { at: POINTED, pose: GOT_YOU, ease: 'snap' },
+    { at: SECONDS, pose: GOT_YOU },
   ],
   props: [
-    // He waves it, then drops it: it stays there, planted in front of him
+    // He waves them, then hands them over
     {
       model: KEY,
       on: 'right-hand',
       placeAt: (seconds) =>
-        seconds > KEY_DROPPED
+        seconds > HANDED_OVER
           ? null
           : {
               x: 0,
               y: 1,
               z: 0,
               roll: Math.PI,
-              size: progress(seconds, 0.05, 0.22, 'snap'),
+              size: progress(seconds, 0.05, 0.2, 'snap'),
             },
     },
-    {
-      model: KEY,
-      placeAt: (seconds) => {
-        if (seconds <= KEY_DROPPED) {
-          return null;
-        }
-        const landed = KEY_DROPPED + 0.3;
-        return {
-          x: mix(-11, -13, progress(seconds, KEY_DROPPED, landed, 'linear')),
-          y: mix(
-            29,
-            KEY_HEIGHT,
-            progress(seconds, KEY_DROPPED, landed, 'drop'),
-          ),
-          z: 2,
-          turn: 0.3,
-          roll: progress(seconds, KEY_DROPPED, landed, 'linear') * Math.PI,
-          size: 1 - progress(seconds, 3.5, 3.7),
-        };
-      },
-    },
+    { model: KEY, placeAt: leftKeys },
   ],
   bursts: [
+    { at: LANDED, kind: 'dust', count: 4, from: [-14.5, 1, 3], width: 4 },
     // On both sides, behind him: his laugh is what matters
-    { at: FOOLED + 0.1, kind: 'fish', count: 7, from: [-9, 16, -6], width: 8 },
-    { at: FOOLED + 0.1, kind: 'fish', count: 7, from: [15, 16, -6], width: 8 },
-    { at: 2.65, kind: 'laugh', count: 1, from: [-9, 31, 4] },
-    { at: 2.95, kind: 'laugh', count: 1, from: [11.5, 32, 4] },
-    { at: 3.25, kind: 'laugh', count: 1, from: [-9, 32, 4] },
+    { at: LEAPT, kind: 'fish', count: 7, from: [-9, 16, -6], width: 8 },
+    { at: LEAPT, kind: 'fish', count: 7, from: [15, 16, -6], width: 8 },
+    { at: LAUGH_START, kind: 'laugh', count: 1, from: [-9, 31, 4] },
+    { at: LAUGH_START + 0.3, kind: 'laugh', count: 1, from: [13.5, 32, 4] },
+    { at: LAUGH_START + 0.6, kind: 'laugh', count: 1, from: [-9, 32, 4] },
   ],
 };
