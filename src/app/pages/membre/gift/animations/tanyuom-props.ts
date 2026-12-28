@@ -138,45 +138,70 @@ export interface ForgePart {
   blown: readonly [right: number, up: number];
   /** Radians per second. */
   tumbles: number;
+  /** How high its middle is, once it lies on the ground. */
+  rests: number;
 }
 
 const ROOF = POST_HEIGHT + 1;
 const BEHIND = -9;
 
 export const FORGE: readonly ForgePart[] = [
-  { model: POST, home: [-20, 18, BEHIND], blown: [6, 30], tumbles: 2.2 },
-  { model: POST, home: [20, 18, BEHIND], blown: [2, 34], tumbles: -3.5 },
+  {
+    model: POST,
+    home: [-20, 18, BEHIND],
+    blown: [15, 30],
+    tumbles: 2.6,
+    rests: 3,
+  },
+  {
+    model: POST,
+    home: [20, 18, BEHIND],
+    blown: [2, 34],
+    tumbles: -3.5,
+    rests: 3,
+  },
   {
     model: ROOF_END,
     home: [-18, ROOF, BEHIND],
-    blown: [-16, 40],
+    blown: [-8, 40],
     tumbles: 11,
+    rests: 5,
   },
   {
     model: roof(PLANK, DARK_PLANK, PLANK),
     home: [-9, ROOF, BEHIND],
-    blown: [-8, 52],
+    blown: [-5, 52],
     tumbles: -9,
+    rests: 5,
   },
   {
     model: roof(DARK_PLANK, PLANK, DARK_PLANK),
     home: [0, ROOF, BEHIND],
     blown: [2, 60],
     tumbles: 8,
+    rests: 5,
   },
   {
     model: roof(PLANK, PLANK, DARK_PLANK),
     home: [9, ROOF, BEHIND],
     blown: [13, 50],
     tumbles: -12,
+    rests: 5,
   },
   {
     model: ROOF_END,
     home: [18, ROOF, BEHIND],
-    blown: [17, 42],
+    blown: [12, 42],
     tumbles: 10,
+    rests: 5,
   },
-  { model: HEARTH, home: [12, 7, BEHIND], blown: [20, 46], tumbles: 7 },
+  {
+    model: HEARTH,
+    home: [12, 7, BEHIND],
+    blown: [20, 46],
+    tumbles: 7,
+    rests: 7,
+  },
 ];
 
 const spot = (
@@ -242,6 +267,17 @@ export const BLUE_SPARKS: ParticleKind = {
   ...SPARKS,
   colors: [BLADE, EDGE, 0xc08bff],
   life: [0.35, 0.7],
+};
+
+/** What he had breathed in. */
+export const COUGH: ParticleKind = {
+  shapes: ['smoke'],
+  colors: [ASH, SOOT],
+  size: [3, 5],
+  life: [0.3, 0.45],
+  speed: [18, 30],
+  spread: 0.7,
+  gravity: 20,
 };
 
 export const SOOT_FALLING: ParticleKind = {
