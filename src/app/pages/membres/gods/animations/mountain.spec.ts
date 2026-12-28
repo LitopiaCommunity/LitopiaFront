@@ -48,7 +48,7 @@ describe('La Montagne de Kirova51', () => {
   it('réfléchit pour de bon avant la neige', () => {
     const thinks = beatOf('and-there').end - beatOf('ponders').start;
     expect(thinks).toBeGreaterThan(1.5);
-    expect(thinks).toBeLessThan(2.5);
+    expect(thinks).toBeLessThan(3);
   });
 
   it('laisse un silence avant « ayéééé »', () => {

@@ -85,6 +85,13 @@ const PONDERING: DrawnPose = {
   bend: 0.08,
   turn: -0.35,
 };
+/** He strokes it, nodding: he is really thinking. */
+const STROKING_HIS_CHIN: DrawnPose = {
+  ...PONDERING,
+  rightArm: [-1.68, 0.44],
+  head: [0.54, -0.2, 0.1],
+  bend: 0.14,
+};
 /** Then he looks for it up there, from one side to the other. */
 const LOOKING_HIGHER: DrawnPose = {
   ...PONDERING,
@@ -230,7 +237,8 @@ const TIMING: StoryTiming = {
     { name: 'crouches-again', until: 1, lasts: 0.18, hold: 0.1 },
     { name: 'second-stone', until: 1.28 },
     { name: 'gets-up-again', until: 1.42, lasts: 0.18 },
-    { name: 'ponders', until: 1.62, lasts: 0.3, hold: 0.4 },
+    { name: 'ponders', until: 1.5, lasts: 0.3, hold: 0.25 },
+    { name: 'strokes-his-chin', until: 1.62, lasts: 0.72, hold: 0.12 },
     { name: 'looks-higher', until: 1.72, lasts: 0.3, hold: 0.2 },
     { name: 'and-there', until: 1.84, lasts: 0.36, hold: 0.3 },
     { name: 'idea', until: 2.02, lasts: 0.18, hold: 0.3 },
@@ -264,6 +272,10 @@ export const MOUNTAIN: CharacterAnimation = {
     { at: 0.84, pose: onFloor(1, FOOT_UP) },
     { at: 0.9, pose: onFloor(1, FOOT_DOWN), ease: 'drop' },
     ...climb(1),
+    { at: 1.5, pose: onFloor(2, PONDERING) },
+    { at: 1.53, pose: onFloor(2, STROKING_HIS_CHIN) },
+    { at: 1.56, pose: onFloor(2, PONDERING) },
+    { at: 1.59, pose: onFloor(2, STROKING_HIS_CHIN) },
     { at: 1.62, pose: onFloor(2, PONDERING) },
     { at: 1.72, pose: onFloor(2, LOOKING_HIGHER) },
     { at: 1.84, pose: onFloor(2, LOOKING_THERE_TOO) },
