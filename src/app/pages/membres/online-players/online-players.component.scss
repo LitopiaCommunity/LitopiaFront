@@ -115,6 +115,17 @@
     overflow-wrap: anywhere;
   }
 
+  &__guest {
+    display: inline-block;
+    margin-left: 0.25rem;
+    padding: 0 0.5rem;
+    border: 1px solid currentcolor;
+    border-radius: 1rem;
+    font-size: 0.75em;
+    font-weight: 500;
+    line-height: 1.5;
+  }
+
   &__since {
     font-size: 0.8em;
     color: var(--litopia-text-soft);

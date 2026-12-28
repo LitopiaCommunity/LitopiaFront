@@ -1,4 +1,4 @@
-import { OnlinePlayersDto, PlayerStatsDto } from '../app/apis/litopia-api';
+import { OnlinePlayerDto, OnlinePlayersDto, PlayerStatsDto } from '../app/apis/litopia-api';
 
 export const ALEX_UUID = '11111111-1111-4111-8111-111111111111';
 export const STRANGER_UUID = '22222222-2222-4222-8222-222222222222';
@@ -16,8 +16,20 @@ export function onlinePlayers(
         minecraftUUID: ALEX_UUID,
         minecraftNickname: 'AlexMC',
         joinedAt: '2026-12-28T09:30:00Z',
+        guest: false,
       },
     ],
+    ...changes,
+  };
+}
+
+/** A player without an account on the site. */
+export function guestPlayer(changes: Partial<OnlinePlayerDto> = {}): OnlinePlayerDto {
+  return {
+    minecraftUUID: STRANGER_UUID,
+    minecraftNickname: 'Visiteuse',
+    joinedAt: '2026-12-28T09:45:00Z',
+    guest: true,
     ...changes,
   };
 }

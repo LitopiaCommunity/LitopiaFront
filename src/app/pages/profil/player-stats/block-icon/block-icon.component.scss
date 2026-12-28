@@ -1,0 +1,28 @@
+:host {
+  display: grid;
+  // Keeps a white or a black block visible on both themes
+  filter: drop-shadow(0 0 1px var(--litopia-outline));
+}
+
+.cube,
+.image {
+  grid-area: 1 / 1;
+  width: 100%;
+  height: 100%;
+}
+
+.cube__shade {
+  fill: rgb(0 0 0 / 20%);
+
+  &--dark {
+    fill: rgb(0 0 0 / 42%);
+  }
+}
+
+.image {
+  opacity: 0;
+
+  &--loaded {
+    opacity: 1;
+  }
+}

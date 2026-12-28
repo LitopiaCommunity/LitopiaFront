@@ -15,5 +15,9 @@ export interface OnlinePlayerDto {
     minecraftUUID: string;
     minecraftNickname: string;
     joinedAt: string;
+    /**
+     * True for a player without an account on the site. Up to one minute late after the account is created
+     */
+    guest: boolean;
 }
 

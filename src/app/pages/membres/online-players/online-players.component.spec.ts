@@ -2,8 +2,8 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import {
   ALEX_UUID,
+  guestPlayer,
   onlinePlayers,
-  STRANGER_UUID,
 } from '../../../../testing/game-data';
 import { OnlinePlayersDto, UserEntity } from '../../../apis/litopia-api';
 import { OnlinePlayersState } from '../../../game-server/online-players.service';
@@ -43,11 +43,7 @@ describe('OnlinePlayersComponent', () => {
   });
 
   it('mène au profil d’un membre, pas à celui d’un inconnu', () => {
-    const stranger = {
-      minecraftUUID: STRANGER_UUID,
-      minecraftNickname: 'Visiteuse',
-      joinedAt: '2026-12-28T09:45:00Z',
-    };
+    const stranger = guestPlayer({ guest: false });
     const players = [...onlinePlayers().players, stranger];
     showGame({ online: 2, players });
 
@@ -57,6 +53,19 @@ describe('OnlinePlayersComponent', () => {
     ]);
     expect(text()).toContain('Visiteuse');
     expect(text()).toContain('2 / 20 joueurs connectés');
+  });
+
+  it('présente un invité et mène à sa page', () => {
+    showGame({ players: [guestPlayer()] });
+    expect(text()).toContain('Visiteuse Invité');
+    const link = element.querySelector('a');
+    expect(link?.getAttribute('href')).toBe('/membres/profile/Visiteuse');
+  });
+
+  it('ne dit pas invité un membre que l’API n’a pas encore reconnu', () => {
+    const [alex] = onlinePlayers().players;
+    showGame({ players: [{ ...alex, guest: true }] });
+    expect(text()).not.toContain('Invité');
   });
 
   it('dit qu’il n’y a personne en jeu', () => {

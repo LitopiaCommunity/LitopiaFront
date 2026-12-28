@@ -10,8 +10,9 @@ interface PlayerView {
   name: string;
   head: string;
   joinedAt: string;
-  /** The name of the profile; absent for a player without an account on the site. */
+  /** The name in the address of the profile; absent for a player the site knows nothing about. */
   profile?: string;
+  isGuest: boolean;
 }
 
 /** Beyond this, the slots would be too thin to count. */
@@ -64,12 +65,16 @@ export class OnlinePlayersComponent {
   );
 
   private view(player: OnlinePlayerDto): PlayerView {
+    const member = this.profiles().get(player.minecraftUUID);
+    // Absent from the answers of an older API
+    const isGuest = !member && !!player.guest;
     return {
       uuid: player.minecraftUUID,
       name: player.minecraftNickname,
       head: getMinecraftHead(player.minecraftUUID),
       joinedAt: player.joinedAt,
-      profile: this.profiles().get(player.minecraftUUID),
+      profile: member ?? (isGuest ? player.minecraftNickname : undefined),
+      isGuest,
     };
   }
 }

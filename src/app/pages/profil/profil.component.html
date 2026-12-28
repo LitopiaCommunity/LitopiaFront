@@ -60,6 +60,47 @@
     </section>
     <app-footer></app-footer>
   </ng-container>
+  } @else if (state.status === "guest") {
+    @let guest = state.guest;
+    <section>
+      <app-page-header
+        [title]="guest.minecraftNickname"
+        [profilePicture]="getMinecraftHead(guest.minecraftUUID)"
+        [img]="'litopia-comunity'"
+        [imgAlt]="'Membres de litopia en chute libre'"
+        [compact]="true"
+      >
+      </app-page-header>
+    </section>
+    <section class="profile-container">
+      <article class="profile-recap">
+        <section class="card card-manager">
+          <img
+            class="profile-img"
+            alt="Avatar de {{ guest.minecraftNickname }}"
+            [src]="getMinecraftBody(guest.minecraftUUID)"
+          />
+          <h2 class="profile-name">{{ guest.minecraftNickname }}</h2>
+          <p class="role">{{ guestRole }}</p>
+          <p>De passage sur le serveur : cette page dure le temps de sa visite.</p>
+        </section>
+      </article>
+      <article class="candidature">
+        @if (state.isPlaying) {
+          <app-player-stats [state]="stats()"></app-player-stats>
+        } @else {
+          <section class="card guest-left" role="status">
+            <h2 class="guest-left__title">Cet invité n’est plus en jeu</h2>
+            <p>
+              Ses statistiques reviendront ici dès qu’il se reconnectera au
+              serveur.
+            </p>
+            <a routerLink="/membres">Voir qui est en jeu maintenant</a>
+          </section>
+        }
+      </article>
+    </section>
+    <app-footer></app-footer>
   } @else if (state.status === "missing") {
     <app-not-found></app-not-found>
   } @else {

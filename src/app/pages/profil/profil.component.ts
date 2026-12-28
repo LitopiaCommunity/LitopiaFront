@@ -3,12 +3,13 @@ import { HttpContext } from '@angular/common/http';
 import { Component, inject, SecurityContext, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { DomSanitizer } from '@angular/platform-browser';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import {
   catchError,
   combineLatest,
   distinctUntilChanged,
+  filter,
   map,
   Observable,
   of,
@@ -17,7 +18,8 @@ import {
   switchMap,
   tap,
 } from 'rxjs';
-import { UserEntity, UsersService } from '../../apis/litopia-api';
+import { OnlinePlayerDto, UserEntity, UsersService } from '../../apis/litopia-api';
+import { GuestService } from '../../game-server/guest.service';
 import { PlayerStatsService } from '../../game-server/player-stats.service';
 import { AuthenticationService } from '../../auth/services/authentication.service';
 import { FooterComponent } from '../../layout/footer/footer.component';
@@ -26,10 +28,13 @@ import { PageHeaderComponent } from '../../layout/page-header/page-header.compon
 import { SeoService } from '../../utils/seo.service';
 import { injectPageStatus } from '../../utils/ssr-response';
 import {
+  getMinecraftBody,
+  getMinecraftHead,
   getMnecraftFullSkin,
   getProfilePicture,
   getRole,
   getUserName,
+  GUEST_ROLE,
 } from '../../utils/user-default';
 import { FRESH_REQUEST } from './fresh-request';
 import {
@@ -39,7 +44,8 @@ import {
 
 export type ProfileState =
   | { status: 'loading' | 'missing' | 'error' }
-  | { status: 'found'; member: UserEntity };
+  | { status: 'found'; member: UserEntity }
+  | { status: 'guest'; guest: OnlinePlayerDto; isPlaying: boolean };
 
 @Component({
   selector: 'app-profil',
@@ -51,6 +57,7 @@ export type ProfileState =
     NotFoundComponent,
     PageHeaderComponent,
     PlayerStatsComponent,
+    RouterLink,
   ],
   templateUrl: './profil.component.html',
   styleUrls: ['./profil.component.scss'],
@@ -59,6 +66,7 @@ export class ProfilComponent {
   private readonly route = inject(ActivatedRoute);
   private readonly seo = inject(SeoService);
   private readonly userService = inject(UsersService);
+  private readonly guests = inject(GuestService);
   private readonly playerStats = inject(PlayerStatsService);
   private readonly sanitizer = inject(DomSanitizer);
   private readonly auth = inject(AuthenticationService);
@@ -97,26 +105,47 @@ export class ProfilComponent {
   protected readonly getProfilePicture = getProfilePicture;
   protected readonly getMnecraftFullSkin = getMnecraftFullSkin;
   protected readonly getRole = getRole;
+  protected readonly getMinecraftBody = getMinecraftBody;
+  protected readonly getMinecraftHead = getMinecraftHead;
+  protected readonly guestRole = GUEST_ROLE;
 
   /** Once logged in, a member may read more: the profile is asked again. */
   private load(nickname: string, logged: boolean): Observable<ProfileState> {
-    const options = logged
+    const request = this.readMember(nickname, logged).pipe(
+      switchMap((state) =>
+        state.status === 'missing' ? this.followGuest(nickname) : of(state),
+      ),
+      // After a login, the page already shown stays while the new answer arrives
+      filter((state) => !logged || state.status !== 'loading'),
+      tap((state) => this.describe(nickname, state)),
+    );
+
+    return logged
+      ? request
+      : request.pipe(startWith<ProfileState>({ status: 'loading' }));
+  }
+
+  private readMember(nickname: string, isFresh: boolean): Observable<ProfileState> {
+    const options = isFresh
       ? { context: new HttpContext().set(FRESH_REQUEST, true) }
       : undefined;
-    const request = this.userService
+    return this.userService
       .usersControllerGetUserByNickname(nickname, 'body', false, options)
       .pipe(
         map((member): ProfileState =>
           member ? { status: 'found', member } : { status: 'missing' },
         ),
         catchError(() => of<ProfileState>({ status: 'error' })),
-        tap((state) => this.describe(nickname, state)),
       );
+  }
 
-    // After a login, the page already shown stays while the new answer arrives
-    return logged
-      ? request
-      : request.pipe(startWith<ProfileState>({ status: 'loading' }));
+  /** A guest who is given an account gets the page of a member. */
+  private followGuest(nickname: string): Observable<ProfileState> {
+    return this.guests.watch(nickname).pipe(
+      switchMap((state) =>
+        state.status === 'member' ? this.readMember(nickname, true) : of(state),
+      ),
+    );
   }
 
   private loadStats(
@@ -132,6 +161,10 @@ export class ProfilComponent {
 
   private describe(nickname: string, state: ProfileState) {
     this.candidatureHtml.set('');
+    if (state.status === 'guest') {
+      this.describeGuest(state.guest);
+      return;
+    }
     if (state.status !== 'found') {
       // An unknown member gets the 404 page, which sets its own status and tags
       if (state.status === 'error') {
@@ -156,6 +189,15 @@ export class ProfilComponent {
     }
   }
 
+  private describeGuest({ minecraftNickname, minecraftUUID }: OnlinePlayerDto) {
+    this.seo.generateTags({
+      title: 'Litopia - ' + minecraftNickname,
+      description: `${minecraftNickname} est de passage sur le serveur Litopia`,
+      image: getMinecraftHead(minecraftUUID),
+      noindex: true, // The page only exists while the guest plays
+    });
+  }
+
   private async renderCandidature(candidature: string) {
     try {
       const { marked } = await import('marked');
@@ -171,8 +213,11 @@ export class ProfilComponent {
   }
 }
 
-/** The Minecraft account of the member: null without one, undefined without a member. */
+/** The Minecraft account shown: null for a member without one, undefined without anyone. */
 function playerOf(state: ProfileState): string | null | undefined {
+  if (state.status === 'guest') {
+    return state.isPlaying ? state.guest.minecraftUUID : undefined;
+  }
   if (state.status !== 'found') {
     return undefined;
   }

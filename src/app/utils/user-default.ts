@@ -14,9 +14,16 @@ export function getProfilePicture(user: UserEntity | undefined) {
     user?.discordAvatar ? `https://cdn.discordapp.com/avatars/${user?.discordID}/${user?.discordAvatar}.png` : 'https://cdn.discordapp.com/embed/avatars/0.png';
 }
 
-export function getMnecraftFullSkin(user: UserEntity | undefined) {
-  return user?.minecraftUser?.minecraftUUID ? `https://api.mineatar.io/body/full/${user.minecraftUser.minecraftUUID}?scale=32` : 'https://cdn.discordapp.com/embed/avatars/0.png';
+export function getMinecraftBody(uuid: string) {
+  return `https://api.mineatar.io/body/full/${uuid}?scale=32`;
 }
+
+export function getMnecraftFullSkin(user: UserEntity | undefined) {
+  return user?.minecraftUser?.minecraftUUID ? getMinecraftBody(user.minecraftUser.minecraftUUID) : 'https://cdn.discordapp.com/embed/avatars/0.png';
+}
+
+/** What a player without an account is, in place of a role. */
+export const GUEST_ROLE = '👋 Invité';
 
 export function getRole(user: UserEntity | undefined) {
   switch (user?.role){

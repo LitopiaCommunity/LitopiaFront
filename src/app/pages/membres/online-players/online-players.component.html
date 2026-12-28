@@ -72,7 +72,12 @@
 
 <ng-template #card let-player>
   <img class="player__head" [src]="player.head" alt="" />
-  <span class="player__name">{{ player.name }}</span>
+  <span class="player__name">
+    {{ player.name }}
+    @if (player.isGuest) {
+      <span class="player__guest">Invité</span>
+    }
+  </span>
   &ngsp;
   <span class="player__since">
     depuis

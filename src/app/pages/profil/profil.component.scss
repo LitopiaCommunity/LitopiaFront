@@ -16,6 +16,17 @@
   min-width: 0;
 }
 
+.guest-left {
+  max-width: none;
+  margin: 40px 0;
+
+  &__title {
+    margin: 0 0 0.75rem;
+    font-size: 1.75rem;
+    line-height: 1.3;
+  }
+}
+
 .profile-recap {
   flex: 1 0 15rem;
 }
