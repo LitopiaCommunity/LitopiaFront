@@ -8,9 +8,13 @@ import {
   BACK_TURNED,
   BOO,
   DOORSTEP,
+  ADMIRES,
   FACES_IT,
   FAR,
+  HAS_SEEN_ENOUGH,
   passerByAt,
+  SHIVERS,
+  STEPS,
   STOPS,
 } from './ixil-passer-by';
 import {
@@ -92,7 +96,7 @@ describe('La gargouille d’Ixil_', () => {
   });
 
   it('laisse le passant marcher : ses pieds ne glissent pas', () => {
-    expect(lengthOf('walks-by')).toBeGreaterThan(1.3);
+    expect(lengthOf('walks-by') / STEPS).toBeGreaterThanOrEqual(0.4);
     const feet = props.filter(({ model }) => PASSER_BY_LEG.includes(model));
     const footAt = (rank: number, moment: number) => {
       const { x, roll = 0, turn = 0 } = feet[rank].placeAt(moment)!;
@@ -114,7 +118,27 @@ describe('La gargouille d’Ixil_', () => {
   });
 
   it('laisse au passant le temps d’admirer la statue', () => {
-    expect(lengthOf('nice-statue')).toBeGreaterThanOrEqual(0.75);
+    expect(lengthOf('nice-statue')).toBeGreaterThanOrEqual(1);
+    const admiring = moments
+      .filter((one) => one > ADMIRES && one < HAS_SEEN_ENOUGH)
+      .map(passerByAt);
+    const range = (values: readonly number[]) =>
+      Math.max(...values) - Math.min(...values);
+    // Not his head alone: his body turns, and he steps back
+    expect(range(admiring.map(({ look }) => look))).toBeGreaterThan(0.9);
+    expect(range(admiring.map(({ turn }) => turn))).toBeGreaterThan(0.35);
+    expect(range(admiring.map(({ x }) => x))).toBeGreaterThan(1);
+  });
+
+  it('fait frissonner le passant, puis le laisse un instant immobile', () => {
+    const shuddering = moments.filter(
+      (one) => passerByAt(one).shudder[0] !== 0,
+    );
+    expect(shuddering.length / 60).toBeGreaterThan(0.12);
+    expect(shuddering[0]).toBeGreaterThanOrEqual(SHIVERS);
+    expect(
+      clock.beats.find(({ name }) => name === 'shivers')!.end,
+    ).toBeGreaterThan(clock.screenAt(shuddering.at(-1)!) + 0.05);
   });
 
   it('ne se laisse surprendre que dans le dos du passant', () => {

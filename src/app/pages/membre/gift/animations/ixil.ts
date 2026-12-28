@@ -41,6 +41,7 @@ import {
   SHIVERS,
   STOPS,
   TURNS_ROUND,
+  VIEWPOINT,
 } from './ixil-passer-by';
 import {
   CHUNK,
@@ -79,7 +80,7 @@ const LAUGH_STEP = 0.12;
 const LAUGHED = LAUGHS + 0.12 + 9 * LAUGH_STEP;
 const PERCHED_AGAIN = LAUGHED + 0.3;
 const WINKS = PERCHED_AGAIN + 0.16;
-const LEAVES = WINKS + 0.04;
+const LEAVES = WINKS + 0.14;
 const LANDS = LEAVES + 0.3;
 const SECONDS = LANDS + 0.35;
 
@@ -92,8 +93,8 @@ const TIMING: StoryTiming = {
     { name: 'just-a-statue', until: ARRIVES },
     { name: 'walks-by', until: STOPS },
     { name: 'looks-up', until: ADMIRES },
-    // One horn, then the other: he takes his time
-    { name: 'nice-statue', until: HAS_SEEN_ENOUGH, lasts: 0.85 },
+    // One horn, a step back, the other horn, a nod: he takes his time
+    { name: 'nice-statue', until: HAS_SEEN_ENOUGH },
     { name: 'moves-on', until: BACK_TURNED },
     { name: 'eyes-on-him', until: EYES_ON_HIM },
     { name: 'none-the-wiser', until: SHIVERS - 0.14 },
@@ -106,7 +107,7 @@ const TIMING: StoryTiming = {
     { name: 'scared-stiff', until: FLEES },
     { name: 'runs-away', until: WATCHES, hold: 0.3 },
     { name: 'laughs', until: LAUGHED },
-    { name: 'back-to-work', until: WINKS, hold: 0.5 },
+    { name: 'back-to-work', until: WINKS, hold: 0.4 },
     { name: 'leaves', until: LANDS },
   ],
 };
@@ -233,7 +234,17 @@ const FRAMES: readonly Keyframe[] = [
   { at: PERCHED_AGAIN - 0.12, pose: { ...GARGOYLE, y: LEDGE + 3 } },
   { at: PERCHED_AGAIN, pose: GARGOYLE, ease: 'drop' },
   { at: WINKS, pose: WINKING, ease: 'snap' },
-  { at: LEAVES, pose: { ...WINKING, bend: 0.75 } },
+  {
+    at: LEAVES,
+    pose: {
+      ...WINKING,
+      bend: 0.9,
+      rightArm: [0.6, -0.6],
+      leftArm: [0.6, 0.6],
+      head: [-0.75, 0, 0],
+    },
+    ease: 'snap',
+  },
   {
     at: LEAVES + 0.12,
     pose: {
@@ -346,13 +357,12 @@ const chunks: PropTrack[] = PIECES.map(({ from, speed }, rank) => ({
   },
 }));
 
-/** One « HA » at a time, each one beside the last. */
+/** One « HA » at a time, each one beside the last. All are gone when he is serious again. */
 const HAS: readonly Point[] = [
   [-10, 40, 2],
   [-21, 41, 2],
   [-11, 39, 2],
   [-22, 40, 2],
-  [-10, 40, 2],
 ];
 
 const HIP = 2;
@@ -413,7 +423,7 @@ export const STORY: CharacterStory = {
         at: SHIVERS,
         kind: WONDER,
         count: 1,
-        from: [DOORSTEP + 1, 19, 9],
+        from: [VIEWPOINT + 1, 19, 9],
         width: 0,
       },
       { at: BOO, kind: RUBBLE, count: 20, from: [0, 22, -6], width: 14 },

@@ -1,5 +1,5 @@
 import { progress } from '../../../../characters/animation/keyframes';
-import { mix } from '../../../../characters/animation/pose';
+import { clamp, mix } from '../../../../characters/animation/pose';
 import type {
   PropPlace,
   PropTrack,
@@ -17,19 +17,26 @@ import {
 
 /** In the seconds of the drawing. He comes in once all is made of stone. */
 export const ARRIVES = 1.12;
-export const STOPS = 2.62;
-/** He looks up at the statue, then turns his back on it. */
-export const ADMIRES = 2.82;
-export const HAS_SEEN_ENOUGH = 3.24;
-export const BACK_TURNED = 3.44;
+/** Someone who takes a walk, not someone in a hurry. */
+export const STEPS = 5;
+export const STOPS = ARRIVES + STEPS * 0.42;
+/** He looks up at the statue: one horn, a step back, the other horn, a nod. Then he turns his back on it. */
+export const ADMIRES = STOPS + 0.2;
+const STEPS_BACK = ADMIRES + 0.48;
+const FURTHER_BACK = STEPS_BACK + 0.22;
+const APPROVES = FURTHER_BACK + 0.48;
+export const HAS_SEEN_ENOUGH = APPROVES + 0.26;
+export const BACK_TURNED = HAS_SEEN_ENOUGH + 0.2;
 /** Something is looking at him: he feels it before he dares to turn round. */
-export const SHIVERS = 4.1;
-export const TURNS_ROUND = 4.42;
-export const FACES_IT = 4.56;
-/** One step closer, his nose up: nothing moves. */
-const COMES_CLOSER = 4.96;
-export const LEANS_IN = 5.36;
-export const BOO = 5.86;
+export const SHIVERS = BACK_TURNED + 0.66;
+const SHIVERED = SHIVERS + 0.2;
+export const TURNS_ROUND = SHIVERS + 0.32;
+export const FACES_IT = TURNS_ROUND + 0.14;
+/** Two careful steps closer, his nose up: nothing moves. */
+const COMES_CLOSER = FACES_IT + 0.4;
+const CLOSE = COMES_CLOSER + 0.46;
+export const LEANS_IN = CLOSE + 0.12;
+export const BOO = LEANS_IN + 0.5;
 /** Up in the air, then his legs run before he does. */
 const JUMPS = BOO + 0.05;
 export const FALLS_BACK = BOO + 0.42;
@@ -39,8 +46,10 @@ export const GONE = BOO + 1.36;
 
 export const DOORSTEP = 22;
 export const FAR = 43;
+/** Where he stands once he has stepped back. */
+export const VIEWPOINT = DOORSTEP + 1.5;
 const NOSE_TO_NOSE = 19;
-const STEPS = 4;
+const CAREFUL_STEPS = 2;
 const STEP_LENGTH = (FAR - DOORSTEP) / STEPS;
 const HALF_HIPS = 1.4;
 
@@ -64,18 +73,24 @@ interface Walker {
   stride: number;
   /** Which foot is in the air, and how high. */
   raised: readonly [right: number, left: number];
+  /** His shoulders only, sideways then upwards: his feet stay where they are. */
+  shudder: readonly [x: number, y: number];
 }
 
 /** A foot stays where it is put down: the angle of the legs comes from the distance, never from the time. */
 function gait(
   steps: number,
   stepLength: number,
+  lastStep: number,
 ): Pick<Walker, 'stride' | 'raised'> {
   const phase = steps + 0.5;
   const part = phase % 1;
   const isOnRight = Math.floor(phase) % 2 === 0;
   const ahead = Math.asin((stepLength * (0.5 - part)) / LEG_LENGTH);
-  const up = Math.sin(part * Math.PI) * 0.9 * Math.min(1, steps * 4);
+  const up =
+    Math.sin(part * Math.PI) *
+    0.9 *
+    clamp(Math.min(steps, lastStep - steps) * 4, 0, 1);
   return {
     stride: isOnRight ? ahead : -ahead,
     raised: isOnRight ? [0, up] : [up, 0],
@@ -88,13 +103,24 @@ const STANDING = { stride: 0, raised: [0, 0] } as const;
 const stepsAt = (seconds: number) =>
   STEPS * progress(seconds, ARRIVES, STOPS, 'linear');
 
+const stepsBackAt = (seconds: number) =>
+  progress(seconds, STEPS_BACK, FURTHER_BACK);
+
+const closerAt = (seconds: number) => progress(seconds, COMES_CLOSER, CLOSE);
+
 function legsAt(seconds: number): Pick<Walker, 'stride' | 'raised'> {
   if (seconds < STOPS) {
-    return gait(stepsAt(seconds), STEP_LENGTH);
+    return gait(stepsAt(seconds), STEP_LENGTH, STEPS);
   }
-  if (seconds > COMES_CLOSER && seconds < LEANS_IN) {
-    const closer = progress(seconds, COMES_CLOSER, LEANS_IN - 0.12);
-    return closer < 1 ? gait(closer, DOORSTEP - NOSE_TO_NOSE) : STANDING;
+  if (seconds > STEPS_BACK && seconds < FURTHER_BACK) {
+    return gait(1 - stepsBackAt(seconds), VIEWPOINT - DOORSTEP, 1);
+  }
+  if (seconds > COMES_CLOSER && seconds < CLOSE) {
+    return gait(
+      CAREFUL_STEPS * closerAt(seconds),
+      (VIEWPOINT - NOSE_TO_NOSE) / CAREFUL_STEPS,
+      CAREFUL_STEPS,
+    );
   }
   if (seconds > JUMPS && seconds < FALLS_BACK) {
     return { ...STANDING, stride: Math.sin((seconds - JUMPS) * 40) * 0.8 };
@@ -105,9 +131,10 @@ function legsAt(seconds: number): Pick<Walker, 'stride' | 'raised'> {
 }
 
 export function passerByAt(seconds: number): Walker {
-  const closer = progress(seconds, COMES_CLOSER, LEANS_IN - 0.12);
   const fleeing = progress(seconds, FLEES, GONE, 'linear');
-  const arriving = mix(FAR, DOORSTEP, stepsAt(seconds) / STEPS);
+  const arriving =
+    mix(FAR, DOORSTEP, stepsAt(seconds) / STEPS) +
+    (VIEWPOINT - DOORSTEP) * stepsBackAt(seconds);
   const between = (from: number, to: number, ease?: 'snap' | 'linear') =>
     progress(seconds, from, to, ease);
   const admires =
@@ -115,6 +142,10 @@ export function passerByAt(seconds: number): Walker {
   /** His head goes there, and comes back. */
   const glance = (from: number, to: number) =>
     between(from, from + 0.13) - between(to - 0.13, to);
+  /** One horn, then the other: his whole body follows his eyes. */
+  const horns =
+    glance(ADMIRES - 0.08, STEPS_BACK + 0.04) -
+    glance(FURTHER_BACK - 0.06, APPROVES + 0.04);
   const shivers = between(SHIVERS - 0.14, SHIVERS);
   const facesIt = between(TURNS_ROUND, FACES_IT, 'snap');
   const jumps = between(JUMPS, FALLS_BACK - 0.04, 'linear');
@@ -127,7 +158,7 @@ export function passerByAt(seconds: number): Walker {
   return {
     ...legsAt(seconds),
     x:
-      mix(mix(arriving, NOSE_TO_NOSE, closer), FAR, fleeing) +
+      mix(mix(arriving, NOSE_TO_NOSE, closerAt(seconds)), FAR, fleeing) +
       shakes +
       // Backwards, away from the monster
       3 * jumps * (1 - fleeing),
@@ -138,6 +169,7 @@ export function passerByAt(seconds: number): Walker {
     turn:
       TO_THE_DOOR +
       (TO_THE_STATUE - TO_THE_DOOR) * between(STOPS, ADMIRES) +
+      0.22 * horns +
       (TO_THE_VISITOR - TO_THE_STATUE) * between(HAS_SEEN_ENOUGH, BACK_TURNED) +
       (TO_THE_STATUE - TO_THE_VISITOR) * facesIt +
       (TURN + TO_THE_VISITOR - TO_THE_STATUE) * jumps +
@@ -151,16 +183,22 @@ export function passerByAt(seconds: number): Walker {
       0.35 * runs,
     // Someone who walks by: a look at the visitor on his way, then another one at the street, as if nothing was wrong
     look:
-      0.7 * glance(1.55, 2.35) +
+      0.7 * glance(ARRIVES + 0.55, ARRIVES + 1.5) +
       0.55 * glance(BACK_TURNED + 0.1, SHIVERS - 0.14) -
       0.75 * shivers * (1 - facesIt) +
-      // One horn, then the other
-      0.3 * glance(ADMIRES - 0.05, ADMIRES + 0.25) -
-      0.25 * glance(ADMIRES + 0.15, HAS_SEEN_ENOUGH) +
+      0.52 * horns +
       0.4 * glance(FACES_IT, FACES_IT + 0.26) -
       0.3 * glance(FACES_IT + 0.16, COMES_CLOSER),
     nod:
-      -0.5 * admires - 0.75 * leans - 0.3 * facesIt * (1 - leans) * (1 - jumps),
+      -0.5 * admires +
+      // « Not bad »
+      0.45 * arc(seconds, APPROVES, HAS_SEEN_ENOUGH) -
+      0.75 * leans -
+      0.3 * facesIt * (1 - leans) * (1 - jumps),
+    shudder:
+      seconds > SHIVERS && seconds < SHIVERED
+        ? [Math.sin((seconds - SHIVERS) * 75) * 0.4, 0.5]
+        : [0, 0],
   };
 }
 
@@ -171,7 +209,7 @@ const sizeAt = (seconds: number) =>
 
 const DEPTH = 9;
 
-function bodyAt(seconds: number): PropPlace {
+function hipsAt(seconds: number): PropPlace {
   const { x, lift, turn, lean, stride } = passerByAt(seconds);
   const size = sizeAt(seconds);
   return {
@@ -182,6 +220,12 @@ function bodyAt(seconds: number): PropPlace {
     roll: lean,
     size,
   };
+}
+
+function bodyAt(seconds: number): PropPlace {
+  const { shudder } = passerByAt(seconds);
+  const hips = hipsAt(seconds);
+  return { ...hips, x: hips.x + shudder[0], y: hips.y + shudder[1] };
 }
 
 function headAt(seconds: number): PropPlace {
@@ -200,7 +244,7 @@ function headAt(seconds: number): PropPlace {
 
 function legAt(seconds: number, side: 1 | -1): PropPlace {
   const { turn, stride, raised } = passerByAt(seconds);
-  const { x, y, z, size = 1 } = bodyAt(seconds);
+  const { x, y, z, size = 1 } = hipsAt(seconds);
   // Seen from the front, his right side is on the left of the screen
   const isRight = side === -1;
   return {
