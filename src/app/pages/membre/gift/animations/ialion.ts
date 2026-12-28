@@ -9,6 +9,7 @@ import type {
   PropPlace,
   PropTrack,
 } from '../../../../characters/animation/story';
+import type { StoryTiming } from '../../../../characters/animation/story-clock';
 import { CROUCHED } from '../../../../characters/animation/toolbox/poses';
 import {
   arc,
@@ -40,21 +41,51 @@ import {
 
 const LANDED = 0.28;
 const WHO = 0.54;
+/** Its mouth is ajar, one sees its teeth: he does not. */
+const AJAR = 0.76;
 const OPENED = 0.92;
+const OPEN_WIDE = 1.02;
+/** He has seen it, a blink before he understands. */
+const SEEN = 1.09;
+/** He jumps back; the tongue has peeked out, and waits. */
+const FRIGHT = 1.16;
 const CAUGHT = 1.24;
+/** He pulls, it drags him back, he pulls again. */
+const DRAGGED = 1.29;
+const PULLED = 1.34;
 const IN_MOUTH = 1.54;
+/** Three good bites. */
+const CHOMPS = 3;
+const CHEWED = 1.81;
 const GULP = 1.9;
 const INNOCENT = 1.98;
+const LEFT_SEEN = 2.08;
+const RIGHT_SEEN = 2.26;
 /** Its belly swells once, a hiccup, then once more: the burp takes its time. */
 const SWELLS = 2.32;
 const HICCUP = 2.45;
+/** Full to the brim: from there, it only shakes, more and more. */
+const FULL = 2.64;
 const BURP = 2.7;
+/** Its second breath: « BUUR-RP ». */
+const BURP_AGAIN = 3.04;
 const BURPED = 3.2;
+/** All is quiet again, but the word is still there. */
+const SHUT = 3.24;
 /** Miam: it licks its lips, then stays there a moment, mouth shut, very pleased with itself. */
-const LICK = 3.27;
-const LICKED = 3.53;
+const LICK = 3.3;
+const LICKED = 3.54;
+/** It draws back, before it spits. */
+const WOUND_UP = 3.63;
 const SPAT = 3.72;
-const BACK = 3.98;
+const SPAT_OUT = SPAT + 0.08;
+const BACK = 3.94;
+/** He has slid back from where he fell. */
+const SETTLED = 3.98;
+/** Only then, its mouth claps shut. */
+const CLAPS = 4;
+const DIZZIED = 4.07;
+const ACCUSED = 4.19;
 const GONE = 4.42;
 const SECONDS = 4.5;
 
@@ -101,15 +132,37 @@ const FROZEN: DrawnPose = {
   leftArm: [0.05, 0.3],
   head: [0, 0.2, 0],
 };
+/** Do not move… only the head goes to see. */
+const PEEKING: DrawnPose = { ...FROZEN, head: [-0.2, 1.05, 0] };
+/** That is a mouth! */
+const FRIGHTENED: DrawnPose = {
+  ...HIS,
+  bend: -0.18,
+  rightArm: [-0.35, -1.15],
+  leftArm: [-0.35, 1.15],
+  rightLeg: [-0.15, -0.3],
+  leftLeg: [0.3, 0.3],
+  head: [-0.25, 0.95, 0.1],
+};
+/** All his weight on the other side. */
 const GRABBED: DrawnPose = {
   ...HIS,
-  x: -10,
-  lean: 0.16,
+  x: -8.5,
+  lean: 0.28,
   rightArm: [-0.4, -2.2],
   leftArm: [-0.4, 2.2],
   rightLeg: [-0.4, -0.3],
   leftLeg: [0.4, 0.3],
   head: [-0.3, 0, 0],
+};
+/** His feet slide, his legs run on the spot. */
+const DRAGGED_BACK: DrawnPose = {
+  ...GRABBED,
+  x: -7,
+  lean: 0.04,
+  rightLeg: GRABBED.leftLeg,
+  leftLeg: GRABBED.rightLeg,
+  head: [-0.1, 0, -0.2],
 };
 /** Above the lower teeth, before he goes down between them. */
 const FLYING: DrawnPose = {
@@ -167,17 +220,55 @@ const ACCUSING: DrawnPose = {
   bend: -0.08,
 };
 
-/** His legs beat the air, faster than the eye would like. */
-const KICKING: Keyframe[] = Array.from({ length: 4 }, (_, rank) => {
-  const isApart = rank % 2 === 0;
+/** Its bites: 1 the mouth opens a little, -1 it closes on him. */
+function biteAt(seconds: number): number {
+  const chewed = progress(seconds, IN_MOUTH + 0.08, CHEWED, 'linear');
+  return Math.sin(chewed * CHOMPS * 2 * Math.PI);
+}
+
+const KICKS = 3;
+const KICKING_STEPS = 18;
+/** His legs beat the air, faster than the eye would like, and each bite shakes him. */
+const KICKING: Keyframe[] = Array.from(
+  { length: KICKING_STEPS + 1 },
+  (_, rank) => {
+    const part = rank / KICKING_STEPS;
+    const at = mix(IN_MOUTH, CHEWED, part);
+    const apart = 0.5 + 0.5 * Math.cos(part * KICKS * 2 * Math.PI);
+    const bite = biteAt(at);
+    return {
+      at,
+      ease: rank === 0 ? 'snap' : 'linear',
+      pose: {
+        ...SWALLOWED,
+        x: SWALLOWED.x! + 1.8 * part,
+        y: SWALLOWED.y! - 0.55 * bite,
+        lean: SWALLOWED.lean! + 0.1 * bite,
+        rightLeg: [mix(-0.4, 0.4, apart), mix(0.1, -0.75, apart)],
+        leftLeg: [mix(0.4, -0.4, apart), mix(-0.15, 0.5, apart)],
+      },
+    };
+  },
+);
+
+/** He falls a little too far, then slides back to his place. */
+const FALLEN_X = HIS.x - 2;
+const FLIGHT_STEPS = 6;
+/** Shot out flat, the air slows him down while he falls faster and faster: nothing stops him before the ground. */
+const FLIGHT: Keyframe[] = Array.from({ length: FLIGHT_STEPS }, (_, rank) => {
+  const part = (rank + 1) / (FLIGHT_STEPS + 1);
+  const thrown = 1 - (1 - part) ** 3.5;
   return {
-    at: IN_MOUTH + rank * 0.09,
+    at: mix(SPAT_OUT, BACK, part),
     pose: {
-      ...SWALLOWED,
-      x: SWALLOWED.x! + rank * 0.6,
-      rightLeg: isApart ? [0.4, -0.75] : [-0.4, 0.1],
-      leftLeg: isApart ? [-0.4, 0.5] : [0.4, -0.15],
+      ...SPITTED,
+      x: mix(SPITTED.x!, FALLEN_X, thrown),
+      y: SPITTED.y! * (1 - part ** 1.8),
+      z: mix(SPITTED.z!, HIS.z, thrown),
+      size: mix(SPITTED.size!, 1, Math.min(1, 1.5 * part)),
+      lean: SPITTED.lean! * (1 - part),
     },
+    ease: 'linear',
   };
 });
 
@@ -190,28 +281,33 @@ const FRAMES: Keyframe[] = [
   { at: 0.46, pose: { ...STARING, bend: 0.2, head: [-0.2, 0.55, -0.1] } },
   { at: WHO, pose: { ...SHRUGGING, y: 2.5 }, ease: 'snap' },
   { at: 0.64, pose: SHRUGGING, ease: 'drop' },
-  { at: OPENED - 0.08, pose: { ...SHRUGGING, head: [-0.05, 0, 0.2] } },
-  { at: OPENED, pose: { ...FROZEN, y: 1.5 }, ease: 'snap' },
-  { at: 1.02, pose: FROZEN },
-  { at: CAUGHT - 0.08, pose: { ...FROZEN, head: [-0.2, 1.05, 0] } },
-  { at: CAUGHT, pose: GRABBED, ease: 'snap' },
-  { at: 1.33, pose: { ...GRABBED, lean: 0.22, x: -12.5 } },
-  { at: 1.44, pose: FLYING, ease: 'linear' },
+  { at: AJAR, pose: { ...SHRUGGING, head: [-0.05, 0, 0.2] } },
+  { at: OPENED - 0.06, pose: { ...SHRUGGING, head: [-0.05, 0, 0.2] } },
+  { at: OPENED, pose: { ...FROZEN, y: 2.5 }, ease: 'snap' },
+  { at: 1, pose: FROZEN, ease: 'drop' },
+  { at: OPEN_WIDE, pose: FROZEN },
+  { at: SEEN, pose: PEEKING, ease: 'snap' },
+  { at: 1.12, pose: { ...FRIGHTENED, y: 3 }, ease: 'snap' },
+  { at: FRIGHT, pose: FRIGHTENED, ease: 'drop' },
+  { at: CAUGHT - 0.02, pose: FRIGHTENED },
+  { at: CAUGHT + 0.02, pose: GRABBED, ease: 'snap' },
+  { at: DRAGGED, pose: DRAGGED_BACK },
+  { at: DRAGGED + 0.025, pose: GRABBED },
+  { at: PULLED, pose: { ...DRAGGED_BACK, lean: 0.14, x: -8.5 } },
+  { at: 1.44, pose: FLYING, ease: 'drop' },
   ...KICKING,
   { at: GULP, pose: EATEN, ease: 'drop' },
   { at: SPAT - 0.03, pose: EATEN },
   { at: SPAT, pose: IN_THROAT, ease: 'linear' },
-  { at: SPAT + 0.1, pose: SPITTED, ease: 'linear' },
-  {
-    at: SPAT + 0.24,
-    pose: { ...SPITTED, x: -7, y: 18, size: 1, lean: -0.4 },
-    ease: 'linear',
-  },
-  { at: BACK, pose: { ...CROUCHED, ...HIS }, ease: 'drop' },
-  { at: 4.04, pose: { ...DIZZY, y: 1 } },
-  { at: 4.1, pose: { ...DIZZY, lean: -0.1, head: [0.1, 0, -0.35] } },
-  { at: 4.17, pose: { ...ACCUSING, y: 1.5 }, ease: 'snap' },
-  { at: 4.3, pose: ACCUSING },
+  { at: SPAT_OUT, pose: SPITTED, ease: 'linear' },
+  ...FLIGHT,
+  { at: BACK, pose: { ...CROUCHED, ...HIS, x: FALLEN_X }, ease: 'linear' },
+  { at: SETTLED, pose: { ...CROUCHED, ...HIS, bend: 0.35 } },
+  { at: 4.01, pose: { ...DIZZY, y: 1 } },
+  { at: 4.04, pose: { ...DIZZY, lean: -0.1, head: [0.1, 0, -0.35] } },
+  { at: DIZZIED, pose: { ...DIZZY, bend: 0.2, head: [0.25, 0, 0.2] } },
+  { at: 4.13, pose: { ...ACCUSING, y: 2.5 }, ease: 'snap' },
+  { at: ACCUSED, pose: ACCUSING, ease: 'drop' },
   { at: SECONDS, pose: { ...ACCUSING, x: -8 } },
 ];
 
@@ -223,32 +319,48 @@ function burpAt(seconds: number): number {
   );
 }
 
+/** 1 when the burp starts again. */
+function againAt(seconds: number): number {
+  return pulse(seconds, BURP_AGAIN, 0.05);
+}
+
 /** How wide its belly is open: 0 shut, 1 as wide as it can. */
-function gapeAt(seconds: number): number {
-  const creep = 0.08 * progress(seconds, 0.72, 0.82);
-  const wide = 0.92 * progress(seconds, OPENED - 0.1, OPENED + 0.06, 'snap');
+function gapeAt(seconds: number, onScreen = seconds): number {
+  const creep = 0.22 * progress(seconds, 0.64, AJAR);
+  const wide = 0.78 * progress(seconds, OPENED - 0.1, OPENED + 0.06, 'snap');
   const onHim = 0.36 * progress(seconds, IN_MOUTH - 0.02, IN_MOUTH + 0.08);
-  const munch = 0.1 * Math.sin((seconds - IN_MOUTH) * 31);
-  const isMunching = seconds > IN_MOUTH + 0.08 && seconds < GULP - 0.06;
+  const munch = 0.13 * biteAt(seconds);
+  // Wide open, it is hungry: it never quite stays still
+  const panting =
+    0.03 *
+    (progress(seconds, OPENED + 0.06, OPEN_WIDE) -
+      progress(seconds, CAUGHT, PULLED)) *
+    Math.sin(onScreen * 10);
+  const gasp = 0.16 * pulse(seconds, GULP - 0.07, 0.05);
   const shut = 0.64 * progress(seconds, GULP - 0.06, GULP + 0.04, 'drop');
   const hiccup = 0.1 * pulse(seconds, HICCUP + 0.03, 0.06);
   const burp =
     burpAt(seconds) *
     (0.55 +
-      0.25 * pulse(seconds, BURP + 0.08, 0.1) +
-      0.05 * Math.sin(seconds * 75));
+      0.38 * pulse(seconds, BURP + 0.08, 0.1) -
+      // It is nearly out of breath, then finds some more
+      0.2 * pulse(seconds, BURP_AGAIN - 0.07, 0.05) +
+      0.3 * againAt(seconds) +
+      0.05 * Math.sin(onScreen * 75));
   const lick =
     0.13 *
     (progress(seconds, LICK - 0.06, LICK) -
       progress(seconds, LICKED - 0.04, LICKED + 0.02));
   const spit =
     progress(seconds, SPAT - 0.08, SPAT + 0.04, 'snap') -
-    progress(seconds, SPAT + 0.24, SPAT + 0.36, 'drop');
+    progress(seconds, CLAPS, CLAPS + 0.015, 'drop');
   return (
     creep +
     wide -
     onHim +
-    (isMunching ? munch : 0) -
+    panting +
+    munch +
+    gasp -
     shut +
     hiccup +
     burp +
@@ -261,49 +373,82 @@ function gapeAt(seconds: number): number {
 function swollenAt(seconds: number): number {
   return (
     0.5 * progress(seconds, SWELLS, HICCUP - 0.02, 'snap') +
-    0.5 * progress(seconds, HICCUP + 0.08, BURP - 0.06, 'snap') -
-    progress(seconds, BURP - 0.02, BURP + 0.1)
+    0.5 * progress(seconds, HICCUP + 0.08, FULL, 'snap') -
+    progress(seconds, BURP - 0.03, BURP + 0.03)
   );
 }
 
 /** It swells with its mouth, and gets squashed when it lands or swallows. */
-function statueAt(seconds: number): Required<Omit<PropPlace, 'shade'>> {
+function statueAt(
+  seconds: number,
+  onScreen = seconds,
+): Required<Omit<PropPlace, 'shade'>> {
   const wide = progress(seconds, OPENED - 0.1, OPENED + 0.06, 'snap');
   const calm = progress(seconds, GULP, GULP + 0.12);
   const squashed =
     pulse(seconds, LANDED + 0.03, 0.09) +
     pulse(seconds, GULP + 0.06, 0.09) +
-    0.8 * pulse(seconds, BURPED + 0.03, 0.1);
+    0.8 * pulse(seconds, BURPED - 0.02, 0.05) +
+    0.5 * pulse(seconds, CLAPS + 0.02, 0.02) +
+    // Each time, it draws itself in before it bursts open
+    pulse(seconds, OPENED - 0.12, 0.05) +
+    0.7 *
+      (progress(seconds, BURP - 0.1, BURP - 0.05) -
+        progress(seconds, BURP - 0.02, BURP + 0.04)) +
+    1.2 * windUpAt(seconds);
+  // It can hardly hold it in, and less and less
+  const straining =
+    0.25 * progress(seconds, BURP - 0.12, FULL) +
+    0.75 * progress(seconds, FULL, BURP - 0.04, 'linear') -
+    progress(seconds, BURP - 0.02, BURP);
   const burp = burpAt(seconds);
   const pleased =
     progress(seconds, LICK, LICKED) - progress(seconds, SPAT - 0.08, SPAT);
+  // It throws its whole weight behind him, then stands up again
+  const spitting =
+    progress(seconds, SPAT - 0.04, SPAT_OUT) -
+    progress(seconds, SPAT_OUT + 0.04, CLAPS);
   return {
-    x: PLACE.x + burp * 0.9 * Math.sin(seconds * 88),
+    x:
+      PLACE.x +
+      burp * 0.9 * Math.sin(onScreen * 88) +
+      straining * 1.1 * Math.sin(onScreen * 70),
     y:
       4 * arc(seconds, 0.05, LANDED) +
       3 * arc(seconds, GULP, GULP + 0.16) +
-      3.5 * arc(seconds, HICCUP, HICCUP + 0.13),
+      4.5 * arc(seconds, HICCUP, HICCUP + 0.13),
     z: PLACE.z,
     turn: PLACE.turn + 0.45 * lookAround(seconds),
     roll: 0,
     spin:
       0.1 * lookAround(seconds) +
-      0.05 * burp * Math.sin(seconds * 61) +
-      0.12 * pleased,
+      0.05 * burp * Math.sin(onScreen * 61) +
+      0.12 * pleased -
+      0.2 * windUpAt(seconds) +
+      0.12 * spitting,
     size:
       sizeBetween(seconds, 0, GONE) *
       (0.95 +
         0.06 * wide * (1 - calm) +
-        0.04 * swollenAt(seconds) -
+        0.04 * swollenAt(seconds) +
+        0.05 * againAt(seconds) -
         0.07 * squashed),
   };
+}
+
+/** Something comes back up: it shrinks and leans the other way, then lets go. */
+function windUpAt(seconds: number): number {
+  return (
+    progress(seconds, WOUND_UP - 0.07, WOUND_UP) -
+    progress(seconds, SPAT - 0.08, SPAT - 0.02)
+  );
 }
 
 /** « qui ? moi ? »: -1 to the left of the screen, 1 to the right. */
 function lookAround(seconds: number): number {
   return (
-    -progress(seconds, INNOCENT, INNOCENT + 0.1) +
-    2 * progress(seconds, INNOCENT + 0.18, INNOCENT + 0.28) -
+    -progress(seconds, INNOCENT, LEFT_SEEN, 'snap') +
+    2 * progress(seconds, INNOCENT + 0.18, RIGHT_SEEN, 'snap') -
     progress(seconds, SWELLS - 0.06, SWELLS + 0.04)
   );
 }
@@ -312,9 +457,9 @@ function lookAround(seconds: number): number {
 function onStatue(
   seconds: number,
   { x = 0, up, front }: { x?: number; up: number; front: number },
-  roll = 0,
+  { roll = 0, onScreen = seconds }: { roll?: number; onScreen?: number } = {},
 ): PropPlace {
-  const statue = statueAt(seconds);
+  const statue = statueAt(seconds, onScreen);
   const { turn, spin, size } = statue;
   const right = (x * Math.cos(spin) - up * Math.sin(spin)) * size;
   return {
@@ -342,7 +487,7 @@ function lickAt(seconds: number): PropPlace | null {
   });
 }
 
-const TONGUE_OUT = OPENED + 0.14;
+const TONGUE_OUT = OPEN_WIDE + 0.04;
 
 /** The middle of his belly, wherever he flies. */
 function waistAt(seconds: number) {
@@ -361,18 +506,26 @@ const RINGS = 11;
 /** From its throat to his belly: it whips out in a curve, then pulls straight. */
 function ringAt(rank: number): PropTrack['placeAt'] {
   const part = rank / (RINGS - 1);
-  return (seconds) => {
+  return (seconds, onScreen = seconds) => {
     if (seconds < TONGUE_OUT || seconds > IN_MOUTH + 0.04) {
       return null;
     }
-    const reach = progress(seconds, TONGUE_OUT, CAUGHT, 'drop') * part;
+    const lash = progress(seconds, FRIGHT, CAUGHT, 'drop');
+    const peek = 0.45 * progress(seconds, TONGUE_OUT, FRIGHT - 0.02);
+    const reach = mix(peek, 1, lash) * part;
+    const wriggle = part * (1 - lash) * Math.sin(onScreen * 14 - 3 * part);
     const waist = waistAt(seconds);
-    const slack = 1 - progress(seconds, CAUGHT, CAUGHT + 0.1);
+    // Tight each time he pulls
+    const slack =
+      1 -
+      progress(seconds, CAUGHT, CAUGHT + 0.02) +
+      0.8 * pulse(seconds, DRAGGED, 0.025);
     return {
       x: mix(PLACE.x, waist.x, reach),
       y:
         mix(14, waist.y, reach) +
-        Math.sin(reach * Math.PI) * (7 + 6 * slack) +
+        Math.sin(reach * Math.PI) * (3 + 10 * slack) +
+        1.5 * wriggle +
         0.4 * (rank % 2),
       z: mix(PLACE.z, waist.z, reach),
       turn: PLACE.turn,
@@ -382,15 +535,16 @@ function ringAt(rank: number): PropTrack['placeAt'] {
 }
 
 /** Round as a balloon, then flat at once when the air comes out. */
-function bellyAt(seconds: number): PropPlace | null {
+function bellyAt(seconds: number, onScreen?: number): PropPlace | null {
   const swollen = swollenAt(seconds);
   if (swollen < 0.02) {
     return null;
   }
-  const place = onStatue(seconds, {
-    up: BELLY.from + BELLY.height / 2,
-    front: 0,
-  });
+  const place = onStatue(
+    seconds,
+    { up: BELLY.from + BELLY.height / 2, front: 0 },
+    { onScreen },
+  );
   return { ...place, size: place.size! * (0.75 + 0.55 * swollen) };
 }
 
@@ -407,7 +561,7 @@ function letterAt(rank: number): PropTrack['placeAt'] {
     x: WORD_MIDDLE.x + (rank - (BURP_LETTERS.length - 1) / 2) * LETTER_STEP,
     y: WORD_MIDDLE.y + (rank % 2 === 0 ? 1.4 : -1.4),
   };
-  return (seconds) => {
+  return (seconds, onScreen = seconds) => {
     if (seconds < from || seconds > WORD_GONE) {
       return null;
     }
@@ -418,14 +572,14 @@ function letterAt(rank: number): PropTrack['placeAt'] {
       y:
         mix(MOUTH.y, place.y, out) +
         5 * arc(seconds, from, from + 0.14) +
-        shaking * 0.9 * Math.sin(seconds * 70 + rank * 2) +
-        4 * progress(seconds, BURPED, WORD_GONE),
+        shaking * 0.9 * Math.sin(onScreen * 70 + rank * 2) +
+        4 * progress(seconds, SHUT, WORD_GONE),
       z: mix(MOUTH.z, WORD_MIDDLE.z, out),
       spin:
         0.12 * (rank % 2 === 0 ? 1 : -1) +
-        0.06 * shaking * Math.sin(seconds * 64 + rank),
+        0.06 * shaking * Math.sin(onScreen * 64 + rank),
       size:
-        mix(0.3, 0.8, out) *
+        (mix(0.3, 0.8, out) + 0.08 * againAt(seconds)) *
         (1 - progress(seconds, WORD_GONE - 0.14, WORD_GONE)),
     };
   };
@@ -448,16 +602,19 @@ function puffAt(rank: number): PropTrack['placeAt'] {
   const from = BURP + 0.03 + rank * 0.045;
   const gone = CLOUD_GONE - (CLOUD.length - 1 - rank) * 0.02;
   const { x, y } = CLOUD[rank];
-  return (seconds) => {
+  return (seconds, onScreen = seconds) => {
     if (seconds < from || seconds > gone) {
       return null;
     }
     const out = 1 - (1 - progress(seconds, from, from + 0.3, 'linear')) ** 2;
     return {
       x: mix(MOUTH.x - 2, x, out),
-      y: mix(MOUTH.y - 3, y, out) + 3 * progress(seconds, from + 0.2, gone),
+      y:
+        mix(MOUTH.y - 3, y, out) +
+        3 * progress(seconds, from + 0.2, gone) +
+        0.7 * Math.sin(rank * 2 + onScreen * 5),
       z: MOUTH.z + 5 + (rank % 3),
-      spin: 0.12 * Math.sin(rank * 2 + seconds * 6),
+      spin: 0.12 * Math.sin(rank * 2 + onScreen * 6),
       size: mix(0.3, 1, out) * (1 - progress(seconds, gone - 0.2, gone)),
     };
   };
@@ -482,6 +639,39 @@ function waveAt(rank: number): PropTrack['placeAt'] {
   };
 }
 
+const TIMING: StoryTiming = {
+  beats: [
+    { name: 'thud', until: LANDED },
+    { name: 'what-is-it', until: 0.46, lasts: 0.3, hold: 0.12 },
+    { name: 'who-me', until: 0.64, lasts: 0.22, hold: 0.32 },
+    { name: 'ajar', until: AJAR, lasts: 0.28 },
+    { name: 'gapes', until: OPEN_WIDE, lasts: 0.22, hold: 0.25 },
+    { name: 'sees-it', until: SEEN, lasts: 0.14, hold: 0.1 },
+    { name: 'takes-fright', until: FRIGHT, lasts: 0.16, hold: 0.25 },
+    { name: 'lash', until: CAUGHT, lasts: 0.1 },
+    { name: 'pulls-away', until: PULLED, lasts: 0.22 },
+    { name: 'yanked-in', until: IN_MOUTH, lasts: 0.14 },
+    { name: 'chewed', until: CHEWED, lasts: 0.55 },
+    { name: 'gulp', until: INNOCENT, lasts: 0.2, hold: 0.3 },
+    { name: 'looks-left', until: LEFT_SEEN, lasts: 0.12, hold: 0.25 },
+    { name: 'looks-right', until: RIGHT_SEEN, lasts: 0.18, hold: 0.14 },
+    { name: 'swells', until: HICCUP - 0.02, lasts: 0.24 },
+    { name: 'hiccup', until: 2.58, lasts: 0.17 },
+    { name: 'swells-more', until: FULL, lasts: 0.12 },
+    { name: 'about-to-burst', until: BURP - 0.04, lasts: 0.3, hold: 0.1 },
+    { name: 'burp', until: 2.97, lasts: 0.24 },
+    { name: 'roars', until: BURPED - 0.08, lasts: 0.36 },
+    { name: 'shuts', until: SHUT, lasts: 0.14, hold: 0.25 },
+    { name: 'licks', until: LICKED + 0.02, lasts: 0.45 },
+    { name: 'draws-back', until: SPAT - 0.08, lasts: 0.14, hold: 0.14 },
+    { name: 'spat-out', until: BACK, lasts: 0.24 },
+    { name: 'slides', until: SETTLED, lasts: 0.12 },
+    { name: 'dizzy', until: DIZZIED, lasts: 0.38 },
+    { name: 'it-was-you', until: ACCUSED, lasts: 0.18, hold: 0.55 },
+    { name: 'leaves', until: SECONDS, lasts: 0.3 },
+  ],
+};
+
 /**
  * In the evening of 3 July 2024 (Saison 8), Abeegillr finds a statue of Amogus: « qui a fait ca? XD ». Everybody
  * suspects the band of ialion, who answers: « qui ? moi ? ». Nobody ever said who had built it, and neither do we:
@@ -494,18 +684,25 @@ export const STORY: CharacterStory = {
       'La statue d’Amogus\u00a0? «\u00a0qui\u00a0? moi\u00a0?\u00a0», 2024',
     seconds: SECONDS,
     zoom: 1,
+    timing: TIMING,
     frames: FRAMES,
     props: [
       { model: STATUE, placeAt: statueAt },
       {
         model: STATUE_JAW,
-        placeAt: (seconds) =>
-          onStatue(seconds, JAW_HINGE, 1.6 * gapeAt(seconds)),
+        placeAt: (seconds, onScreen) =>
+          onStatue(seconds, JAW_HINGE, {
+            roll: 1.6 * gapeAt(seconds, onScreen),
+            onScreen,
+          }),
       },
       {
         model: STATUE_HEAD,
-        placeAt: (seconds) =>
-          onStatue(seconds, HEAD_HINGE, -0.45 * gapeAt(seconds)),
+        placeAt: (seconds, onScreen) =>
+          onStatue(seconds, HEAD_HINGE, {
+            roll: -0.45 * gapeAt(seconds, onScreen),
+            onScreen,
+          }),
       },
       { model: SWOLLEN_BELLY, placeAt: bellyAt },
       ...BURP_LETTERS.map((model, rank) => ({
@@ -548,17 +745,18 @@ export const STORY: CharacterStory = {
       { at: 0.03, kind: 'dust', count: 10, from: [9, 2, 0], width: 30 },
       { at: LANDED, kind: 'dust', count: 14, from: [9, 1, 0], width: 34 },
       ...[-24, -10].map((x, rank) => ({
-        at: WHO + 0.04 + rank * 0.1,
+        at: WHO + 0.03 + rank * 0.05,
         kind: QUESTION_MARKS,
         count: 1,
         from: [x, 36 + 3 * rank, 8] as const,
       })),
-      { at: 1.04, kind: 'sweat', count: 6, from: [-14, 32, 10], width: 6 },
+      { at: 1.01, kind: 'sweat', count: 6, from: [-14, 32, 10], width: 6 },
+      { at: 1.12, kind: 'sweat', count: 6, from: [-13, 32, 10], width: 8 },
       { at: IN_MOUTH, kind: 'sweat', count: 6, from: [-14, 24, 8], width: 6 },
       { at: GULP, kind: 'dust', count: 10, from: [9, 2, 0], width: 30 },
       // On its left: on a phone, the plaque is on its right
-      ...[-22, -8].map((x, rank) => ({
-        at: INNOCENT + 0.04,
+      ...[-22, -14].map((x, rank) => ({
+        at: INNOCENT + 0.04 + rank * 0.18,
         kind: QUESTION_MARKS,
         count: 1,
         from: [x, 40 + 6 * rank, 4] as const,
@@ -574,8 +772,14 @@ export const STORY: CharacterStory = {
       { at: HICCUP + 0.02, kind: BUBBLE, count: 1, from: [-6, 30, 8] },
       { at: SPAT, kind: 'dust', count: 8, from: [6, 20, 12], width: 12 },
       { at: SPAT + 0.04, kind: 'sweat', count: 8, from: [4, 20, 14], width: 8 },
-      { at: BACK, kind: 'dust', count: 8, from: [-12, 1, 6], width: 14 },
-      { at: 4.05, kind: 'glint', count: 5, from: [-12, 34, 6], width: 14 },
+      { at: BACK, kind: 'dust', count: 8, from: [FALLEN_X, 1, 6], width: 14 },
+      {
+        at: BACK + 0.02,
+        kind: 'glint',
+        count: 5,
+        from: [-12, 34, 6],
+        width: 14,
+      },
     ],
     shocks: [LANDED, GULP, BURP],
   },
