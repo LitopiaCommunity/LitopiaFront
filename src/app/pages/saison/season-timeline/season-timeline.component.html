@@ -1,0 +1,16 @@
+@if (months().length > 0) {
+  <app-activity-chart [months]="months()" [(month)]="month" />
+}
+<app-timeline unit="month" [events]="shown()" />
+@if (others().length > 0) {
+  <details #details (toggle)="details.open && unfold()">
+    <summary>{{ othersTitle() }}</summary>
+    <ul>
+      @for (event of others(); track event.id) {
+        <li>
+          <a [routerLink]="pathOf(event)">{{ typeset(event.title) }}</a>
+        </li>
+      }
+    </ul>
+  </details>
+}

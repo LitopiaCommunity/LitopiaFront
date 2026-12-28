@@ -47,6 +47,8 @@ const PAGES_WITH_MAPS = [
 /** Une fiche riche et une pauvre de chaque type, et les listes. */
 const ARCHIVE_PAGES = [
   "/chroniques/recit",
+  "/chroniques/frise",
+  "/chroniques/galerie",
   "/saisons/s4",
   "/saisons/s8",
   "/evenements/c011-a-qui-appartient-cette-ile",

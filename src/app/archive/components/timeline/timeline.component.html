@@ -1,0 +1,45 @@
+<div class="rail" aria-hidden="true"><div class="light"></div></div>
+<app-lantern />
+@for (group of groups(); track group.id) {
+  <section>
+    <h3>
+      <span>{{ group.label }}</span>
+    </h3>
+    <ol>
+      @for (item of group.items; track item.event.id) {
+        @let event = item.event;
+        <li
+          #item
+          [class]="item.side + ' level-' + event.level"
+          [style.grid-row]="$index + 1 + ' / span 2'"
+        >
+          <div class="plaque" [appReveal]="item.side">
+            @if (event.thumb) {
+              <app-archive-image
+                [path]="event.thumb"
+                [season]="event.season"
+                [width]="16"
+                [height]="9"
+                [neverMuchCut]="event.level === 1"
+              />
+            }
+            <div class="text">
+              <time
+                [attr.datetime]="machineDate(event.date, event.datePrecision)"
+                >{{ typeset(ficheDate(event)) }}</time
+              >
+              <a
+                [routerLink]="pathOf(event)"
+                [appFichePreview]="isTold(event) ? null : eventRef(event)"
+                >{{ typeset(event.title) }}</a
+              >
+              @if (event.summary && isTold(event)) {
+                <p>{{ typeset(event.summary) }}</p>
+              }
+            </div>
+          </div>
+        </li>
+      }
+    </ol>
+  </section>
+}

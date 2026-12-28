@@ -21,16 +21,10 @@ import { fichePath } from '../../../archive/fiche-path';
 import { counted } from '../../../archive/french-text';
 import { ofWorld } from '../../../archive/labels';
 import { isShownAt, Level } from '../../../archive/level';
+import { onceNear } from '../../../utils/once-near';
 
 /** Beyond, the visitor asks for the others: season 4 has 200 of them. */
 const MAX_EVENTS = 20;
-/** The events are asked before the visitor reaches them. */
-const NEAR = '0px 0px 800px 0px';
-/**
- * In milliseconds, without scrolling. A chapter that only passes by, on the way to an anchor, asks for
- * nothing: its events would push the anchor further down.
- */
-const PAUSE = 150;
 
 /**
  * What a level adds to the great moments of a chapter, one line per event. The view of the story does
@@ -99,47 +93,8 @@ export class ChapterEventsComponent {
     const element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
     const destroyRef = inject(DestroyRef);
 
-    afterNextRender(() => {
-      // The browser of the tests has none
-      if (!('IntersectionObserver' in window)) {
-        this.near.set(true);
-        return;
-      }
-      destroyRef.onDestroy(onceNear(element, () => this.near.set(true)));
-    });
+    afterNextRender(() =>
+      destroyRef.onDestroy(onceNear(element, () => this.near.set(true))),
+    );
   }
-}
-
-/** Calls back once the visitor pauses near the element. Returns what stops the watch. */
-function onceNear(element: HTMLElement, callback: () => void): () => void {
-  let timer: ReturnType<typeof setTimeout> | undefined;
-
-  const waitForPause = () => {
-    clearTimeout(timer);
-    timer = setTimeout(() => {
-      stop();
-      callback();
-    }, PAUSE);
-  };
-  const forget = () => {
-    clearTimeout(timer);
-    window.removeEventListener('scroll', waitForPause);
-  };
-  const observer = new IntersectionObserver(
-    (entries) => {
-      forget();
-      if (entries.at(-1)?.isIntersecting) {
-        waitForPause();
-        window.addEventListener('scroll', waitForPause, { passive: true });
-      }
-    },
-    { rootMargin: NEAR },
-  );
-  const stop = () => {
-    forget();
-    observer.disconnect();
-  };
-
-  observer.observe(element);
-  return stop;
 }

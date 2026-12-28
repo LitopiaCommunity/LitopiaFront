@@ -1,0 +1,215 @@
+@use "src/app/archive/surfaces" as surfaces;
+@use "src/pixel/pixel" as pixel;
+
+:host {
+  // Where what holds at the top of the window starts, under the bar of the site
+  --bar: 80px;
+  // The name of the season, that stays; above it, its picture goes away
+  --name: 64px;
+  --picture: 13rem;
+
+  display: block;
+  // Not a margin: an anchor stops above the picture
+  padding-top: 1.25rem;
+
+  & + & {
+    padding-top: 3rem;
+  }
+}
+
+section:focus {
+  outline: none;
+}
+
+// It goes up with the page, then holds by its last lines
+header {
+  @include surfaces.on-picture;
+  @include surfaces.panel;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  position: sticky;
+  top: calc(var(--bar) - var(--picture));
+  z-index: 5;
+  box-sizing: border-box;
+  height: calc(var(--picture) + var(--name));
+  overflow: hidden;
+  border-bottom: 4px solid var(--season-color);
+  background-color: color-mix(in srgb, var(--season-color) 40%, #12171c);
+}
+
+app-banner-image {
+  --veil-at-the-top: none;
+
+  position: absolute;
+  inset: 0;
+  aspect-ratio: auto;
+}
+
+.more,
+.name {
+  position: relative;
+  padding: 0 1.25rem;
+  // « Voir l’image » is under them
+  pointer-events: none;
+}
+
+.more {
+  padding-bottom: 0.75rem;
+
+  p {
+    margin: 0;
+    color: var(--litopia-text-soft);
+    font-size: 0.95rem;
+  }
+}
+
+.name {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  box-sizing: border-box;
+  height: var(--name);
+  // Readable on what the picture has at its bottom
+  background-color: surfaces.veil(72%);
+
+  a {
+    @include pixel.letters;
+
+    padding: 0.5rem 0;
+    color: var(--litopia-text);
+    text-underline-offset: 0.25em;
+    white-space: nowrap;
+    pointer-events: auto;
+
+    &:not(:hover) {
+      text-decoration: none;
+    }
+
+    &::after {
+      content: " →";
+    }
+  }
+}
+
+h2 {
+  @include pixel.thick-title(32px, 40px);
+
+  margin: 0 0 6px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+app-timeline {
+  --timeline-top: calc(var(--bar) + var(--name) + 20px);
+
+  padding: 1.5rem 0;
+}
+
+.end {
+  position: relative;
+  text-align: center;
+
+  a,
+  button {
+    @include surfaces.pill-button;
+  }
+
+  p {
+    margin: 0 0 0.5rem;
+    color: var(--litopia-text-soft);
+  }
+}
+
+// Between two seasons, nobody could play
+.silence {
+  @include pixel.letters;
+
+  margin: 0 0 3rem;
+  color: var(--litopia-text-soft);
+  text-align: center;
+
+  &::before,
+  &::after {
+    content: "";
+    display: block;
+    width: 6px;
+    height: 48px;
+    margin: 0.5rem auto;
+    background: repeating-linear-gradient(
+      var(--litopia-outline) 0 6px,
+      transparent 0 12px
+    );
+  }
+}
+
+@media screen and (min-width: 751px) {
+  app-banner-image {
+    // Above the name
+    --ground-height: var(--name);
+  }
+}
+
+@media screen and (max-width: 1000px) {
+  :host {
+    // With the band of the seasons
+    --bar: 121px;
+  }
+}
+
+@media screen and (max-width: 750px) {
+  :host {
+    --bar: 101px;
+    --name: 48px;
+    --picture: 10rem;
+
+    & + & {
+      padding-top: 2rem;
+    }
+  }
+
+  header {
+    margin-inline: -1rem;
+  }
+
+  app-banner-image {
+    --ground-height: calc(100% - 3.75rem);
+  }
+
+  .more,
+  .name {
+    padding-inline: 1rem;
+  }
+
+  // Under « Voir l’image », that keeps its corner
+  .more {
+    background: linear-gradient(transparent, surfaces.veil(72%));
+
+    p {
+      font-size: 0.85rem;
+      line-height: 1.5;
+    }
+  }
+
+  h2 {
+    @include pixel.letters(24px, 32px);
+
+    margin: 0;
+  }
+
+  .name a::first-letter {
+    text-transform: uppercase;
+  }
+
+  .open {
+    display: none;
+  }
+
+  .silence {
+    margin-bottom: 2rem;
+  }
+}

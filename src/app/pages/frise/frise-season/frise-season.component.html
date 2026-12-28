@@ -1,0 +1,44 @@
+@if (silence(); as text) {
+  <p class="silence">{{ typeset(text) }}</p>
+}
+<!-- Takes the focus after a jump: Tab then goes on from here -->
+<section [id]="season().id" tabindex="-1" [attr.aria-label]="season().name">
+  <header [class.pictured]="cover()">
+    @if (cover(); as media) {
+      <app-banner-image lazy [media]="media" />
+    }
+    <div class="more">
+      <p>{{ typeset(dates()) }}</p>
+      <p>{{ typeset(figures()) }}</p>
+    </div>
+    <div class="name">
+      <h2>{{ typeset(season().shortName) }}</h2>
+      <a [routerLink]="path()"
+        ><span class="open">Ouvrir la </span>fiche<span
+          class="cdk-visually-hidden"
+        >
+          {{ ofWorld(season().id, season().shortName) }}</span
+        ></a
+      >
+    </div>
+  </header>
+  <app-timeline [events]="events()" (reached)="reached.emit($event)" />
+  @if (missing() > 0 || status()) {
+    <div class="end">
+      @switch (status()) {
+        @case ("loading") {
+          <p role="status">Chargement des autres événements…</p>
+        }
+        @case ("failed") {
+          <p role="status">Les autres événements n’ont pas pu être chargés.</p>
+          <button type="button" (click)="retry()">Réessayer</button>
+        }
+        @default {
+          <a [href]="path() + '#chronologie'" (click)="unfold($event)">{{
+            missingTitle()
+          }}</a>
+        }
+      }
+    </div>
+  }
+</section>

@@ -6,6 +6,9 @@
 ## Pages
 
 - [Accueil](https://litopia.fr/) : présentation et frise des saisons
+- [Récit](https://litopia.fr/chroniques/recit) : l'histoire du serveur, saison par saison
+- [Frise chronologique](https://litopia.fr/chroniques/frise) : tous les événements dans l'ordre
+- [Galerie](https://litopia.fr/chroniques/galerie) : les images de toutes les saisons
 - [Archives](https://litopia.fr/archives) : cartes des saisons passées à télécharger
 - [Membres](https://litopia.fr/membres) : les joueurs de la communauté
 - [Règlement](https://litopia.fr/reglement) : les règles du serveur

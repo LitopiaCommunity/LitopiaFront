@@ -3,12 +3,10 @@ import { Router, RouterLink } from '@angular/router';
 import { EventCard, Media, Season, SeasonPage } from '../../apis/archive-api';
 import { foundView, injectFichePage } from '../../archive/archive-page';
 import { activityOf } from '../../archive/components/activity-chart/activity';
-import { ActivityChartComponent } from '../../archive/components/activity-chart/activity-chart.component';
 import { AnecdoteCardComponent } from '../../archive/components/anecdote-card/anecdote-card.component';
 import { anecdotesOf } from '../../archive/components/anecdote-card/anecdotes';
 import { CitedInComponent } from '../../archive/components/cited-in/cited-in.component';
 import { CoverImageComponent } from '../../archive/components/cover-image/cover-image.component';
-import { EventListComponent } from '../../archive/components/event-list/event-list.component';
 import { FicheChipsComponent } from '../../archive/components/fiche-chips/fiche-chips.component';
 import { FicheFallbackComponent } from '../../archive/components/fiche-fallback/fiche-fallback.component';
 import { FicheLayoutComponent } from '../../archive/components/fiche-layout/fiche-layout.component';
@@ -62,6 +60,7 @@ import { RevealDirective } from '../../motion/reveal.directive';
 import { MapEngine } from '../../map/map-engine';
 import { SeasonMapComponent } from './season-map/season-map.component';
 import { SeasonSpawnComponent } from './season-spawn/season-spawn.component';
+import { SeasonTimelineComponent } from './season-timeline/season-timeline.component';
 
 /** With fewer great moments than this, the important events are added to them. */
 const FEW_MOMENTS = 3;
@@ -81,11 +80,9 @@ const MAX_GROUPS = 3;
 @Component({
   selector: 'app-saison',
   imports: [
-    ActivityChartComponent,
     AnecdoteCardComponent,
     CitedInComponent,
     CoverImageComponent,
-    EventListComponent,
     FicheChipsComponent,
     FicheFallbackComponent,
     FicheLayoutComponent,
@@ -103,6 +100,7 @@ const MAX_GROUPS = 3;
     RouterLink,
     SeasonMapComponent,
     SeasonSpawnComponent,
+    SeasonTimelineComponent,
     TerrainComponent,
   ],
   templateUrl: './saison.component.html',
@@ -152,6 +150,8 @@ export class SaisonComponent {
         ...moments.map(({ thumb }) => thumb),
       ]),
       ...opening,
+      // Without a choice of level, there is nothing to leave out
+      firstLevel: opening.hasLevels ? opening.firstLevel : 'tout',
       fanSize: fanSizeOf(imageCount),
       anecdotes: anecdotesOf(view.events, moments),
       months: opening.timeline.length > 0 ? activityOf(view.events) : [],
@@ -199,10 +199,6 @@ export class SaisonComponent {
     source: () => [this.fiche(), this.level()],
     computation: () => null,
   });
-  /** All its events, whatever their level: that is what its bar counts. */
-  readonly monthEvents = computed(
-    () => this.fiche()?.months.find(({ id }) => id === this.month())?.events,
-  );
 
   protected readonly formatNumber = formatNumber;
   protected readonly readingTime = readingTime;

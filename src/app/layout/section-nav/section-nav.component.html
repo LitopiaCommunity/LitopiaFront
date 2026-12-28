@@ -9,8 +9,14 @@
             <a
               [routerLink]="view.path"
               [attr.aria-current]="isCurrent ? 'true' : null"
-              >{{ view.label }}</a
             >
+              @if (view.shortLabel; as short) {
+                <span class="whole">{{ view.label }}</span
+                ><span class="short" aria-hidden="true">{{ short }}</span>
+              } @else {
+                {{ view.label }}
+              }
+            </a>
           </li>
         }
       </ul>

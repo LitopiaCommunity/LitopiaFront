@@ -1,0 +1,250 @@
+@use "src/app/archive/surfaces" as surfaces;
+@use "src/app/motion/motion" as motion;
+@use "src/pixel/pixel" as pixel;
+
+$bar: 14px;
+
+:host {
+  display: block;
+}
+
+nav {
+  position: relative;
+  height: 100%;
+}
+
+ol {
+  display: flex;
+  flex-direction: column;
+  // The cursor is measured from here
+  position: relative;
+  box-sizing: border-box;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+li {
+  // Never so short that it cannot be touched
+  flex: 1 0 26px;
+  position: relative;
+  min-width: 0;
+
+  // Its part of the bar: it fills when the visitor gets there
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: $bar;
+  }
+
+  &::before {
+    background-color: color-mix(
+      in srgb,
+      var(--season-color) 30%,
+      var(--pixel-track)
+    );
+    box-shadow: pixel.$block;
+  }
+
+  &::after {
+    background-color: var(--season-color);
+    box-shadow: inset 3px 0 0 rgb(255 255 255 / 30%);
+    transform: scaleY(0);
+    transform-origin: top;
+    transition: transform var(--motion-base) steps(8);
+  }
+
+  &.past::after,
+  &.current::after {
+    transform: none;
+  }
+}
+
+a {
+  @include pixel.letters;
+
+  display: flex;
+  align-items: center;
+  height: 100%;
+  padding-left: calc(#{$bar} + 12px);
+  color: var(--litopia-text-soft);
+  text-decoration: none;
+  white-space: nowrap;
+
+  &:hover,
+  &[aria-current] {
+    color: var(--litopia-text);
+  }
+
+  &:hover {
+    background: linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--season-color) 35%, transparent),
+      transparent
+    );
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--litopia-text);
+    outline-offset: 2px;
+  }
+}
+
+.current a {
+  text-shadow: 0 2px 0
+    color-mix(in srgb, var(--season-color) 70%, var(--pixel-edge));
+}
+
+// Its great moments
+.mark {
+  position: absolute;
+  top: calc(var(--at) * (100% - 4px));
+  left: 3px;
+  z-index: 1;
+  width: calc(#{$bar} - 6px);
+  height: 4px;
+  background-color: #fff6e3;
+  box-shadow: 0 2px 0 rgb(0 0 0 / 45%);
+  pointer-events: none;
+}
+
+.cursor {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 2;
+  pointer-events: none;
+  transition: transform var(--motion-base) var(--motion-ease);
+
+  &.hidden {
+    visibility: hidden;
+  }
+
+  // A small arrow, that shows the bar
+  &::before {
+    content: "";
+    position: absolute;
+    top: -8px;
+    left: -14px;
+    width: 10px;
+    height: 16px;
+    background-color: var(--litopia-text);
+    clip-path: polygon(
+      0 0,
+      40% 0,
+      40% 20%,
+      70% 20%,
+      70% 40%,
+      100% 40%,
+      100% 60%,
+      70% 60%,
+      70% 80%,
+      40% 80%,
+      40% 100%,
+      0 100%
+    );
+  }
+
+  span {
+    @include pixel.letters;
+
+    position: absolute;
+    top: -15px;
+    left: 7.8rem;
+    padding: 0 0.5rem 0.15rem;
+    background-color: var(--season-color);
+    box-shadow: pixel.$block;
+    // Dark on every colour of season
+    color: #181e24;
+    white-space: nowrap;
+  }
+}
+
+// ---------- lying down ----------
+@media screen and (max-width: 1000px) {
+  :host {
+    @include surfaces.panel;
+  }
+
+  nav {
+    padding: 0 0.5rem;
+  }
+
+  ol {
+    flex-direction: row;
+    height: 40px;
+  }
+
+  li {
+    flex-basis: 20px;
+
+    &::before,
+    &::after {
+      inset: auto 0 6px;
+      width: auto;
+      height: 12px;
+    }
+
+    &::after {
+      box-shadow: inset 0 3px 0 rgb(255 255 255 / 30%);
+      transform: scaleX(0);
+      transform-origin: left;
+    }
+  }
+
+  // Only the season of the visitor says its name: there is no room for fourteen of them
+  a {
+    padding: 0;
+    color: transparent;
+
+    &[aria-current],
+    &:hover {
+      color: transparent;
+    }
+  }
+
+  .current a {
+    text-shadow: none;
+  }
+
+  .mark {
+    top: auto;
+    bottom: 8px;
+    left: calc(var(--at) * (100% - 3px));
+    width: 3px;
+    height: 8px;
+    box-shadow: none;
+  }
+
+  .cursor {
+    left: 0.5rem;
+
+    &::before {
+      top: 12px;
+      left: -8px;
+      width: 16px;
+      height: 9px;
+      clip-path: polygon(
+        0 0,
+        100% 0,
+        100% 40%,
+        80% 40%,
+        80% 70%,
+        60% 70%,
+        60% 100%,
+        40% 100%,
+        40% 70%,
+        20% 70%,
+        20% 40%,
+        0 40%
+      );
+    }
+
+    span {
+      display: none;
+    }
+  }
+}

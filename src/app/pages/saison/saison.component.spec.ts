@@ -38,6 +38,8 @@ const withMap = (map: SeasonPage['season']['map']): SeasonPage => ({
 });
 
 beforeEach(() => {
+  // The browser of the tests does not scroll
+  Element.prototype.scrollIntoView = vi.fn();
   TestBed.configureTestingModule({
     imports: [AppTestingModule],
     providers: [provideRouter(ARCHIVE_ROUTES)],
@@ -100,8 +102,8 @@ describe('la fiche d’une saison', () => {
   it('ouvre la chronologie sur Détaillé, et garde tous les événements dans la page', async () => {
     const { harness, page } = await render(SEASONS.rich);
     const counts = () => [
-      page.querySelectorAll('.timeline li').length,
-      page.querySelectorAll('app-event-list details li').length,
+      page.querySelectorAll('app-timeline li').length,
+      page.querySelectorAll('app-season-timeline details li').length,
     ];
     expect(texts(page, '[aria-pressed=true]')).toEqual(['Détaillé 23']);
     expect(counts()).toEqual([23, 183]);
@@ -113,7 +115,7 @@ describe('la fiche d’une saison', () => {
 
   it('ne montre que les événements du mois choisi, de tous les niveaux', async () => {
     const { harness, page } = await render(SEASONS.rich);
-    const shown = () => page.querySelectorAll('.timeline li').length;
+    const shown = () => page.querySelectorAll('app-timeline li').length;
     page
       .querySelectorAll<HTMLButtonElement>(
         'app-activity-chart .column button',
@@ -121,13 +123,43 @@ describe('la fiche d’une saison', () => {
       .click();
     harness.detectChanges();
     expect(shown()).toBe(41);
-    expect(page.querySelector('app-event-list details')).toBeNull();
+    expect(page.querySelector('app-season-timeline details')).toBeNull();
 
     page
       .querySelector<HTMLButtonElement>('app-activity-chart .legend button')!
       .click();
     harness.detectChanges();
     expect(shown()).toBe(23);
+  });
+
+  it('met sur la ligne tous les événements de la liste que l’on ouvre', async () => {
+    const { harness, page } = await render(SEASONS.rich);
+    const details = page.querySelector<HTMLDetailsElement>(
+      'app-season-timeline details',
+    )!;
+    expect(texts(page, 'app-season-timeline summary')).toEqual([
+      'Voir les 183 autres événements',
+    ]);
+    details.open = true;
+    details.dispatchEvent(new Event('toggle'));
+    harness.detectChanges();
+
+    expect(page.querySelectorAll('app-timeline li').length).toBe(206);
+    expect(page.querySelector('app-season-timeline details')).toBeNull();
+    expect(texts(page, '[aria-pressed=true]')).toEqual(['Tout 206']);
+    // The small events then get the summaries that the page did not hold
+    TestBed.inject(HttpTestingController).expectOne((request) =>
+      request.url.endsWith('/v1/pages/timeline/s4.json'),
+    );
+  });
+
+  it('range les événements sous leur mois', async () => {
+    const { page } = await render(SEASONS.rich);
+    expect(texts(page, 'app-timeline h3').slice(0, 3)).toEqual([
+      'Juin 2020',
+      'Juillet 2020',
+      'Août 2020',
+    ]);
   });
 
   it('mène d’une colline du relief au mois de la chronologie', async () => {
@@ -138,7 +170,7 @@ describe('la fiche d’une saison', () => {
     expect(texts(page, 'app-activity-chart [aria-pressed=true]').length).toBe(
       1,
     );
-    expect(page.querySelectorAll('.timeline li').length).toBe(41);
+    expect(page.querySelectorAll('app-timeline li').length).toBe(41);
     expect(TestBed.inject(Router).url).toBe('/saisons/s4#chronologie');
   });
 
@@ -198,7 +230,7 @@ describe('la fiche d’une saison', () => {
     expect(texts(page, '[aria-pressed=true]')).toEqual([
       `Tout ${SEASONS.poor.events.length}`,
     ]);
-    expect(page.querySelectorAll('.timeline li').length).toBe(12);
+    expect(page.querySelectorAll('app-timeline li').length).toBe(12);
   });
 
   it('ne s’ouvre pas sur l’image d’un grand moment quand elle en a une autre', async () => {
@@ -244,7 +276,7 @@ describe('la fiche d’une saison', () => {
       .querySelector<HTMLButtonElement>('app-level-switch button:last-child')!
       .click();
     harness.detectChanges();
-    const dates = texts(page, '.timeline .date');
+    const dates = texts(page, 'app-timeline time');
     expect(dates.at(0)).toBe('28 juin 2020, 14 h');
     expect(dates.at(-1)).toBe('Pendant la saison');
   });
@@ -270,7 +302,7 @@ describe('la fiche d’une saison', () => {
       events: SEASONS.rich.events.slice(0, 7),
     });
     expect(page.querySelector('app-level-switch')).toBeNull();
-    expect(page.querySelectorAll('.timeline li').length).toBe(7);
+    expect(page.querySelectorAll('app-timeline li').length).toBe(7);
   });
 });
 

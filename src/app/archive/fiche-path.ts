@@ -13,6 +13,8 @@ export const FICHE_FOLDERS: Record<FicheType, string> = {
 /** The pages that list the fiches. */
 export const LIST_PATHS = {
   chronicles: '/chroniques/recit',
+  timeline: '/chroniques/frise',
+  gallery: '/chroniques/galerie',
   worlds: '/lieux',
   /** Reserved: no place can have « cercles » for a slug. */
   circles: '/lieux/cercles',

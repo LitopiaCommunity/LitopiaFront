@@ -1,0 +1,76 @@
+<!-- Takes the focus after a jump: Tab then goes on from here -->
+<section [id]="season().id" tabindex="-1" [attr.aria-label]="season().name">
+  <header>
+    <h2>{{ typeset(season().shortName) }}</h2>
+    <app-badge>{{ counted(season().imageCount, "image") }}</app-badge>
+    <a [routerLink]="path()"
+      ><span class="open">Ouvrir la </span>fiche<span
+        class="cdk-visually-hidden"
+      >
+        {{ ofWorld(season().id, season().shortName) }}</span
+      ></a
+    >
+  </header>
+  <ul>
+    @for (picture of shown(); track picture.image.id) {
+      <li
+        [style.--ratio]="picture.ratio"
+        appReveal
+        [revealOrder]="$index % (portion / 4)"
+      >
+        <a
+          class="picture"
+          [href]="archiveFile(picture.image.src)"
+          (click)="open($event, $index)"
+        >
+          <app-archive-image
+            [path]="picture.image.thumb ?? picture.image.src"
+            [alt]="typeset(picture.alt)"
+            [season]="season().id"
+            [width]="picture.ratio"
+            [height]="1"
+            [neverMuchCut]="true"
+            fallback="Image indisponible"
+          />
+        </a>
+        <div class="legend">
+          @if (picture.image.caption; as caption) {
+            <!-- Already said by the image -->
+            <p aria-hidden="true">{{ typeset(caption) }}</p>
+          }
+          @if (picture.source; as source) {
+            <a
+              [routerLink]="fichePath(source.type, source.slug)"
+              [attr.data-type]="source.type"
+              >{{ typeset(source.name) }}</a
+            >
+          }
+        </div>
+      </li>
+    }
+  </ul>
+  @if (hasMore()) {
+    <p class="end" role="status" #end>
+      {{ formatNumber(shown().length) }} images sur
+      {{ formatNumber(season().imageCount) }}
+    </p>
+  } @else if (status() === "loading") {
+    <p class="end" role="status">Chargement des images…</p>
+  } @else if (status() === "failed") {
+    <p class="end" role="status">
+      Les autres images n’ont pas pu être chargées.
+      <button type="button" (click)="retry()">Réessayer</button>
+    </p>
+  } @else if (missing() > 0) {
+    <p class="end">
+      <a [href]="path() + '#galerie'" (click)="unfold($event)"
+        >Voir
+        {{
+          missing() > 1
+            ? "les " + formatNumber(missing()) + " autres images"
+            : "l’autre image"
+        }}</a
+      >
+    </p>
+  }
+</section>

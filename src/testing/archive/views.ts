@@ -4,12 +4,16 @@ import {
   CirclesPage,
   EventPage,
   FactionsPage,
+  GalleryPage,
   GroupCards,
   GroupPage,
   NetworkPage,
   PlacePage,
   PlayerPage,
+  SeasonGallery,
   SeasonPage,
+  SeasonTimeline,
+  TimelinePage,
   WorldCard,
   WorldPage,
 } from '../../app/apis/archive-api';
@@ -20,6 +24,8 @@ import circles from './v1/pages/circles.json';
 import c011 from './v1/pages/events/c011-a-qui-appartient-cette-ile.json';
 import s8Record from './v1/pages/events/x-log-s8-record.json';
 import factions from './v1/pages/factions.json';
+import gallery from './v1/pages/gallery.json';
+import noelGallery from './v1/pages/gallery/noel.json';
 import groupCards from './v1/pages/groups.json';
 import licorp from './v1/pages/groups/likorp.json';
 import zebicorps from './v1/pages/groups/zebicorps.json';
@@ -31,6 +37,8 @@ import dreidro from './v1/pages/players/dreidro.json';
 import oubliee from './v1/pages/seasons/oubliee.json';
 import s4 from './v1/pages/seasons/s4.json';
 import s8 from './v1/pages/seasons/s8.json';
+import timeline from './v1/pages/timeline.json';
+import s2Timeline from './v1/pages/timeline/s2.json';
 import worldCards from './v1/pages/worlds.json';
 import kraftopiaPlaces from './v1/pages/worlds/kraftopia.json';
 import s1Places from './v1/pages/worlds/s1.json';
@@ -93,4 +101,16 @@ export const LISTS = {
   factions: factions as unknown as FactionsPage,
   /** Dreidro, those he is linked to and a few others; three players without any tie. */
   network: network as unknown as NetworkPage,
+  /** All the seasons, but only the events of Kraftopia, 2, Noël, Litorona and Ultime. */
+  timeline: timeline as unknown as TimelinePage,
+  /** All the seasons, with three pictures at most. */
+  gallery: gallery as unknown as GalleryPage,
+};
+
+/** What the lists ask for, season by season. */
+export const SEASON_PARTS = {
+  /** The 35 events of the season 2. */
+  timeline: s2Timeline as unknown as SeasonTimeline,
+  /** The 28 pictures of the season of Christmas. */
+  gallery: noelGallery as unknown as SeasonGallery,
 };

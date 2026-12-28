@@ -1,0 +1,449 @@
+@use "src/app/archive/surfaces" as surfaces;
+@use "src/app/motion/motion" as motion;
+@use "src/pixel/pixel" as pixel;
+
+// Where the light is in the window: passed-events.ts reads the same height
+$light: 66%;
+// Between the cards of the two sides
+$middle: 7rem;
+// A dot of the line
+$rail: 14px;
+
+$colour: var(--season-color, var(--litopia-primary));
+
+:host {
+  --light-at: #{$light};
+  --line: calc(50%);
+
+  display: block;
+  position: relative;
+  // The cards stay over the light, and the whole under the bars of the page
+  isolation: isolate;
+}
+
+app-lantern {
+  left: var(--line);
+}
+
+// ---------- the line ----------
+// A bar of experience that stands up: it fills as the visitor goes down
+.rail {
+  position: absolute;
+  inset-block: 0;
+  left: var(--line);
+  width: $rail;
+  margin-left: calc(#{$rail} / -2);
+  overflow: clip;
+  background-color: var(--pixel-track);
+
+  // Its blocks, over the light
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(transparent 14px, rgb(0 0 0 / 45%) 0) 0 0 / 100%
+      16px;
+    box-shadow:
+      inset 3px 0 0 rgb(255 255 255 / 28%),
+      inset -3px 0 0 rgb(0 0 0 / 28%);
+  }
+}
+
+// It holds at the height of the lantern, and what is above it is full: no script draws the line
+.light {
+  position: sticky;
+  top: var(--light-at);
+  height: 0;
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    // More than any window
+    height: 300vh;
+    background-color: $colour;
+  }
+}
+
+@media print, (prefers-reduced-motion: reduce) {
+  .rail {
+    background-color: $colour;
+  }
+}
+
+// ---------- the years, the months ----------
+h3 {
+  @include pixel.letters;
+
+  position: sticky;
+  top: var(--timeline-top, 152px);
+  z-index: 4;
+  margin: 0;
+  padding-bottom: 1.25rem;
+  text-align: center;
+  // It only covers the line
+  pointer-events: none;
+
+  span {
+    display: inline-block;
+    box-sizing: border-box;
+    max-width: 6.75rem;
+    padding: 0.2rem 0.5rem 0.35rem;
+    background-color: $colour;
+    box-shadow: pixel.$block;
+    // Dark on every colour of season
+    color: #181e24;
+  }
+}
+
+section:not(:first-of-type) h3 {
+  padding-top: 0.5rem;
+}
+
+// ---------- the events ----------
+ol {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+li {
+  --node: 16px;
+  --node-top: 1.1rem;
+
+  box-sizing: border-box;
+  position: relative;
+  min-height: 5rem;
+  padding-bottom: 1.5rem;
+
+  // The milestone, on the line
+  &::before {
+    content: "";
+    position: absolute;
+    top: calc(var(--node-top) - var(--node) / 2);
+    z-index: 1;
+    width: var(--node);
+    height: var(--node);
+    background-color: $colour;
+    box-shadow:
+      pixel.$block,
+      0 0 0 6px color-mix(in srgb, $colour 30%, transparent);
+  }
+
+  // What ties it to its card
+  &::after {
+    content: "";
+    position: absolute;
+    top: calc(var(--node-top) - 2px);
+    width: calc(#{$middle} / 2 - 2px);
+    height: 4px;
+    background: linear-gradient(90deg, $colour 6px, transparent 0) 0 0 / 10px;
+  }
+}
+
+.left {
+  grid-column: 1;
+  padding-right: calc(#{$middle} / 2);
+
+  &::before {
+    right: calc(var(--node) / -2);
+  }
+
+  &::after {
+    right: 0;
+    transform-origin: 100% 50%;
+  }
+}
+
+.right {
+  grid-column: 2;
+  padding-left: calc(#{$middle} / 2);
+
+  &::before {
+    left: calc(var(--node) / -2);
+  }
+
+  &::after {
+    left: 0;
+    transform-origin: 0 50%;
+  }
+}
+
+// Under the lantern, everything is asleep; then the milestone jumps, reaches its card and wakes it up
+
+:host(.asleep) li:not(.lit) {
+  &::before {
+    filter: grayscale(0.9) brightness(0.55);
+  }
+
+  &::after {
+    transform: scaleX(0);
+  }
+
+  app-archive-image {
+    filter: grayscale(0.85) brightness(0.7);
+  }
+
+  .plaque {
+    --card-edge: var(--litopia-divider);
+  }
+}
+
+@include motion.allowed {
+  :host(.asleep) li {
+    &::before {
+      transition: filter var(--motion-fast);
+    }
+
+    &.lit::before {
+      animation: pop var(--motion-base) var(--motion-settle);
+    }
+
+    &::after {
+      transition: transform 200ms steps(6) 80ms;
+    }
+
+    app-archive-image {
+      transition: filter var(--motion-base) steps(6) 160ms;
+    }
+  }
+}
+
+@keyframes pop {
+  0% {
+    transform: scale(0.5);
+  }
+
+  45% {
+    transform: scale(1.6);
+  }
+}
+
+// ---------- the cards ----------
+.plaque {
+  --card-edge: #{$colour};
+
+  @include surfaces.soft-card;
+  @include surfaces.lifted-on-hover;
+
+  display: flex;
+  position: relative;
+  // The side that looks at the line
+  border: 0 solid var(--card-edge);
+}
+
+.left .plaque {
+  border-right-width: 5px;
+}
+
+.right .plaque {
+  border-left-width: 5px;
+}
+
+.text {
+  flex: 1;
+  min-width: 0;
+  padding: 0.7rem 0.9rem 0.8rem;
+}
+
+time {
+  display: block;
+  color: var(--litopia-text-soft);
+  font-size: 0.85rem;
+  line-height: 1.4rem;
+}
+
+a {
+  color: var(--litopia-text);
+  font-weight: 600;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  text-decoration: none;
+
+  // A click anywhere on the card opens it
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+
+  &:focus-visible {
+    outline: none;
+
+    &::after {
+      outline: 3px solid var(--litopia-text);
+      outline-offset: 2px;
+    }
+  }
+}
+
+.plaque:hover a {
+  color: var(--litopia-link-event);
+}
+
+p {
+  margin: 0.35rem 0 0;
+  font-size: 0.95rem;
+  line-height: 1.55;
+}
+
+app-archive-image {
+  --image-height: 100%;
+
+  flex: none;
+  overflow: hidden;
+}
+
+// The great steps: a large picture, grass, a star
+.level-1 {
+  --node: 32px;
+  --node-top: 2rem;
+
+  &::before {
+    @include pixel.icon-image("star", 32px);
+
+    background-color: transparent;
+    box-shadow: none;
+    filter: drop-shadow(0 0 6px #{$colour});
+  }
+
+  .plaque {
+    flex-direction: column;
+
+    &::before {
+      @include pixel.grass(2px);
+    }
+  }
+
+  app-archive-image {
+    aspect-ratio: 16 / 9;
+  }
+
+  .text {
+    padding: 1.1rem 1.1rem 1.2rem;
+  }
+
+  time {
+    @include pixel.letters;
+
+    color: color-mix(in srgb, $colour 45%, var(--litopia-text));
+  }
+
+  a {
+    font-size: 1.25rem;
+  }
+}
+
+.level-2 {
+  --node: 18px;
+
+  app-archive-image {
+    width: 9rem;
+  }
+
+  a {
+    font-size: 1.05rem;
+  }
+}
+
+.level-3,
+.level-4 {
+  --node: 12px;
+
+  min-height: 3.6rem;
+  padding-bottom: 0.9rem;
+
+  app-archive-image {
+    width: 4.25rem;
+  }
+
+  .text {
+    padding: 0.45rem 0.8rem 0.55rem;
+  }
+
+  a {
+    font-size: 0.95rem;
+  }
+}
+
+.level-4 {
+  --node: 8px;
+
+  a {
+    font-weight: 500;
+  }
+}
+
+// ---------- a phone: the line on the left ----------
+@media screen and (max-width: 750px) {
+  :host {
+    --line: 0.7rem;
+  }
+
+  .rail {
+    width: 10px;
+    margin-left: -5px;
+  }
+
+  h3 {
+    top: var(--timeline-top, 112px);
+    text-align: left;
+
+    span {
+      max-width: none;
+    }
+  }
+
+  ol {
+    display: block;
+  }
+
+  .left,
+  .right {
+    padding: 0 0 1.1rem 2.1rem;
+
+    &::before {
+      right: auto;
+      left: calc(var(--line) - var(--node) / 2);
+    }
+
+    &::after {
+      right: auto;
+      left: var(--line);
+      width: calc(2.1rem - var(--line) - 2px);
+      transform-origin: 0 50%;
+    }
+
+    .plaque {
+      border-width: 0 0 0 4px;
+    }
+  }
+
+  .level-1 {
+    --node: 32px;
+  }
+
+  .level-1 a {
+    font-size: 1.15rem;
+  }
+
+  .level-2 app-archive-image {
+    width: 6rem;
+  }
+
+  .level-3,
+  .level-4 {
+    padding-bottom: 0.7rem;
+  }
+
+  .text {
+    padding: 0.6rem 0.75rem 0.7rem;
+  }
+
+  p {
+    font-size: 0.9rem;
+    line-height: 1.5;
+  }
+}

@@ -72,6 +72,13 @@ const PAGES: [string, string, object, string][] = [
     LISTS.chronicles,
     'Les chroniques de Litopia, saison par saison',
   ],
+  [
+    '/chroniques/frise',
+    'timeline',
+    LISTS.timeline,
+    'La frise chronologique de Litopia',
+  ],
+  ['/chroniques/galerie', 'gallery', LISTS.gallery, 'La galerie de Litopia'],
 ];
 
 describe('les pages de l’archive', () => {

@@ -19,6 +19,13 @@ ul {
   margin: 0;
   padding: 0;
   list-style: none;
+
+  // Two by two, rather than one alone on its row
+  @media screen and (min-width: 751px) {
+    &:has(> :nth-child(4):last-child) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
 }
 
 li {

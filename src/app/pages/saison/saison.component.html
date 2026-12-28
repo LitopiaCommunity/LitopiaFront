@@ -75,19 +75,14 @@
             [levelCounts]="fiche.levelCounts"
           />
         }
-        @if (fiche.months.length > 0) {
-          <app-activity-chart [months]="fiche.months" [(month)]="month" />
-        }
-        @if (monthEvents(); as events) {
-          <app-event-list compact [events]="events" />
-        } @else {
-          <app-event-list
-            compact
-            [events]="fiche.timeline"
-            [level]="fiche.hasLevels ? level() : 'tout'"
-            [max]="maxShown()"
-          />
-        }
+        <app-season-timeline
+          [slug]="fiche.season.id"
+          [events]="fiche.timeline"
+          [months]="fiche.months"
+          [(level)]="level"
+          [(month)]="month"
+          [max]="maxShown()"
+        />
       </app-fiche-section>
     }
     @if (fiche.playerRefs.length > 0) {
