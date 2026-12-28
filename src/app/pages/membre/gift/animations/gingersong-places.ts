@@ -26,6 +26,15 @@ export function fromHead(pose: Pose, spot: Spot): Spot {
   return fromChest(pose, plus(turned, [0, NECK, 0]));
 }
 
+/** Under her sole. */
+export function footOf(pose: Pose, side: 'right' | 'left'): Spot {
+  const [forward, sideways] = side === 'right' ? pose.rightLeg : pose.leftLeg;
+  const leg = aroundX(aroundZ([0, -HIPS, 0], sideways), forward);
+  const hip: Spot = [side === 'right' ? -2 : 2, 0, 0];
+  // Her legs do not bend with her chest
+  return fromChest({ ...pose, bend: 0 }, plus(leg, hip));
+}
+
 /** `spot` is from the hips. */
 export function fromChest(pose: Pose, spot: Spot): Spot {
   const { bend, turn, lean, x, y, z, rightLeg, leftLeg } = pose;

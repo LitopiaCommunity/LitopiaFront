@@ -171,3 +171,15 @@ export const PAGES: ParticleKind = {
   gravity: 52,
   wander: 3,
 };
+
+/** What a tower of stone leaves in the air. */
+export const STONE_DUST: ParticleKind = {
+  shapes: ['smoke'],
+  colors: [0xd9cba4, 0xb9aa86, 0xefe6cd],
+  size: [7, 13],
+  life: [0.7, 1.2],
+  speed: [8, 26],
+  spread: 1.3,
+  gravity: -4,
+  wander: 2,
+};

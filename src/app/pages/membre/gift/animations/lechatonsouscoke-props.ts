@@ -25,7 +25,7 @@ const FLOORS = [
 ] as const;
 const floorAt = (rank: number) => ROCK_HEIGHT + rank * FLOOR_HEIGHT;
 /** Where the floors end, under the crown. */
-export const CROWN = floorAt(FLOORS.length);
+const CROWN = floorAt(FLOORS.length);
 const CROWN_HEIGHT = 4.2;
 const LAMP_SIZE = 5.4;
 
@@ -77,51 +77,55 @@ export const LAMP: PropModel = [
   { at: [0, LAMP_SIZE / 2, 0], size: [6.8, 1.1, 6.8], colors: [WHITE] },
 ];
 
-/** Along +z from the lamp, wider and wider. Each part is on its own, and says how far it goes. */
-export const BEAM: readonly { model: PropModel; to: number }[] = Array.from(
-  { length: 7 },
-  (_, rank) => {
-    const width = 1 + rank * 0.35;
-    const length = 2.9;
-    const from = 4.5 + rank * 3.3;
+/** As round as boxes can be. */
+function disc(width: number, bottom: number, color: number): PropBox[] {
+  return [
+    [1, 0.4],
+    [0.88, 0.72],
+    [0.72, 0.88],
+    [0.4, 1],
+  ].map(([across, deep], rank) => ({
+    // Not quite on the same level: they would flicker
+    at: [0, bottom, 0],
+    size: [width * across, 0.3 + rank * 0.01, width * deep],
+    colors: [color],
+    isLit: true,
+  }));
+}
+
+export const SPOT_RADIUS = 6.5;
+const HALO_RADIUS = 8.4;
+const HALO_STROKES = 14;
+
+/** The patch of light: a sharp rim, that keeps it visible on a light background, and a halo in small strokes. */
+export const LIGHT_SPOT: PropModel = [
+  ...disc(SPOT_RADIUS * 2, 0, RIM),
+  ...disc(SPOT_RADIUS * 2 - 1.3, 0.25, LIGHT),
+  ...disc(6.4, 0.5, CORE),
+];
+export const SPOT_HALO: PropModel = Array.from(
+  { length: HALO_STROKES },
+  (_unused, rank) => {
+    const angle = (rank / HALO_STROKES) * 2 * Math.PI;
     return {
-      model: [
-        {
-          at: [0, -width / 2, from + length / 2],
-          size: [width, width, length],
-          colors: [LIGHT],
-          isLit: true,
-        },
-      ],
-      to: from + length,
+      at: [Math.sin(angle) * HALO_RADIUS, 0, Math.cos(angle) * HALO_RADIUS],
+      size: [1.1, 0.2, 1.1],
+      colors: [LIGHT],
+      isLit: true,
     };
   },
 );
 
-/** As round as boxes can be. */
-function disc(width: number, bottom: number, color: number): PropBox[] {
-  const short = width * 0.66;
-  return [
-    {
-      at: [0, bottom, 0],
-      size: [width, 0.3, short],
-      colors: [color],
-      isLit: true,
-    },
-    {
-      at: [0, bottom, 0],
-      size: [short, 0.31, width],
-      colors: [color],
-      isLit: true,
-    },
-  ];
-}
-
-/** The patch of light: its rim keeps it visible on a light background. */
-export const LIGHT_SPOT: PropModel = [
-  ...disc(12, 0, RIM),
-  ...disc(10.6, 0.25, LIGHT),
-  ...disc(5.6, 0.5, CORE),
+/** One of his eyes, the pupil wide open: only a line is left of his own blue. Its middle is on the origin. */
+export const WIDE_EYE: PropModel = [
+  { at: [0, -1.2, 0], size: [2.3, 0.6, 0.3], colors: [0x4fd2ff] },
+  { at: [0, -0.6, 0], size: [2.3, 1.9, 0.3], colors: [0x07062a] },
+  {
+    at: [0.45, 0.3, 0.15],
+    size: [0.8, 0.8, 0.3],
+    colors: [0xffffff],
+    isLit: true,
+  },
 ];
 
 /** The sea at the foot of the lighthouse. */

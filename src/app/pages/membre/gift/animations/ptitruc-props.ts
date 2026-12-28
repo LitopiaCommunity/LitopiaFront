@@ -179,13 +179,13 @@ const QUESTION_MARK = [
   '...44...',
 ] as const;
 
-/** One at each step: whose base is this? */
+/** Whose base is this? */
 export const QUESTIONS: ParticleKind = {
   shapes: [QUESTION_MARK],
   colors: [0xffc21f],
   size: [9, 10],
-  life: [0.38, 0.44],
-  speed: [20, 24],
+  life: [0.75, 0.85],
+  speed: [12, 14],
   spread: 0.25,
   gravity: 10,
 };

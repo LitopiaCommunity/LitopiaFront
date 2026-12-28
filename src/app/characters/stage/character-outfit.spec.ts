@@ -1,4 +1,4 @@
-import { loadOutfit } from './character-outfit';
+import { loadOutfit, plainOutfit } from './character-outfit';
 
 const FILES = { outfit: '/outfit.json', skin: '/skin.png', cape: '/cape.png' };
 
@@ -32,6 +32,7 @@ describe('loadOutfit', () => {
     );
     const context = {
       drawImage: vi.fn(),
+      fillRect: vi.fn(),
       getImageData: () => ({ data: new Uint8ClampedArray(96) }),
       canvas: { getContext: () => context },
     };
@@ -87,5 +88,10 @@ describe('loadOutfit', () => {
     await expect(loadOutfit(FILES)).rejects.toThrow('Not a skin');
     pictures = {};
     await expect(loadOutfit(FILES)).rejects.toThrow('No picture');
+  });
+
+  it('peint en couleurs unies un invité sans skin', () => {
+    const colors = { skin: 0xffd9a0, hair: 0xf5a055, clothes: 0x8a4a2a };
+    expect(plainOutfit(colors)).toMatchObject({ model: 'classic', cape: null });
   });
 });

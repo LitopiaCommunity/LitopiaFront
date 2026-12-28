@@ -1,500 +1,516 @@
 import {
+  alternate,
   type Keyframe,
   progress,
 } from '../../../../characters/animation/keyframes';
 import { type DrawnPose, mix } from '../../../../characters/animation/pose';
 import type {
   CharacterStory,
-  PropPlace,
   PropTrack,
 } from '../../../../characters/animation/story';
-import { turned } from '../../../../characters/animation/toolbox/gestures';
+import type { StoryTiming } from '../../../../characters/animation/story-clock';
 import { CROUCHED } from '../../../../characters/animation/toolbox/poses';
+import { arc } from '../../../../characters/animation/toolbox/timing';
 import {
-  arc,
-  pulse,
-  sizeBetween,
-} from '../../../../characters/animation/toolbox/timing';
+  asOnePiece,
+  BRAKE,
+  counter,
+  CROSSINGS,
+  GROUND,
+  INTO_NETHER,
+  map,
+  MILLION,
+  OUT_OF_NETHER,
+  road,
+  roadLeft,
+  RUN_X,
+  START,
+  STOP_X,
+  STOPPED,
+} from './shaevelgo-journey';
+import { pilgrims, snores } from './shaevelgo-pilgrims';
+import { portal } from './shaevelgo-portal';
 import {
-  bedrock,
-  BLAST,
   BOTH_FLAMES,
-  CYAN_FLAME,
-  HANGING_SAND,
-  LITTLE_CACTUS,
-  MACHINE_BACK,
-  MACHINE_FRONT,
-  ORANGE_FLAME,
+  EARTH_SPRAY,
+  NETHER_SPRAY,
+  OBSIDIAN,
+  OBSIDIAN_SIZE,
+  PORTAL_SPARKS,
   SAND_SPRAY,
-  sandChunk,
-  signalBar,
-  TNT,
+  SIGN,
 } from './shaevelgo-props';
 
-const SECONDS = 4.2;
+const SECONDS = 4.5;
+const GONE = SECONDS - 0.1;
 
-// The desert: four layers of sand on the bedrock
-const ROCK = 1.5;
-const LAYER = 2.7;
-const LAYERS = 4;
-const COLUMNS = 4;
-const COLUMN = 9;
-const DEPTH = 16;
-const floorAfter = (passes: number) => ROCK + LAYER * (LAYERS - passes);
+const HOME_X = -14;
+const BRAKING_TIME = STOPPED - BRAKE;
 
-/** Seen from a corner: three of its sides show. */
-const SITE_TURN = 0.38;
+const STRIDE = 0.08;
+const TOPPLED = 1.64;
+const PORTAL_STRIDE = 0.1;
 
-/** From the desert to where he stands: both have the same middle. */
-function onSite({ x, z, turn = 0, ...place }: PropPlace): PropPlace {
-  return {
-    ...place,
-    x: x * Math.cos(SITE_TURN) + z * Math.sin(SITE_TURN),
-    z: z * Math.cos(SITE_TURN) - x * Math.sin(SITE_TURN),
-    turn: turn + SITE_TURN,
-  };
-}
+/** Everything goes back before it goes forward. */
+const WINDING_UP: DrawnPose = {
+  turn: 0.95,
+  x: -4,
+  y: GROUND - 1,
+  bend: -0.3,
+  head: [0.15, -0.35, 0],
+  rightArm: [-1.7, -0.2],
+  leftArm: [1.1, 0.25],
+  rightLeg: [0.35, -0.05],
+  leftLeg: [-1.25, 0.05],
+};
 
-// The server gets stuck, and everything that it moves with it: he does not
-const STUCK = 1.64;
-const RESTART = 2.84;
+/** Head first, towards the right of the screen: his cape flies behind him. */
+const SPRINT: DrawnPose = {
+  turn: 0.95,
+  x: RUN_X,
+  y: GROUND + 2.4,
+  bend: 0.42,
+  head: [-0.4, -0.35, 0],
+  rightArm: [-1.5, -0.15],
+  leftArm: [1.35, 0.2],
+  rightLeg: [1.15, 0],
+  leftLeg: [-1.3, 0],
+};
+const OTHER_FOOT: DrawnPose = {
+  ...SPRINT,
+  y: GROUND + 1.4,
+  rightArm: [1.35, -0.2],
+  leftArm: [-1.5, 0.15],
+  rightLeg: [-1.3, 0],
+  leftLeg: [1.15, 0],
+};
+/** In the flash of a portal: his longest stride. */
+const THROUGH: DrawnPose = {
+  ...OTHER_FOOT,
+  y: GROUND + 4,
+  bend: 0.5,
+  rightArm: [1.6, -0.3],
+  leftArm: [-1.9, 0.2],
+  rightLeg: [-1.55, 0],
+  leftLeg: [1.45, 0],
+};
+/** On his heels, thrown back. */
+const BRAKING: DrawnPose = {
+  turn: 0.95,
+  x: STOP_X,
+  y: GROUND,
+  bend: -0.42,
+  head: [0.3, -0.3, 0],
+  rightArm: [-1.5, -0.7],
+  leftArm: [-1.5, 0.7],
+  rightLeg: [-0.95, -0.1],
+  leftLeg: [-0.7, 0.1],
+};
+/** The road has stopped, not him: on the tip of his toes, one block too early. */
+const TOPPLING: DrawnPose = {
+  turn: 0.95,
+  x: STOP_X + 1.5,
+  y: GROUND + 1.5,
+  bend: 0.62,
+  head: [-0.5, -0.3, 0],
+  rightArm: [1.3, -0.9],
+  leftArm: [1.3, 0.9],
+  rightLeg: [0.35, -0.08],
+  leftLeg: [0.45, 0.08],
+};
+/** Out of breath, hands on his knees. */
+const PANTING: DrawnPose = {
+  turn: 0.45,
+  x: STOP_X,
+  y: GROUND,
+  bend: 0.72,
+  head: [-0.15, -0.3, 0],
+  rightArm: [-0.85, -0.12],
+  leftArm: [-0.85, 0.12],
+  rightLeg: [-0.2, -0.2],
+  leftLeg: [-0.2, 0.2],
+};
+const BREATHING_IN: DrawnPose = {
+  ...PANTING,
+  bend: 0.52,
+  head: [-0.35, -0.3, 0],
+};
+/** At the counter: one block is missing. */
+const WHAT: DrawnPose = {
+  turn: 0.45,
+  x: STOP_X,
+  y: GROUND,
+  bend: -0.16,
+  head: [-0.55, 0.1, 0.12],
+  rightArm: [0.1, -0.5],
+  leftArm: [0.1, 0.5],
+  rightLeg: [0, -0.1],
+  leftLeg: [0, 0.1],
+};
+/** « One more step »: from the counter to the ground in front of him. */
+const THERE: DrawnPose = {
+  ...WHAT,
+  bend: 0.12,
+  head: [0.4, -0.2, 0],
+  rightArm: [0.1, -0.25],
+  leftArm: [-0.3, 0.25],
+};
+const READY: DrawnPose = { ...CROUCHED, turn: 0.6, x: STOP_X, y: GROUND };
+const LEAP: DrawnPose = {
+  turn: 0.6,
+  x: (STOP_X + HOME_X) / 2,
+  y: GROUND + 8,
+  rightArm: [-2.6, -0.5],
+  leftArm: [-2.6, 0.5],
+  rightLeg: [-1.1, -0.25],
+  leftLeg: [-1.1, 0.25],
+  head: [0.1, 0, 0],
+};
+const LANDED: DrawnPose = { ...CROUCHED, turn: 0.4, x: HOME_X, y: GROUND };
+/** At the counter: the million. */
+const YES: DrawnPose = {
+  turn: 0.3,
+  x: HOME_X,
+  y: GROUND + 5,
+  bend: -0.2,
+  head: [-0.5, 0.1, 0],
+  rightArm: [-0.3, -2.5],
+  leftArm: [-0.3, 2.5],
+  rightLeg: [-0.2, -0.35],
+  leftLeg: [-0.2, 0.35],
+};
 
-/** The clock of the server: it stops while the server is stuck. */
-function serverTime(seconds: number): number {
-  return seconds < RESTART
-    ? Math.min(seconds, STUCK)
-    : STUCK + seconds - RESTART;
-}
+/** The ground pushes back: he gives way a little, his fists still in the air. */
+const YES_LANDED: DrawnPose = {
+  ...YES,
+  y: GROUND,
+  bend: 0.2,
+  rightArm: [-0.3, -2],
+  leftArm: [-0.3, 2],
+};
 
-// The machine goes from one side of the desert to the other, one layer lower every time
-const EDGE = 22;
-const PASSES = [
-  { from: 0.34, to: 0.68 },
-  { from: 0.75, to: 1.07 },
-  { from: 1.13, to: 1.43 },
-  { from: 1.49, to: 1.79 },
+const PLANTED = 2.94;
+const PILGRIMS_UP = 3.32;
+const WORK_X = -5;
+/** Turned away, cape to the visitor: the post is in his hands, and the sign stays in sight behind him. */
+const LIFTING_IT: DrawnPose = {
+  turn: 1.75,
+  x: -11.5,
+  y: GROUND + 3,
+  bend: -0.2,
+  head: [-0.35, 0, 0],
+  rightArm: [-1.75, 0.15],
+  leftArm: [-1.75, -0.15],
+  rightLeg: [0.55, -0.1],
+  leftLeg: [-0.5, 0.1],
+};
+/** The sign goes back a little, before it comes down. */
+const AIMING: DrawnPose = {
+  ...LIFTING_IT,
+  x: -12.5,
+  y: GROUND + 4,
+  bend: -0.34,
+};
+const PLANTING: DrawnPose = {
+  turn: 1.75,
+  x: WORK_X,
+  y: GROUND,
+  bend: 0.38,
+  head: [-0.2, 0, 0],
+  rightArm: [-1.45, 0.15],
+  leftArm: [-1.45, -0.15],
+  rightLeg: [-0.55, -0.12],
+  leftLeg: [0.4, 0.12],
+};
+/** « And here it is »: chest out, one hand on the hip, the other one towards his sign. */
+const SO_PROUD: DrawnPose = {
+  turn: -0.2,
+  x: HOME_X,
+  y: GROUND,
+  bend: -0.2,
+  head: [-0.35, 0.05, 0.08],
+  rightArm: [0.3, -0.8],
+  leftArm: [-0.25, 1.75],
+  rightLeg: [-0.05, -0.28],
+  leftLeg: [-0.05, 0.28],
+};
+/** Nobody claps: he puffs his chest out a little more, while the other two look at each other behind him. */
+const PROUDER: DrawnPose = {
+  ...SO_PROUD,
+  bend: -0.32,
+  head: [-0.5, 0.05, 0.08],
+  leftArm: [-0.3, 1.95],
+};
+/** Somebody shouts behind his monument. */
+const WHO: DrawnPose = {
+  ...SO_PROUD,
+  turn: 0.45,
+  bend: 0,
+  head: [-0.05, 0.6, 0.12],
+  leftArm: [-0.2, 1.1],
+};
+/** He shrinks before he leaps. */
+const SHRINKING: DrawnPose = {
+  ...CROUCHED,
+  turn: 0.5,
+  x: HOME_X,
+  y: GROUND,
+  head: [0.2, 0.6, 0],
+};
+const STARTLED: DrawnPose = {
+  turn: 0.6,
+  x: HOME_X - 1.5,
+  y: GROUND + 8,
+  bend: -0.25,
+  head: [-0.1, 0.6, 0],
+  rightArm: [-0.5, -2],
+  leftArm: [-0.5, 2],
+  rightLeg: [-0.3, -0.6],
+  leftLeg: [-0.3, 0.6],
+};
+const TOGETHER: DrawnPose = {
+  turn: 0.1,
+  x: HOME_X,
+  y: GROUND,
+  bend: -0.08,
+  head: [-0.25, 0.1, 0.1],
+  rightArm: [-0.1, -2.45],
+  leftArm: [-0.1, 2.95],
+  rightLeg: [0, -0.18],
+  leftLeg: [0, 0.18],
+};
+/** Back on the ground, and already on his way up. */
+const BOUNCING: DrawnPose = {
+  ...TOGETHER,
+  ...CROUCHED,
+  turn: 0.1,
+  x: HOME_X,
+  y: GROUND,
+};
+const TOGETHER_UP: DrawnPose = {
+  ...TOGETHER,
+  y: GROUND + 5.5,
+  head: [-0.25, 0.1, -0.1],
+  rightArm: [-0.1, -2.8],
+  leftArm: [-0.1, 2.75],
+};
+
+/** Two leaps, each one from bent knees, then a small bounce before the last pose. */
+const PARTY: Keyframe[] = [
+  { at: 3.94, pose: TOGETHER_UP, ease: 'snap' },
+  { at: 4, pose: BOUNCING, ease: 'drop' },
+  { at: 4.06, pose: TOGETHER_UP, ease: 'snap' },
+  { at: 4.12, pose: TOGETHER, ease: 'drop' },
+  { at: 4.135, pose: { ...TOGETHER, y: GROUND + 1 } },
+  { at: 4.15, pose: TOGETHER, ease: 'drop' },
 ];
-const MIDDLES = PASSES.map(({ from, to }) => (from + to) / 2);
-const MACHINE_HEIGHT = 5.6;
-const MOUTH = 9;
-const sideOf = (pass: number) => (pass % 2 === 0 ? 1 : -1);
 
-// Then it comes back to him
-const BACK = 3.18;
-const NEXT_TO_HIM = 3.52;
-const HOME = -19.5;
-const GONE = SECONDS - 0.12;
+/** The golden million stays there until the sign takes its place. */
+const COUNTED = 2.82;
 
-function comingBack(seconds: number): PropPlace {
-  // Three pushes of the piston
-  const length = (NEXT_TO_HIM - BACK) / 3;
-  const pushes = [0, 1, 2].reduce(
-    (sum, push) =>
-      sum +
-      progress(
-        seconds,
-        BACK + push * length,
-        BACK + (push + 0.7) * length,
-        'snap',
-      ),
-    0,
-  );
-  const joy = pulse(seconds, 3.72, 0.12);
-  return {
-    x: mix(-EDGE - 6, HOME, pushes / 3),
-    y: 9 + Math.sin((seconds - BACK) * 6) * 0.5,
-    z: 0,
-    turn: Math.PI / 2 + SITE_TURN / 2,
-    size: (1 + joy * 0.26) * sizeBetween(seconds, BACK - 0.06, GONE),
-  };
-}
+const strides = (from: number, count: number) =>
+  alternate([SPRINT, OTHER_FOOT], { from, step: STRIDE, count });
+const running: Keyframe[] = [
+  ...strides(INTO_NETHER - PORTAL_STRIDE - 4 * STRIDE, 5),
+  { at: INTO_NETHER, pose: THROUGH },
+  ...strides(INTO_NETHER + STRIDE, 5),
+  { at: OUT_OF_NETHER, pose: THROUGH },
+  ...strides(OUT_OF_NETHER + STRIDE, 2),
+];
 
-function machineAt(seconds: number): PropPlace {
-  if (seconds >= BACK - 0.06) {
-    return comingBack(seconds);
-  }
-  const now = serverTime(seconds);
-  const started = PASSES.filter(({ from }) => now >= from).length;
-  const pass = Math.max(0, started - 1);
-  const { from, to } = PASSES[pass];
-  const side = sideOf(pass);
-  // Between two passes, it goes down and turns around
-  const next = PASSES[pass + 1];
-  const around = next ? progress(now, to, next.from) : 0;
-  return onSite({
-    x: mix(-EDGE, EDGE, progress(now, from, to, 'linear')) * side,
-    y: floorAfter(pass + 1) - LAYER * around,
-    z: 0,
-    turn: (side * Math.PI) / 2 + around * Math.PI,
-    size:
-      progress(seconds, 0, 0.1, 'snap') -
-      (next ? 0 : progress(now, to, to + 0.08)),
-  });
-}
-
-/** The piston pushes the front half away, then pulls the back half. */
-function gapAt(seconds: number): number {
-  const push = Math.sin(serverTime(seconds) * 2 * Math.PI * 9);
-  return 1.1 + push * 1.1;
-}
-
-function machineFrontAt(seconds: number): PropPlace {
-  const { x, y, z, turn = 0, size = 1 } = machineAt(seconds);
-  const gap = gapAt(seconds) * size;
-  return {
-    x: x + Math.sin(turn) * gap,
-    y,
-    z: z + Math.cos(turn) * gap,
-    turn,
-    size,
-  };
-}
-
-/** When the mouth of the machine reaches a place, on the clock of the server. */
-function eatenAt(x: number, pass: number): number {
-  const { from, to } = PASSES[pass];
-  const mouth = x * sideOf(pass) - MOUTH;
-  return mix(from, to, (mouth + EDGE) / (2 * EDGE));
-}
-
-function edible(
-  model: PropTrack['model'],
-  { x, y, z = 0, pass }: { x: number; y: number; z?: number; pass: number },
-): PropTrack {
-  const eaten = Math.max(PASSES[pass].from, eatenAt(x, pass));
-  return {
-    model,
-    placeAt: (seconds) => {
-      const risen = progress(seconds, 0, 0.12, 'snap');
-      return onSite({
-        x,
-        y: y * risen,
-        z,
-        size: risen - progress(serverTime(seconds), eaten, eaten + 0.06),
-      });
-    },
-  };
-}
-
-const DESERT: PropTrack[] = Array.from({ length: LAYERS }, (_, layer) =>
-  Array.from({ length: COLUMNS }, (_unused, column) =>
-    edible(sandChunk([COLUMN, LAYER, DEPTH], layer), {
-      x: (column - (COLUMNS - 1) / 2) * COLUMN,
-      y: ROCK + layer * LAYER,
-      pass: LAYERS - 1 - layer,
+const MONUMENT_X = 12.5;
+const MONUMENT_Z = -5;
+const BLOCK_FROM = 2.5;
+const BLOCK_DOWN = BLOCK_FROM + 0.14;
+/** Once the block has been seen in its place. */
+const SIGN_FROM = 2.69;
+const MONUMENT: PropTrack[] = [
+  {
+    model: OBSIDIAN,
+    placeAt: (seconds) => ({
+      x: MONUMENT_X,
+      y:
+        GROUND +
+        26 * (1 - progress(seconds, BLOCK_FROM, BLOCK_DOWN, 'drop')) +
+        arc(seconds, BLOCK_DOWN, BLOCK_DOWN + 0.06) * 1.6,
+      z: MONUMENT_Z,
+      size: progress(seconds, BLOCK_FROM, BLOCK_FROM + 0.06, 'snap'),
     }),
-  ),
-).flat();
-
-/** Thrown by the machine, and it hangs there until the server wakes up. */
-function hangingTnt(to: readonly [number, number, number]): PropTrack {
-  const leaves = PASSES[3].from - 0.02;
-  const lands = leaves + 0.34;
-  return {
-    model: TNT,
+  },
+  {
+    // It goes from his hands to the block
+    model: SIGN,
     placeAt: (seconds) => {
-      const now = serverTime(seconds);
-      const part = progress(now, leaves, lands, 'linear');
+      const down = progress(seconds, 2.82, PLANTED, 'drop');
+      const back = progress(seconds, 2.72, 2.82);
+      const shaken = 1 - progress(seconds, PLANTED, 3.14, 'linear');
       return {
-        x: mix(EDGE, to[0], part * 2),
-        y: 4 + arc(now, leaves, lands) * to[1],
-        z: to[2],
-        spin: part * 2.4,
-        size:
-          progress(now, leaves, leaves + 0.08) -
-          progress(seconds, RESTART, RESTART + 0.04),
+        x: mix(-1.5 - back, MONUMENT_X, down),
+        y: mix(16.5, GROUND + OBSIDIAN_SIZE, down),
+        z: MONUMENT_Z,
+        spin:
+          (0.12 + 0.07 * back) * (1 - down) -
+          0.07 * shaken ** 2 * Math.sin((seconds - PLANTED) * 75),
+        size: progress(seconds, SIGN_FROM, SIGN_FROM + 0.14, 'snap'),
       };
     },
-  };
-}
+  },
+];
 
-const SIGNAL_GONE = RESTART + 0.4;
-const SIGNAL: PropTrack[] = [4, 7, 10, 13].map((height, rank) => {
-  // The tallest bar goes out first
-  const out = STUCK + 0.1 + (3 - rank) * 0.07;
-  return {
-    model: signalBar(height, rank === 0 ? 0xff3b2f : 0x4a4e57),
-    placeAt: (seconds) => ({
-      x: 19 + rank * 3.6,
-      y: 25,
-      z: -4,
-      size: sizeBetween(seconds, STUCK - 0.04, SIGNAL_GONE),
-      shade:
-        progress(seconds, out, out + 0.03) -
-        progress(seconds, RESTART, RESTART + 0.05),
-    }),
-  };
-});
-
-const WATCHING: DrawnPose = {
-  y: floorAfter(0),
-  bend: 0.2,
-  rightArm: [0.1, -1.2],
-  leftArm: [0.1, 1.2],
-  rightLeg: [-0.3, -0.25],
-  leftLeg: [-0.3, 0.25],
-  head: [0.15, -0.7, 0.1],
-};
-/** To the right of the screen: go! */
-const GO: DrawnPose = {
-  y: floorAfter(0),
-  turn: 0.25,
-  lean: -0.12,
-  rightArm: [0.3, -0.6],
-  leftArm: [-0.2, 1.6],
-  rightLeg: [0.1, -0.25],
-  leftLeg: [-0.1, 0.25],
-  head: [-0.1, 0.5, 0],
-};
-const KNEES_UP: DrawnPose = {
-  rightArm: [0, -2.5],
-  leftArm: [0, 2.5],
-  rightLeg: [-1.35, -0.15],
-  leftLeg: [-1.35, 0.15],
-  bend: 0.25,
-  head: [0.25, 0, 0],
-};
-const LEGS_APART: DrawnPose = {
-  rightArm: [-0.2, -1.7],
-  leftArm: [-0.2, 1.7],
-  rightLeg: [-0.4, -1],
-  leftLeg: [-0.4, 1],
-  head: [0.2, 0, 0.15],
-};
-const SPINNING: DrawnPose = {
-  rightArm: [0, -2.7],
-  leftArm: [0, 2.7],
-  rightLeg: [-0.9, -0.1],
-  leftLeg: [0.3, 0.1],
-  head: [-0.15, 0, 0],
-};
-const LANDED: DrawnPose = {
-  ...CROUCHED,
-  bend: 0.3,
-  rightArm: [0.2, -0.9],
-  leftArm: [0.2, 0.9],
-};
-
-const FALL = 3.2;
-
-/** Over the machine: he is in the air as long as it is under him. */
-function hop(pass: number, pose: DrawnPose, turns = 0): Keyframe[] {
-  const middle = MIDDLES[pass];
-  const up = floorAfter(pass) + 5.6;
-  const before = pass === 3 ? 1 : 0;
-  const at = (part: number) => turned(pose, before + turns * part);
-  return [
-    {
-      at: middle - 0.165,
-      pose: { ...turned(CROUCHED, before), y: floorAfter(pass) },
-    },
-    { at: middle - 0.08, pose: { ...at(0.25), y: up } },
-    { at: middle, pose: { ...at(0.55), y: up + 0.8 }, ease: 'linear' },
-    { at: middle + 0.08, pose: { ...at(0.85), y: up }, ease: 'linear' },
-  ];
-}
-
-const landing = (pass: number, turns = 0): Keyframe => ({
-  at: MIDDLES[pass] + 0.165,
-  pose: { ...turned(LANDED, turns), y: floorAfter(pass + 1) },
-  ease: 'drop',
-});
-
-// He has turned once: he does not undo it
-const ON_MACHINE = floorAfter(4) + MACHINE_HEIGHT;
-const SQUASHED: DrawnPose = { ...turned(LANDED, 1), y: ON_MACHINE - 0.4 };
-const BOUNCING: DrawnPose = {
-  ...turned({}, 1),
-  rightArm: [0, -1.5],
-  leftArm: [0, 1.5],
-  rightLeg: [0, -0.2],
-  leftLeg: [0, 0.2],
-  head: [0.3, 0, 0],
-  y: ON_MACHINE + 4,
-};
-/** At the bars of the connection. */
-const READING: DrawnPose = {
-  ...turned({ turn: 0.35 }, 1),
-  y: ON_MACHINE,
-  bend: -0.1,
-  rightArm: [0.1, -0.3],
-  leftArm: [0.1, 0.3],
-  head: [-0.4, 0.55, 0],
-};
-const SO_WHAT: DrawnPose = {
-  ...turned({}, 1),
-  y: ON_MACHINE,
-  rightArm: [-0.9, -1.15],
-  leftArm: [-0.9, 1.15],
-  rightLeg: [0, -0.12],
-  leftLeg: [0, 0.12],
-  head: [-0.1, 0, 0.4],
-};
-const HEEL_UP: DrawnPose = {
-  ...turned({ turn: 0.55 }, 1),
-  y: ON_MACHINE,
-  bend: -0.2,
-  rightArm: [-0.4, -1.5],
-  leftArm: [0.5, 1.4],
-  rightLeg: [-1.75, 0],
-  head: [0.35, 0, 0],
-};
-const HEEL_DOWN: DrawnPose = {
-  ...HEEL_UP,
-  y: ON_MACHINE - 0.6,
-  bend: 0.5,
-  rightArm: [0.7, -0.9],
-  leftArm: [0.7, 0.9],
-  rightLeg: [-0.25, 0],
-  leftLeg: [-0.1, 0],
-};
-const BLOWN: DrawnPose = {
-  ...turned({}, 1),
-  y: 17.5,
-  rightArm: [-0.6, -2.2],
-  leftArm: [0.6, 1.4],
-  rightLeg: [-1, -0.5],
-  leftLeg: [0.5, 0.5],
-  head: [-0.3, 0, -0.25],
-  lean: 0.15,
-};
-const FLAILING: DrawnPose = {
-  ...BLOWN,
-  y: 15,
-  rightArm: [0.6, -1.4],
-  leftArm: [-0.6, 2.2],
-  rightLeg: [0.5, -0.5],
-  leftLeg: [-1, 0.5],
-  lean: -0.1,
-};
-const ON_ONE_KNEE: DrawnPose = {
-  ...turned({}, 1),
-  y: ROCK - 1.5,
-  bend: 0.55,
-  rightArm: [-0.5, -0.4],
-  leftArm: [0.9, 0.9],
-  rightLeg: [-1.2, -0.2],
-  leftLeg: [0.75, 0.2],
-  head: [0.2, 0, 0],
-};
-/** One hand on the machine, the other one on his heart: it is mine. */
-const MINE: DrawnPose = {
-  ...turned({ turn: 0.12 }, 1),
-  y: ROCK,
-  rightArm: [-0.1, -0.95],
-  leftArm: [-1.3, -0.8],
-  rightLeg: [0, -0.16],
-  leftLeg: [0, 0.16],
-  bend: -0.12,
-  head: [-0.3, 0, 0.1],
-};
-const HAND_AWAY: DrawnPose = {
-  ...MINE,
-  leftArm: [-1.45, 0.1],
-  bend: -0.05,
-  head: [-0.18, 0, 0.1],
+/** What moves is quick, what must be read or understood is held: the contrast is the rhythm. */
+const TIMING: StoryTiming = {
+  beats: [
+    { name: 'winds-up', until: START, lasts: 0.16, hold: 0.1 },
+    // He hangs in the flash of the first portal, and bursts through the second one
+    { name: 'meadow', until: INTO_NETHER, lasts: 0.66, hold: 0.09 },
+    { name: 'nether', until: OUT_OF_NETHER, lasts: 0.62 },
+    { name: 'desert', until: BRAKE, lasts: 0.27 },
+    { name: 'brakes', until: STOPPED, lasts: 0.25 },
+    { name: 'topples', until: TOPPLED, lasts: 0.12, hold: 0.1 },
+    { name: 'pants', until: 1.86, lasts: 0.5 },
+    { name: 'one-is-missing', until: 1.95, lasts: 0.16, hold: 0.45 },
+    { name: 'crouches', until: 2.1, lasts: 0.26, hold: 0.1 },
+    { name: 'last-step', until: MILLION, lasts: 0.24 },
+    { name: 'million', until: 2.36, lasts: 0.14 },
+    { name: 'reads-it', until: 2.5, lasts: 0.22, hold: 0.37 },
+    { name: 'monument', until: 2.72, lasts: 0.48 },
+    { name: 'lifts-the-sign', until: 2.82, lasts: 0.14, hold: 0.25 },
+    { name: 'plants-it', until: PLANTED, lasts: 0.1, hold: 0.1 },
+    { name: 'so-proud', until: 3.14, lasts: 0.3, hold: 0.3 },
+    { name: 'silence', until: PILGRIMS_UP, lasts: 0.4 },
+    { name: 'behind-him', until: 3.42, lasts: 0.14 },
+    { name: 'who-is-it', until: 3.68, lasts: 0.36, hold: 0.25 },
+    { name: 'startled', until: 3.78, lasts: 0.2, hold: 0.1 },
+    { name: 'falls-back', until: 3.88, lasts: 0.14 },
+    { name: 'together', until: 4.15, lasts: 0.64, hold: 0.2 },
+    { name: 'leaves', until: SECONDS, lasts: 0.4 },
+  ],
 };
 
 /**
- * In April 2019, his World Eater, a flying machine of slime, pistons and TNT, eats a whole desert down to the
- * bedrock; it had to be cut in four, the server could not keep up. In 2026, he claims it: « C'est le mien »,
- * then « Le serveur tenait pas xD ». Cards c047, x-trous-43 and pirate-world-eater. The jumps, the kick,
- * the teeth and the bars of the connection are ours, and so are the four layers for the four parts.
+ * In autumn 2020, a trail of new chunks on the map of the server intrigues everybody: it is him, on his way south by
+ * the roof of the Nether. In the night of 13 to 14 November 2020, he puts up a monument at Z = 1 000 003, a block of
+ * obsidian and a sign, « 1 Millions de Blocks », and calls everybody to the pilgrimage. LeChatonSousCoke and Dreidro
+ * are already there. Cards c150, c175 and s4-monument-du-million; the monument looks as on
+ * the pictures of that night, and the pilgrims wear their own skins. The counter, the step that is missing, the nap, and
+ * the pilgrims being there before the sign, are ours.
  */
 export const STORY: CharacterStory = {
   aura: BOTH_FLAMES,
   animation: {
-    caption: 'Son World Eater avale un désert, le serveur cale, 2019',
+    caption: 'Le pèlerinage du million de blocs, novembre 2020',
     seconds: SECONDS,
     zoom: 1,
+    timing: TIMING,
     frames: [
       { at: 0, pose: {} },
-      { at: 0.12, pose: WATCHING, ease: 'snap' },
-      { at: 0.24, pose: GO, ease: 'snap' },
-      ...hop(0, KNEES_UP),
-      landing(0),
-      ...hop(1, LEGS_APART),
-      landing(1),
-      ...hop(2, SPINNING, 1),
-      landing(2, 1),
-      ...hop(3, KNEES_UP),
-      { at: 1.84, pose: SQUASHED, ease: 'drop' },
-      { at: 1.95, pose: BOUNCING },
-      { at: 2.05, pose: SQUASHED, ease: 'drop' },
-      { at: 2.16, pose: READING, ease: 'snap' },
-      { at: 2.28, pose: READING },
-      { at: 2.38, pose: SO_WHAT, ease: 'snap' },
-      { at: 2.64, pose: SO_WHAT },
-      { at: 2.73, pose: HEEL_UP },
-      { at: 2.77, pose: HEEL_UP },
-      { at: RESTART, pose: HEEL_DOWN, ease: 'drop' },
-      { at: 2.96, pose: BLOWN },
-      { at: 3.06, pose: FLAILING },
-      { at: FALL, pose: ON_ONE_KNEE, ease: 'drop' },
-      { at: 3.32, pose: ON_ONE_KNEE },
-      { at: NEXT_TO_HIM, pose: HAND_AWAY },
-      { at: 3.64, pose: MINE },
-      { at: 3.76, pose: HAND_AWAY },
-      { at: 3.88, pose: MINE },
-      { at: 3.94, pose: MINE },
-      { at: SECONDS, pose: turned({}, 1) },
+      { at: START, pose: WINDING_UP },
+      ...running,
+      ...[0.25, 0.5, 0.75, 1].map((part): Keyframe => {
+        const at = BRAKE + part * BRAKING_TIME;
+        const pose = { ...BRAKING, x: STOP_X + roadLeft(at) };
+        return { at, pose, ease: 'linear' };
+      }),
+      { at: TOPPLED, pose: TOPPLING },
+      { at: 1.7, pose: PANTING },
+      { at: 1.77, pose: BREATHING_IN },
+      { at: 1.86, pose: PANTING },
+      { at: 1.95, pose: WHAT, ease: 'snap' },
+      { at: 2.03, pose: THERE },
+      { at: 2.1, pose: READY },
+      { at: 2.17, pose: LEAP, ease: 'snap' },
+      { at: MILLION, pose: LANDED, ease: 'drop' },
+      { at: 2.36, pose: YES, ease: 'snap' },
+      { at: 2.45, pose: { ...YES, y: GROUND }, ease: 'drop' },
+      { at: 2.475, pose: YES_LANDED },
+      { at: 2.5, pose: { ...YES, y: GROUND }, ease: 'snap' },
+      { at: 2.58, pose: LANDED },
+      { at: 2.72, pose: LIFTING_IT },
+      { at: 2.82, pose: AIMING },
+      { at: PLANTED, pose: PLANTING, ease: 'drop' },
+      { at: 3, pose: { ...PLANTING, y: GROUND + 1.5, bend: 0.24 } },
+      { at: 3.14, pose: SO_PROUD, ease: 'snap' },
+      { at: PILGRIMS_UP, pose: PROUDER },
+      { at: 3.42, pose: PROUDER },
+      { at: 3.5, pose: WHO },
+      { at: 3.68, pose: WHO },
+      { at: 3.72, pose: SHRINKING },
+      { at: 3.78, pose: STARTLED, ease: 'snap' },
+      { at: 3.88, pose: BOUNCING, ease: 'drop' },
+      ...PARTY,
+      { at: SECONDS, pose: { turn: 0 } },
     ],
     props: [
-      {
-        model: bedrock(COLUMNS * COLUMN, ROCK, DEPTH),
-        placeAt: (seconds) =>
-          onSite({ x: 0, y: 0, z: 0, size: sizeBetween(seconds, 0, GONE) }),
-      },
-      ...DESERT,
-      edible(LITTLE_CACTUS, { x: 13.5, y: floorAfter(0), z: 2, pass: 0 }),
-      { model: MACHINE_BACK, placeAt: machineAt },
-      { model: MACHINE_FRONT, placeAt: machineFrontAt },
-      hangingTnt([17, 15, 2]),
-      hangingTnt([-20, 21, 3]),
-      {
-        model: HANGING_SAND,
-        placeAt: (seconds) => ({
-          x: 0,
-          y: 0,
-          z: 0,
-          size:
-            progress(seconds, STUCK - 0.08, STUCK, 'snap') -
-            progress(seconds, RESTART, RESTART + 0.08),
-        }),
-      },
-      ...SIGNAL,
+      ...map(),
+      ...counter(COUNTED),
+      ...asOnePiece(
+        [
+          ...road(),
+          ...CROSSINGS.flatMap(portal),
+          ...snores(STOPPED, PLANTED),
+          ...MONUMENT,
+        ],
+        GONE,
+      ),
     ],
+    guests: pilgrims({
+      thud: PLANTED + 0.02,
+      up: PILGRIMS_UP,
+      gone: GONE,
+    }),
     bursts: [
-      ...PASSES.slice(0, 3).map(({ from, to }, pass) => ({
-        at: from,
-        // All fallen before the server gets stuck: only what it holds stays in the air
-        until: Math.min(to, 1.25),
-        kind: SAND_SPRAY,
-        count: 14,
-        from: [0, floorAfter(pass + 1) + 3, -5] as const,
-        width: 34,
-      })),
-      { at: RESTART, kind: BLAST, count: 9, from: [17, 18, -2], width: 5 },
-      { at: RESTART, kind: BLAST, count: 9, from: [-20, 23, -2], width: 5 },
-      { at: RESTART, kind: SAND_SPRAY, count: 16, from: [0, 3, 9], width: 34 },
-      { at: FALL, kind: 'dust', count: 14, from: [0, 2, 9], width: 22 },
       {
-        at: 3.6,
-        until: 3.9,
-        kind: CYAN_FLAME,
+        at: 0.12,
+        until: 0.42,
+        kind: EARTH_SPRAY,
         count: 7,
-        from: [-17, 17, 4],
-        width: 12,
+        from: [-4, GROUND + 1, 4],
+        width: 6,
       },
       {
-        at: 3.6,
-        until: 3.9,
-        kind: ORANGE_FLAME,
+        at: 0.6,
+        until: 0.92,
+        kind: NETHER_SPRAY,
         count: 7,
-        from: [10, 16, 4],
+        from: [-4, GROUND + 1, 4],
+        width: 6,
+      },
+      ...CROSSINGS.map((at) => ({
+        at,
+        until: at + 0.08,
+        kind: PORTAL_SPARKS,
+        count: 14,
+        from: [2, 18, -7] as const,
+        width: 20,
+      })),
+      {
+        at: BRAKE,
+        until: STOPPED,
+        kind: SAND_SPRAY,
+        count: 16,
+        from: [-6, GROUND + 1, 6],
         width: 8,
       },
+      {
+        at: STOPPED,
+        until: 1.95,
+        kind: 'sweat',
+        count: 7,
+        from: [-12, 27, 6],
+        width: 7,
+      },
+      { at: MILLION, kind: 'gold', count: 18, from: [6, 38, -13], width: 40 },
+      {
+        at: BLOCK_DOWN,
+        kind: 'dust',
+        count: 5,
+        from: [MONUMENT_X, GROUND + 1, 3],
+        width: 16,
+      },
+      // On the side of the block: the pilgrims lift their faces at that moment
+      { at: PLANTED, kind: 'dust', count: 14, from: [9, 14, 3], width: 10 },
+      { at: 3.88, kind: 'confetti', count: 17, from: [10, 30, -6], width: 44 },
     ],
-    shocks: [FALL],
+    shocks: [PLANTED],
   },
 };

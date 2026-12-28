@@ -109,12 +109,12 @@ export const PARTY: ParticleKind = {
   wander: 2,
 };
 
-/** Written in the air: always at the same place, to be read. */
+/** Written in the air: always at the same place, and long enough to be read before it shrinks. */
 const SHOUT = {
   colors: [0xff4a3d],
   size: [9, 9],
-  life: [0.55, 0.55],
-  speed: [9, 9],
+  life: [1.05, 1.05],
+  speed: [5, 5],
   spread: 0,
   gravity: 0,
 } satisfies Partial<ParticleKind>;

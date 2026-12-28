@@ -11,25 +11,30 @@ import type {
   PropPlace,
   PropTrack,
 } from '../../../../characters/animation/story';
-import { turned } from '../../../../characters/animation/toolbox/gestures';
+import { pivot } from '../../../../characters/animation/toolbox/steps';
 import {
-  pulse,
+  arc,
   sizeBetween,
 } from '../../../../characters/animation/toolbox/timing';
 import {
   carried,
-  type Point,
   standing,
 } from '../../../../characters/animation/toolbox/tracks';
+import { type BeatName, during, SECONDS, TIMING } from './donnla-beats';
+import {
+  CAUGHT_AT,
+  chasedAt,
+  SEARCHER_X,
+  TOWER_X,
+  TOWER_Z,
+} from './donnla-chase';
 import { leftHandOf } from './donnla-hand';
 import {
   CARD,
-  HALO,
+  HAIR,
   HEAD,
   JAW,
   JAW_HINGE,
-  neckPart,
-  PAWS,
   REPTILE_HAND,
   SCALES,
   TAIL_PART_LENGTH,
@@ -37,392 +42,540 @@ import {
   TOWER,
   TOWER_HEIGHT,
 } from './donnla-props';
+import { raptorTracks } from './donnla-raptor';
+import { FLASH, SHIP_AND_RAY } from './donnla-ship';
 
-/** Each call to the crowd brings the prophet higher, behind his back. */
-const CALLS = [0.42, 0.72, 1.02] as const;
-const BITE = 1.42;
-const CHANGE = 1.62;
-const REPTILE = 1.88;
-/** They nod to each other, as raptors do. */
-const NODS = [2.02, 2.24, 2.46] as const;
-const SNAP = 2.7;
-const SEEN = 2.84;
-const CAUGHT = 3.32;
-const LEAVING = 3.85;
-const SECONDS = 4.2;
+// --- Donnla: his eyes go first, then his chest, then his feet, one after the other
 
-const PULPIT = 11.5;
-const TOWER_X = -18.5;
-const TOWER_Z = -3;
-
-// --- The pope: his human side towards the visitor while he preaches, his green one afterwards
-
-const PREACHING: DrawnPose = {
-  x: PULPIT,
-  turn: 0.75,
-  head: [-0.12, 0.15, 0],
-  leftArm: [-2.05, 0.1],
-  rightArm: [-0.5, -1.2],
-  rightLeg: [-0.12, -0.12],
-  leftLeg: [0.2, 0.12],
-  bend: -0.05,
+const SHOWING: DrawnPose = {
+  turn: 0.1,
+  leftArm: [-2.05, 0.15],
+  rightArm: [-1.9, 0.75],
+  rightLeg: [0, -0.12],
+  leftLeg: [0, 0.12],
+  bend: -0.1,
+  head: [-0.05, 0.1, -0.08],
 };
-const LOW: DrawnPose = {
-  ...PREACHING,
-  leftArm: [-1.9, 0.1],
-  rightArm: [-0.7, -0.5],
-  bend: 0.22,
-  head: [-0.1, 0.1, 0.1],
+const READING: DrawnPose = {
+  turn: 0.2,
+  leftArm: [-1.05, -0.15],
+  rightArm: [-0.2, -0.1],
+  bend: 0.04,
+  head: [0.16, 0.2, 0.05],
 };
-const HIGH: DrawnPose = {
-  ...PREACHING,
-  leftArm: [-2.2, 0.1],
-  rightArm: [-0.35, -2.4],
-  bend: -0.14,
-  head: [-0.14, 0.2, -0.1],
-  y: 2.5,
+/** A finger on the drawing: this halo, these teeth. */
+const POINTING_AT_IT: DrawnPose = {
+  ...READING,
+  rightArm: [-1.25, 0.65],
+  bend: 0.08,
+  head: [0.2, 0.22, -0.12],
 };
-const STARTLED: DrawnPose = {
-  ...PREACHING,
-  leftArm: [-2.05, 0.1],
-  rightArm: [-0.7, -1.1],
-  rightLeg: [-0.25, -0.22],
-  leftLeg: [-0.25, 0.22],
+const EYES_LEFT: DrawnPose = {
+  ...READING,
+  bend: 0.04,
+  head: [0.05, -0.6, 0],
+};
+const AT_THE_TOWER: DrawnPose = {
+  turn: -0.85,
+  leftArm: [-0.75, 0.15],
+  rightArm: [-0.4, -0.45],
+  bend: 0.04,
+  head: [-0.05, -0.45, 0],
+};
+/** On his toes, his neck out. */
+const LEANING_OUT: DrawnPose = {
+  ...AT_THE_TOWER,
+  rightArm: [-0.2, -0.75],
+  bend: 0.18,
+  head: [-0.25, -0.45, 0.14],
+};
+/** The fingers in his hair: he was there, though. */
+const PUZZLED: DrawnPose = {
+  ...AT_THE_TOWER,
+  rightArm: [-2.75, 0.1],
+  bend: -0.06,
+  head: [-0.08, -0.4, -0.28],
+};
+/** The card right under his nose. */
+const CHECKING: DrawnPose = {
+  ...READING,
+  turn: -0.25,
+  leftArm: [-1.3, -0.2],
+  rightArm: [-0.5, -0.35],
+  bend: 0.08,
+  head: [0.14, 0.4, 0.15],
+};
+/** His hand above his eyes. */
+const ON_THE_RIGHT: DrawnPose = {
+  turn: 0.85,
+  leftArm: [-0.8, 0.25],
+  rightArm: [-3, 0.02],
+  bend: 0.12,
+  head: [0, 0.45, 0],
+};
+const FURTHER_RIGHT: DrawnPose = {
+  ...ON_THE_RIGHT,
+  bend: 0.18,
+  head: [-0.25, 0.45, -0.14],
+};
+const SHRUGGING: DrawnPose = {
+  ...ON_THE_RIGHT,
+  rightArm: [-0.75, -0.75],
+  bend: -0.02,
+  head: [0.05, 0.4, 0.25],
+};
+const AT_THE_TOWER_AGAIN: DrawnPose = {
+  ...AT_THE_TOWER,
+  rightArm: [-0.95, -0.7],
+  bend: 0.06,
+  head: [-0.05, -0.45, 0.24],
+};
+const TURNED_RIGHT: DrawnPose = {
+  turn: 1,
+  leftArm: [-0.85, 0.3],
+  rightArm: [-0.5, -0.6],
+  bend: 0.08,
+  head: [-0.05, 0.35, -0.1],
+};
+const WHIRLED_LEFT: DrawnPose = {
+  turn: -1,
+  leftArm: [-0.8, 0.5],
+  rightArm: [-0.6, -0.9],
+  bend: 0.08,
+  head: [-0.05, -0.3, 0.1],
+};
+const WHIRLED_RIGHT: DrawnPose = {
+  ...TURNED_RIGHT,
+  leftArm: [-0.8, 0.55],
+  rightArm: [-0.6, -0.95],
+  bend: 0.12,
+};
+/** Both heads over the same card. */
+const READING_CLOSELY: DrawnPose = {
+  turn: 0,
+  leftArm: [-1.15, -0.35],
+  rightArm: [-1.1, 0.45],
+  bend: 0.04,
+  head: [0.16, 0.08, 0],
+};
+const HEAD_TILTED: DrawnPose = {
+  ...READING_CLOSELY,
+  bend: 0.06,
+  head: [0.14, 0.05, 0.32],
+};
+/** Something breathes on his neck. */
+const OVER_ONE_SHOULDER: DrawnPose = {
+  ...READING_CLOSELY,
+  turn: -0.2,
+  rightArm: [-0.5, -0.5],
+  bend: -0.04,
+  head: [0.05, -1.15, 0.05],
+};
+const OVER_THE_OTHER: DrawnPose = {
+  ...READING_CLOSELY,
+  turn: 0.2,
+  rightArm: [-0.5, -0.5],
+  bend: -0.04,
+  head: [0.05, 1.15, -0.05],
+};
+/** His arms fall, his nose too. */
+const GIVING_UP: DrawnPose = {
+  turn: 0.15,
+  leftArm: [-0.75, -0.1],
+  rightArm: [-0.2, -0.03],
+  bend: 0.2,
+  head: [0.24, 0.12, 0.1],
+};
+const SIGHING: DrawnPose = {
+  ...GIVING_UP,
+  bend: 0.08,
+  head: [0.1, 0.15, -0.14],
+};
+const TAPPING: DrawnPose = {
+  ...GIVING_UP,
+  rightArm: [-1.15, 0.6],
   bend: 0.16,
-  head: [0.05, -0.1, 0],
+};
+/** Without a thought, he raises his eyes: all of him stops. */
+const FACE_TO_FACE: DrawnPose = {
+  turn: -0.35,
+  leftArm: [-0.85, 0.1],
+  rightArm: [-0.45, -0.4],
+  bend: -0.06,
+  head: [0.02, -0.5, 0],
+};
+/** It lifts him off the ground. */
+const STARTLED: DrawnPose = {
+  ...FACE_TO_FACE,
+  y: 1.8,
+  leftArm: [-1.05, 0.4],
+  rightArm: [-0.7, -0.95],
+  rightLeg: [-0.1, -0.14],
+  leftLeg: [-0.1, 0.14],
+  bend: -0.2,
+  head: [-0.12, -0.5, 0.06],
+};
+const ON_THE_CARD: DrawnPose = {
+  ...FACE_TO_FACE,
+  leftArm: [-1.0, -0.05],
+  bend: 0.1,
+  lean: -0.05,
+  head: [0.16, 0.65, 0.12],
+};
+const ON_THE_RAPTOR: DrawnPose = {
+  ...FACE_TO_FACE,
+  leftArm: [-0.9, 0.05],
+  bend: 0.06,
+  lean: 0.05,
+  head: [-0.02, -0.5, -0.12],
+};
+/** The same halo, the same teeth, the same paw. */
+const UNDERSTANDING: DrawnPose = {
+  ...FACE_TO_FACE,
+  leftArm: [-1.2, 0.35],
+  rightArm: [-1.35, -0.55],
+  rightLeg: [-0.12, -0.16],
+  leftLeg: [-0.05, 0.16],
+  bend: -0.2,
+  head: [-0.1, -0.5, 0],
+};
+const LOOKING_UP: DrawnPose = {
+  ...UNDERSTANDING,
+  turn: -0.35,
+  leftArm: [-0.8, 0.35],
+  rightArm: [-2.35, -0.35],
+  bend: -0.22,
+  head: [-0.65, -0.05, 0.08],
+};
+/** In the ray: his feet leave the ground. */
+const LIFTED: DrawnPose = {
+  turn: -0.2,
+  y: 2,
+  leftArm: [-0.4, 1.25],
+  rightArm: [-0.4, -1.25],
+  rightLeg: [0.1, -0.14],
+  leftLeg: [0.25, 0.14],
+  bend: -0.24,
+  head: [-0.5, 0, 0],
+};
+const LIFTED_HIGHER: DrawnPose = {
+  ...LIFTED,
+  y: 2.8,
+  turn: 0.05,
+  leftArm: [-0.4, 1.5],
+  rightArm: [-0.4, -1.5],
+  rightLeg: [0.3, -0.14],
+  leftLeg: [0, 0.14],
+};
+const CURLED: DrawnPose = {
+  turn: -0.6,
+  leftArm: [-1.2, -0.2],
+  rightArm: [-1.2, 0.2],
+  bend: 0.12,
+  head: [0.2, 0, 0],
 };
 
-/** After a whole turn on himself. */
-const TURNS = -1;
-const PROWLING: DrawnPose = turned(
-  {
-    x: PULPIT + 2,
-    turn: -1.15,
-    bend: 0.5,
-    head: [-0.4, 0.4, 0],
-    rightArm: [-1.25, 0.12],
-    leftArm: [-1.25, -0.12],
-    rightLeg: [0.35, 0],
-    leftLeg: [-0.35, 0],
-  },
-  TURNS,
-);
-const NODDING: DrawnPose = {
-  ...PROWLING,
-  x: PULPIT + 0.5,
-  bend: 0.72,
-  head: [-0.65, 0.4, 0],
-  rightArm: [-1.5, 0.12],
-  leftArm: [-1.5, -0.12],
-  y: 1,
-};
-const SPOTTED: DrawnPose = {
-  ...PROWLING,
-  x: PULPIT + 1,
+// Then, as raptors stand: his chest forward, his paws in front of him, his tail behind
+const RAPTOR: DrawnPose = {
+  turn: -0.9,
+  leftArm: [-1.25, -0.12],
+  rightArm: [-1.25, 0.12],
+  rightLeg: [-0.3, -0.06],
+  leftLeg: [0.3, 0.06],
   bend: 0.42,
-  head: [-0.3, 0.98, 0.05],
-  rightArm: [-1.35, 0.12],
-  leftArm: [-1.1, -0.12],
-  rightLeg: [0.1, 0],
-  leftLeg: [-0.95, 0],
+  head: [-0.35, 0.1, 0],
 };
-const INNOCENT: DrawnPose = turned(
+const ROARING: DrawnPose = {
+  ...RAPTOR,
+  leftArm: [-0.9, 0.7],
+  rightArm: [-0.9, -0.7],
+  bend: 0.08,
+  head: [-0.55, 0.2, 0],
+};
+const ONE_CLAW: DrawnPose = {
+  ...RAPTOR,
+  turn: -0.1,
+  leftArm: [-1.4, 1],
+  rightArm: [-0.7, -0.3],
+  bend: 0.05,
+  head: [0.1, 0.55, 0.12],
+};
+const OTHER_CLAW: DrawnPose = {
+  ...RAPTOR,
+  turn: -0.1,
+  leftArm: [-0.7, 0.3],
+  rightArm: [-1.4, -1],
+  bend: 0.05,
+  head: [0.1, -0.55, -0.12],
+};
+/** Turned a little more to the visitor: there is room for the prophet beside his muzzle. */
+const WATCHING_HIM: DrawnPose = {
+  ...RAPTOR,
+  turn: -0.62,
+  bend: 0.18,
+  head: [-0.2, 0, 0],
+};
+const NODDING: DrawnPose = {
+  ...WATCHING_HIM,
+  bend: 0.4,
+  head: [0.05, 0, 0],
+};
+const SO_PROUD: DrawnPose = {
+  ...RAPTOR,
+  turn: -0.7,
+  leftArm: [-0.85, 0.85],
+  rightArm: [-0.9, -0.8],
+  bend: 0,
+  head: [-0.35, 0, 0],
+};
+
+interface Move {
+  beat: BeatName;
+  pose: DrawnPose;
+  /** The part of the beat that it takes: all of it by default. */
+  from?: number;
+  to?: number;
+  ease?: Ease;
+}
+
+const MOVES: readonly Move[] = [
   {
-    x: PULPIT,
-    turn: 0,
-    head: [0, 0, 0.12],
-    leftArm: [-2.05, 0.02],
-    rightArm: [-0.25, -1.95],
-    rightLeg: [0, -0.14],
-    leftLeg: [0, 0.14],
+    beat: 'shows-the-card',
+    pose: { ...SHOWING, x: SEARCHER_X, y: 3 },
+    to: 0.55,
+    ease: 'snap',
   },
-  TURNS,
-);
+  { beat: 'shows-the-card', pose: { ...SHOWING, y: 0 }, ease: 'drop' },
+  { beat: 'reads', pose: READING, to: 0.24 },
+  { beat: 'reads', pose: POINTING_AT_IT, from: 0.4, to: 0.6 },
+  { beat: 'reads', pose: READING, from: 0.8 },
 
-function call(at: number): Keyframe[] {
-  return [
-    { at: at - 0.08, pose: LOW },
-    { at: at + 0.06, pose: HIGH, ease: 'snap' },
-    { at: at + 0.18, pose: { ...HIGH, y: 0, bend: -0.12 }, ease: 'drop' },
-  ];
-}
+  { beat: 'looks-at-the-tower', pose: EYES_LEFT, from: 0.28, to: 0.55 },
+  { beat: 'looks-at-the-tower', pose: AT_THE_TOWER, from: 0.55 },
+  { beat: 'nobody-in-the-tower', pose: LEANING_OUT, to: 0.45 },
+  { beat: 'nobody-in-the-tower', pose: PUZZLED, from: 0.6 },
+  { beat: 'is-it-really-him', pose: CHECKING, to: 0.8 },
+  { beat: 'looks-on-the-right', pose: ON_THE_RIGHT, from: 0.1 },
+  { beat: 'nobody-on-the-right', pose: FURTHER_RIGHT, to: 0.4 },
+  { beat: 'nobody-on-the-right', pose: SHRUGGING, from: 0.65 },
 
-function nod(at: number, rank: number): Keyframe[] {
-  const side = rank % 2 === 0 ? 1 : -1;
-  const legs: DrawnPose = {
-    rightLeg: [-0.45 * side, 0],
-    leftLeg: [0.45 * side, 0],
-  };
-  return [
-    { at: at - 0.08, pose: { ...PROWLING, ...legs } },
-    { at, pose: { ...NODDING, ...legs }, ease: 'snap' },
-  ];
-}
+  { beat: 'reads-again', pose: READING, to: 0.26 },
+  { beat: 'reads-again', pose: POINTING_AT_IT, from: 0.5, to: 0.7 },
+  { beat: 'looks-at-the-tower-again', pose: AT_THE_TOWER_AGAIN, from: 0.1 },
 
-const FRAMES: readonly Keyframe[] = [
-  { at: 0, pose: {} },
-  { at: 0.12, pose: { ...HIGH, y: 4 }, ease: 'snap' },
-  { at: 0.24, pose: { ...PREACHING, bend: 0.06 }, ease: 'drop' },
-  ...CALLS.flatMap(call),
-  { at: BITE - 0.04, pose: HIGH },
-  { at: BITE + 0.06, pose: { ...STARTLED, y: 3.5 }, ease: 'snap' },
-  { at: BITE + 0.13, pose: STARTLED, ease: 'drop' },
-  { at: CHANGE, pose: { ...STARTLED, bend: 0.24, leftArm: [-1.9, 0.1] } },
+  { beat: 'turns-to-the-right', pose: TURNED_RIGHT, from: 0.35 },
+  { beat: 'whirls-to-the-left', pose: WHIRLED_LEFT, from: 0.2 },
+  { beat: 'whirls-to-the-right', pose: WHIRLED_RIGHT, from: 0.2 },
+
+  { beat: 'reads-with-him', pose: READING_CLOSELY, to: 0.25 },
+  // From one line to the next: he notices nothing
   {
-    at: (CHANGE + REPTILE) / 2,
-    pose: {
-      ...PROWLING,
-      turn: -3.6,
-      y: 5,
-      bend: 0.1,
-      rightArm: [-0.4, -0.9],
-      leftArm: [-0.4, 0.9],
-    },
+    beat: 'reads-with-him',
+    pose: { ...READING_CLOSELY, bend: 0.08, head: [0.22, -0.12, 0] },
+    from: 0.3,
+    to: 0.55,
+  },
+  { beat: 'reads-with-him', pose: HEAD_TILTED, from: 0.62, to: 0.8 },
+  { beat: 'over-one-shoulder', pose: OVER_ONE_SHOULDER, from: 0.4 },
+  { beat: 'over-the-other', pose: OVER_THE_OTHER, from: 0.3 },
+  { beat: 'gives-up', pose: GIVING_UP },
+  { beat: 'tiptoes-away', pose: SIGHING, to: 0.3 },
+  { beat: 'tiptoes-away', pose: TAPPING, from: 0.45, to: 0.62 },
+  { beat: 'tiptoes-away', pose: GIVING_UP, from: 0.8 },
+
+  { beat: 'sees-him', pose: FACE_TO_FACE, to: 0.55 },
+  { beat: 'sees-him', pose: STARTLED, to: 0.78, ease: 'snap' },
+  { beat: 'sees-him', pose: { ...FACE_TO_FACE, y: 0 }, ease: 'drop' },
+  { beat: 'eye-to-eye', pose: { ...FACE_TO_FACE, bend: 0.02 } },
+  { beat: 'card-1', pose: ON_THE_CARD },
+  { beat: 'raptor-1', pose: ON_THE_RAPTOR },
+  { beat: 'card-2', pose: ON_THE_CARD },
+  { beat: 'raptor-2', pose: ON_THE_RAPTOR },
+  { beat: 'card-3', pose: ON_THE_CARD },
+  { beat: 'raptor-3', pose: ON_THE_RAPTOR },
+  { beat: 'understands', pose: UNDERSTANDING, ease: 'snap' },
+
+  { beat: 'the-ship-comes', pose: LOOKING_UP, from: 0.3, to: 0.62 },
+  {
+    beat: 'the-ray-comes-down',
+    pose: { ...LIFTED, y: 0 },
+    from: 0.55,
+    ease: 'snap',
+  },
+  { beat: 'the-card-falls', pose: LIFTED, to: 0.35 },
+  { beat: 'the-card-falls', pose: LIFTED_HIGHER },
+  {
+    beat: 'changes',
+    pose: { ...CURLED, x: SEARCHER_X + 5, y: 0 },
+    to: 0.4,
+    ease: 'drop',
+  },
+  { beat: 'is-a-raptor', pose: ROARING, ease: 'snap' },
+  { beat: 'looks-at-his-claws', pose: ONE_CLAW, to: 0.35 },
+  { beat: 'looks-at-his-claws', pose: OTHER_CLAW, from: 0.6 },
+  { beat: 'they-nod', pose: WATCHING_HIM, to: 0.3 },
+  {
+    beat: 'they-nod',
+    pose: { ...WATCHING_HIM, bend: 0.02 },
+    from: 0.36,
+    to: 0.5,
+  },
+  { beat: 'they-nod', pose: NODDING, to: 0.64, ease: 'snap' },
+  { beat: 'they-nod', pose: WATCHING_HIM, from: 0.72, to: 0.88 },
+  { beat: 'roar-together', pose: SO_PROUD, ease: 'snap' },
+
+  { beat: 'leaves', pose: { turn: -0.2, bend: 0.25, y: 0 }, to: 0.25 },
+  {
+    beat: 'leaves',
+    pose: { x: SEARCHER_X / 2, y: 3.5 },
+    to: 0.48,
     ease: 'linear',
   },
-  { at: REPTILE, pose: PROWLING, ease: 'linear' },
-  ...NODS.flatMap(nod),
-  { at: SNAP - 0.09, pose: { ...PROWLING, bend: 0.3, head: [-0.65, 0.4, 0] } },
-  { at: SNAP, pose: { ...NODDING, head: [-0.25, 0.4, 0] }, ease: 'drop' },
-  { at: SEEN, pose: { ...SPOTTED, head: [-0.25, 0.4, 0] } },
-  { at: SEEN + 0.13, pose: SPOTTED },
-  { at: CAUGHT - 0.12, pose: SPOTTED },
-  { at: CAUGHT, pose: { ...INNOCENT, y: 2 }, ease: 'snap' },
-  { at: CAUGHT + 0.1, pose: INNOCENT, ease: 'drop' },
-  { at: LEAVING, pose: { ...INNOCENT, head: [-0.12, 0, -0.1] } },
-  { at: SECONDS, pose: { turn: TURNS * 2 * Math.PI } },
+  { beat: 'leaves', pose: { x: 0, y: 0, bend: 0.15 }, to: 0.7, ease: 'linear' },
+  { beat: 'leaves', pose: { x: 0 } },
 ];
 
-// --- The prophet
+/** He cannot turn that much without lifting his feet. */
+const ON_THE_SPOT = 0.3;
 
-type Step = readonly [at: number, value: number, ease?: Ease];
-
-/** The value at that second, from one step to the next. */
-function follow(steps: readonly Step[], seconds: number): number {
-  return steps.reduce((value, [at, target, ease], rank) => {
-    const from = rank === 0 ? at - 1 : steps[rank - 1][0];
-    return mix(value, target, progress(seconds, from, at, ease));
-  }, steps[0][1]);
+/** One after the other; where he does not say where he goes, he stays where the last step has left him. */
+function played(moves: readonly Move[]): Keyframe[] {
+  const frames: Keyframe[] = [{ at: 0, pose: {} }];
+  for (const { beat, pose, from = 0, to = 1, ease } of moves) {
+    const last = frames[frames.length - 1];
+    const [starts, ends] = [during(beat, from), during(beat, to)];
+    if (starts > last.at + 0.001) {
+      frames.push({ ...last, at: starts, ease: 'linear' });
+    }
+    const next: DrawnPose = { ...pose, x: pose.x ?? last.pose.x };
+    const turns = Math.abs((next.turn ?? 0) - (last.pose.turn ?? 0));
+    const isOnTheGround = !next.y && !last.pose.y;
+    if (turns > ON_THE_SPOT && isOnTheGround && ease === undefined) {
+      const steps = pivot(last.pose, next, { from: starts, to: ends });
+      const { x, z } = steps[steps.length - 1].pose;
+      // His feet are together at the end of his turn
+      frames.push(...steps.slice(0, -1), {
+        at: ends,
+        pose: { ...next, x, z },
+        ease: 'linear',
+      });
+    } else {
+      frames.push({ at: ends, pose: next, ease });
+    }
+  }
+  return frames;
 }
 
-/** The height of the top of his neck: in the tower, muzzle up, then above everybody. */
-const HEIGHT: readonly Step[] = [
-  [CALLS[0], 2],
-  [CALLS[0] + 0.12, 11, 'snap'],
-  [CALLS[1], 10],
-  [CALLS[1] + 0.12, 20, 'snap'],
-  [CALLS[2], 19],
-  [CALLS[2] + 0.14, 32, 'snap'],
-  [BITE - 0.14, 34],
-  [BITE, 30, 'drop'],
-  [CHANGE, 32],
-  [LEAVING - 0.02, 31],
-  [LEAVING + 0.16, 2, 'drop'],
-];
-const PITCH: readonly Step[] = [
-  [CALLS[0], -1.45],
-  [CALLS[1], -1.3],
-  [CALLS[1] + 0.12, -0.5, 'snap'],
-  [CALLS[2], -0.35],
-  [CALLS[2] + 0.14, 0, 'snap'],
-  [BITE - 0.14, -0.4],
-  [BITE, 0.2, 'drop'],
-  [CHANGE, 0.08],
-  [SNAP - 0.09, -0.25],
-  [SNAP, 0.25, 'drop'],
-  [SEEN, 0.05],
-  [LEAVING - 0.02, 0.05],
-  [LEAVING + 0.12, -1.45],
-];
-const JAW_OPENING: readonly Step[] = [
-  [CALLS[2], 0.05],
-  [BITE - 0.14, 0.75],
-  [BITE, 0, 'drop'],
-  [SNAP - 0.2, 0],
-  [SNAP - 0.09, 0.6],
-  [SNAP, 0, 'drop'],
-  [CAUGHT, 0],
-  [CAUGHT + 0.12, 0.2],
-];
-/** Towards the pope, then towards the visitor. */
-const LOOK: readonly Step[] = [
-  [SEEN, 1.05],
-  [SEEN + 0.13, 0.42],
-];
-const TILT: readonly Step[] = [
-  [CAUGHT, 0],
-  [CAUGHT + 0.14, 0.26, 'snap'],
-];
-const HALO_HOP: readonly Step[] = [
-  [BITE, 0],
-  [BITE + 0.1, 4],
-  [BITE + 0.24, 0, 'drop'],
-];
-const HALO_TILT: readonly Step[] = [
-  [BITE, 0],
-  [BITE + 0.24, -0.28, 'snap'],
-];
+const FRAMES = played(MOVES);
 
-const NECK_PARTS = 5;
-const NECK_TURN = 0.75;
-const FLOOR = 1;
+// --- The card: in his hand all along, until the ray
 
-function nodding(seconds: number): number {
-  return Math.max(...[...NODS, SNAP].map((at) => pulse(seconds, at, 0.09)));
-}
-
-/** Where a point of his head is: from the top of his neck, before he turns and nods. */
-function onHead(seconds: number, up: number, front: number): PropPlace {
-  const roll = follow(PITCH, seconds) + nodding(seconds) * 0.12;
-  const turn = follow(LOOK, seconds);
-  const forward = up * Math.sin(roll) + front * Math.cos(roll);
-  const top = neckAt(seconds, 1);
-  return {
-    x: top.x + forward * Math.sin(turn),
-    y: top.y + up * Math.cos(roll) - front * Math.sin(roll),
-    z: top.z + forward * Math.cos(turn),
-    turn,
-    roll,
-    spin: follow(TILT, seconds),
-  };
-}
-
-/** From the bottom of his neck (0) to its top (1): it bends forward when he nods. */
-function neckAt(seconds: number, part: number) {
-  const nod = nodding(seconds);
-  const height = follow(HEIGHT, seconds) - nod * 2.5;
-  const reach =
-    (progress(seconds, CALLS[2], CALLS[2] + 0.2) * 1.5 +
-      nod * 3.2 -
-      Math.sin(follow(PITCH, seconds)) * 3) *
-    part ** 2;
-  return {
-    x: TOWER_X + reach * Math.sin(NECK_TURN),
-    y: mix(FLOOR, height, part),
-    z: TOWER_Z + reach * Math.cos(NECK_TURN) * 0.5,
-  };
-}
-
-const isOut = (seconds: number) =>
-  seconds > CALLS[0] - 0.05 && seconds < LEAVING + 0.16;
-
-function ofProphet(
-  model: PropTrack['model'],
-  placeAt: (seconds: number) => PropPlace,
-): PropTrack {
-  return {
-    model,
-    placeAt: (seconds) => (isOut(seconds) ? placeAt(seconds) : null),
-  };
-}
-
-const PROPHET: readonly PropTrack[] = [
-  standing(
-    TOWER,
-    { from: 0.02, to: SECONDS - 0.04 },
-    { x: TOWER_X, y: 0, z: TOWER_Z, turn: 0.18 },
-  ),
-  ofProphet(HEAD, (seconds) => onHead(seconds, 0, 0)),
-  ofProphet(JAW, (seconds) => {
-    const place = onHead(seconds, JAW_HINGE.up, JAW_HINGE.front);
-    return {
-      ...place,
-      roll: (place.roll ?? 0) + follow(JAW_OPENING, seconds),
-    };
-  }),
-  {
-    model: HALO,
-    placeAt: (seconds) => {
-      const place = onHead(seconds, 12 + follow(HALO_HOP, seconds), 1);
-      // It is a little late when he leaves
-      const y = Math.max(
-        place.y,
-        40 * (1 - progress(seconds, LEAVING + 0.15, LEAVING + 0.25)),
-      );
-      return {
-        ...place,
-        y: seconds > LEAVING ? y : place.y,
-        spin: (place.spin ?? 0) + follow(HALO_TILT, seconds),
-        size: sizeBetween(seconds, CALLS[2] + 0.08, SECONDS - 0.05),
-      };
-    },
-  },
-  ...Array.from({ length: NECK_PARTS }, (_, rank) =>
-    ofProphet(neckPart(rank), (seconds) => ({
-      ...neckAt(seconds, rank / NECK_PARTS),
-      turn: NECK_TURN,
-    })),
-  ),
-  {
-    model: PAWS,
-    placeAt: (seconds) => ({
-      x: TOWER_X + 1.4,
-      y: TOWER_HEIGHT,
-      z: TOWER_Z + 6.5,
-      turn: 0.18,
-      size: sizeBetween(seconds, CALLS[2], LEAVING + 0.12),
-    }),
-  },
-];
-
-// --- The card, always turned towards the visitor
-
-const leftHandAt = (seconds: number) => leftHandOf(poseAt(FRAMES, seconds));
-
-const THROWN = CHANGE + 0.02;
-const GONE = THROWN + 0.42;
-const BACK = CAUGHT - 0.3;
-/** Over the green half of his face, and only that one. */
-const MASK: Point = [PULPIT + 6.3, 31, 9.5];
-const ABOVE = 52;
-/** Lower: on a phone, the plaque is just above. */
-const BACK_FROM = 39;
 /** From his fist to the middle of the card. */
 const CARD_UP = 4.5;
-const CARD_FRONT = 5;
+const CARD_FRONT = 4.5;
+export const CARD_LEAVES = during('the-card-falls', 0.12);
+export const CARD_LANDS = during('the-card-falls', 0.95);
+/** On its back, on the ground, next to the ray. */
+const ON_THE_GROUND = { x: 27, y: 0.8, z: 1 };
 
-function cardAt(seconds: number): PropPlace | null {
-  if (seconds < THROWN) {
-    const [x, y, z] = leftHandAt(seconds);
-    const near = 1.35 * pulse(seconds, 0.26, 0.2);
-    return {
-      x,
-      y: y + CARD_UP,
-      z: z + CARD_FRONT + near,
-      size: sizeBetween(seconds, 0, SECONDS) + near * 0.15,
-    };
-  }
-  if (seconds < GONE) {
-    const [x, y, z] = leftHandAt(THROWN);
-    const part = progress(seconds, THROWN, GONE, 'linear');
-    return {
-      x,
-      y: mix(y + CARD_UP, ABOVE, 1 - (1 - part) ** 2),
-      z: z + CARD_FRONT,
-      turn: part * 9,
-      size: 1 - part ** 3,
-    };
-  }
-  const part = progress(seconds, BACK, CAUGHT, 'drop');
-  // At the end, it goes down with his hand
-  const held = leftHandAt(LEAVING);
-  const hand = leftHandAt(Math.max(seconds, LEAVING));
+function inHisHand(seconds: number): PropPlace {
+  const pose = poseAt(FRAMES, seconds);
+  const [x, y, z] = leftHandOf(pose);
   return {
-    x: MASK[0] + hand[0] - held[0],
-    y: mix(BACK_FROM, MASK[1], part) + hand[1] - held[1],
-    z: MASK[2] + hand[2] - held[2],
-    turn: (1 - part) * 7,
-    size: sizeBetween(seconds, BACK, SECONDS - 0.04) * 0.96,
+    x: x + Math.sin(pose.turn) * CARD_FRONT,
+    y: y + CARD_UP,
+    z: z + Math.cos(pose.turn) * CARD_FRONT,
+    // Towards his eyes, but the visitor can always see what is on it
+    turn: pose.turn * 0.4,
+    roll: -0.12,
+    size: 0.92,
   };
 }
 
-// --- The tail: a wave runs along it
+/** A sheet of paper: it goes from side to side, slower and slower, and lies down. */
+function falling(seconds: number): PropPlace {
+  const start = inHisHand(CARD_LEAVES);
+  const part = progress(seconds, CARD_LEAVES, CARD_LANDS, 'linear');
+  const swing = Math.sin(part * 4 * Math.PI) * (1 - part);
+  return {
+    x: mix(start.x, ON_THE_GROUND.x, progress(part, 0, 0.8)) + swing * 5,
+    y:
+      mix(start.y, ON_THE_GROUND.y, part) +
+      arc(part, 0, 0.35) * 2 +
+      Math.abs(swing) * 1.5,
+    z: mix(start.z, ON_THE_GROUND.z, part),
+    turn: mix(start.turn ?? 0, 0.3, part),
+    roll: mix(-0.12, -Math.PI / 2, progress(part, 0.1, 1)),
+    spin: -swing * 0.7,
+    size: 0.92,
+  };
+}
+
+function cardAt(seconds: number): PropPlace {
+  const place = seconds < CARD_LEAVES ? inHisHand(seconds) : falling(seconds);
+  return { ...place, size: 0.92 * sizeBetween(seconds, 0, SECONDS - 0.1) };
+}
+
+// --- The raptor that he becomes
+
+const BECOMES = { from: FLASH.to, to: during('leaves', 0.35) };
+/** When the light goes away, he has changed. */
+const asRaptor = (seconds: number) =>
+  seconds < BECOMES.from
+    ? 0
+    : 1 - progress(seconds, BECOMES.to - 0.12, BECOMES.to);
+
+/** The head of the prophet, a little larger than his own. */
+const MASK = { size: 1.17, up: -8.4, front: -0.6 };
+const JAW_STEPS = [
+  [FLASH.to, 0.05],
+  [during('is-a-raptor'), 0.75],
+  [during('looks-at-his-claws', 0.3), 0.15],
+  [during('they-nod'), 0.05],
+  [during('roar-together'), 0.75],
+  [during('leaves', 0.2), 0.05],
+] as const;
+
+function jawOpening(seconds: number): number {
+  return JAW_STEPS.reduce((opening, [at, target], rank) => {
+    const from = rank === 0 ? at - 0.1 : JAW_STEPS[rank - 1][0];
+    return mix(opening, target, progress(seconds, from, at, 'snap'));
+  }, 0);
+}
+
+const RAPTOR_HEAD: readonly PropTrack[] = [
+  {
+    model: HEAD,
+    on: 'head',
+    placeAt: (seconds) => ({
+      x: 0,
+      y: MASK.up,
+      z: MASK.front,
+      size: MASK.size * asRaptor(seconds),
+    }),
+  },
+  {
+    model: JAW,
+    on: 'head',
+    placeAt: (seconds) => ({
+      x: 0,
+      y: MASK.up + JAW_HINGE.up * MASK.size,
+      z: MASK.front + JAW_HINGE.front * MASK.size,
+      roll: jawOpening(seconds),
+      size: MASK.size * asRaptor(seconds),
+    }),
+  },
+  {
+    model: HAIR,
+    on: 'head',
+    placeAt: (seconds) => ({ x: 0, y: 1, z: 0, size: asRaptor(seconds) }),
+  },
+];
 
 const TAIL_PARTS = 4;
-const TAIL_SHOWN = { from: (CHANGE + REPTILE) / 2, to: CAUGHT + 0.07 };
 
-function tailAt(seconds: number, rank: number): PropPlace {
-  const isStill = progress(seconds, SEEN, SEEN + 0.1);
+/** A wave runs along his tail. */
+function tailAt(onScreen: number, rank: number): PropPlace {
   let [x, y, z] = [0, 1, -1.8];
   let turn = 0;
   let roll = 0.35;
@@ -433,8 +586,8 @@ function tailAt(seconds: number, rank: number): PropPlace {
       y += TAIL_PART_LENGTH * Math.sin(roll);
       z -= back * Math.cos(turn);
     }
-    turn += Math.sin(seconds * 14 - part * 0.9) * 0.24 * (1 - isStill);
-    roll += part === 0 ? 0 : -0.22 + isStill * 0.5;
+    turn += Math.sin(onScreen * 8 - part * 0.9) * 0.22;
+    roll += part === 0 ? 0 : -0.16;
   }
   return { x, y, z, turn, roll };
 }
@@ -444,12 +597,16 @@ const TAIL: readonly PropTrack[] = Array.from(
   (_, rank) => ({
     model: tailPart(rank),
     on: 'waist',
-    placeAt: (seconds) => ({
-      ...tailAt(seconds, rank),
-      size: sizeBetween(seconds, TAIL_SHOWN.from, TAIL_SHOWN.to),
+    placeAt: (seconds, onScreen = seconds) => ({
+      ...tailAt(onScreen, rank),
+      size: asRaptor(seconds),
     }),
   }),
 );
+const HANDS = (['right-hand', 'left-hand'] as const).map((hand) => ({
+  ...carried(REPTILE_HAND, hand, BECOMES),
+  placeAt: (seconds: number) => ({ x: 0, y: 0, z: 0, size: asRaptor(seconds) }),
+}));
 
 // --- What flies
 
@@ -463,13 +620,12 @@ const SCALE: ParticleKind = {
   gravity: 110,
   wander: 2,
 };
-/** Two jaws at the same time. */
-const CLACK: ParticleKind = {
+const LIGHT: ParticleKind = {
   shapes: ['spark'],
-  colors: [0xffd34d, 0xffef9f],
-  size: [4, 6],
-  life: [0.18, 0.32],
-  speed: [30, 60],
+  colors: [0x7dff8a, 0xe4ffe0, 0xffd34d],
+  size: [4, 8],
+  life: [0.35, 0.7],
+  speed: [40, 80],
   spread: Math.PI,
   gravity: 0,
 };
@@ -483,11 +639,15 @@ const GROUND: ParticleKind = {
   spread: 1.1,
   gravity: 90,
 };
+const TOP_OF_THE_TOWER = [TOWER_X, TOWER_HEIGHT, TOWER_Z] as const;
 
 /**
  * On 31 October 2020, the great pope of Raptor Jesus calls the whole server: « REJOIGNEZ RAPTOR JESUS »
- * (fiche c162). He holds the card of the prophet that he posted that evening. The tower is one of those that
- * guard Raptor-Topia, his « base de reptiliens » (fiche c149): half of his own face is a reptile's.
+ * (fiche c162). The card is the one of the prophet that he posted that evening; the tower and the flying pyramid are
+ * those of Raptor-Topia, his « base de reptiliens » (fiches c149, s4-pyramide-vaisseau-de-raptor-topia).
+ *
+ * Made up for the scene: the game of hide-and-seek with the prophet, his size, and the ray that makes a raptor of
+ * Donnla, as Louis has asked for them.
  */
 export const STORY: CharacterStory = {
   aura: 'glint',
@@ -495,60 +655,102 @@ export const STORY: CharacterStory = {
     caption: '« REJOIGNEZ RAPTOR JESUS », Halloween 2020',
     seconds: SECONDS,
     zoom: 1,
+    timing: TIMING,
     frames: FRAMES,
     props: [
-      ...PROPHET,
+      standing(
+        TOWER,
+        { from: 0.02, to: SECONDS - 0.02 },
+        { x: TOWER_X, y: 0, z: TOWER_Z, turn: 0.18 },
+      ),
+      ...raptorTracks(chasedAt),
       { model: CARD, placeAt: cardAt },
+      ...SHIP_AND_RAY,
+      ...RAPTOR_HEAD,
       ...TAIL,
-      carried(REPTILE_HAND, 'right-hand', TAIL_SHOWN),
-      carried(REPTILE_HAND, 'left-hand', TAIL_SHOWN),
+      ...HANDS,
     ],
     bursts: [
-      ...CALLS.map((at) => ({
-        at: at + 0.04,
-        kind: GROUND,
-        count: 9,
-        from: [TOWER_X, TOWER_HEIGHT, TOWER_Z - 5] as const,
-        width: 15,
-      })),
       {
-        at: BITE,
+        at: during('reads', 0.6),
+        kind: 'glint',
+        count: 5,
+        from: [TOWER_X, 30, TOWER_Z],
+        width: 10,
+      },
+      // He goes down in a hurry
+      {
+        at: during('looks-at-the-tower', 0.26),
+        kind: GROUND,
+        count: 6,
+        from: TOP_OF_THE_TOWER,
+        width: 8,
+      },
+      {
+        at: during('reads-again', 0.45),
+        kind: 'dust',
+        count: 5,
+        from: [-5, 1, -13],
+        width: 6,
+      },
+      {
+        at: during('turns-to-the-right', 0.1),
+        kind: 'dust',
+        count: 5,
+        from: [28, 1, 0],
+        width: 6,
+      },
+      {
+        at: during('sees-him'),
+        kind: 'sweat',
+        count: 4,
+        from: [CAUGHT_AT.x - 6, 22, CAUGHT_AT.z],
+        width: 6,
+      },
+      {
+        at: during('the-ray-comes-down', 0.7),
+        kind: GROUND,
+        count: 12,
+        from: [SEARCHER_X, 1, 4],
+        width: 18,
+      },
+      {
+        at: FLASH.full,
+        kind: LIGHT,
+        count: 22,
+        from: [SEARCHER_X, 18, 12],
+        width: 14,
+      },
+      {
+        at: FLASH.to,
+        kind: SCALE,
+        count: 22,
+        from: [SEARCHER_X, 18, 8],
+        width: 12,
+      },
+      {
+        at: during('roar-together', 0.6),
         kind: 'gold',
         count: 12,
-        // From behind his head: nothing hides his jaws
-        from: [TOWER_X, 34, TOWER_Z - 10],
-        width: 12,
+        from: [SEARCHER_X - 8, 34, -6],
+        width: 24,
       },
+      // A man again: his scales fall off all at once
       {
-        at: (CHANGE + REPTILE) / 2,
-        kind: SCALE,
-        count: 26,
-        from: [PULPIT + 4, 18, 6],
-        width: 12,
-      },
-      ...NODS.map((at) => ({
-        at,
-        kind: 'dust' as const,
-        count: 4,
-        from: [PULPIT + 2, 1, 4] as const,
-        width: 8,
-      })),
-      {
-        at: SNAP,
-        kind: CLACK,
+        at: BECOMES.to - 0.1,
+        kind: LIGHT,
         count: 8,
-        from: [TOWER_X + 18, 27, 5],
-        width: 4,
+        from: [SEARCHER_X, 26, 8],
+        width: 10,
       },
       {
-        at: CAUGHT + 0.1,
-        until: CAUGHT + 0.35,
-        kind: { ...SCALE, speed: [2, 10], gravity: 45 },
-        count: 4,
-        from: [PULPIT + 8, 21, 10],
-        width: 5,
+        at: BECOMES.to - 0.08,
+        kind: SCALE,
+        count: 10,
+        from: [SEARCHER_X, 26, 8],
+        width: 12,
       },
     ],
-    shocks: [BITE],
+    shocks: [FLASH.full],
   },
 };

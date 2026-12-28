@@ -6,20 +6,29 @@ import {
   type Pose,
 } from '../../../../characters/animation/pose';
 import type { PropPlace } from '../../../../characters/animation/story';
-import { sizeBetween } from '../../../../characters/animation/toolbox/timing';
+import {
+  pulse,
+  sizeBetween,
+} from '../../../../characters/animation/toolbox/timing';
 import type { Point } from '../../../../characters/animation/toolbox/tracks';
 
 /** When the parts of the factory land on one another. */
-export const BASE_LANDS = 0.24;
-export const CAGE_LANDS = 0.34;
-export const TOP_LANDS = 0.44;
+export const BASE_LANDS = 0.36;
+export const CAGE_LANDS = 0.62;
+export const TOP_LANDS = 0.88;
 /** He turns the handle: twice, then for good. */
-export const FIRST_VRM = 0.72;
-export const SECOND_VRM = 1.14;
-export const FULL_THROTTLE = 1.72;
+export const FIRST_VRM = 4.76;
+export const SECOND_VRM = 5.62;
+/** « It could go ten times faster »: he tells the visitor with a nod. */
+export const TEN_TIMES = 6.42;
+export const FULL_THROTTLE = 7.44;
 /** He lets go, and the factory falls back. */
-export const LETS_GO = 2.5;
-export const FACTORY_LEAVES = 3.78;
+export const LETS_GO = 8.84;
+/** The last pearl was late: it jumps out of the funnel, and comes down on his head. */
+export const LATE_PEARL = 9.62;
+/** The one who threw it is back inside: he turns round just after. */
+export const CAUGHT = 11.7;
+export const FACTORY_LEAVES = 12.48;
 
 /** The first part is there at once; the others only grow once they fall, clear of the one below. */
 export const BASE_APPEARS = 0.04;
@@ -36,18 +45,29 @@ const REARING = 0.3;
 
 /** How hard the engine works: 0 it sleeps, 1 it gives everything. */
 export function throttle(seconds: number): number {
-  const blow = (at: number, strength: number) =>
+  const blow = (at: number, strength: number, lasts: number) =>
     strength *
     (progress(seconds, at - 0.07, at) -
-      progress(seconds, at + 0.16, at + 0.32));
+      progress(seconds, at + lasts, at + lasts + 0.16));
   const everything =
     progress(seconds, FULL_THROTTLE - 0.07, FULL_THROTTLE + 0.05) -
     progress(seconds, LETS_GO, LETS_GO + 0.25);
   return Math.max(
-    blow(FIRST_VRM, 0.5),
-    blow(SECOND_VRM, 0.75),
+    blow(FIRST_VRM, 0.5, 0.2),
+    blow(SECOND_VRM, 0.75, 0.32),
     everything,
-    seconds > 0.6 && seconds < LETS_GO ? 0.06 : 0,
+    seconds > TOP_LANDS && seconds < LETS_GO ? 0.06 : 0,
+  );
+}
+
+/** His wrists go back before each of them, more and more: 1 before the last one. */
+export function windUp(seconds: number): number {
+  const before = (at: number, strength: number) =>
+    strength *
+    (progress(seconds, at - 0.24, at - 0.11) -
+      progress(seconds, at - 0.07, at));
+  return (
+    before(FIRST_VRM, 0.5) + before(SECOND_VRM, 0.7) + before(FULL_THROTTLE, 1)
   );
 }
 
@@ -56,11 +76,13 @@ function rearing(seconds: number): number {
   const up = progress(seconds, FULL_THROTTLE, FULL_THROTTLE + 0.22, 'snap');
   const down = progress(seconds, LETS_GO - 0.06, LETS_GO + 0.08, 'drop');
   const sway = Math.sin((seconds - FULL_THROTTLE) * 17) * 0.05;
+  // It still wants to go faster
+  const more = 0.08 * progress(seconds, FULL_THROTTLE + 0.5, LETS_GO);
   const blows =
     0.09 *
     (throttleAround(seconds, FIRST_VRM) * 0.7 +
       throttleAround(seconds, SECOND_VRM));
-  return Math.max(0, blows + (REARING + sway) * up * (1 - down));
+  return Math.max(0, blows + (REARING + more + sway) * up * (1 - down));
 }
 
 function throttleAround(seconds: number, at: number): number {
@@ -127,7 +149,7 @@ export function handlebarAt(seconds: number): PropPlace {
     y: y + falling * TOP_FALLS_FROM,
     z,
     turn: RIDER_TURN,
-    roll: throttle(seconds) * 0.9,
+    roll: throttle(seconds) * 0.9 - windUp(seconds) * 0.6,
     size: sizeBetween(seconds, TOP_LANDS - FALL, FACTORY_LEAVES),
   };
 }
@@ -187,17 +209,21 @@ export function residentAt(seconds: number): PropPlace {
       ? 0.55 + 0.55 * Math.sin((seconds - FULL_THROTTLE) * 30)
       : 0;
   const out = Math.max(
-    peek(FIRST_VRM, FIRST_VRM + 0.34, 0.8),
-    peek(SECOND_VRM, SECOND_VRM + 0.38, 1.1),
+    peek(FIRST_VRM, FIRST_VRM + 0.46, 0.8),
+    peek(SECOND_VRM, SECOND_VRM + 0.6, 1.1),
+    // Ten times faster? He would rather go back inside
+    peek(TEN_TIMES + 0.12, FULL_THROTTLE - 0.12, 0.8),
     drumming,
     // At last he may look at who made all this noise
-    peek(2.86, FACTORY_LEAVES, 0.85),
+    peek(LETS_GO + 0.36, CAUGHT, 0.85),
   );
-  const looking = progress(seconds, 3, 3.15);
-  const place = onFactory([-7, mix(10, 17.6, out), 0], seconds);
+  const looking = progress(seconds, LETS_GO + 0.5, LETS_GO + 0.65);
+  // He coughs up the last pearl
+  const cough = pulse(seconds, LATE_PEARL, 0.1);
+  const place = onFactory([-7, mix(10, 17.6, out) - 3 * cough, 0], seconds);
   return {
     ...place,
     turn: mix(FACTORY_TURN, -0.75, looking),
-    size: sizeBetween(seconds, CAGE_LANDS, FACTORY_LEAVES),
+    size: sizeBetween(seconds, CAGE_LANDS, CAUGHT + 0.3),
   };
 }
