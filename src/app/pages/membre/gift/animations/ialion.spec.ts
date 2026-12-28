@@ -1,4 +1,9 @@
 import { poseAt } from '../../../../characters/animation/keyframes';
+import { StoryClock } from '../../../../characters/animation/story-clock';
+import {
+  itHoldsItsKeyPoses,
+  itLeavesTimeToRead,
+} from '../../../../../testing/story-rules';
 import { STORY } from './ialion';
 import { BURP_LETTERS, PUFFS } from './ialion-burp-props';
 import {
@@ -37,8 +42,57 @@ function lightnessOf(color: number): number {
 }
 
 describe('La statue d’Amogus d’ialion', () => {
+  itLeavesTimeToRead(STORY, {
+    text: 'BURP',
+    from: burping[0],
+    until: burping[burping.length - 1],
+  });
+  itHoldsItsKeyPoses(STORY, [
+    'who-me',
+    'gapes',
+    'sees-it',
+    'gulp',
+    'looks-left',
+    'looks-right',
+    'about-to-burst',
+    'shuts',
+    'it-was-you',
+  ]);
+
+  it('garde ses coups vifs : la langue, la gorge, le rot, le recrachat', () => {
+    const { beats } = new StoryClock(seconds, STORY.animation.timing);
+    for (const [name, longest] of [
+      ['lash', 0.12],
+      ['yanked-in', 0.2],
+      ['gulp', 0.22],
+      ['burp', 0.28],
+      ['spat-out', 0.36],
+    ] as const) {
+      const { start, holdsFrom } = beats.find((beat) => beat.name === name)!;
+      expect(holdsFrom - start).toBeLessThanOrEqual(longest);
+    }
+  });
+
+  it('se ramasse avant d’ouvrir la bouche, de roter et de cracher', () => {
+    const sizeAt = (moment: number) => trackOf(STATUE).placeAt(moment)!.size!;
+    for (const [calm, drawnIn] of [
+      [0.7, 0.8],
+      [2.6, 2.66],
+      [3.55, 3.63],
+    ]) {
+      expect(sizeAt(drawnIn)).toBeLessThan(sizeAt(calm) - 0.03);
+    }
+  });
+
+  it('tremble encore quand le dessin est tenu, juste avant le rot', () => {
+    const places = [5, 5.02, 5.04].map(
+      (onScreen) => trackOf(STATUE).placeAt(2.66, onScreen)!.x,
+    );
+    expect(new Set(places).size).toBe(3);
+  });
+
   it('a l’air d’une simple statue tant qu’il ne lui tourne pas le dos', () => {
-    const before = moments.filter((moment) => moment > 0.3 && moment < 0.7);
+    const before = moments.filter((moment) => moment > 0.3 && moment < 0.64);
     expect(Math.max(...before.map(jawAt))).toBeCloseTo(0);
   });
 
