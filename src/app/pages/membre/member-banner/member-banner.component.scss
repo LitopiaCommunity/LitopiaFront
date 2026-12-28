@@ -90,7 +90,8 @@ app-picture-content-delivery ::ng-deep img {
   }
 }
 
-// Where the plaque is. It lets the clicks through, down to « Voir l’image »
+// Where the plaque is. It lets the clicks through, down to « Voir l’image », that stays above
+// what he throws: no z-index here, only on the plaque and its button
 .gift {
   display: flex;
   flex-direction: column;
@@ -98,7 +99,6 @@ app-picture-content-delivery ::ng-deep img {
   gap: 0.4rem;
   position: absolute;
   inset: 0;
-  z-index: 1;
   padding: 0.6rem;
   pointer-events: none;
 }

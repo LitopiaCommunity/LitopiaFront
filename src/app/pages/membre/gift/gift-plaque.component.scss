@@ -3,8 +3,9 @@
 :host {
   display: grid;
   align-items: center;
-  // Over what he throws around him
+  // Over what he throws around him, and over the ground of the page
   position: relative;
+  z-index: 1;
   box-sizing: border-box;
   min-height: 1.9rem;
   width: 29rem;

@@ -52,6 +52,8 @@ button {
 .freeze {
   @include pixel.letters;
 
+  position: relative;
+  z-index: 1;
   order: -1;
   min-height: 1.9rem;
   padding: 0 0.6rem 2px;
