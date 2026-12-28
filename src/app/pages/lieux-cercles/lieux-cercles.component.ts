@@ -222,7 +222,8 @@ export class LieuxCerclesComponent {
     if (canLoadMuch() && this.motion.isAllowed()) {
       this.start.set('now');
     }
-    void this.goTo(circle).then(() => this.showChosen());
+    // The page stays where the visitor put it: choosing a circle never scrolls it
+    void this.goTo(circle);
   }
 
   /** Once its panel is there. */
