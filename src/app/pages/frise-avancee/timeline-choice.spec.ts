@@ -67,7 +67,6 @@ describe('l’adresse de la frise avancée', () => {
       rows: 'joueur',
       level: 3,
       pictures: 'nether',
-      sensitive: null,
       season: 's4',
       subject: 'ada',
       open: 'c011',
@@ -81,6 +80,8 @@ describe('l’adresse de la frise avancée', () => {
     expect(
       read('rangees=x&niveau=x&images=x&saison=x&du=2020-13-45&au=hier'),
     ).toEqual(empty);
+    // A filter that this page had once
+    expect(read('sensibles=seuls')).toEqual(empty);
     expect(read('du=2021-01-01&au=2020-01-01').period).toBeNull();
   });
 

@@ -124,15 +124,6 @@ h2 {
   font-weight: 500;
 }
 
-.sensitive {
-  display: inline-block;
-  margin: 0.75rem 0 0;
-  padding: 0.1rem 0.6rem;
-  border-left: 4px solid #e5483b;
-  background-color: color-mix(in srgb, #e5483b 16%, transparent);
-  font-size: 0.85rem;
-}
-
 blockquote {
   margin: 0.9rem 0 0;
   color: var(--litopia-text-soft);

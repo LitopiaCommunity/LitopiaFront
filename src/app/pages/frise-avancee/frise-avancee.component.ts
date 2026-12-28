@@ -43,7 +43,6 @@ import {
   periodParams,
   PICTURE_CHOICES,
   ROW_KINDS,
-  SENSITIVE_CHOICES,
   TIMELINE_LEVELS,
 } from './timeline-choice';
 import { byTime, dated, DatedEvent, Lane } from './timeline-layout';
@@ -206,18 +205,16 @@ export class FriseAvanceeComponent {
 
   /** What the filters leave. The season only dims the others. */
   protected readonly kept = computed(() => {
-    const { pictures, sensitive, subject } = this.choice();
+    const { pictures, subject } = this.choice();
     const table = this.table();
     const seasons = this.story()?.seasons ?? [];
-    if (!pictures && !sensitive && !subject) {
+    if (!pictures && !subject) {
       return this.events();
     }
     const isSeason = seasons.some(({ id }) => id === subject);
     return this.events().filter(
       ({ event }) =>
         (!pictures || !!table?.hasPicture(event, pictures)) &&
-        (!sensitive ||
-          !!table?.isSensitive(event) === (sensitive === 'seuls')) &&
         (!subject ||
           (isSeason
             ? event.season === subject
@@ -253,10 +250,6 @@ export class FriseAvanceeComponent {
   protected readonly pictureCounts = computed(() => {
     const table = this.table();
     return (event: TimelineEvent) => table?.of(event)?.pictureCount ?? 0;
-  });
-  protected readonly isSensitive = computed(() => {
-    const table = this.table();
-    return (event: TimelineEvent) => !!table?.isSensitive(event);
   });
   /** The picture that the filter asks for, rather than the best one of the event. */
   protected readonly thumbOf = computed(() => {
@@ -306,7 +299,6 @@ export class FriseAvanceeComponent {
   protected readonly simplePath = LIST_PATHS.timeline;
   protected readonly rowKinds = ROW_KINDS;
   protected readonly pictureChoices = PICTURE_CHOICES;
-  protected readonly sensitiveChoices = SENSITIVE_CHOICES;
   protected readonly typeset = typeset;
 
   /** « du/au » as this page has last written them: another value comes from « Previous » or from a link. */

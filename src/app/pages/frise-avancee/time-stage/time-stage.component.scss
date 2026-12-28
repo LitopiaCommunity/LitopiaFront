@@ -609,17 +609,6 @@ canvas {
   }
 }
 
-// The red of the marks that the drawing has too
-.sensitive {
-  position: absolute;
-  right: 6px;
-  bottom: 7px;
-  width: 8px;
-  height: 8px;
-  background-color: #e5483b;
-  box-shadow: 0 0 0 1px var(--pixel-edge);
-}
-
 .pictures {
   position: absolute;
   bottom: 0;

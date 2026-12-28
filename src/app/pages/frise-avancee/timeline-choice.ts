@@ -70,24 +70,12 @@ export const PICTURE_CHOICES: readonly {
   },
 ];
 
-/** The subjects that the archive marks as sensitive: with the others, alone, or left out. */
-export type SensitiveChoice = 'seuls' | 'sans';
-
-export const SENSITIVE_CHOICES: readonly {
-  value: SensitiveChoice;
-  label: string;
-}[] = [
-  { value: 'seuls', label: 'Seuls' },
-  { value: 'sans', label: 'Exclus' },
-];
-
 /** What the address says. */
 export interface AdvancedChoice {
   rows: RowKind | null;
   /** The last one to show. */
   level: number;
   pictures: PictureChoice | null;
-  sensitive: SensitiveChoice | null;
   /** The season that stays lit. */
   season: string | null;
   /** The id of the only fiche whose events are shown. */
@@ -102,7 +90,6 @@ export const PARAMS = {
   rows: 'rangees',
   level: 'niveau',
   pictures: 'images',
-  sensitive: 'sensibles',
   season: 'saison',
   subject: 'avec',
   open: 'fiche',
@@ -127,9 +114,6 @@ export function advancedChoiceFrom(
       PICTURE_CHOICES.flatMap(({ options }) => options).find(
         ({ value }) => value === pictures,
       )?.value ?? null,
-    sensitive:
-      SENSITIVE_CHOICES.find(({ value }) => value === param(PARAMS.sensitive))
-        ?.value ?? null,
     season: seasons.find(({ id }) => id === param(PARAMS.season))?.id ?? null,
     subject: param(PARAMS.subject) || null,
     open: param(PARAMS.open) || null,
@@ -177,10 +161,6 @@ export class LinkTable {
 
   of(event: Pick<TimelineEvent, 'id'>): EventLinks | undefined {
     return this.links.events[event.id];
-  }
-
-  isSensitive(event: Pick<TimelineEvent, 'id'>): boolean {
-    return !!this.of(event)?.isSensitive;
   }
 
   /**

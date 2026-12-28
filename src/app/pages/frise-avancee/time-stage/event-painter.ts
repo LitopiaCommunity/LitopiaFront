@@ -1,4 +1,4 @@
-import { PlaceSeason, TimelineEvent } from '../../../apis/archive-api';
+import { PlaceSeason } from '../../../apis/archive-api';
 import { typeset } from '../../../archive/french-text';
 import { SEASON_COLORS } from '../../../archive/season-colors';
 import {
@@ -29,7 +29,6 @@ export interface Scene {
   hovered: string | null;
   /** The season that stays lit. Null: all of them. */
   season: string | null;
-  isSensitive: (event: TimelineEvent) => boolean;
 }
 
 interface Palette {
@@ -45,8 +44,6 @@ const BLOCK_X = 6;
 const BLOCK_Y = 7;
 const TITLE_BLOCK_Y = 11;
 const GOLD = '#f5b82e';
-/** Around the block of a sensitive subject. */
-const RED = '#e5483b';
 const PALE = 0.16;
 const TITLE_FONT = '13px Poppins, sans-serif';
 const CROWD_FONT = '600 11px Poppins, sans-serif';
@@ -185,7 +182,7 @@ export class EventPainter {
       isRaised || event.level === 1
         ? GOLD
         : SEASON_COLORS[event.season as PlaceSeason],
-      scene.isSensitive(event) ? RED : this.palette.edge,
+      this.palette.edge,
     );
     if (isTitled) {
       const isBold = event.level <= 2;

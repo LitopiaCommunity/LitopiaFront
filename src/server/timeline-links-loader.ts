@@ -44,7 +44,6 @@ export class TimelineLinksLoader {
           related: event.related,
           details: event.details,
           detailOf: event.detailOf,
-          sensitive: event.sensitive,
         })),
       forget,
     );

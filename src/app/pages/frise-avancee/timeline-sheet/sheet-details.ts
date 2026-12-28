@@ -55,7 +55,6 @@ export interface LinkedList {
 /** What the view of a fiche adds to the timeline: the same shape for all the types. */
 export interface SheetDetails {
   refs: RefTable;
-  isSensitive: boolean;
   summary: string | null;
   /** How the site presented the season in its time. */
   quote: string | null;
@@ -78,7 +77,6 @@ export interface SheetDetails {
 }
 
 const NOTHING = {
-  isSensitive: false,
   summary: null,
   quote: null,
   doctrine: null,
@@ -98,7 +96,6 @@ export function eventDetails(view: EventPage): SheetDetails {
   return {
     ...NOTHING,
     refs,
-    isSensitive: !!event.sensitive,
     // Without a story, the summary above says it all
     story: event.story,
     records: recordsOf(event),
@@ -163,7 +160,6 @@ export function groupDetails(view: GroupPage): SheetDetails {
   return {
     ...NOTHING,
     refs,
-    isSensitive: !!group.sensitive,
     summary: group.summary,
     doctrine: group.doctrine && printed(group.doctrine),
     facts: [
@@ -250,7 +246,6 @@ export function placeDetails(view: PlacePage): SheetDetails {
   return {
     ...NOTHING,
     refs,
-    isSensitive: !!place.sensitive,
     facts: [
       { label: 'Monde', fiches: refsOf([place.season], refs) },
       ...coordinateFacts(place.coord),

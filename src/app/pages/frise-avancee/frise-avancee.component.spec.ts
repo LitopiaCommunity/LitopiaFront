@@ -230,16 +230,38 @@ describe('la frise avancée', () => {
     );
   });
 
-  it('ne garde que les sujets sensibles, ou les laisse de côté', async () => {
-    const marked = Object.values(LINKS.events).filter(
-      ({ isSensitive }) => isSensitive,
-    ).length;
-    expect(marked).toBeGreaterThan(0);
-    const count = (page: Element) =>
-      parseInt(text(page, '[role="status"]')!, 10);
-    const alone = await render('?sensibles=seuls');
-    expect(count(alone.page)).toBeLessThanOrEqual(marked);
-    expect(count(alone.page)).toBeGreaterThan(0);
+  it('ne dit à personne qu’un sujet est sensible, et ignore l’ancien filtre', async () => {
+    const id = 'c005';
+    const label = eventFiles.find((event) => event.id === id)!.sensitive;
+    expect(label).not.toBeNull();
+    const { harness, page } = await render('?sensibles=seuls');
+    const count = text(page, '[role="status"]');
+    await harness.navigateByUrl(ADDRESS);
+    await settle(harness);
+    expect(text(page, '[role="status"]')).toBe(count);
+
+    // As a card, under the pointer and in the sheet
+    await harness.navigateByUrl(
+      `${ADDRESS}?sensibles=sans&fiche=${id}&du=2018-04-01&au=2018-04-20`,
+    );
+    await settle(harness);
+    const { event } = EVENTS.rich;
+    asked('/v1/pages/events/').forEach((one) =>
+      one.flush({ ...EVENTS.rich, event: { ...event, sensitive: label } }),
+    );
+    await settle(harness);
+    const card = page.querySelector(`.event[data-event="${id}"]`)!;
+    card.dispatchEvent(
+      new PointerEvent('pointermove', {
+        pointerType: 'mouse',
+        clientX: 700,
+        bubbles: true,
+      }),
+    );
+    await settle(harness);
+    expect(page.querySelector('.tip')).not.toBeNull();
+    expect(page.querySelector('app-timeline-sheet .story')).not.toBeNull();
+    expect(page.innerHTML).not.toMatch(/sensi(ble|tive)/i);
   });
 
   it('va d’un moment essentiel à l’autre avec les flèches', async () => {

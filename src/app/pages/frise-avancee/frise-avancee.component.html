@@ -87,25 +87,6 @@
           </select>
         </label>
         <label class="extra">
-          <span class="name">Sensibles</span>
-          <select
-            title="Les sujets que l’archive signale comme sensibles"
-            [class.held]="choice().sensitive"
-            (change)="choose({ sensibles: sensitive.value || null })"
-            #sensitive
-          >
-            <option value="" [selected]="!choice().sensitive">Inclus</option>
-            @for (one of sensitiveChoices; track one.value) {
-              <option
-                [value]="one.value"
-                [selected]="choice().sensitive === one.value"
-              >
-                {{ one.label }}
-              </option>
-            }
-          </select>
-        </label>
-        <label class="extra">
           <span class="name">Saison</span>
           <select
             [class.held]="choice().season"
@@ -163,7 +144,6 @@
         [covered]="covered()"
         [pictureCounts]="pictureCounts()"
         [thumbOf]="thumbOf()"
-        [isSensitive]="isSensitive()"
         (pointerdown)="takeOver()"
         (wheel)="takeOver()"
         (eventPicked)="pickEvent($event)"
@@ -199,7 +179,7 @@
             Aucun événement ne répond à ces choix.
             <button
               type="button"
-              (click)="choose({ images: null, sensibles: null, avec: null })"
+              (click)="choose({ images: null, avec: null })"
             >
               Tout remontrer
             </button>

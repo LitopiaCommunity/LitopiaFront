@@ -73,6 +73,11 @@ describe('timelineLinks', () => {
     expect(links.events['c330'].players).toEqual([]);
   });
 
+  it('ne dit pas quels sujets sont sensibles : tout le monde peut lire ces liens', () => {
+    expect(events.some(({ sensitive }) => sensitive)).toBe(true);
+    expect(JSON.stringify(timelineLinks(sources()))).not.toMatch(/sensitive/i);
+  });
+
   it('choisit la meilleure image de chaque sorte', () => {
     const { pictureCount, pictures } = withPictures(
       { tags: ['screenshot', 'nether', 'annotation'] },

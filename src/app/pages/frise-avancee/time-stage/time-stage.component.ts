@@ -128,8 +128,6 @@ export class TimeStageComponent {
     ({ thumb }) => thumb,
   );
 
-  readonly isSensitive = input<(event: TimelineEvent) => boolean>(() => false);
-
   readonly eventPicked = output<TimelineEvent>();
   readonly seasonPicked = output<string>();
   readonly lanePicked = output<Lane>();
@@ -617,13 +615,7 @@ export class TimeStageComponent {
         return {
           color: colorOf(event),
           title: event.title,
-          detail: [
-            ficheDate(event),
-            band?.name,
-            this.isSensitive()(event) && 'Sujet sensible',
-          ]
-            .filter(Boolean)
-            .join(' · '),
+          detail: [ficheDate(event), band?.name].filter(Boolean).join(' · '),
           text: '',
           thumb: this.thumbOf()(event),
         };
@@ -696,7 +688,6 @@ export class TimeStageComponent {
       chosen: this.chosen(),
       hovered: hovered?.kind === 'event' ? hovered.event.id : null,
       season: this.season(),
-      isSensitive: this.isSensitive(),
     };
     cancelAnimationFrame(this.nextPaint);
     if (!this.painter || width === 0) {
@@ -782,7 +773,6 @@ export class TimeStageComponent {
       thumb: this.thumbOf()(event),
       date: ficheDate(event),
       pictureCount: this.pictureCounts()(event),
-      isSensitive: this.isSensitive()(event),
     };
   }
 }
