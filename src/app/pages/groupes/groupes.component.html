@@ -9,17 +9,30 @@
   >
     <!-- Another group every day -->
     <app-opening-banner ficheBanner [name]="title" [fiche]="groupOfTheDay()" />
-    <app-type-filter
-      ficheIntro
-      label="Type de groupe"
-      [choices]="choices()"
-      [total]="view.groups.length"
-      [(type)]="type"
-    />
-    <p ficheIntro class="result" role="status">
-      {{ type() ? counted(found().length, "groupe") : "" }}
-    </p>
+    @if (view.factions && seasons().length > 0) {
+      <app-fiche-section anchor="frise" title="Les groupes au fil des saisons">
+        <app-group-arcs [groups]="view.factions.groups" [seasons]="seasons()" />
+      </app-fiche-section>
+      <app-fiche-section anchor="qui-etait-ou" title="Qui était où">
+        <app-who-was-where
+          [players]="view.factions.players"
+          [groups]="view.factions.groups"
+          [seasons]="seasons()"
+        />
+      </app-fiche-section>
+    }
 
+    <app-fiche-section anchor="liste" title="Tous les groupes">
+      <app-type-filter
+        label="Type de groupe"
+        [choices]="choices()"
+        [total]="view.groups.length"
+        [(type)]="type"
+      />
+      <p class="result" role="status">
+        {{ type() ? counted(found().length, "groupe") : "" }}
+      </p>
+    </app-fiche-section>
     @for (shelf of shelves(); track shelf.anchor) {
       <app-fiche-section
         plain

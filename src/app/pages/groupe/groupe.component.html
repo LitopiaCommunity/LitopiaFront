@@ -74,9 +74,16 @@
         <app-group-chapters [chapters]="fiche.chapters" />
       </app-fiche-section>
     }
-    @if (fiche.relations.length > 0) {
-      <app-fiche-section anchor="relations" title="Alliances et rivalités">
-        <app-group-relations [lists]="fiche.relations" />
+    @if (fiche.network.ties.length > 0) {
+      <app-fiche-section anchor="relations" title="Jeux d’alliances">
+        <app-group-network
+          [centre]="fiche.network.centre"
+          [groups]="fiche.network.groups"
+          [ties]="fiche.network.ties"
+          [events]="fiche.network.events"
+          [seasons]="seasons()"
+          [loadWhole]="loadAllTies"
+        />
       </app-fiche-section>
     }
     @if (fiche.steps.length > 0) {

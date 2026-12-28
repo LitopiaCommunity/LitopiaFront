@@ -11,14 +11,22 @@ import { shelvesOf, typeChoices } from './group-list';
 
 const { groups, refs } = LISTS.groups;
 
-async function render(view: GroupCards) {
+async function render(view: GroupCards, isWithoutFactions = false) {
   const harness = await RouterTestingHarness.create('/groupes');
-  TestBed.inject(HttpTestingController)
-    .expectOne((request) => request.url.includes('/v1/pages/groups'))
-    .flush(view);
+  const http = TestBed.inject(HttpTestingController);
+  const asked = (file: string) =>
+    http.expectOne(({ url }) => url.endsWith(`/v1/pages/${file}.json`));
+  asked('worlds').flush(LISTS.worlds);
+  asked('groups').flush(view);
+  asked('factions').flush(
+    isWithoutFactions ? null : LISTS.factions,
+    isWithoutFactions ? { status: 503, statusText: 'Unavailable' } : undefined,
+  );
   harness.detectChanges();
   return { harness, page: harness.routeNativeElement! };
 }
+
+const CHARTS = ['Les groupes au fil des saisons', 'Qui était où'];
 
 const titles = (page: HTMLElement) =>
   [...page.querySelectorAll('app-fiche-section h2')].map((title) =>
@@ -47,7 +55,7 @@ describe('la liste des groupes', () => {
   it('ne garde que les groupes du type choisi, sans rayon vide', async () => {
     const { harness, page } = await render(LISTS.groups);
     const nation = [
-      ...page.querySelectorAll<HTMLButtonElement>('app-type-filter button'),
+      ...page.querySelectorAll<HTMLButtonElement>('#liste button'),
     ].find((button) => button.textContent?.includes('Nation'))!;
 
     nation.click();
@@ -58,18 +66,28 @@ describe('la liste des groupes', () => {
       groups.filter(({ type }) => type === 'nation').length,
     );
     expect(titles(page)).toEqual([
-      'Au fil des saisons',
+      ...CHARTS,
+      'Tous les groupes',
+      'Sur plusieurs saisons',
       'Saison 4',
       'Saison 7',
       'Saison 8',
     ]);
   });
 
+  it('garde la liste quand la vie des groupes n’arrive pas', async () => {
+    const { page } = await render(LISTS.groups, true);
+
+    expect(titles(page)[0]).toBe('Tous les groupes');
+    expect(page.querySelectorAll('app-group-card')).toHaveLength(groups.length);
+    expect(page.querySelector('app-group-arcs, app-who-was-where')).toBeNull();
+  });
+
   it('montre une seule petite carte', async () => {
     const zebicorps = groups.find(({ id }) => id === 'zebicorps')!;
     const { page } = await render({ groups: [zebicorps], refs });
 
-    expect(titles(page)).toEqual(['Saison 4']);
+    expect(titles(page)).toEqual([...CHARTS, 'Tous les groupes', 'Saison 4']);
     expect(page.querySelector('app-group-card img')).toBeNull();
     // Without any member, only the events are counted
     expect(page.querySelector('.counts')?.textContent?.trim()).toBe(

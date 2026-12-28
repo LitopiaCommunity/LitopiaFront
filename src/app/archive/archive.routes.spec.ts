@@ -91,6 +91,10 @@ describe('les pages de l’archive', () => {
     TestBed.inject(HttpTestingController)
       .match(({ url }) => url.startsWith('/arborescences/'))
       .forEach((request) => request.flush({}));
+    // And the list of the groups, their whole life
+    TestBed.inject(HttpTestingController)
+      .match(({ url }) => url.endsWith('/factions.json'))
+      .forEach((request) => request.flush(LISTS.factions));
     harness.detectChanges();
 
     const page = harness.routeNativeElement!;

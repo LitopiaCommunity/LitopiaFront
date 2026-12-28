@@ -3,6 +3,7 @@ import {
   Chronicles,
   CirclesPage,
   EventPage,
+  FactionsPage,
   GroupCards,
   GroupPage,
   PlacePage,
@@ -17,6 +18,7 @@ import chronicles from './v1/pages/chronicles.json';
 import circles from './v1/pages/circles.json';
 import c011 from './v1/pages/events/c011-a-qui-appartient-cette-ile.json';
 import s8Record from './v1/pages/events/x-log-s8-record.json';
+import factions from './v1/pages/factions.json';
 import groupCards from './v1/pages/groups.json';
 import licorp from './v1/pages/groups/likorp.json';
 import zebicorps from './v1/pages/groups/zebicorps.json';
@@ -86,4 +88,5 @@ export const LISTS = {
   groups: groupCards as unknown as GroupCards,
   /** All the seasons, but only the places of Kraftopia, of the season 1 and of ATLASES.rich. */
   circles: circles as unknown as CirclesPage,
+  factions: factions as unknown as FactionsPage,
 };

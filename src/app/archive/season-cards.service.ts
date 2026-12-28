@@ -3,6 +3,7 @@ import { map } from 'rxjs';
 import {
   ArchivePubliqueService,
   PlaceSeason,
+  SeasonId,
   WorldCard,
 } from '../apis/archive-api';
 import { freshRequest } from '../utils/fresh-request';
@@ -11,7 +12,7 @@ import { seasonYears } from './dates';
 
 /** The little that is needed to go from a season to another. */
 export interface SeasonCard {
-  id: PlaceSeason;
+  id: SeasonId;
   slug: string;
   name: string;
   /** In a few letters: « S4 », « Pirate ». */
@@ -57,7 +58,7 @@ export function seasonCards(worlds: readonly WorldCard[]): SeasonCard[] {
     .filter(({ type }) => type === 'season')
     .sort((a, b) => a.order - b.order)
     .map((world) => ({
-      id: world.id as PlaceSeason,
+      id: world.id as SeasonId,
       slug: world.slug,
       name: world.name,
       label: shortLabel(world.shortName),

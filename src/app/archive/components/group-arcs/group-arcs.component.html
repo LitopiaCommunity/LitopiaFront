@@ -1,0 +1,111 @@
+@if (rows().length > 0) {
+  <div class="filters">
+    <app-type-filter
+      label="Type de groupe"
+      [choices]="choices()"
+      [total]="total()"
+      [(type)]="type"
+    />
+    @if (lastingCount() > 0 && lastingCount() < groups().length) {
+      <label>
+        <input
+          type="checkbox"
+          [checked]="lasting()"
+          (change)="lasting.set(lastingBox.checked)"
+          #lastingBox
+        />
+        Présents sur plusieurs saisons
+      </label>
+    }
+    <span class="cdk-visually-hidden" role="status">{{
+      counted(rows().length, "groupe")
+    }}</span>
+  </div>
+
+  <div class="chart" [style.--count]="columns().length">
+    <ul class="seasons" aria-label="Les saisons">
+      @for (column of columns(); track column.id) {
+        <li [style.--season-color]="column.color">
+          <a [routerLink]="column.path" [attr.aria-label]="column.name">
+            <span>{{ column.label }}</span>
+          </a>
+        </li>
+      }
+    </ul>
+    <ol class="rows">
+      @for (row of rows(); track row.group.id) {
+        <li [attr.data-type]="row.group.type" [attr.data-row]="$index">
+          <span class="name">
+            <span class="dot"></span>
+            <app-fiche-link
+              class="stretched"
+              [fiche]="{
+                type: 'group',
+                slug: row.group.slug,
+                name: row.name,
+              }"
+            />
+            <span class="type">{{ row.type }}</span>
+          </span>
+          <span class="cdk-visually-hidden">{{
+            typeset(row.description)
+          }}</span>
+          <svg aria-hidden="true" appReveal="left" [revealOrder]="$index">
+            @for (gap of row.gaps; track gap.from) {
+              <line
+                [attr.x1]="(gap.from / columns().length) * 100 + '%'"
+                [attr.x2]="(gap.to / columns().length) * 100 + '%'"
+                y1="50%"
+                y2="50%"
+              />
+            }
+            @for (block of row.blocks; track block.index) {
+              <g [style.--strength.%]="block.strength">
+                <rect
+                  [attr.x]="(block.index / columns().length) * 100 + '%'"
+                  [attr.width]="100 / columns().length + '%'"
+                  height="100%"
+                />
+                <rect
+                  class="shade"
+                  [attr.x]="(block.index / columns().length) * 100 + '%'"
+                  [attr.width]="100 / columns().length + '%'"
+                  y="85%"
+                  height="15%"
+                />
+                @if (block.count) {
+                  <text
+                    [attr.x]="
+                      ((block.index + 0.5) / columns().length) * 100 + '%'
+                    "
+                    y="50%"
+                  >
+                    {{ block.count }}
+                  </text>
+                }
+              </g>
+            }
+          </svg>
+        </li>
+      }
+    </ol>
+  </div>
+  <p class="legend">
+    <span class="scale" aria-hidden="true"></span>
+    Le chiffre et la force de la couleur donnent le nombre d’événements de la
+    saison. Un pointillé relie les époques d’un groupe qui est revenu.
+  </p>
+
+  @if (pointed(); as block) {
+    <div
+      class="bubble"
+      aria-hidden="true"
+      [style.left.px]="block.x"
+      [style.top.px]="block.y"
+      [style.--before.%]="block.before"
+    >
+      <strong>{{ typeset(block.name) }}</strong>
+      {{ typeset(block.label) }}
+    </div>
+  }
+}

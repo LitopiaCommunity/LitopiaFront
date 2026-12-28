@@ -51,7 +51,7 @@ export function shelvesOf(
     .filter(({ type }) => type === 'season')
     .sort((a, b) => (a.date ?? '').localeCompare(b.date ?? ''));
   return [
-    { anchor: 'durables', title: 'Au fil des saisons', groups: lasting },
+    { anchor: 'durables', title: 'Sur plusieurs saisons', groups: lasting },
     ...seasons.map(({ id, name }) => ({
       anchor: id,
       title: name,
