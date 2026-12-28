@@ -1,9 +1,11 @@
 // Draws the pictures of the pixel look into src/pixel/art/: the icons of icon-drawings.mjs side by side, the
-// ground of the panels, the book of the stories. Their order goes into src/pixel/_icon-names.scss.
+// ground of the panels, the book of book-drawings.mjs. The order of the icons goes into
+// src/pixel/_icon-names.scss.
 //
 //   npm run pixel:generate
 import { mkdir, writeFile } from 'node:fs/promises';
 import sharp from 'sharp';
+import { BOOK_PICTURES } from './book-drawings.mjs';
 import { DRAWINGS, PALETTE } from './icon-drawings.mjs';
 
 const SIDE = 16;
@@ -144,78 +146,6 @@ function drawSoil(colors) {
   });
 }
 
-// The open book: a frame for « border-image ». Each letter is a dot, from the outside to the page
-const BOOK_SLICE = 12;
-const BOOK_SIDE = BOOK_SLICE * 2 + 4;
-const BOOK_COLORS = {
-  outline: '#1f1210',
-  light: '#a8643a',
-  leather: '#84482a',
-  dark: '#5e2f1b',
-  edge: '#a98a55',
-  sheet: '#e3cf9f',
-  page: '#f8efd6',
-};
-const BOOK_RINGS = [
-  'outline',
-  'light',
-  'leather',
-  'leather',
-  'dark',
-  'outline',
-  'sheet',
-  'edge',
-  'sheet',
-  'edge',
-];
-
-function drawBook() {
-  return dots(BOOK_SIDE, BOOK_SIDE, (x, y) => {
-    const fromX = Math.min(x, BOOK_SIDE - 1 - x);
-    const fromY = Math.min(y, BOOK_SIDE - 1 - y);
-    // The corners are cut in steps
-    const corner = fromX + fromY;
-    if (corner < 2) {
-      return [0, 0, 0, 0];
-    }
-    const ring = Math.min(fromX, fromY);
-    const isBottom = y > x && y > BOOK_SIDE - 1 - x;
-    let name =
-      corner === 2 && ring < 2 ? 'outline' : (BOOK_RINGS[ring] ?? 'page');
-    // The light comes from above
-    if (name === 'light' && isBottom) {
-      name = 'dark';
-    }
-    // The sheets show on the sides and below, not above
-    if (fromY === ring && y < BOOK_SIDE / 2 && ring > 5) {
-      name = 'page';
-    }
-    return [...colorOf(BOOK_COLORS[name]), 255];
-  });
-}
-
-/** Where the two pages meet: the back of the cover, the hollow of the paper, and the thread. */
-const SPINE_HALF = ['#7d5f34', '#c4a772', '#dcc594', '#ead9b0', '#f2e6c8'];
-
-function drawSpine() {
-  const width = SPINE_HALF.length * 2;
-  return dots(width, BOOK_SIDE, (x, y) => {
-    const fromY = Math.min(y, BOOK_SIDE - 1 - y);
-    const side =
-      x < SPINE_HALF.length ? SPINE_HALF.length - 1 - x : x - SPINE_HALF.length;
-    if (fromY < 6) {
-      const name =
-        side === 4 || fromY === 0 || fromY === 5
-          ? 'outline'
-          : side === 3
-            ? 'light'
-            : 'dark';
-      return [...colorOf(BOOK_COLORS[name]), 255];
-    }
-    return [...colorOf(SPINE_HALF[side]), 255];
-  });
-}
-
 async function dots(width, height, colorAt) {
   const pixels = Array.from({ length: width * height }, (_, index) =>
     colorAt(index % width, Math.floor(index / width)),
@@ -298,10 +228,16 @@ const PICTURES = {
   'grass-night': drawGrass(['#72ad4a', '#4f8f34', '#386b27']),
   'soil-day': drawSoil(['#a87850', '#8a5d3b', '#6b452b']),
   'soil-night': drawSoil(['#7a553a', '#5f402a', '#452d1d']),
-  book: drawBook(),
-  spine: drawSpine(),
   engraving: drawEngraving(),
 };
+for (const [name, { width, height, colorAt }] of Object.entries(
+  BOOK_PICTURES,
+)) {
+  PICTURES[name] = dots(width, height, (x, y) => {
+    const color = colorAt(x, y);
+    return color ? [...colorOf(color), 255] : [0, 0, 0, 0];
+  });
+}
 
 await mkdir(ART, { recursive: true });
 for (const [name, picture] of Object.entries(PICTURES)) {
