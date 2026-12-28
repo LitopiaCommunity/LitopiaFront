@@ -208,7 +208,7 @@ function fireball([x, , z]: Point, boom: number): PropTrack {
   return {
     model: FIREBALL,
     placeAt: (seconds) => {
-      const part = (seconds - boom) / 0.2;
+      const part = (seconds - boom) / 0.15;
       return part < 0 || part >= 1
         ? null
         : {
@@ -216,7 +216,7 @@ function fireball([x, , z]: Point, boom: number): PropTrack {
             y: 12,
             z,
             spin: 0.4,
-            size: 2.2 * Math.sin(Math.sqrt(part) * Math.PI),
+            size: 1.5 * Math.sin(Math.sqrt(part) * Math.PI),
             shade: part,
           };
     },
@@ -261,7 +261,7 @@ const SWORD_MOMENTS: readonly SwordMoment[] = [
   },
   {
     at: GONE,
-    place: { x: 0, y: 44, z: 40, turn: Math.PI / 2, roll: UPRIGHT * 8 },
+    place: { x: 0, y: 26, z: 40, turn: Math.PI / 2, roll: UPRIGHT * 8 },
   },
 ];
 
@@ -284,19 +284,20 @@ function swordPlace(seconds: number): PropPlace | null {
     size:
       sizeBetween(seconds, LAST_STRIKE - 0.12, SECONDS) *
       mix(1, CLOSER, progress(seconds, CAUGHT + 0.1, OFFERED)) *
-      mix(1, 1.8, progress(seconds, GONE - 0.2, GONE)),
+      mix(1, 1.4, progress(seconds, GONE - 0.2, GONE)),
   };
 }
 
 /**
- * The smith of the Confrérie des Commères opens his forge on 21 July 2020, season 4, and the creepers do not spare
- * it: « ca fait 2 fois qu'un creeper explose ma forge ». His page adds that he gladly gives newcomers something from
- * it: fiches tanyuom and s4-forge-des-commeres.
+ * The smith of the Confrérie des Commères opens his forge on 21 July 2020, season 4. That very day, at 12:33 UTC, he
+ * asks on Discord for potions of invisibility: « ca fait 2 fois qu'un creeper explose ma forge » (message
+ * 735112260254695507): both explosions had already happened. His page adds that he gladly gives newcomers something
+ * from it: fiches tanyuom and s4-forge-des-commeres, whose pictures give the colours of the forge.
  */
 export const STORY: CharacterStory = {
   aura: 'glint',
   animation: {
-    caption: '« 2 fois qu’un creeper explose ma forge », Saison 4',
+    caption: '« 2 fois qu’un creeper explose ma forge », juillet 2020',
     seconds: SECONDS,
     zoom: 1,
     frames: [
@@ -408,7 +409,7 @@ export const STORY: CharacterStory = {
         at: SECOND_BOOM,
         kind: BLAST,
         count: 16,
-        from: [-18, 12, 4],
+        from: [-14, 12, 4],
         width: 10,
       },
       {
@@ -435,7 +436,7 @@ export const STORY: CharacterStory = {
         from: [0, 22, -4],
         width: 36,
       },
-      { at: GONE, kind: BLUE_SPARKS, count: 8, from: [0, 38, 34], width: 20 },
+      { at: GONE, kind: BLUE_SPARKS, count: 8, from: [0, 23, 34], width: 20 },
       { at: SHAKEN, kind: SOOT_FALLING, count: 12, from: [0, 20, 6], width: 9 },
     ],
     shocks: [FIRST_BOOM, SECOND_BOOM],

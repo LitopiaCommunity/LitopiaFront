@@ -4,12 +4,17 @@ import { COLORS } from '../../../../characters/animation/toolbox/models';
 
 const DARK_IRON = 0x4a4c55;
 const IRON = 0x5f626d;
-const BRICK = 0xb8452f;
-const CREAM = 0xf3e3c3;
+// Those of his forge, on the pictures of its opening: fiche s4-forge-des-commeres
+const PLANK = 0xa8763f;
+const DARK_PLANK = 0x70482a;
+const TRUNK = 0x4a3119;
+const SAWN_LOG = 0xc08c4c;
+const PALE_STONE = 0xa9a9ad;
 const LEAF = 0x5fb84a;
 const DARK_LEAF = 0x3f8f36;
 const WHITE = 0xffffff;
 const EMBER = 0xff8a1f;
+const FLAME = 0xffd257;
 const SOOT = 0x2b2826;
 const ASH = 0x57524d;
 const BLADE = 0x54dcd6;
@@ -70,41 +75,59 @@ export const FIREBALL: PropModel = [
   {
     at: [0, -5, 0],
     size: [10, 10, 10],
-    colors: [WHITE, 0xffc24d],
+    colors: [0xffe04a, 0xff8412],
     isLit: true,
   },
-  { at: [0, -3.5, 0], size: [14, 7, 7], colors: [WHITE, EMBER], isLit: true },
-  { at: [0, -7, 0], size: [7, 14, 7], colors: [WHITE, EMBER], isLit: true },
+  {
+    at: [0, -3.5, 0],
+    size: [14, 7, 7],
+    colors: [0xffa01c, 0xf2500f],
+    isLit: true,
+  },
+  {
+    at: [0, -7, 0],
+    size: [7, 14, 7],
+    colors: [0xffa01c, 0xf2500f],
+    isLit: true,
+  },
 ];
 
 const POST_HEIGHT = 36;
+/** A trunk on a stone, and at its top the sawn log with a stone in its heart. */
 const POST: PropModel = [
   {
     at: [0, -POST_HEIGHT / 2, 0],
-    size: [2.6, POST_HEIGHT, 2.6],
-    colors: [COLORS.wood],
+    size: [3.4, POST_HEIGHT, 3.4],
+    colors: [TRUNK],
   },
-  {
-    at: [0, -POST_HEIGHT / 2, 0],
-    size: [4, 2.4, 4],
-    colors: [COLORS.darkWood],
-  },
+  { at: [0, -POST_HEIGHT / 2, 0], size: [5.4, 5, 5.4], colors: [PALE_STONE] },
+  { at: [0, 7.5, 1.6], size: [6.4, 6.4, 3.4], colors: [SAWN_LOG] },
+  { at: [0, 9.3, 2], size: [2.8, 2.8, 3.4], colors: [PALE_STONE] },
 ];
 
-/** A strip of the awning, with what hangs in front of it. */
-function awning(color: number): PropModel {
+/** A strip of the roof: three steps of planks behind an edge of stone. */
+function roof(front: number, middle: number, top: number): PropModel {
   return [
-    { at: [0, -1, 0], size: [9, 2, 13], colors: [color] },
-    { at: [0, -4, 6], size: [9, 3.6, 1.4], colors: [color] },
+    { at: [0, -4, 6], size: [9, 3.4, 2], colors: [PALE_STONE] },
+    { at: [0, -1, 4.4], size: [9, 2.6, 4.4], colors: [front] },
+    { at: [0, 1.2, 0.4], size: [9, 2.6, 4.4], colors: [middle] },
+    { at: [0, 3.4, -3.6], size: [9, 2.6, 4.4], colors: [top] },
   ];
 }
 
+/** At both ends, a trunk under a cap of stone goes higher than the roof. */
+const ROOF_END: PropModel = [
+  ...roof(DARK_PLANK, PLANK, PLANK),
+  { at: [0, 3.4, 1.4], size: [5, 4, 5], colors: [TRUNK] },
+  { at: [0, 7.4, 1.4], size: [6, 3, 6], colors: [PALE_STONE] },
+];
+
 const HEARTH: PropModel = [
-  { at: [0, -7, 0], size: [12, 14, 8], colors: [COLORS.darkStone] },
-  { at: [0, 6.5, 0], size: [13.4, 2, 9.4], colors: [COLORS.stone] },
+  { at: [0, -7, 0], size: [12, 14, 8], colors: [COLORS.stone] },
+  { at: [0, 6.5, 0], size: [13.4, 2, 9.4], colors: [PALE_STONE] },
   { at: [0, -4.5, 3.8], size: [7.4, 6.4, 1], colors: [COLORS.coal] },
   { at: [0, -4.4, 4.2], size: [5.6, 3.6, 0.8], colors: [EMBER], isLit: true },
-  { at: [0, -4.4, 4.4], size: [2.8, 5, 0.8], colors: [0xffd257], isLit: true },
+  { at: [0, -4.4, 4.4], size: [2.8, 5, 0.8], colors: [FLAME], isLit: true },
 ];
 
 /** A part of the forge: where its middle is, and which way an explosion sends it. */
@@ -122,30 +145,35 @@ const BEHIND = -9;
 
 export const FORGE: readonly ForgePart[] = [
   { model: POST, home: [-20, 18, BEHIND], blown: [6, 30], tumbles: 2.2 },
-  { model: POST, home: [20, 18, BEHIND], blown: [18, 30], tumbles: -6 },
+  { model: POST, home: [20, 18, BEHIND], blown: [2, 34], tumbles: -3.5 },
   {
-    model: awning(BRICK),
+    model: ROOF_END,
     home: [-18, ROOF, BEHIND],
     blown: [-16, 40],
     tumbles: 11,
   },
   {
-    model: awning(CREAM),
+    model: roof(PLANK, DARK_PLANK, PLANK),
     home: [-9, ROOF, BEHIND],
     blown: [-8, 52],
     tumbles: -9,
   },
-  { model: awning(BRICK), home: [0, ROOF, BEHIND], blown: [2, 60], tumbles: 8 },
   {
-    model: awning(CREAM),
+    model: roof(DARK_PLANK, PLANK, DARK_PLANK),
+    home: [0, ROOF, BEHIND],
+    blown: [2, 60],
+    tumbles: 8,
+  },
+  {
+    model: roof(PLANK, PLANK, DARK_PLANK),
     home: [9, ROOF, BEHIND],
     blown: [13, 50],
     tumbles: -12,
   },
   {
-    model: awning(BRICK),
+    model: ROOF_END,
     home: [18, ROOF, BEHIND],
-    blown: [24, 42],
+    blown: [17, 42],
     tumbles: 10,
   },
   { model: HEARTH, home: [12, 7, BEHIND], blown: [20, 46], tumbles: 7 },
@@ -191,7 +219,7 @@ export const BLAST: ParticleKind = {
 
 export const SPLINTERS: ParticleKind = {
   shapes: ['pebble', 'shard'],
-  colors: [COLORS.wood, BRICK, CREAM],
+  colors: [PLANK, DARK_PLANK, PALE_STONE],
   size: [3, 5],
   life: [0.5, 0.9],
   speed: [50, 95],
@@ -201,7 +229,7 @@ export const SPLINTERS: ParticleKind = {
 
 export const SPARKS: ParticleKind = {
   shapes: ['spark', 'shard'],
-  colors: [EMBER, 0xffd257, 0xfff0b0],
+  colors: [EMBER, FLAME, 0xfff0b0],
   size: [3, 6],
   life: [0.25, 0.5],
   speed: [40, 85],
