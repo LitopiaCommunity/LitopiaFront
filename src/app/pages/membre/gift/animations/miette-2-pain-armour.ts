@@ -102,7 +102,7 @@ export function armourTracks(
       return {
         model: ARMOURS[armour][piece.model],
         on: isLeg ? 'waist' : 'chest',
-        placeAt: (seconds) => {
+        placeAt: (seconds, onScreen = seconds) => {
           const since = seconds - lands[rank];
           const thrown = seconds - leaves[rank];
           if (since < -FLIGHT || thrown >= fall) {
@@ -110,7 +110,7 @@ export function armourTracks(
           }
           const pose = poseAt(frames, seconds);
           const worn = wornBy(piece, pose);
-          const shade = (seconds * GLINT_SPEED) % GLINT_STEPS;
+          const shade = (onScreen * GLINT_SPEED) % GLINT_STEPS;
           if (piece.limb === 'head') {
             const up = lifted(seconds);
             worn.roll = (worn.roll ?? 0) - up * 0.62;

@@ -7,7 +7,12 @@ import {
 } from '../../../../characters/animation/particles';
 import type { PropModel } from '../../../../characters/animation/prop-model';
 import type { PropPlace } from '../../../../characters/animation/story';
+import { StoryClock } from '../../../../characters/animation/story-clock';
 import { CharacterBody } from '../../../../characters/stage/body/character-body';
+import {
+  itHoldsItsKeyPoses,
+  itLeavesTimeToRead,
+} from '../../../../../testing/story-rules';
 import { STORY } from './miette-2-pain';
 import { ORBITING } from './miette-2-pain-orbs';
 import {
@@ -21,7 +26,12 @@ import {
   written,
 } from './miette-2-pain-props';
 
-const { frames, seconds, props = [] } = STORY.animation;
+const { frames, seconds, timing, props = [] } = STORY.animation;
+const clock = new StoryClock(seconds, timing);
+/** He lands at 700, takes all the orbs, then the bar empties. */
+const LANDS = 6.13;
+const ABSORBED = 6.55;
+const EMPTIES = 7.52;
 
 const tracksOf = (armour: number) => {
   const models = Object.values(ARMOURS[armour]);
@@ -31,7 +41,7 @@ const piecesAt = (armour: number, moment: number) =>
   tracksOf(armour).flatMap(({ placeAt }) => placeAt(moment) ?? []);
 
 /** Whole, still, and with nothing left of the others. */
-const WHOLE = [1.2, 2.2, 3.3];
+const WHOLE = [2.6, 4.3, 5.7];
 
 describe('Les trois armures de Miette', () => {
   it.each(WHOLE.map((moment, armour) => [armour, moment]))(
@@ -48,8 +58,8 @@ describe('Les trois armures de Miette', () => {
 
   it('se chassent l’une l’autre, et laissent le costume à la fin', () => {
     expect(piecesAt(0, 0.05)).toHaveLength(0);
-    expect(piecesAt(0, 2.4)).toHaveLength(0);
-    expect(piecesAt(1, 3.2)).toHaveLength(0);
+    expect(piecesAt(0, 4.6)).toHaveLength(0);
+    expect(piecesAt(1, 6)).toHaveLength(0);
     expect(piecesAt(2, seconds - 0.1).every(({ size = 1 }) => size < 0.6)).toBe(
       true,
     );
@@ -70,11 +80,11 @@ describe('Les trois armures de Miette', () => {
       { track: leftLeg, on: hips, height: -10, limb: legs[1], end: -10 },
       { track: rightArm, on: chest, height: -9, limb: holders['right-hand'] },
       { track: leftArm, on: chest, height: -9, limb: holders['left-hand'] },
-      { track: helmet, on: chest, height: 8, limb: holders.head, until: 3.6 },
+      { track: helmet, on: chest, height: 8, limb: holders.head, until: 7.2 },
     ];
-    for (const moment of [2.88, 3.02, 3.19, 3.4, 3.6, 4]) {
+    for (const moment of [5.6, 5.98, LANDS, 6.7, 7.2, 8.2]) {
       body.take(poseAt(frames, moment));
-      for (const { track, on, height, limb, end = 0, until = 4 } of attached) {
+      for (const { track, on, height, limb, end = 0, until = 9 } of attached) {
         if (moment <= until) {
           const piece = seenAt(track.placeAt(moment)!, on, height);
           const skin = limb.localToWorld(new Vector3(0, end, 0));
@@ -86,7 +96,7 @@ describe('Les trois armures de Miette', () => {
 
   it('gardent le casque fermé à l’atterrissage, puis le relèvent sur son visage', () => {
     const helmet = tracksOf(2)[5];
-    const [closed, raised] = [3.4, 4].map((moment) => {
+    const [closed, raised] = [7, 8].map((moment) => {
       const { y, roll = 0 } = helmet.placeAt(moment)!;
       return { y, tilt: roll - poseAt(frames, moment).head[0] };
     });
@@ -96,7 +106,7 @@ describe('Les trois armures de Miette', () => {
   });
 
   it('ont un reflet violet qui avance, sur un métal qui reste reconnaissable', () => {
-    const [first, second] = [3.3, 3.4].map(
+    const [first, second] = [6.9, 7].map(
       (moment) => piecesAt(2, moment)[0].shade,
     );
     expect(first).not.toBeCloseTo(second ?? 0);
@@ -138,7 +148,7 @@ describe('Les orbes de Miette', () => {
     orbs.flatMap(({ placeAt }) => placeAt(moment) ?? []);
 
   it('sont de plus en plus nombreux, jusqu’au niveau 700', () => {
-    const counts = [0.1, 0.8, 1.5, 2.1, 2.5, 3.19].map(
+    const counts = [0.1, 1.5, 2.8, 4, 5, LANDS].map(
       (moment) => orbsAt(moment).length,
     );
     counts.slice(1).forEach((count, rank) => {
@@ -148,8 +158,8 @@ describe('Les orbes de Miette', () => {
   });
 
   it('tournent autour de lui, devant comme derrière', () => {
-    const { x, y, z } = poseAt(frames, 3.19);
-    const swarm = orbsAt(3.19);
+    const { x, y, z } = poseAt(frames, LANDS);
+    const swarm = orbsAt(LANDS);
     for (const orb of swarm) {
       const distance = Math.hypot(orb.x - x, orb.z - z);
       expect(distance).toBeGreaterThan(8);
@@ -163,26 +173,34 @@ describe('Les orbes de Miette', () => {
   });
 
   it('disparaissent tous d’un coup, avant qu’il se relève', () => {
-    expect(orbsAt(3.3)).toHaveLength(ORBITING);
-    expect(orbsAt(3.43)).toHaveLength(0);
+    expect(orbsAt(ABSORBED - 0.01)).toHaveLength(ORBITING);
+    expect(orbsAt(ABSORBED + 0.12)).toHaveLength(0);
   });
 
   // He plays again with other random numbers each time
   it.each([1, 5, 42, 97, 1234])(
     'le cachent devant tant que 700 s’affiche, puis plus du tout (tirage %i)',
     (seed) => {
-      const veil = cast(
-        STORY.animation.bursts ?? [],
-        seededRandom(seed),
-      ).filter(({ start, position: [, , z] }) => z > 10 && start > 2.4);
+      // The stage starts them by the clock: they live in the seconds of the screen
+      const bursts = (STORY.animation.bursts ?? []).map((burst) => ({
+        ...burst,
+        at: clock.screenAt(burst.at),
+      }));
+      const veil = cast(bursts, seededRandom(seed)).filter(
+        ({ start, position: [, , z] }) =>
+          z > 10 && start > clock.screenAt(LANDS - 0.8),
+      );
       const wholeAt = (moment: number) =>
-        veil.filter((orb) => particleAt(orb, moment)?.size === orb.size).length;
-      expect(wholeAt(2.6)).toBeLessThan(wholeAt(2.8));
-      expect(wholeAt(2.8)).toBeLessThan(wholeAt(3.05));
-      for (const moment of [3.19, 3.25, 3.3]) {
+        veil.filter(
+          (orb) => particleAt(orb, clock.screenAt(moment))?.size === orb.size,
+        ).length;
+      expect(wholeAt(LANDS - 0.6)).toBeLessThan(wholeAt(LANDS - 0.4));
+      expect(wholeAt(LANDS - 0.4)).toBeLessThan(wholeAt(LANDS - 0.14));
+      for (const moment of [LANDS, LANDS + 0.2, ABSORBED - 0.01]) {
         expect(wholeAt(moment)).toBeGreaterThanOrEqual(40);
       }
-      expect(veil.some((orb) => particleAt(orb, 3.46))).toBe(false);
+      const face = clock.beats.find(({ name }) => name === 'looks-up')!;
+      expect(veil.some((orb) => particleAt(orb, face.holdsFrom))).toBe(false);
     },
   );
 
@@ -190,20 +208,25 @@ describe('Les orbes de Miette', () => {
     const rays = props.filter(({ model }) => model === BURST_OF_LIGHT);
     const lightAt = (moment: number) =>
       rays.flatMap(({ placeAt }) => placeAt(moment)?.size ?? []);
-    expect(lightAt(3.3)).toHaveLength(0);
-    expect(Math.max(...lightAt(3.4))).toBeGreaterThan(0.8);
-    expect(lightAt(3.52)).toHaveLength(0);
+    expect(lightAt(ABSORBED)).toHaveLength(0);
+    expect(Math.max(...lightAt(ABSORBED + 0.09))).toBeGreaterThan(0.8);
+    expect(lightAt(ABSORBED + 0.21)).toHaveLength(0);
   });
 });
 
 describe('Le niveau de Miette', () => {
-  it('remplit sa barre jusqu’au niveau 700, puis la recommence', () => {
+  it('remplit sa barre jusqu’au niveau 700, puis la vide et la recommence', () => {
     const bar = props.find(({ model }) => model === BAR)!;
     const filled = (moment: number) => bar.placeAt(moment)?.shade ?? 0;
     expect(filled(0.05)).toBe(0);
-    expect(filled(1.5)).toBeGreaterThan(filled(0.8));
-    expect(filled(3.5)).toBe(BAR_STEPS);
-    expect(filled(3.95)).toBeLessThan(1);
+    expect(filled(3)).toBeGreaterThan(filled(1.5));
+    expect(filled(EMPTIES)).toBe(BAR_STEPS);
+    // Nothing is left of it while he still shows off
+    const { holdsFrom } = clock.beats.find(
+      ({ name }) => name === 'bar-empties',
+    )!;
+    expect(filled(clock.at(holdsFrom).drawn)).toBe(0);
+    expect(filled(8.3)).toBeGreaterThan(1);
   });
 
   it('affiche 700 quand il atterrit, et rien d’autre', () => {
@@ -215,9 +238,74 @@ describe('Le niveau de Miette', () => {
         ),
       );
     expect(hundredsAt(0.2)).toEqual([1]);
-    expect(hundredsAt(3.1)).toEqual([6]);
-    expect(hundredsAt(3.3)).toEqual([7]);
-    expect(hundredsAt(4.1)).toEqual([7]);
+    expect(hundredsAt(LANDS - 0.05)).toEqual([6]);
+    expect(hundredsAt(LANDS + 0.05)).toEqual([7]);
+    expect(hundredsAt(8.3)).toEqual([7]);
+  });
+});
+
+describe('Le rythme de Miette', () => {
+  itLeavesTimeToRead(STORY, { text: 'LVL 700', from: LANDS, until: EMPTIES });
+  itLeavesTimeToRead(STORY, { text: '>1000', from: 8.17, until: 8.45 });
+  itHoldsItsKeyPoses(STORY, [
+    'not-bad',
+    'preens',
+    'looks-up',
+    'bar-empties',
+    'back-to-zero',
+    'road-to-1000',
+  ]);
+
+  const beatOf = (name: string) =>
+    clock.beats.find((one) => one.name === name)!;
+
+  it('va de plus en plus vite, d’une armure à la suivante', () => {
+    // From its first piece to its helmet
+    const takes = [0, 1, 2].map((armour) => {
+      const lands = tracksOf(armour).map(({ placeAt }) => {
+        const isOn = (image: number) => {
+          const size = placeAt(image / 120)?.size ?? 0;
+          return size > 1;
+        };
+        let image = 0;
+        while (!isOn(image)) {
+          image++;
+        }
+        return clock.screenAt(image / 120);
+      });
+      return Math.max(...lands) - Math.min(...lands);
+    });
+    expect(takes[0]).toBeGreaterThan(2 * takes[1]);
+    expect(takes[1]).toBeGreaterThan(takes[2]);
+  });
+
+  it('saute d’un coup, et laisse un silence sous les orbes', () => {
+    const { start, end } = beatOf('leaps');
+    expect(end - start).toBeLessThan(0.3);
+    const heightAt = (seconds: number) =>
+      poseAt(frames, clock.at(seconds).drawn).y;
+    expect(heightAt(start + 3 / 60)).toBeGreaterThan(7);
+    const silence = beatOf('silence');
+    expect(silence.end - silence.start).toBeGreaterThanOrEqual(0.3);
+    expect(silence.end - silence.start).toBeLessThanOrEqual(0.5);
+  });
+
+  it('laisse le visiteur voir la barre vide avant lui', () => {
+    const { start, end } = beatOf('bar-empties');
+    expect(end - start).toBeGreaterThanOrEqual(0.4);
+    expect(end - start).toBeLessThanOrEqual(0.6);
+    const headAt = (seconds: number) =>
+      poseAt(frames, clock.at(seconds).drawn).head[0];
+    expect(headAt(end - 1 / 60)).toBeCloseTo(headAt(start), 1);
+    expect(headAt(end + 0.2)).toBeLessThan(headAt(start) - 0.4);
+  });
+
+  it('se rengorge quand la barre se vide, puis baisse les épaules', () => {
+    const [before, meanwhile, after] = [7.3, EMPTIES + 0.05, 7.84].map(
+      (moment) => poseAt(frames, moment).bend,
+    );
+    expect(meanwhile).toBeLessThan(before - 0.1);
+    expect(after).toBeGreaterThan(before + 0.3);
   });
 });
 
