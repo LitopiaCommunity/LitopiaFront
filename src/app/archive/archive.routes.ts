@@ -86,6 +86,12 @@ export const ARCHIVE_ROUTES: Routes = [
     data: { animation: 'groupe' },
   },
   {
+    path: 'reseau',
+    loadComponent: () =>
+      import('../pages/reseau/reseau.component').then((m) => m.ReseauComponent),
+    data: { animation: 'reseau' },
+  },
+  {
     path: `${FICHE_FOLDERS.player}/:slug`,
     loadComponent: () =>
       import('../pages/membre/membre.component').then((m) => m.MembreComponent),

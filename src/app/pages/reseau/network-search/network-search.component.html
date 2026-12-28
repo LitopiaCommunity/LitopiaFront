@@ -1,0 +1,43 @@
+<input
+  type="search"
+  role="combobox"
+  placeholder="Chercher un joueur"
+  aria-label="Chercher un joueur dans le réseau"
+  aria-autocomplete="list"
+  aria-controls="network-found"
+  autocomplete="off"
+  spellcheck="false"
+  [attr.aria-expanded]="isShown()"
+  [attr.aria-activedescendant]="
+    isShown() && found().length > 0 ? 'network-found-' + current() : null
+  "
+  [value]="text()"
+  (input)="type(box.value)"
+  (focus)="isOpen.set(true)"
+  (keydown)="onKey($event)"
+  #box
+/>
+<div id="network-found" role="listbox" aria-label="Joueurs trouvés">
+  @if (isShown()) {
+    @for (one of found(); track one.player.id) {
+      <button
+        type="button"
+        role="option"
+        tabindex="-1"
+        [id]="'network-found-' + $index"
+        [attr.aria-selected]="$index === current()"
+        (pointerenter)="current.set($index)"
+        (click)="choose($index)"
+      >
+        <app-player-head
+          [name]="one.player.name"
+          [mcUuid]="one.player.mcUuid"
+        />
+        <strong>{{ one.player.name }}</strong>
+        <small>{{ one.detail }}</small>
+      </button>
+    } @empty {
+      <p>Personne ne porte ce nom.</p>
+    }
+  }
+</div>

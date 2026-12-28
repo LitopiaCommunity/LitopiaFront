@@ -6,6 +6,7 @@ import {
   FactionsPage,
   GroupCards,
   GroupPage,
+  NetworkPage,
   PlacePage,
   PlayerPage,
   SeasonPage,
@@ -22,6 +23,7 @@ import factions from './v1/pages/factions.json';
 import groupCards from './v1/pages/groups.json';
 import licorp from './v1/pages/groups/likorp.json';
 import zebicorps from './v1/pages/groups/zebicorps.json';
+import network from './v1/pages/network.json';
 import blackCathedral from './v1/pages/places/crea-2019-2021-cathedrale-noire-aux-vitraux-verts-de-dreidro.json';
 import dreidroBase from './v1/pages/places/s4-base-de-dreidro-et-itsvmade.json';
 import alexiis from './v1/pages/players/alexiis.json';
@@ -89,4 +91,6 @@ export const LISTS = {
   /** All the seasons, but only the places of Kraftopia, of the season 1 and of ATLASES.rich. */
   circles: circles as unknown as CirclesPage,
   factions: factions as unknown as FactionsPage,
+  /** Dreidro, those he is linked to and a few others; three players without any tie. */
+  network: network as unknown as NetworkPage,
 };

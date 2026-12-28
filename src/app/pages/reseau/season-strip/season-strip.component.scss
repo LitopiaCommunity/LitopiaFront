@@ -1,0 +1,160 @@
+@use "src/app/archive/surfaces" as surfaces;
+@use "src/pixel/pixel" as pixel;
+
+:host {
+  display: flex;
+  align-items: flex-end;
+  gap: 1rem;
+}
+
+.play {
+  @include surfaces.pill-button;
+
+  flex: none;
+  gap: 0.6rem;
+
+  // A triangle in steps, then a square
+  span {
+    width: 10px;
+    height: 14px;
+    background-color: currentColor;
+    clip-path: polygon(
+      0 0,
+      30% 0,
+      30% 15%,
+      65% 15%,
+      65% 35%,
+      100% 35%,
+      100% 65%,
+      65% 65%,
+      65% 85%,
+      30% 85%,
+      30% 100%,
+      0 100%
+    );
+
+    &.stop {
+      height: 10px;
+      clip-path: none;
+    }
+  }
+}
+
+div {
+  display: flex;
+  flex: 1;
+  gap: 4px;
+  min-width: 0;
+
+  button {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    justify-content: flex-end;
+    min-width: 0;
+    height: 64px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--litopia-text-soft);
+    cursor: pointer;
+
+    &:disabled {
+      cursor: default;
+      opacity: 0.4;
+    }
+
+    &:not(:disabled):hover {
+      color: var(--litopia-text);
+
+      .bar {
+        filter: brightness(1.15);
+        transform: translateY(-3px);
+      }
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--litopia-text);
+      outline-offset: 1px;
+    }
+
+    &[aria-pressed="true"] {
+      color: var(--litopia-text);
+
+      .label {
+        background-color: var(--season-color);
+        color: #181e24;
+      }
+    }
+  }
+
+  &.chosen button:not([aria-pressed="true"]) .bar {
+    opacity: 0.4;
+  }
+}
+
+.bar {
+  height: calc(6px + var(--height) * 34px);
+  background-color: var(--season-color);
+  box-shadow:
+    pixel.$block,
+    0 3px 0 var(--pixel-edge);
+  margin: 0 2px;
+  transition:
+    height var(--motion-base) var(--motion-settle),
+    opacity var(--motion-fast),
+    transform var(--motion-fast) steps(3);
+}
+
+.label {
+  @include pixel.letters(16px, 18px);
+
+  margin-top: 6px;
+  overflow: hidden;
+  text-align: center;
+  white-space: nowrap;
+}
+
+// Without room for the pixel letters
+.long {
+  font:
+    600 10.5px / 18px "Poppins",
+    sans-serif;
+  letter-spacing: -0.04em;
+
+  @media screen and (max-width: 1240px) {
+    visibility: hidden;
+  }
+}
+
+@media screen and (max-width: 750px) {
+  :host {
+    gap: 0.5rem;
+  }
+
+  div {
+    gap: 1px;
+
+    button {
+      height: 58px;
+    }
+  }
+
+  // Only its drawing
+  .play {
+    justify-content: center;
+    width: 44px;
+    padding: 0;
+    font-size: 0;
+  }
+
+  .bar {
+    margin: 0 1px;
+  }
+
+  // Too narrow for them: the chosen one is written on the drawing
+  .label {
+    height: 6px;
+    font-size: 0;
+  }
+}

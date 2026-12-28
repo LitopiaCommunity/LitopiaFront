@@ -24,3 +24,11 @@
     }
   </ul>
 }
+@if (all.people.length > 0) {
+  <a
+    class="network"
+    [routerLink]="networkPath"
+    [queryParams]="{ joueur: all.player.slug }"
+    >Voir dans tout le réseau</a
+  >
+}

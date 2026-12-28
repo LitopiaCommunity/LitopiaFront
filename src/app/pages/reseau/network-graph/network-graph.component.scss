@@ -1,0 +1,327 @@
+@use "src/app/motion/motion" as motion;
+@use "src/pixel/pixel" as pixel;
+
+// DRAWING, in network-view.ts
+$width: 1000;
+$height: 700;
+// EDGE, in network-camera.ts
+$edges: 16px;
+
+:host {
+  // In pixels, a unit of the drawing: it fits in the frame
+  --unit: min(
+    calc((100cqw - #{$edges}) / #{$width}),
+    calc((100cqh - #{$edges}) / #{$height})
+  );
+
+  display: block;
+  overflow: hidden;
+  container-type: size;
+  // One finger scrolls the page, two of them come here
+  touch-action: pan-x pan-y;
+  cursor: grab;
+  user-select: none;
+
+  &:active {
+    cursor: grabbing;
+  }
+}
+
+.layer {
+  // The whole drawing: the component writes what the visitor looks at
+  --zoom: 1;
+  --grow: 1;
+
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: calc(#{$width} * var(--unit) * var(--zoom));
+  height: calc(#{$height} * var(--unit) * var(--zoom));
+  transform: translate(-50%, -50%);
+  transform-origin: 0 0;
+}
+
+svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+path {
+  fill: none;
+  vector-effect: non-scaling-stroke;
+  opacity: 0.62;
+  transition: opacity var(--motion-fast);
+
+  &[data-confidence="probable"] {
+    stroke-dasharray: 9 5;
+  }
+
+  &[data-confidence="approx"] {
+    stroke-dasharray: 2 6;
+  }
+
+  @each $type in amour, famille, ami, coequipier, rival, ennemi {
+    &[data-type="#{$type}"] {
+      stroke: var(--litopia-tie-#{$type});
+    }
+  }
+
+  :host(.isolating) &:not(.lit) {
+    opacity: 0.09;
+  }
+
+  :host(.isolating) &.lit {
+    opacity: 1;
+  }
+
+  // Stronger than what is isolated
+  :host &.out.out {
+    opacity: 0;
+  }
+
+  &.pulse.pulse {
+    stroke: var(--pixel-pulse, #fff8d8);
+    stroke-width: 5;
+    stroke-dasharray: 5 55;
+    opacity: 0;
+
+    @include motion.allowed {
+      animation: run 900ms linear 4;
+    }
+  }
+}
+
+// Little lights run from the chosen player to his friends, a few times
+@keyframes run {
+  from {
+    opacity: 1;
+    stroke-dashoffset: 60;
+  }
+
+  to {
+    opacity: 1;
+    stroke-dashoffset: 0;
+  }
+}
+
+a {
+  --side: max(16px, calc(var(--size) * var(--unit) * var(--grow)));
+
+  position: absolute;
+  top: calc(var(--top) / #{$height} * 100%);
+  left: calc(var(--left) / #{$width} * 100%);
+  width: var(--side);
+  height: var(--side);
+  margin: calc(var(--side) / -2) 0 0 calc(var(--side) / -2);
+  color: var(--litopia-text);
+  text-decoration: none;
+  cursor: pointer;
+  transition: opacity var(--motion-fast);
+
+  &.out {
+    opacity: 0.1;
+    pointer-events: none;
+  }
+
+  :host(.isolating) &:not(.lit, .out) {
+    opacity: 0.22;
+  }
+
+  &:focus-visible {
+    outline: none;
+  }
+}
+
+// A block: its outline, then its side
+app-player-head {
+  --frame: var(--tie, var(--pixel-edge));
+
+  position: relative;
+  width: 100%;
+  height: 100%;
+  box-shadow:
+    0 0 0 2px var(--frame),
+    0 5px 0 0 color-mix(in srgb, var(--frame) 60%, #000);
+  background-color: var(--litopia-card-soft);
+  font-size: calc(var(--side) * 0.5);
+  transition:
+    transform var(--motion-fast) var(--motion-settle),
+    box-shadow var(--motion-fast);
+
+  // The heads over the others, and the names over all the heads: the link itself has no layer
+  .lit & {
+    z-index: 1;
+    box-shadow:
+      0 0 0 3px var(--frame),
+      0 6px 0 0 color-mix(in srgb, var(--frame) 60%, #000);
+  }
+
+  .member & {
+    --frame: var(--litopia-gold);
+  }
+
+  .active & {
+    --frame: var(--litopia-primary);
+
+    z-index: 2;
+    transform: scale(1.15);
+  }
+
+  a:hover & {
+    z-index: 2;
+    transform: translateY(-4px) scale(1.15);
+  }
+
+  a:focus-visible & {
+    outline: 3px solid var(--litopia-text);
+    outline-offset: 5px;
+  }
+}
+
+span {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 50%;
+  z-index: 3;
+  padding: 0 3px;
+  background-color: color-mix(
+    in srgb,
+    var(--litopia-background) 72%,
+    transparent
+  );
+  font-size: 12.5px;
+  font-weight: 500;
+  letter-spacing: 0;
+  line-height: 15px;
+  white-space: nowrap;
+  pointer-events: none;
+  transform: translateX(-50%);
+
+  &.above {
+    top: auto;
+    bottom: calc(100% + 3px);
+  }
+
+  .active & {
+    background-color: var(--litopia-background);
+    font-weight: 700;
+  }
+}
+
+// Upright: the drawing is turned over, x goes down
+@container (aspect-ratio < 1) {
+  .layer {
+    --unit: min(
+      calc((100cqw - #{$edges}) / #{$height}),
+      calc((100cqh - #{$edges}) / #{$width})
+    );
+
+    width: calc(#{$height} * var(--unit) * var(--zoom));
+    height: calc(#{$width} * var(--unit) * var(--zoom));
+  }
+
+  svg {
+    inset: 0 auto auto 0;
+    width: calc(#{$width} * var(--unit) * var(--zoom));
+    height: calc(#{$height} * var(--unit) * var(--zoom));
+    max-width: none;
+    transform: matrix(0, 1, 1, 0, 0, 0);
+    transform-origin: 0 0;
+  }
+
+  a {
+    top: calc(var(--left) / #{$width} * 100%);
+    left: calc(var(--top) / #{$height} * 100%);
+  }
+
+  // The names of the server are for a wide frame
+  :host(:not(.ready)) span {
+    display: none;
+  }
+}
+
+.tip {
+  display: grid;
+  gap: 0.25rem;
+  box-sizing: border-box;
+  position: absolute;
+  z-index: 4;
+  width: 260px;
+  padding: 0.6rem 0.8rem 0.7rem;
+  background-color: #15121f;
+  box-shadow:
+    inset 0 0 0 2px rgb(254 254 254 / 22%),
+    0 0 0 3px #07060c;
+  color: #fefefe;
+  font-size: 0.8rem;
+  line-height: 1.45;
+  pointer-events: none;
+  animation: appear 120ms steps(3);
+
+  strong {
+    @include pixel.letters;
+
+    line-height: 20px;
+  }
+
+  p {
+    margin: 0;
+  }
+}
+
+.kinds {
+  --tie-icon-dot: 1.5px;
+
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  font-weight: 600;
+}
+
+.note {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.events {
+  color: rgb(254 254 254 / 75%);
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+// The community arrives: the heads are put down, the best known first, then the lines join them
+@include motion.allowed {
+  a {
+    animation: land var(--motion-base) var(--motion-settle)
+      calc(var(--rank, 0) * 7ms) backwards;
+  }
+
+  path:not(.pulse) {
+    animation: join var(--motion-base) 500ms backwards;
+  }
+}
+
+@keyframes land {
+  from {
+    opacity: 0;
+    transform: translateY(-26px) scale(0.4);
+  }
+}
+
+@keyframes join {
+  from {
+    opacity: 0;
+  }
+}

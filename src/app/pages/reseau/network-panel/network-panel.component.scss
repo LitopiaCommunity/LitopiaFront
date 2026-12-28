@@ -1,0 +1,227 @@
+@use "src/app/archive/surfaces" as surfaces;
+@use "src/app/motion/motion" as motion;
+@use "src/pixel/pixel" as pixel;
+
+:host {
+  display: block;
+  box-sizing: border-box;
+  position: relative;
+  padding: 1rem 1.25rem 1.5rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background-color: var(--litopia-card);
+  scrollbar-width: thin;
+
+  @include motion.allowed {
+    animation: arrive var(--motion-base) var(--motion-ease);
+  }
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateX(var(--motion-distance));
+  }
+}
+
+p,
+h2,
+h3,
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  min-height: 9.5rem;
+
+  > div {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.3rem;
+    min-width: 0;
+    padding-right: 2rem;
+  }
+
+  img {
+    flex: none;
+    width: auto;
+    height: 9.5rem;
+  }
+
+  p {
+    color: var(--litopia-text-soft);
+    font-size: 0.9rem;
+  }
+}
+
+h2 {
+  @include pixel.letters(24px, 32px);
+
+  overflow-wrap: anywhere;
+
+  &:focus {
+    outline: none;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--litopia-text);
+    outline-offset: 4px;
+  }
+}
+
+.group {
+  color: var(--litopia-link-group);
+  font-weight: 500;
+  text-underline-offset: 0.2em;
+}
+
+.fiche {
+  @include surfaces.pill-button;
+
+  margin-top: 0.4rem;
+  background-color: color-mix(
+    in srgb,
+    var(--litopia-primary) 45%,
+    var(--litopia-card)
+  );
+}
+
+.close {
+  @include surfaces.pill-button;
+
+  justify-content: center;
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  width: 44px;
+  padding: 0;
+}
+
+h3 {
+  @include pixel.letters;
+
+  margin: 1rem 0 0.6rem;
+}
+
+ul {
+  display: grid;
+  gap: 0.75rem;
+}
+
+li {
+  @include surfaces.soft-card;
+
+  padding: 0 0.75rem 0.75rem;
+  border-left: 4px solid var(--tie);
+
+  button {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    width: calc(100% + 1.5rem);
+    min-height: 48px;
+    margin: 0 -0.75rem;
+    padding: 0.4rem 0.75rem;
+    border: 0;
+    background: none;
+    color: var(--litopia-text);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+
+    &:hover {
+      background-color: var(--litopia-step-10);
+
+      app-player-head {
+        transform: scale(1.15);
+      }
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--litopia-text);
+      outline-offset: -2px;
+    }
+  }
+
+  app-player-head {
+    flex: none;
+    width: 32px;
+    height: 32px;
+    font-size: 1rem;
+    transition: transform var(--motion-fast) var(--motion-settle);
+  }
+
+  strong {
+    flex: 1;
+    min-width: 0;
+    color: var(--litopia-link-player);
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+}
+
+// The icons are already beside the name
+app-tie-notes {
+  --tie-icon-dot: 1.5px;
+}
+
+.nobody {
+  margin-top: 1rem;
+  color: var(--litopia-text-soft);
+}
+
+// A sheet at the bottom of the window
+@media screen and (max-width: 1000px) {
+  :host {
+    max-height: 42vh;
+    max-height: 42svh;
+    padding: 0.75rem 1rem 1rem;
+    border-top: 4px solid var(--litopia-primary);
+    box-shadow: 0 calc(-1 * var(--pixel-dot)) 0 var(--pixel-edge);
+
+    @include motion.allowed {
+      animation-name: rise;
+    }
+  }
+
+  .top {
+    min-height: 6rem;
+
+    img {
+      height: 6rem;
+    }
+
+    > div {
+      flex: 1;
+      flex-flow: row wrap;
+      align-items: center;
+      gap: 0.15rem 0.75rem;
+      padding-right: 3rem;
+    }
+
+    h2 {
+      width: 100%;
+    }
+  }
+
+  .close {
+    top: 0.75rem;
+  }
+
+  h3 {
+    margin-top: 0.6rem;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(40%);
+  }
+}

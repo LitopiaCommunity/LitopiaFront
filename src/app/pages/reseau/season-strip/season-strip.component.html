@@ -1,0 +1,23 @@
+<button type="button" class="play" (click)="played.emit()">
+  <span aria-hidden="true" [class.stop]="isPlaying()"></span>
+  {{ isPlaying() ? "Arrêter" : "Revivre" }}
+</button>
+<div role="group" aria-label="Saison des liens" [class.chosen]="season()">
+  @for (bar of bars(); track bar.id) {
+    <button
+      type="button"
+      [disabled]="bar.count === 0 && season() !== bar.id"
+      [attr.aria-pressed]="season() === bar.id"
+      [attr.aria-label]="bar.title"
+      [title]="bar.title"
+      [style.--season-color]="bar.color"
+      [style.--height]="bar.height"
+      (click)="toggle(bar.id)"
+    >
+      <span class="bar"></span>
+      <span class="label" [class.long]="bar.label.length > 4">{{
+        bar.label
+      }}</span>
+    </button>
+  }
+</div>

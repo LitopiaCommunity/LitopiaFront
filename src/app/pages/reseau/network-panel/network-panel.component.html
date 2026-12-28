@@ -1,0 +1,49 @@
+@let shown = player();
+<div class="top">
+  @if (body(); as src) {
+    <img
+      [src]="src"
+      alt=""
+      width="256"
+      height="512"
+      decoding="async"
+      referrerpolicy="no-referrer"
+      (appImageError)="body.set(null)"
+    />
+  }
+  <div>
+    <h2 tabindex="-1" #title>{{ shown.name }}</h2>
+    @if (group(); as group) {
+      <a class="group" [routerLink]="group.path">{{ group.name }}</a>
+    }
+    <p>{{ detail() }}</p>
+    <a class="fiche" [routerLink]="path()">Voir sa fiche</a>
+  </div>
+  <button type="button" class="close" (click)="closed.emit()">
+    <span aria-hidden="true">✕</span>
+    <span class="cdk-visually-hidden">Fermer</span>
+  </button>
+</div>
+
+@if (friends().length > 0) {
+  <h3>{{ counted(friends().length, "joueur lié", "joueurs liés") }}</h3>
+  <ul>
+    @for (friend of friends(); track friend.rank) {
+      <li [style.--tie]="friend.color">
+        <button type="button" (click)="pick(friend.rank)">
+          <app-player-head
+            [name]="friend.player.name"
+            [mcUuid]="friend.player.mcUuid"
+          />
+          <strong>{{ friend.player.name }}</strong>
+          @for (type of friend.types; track type) {
+            <app-tie-icon [type]="type" />
+          }
+        </button>
+        <app-tie-notes [ties]="friend.ties" />
+      </li>
+    }
+  </ul>
+} @else {
+  <p class="nobody">Aucun lien ne correspond aux filtres choisis.</p>
+}

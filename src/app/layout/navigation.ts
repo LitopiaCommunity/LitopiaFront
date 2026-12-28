@@ -82,6 +82,7 @@ const ALL_TABS: readonly NavTab[] = [
         folders: ['membres', 'membre'],
       },
       { label: 'Groupes', path: LIST_PATHS.groups, folders: ['groupes'] },
+      { label: 'Réseau', path: LIST_PATHS.network, folders: ['reseau'] },
     ],
   },
   {

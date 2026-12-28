@@ -18,6 +18,8 @@ export const LIST_PATHS = {
   circles: '/lieux/cercles',
   groups: '/groupes',
   members: '/membres',
+  /** All the ties between the players. */
+  network: '/reseau',
 };
 
 /** The address of a page. The archive computes the slug: here it is only a piece of text. */
