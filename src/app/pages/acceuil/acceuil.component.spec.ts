@@ -74,6 +74,16 @@ describe('la page d’accueil', () => {
     expect(page.querySelector('app-anecdote-card')).not.toBeNull();
   });
 
+  it('mène à l’Atlas, aux cercles et aux groupes', () => {
+    render();
+    expect(
+      [...page.querySelectorAll('app-home-ways a')].map((link) =>
+        link.getAttribute('href'),
+      ),
+    ).toEqual(['/carte/s4', '/lieux/cercles', '/groupes']);
+    expect(page.querySelector('app-home-ways img')).not.toBeNull();
+  });
+
   it('mène à une saison depuis sa colline', () => {
     render();
     const navigate = vi

@@ -1,0 +1,148 @@
+@use "src/app/archive/surfaces" as surfaces;
+@use "src/pixel/pixel" as pixel;
+
+:host {
+  display: block;
+}
+
+h2 {
+  @include pixel.letters(24px, 32px);
+
+  margin: 3rem 0 1.25rem;
+
+  // The short line under the titles of the site
+  &::after {
+    content: "";
+    display: block;
+    width: 3rem;
+    height: 3px;
+    margin-top: 0.3rem;
+    background-color: var(--litopia-primary);
+  }
+}
+
+ul {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+// A drawing, always dark behind the words at its bottom
+li {
+  @include surfaces.on-picture;
+  @include surfaces.lifted-on-hover;
+
+  --image-height: 100%;
+
+  display: flex;
+  align-items: flex-end;
+  position: relative;
+  isolation: isolate;
+  box-sizing: border-box;
+  aspect-ratio: 16 / 11;
+  overflow: hidden;
+  background: linear-gradient(160deg, #1c2b2b, #111921);
+  box-shadow: pixel.$block;
+}
+
+// Under the text, which is not positioned: the link then covers the whole card
+.drawing {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+
+svg {
+  width: 100%;
+  top: 0.5rem;
+  // The words are under it
+  height: 60%;
+}
+
+circle,
+polygon {
+  fill: color-mix(in srgb, var(--color) 34%, transparent);
+  stroke: var(--color);
+  stroke-width: 2px;
+  transition: fill var(--motion-base);
+
+  li:hover &,
+  li:has(:focus-visible) & {
+    fill: color-mix(in srgb, var(--color) 62%, transparent);
+  }
+}
+
+polygon {
+  fill: var(--color);
+}
+
+line {
+  stroke: rgb(254 254 254 / 55%);
+  stroke-width: 2px;
+  stroke-dasharray: 6 4;
+}
+
+.text {
+  flex: 1;
+  min-width: 0;
+  padding: 3rem 1.1rem 0.9rem;
+  background: linear-gradient(0deg, surfaces.veil(92%) 35%, surfaces.veil(0%));
+}
+
+a {
+  @include pixel.letters(24px, 28px);
+
+  color: var(--litopia-text);
+  text-decoration: none;
+
+  // The whole card leads there
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+
+  &:focus-visible {
+    outline: none;
+
+    &::after {
+      outline: 3px solid var(--litopia-primary);
+      outline-offset: -3px;
+    }
+  }
+}
+
+p {
+  margin: 0.25rem 0 0;
+  color: var(--litopia-text-soft);
+  font-size: 0.9rem;
+  line-height: 1.4;
+}
+
+@media screen and (max-width: 1000px) {
+  a {
+    @include pixel.letters(16px, 24px);
+  }
+}
+
+@media screen and (max-width: 750px) {
+  h2 {
+    margin-top: 2.25rem;
+  }
+
+  ul {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.75rem;
+  }
+
+  li {
+    aspect-ratio: 16 / 9;
+  }
+
+  a {
+    @include pixel.letters(24px, 28px);
+  }
+}

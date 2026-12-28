@@ -6,7 +6,11 @@ import { AnecdoteCardComponent } from '../../archive/components/anecdote-card/an
 import { BannerImageComponent } from '../../archive/components/banner-image/banner-image.component';
 import { KeepExploringComponent } from '../../archive/components/keep-exploring/keep-exploring.component';
 import { TerrainComponent } from '../../archive/components/terrain/terrain.component';
-import { fichePath, LIST_PATHS } from '../../archive/fiche-path';
+import {
+  fichePath,
+  FIRST_ATLAS_WORLD,
+  LIST_PATHS,
+} from '../../archive/fiche-path';
 import { formatNumber } from '../../archive/french-text';
 import { FooterComponent } from '../../layout/footer/footer.component';
 import { CountUpDirective } from '../../motion/count-up.directive';
@@ -15,10 +19,11 @@ import { PictureContentDeliveryComponent } from '../../utils/picture-content-del
 import { SeoService, SITE_URL } from '../../utils/seo.service';
 import { coversOf, hillsOf } from '../recit/story';
 import { HomeView, HomeViewService } from './home-view.service';
+import { HomeWaysComponent } from './home-ways/home-ways.component';
 import { SeasonCardComponent } from './season-card/season-card.component';
 
 /**
- * The door of the archive: ten years at a glance, a story of the week, then the seasons, each one with its
+ * The door of the archive: ten years at a glance, a story of the week, the three large views, then the seasons, each one with its
  * picture. Without the archive, the picture of the site and the ways to the other pages stay.
  */
 @Component({
@@ -28,6 +33,7 @@ import { SeasonCardComponent } from './season-card/season-card.component';
     BannerImageComponent,
     CountUpDirective,
     FooterComponent,
+    HomeWaysComponent,
     KeepExploringComponent,
     MatIconModule,
     PictureContentDeliveryComponent,
@@ -56,6 +62,9 @@ export class AcceuilComponent {
             .flatMap(({ events }) => events)
             .filter(({ summary }) => summary),
           figures: figuresOf(view),
+          atlasThumb:
+            view.seasons.find(({ id }) => id === FIRST_ATLAS_WORLD)?.image
+              ?.thumb ?? null,
         }
       : null;
   });

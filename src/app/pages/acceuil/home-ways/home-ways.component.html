@@ -1,0 +1,55 @@
+<h2 id="survoler">Tout voir d’un coup d’œil</h2>
+<ul>
+  <li appReveal>
+    <app-archive-image class="drawing" [path]="atlasThumb()" />
+    <div class="text">
+      <a [routerLink]="atlasPath">Survoler les mondes</a>
+      <p>L’Atlas : les cartes en 3D, leurs lieux et leurs chemins.</p>
+    </div>
+  </li>
+  <li appReveal [revealOrder]="1">
+    <svg
+      class="drawing"
+      viewBox="0 0 320 160"
+      preserveAspectRatio="xMidYMid meet"
+      aria-hidden="true"
+    >
+      @for (circle of circles; track $index) {
+        <circle
+          [attr.cx]="circle.x"
+          [attr.cy]="circle.y"
+          [attr.r]="circle.r"
+          [style.--color]="circle.color"
+        />
+      }
+    </svg>
+    <div class="text">
+      <a [routerLink]="paths.circles">Ouvrir les cercles</a>
+      <p>Chaque saison, ses villes, et ce qu’elles contiennent.</p>
+    </div>
+  </li>
+  <li appReveal [revealOrder]="2">
+    <svg
+      class="drawing"
+      viewBox="0 0 320 160"
+      preserveAspectRatio="xMidYMid meet"
+      aria-hidden="true"
+    >
+      @for (tie of ties; track $index) {
+        <line
+          [attr.x1]="tie.x1"
+          [attr.y1]="tie.y1"
+          [attr.x2]="tie.x2"
+          [attr.y2]="tie.y2"
+        />
+      }
+      @for (group of groups; track $index) {
+        <polygon [attr.points]="group.points" [style.--color]="group.color" />
+      }
+    </svg>
+    <div class="text">
+      <a [routerLink]="paths.groups">Voir qui était où</a>
+      <p>Les groupes au fil des saisons, et leurs alliances.</p>
+    </div>
+  </li>
+</ul>
