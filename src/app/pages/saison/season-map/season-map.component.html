@@ -1,8 +1,5 @@
 @if (map().available && map().downloadUrl) {
   <a [href]="map().downloadUrl" target="_blank" rel="noopener">
-    <svg viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M12 4v11m-5-5 5 5 5-5M5 20h14" />
-    </svg>
     <span>
       Télécharger la carte
       @if (size()) {

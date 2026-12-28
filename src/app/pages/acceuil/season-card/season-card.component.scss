@@ -1,4 +1,5 @@
 @use "src/app/archive/surfaces" as surfaces;
+@use "src/pixel/pixel" as pixel;
 
 // The card looks at its own width: the last one takes two columns
 :host {
@@ -12,8 +13,11 @@
   position: relative;
   box-sizing: border-box;
   height: 100%;
-  border-top: 4px solid var(--season-color);
   overflow: hidden;
+
+  &::after {
+    @include pixel.grass(2px);
+  }
 }
 
 .text {
@@ -31,10 +35,9 @@
 }
 
 h3 {
-  margin: 0.1rem 0 0;
-  font-size: 1.2rem;
-  line-height: 1.3;
-  font-weight: 600;
+  @include pixel.letters;
+
+  margin: 0.15rem 0 0;
 }
 
 a {
@@ -92,8 +95,6 @@ p {
 @media screen and (max-width: 750px) {
   :host {
     flex-direction: row;
-    border-top-width: 1px;
-    border-left: 4px solid var(--season-color);
   }
 
   app-archive-image {
@@ -110,10 +111,6 @@ p {
   .figures {
     font-size: 0.75rem;
     letter-spacing: 0;
-  }
-
-  h3 {
-    font-size: 1.05rem;
   }
 
   p {

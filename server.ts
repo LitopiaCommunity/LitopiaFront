@@ -86,6 +86,8 @@ async function renderPage(
     documentFilePath: join(SERVER_FOLDER, 'index.server.html'),
     url: SITE_URL + path,
     publicPath: BROWSER_FOLDER,
+    // The styles of the site are one small file, that every page shares and the browser keeps
+    inlineCriticalCss: false,
     providers: [
       { provide: APP_BASE_HREF, useValue: '' },
       { provide: SSR_RESPONSE, useValue: response },

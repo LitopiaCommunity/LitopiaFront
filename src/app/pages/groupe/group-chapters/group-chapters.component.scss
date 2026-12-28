@@ -1,4 +1,5 @@
 @use "src/app/archive/surfaces" as surfaces;
+@use "src/pixel/pixel" as pixel;
 
 ol,
 ul,
@@ -42,9 +43,7 @@ ol > li {
 }
 
 h3 {
-  font-size: 1.3rem;
-  line-height: 1.3;
-  font-weight: 600;
+  @include pixel.letters(24px, 32px);
 }
 
 .summary {

@@ -23,6 +23,7 @@ import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatTooltipModule } from '@angular/material/tooltip';
+import { LitopiaLogoComponent } from './layout/litopia-logo/litopia-logo.component';
 import { SectionNavComponent } from './layout/section-nav/section-nav.component';
 import { PlayerHeadComponent } from './archive/components/player-head/player-head.component';
 import { SurpriseButtonComponent } from './layout/surprise-button/surprise-button.component';
@@ -57,6 +58,7 @@ import { provideSearch } from './recherche/search.provider';
     BrowserModule,
     BrowserAnimationsModule,
     AppRoutingModule,
+    LitopiaLogoComponent,
     SectionNavComponent,
     SurpriseButtonComponent,
     PlayerHeadComponent,

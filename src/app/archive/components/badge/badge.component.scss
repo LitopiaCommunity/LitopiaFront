@@ -1,22 +1,31 @@
+@use "src/pixel/pixel" as pixel;
+
 :host {
+  @include pixel.letters(16px, 20px);
+
   display: inline-block;
-  padding: 0.1rem 0.65rem;
-  border: 1px solid currentColor;
-  border-radius: 999px;
+  padding: 1px 7px 3px;
   // On a picture, surfaces.on-picture gives it a dark one
   background-color: var(
     --badge-background,
     color-mix(in srgb, currentColor 14%, transparent)
   );
+  box-shadow:
+    inset 0 0 0 var(--pixel-dot)
+      var(--badge-edge, color-mix(in srgb, currentColor 55%, transparent)),
+    0 var(--pixel-dot) 0 var(--pixel-cast);
   color: var(--litopia-text-soft);
-  font-size: 0.8rem;
-  font-weight: 600;
-  line-height: 1.5;
-  letter-spacing: 0;
+}
+
+// The icon of its type, that src/pixel/_site.scss draws
+:host::before {
+  margin-right: 6px;
+  vertical-align: -3px;
 }
 
 :host([data-tone="neutral"]) {
-  border-color: var(--litopia-outline);
+  --badge-edge: var(--litopia-outline);
+
   background-color: var(--litopia-card-soft);
 }
 

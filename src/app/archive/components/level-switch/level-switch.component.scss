@@ -1,21 +1,24 @@
+@use "src/app/archive/surfaces" as surfaces;
+@use "src/pixel/pixel" as pixel;
+
 :host {
   display: block;
 }
 
 div {
   display: inline-flex;
-  border: 1px solid var(--litopia-outline);
-  border-radius: 22px;
-  overflow: hidden;
+  gap: var(--pixel-dot);
+  margin-bottom: var(--pixel-height);
 }
 
 button {
+  @include pixel.letters;
+  @include surfaces.pushed-on-click;
+
   min-height: 44px;
-  padding: 0 1rem;
-  border: 0;
-  background: transparent;
+  padding: 0 1rem 2px;
+  background-color: var(--litopia-card-soft);
   color: var(--litopia-text);
-  font: inherit;
   cursor: pointer;
 
   &:not([aria-pressed="true"]):hover {
@@ -25,18 +28,28 @@ button {
   &:focus-visible {
     outline: 2px solid var(--litopia-text);
     outline-offset: -4px;
-    border-radius: 22px;
   }
 
+  // It stays pushed in
   &[aria-pressed="true"] {
+    box-shadow: pixel.$pushed;
+    transform: translateY(var(--pixel-height));
     background-color: var(--season-color, var(--litopia-primary));
     // All these colours are light
     color: #181e24;
-    font-weight: 600;
   }
 }
 
 .count {
   margin-left: 0.25rem;
-  font-size: 0.8em;
+  opacity: 0.75;
+}
+
+// Three buttons on a line: each number goes under its word
+@media screen and (max-width: 750px) {
+  .count {
+    display: block;
+    margin: 0;
+    line-height: 16px;
+  }
 }

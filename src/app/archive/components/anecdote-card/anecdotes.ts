@@ -14,7 +14,7 @@ const DAY = 24 * 60 * 60 * 1000;
 
 /**
  * The small stories of a season, that its great moments leave aside: an event told twice on a page would
- * be a repetition. Empty when there are too few.
+ * be a repetition. Only those with a picture when there are enough of them. Empty when there are too few.
  */
 export function anecdotesOf(
   events: readonly EventCard[],
@@ -28,7 +28,9 @@ export function anecdotesOf(
       event.summary.length <= MAX_LENGTH &&
       !moments.includes(event),
   );
-  return anecdotes.length < MIN_COUNT ? [] : anecdotes;
+  const pictured = anecdotes.filter(({ thumb }) => thumb);
+  const told = pictured.length < MIN_COUNT ? anecdotes : pictured;
+  return told.length < MIN_COUNT ? [] : told;
 }
 
 /**

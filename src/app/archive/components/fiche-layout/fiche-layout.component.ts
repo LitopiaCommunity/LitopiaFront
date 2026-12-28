@@ -26,6 +26,9 @@ import { FicheContentsComponent } from '../fiche-contents/fiche-contents.compone
 import { FicheSectionComponent } from '../fiche-section/fiche-section.component';
 import { TerrainComponent } from '../terrain/terrain.component';
 
+/** In characters: what holds on two lines in pixel letters, that are wide. Longer, a title is a sentence. */
+const SHORT_TITLE = 44;
+
 /**
  * The frame of every page of the archive. It takes, between its tags:
  * - `ficheGround`: a terrain that tells something, in the place of the one under the picture;
@@ -79,6 +82,9 @@ export class FicheLayoutComponent {
   /** Gives its colour to the page. */
   readonly season = input<PlaceSeason | null>(null);
 
+  protected readonly isShort = computed(
+    () => this.title().length <= SHORT_TITLE,
+  );
   protected readonly change = inject(FicheChange);
   /** Decided once: the page fades in when it takes the place of another one. */
   protected readonly isArriving = untracked(this.change.isReplacing);

@@ -1,4 +1,5 @@
 @use "src/app/archive/surfaces" as surfaces;
+@use "src/pixel/pixel" as pixel;
 @use "src/app/motion/motion" as motion;
 
 :host {
@@ -19,9 +20,12 @@
   position: relative;
   isolation: isolate;
   min-height: 17rem;
-  border: 1px solid var(--litopia-divider);
-  border-radius: surfaces.$radius;
+  box-shadow: pixel.$block;
   overflow: hidden;
+
+  &::after {
+    @include pixel.grass(2px);
+  }
 }
 
 .next:first-child {
@@ -55,7 +59,6 @@ a {
     &::after {
       outline: 3px solid var(--litopia-primary);
       outline-offset: -3px;
-      border-radius: surfaces.$radius;
     }
   }
 }
@@ -109,6 +112,10 @@ a {
     );
   }
 
+  .label {
+    @include pixel.letters;
+  }
+
   .text {
     display: flex;
     flex-direction: column;
@@ -119,10 +126,9 @@ a {
   }
 
   a {
+    @include pixel.letters(24px, 32px);
+
     margin: 0.25rem 0 0.75rem;
-    font-size: clamp(1.5rem, 3vw, 2.2rem);
-    font-weight: 600;
-    line-height: 1.15;
     text-wrap: balance;
 
     &::before {

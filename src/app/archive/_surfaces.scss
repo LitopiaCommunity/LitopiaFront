@@ -2,25 +2,34 @@
 //
 //   @use "src/app/archive/surfaces" as surfaces;
 
-$radius: 10px;
+@use "src/pixel/pixel" as pixel;
+
+// Square corners: src/pixel/_site.scss removes the others
+$radius: 0;
+
+/// A panel stands a little over the page.
+$panel-shadow:
+  pixel.$block,
+  0 calc(var(--pixel-dot) * 3) 0 var(--pixel-cast);
 
 /// A block of the page: a section, an infobox.
 @mixin panel {
-  border: 1px solid var(--litopia-divider);
-  border-radius: $radius;
+  border: 0;
   background-color: var(--litopia-card);
-  box-shadow: var(--litopia-card-shadow);
+  box-shadow: $panel-shadow;
 }
 
 /// A card inside a panel.
 @mixin soft-card {
-  border: 1px solid var(--litopia-divider);
-  border-radius: $radius;
+  border: 0;
   background-color: var(--litopia-card-soft);
+  box-shadow: pixel.$block;
 }
 
 /// The shadow of what floats over the page: a preview, an open menu.
-$floating-shadow: 0 14px 36px rgb(0 0 0 / 40%);
+$floating-shadow:
+  pixel.$block,
+  0 9px 0 rgb(0 0 0 / 35%);
 
 /// In the place of a picture: the colour of the season, softened.
 $no-picture: color-mix(
@@ -30,54 +39,73 @@ $no-picture: color-mix(
 );
 
 /// For a card that is a link: under the mouse or at the keyboard it rises like a block, whose side then
-/// shows, and a click pushes it back.
+/// shows, and a click pushes it in.
 @mixin lifted-on-hover {
   transition:
-    transform var(--motion-fast) var(--motion-ease),
-    box-shadow var(--motion-fast) var(--motion-ease),
-    border-color var(--motion-fast);
+    transform var(--motion-fast) steps(3),
+    box-shadow var(--motion-fast) steps(3);
 
   &:hover,
   &:has(:focus-visible) {
-    border-color: color-mix(
-      in srgb,
-      var(--season-color, var(--litopia-primary)) 60%,
-      var(--litopia-outline)
-    );
-    box-shadow: 0 4px 0
-      color-mix(
-        in srgb,
-        var(--season-color, var(--litopia-primary)) 55%,
-        var(--litopia-background)
-      );
+    box-shadow:
+      pixel.$block,
+      0 calc(var(--pixel-dot) + 4px) 0
+        color-mix(
+          in srgb,
+          var(--season-color, var(--litopia-primary)) 70%,
+          var(--pixel-edge)
+        );
     transform: translateY(-4px);
   }
 
   &:active {
-    box-shadow: none;
-    transform: none;
+    box-shadow: pixel.$pushed;
+    transform: translateY(1px);
   }
 }
 
+/// What stands like a button: a click pushes it in.
+@mixin pushed-on-click {
+  border: 0;
+  box-shadow: pixel.$button;
+  transition:
+    transform 60ms steps(2),
+    box-shadow 60ms steps(2);
+
+  &:active {
+    box-shadow: pixel.$pushed;
+    transform: translateY(var(--pixel-height));
+  }
+}
+
+/// The colour of a button of the page.
+$button-color: color-mix(
+  in srgb,
+  var(--season-color, var(--litopia-primary)) 24%,
+  var(--litopia-card)
+);
+
 /// A button, or a link that looks like one: « Voir les 95 joueurs ».
 @mixin pill-button {
+  @include pixel.letters;
+  @include pushed-on-click;
+
   display: inline-flex;
   align-items: center;
   box-sizing: border-box;
   min-height: 44px;
-  padding: 0.4rem 1.5rem;
-  border: 1px solid var(--litopia-outline);
-  border-radius: 22px;
-  background: transparent;
+  padding: 0.4rem 1.25rem 0.5rem;
+  background-color: $button-color;
   color: var(--litopia-text);
-  font: inherit;
-  font-weight: 500;
-  line-height: 1.4;
   text-decoration: none;
   cursor: pointer;
 
   &:hover {
-    background-color: var(--litopia-step-10);
+    background-color: color-mix(
+      in srgb,
+      var(--season-color, var(--litopia-primary)) 40%,
+      var(--litopia-card)
+    );
   }
 }
 
@@ -107,24 +135,24 @@ $no-picture: color-mix(
 
 /// A title inside a section, `$above` what comes before it.
 @mixin sub-title($above: 1.75rem) {
+  @include pixel.letters;
+
   margin: $above 0 0.75rem;
-  font-size: 1.1rem;
-  line-height: 1.4;
-  font-weight: 600;
 }
 
 /// The players side by side, two by two on a phone.
 @mixin player-tiles {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
-  gap: 0.5rem;
+  // The outlines need their room
+  gap: 0.75rem;
   margin: 0;
   padding: 0;
   list-style: none;
 
   @media screen and (max-width: 750px) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.4rem 0.25rem;
+    gap: 0.6rem 0.4rem;
   }
 }
 
@@ -173,9 +201,9 @@ $no-picture: color-mix(
   max-width: 100%;
   min-height: 44px;
   padding: 0 1.25rem;
-  border: 1px solid var(--litopia-outline);
-  border-radius: 22px;
+  border: 0;
   background-color: var(--litopia-card-soft);
+  box-shadow: pixel.$pushed;
   color: var(--litopia-text);
   // Under 16 px, an iPhone zooms on the field
   font:
@@ -222,7 +250,6 @@ $date-width: 10rem;
     height: $dot;
     margin-top: 5px;
     border: 3px solid var(--season-color);
-    border-radius: 50%;
   }
 
   &.major::before {

@@ -1,4 +1,5 @@
 @use "src/app/archive/surfaces" as surfaces;
+@use "src/pixel/pixel" as pixel;
 
 :host {
   @include surfaces.panel;
@@ -12,6 +13,10 @@
   box-sizing: border-box;
   height: 100%;
   overflow: hidden;
+
+  &::after {
+    @include pixel.grass(2px);
+  }
 }
 
 .text {

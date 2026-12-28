@@ -1,4 +1,5 @@
 @use "src/app/archive/surfaces" as surfaces;
+@use "src/pixel/pixel" as pixel;
 @use "src/app/motion/motion" as motion;
 
 :host {
@@ -41,8 +42,8 @@ strong {
   padding: 1.25rem 1.5rem;
 
   .length {
-    font-size: 2.6rem;
-    line-height: 1.1;
+    @include pixel.letters(40px, 48px);
+
     white-space: nowrap;
   }
 }
@@ -124,9 +125,9 @@ a {
   text-decoration: none;
 
   strong {
+    @include pixel.letters(48px, 56px);
+
     display: block;
-    font-size: 2.9rem;
-    line-height: 1.1;
     transition: transform var(--motion-fast) var(--motion-ease);
   }
 
@@ -168,7 +169,8 @@ a {
 
 @media screen and (max-width: 1100px) {
   a strong {
-    font-size: 2.3rem;
+    font-size: 40px;
+    line-height: 48px;
   }
 
   li {
@@ -185,7 +187,8 @@ a {
     padding: 1rem;
 
     .length {
-      font-size: 2.2rem;
+      font-size: 32px;
+      line-height: 40px;
     }
   }
 
@@ -210,7 +213,8 @@ a {
     font-size: 0.85rem;
 
     strong {
-      font-size: 2rem;
+      font-size: 24px;
+      line-height: 32px;
     }
   }
 }

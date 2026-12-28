@@ -1,0 +1,175 @@
+// The pixel look of the site, that comes from Litopia Elytra: its letters, its icons, its ground.
+//
+//   @use "src/pixel/pixel" as pixel;
+//
+// What can be set is in `tokens`, that styles.scss puts on <html>. The pages of the archive rather take the
+// blocks and the buttons of src/app/archive/_surfaces.scss, made from here.
+//
+// Two rules, from the game: square corners with hard shadows, never blurred; and Litopixel is only sharp at
+// the multiples of 8 px, for what is short. What is read keeps Poppins.
+
+@use "sass:list";
+@use "icon-names" as icons;
+
+// ---------- the material ----------
+/// The sizes and the pictures, then the colours of the dark theme. The styles of the components only know
+/// these variables: they have neither the pictures nor the theme.
+@mixin tokens {
+  // A dot of the edges
+  --pixel-dot: 2px;
+  // How high a button stands
+  --pixel-height: 4px;
+  // A dot of the ground
+  --pixel-grain: 3px;
+
+  --pixel-icons: url("./art/icons.png");
+  --pixel-grass-shape: url("./art/grass-shape.png");
+  --pixel-book: url("./art/book.png");
+  --pixel-spine: url("./art/spine.png");
+  --pixel-engraving: url("./art/engraving.png");
+
+  --pixel-soil: url("./art/soil-night.png");
+  --pixel-grass: url("./art/grass-night.png");
+  --pixel-edge: #0a0e12;
+  --pixel-lit: rgb(255 255 255 / 15%);
+  --pixel-shade: rgb(0 0 0 / 34%);
+  --pixel-cast: rgb(0 0 0 / 38%);
+  // The bottom of a slot, of a bar that fills
+  --pixel-slot: #12171c;
+  --pixel-track: #12171c;
+
+  // Four shadows without their corners: the corners are cut in steps
+  --pixel-outline:
+    0 calc(-1 * var(--pixel-dot)) 0 var(--pixel-edge),
+    0 var(--pixel-dot) 0 var(--pixel-edge),
+    calc(-1 * var(--pixel-dot)) 0 0 var(--pixel-edge),
+    var(--pixel-dot) 0 0 var(--pixel-edge);
+  --pixel-raised:
+    inset var(--pixel-dot) var(--pixel-dot) 0 var(--pixel-lit),
+    inset calc(-1 * var(--pixel-dot)) calc(-1 * var(--pixel-dot)) 0
+      var(--pixel-shade);
+  --pixel-sunk:
+    inset var(--pixel-dot) var(--pixel-dot) 0 var(--pixel-shade),
+    inset calc(-1 * var(--pixel-dot)) calc(-1 * var(--pixel-dot)) 0
+      var(--pixel-lit);
+}
+
+@mixin light-tokens {
+  --pixel-soil: url("./art/soil-day.png");
+  --pixel-grass: url("./art/grass-day.png");
+  --pixel-edge: #3a4b3c;
+  --pixel-lit: rgb(255 255 255 / 85%);
+  --pixel-shade: rgb(40 70 45 / 22%);
+  --pixel-cast: rgb(40 70 45 / 28%);
+  --pixel-slot: #cfe0d0;
+  --pixel-track: #a9bfac;
+}
+
+/// The shadows of a block, then what comes under it: `box-shadow: pixel.$block, 0 6px 0 red`.
+$block: var(--pixel-raised), var(--pixel-outline);
+$pushed: var(--pixel-sunk), var(--pixel-outline);
+$button:
+  var(--pixel-raised),
+  var(--pixel-outline),
+  0 calc(var(--pixel-height) + var(--pixel-dot)) 0 var(--pixel-edge);
+
+// ---------- letters ----------
+@mixin letters($size: 16px, $line: 24px) {
+  font-family: "Litopixel", "Poppins", sans-serif;
+  font-size: $size;
+  font-weight: 400;
+  font-synthesis: none;
+  letter-spacing: 0;
+  line-height: $line;
+}
+
+/// On a picture: thick letters, whose side has the colour of the season.
+@mixin thick-title($size: 48px, $line: 64px) {
+  @include letters($size, $line);
+
+  $side: color-mix(in srgb, var(--season-color, #b8791a) 72%, #1f1712);
+  $edge: #12100e;
+
+  color: #fff8e6;
+  text-shadow:
+    0 3px 0 $side,
+    0 6px 0 $side,
+    3px 0 0 $edge,
+    -3px 0 0 $edge,
+    0 -3px 0 $edge,
+    3px 6px 0 $edge,
+    -3px 6px 0 $edge,
+    0 9px 0 $edge;
+}
+
+// ---------- icons ----------
+/// One of tools/pixel/icon-drawings.mjs, whose dots take 1, 2 or 3 px. An icon has sixteen of them.
+@mixin icon-dots($name, $dot) {
+  $index: list.index(icons.$names, $name);
+
+  @if not $index {
+    @error "No icon « #{$name} »";
+  }
+
+  $step: icons.$side + icons.$gap;
+
+  background: var(--pixel-icons) no-repeat;
+  background-position: calc(#{$dot} * #{-$step * ($index - 1)}) 0;
+  background-size: calc(#{$dot} * #{$step * list.length(icons.$names)})
+    calc(#{$dot} * #{icons.$side});
+  image-rendering: pixelated;
+}
+
+/// The same, at 16, 24, 32 or 48 px.
+@mixin icon-image($name, $size: 16px) {
+  @include icon-dots($name, $size * 0.0625);
+}
+
+/// The same, for a ::before.
+@mixin icon($name, $size: 16px) {
+  @include icon-image($name, $size);
+
+  content: "";
+  display: inline-block;
+  flex: none;
+  width: $size;
+  height: $size;
+}
+
+// ---------- the ground on top of the panels ----------
+@mixin strip($image, $rows, $grain) {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: calc(#{$rows} * #{$grain});
+  background: $image 0 0 / calc(96 * #{$grain}) 100% repeat-x;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+
+/// Grass that hangs over the edge, for a ::before or an ::after. Its flowers have the colour of the season.
+@mixin grass($grain: var(--pixel-grain)) {
+  @include strip(var(--pixel-grass), 6, $grain);
+
+  z-index: 1;
+  background-color: var(--season-color, #ffd34a);
+  mask: var(--pixel-grass-shape) 0 0 / calc(96 * #{$grain}) 100% repeat-x;
+}
+
+/// Earth, for a ::before, under the grass.
+@mixin soil {
+  @include strip(var(--pixel-soil), 10, var(--pixel-grain));
+}
+
+/// Earth and grass. The panel leaves 2.75rem at its top.
+@mixin ground {
+  position: relative;
+
+  &::before {
+    @include soil;
+  }
+
+  &::after {
+    @include grass;
+  }
+}

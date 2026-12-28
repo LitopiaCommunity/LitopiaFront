@@ -1,26 +1,22 @@
+@use "src/app/archive/surfaces" as surfaces;
+@use "src/pixel/pixel" as pixel;
+
 :host {
   display: block;
   margin-top: 0.5rem;
 }
 
 a {
+  @include surfaces.pill-button;
+
   display: flex;
-  align-items: center;
   justify-content: center;
   gap: 0.75rem;
-  min-height: 52px;
-  padding: 0.25rem 1rem;
-  border: 2px solid var(--season-color, var(--litopia-primary));
-  border-radius: 10px;
-  color: var(--litopia-text);
-  font-weight: 600;
-  line-height: 1.3;
-  text-decoration: none;
+  min-height: 56px;
+  padding-inline: 0.75rem;
 
-  &:hover {
-    // All these colours are light
-    background-color: var(--season-color, var(--litopia-primary));
-    color: #181e24;
+  &::before {
+    @include pixel.icon(download, 32px);
   }
 
   &:focus-visible {
@@ -31,22 +27,13 @@ a {
 
 small {
   display: block;
-  font-size: 0.85rem;
-  font-weight: 500;
-}
-
-svg {
-  flex: none;
-  width: 24px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+  font:
+    500 0.85rem/1.3 Poppins,
+    sans-serif;
 }
 
 p {
-  margin: 0.5rem 0 0;
+  margin: 0.9rem 0 0;
   color: var(--litopia-text-soft);
   font-size: 0.85rem;
   text-align: center;
@@ -54,8 +41,7 @@ p {
 
 .missing {
   padding: 0.75rem;
-  border: 1px dashed var(--litopia-outline);
-  border-radius: 10px;
+  border: 2px dashed var(--litopia-outline);
   text-align: center;
   text-wrap: balance;
 

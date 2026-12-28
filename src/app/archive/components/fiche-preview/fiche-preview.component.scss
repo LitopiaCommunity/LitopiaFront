@@ -1,26 +1,47 @@
-@use "src/app/archive/surfaces" as surfaces;
+@use "src/pixel/pixel" as pixel;
 
+// What the game says of an object: the same dark box in both themes, of the colour of its type
 :host {
-  @include surfaces.panel;
-
-  --image-radius: 0;
+  --kind: #fefefe;
+  --litopia-text: #fefefe;
+  --litopia-text-soft: rgb(254 254 254 / 82%);
+  --litopia-card-soft: #242033;
+  --litopia-outline: rgb(254 254 254 / 30%);
 
   display: block;
   box-sizing: border-box;
   width: 20rem;
   max-width: 100%;
   overflow: hidden;
-  border-color: var(--litopia-outline);
-  box-shadow: surfaces.$floating-shadow;
+  background-color: #15121f;
+  // Its frame stays visible around the picture
+  padding: 2px;
+  box-shadow:
+    inset 0 0 0 2px color-mix(in srgb, var(--kind) 65%, #15121f),
+    0 -3px 0 #07060c,
+    0 3px 0 #07060c,
+    -3px 0 0 #07060c,
+    3px 0 0 #07060c,
+    0 9px 0 rgb(0 0 0 / 35%);
   color: var(--litopia-text);
   font-size: 0.9rem;
   line-height: 1.5;
-  animation: appear 0.15s ease-out;
+  animation: appear 120ms steps(3);
+}
+
+@each $type,
+  $color in (player: #7cbcff, group: #e8b04a, place: #7fd36a, event: #c4a5ff)
+{
+  :host:has(app-badge[data-tone="#{$type}"]) {
+    --kind: #{$color};
+    --litopia-link-#{$type}: #{$color};
+  }
 }
 
 @keyframes appear {
   from {
     opacity: 0;
+    transform: translateY(6px);
   }
 }
 
@@ -41,11 +62,11 @@ app-player-head {
 }
 
 strong {
+  @include pixel.letters;
+
   display: block;
-  margin-top: 0.3rem;
-  font-size: 1.05rem;
-  line-height: 1.3;
-  font-weight: 600;
+  margin-top: 0.4rem;
+  color: var(--kind);
   overflow-wrap: anywhere;
 }
 

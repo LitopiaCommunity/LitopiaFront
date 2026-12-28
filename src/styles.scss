@@ -4,6 +4,7 @@
 @use "@angular/material" as mat;
 @use "./app/motion/motion" as motion;
 @use "./litopia-base" as base;
+@use "./pixel/site" as pixel;
 @use "./theme-colors" as theme-colors;
 
 @include mat.elevation-classes();
@@ -411,6 +412,8 @@ html {
   @include litopia-css-vars($light-mode);
   @include mat.color-variants-backwards-compatibility($light-theme);
 }
+
+@include pixel.everywhere;
 
 body,
 body.mat-app-background {

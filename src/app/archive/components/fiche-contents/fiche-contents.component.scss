@@ -1,4 +1,5 @@
 @use "src/app/archive/surfaces" as surfaces;
+@use "src/pixel/pixel" as pixel;
 
 :host {
   display: block;
@@ -49,20 +50,22 @@ a {
   display: flex;
   flex: none;
   align-items: stretch;
-  border-radius: 22px;
   overflow: hidden;
   background-color: var(--season-color);
 
   // Dark on every colour of season
   a {
+    @include pixel.letters(16px, 44px);
+
     min-width: 40px;
     box-sizing: border-box;
     padding: 0 0.5rem;
     border: 0;
-    border-radius: 0;
+    box-shadow:
+      inset var(--pixel-dot) var(--pixel-dot) 0 rgb(255 255 255 / 40%),
+      inset calc(-1 * var(--pixel-dot)) calc(-1 * var(--pixel-dot)) 0
+        rgb(0 0 0 / 28%);
     color: #181e24;
-    font-weight: 600;
-    line-height: 44px;
     text-align: center;
     white-space: nowrap;
     text-decoration: none;
@@ -71,14 +74,14 @@ a {
       background-color: rgb(255 255 255 / 30%);
     }
 
+    &:active {
+      box-shadow: inset var(--pixel-dot) var(--pixel-dot) 0 rgb(0 0 0 / 30%);
+    }
+
     &:focus-visible {
       outline: 2px solid #181e24;
       outline-offset: -4px;
     }
-  }
-
-  .step {
-    font-size: 1.4rem;
   }
 
   .here:first-child {
@@ -106,10 +109,6 @@ a {
     }
 
     padding: 0.25rem;
-    // Fills what its round corners leave open, under the bar of the site
-    box-shadow:
-      0 -#{surfaces.$radius} 0 var(--litopia-background),
-      var(--litopia-card-shadow);
 
     p {
       display: none;
@@ -122,10 +121,10 @@ a {
     }
 
     nav a {
-      padding: 0 1rem;
+      @include pixel.letters(16px, 44px);
+
+      padding: 0 0.8rem;
       border: 0;
-      border-radius: 22px;
-      line-height: 44px;
 
       &:hover {
         background-color: var(--litopia-step-10);
@@ -138,16 +137,26 @@ a {
           var(--season-color, var(--litopia-primary)) 28%,
           transparent
         );
+        box-shadow: var(--pixel-sunk);
       }
     }
+  }
+}
+
+// Many sections: in the letters of the page, that are narrower, they stay on one line
+@media screen and (min-width: 751px) {
+  :host(.bar) ul:has(li:nth-child(8)) a {
+    padding: 0 0.7rem;
+    font:
+      500 0.92rem/44px Poppins,
+      sans-serif;
   }
 }
 
 // Tighter, to stay on one line
 @media screen and (min-width: 751px) and (max-width: 1000px) {
   :host(.bar) nav a {
-    padding: 0 0.6rem;
-    font-size: 0.9rem;
+    padding: 0 0.5rem;
   }
 }
 
@@ -166,8 +175,6 @@ a {
 
   .season {
     @include season-steps;
-
-    border-radius: surfaces.$radius 0 0 surfaces.$radius;
   }
 
   // The season and the section say it
@@ -188,6 +195,8 @@ a {
   }
 
   button {
+    @include pixel.letters;
+
     display: flex;
     align-items: center;
     gap: 0.5rem;
@@ -197,14 +206,11 @@ a {
     border: 0;
     background: none;
     color: var(--litopia-text);
-    font: inherit;
-    font-weight: 600;
     cursor: pointer;
 
     .current {
       overflow: hidden;
       color: var(--litopia-text-soft);
-      font-weight: 400;
       text-overflow: ellipsis;
       white-space: nowrap;
 
@@ -233,7 +239,6 @@ a {
     margin: 0;
     padding: 0 1rem 0.75rem;
     overflow-y: auto;
-    border-radius: 0 0 10px 10px;
     background-color: var(--litopia-card);
     box-shadow: surfaces.$floating-shadow;
 

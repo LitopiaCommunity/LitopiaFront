@@ -32,7 +32,6 @@ ul {
 a {
   display: block;
   padding: 0 1rem;
-  border-radius: 18px;
   color: var(--litopia-text);
   font-size: 0.9rem;
   font-weight: 500;
@@ -55,6 +54,7 @@ a {
       var(--litopia-primary) 22%,
       transparent
     );
+    box-shadow: var(--pixel-sunk);
     font-weight: 600;
   }
 }
@@ -78,6 +78,5 @@ app-season-ribbon {
   a {
     padding: 0 0.8rem;
     line-height: 44px;
-    border-radius: 22px;
   }
 }

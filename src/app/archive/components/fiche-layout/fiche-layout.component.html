@@ -2,7 +2,7 @@
   @if (kicker()) {
     <app-badge [tone]="tone()">{{ kicker() }}</app-badge>
   }
-  <h1>{{ typeset(title()) }}</h1>
+  <h1 [class.short]="isShort()">{{ typeset(title()) }}</h1>
   @if (subtitle(); as text) {
     <p class="subtitle">{{ typeset(text) }}</p>
   }

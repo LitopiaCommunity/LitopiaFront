@@ -1,5 +1,6 @@
 @use "sass:list";
 @use "src/app/archive/surfaces" as surfaces;
+@use "src/pixel/pixel" as pixel;
 @use "src/app/motion/motion" as motion;
 
 :host {
@@ -27,13 +28,11 @@ a {
   right: 0.75rem;
   bottom: calc(var(--ground-height, 0px) + 0.5rem);
   z-index: 1;
-  padding: 0 1rem;
-  border: 1px solid var(--litopia-outline);
-  border-radius: 22px;
-  background-color: surfaces.veil(70%);
-  font-size: 0.85rem;
-  font-weight: 500;
-  line-height: 42px;
+  @include pixel.letters(16px, 40px);
+  @include surfaces.pushed-on-click;
+
+  padding: 0 1rem 2px;
+  background-color: surfaces.veil(80%);
   text-decoration: none;
 
   &:hover {

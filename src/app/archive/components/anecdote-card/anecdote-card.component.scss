@@ -1,64 +1,112 @@
-@use "src/app/archive/surfaces" as surfaces;
+@use "src/pixel/pixel" as pixel;
 
+// An open book: its frame and its spine are drawn dot by dot (tools/pixel/generate-pixel-art.mjs)
 :host {
+  // A dot of the drawing, and the cover around the pages
+  --book: 2px;
+  --cover: calc(12 * var(--book));
+  // Brown ink on old paper, in both themes
+  --litopia-text: #33230f;
+  --litopia-text-soft: #5d4522;
+  --litopia-gold: #714700;
+  --litopia-link-event: #5b3391;
+
   display: block;
+  position: relative;
+  max-width: 780px;
+  container-type: inline-size;
 }
 
 section {
-  @include surfaces.soft-card;
+  @include pixel.letters(16px, 20px);
 
-  --image-radius: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  box-sizing: border-box;
+  position: relative;
+  // The same for all the stories, or the page would move under the finger that turns them
+  min-height: 19rem;
+  border: var(--cover) solid transparent;
+  border-image: var(--pixel-book) 12 fill stretch;
+  image-rendering: pixelated;
+  color: var(--litopia-text);
+
+  // Between the two pages
+  &::before {
+    content: "";
+    box-sizing: border-box;
+    position: absolute;
+    inset: calc(-1 * var(--cover)) auto calc(-1 * var(--cover))
+      calc(50% - 5 * var(--book));
+    width: calc(10 * var(--book));
+    border: solid transparent;
+    border-width: var(--cover) 0;
+    border-image: var(--pixel-spine) 12 0 fill stretch;
+    image-rendering: pixelated;
+  }
+}
+
+.left {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  min-width: 0;
+  padding: 0.35rem 1.25rem 0 0.35rem;
+
+  p {
+    color: var(--litopia-text-soft);
+    text-align: center;
+  }
+}
+
+.picture {
   --image-height: 100%;
 
-  display: flex;
-  // The card keeps its height from a story to the next one: the page does not move
-  min-height: 10.75rem;
-  overflow: hidden;
-  background-color: color-mix(
-    in srgb,
-    var(--season-color, transparent) 13%,
-    var(--litopia-card-soft)
-  );
+  // It fills the page, whose height the text gives
+  flex: 1;
+  contain: size;
+  box-shadow:
+    0 0 0 var(--book) #fffaf0,
+    0 0 0 calc(2 * var(--book)) #a98a55;
+
+  // An old engraving, for a story without a picture
+  &:empty {
+    background: var(--pixel-engraving) bottom / cover;
+    image-rendering: pixelated;
+  }
 }
 
 app-archive-image {
-  flex: 0 0 13rem;
-  // It fills the card, whose height the text gives
-  contain: size;
+  height: 100%;
 }
 
 .text {
-  flex: 1;
+  display: flex;
+  flex-direction: column;
   min-width: 0;
-  padding: 0.9rem 1.15rem;
+  // The button is under it
+  padding: 0.1rem 0.25rem 2.25rem 1.25rem;
 }
 
 p {
   margin: 0;
-  font-size: 0.95rem;
-  line-height: 1.5;
+  overflow-wrap: break-word;
 }
 
 .date {
   color: var(--litopia-text-soft);
-  font-size: 0.8rem;
 
   strong {
-    margin-right: 0.35rem;
-    color: var(--litopia-text);
-    font-weight: 600;
+    display: block;
+    color: var(--litopia-gold);
+    font-weight: 400;
   }
 }
 
 a {
-  display: block;
-  margin: 0.15rem 0 0.25rem;
+  margin: 0.4rem 0;
   color: var(--litopia-link-event);
-  font-size: 1.1rem;
-  font-weight: 600;
-  line-height: 1.35;
   text-decoration: none;
-  text-wrap: balance;
 
   &:hover {
     text-decoration: underline;
@@ -67,11 +115,39 @@ a {
 }
 
 button {
-  @include surfaces.pill-button;
+  @include pixel.letters(16px, 36px);
 
-  gap: 0.5rem;
-  margin-top: 0.6rem;
-  padding: 0.4rem 1.25rem 0.4rem 0.9rem;
+  position: absolute;
+  right: calc(var(--cover) + 0.25rem);
+  bottom: calc(var(--cover) - 4px);
+  z-index: 1;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #8c2130;
+  cursor: pointer;
+
+  &::after {
+    @include pixel.icon(arrow, 24px);
+
+    margin-left: 0.4rem;
+    vertical-align: -7px;
+    transition: transform var(--motion-fast) steps(2);
+  }
+
+  &:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+
+    &::after {
+      transform: translateX(4px);
+    }
+  }
+
+  &:focus-visible {
+    outline: 2px solid currentColor;
+  }
 
   // Nobody would answer
   @media (scripting: none) {
@@ -79,19 +155,77 @@ button {
   }
 }
 
-@media screen and (max-width: 1000px) {
-  app-archive-image {
-    flex-basis: 9rem;
+// It only shows while it turns
+.leaf {
+  --turn-end: -180deg;
+
+  position: absolute;
+  inset: 0 0 0 50%;
+  z-index: 2;
+  visibility: hidden;
+  background-color: #f8efd6;
+  box-shadow:
+    inset 0 0 0 2px #a98a55,
+    inset calc(3 * var(--book)) 0 0 #ead9b0;
+  transform-origin: left;
+  transform-style: preserve-3d;
+
+  // Its other side is in the shade
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-color: #e9d9ae;
+    box-shadow: inset 0 0 0 2px #a98a55;
+    transform: translateZ(-1px) rotateY(180deg);
+  }
+
+  > .text,
+  &::after {
+    backface-visibility: hidden;
+  }
+
+  > .text {
+    height: 100%;
+    box-sizing: border-box;
+  }
+
+  > .left {
+    display: none;
   }
 }
 
-@media screen and (max-width: 750px) {
+// One page, bound on its left, where two would be too narrow
+@container (max-width: 600px) {
   section {
-    flex-direction: column;
-    min-height: 23rem;
+    grid-template: 9rem 1fr / 1fr;
+    min-height: 30rem;
+
+    &::before {
+      left: calc(-5 * var(--book));
+    }
   }
 
-  app-archive-image {
-    flex: 0 0 8rem;
+  .left {
+    padding: 0.35rem 0.35rem 0.6rem 0.85rem;
+  }
+
+  .text {
+    padding: 0 0.1rem 2.25rem 0.85rem;
+  }
+
+  .leaf {
+    --turn-end: -90deg;
+
+    grid-template: 9rem 1fr / 1fr;
+    inset: 0;
+
+    &:not(:empty) {
+      display: grid;
+    }
+
+    > .left {
+      display: flex;
+    }
   }
 }

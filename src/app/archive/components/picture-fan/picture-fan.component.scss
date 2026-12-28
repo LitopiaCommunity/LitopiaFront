@@ -17,7 +17,6 @@ li {
   flex: 1 1 0;
   min-width: 0;
   overflow: hidden;
-  border-radius: 6px;
   background-color: surfaces.$no-picture;
 }
 
@@ -25,7 +24,6 @@ a {
   display: block;
   position: relative;
   height: 100%;
-  border-radius: 6px;
   color: inherit;
   cursor: zoom-in;
 

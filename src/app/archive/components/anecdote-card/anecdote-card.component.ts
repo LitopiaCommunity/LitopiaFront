@@ -5,12 +5,13 @@ import {
   input,
   inject,
   linkedSignal,
+  signal,
   viewChild,
 } from '@angular/core';
-import { MatIconModule } from '@angular/material/icon';
 import { RouterLink } from '@angular/router';
 import { EventCard } from '../../../apis/archive-api';
 import { Motion } from '../../../motion/motion.service';
+import { injectArchiveFile } from '../../archive-file';
 import { ficheDate } from '../../dates';
 import { fichePath } from '../../fiche-path';
 import { typeset } from '../../french-text';
@@ -22,13 +23,21 @@ import {
   todayInFrance,
 } from './anecdotes';
 
+/** From the first picture to the last one of the page that turns. */
+const TURN = { duration: 320, easing: 'steps(8)' };
+
+interface LeftPage {
+  story: EventCard;
+  page: number;
+}
+
 /**
- * « Le saviez-vous ? »: a small story, and a die that turns the card over to tell another one. None comes
- * back before all the others have been told. The stories come from `anecdotesOf`.
+ * « Le saviez-vous ? »: a small story in an open book, and the page that turns to tell another one. None
+ * comes back before all the others have been told. The stories come from `anecdotesOf`.
  */
 @Component({
   selector: 'app-anecdote-card',
-  imports: [ArchiveImageComponent, MatIconModule, RouterLink],
+  imports: [ArchiveImageComponent, RouterLink],
   templateUrl: './anecdote-card.component.html',
   styleUrl: './anecdote-card.component.scss',
 })
@@ -49,14 +58,29 @@ export class AnecdoteCardComponent {
     computation: () => [],
   });
 
+  /** How many the visitor has turned. */
+  private readonly told = linkedSignal({
+    source: this.anecdotes,
+    computation: () => 0,
+  });
+  /** The picture of the story, and its place among all of them, from 1. */
+  private readonly current = computed(() => ({
+    story: this.shown(),
+    page: (this.told() % this.anecdotes().length) + 1,
+  }));
+  /** The left page stays as it was until the page that turns covers it. */
+  private readonly before = signal<LeftPage | null>(null);
+  readonly leftPage = computed<LeftPage>(() => this.before() ?? this.current());
+
   readonly path = computed(() => fichePath('event', this.shown().slug));
 
   protected readonly ficheDate = ficheDate;
   protected readonly typeset = typeset;
 
+  private readonly archiveFile = injectArchiveFile();
   private readonly motion = inject(Motion);
-  private readonly card = viewChild.required<ElementRef<HTMLElement>>('card');
-  private readonly die = viewChild.required('die', { read: ElementRef });
+  private readonly book = viewChild.required<ElementRef<HTMLElement>>('book');
+  private readonly leaf = viewChild.required<ElementRef<HTMLElement>>('leaf');
   private isTurning = false;
 
   protected async next() {
@@ -68,29 +92,39 @@ export class AnecdoteCardComponent {
       return;
     }
     this.isTurning = true;
-    const duration = this.motion.value('--motion-base') / 2;
-    const easing = this.motion.easing('--motion-ease');
-    this.die().nativeElement.animate(
-      [{ transform: 'none' }, { transform: 'rotate(360deg)' }],
-      { duration: duration * 2, easing },
-    );
-    const turn = (from: string, to: string) =>
-      this.card().nativeElement.animate(
-        [
-          { transform: `perspective(900px) rotateX(${from})` },
-          { transform: `perspective(900px) rotateX(${to})` },
-        ],
-        { duration, easing },
-      ).finished;
     try {
-      await turn('0deg', '-90deg');
-      this.draw();
-      await turn('90deg', '0deg');
+      await this.turnPage();
     } catch {
-      // The page went away while the card was turning
+      // The visitor left while the page was turning
     } finally {
+      this.leaf().nativeElement.replaceChildren();
+      this.before.set(null);
       this.isTurning = false;
     }
+  }
+
+  /** The new story is under the page that turns, that takes the old one away. */
+  private async turnPage() {
+    const leaf = this.leaf().nativeElement;
+    const pages = [...this.book().nativeElement.children];
+    leaf.replaceChildren(
+      ...pages
+        .filter((page) => page !== leaf)
+        .map((page) => page.cloneNode(true)),
+    );
+    const end = getComputedStyle(leaf).getPropertyValue('--turn-end').trim();
+    // On a phone, there is no left page
+    this.before.set(end === '-180deg' ? this.current() : null);
+    this.draw();
+    const { thumb } = this.shown();
+    if (thumb) {
+      new Image().src = this.archiveFile(thumb);
+    }
+    const turned = (angle: string) => ({
+      visibility: 'visible',
+      transform: `perspective(1400px) rotateY(${angle})`,
+    });
+    await leaf.animate([turned('0deg'), turned(end)], TURN).finished;
   }
 
   private draw() {
@@ -103,6 +137,7 @@ export class AnecdoteCardComponent {
     if (next) {
       this.left.update((left) => left.slice(0, -1));
       this.shown.set(next);
+      this.told.update((told) => told + 1);
     }
   }
 }

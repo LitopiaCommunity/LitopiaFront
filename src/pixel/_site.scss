@@ -1,0 +1,183 @@
+// What the pixel look asks of the whole site: styles.scss includes it once. The rest is beside each component.
+
+@use "pixel";
+
+/// The titles of the sections, the numbers that lead to them, and the types of fiches: the same icons.
+$sections: (
+  moments: star,
+  dieux: star,
+  histoire: quill,
+  presentation: quill,
+  recit: quill,
+  candidature: quill,
+  chronologie: clock,
+  frise: clock,
+  qui-etait-ou: clock,
+  versions: clock,
+  saisons: season,
+  survie: season,
+  joueurs: player,
+  membres: player,
+  habitants: player,
+  cercle: group,
+  relations: group,
+  alliances: group,
+  reseau: group,
+  groupes: group,
+  durables: group,
+  lieux: place,
+  constructions: place,
+  ensemble: place,
+  ensembles: place,
+  villes: place,
+  isoles: place,
+  sur-place: place,
+  voisins: place,
+  creatif: place,
+  chemins: map,
+  carte: map,
+  traces: event,
+  meme-sujet: event,
+  perdus: world,
+  galerie: picture,
+  cite-dans: book,
+);
+$types: (player, group, place, event, season, world);
+
+@mixin everywhere {
+  @font-face {
+    font-family: "Litopixel";
+    // Also asked for by index.html, before the styles
+    src: url("/assets/fonts/litopixel.woff2") format("woff2");
+    font-display: block;
+  }
+
+  html {
+    @include pixel.tokens;
+  }
+
+  .light-theme {
+    @include pixel.light-tokens;
+  }
+
+  // No round corner anywhere, not even in what Angular Material or the map draw: the only rule of the site
+  // that needs to be the strongest
+  *,
+  *::before,
+  *::after {
+    border-radius: 0 !important;
+  }
+
+  @include icons;
+  @include reading-bar;
+  @include material;
+}
+
+@mixin icons {
+  @each $anchor, $icon in $sections {
+    app-fiche-section section##{$anchor} h2::before {
+      @include pixel.icon($icon, 32px);
+    }
+
+    app-infobox .figures a[href$="##{$anchor}"]::before {
+      @include pixel.icon($icon, 32px);
+    }
+  }
+
+  // The number is the one of the events
+  app-infobox .figures a[href$="#chronologie"]::before {
+    @include pixel.icon(event, 32px);
+  }
+
+  @each $type in $types {
+    app-badge[data-tone="#{$type}"]::before {
+      @include pixel.icon($type);
+    }
+
+    app-type-icon[data-type="#{$type}"] {
+      @include pixel.icon-dots($type, var(--type-dot));
+    }
+  }
+}
+
+/// How far one has read a fiche, in the place of the line under the header: the bar of experience of the game.
+@mixin reading-bar {
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: scroll()) {
+      html:has(app-fiche-layout) app-navbar header {
+        --block: 2.5%;
+
+        @media screen and (max-width: 750px) {
+          --block: 5%;
+        }
+
+        &::before,
+        &::after {
+          content: "";
+          position: absolute;
+          inset: auto 0 -3px;
+          height: 7px;
+          background: linear-gradient(
+              90deg,
+              var(--ink, var(--pixel-track)) calc(100% - 2px),
+              color-mix(in srgb, #000 45%, var(--ink, var(--pixel-track))) 0
+            )
+            0 0 / var(--block) 100%;
+          box-shadow:
+            inset 0 2px 0 rgb(255 255 255 / 22%),
+            inset 0 -2px 0 rgb(0 0 0 / 28%);
+          pointer-events: none;
+        }
+
+        &::after {
+          --ink: var(--litopia-primary);
+
+          animation: read steps(40) both;
+          animation-timeline: scroll(root);
+        }
+      }
+    }
+  }
+
+  @keyframes read {
+    from {
+      clip-path: inset(0 100% 0 0);
+    }
+
+    to {
+      clip-path: inset(0);
+    }
+  }
+}
+
+/// The buttons, the menus, the tooltips and the messages of Angular Material.
+@mixin material {
+  .mat-mdc-menu-panel.mat-mdc-menu-panel,
+  .mdc-snackbar__surface.mdc-snackbar__surface {
+    box-shadow:
+      pixel.$block,
+      0 calc(var(--pixel-dot) * 3) 0 var(--pixel-cast);
+  }
+
+  // The panel cuts what comes out of it
+  .mat-mdc-menu-panel.mat-mdc-menu-panel {
+    margin: var(--pixel-dot);
+  }
+
+  .mat-mdc-unelevated-button.mat-mdc-unelevated-button {
+    @include pixel.letters;
+
+    box-shadow: pixel.$button;
+
+    &:active {
+      box-shadow: pixel.$pushed;
+      transform: translateY(var(--pixel-height));
+    }
+  }
+
+  .mdc-tooltip .mdc-tooltip__surface.mat-mdc-tooltip-surface {
+    @include pixel.letters(16px, 20px);
+
+    padding: 4px 10px 6px;
+  }
+}
