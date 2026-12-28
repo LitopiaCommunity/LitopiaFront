@@ -35,7 +35,7 @@ import {
 import { PictureCardComponent } from '../../archive/components/picture-card/picture-card.component';
 import { PlaceSetCardComponent } from '../../archive/components/place-set-card/place-set-card.component';
 import { worldSentence } from '../../archive/fact-sentence';
-import { fichePath } from '../../archive/fiche-path';
+import { atlasPath, fichePath } from '../../archive/fiche-path';
 import { worldSeo, worldTitle } from '../../archive/fiche-seo';
 import { counted, formatNumber } from '../../archive/french-text';
 import { placeType, theWorld } from '../../archive/labels';
@@ -176,6 +176,7 @@ export class LieuxMondeComponent {
       // A creative server has no fiche of its own
       seasonPath: isSeason ? fichePath('season', world.id) : null,
       seasonName: theWorld(world.id, world.shortName),
+      atlasPath: world.map ? atlasPath(world.id) : null,
     };
   });
 

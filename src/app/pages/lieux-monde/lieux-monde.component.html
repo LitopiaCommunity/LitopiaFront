@@ -19,6 +19,9 @@
         Découvrir {{ fiche.seasonName }}
       </a>
     }
+    @if (fiche.atlasPath; as path) {
+      <a ficheIntro class="season" [routerLink]="path">Voir dans l’Atlas</a>
+    }
     @if (fiche.figures.length > 0) {
       <app-infobox ficheInfobox [figures]="fiche.figures" [facts]="[]" />
     }

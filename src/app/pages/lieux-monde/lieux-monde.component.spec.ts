@@ -76,6 +76,17 @@ describe('les lieux d’un monde', () => {
     );
   });
 
+  it('mène à l’Atlas quand le monde a une carte', async () => {
+    const { page } = await render({
+      ...WORLDS.rich,
+      world: {
+        ...WORLDS.rich.world,
+        map: { season: 'litopia-s2', terrainOnly: false },
+      },
+    });
+    expect(page.querySelector('a[href="/carte/kraftopia"]')).not.toBeNull();
+  });
+
   it('range par type un grand monde sans ensembles, et nomme tous les lieux', async () => {
     const { page } = await render(largeWorld());
     const titles = [...page.querySelectorAll('app-fiche-section h2')];
