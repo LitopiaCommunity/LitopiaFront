@@ -1,6 +1,6 @@
 @use "src/app/motion/motion" as motion;
 
-// A dot of the drawing takes two pixels: any other size would blur it
+// A dot of the icon takes one pixel, a dot of the name takes two: any other size would blur them
 :host {
   display: flex;
   gap: 8px;
@@ -26,6 +26,10 @@ svg {
   fill: var(--night);
 }
 
+// What only shines at times: without motion, none of it shows
+.flash,
+.spark,
+.glint,
 .torch {
   opacity: 0;
 }
@@ -36,8 +40,12 @@ svg {
   }
 
   .stars {
-    opacity: 0;
+    visibility: hidden;
   }
+}
+
+:host-context(a:is(:hover, :focus-visible)) .torch {
+  opacity: 1;
 }
 
 // A browser that does not know round() keeps a fixed logo
@@ -81,12 +89,12 @@ svg {
   }
 
   .sun {
-    --depth: 16px;
+    --depth: 32px;
   }
 
   :host-context(.light-theme) {
     .moon {
-      --depth: 16px;
+      --depth: 32px;
     }
 
     .sun {
@@ -115,44 +123,120 @@ svg {
       transition: fill 600ms steps(4);
     }
 
+    // The stars come and go when the sky is empty
     .stars {
-      transition: opacity 600ms steps(2);
+      transition: visibility 0s 300ms;
     }
 
-    .door {
-      transition: fill 200ms steps(2);
-    }
-
-    :host-context(a:is(:hover, :focus-visible)) {
-      .star {
-        --rise: 1px;
-      }
-
-      .door {
-        fill: #ffb347;
-        animation: door 800ms step-end;
-      }
-
-      .torch {
-        opacity: 1;
-      }
-
-      .flame {
-        animation: flame 800ms step-end;
-      }
+    :host-context(a:is(:hover, :focus-visible)) .star {
+      --rise: 2px;
     }
   }
 }
 
-@keyframes door {
-  0%,
-  40% {
-    fill: #f2913a;
+// ---------- what twinkles ----------
+// The stars twinkle all night, each group at its own pace so that they never blink together. The mouse and
+// the keyboard hurry them, and make the moon or the sun, the torch and the name sparkle.
+@include motion.allowed {
+  .stars {
+    --pace: 4s;
+
+    animation: twinkle var(--pace) step-end infinite;
+
+    &.second {
+      --pace: 5.5s;
+
+      animation-delay: -2s;
+    }
+
+    &.third {
+      --pace: 7s;
+
+      animation-delay: -4s;
+    }
   }
 
-  15%,
+  .flash {
+    animation: flash var(--pace) step-end infinite;
+    animation-delay: inherit;
+  }
+
+  :host-context(.light-theme) :is(.stars, .flash) {
+    animation: none;
+  }
+
+  :host-context(a:is(:hover, :focus-visible)) {
+    .stars {
+      --pace: 1.2s;
+
+      &.second {
+        --pace: 1.5s;
+      }
+
+      &.third {
+        --pace: 1.9s;
+      }
+    }
+
+    .spark {
+      animation: flash 1.6s step-end infinite;
+
+      &.late {
+        animation-delay: 0.7s;
+      }
+    }
+
+    .glint {
+      animation: glint 2.4s step-end calc(var(--turn) * 160ms) infinite;
+    }
+
+    .flame {
+      animation: flame 800ms step-end infinite;
+    }
+  }
+}
+
+@keyframes twinkle {
+  0%,
+  46%,
+  70% {
+    opacity: 1;
+  }
+
+  30%,
+  62% {
+    opacity: 0.6;
+  }
+
+  38% {
+    opacity: 0.25;
+  }
+}
+
+@keyframes flash {
+  0%,
   60% {
-    fill: #ffb347;
+    opacity: 0;
+  }
+
+  46%,
+  56% {
+    opacity: 0.55;
+  }
+
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes glint {
+  0%,
+  12% {
+    opacity: 0;
+  }
+
+  4% {
+    opacity: 1;
   }
 }
 
