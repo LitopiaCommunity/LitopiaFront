@@ -1,0 +1,156 @@
+@use "src/app/archive/surfaces" as surfaces;
+@use "src/pixel/pixel" as pixel;
+
+// A window, like the ones that the pictures come from
+:host {
+  --row: 92px;
+
+  display: block;
+  // No wider than what it holds
+  width: fit-content;
+  min-width: min(100%, 13rem);
+  max-width: 100%;
+  background-color: var(--pixel-slot);
+  box-shadow: pixel.$block;
+}
+
+.bar {
+  @include pixel.letters;
+
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 28px;
+  padding: 0 0.6rem;
+  background-color: color-mix(
+    in srgb,
+    var(--season-color, var(--litopia-primary)) 26%,
+    var(--litopia-card)
+  );
+  color: var(--litopia-text);
+
+  // Its three buttons
+  &::before {
+    content: "";
+    flex: none;
+    width: 8px;
+    height: 8px;
+    margin-right: 28px;
+    background-color: #ff5b52;
+    box-shadow:
+      14px 0 0 #ffc02e,
+      28px 0 0 #36c94a;
+  }
+}
+
+ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0.6rem;
+  list-style: none;
+
+  // The last row keeps its height
+  &::after {
+    content: "";
+    flex: 1000 0 0;
+  }
+}
+
+li {
+  flex: var(--ratio) 1 calc(var(--ratio) * var(--row));
+  position: relative;
+  min-width: 0;
+  max-width: calc(var(--ratio) * var(--row) * 1.3);
+  aspect-ratio: var(--ratio);
+  overflow: hidden;
+  background-color: surfaces.$no-picture;
+  box-shadow: var(--pixel-outline);
+}
+
+// Without JavaScript, the button would not answer: all the pictures are shown
+@media (scripting: enabled) {
+  .folded {
+    display: none;
+  }
+}
+
+app-archive-image {
+  --image-height: 100%;
+
+  height: 100%;
+  font-size: 0.7rem;
+
+  // A line of text needs all the room there is
+  ::ng-deep img.whole {
+    padding: 0.2rem;
+    background-color: var(--pixel-slot);
+  }
+}
+
+.picture {
+  display: block;
+  height: 100%;
+  // Given by a page whose titles hold above it
+  scroll-margin-top: var(--names, 0);
+
+  &:focus-visible {
+    outline: 4px solid var(--litopia-primary);
+    outline-offset: -4px;
+  }
+}
+
+.source {
+  @include surfaces.on-picture;
+
+  position: absolute;
+  inset: auto 0 0;
+  padding: 0.6rem 0.35rem 0.15rem;
+  overflow: hidden;
+  background: linear-gradient(transparent, surfaces.veil(90%) 0.6rem);
+  font-size: 0.72rem;
+  line-height: 1.6;
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  &:hover {
+    text-decoration: underline;
+  }
+
+  &:focus-visible {
+    outline: 2px solid currentcolor;
+    outline-offset: -2px;
+  }
+}
+
+@media (hover: hover) {
+  .source {
+    transform: translateY(100%);
+    transition: transform var(--motion-fast) steps(4);
+  }
+
+  li:hover,
+  li:focus-within {
+    z-index: 1;
+    box-shadow:
+      var(--pixel-outline),
+      0 0 0 5px var(--season-color, var(--litopia-primary));
+
+    .source {
+      transform: none;
+    }
+  }
+}
+
+@media screen and (max-width: 750px) {
+  :host {
+    --row: 66px;
+  }
+
+  // A name would hide the half of it: the viewer is one touch away
+  .source {
+    display: none;
+  }
+}

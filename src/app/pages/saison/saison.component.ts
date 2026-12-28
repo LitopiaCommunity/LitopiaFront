@@ -11,10 +11,7 @@ import { FicheChipsComponent } from '../../archive/components/fiche-chips/fiche-
 import { FicheFallbackComponent } from '../../archive/components/fiche-fallback/fiche-fallback.component';
 import { FicheLayoutComponent } from '../../archive/components/fiche-layout/fiche-layout.component';
 import { FicheSectionComponent } from '../../archive/components/fiche-section/fiche-section.component';
-import {
-  GalleryComponent,
-  galleryMedia,
-} from '../../archive/components/gallery/gallery.component';
+import { GalleryComponent } from '../../archive/components/gallery/gallery.component';
 import {
   Fact,
   Figure,
@@ -25,7 +22,7 @@ import { MomentListComponent } from '../../archive/components/moment-list/moment
 import { NextChapterComponent } from '../../archive/components/next-chapter/next-chapter.component';
 import { PictureCardComponent } from '../../archive/components/picture-card/picture-card.component';
 import {
-  fanSizeOf,
+  galleryFanSize,
   PictureFanComponent,
 } from '../../archive/components/picture-fan/picture-fan.component';
 import { PlayerListComponent } from '../../archive/components/player-list/player-list.component';
@@ -130,7 +127,6 @@ export class SaisonComponent {
     const opening = timelineOpening(undatedLast(view.events), moments);
     const pictures = openingFirst(view.media, openingOf(view.media, moments));
     const storyImage = storyImageOf(pictures, moments);
-    const imageCount = galleryMedia(view.media).length;
     const spawn = this.mapEngine.isOn ? refOf(view.spawn, refs) : null;
     return {
       ...view,
@@ -154,7 +150,7 @@ export class SaisonComponent {
       ...opening,
       // Without a choice of level, there is nothing to leave out
       firstLevel: opening.hasLevels ? opening.firstLevel : 'tout',
-      fanSize: fanSizeOf(imageCount),
+      fanSize: galleryFanSize(view.media),
       anecdotes: anecdotesOf(view.events, moments),
       months: opening.timeline.length > 0 ? activityOf(view.events) : [],
       playerRefs: refsOf(view.players, refs),

@@ -18,6 +18,8 @@ export interface SeasonCard {
   /** In a few letters: « S4 », « Pirate ». */
   label: string;
   years: string;
+  /** Null: not over yet. */
+  end: string | null;
   thumb: string | null;
   eventCount: number;
   placeCount: number;
@@ -72,6 +74,7 @@ export function seasonCards(worlds: readonly WorldCard[]): SeasonCard[] {
               end: world.end,
             })
           : '',
+      end: world.end,
       thumb: world.image?.thumb ?? null,
       eventCount: world.eventCount,
       placeCount: world.placeCount,
