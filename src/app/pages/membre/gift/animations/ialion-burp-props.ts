@@ -63,12 +63,12 @@ function brick(x: number, y: number): PropBox[] {
 
 const RING_PIECES = 16;
 
-/** The wave of the burp, one unit of radius: it grows around the mouth, broken as a sound that shakes. */
+/** The wave of the burp, one unit of radius: it grows around the mouth, broken as a sound that shakes, and thin enough to see its face. */
 export const BURP_WAVE: PropModel = Array.from(
   { length: RING_PIECES },
   (_, rank): PropBox => {
     const angle = (rank / RING_PIECES) * 2 * Math.PI;
-    const side = rank % 2 === 0 ? 1.5 : 1;
+    const side = rank % 2 === 0 ? 1 : 0.7;
     return {
       at: [10 * Math.cos(angle), 10 * Math.sin(angle) - side / 2, 0],
       size: [side, side, 0.8],
@@ -78,44 +78,59 @@ export const BURP_WAVE: PropModel = Array.from(
   },
 );
 
-/** What swells in front of its belly and on its sides, around its middle: the closer, the paler. */
+/** From its sides to its navel: each layer is a little smaller and stands out a little more, so that it is round. */
+const BELLY_LAYERS = [
+  [28, 9, 11],
+  [26.5, 12, 14.5],
+  [25, 13.6, 17],
+  [23, 12.8, 19],
+  [20.2, 11.2, 20.8],
+  [16.4, 9, 22.2],
+  [11.4, 6.2, 23.2],
+] as const;
+
+/** What swells in front of its belly and on its sides, around its middle: the same stone as the rest. */
 export function bellyOf(
   [sides, front, top]: readonly [number, number, number],
   backlight: number,
 ): PropModel {
   return [
-    { at: [0, -5.5, 0], size: [25.6, 11, 17], colors: [sides] },
-    { at: [0, -7, 0], size: [21.5, 14, 21], colors: [front] },
-    { at: [0, -4.5, 0], size: [15, 9, 24], colors: [top] },
+    ...BELLY_LAYERS.map((size, rank): PropBox => ({
+      at: [0, -size[1] / 2, 0],
+      size,
+      colors: [rank < 3 ? sides : rank < BELLY_LAYERS.length - 1 ? front : top],
+    })),
     {
-      at: [0, -5.8, -8.6],
-      size: [27, 12, 0.6],
+      at: [0, -5, -6],
+      size: [29.4, 10, 0.6],
       colors: [backlight],
       isLit: true,
     },
   ];
 }
 
-/** It smells as far as his neighbours. */
-export const STENCH: ParticleKind = {
-  shapes: ['smoke'],
-  colors: [GAS, 0x7fae2a, 0xc3e66b],
-  size: [5, 9],
-  life: [0.5, 0.85],
-  speed: [8, 22],
-  spread: 1.5,
-  gravity: -14,
-  wander: 2,
-};
+/** One puff of the cloud, around its middle: round, pale on top, and duller than the letters it goes under. */
+export const PUFFS: readonly PropModel[] = [
+  [0x7d9c39, 0xa3bf5c],
+  [0x8cab43, 0xb5cd70],
+  [0x6c8931, 0x93ae4e],
+].map(([dark, pale]): PropModel => [
+  { at: [0, -1.6, 0], size: [8.6, 3.2, 4], colors: [dark] },
+  { at: [0, -3, 0], size: [7, 6, 5], colors: [dark] },
+  { at: [0, -4.2, 0], size: [3.8, 8.4, 4], colors: [dark] },
+  { at: [-0.9, 0.2, 0.6], size: [3.6, 2.4, 5], colors: [pale] },
+]);
 
 /** Alone: the hiccup only lets one bubble out. */
 export const BUBBLE: ParticleKind = {
-  ...STENCH,
   shapes: ['swirl'],
+  colors: [GAS, 0x7fae2a, 0xc3e66b],
   size: [7, 8],
   life: [0.4, 0.45],
   speed: [18, 22],
   spread: 0.4,
+  gravity: -14,
+  wander: 2,
 };
 
 /** The dark mist at the feet of a statue that one should not turn his back to. */

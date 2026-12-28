@@ -21,7 +21,7 @@ import {
   BURP_WAVE,
   GLOOM,
   LETTER_STEP,
-  STENCH,
+  PUFFS,
 } from './ialion-burp-props';
 import {
   BELLY,
@@ -43,17 +43,17 @@ const WHO = 0.54;
 const OPENED = 0.92;
 const CAUGHT = 1.24;
 const IN_MOUTH = 1.54;
-const GULP = 1.94;
-const INNOCENT = 2.02;
+const GULP = 1.9;
+const INNOCENT = 1.98;
 /** Its belly swells once, a hiccup, then once more: the burp takes its time. */
-const SWELLS = 2.36;
-const HICCUP = 2.5;
-const BURP = 2.76;
-const BURPED = 3.26;
-/** Miam: it licks its lips, very pleased with itself. */
-const LICK = 3.32;
-const LICKED = 3.62;
-const SPAT = 3.7;
+const SWELLS = 2.32;
+const HICCUP = 2.45;
+const BURP = 2.7;
+const BURPED = 3.2;
+/** Miam: it licks its lips, then stays there a moment, mouth shut, very pleased with itself. */
+const LICK = 3.27;
+const LICKED = 3.53;
+const SPAT = 3.72;
 const BACK = 3.98;
 const GONE = 4.42;
 const SECONDS = 4.5;
@@ -133,15 +133,10 @@ const SWALLOWED: DrawnPose = {
   rightArm: [0, -2.8],
   leftArm: [0, 2.8],
 };
-/** Behind the lower teeth: even when it burps, one does not see him. */
-const EATEN: DrawnPose = {
-  ...SWALLOWED,
-  x: 8,
-  y: 11,
-  z: -7,
-  size: 0.2,
-  lean: -0.5,
-};
+/** A speck in the stone of its leg: even when it burps, one does not see him. */
+const EATEN: DrawnPose = { x: 1.8, y: 7, z: -13, size: 0.03, lean: -0.5 };
+/** At the bottom of the throat, still a speck: he only grows on his way out. */
+const IN_THROAT: DrawnPose = { ...EATEN, x: 6, y: 13, z: -14 };
 /** Out of the throat, above the lower teeth. */
 const SPITTED: DrawnPose = {
   ...FLYING,
@@ -176,7 +171,7 @@ const ACCUSING: DrawnPose = {
 const KICKING: Keyframe[] = Array.from({ length: 4 }, (_, rank) => {
   const isApart = rank % 2 === 0;
   return {
-    at: IN_MOUTH + rank * 0.1,
+    at: IN_MOUTH + rank * 0.09,
     pose: {
       ...SWALLOWED,
       x: SWALLOWED.x! + rank * 0.6,
@@ -204,7 +199,8 @@ const FRAMES: Keyframe[] = [
   { at: 1.44, pose: FLYING, ease: 'linear' },
   ...KICKING,
   { at: GULP, pose: EATEN, ease: 'drop' },
-  { at: SPAT, pose: EATEN },
+  { at: SPAT - 0.03, pose: EATEN },
+  { at: SPAT, pose: IN_THROAT, ease: 'linear' },
   { at: SPAT + 0.1, pose: SPITTED, ease: 'linear' },
   {
     at: SPAT + 0.24,
@@ -279,7 +275,8 @@ function statueAt(seconds: number): Required<Omit<PropPlace, 'shade'>> {
     pulse(seconds, GULP + 0.06, 0.09) +
     0.8 * pulse(seconds, BURPED + 0.03, 0.1);
   const burp = burpAt(seconds);
-  const pleased = pulse(seconds, (LICK + LICKED) / 2, 0.24);
+  const pleased =
+    progress(seconds, LICK, LICKED) - progress(seconds, SPAT - 0.08, SPAT);
   return {
     x: PLACE.x + burp * 0.9 * Math.sin(seconds * 88),
     y:
@@ -292,7 +289,7 @@ function statueAt(seconds: number): Required<Omit<PropPlace, 'shade'>> {
     spin:
       0.1 * lookAround(seconds) +
       0.05 * burp * Math.sin(seconds * 61) +
-      0.07 * pleased,
+      0.12 * pleased,
     size:
       sizeBetween(seconds, 0, GONE) *
       (0.95 +
@@ -400,12 +397,12 @@ function bellyAt(seconds: number): PropPlace | null {
 /** From the mouth, before the statue: where all the burp comes from. */
 const MOUTH = { x: 5, y: 28, z: 8 };
 /** On the left, where he was: on a phone, the plaque is on the right. */
-const WORD_MIDDLE = { x: -14.5, y: 35, z: 16 };
-const WORD_GONE = SPAT - 0.12;
+const WORD_MIDDLE = { x: -15.5, y: 36, z: 16 };
+const WORD_GONE = BURPED + 0.26;
 
-/** The letters are thrown out one after the other, shake as long as it burps, then hang there a moment. */
+/** The letters are thrown out in the order one reads them, over each other, shake as long as it burps, then hang there a moment. */
 function letterAt(rank: number): PropTrack['placeAt'] {
-  const from = BURP + 0.02 + (BURP_LETTERS.length - 1 - rank) * 0.035;
+  const from = BURP + 0.02 + rank * 0.035;
   const place = {
     x: WORD_MIDDLE.x + (rank - (BURP_LETTERS.length - 1) / 2) * LETTER_STEP,
     y: WORD_MIDDLE.y + (rank % 2 === 0 ? 1.4 : -1.4),
@@ -420,6 +417,7 @@ function letterAt(rank: number): PropTrack['placeAt'] {
       x: mix(MOUTH.x, place.x, out),
       y:
         mix(MOUTH.y, place.y, out) +
+        5 * arc(seconds, from, from + 0.14) +
         shaking * 0.9 * Math.sin(seconds * 70 + rank * 2) +
         4 * progress(seconds, BURPED, WORD_GONE),
       z: mix(MOUTH.z, WORD_MIDDLE.z, out),
@@ -429,6 +427,38 @@ function letterAt(rank: number): PropTrack['placeAt'] {
       size:
         mix(0.3, 0.8, out) *
         (1 - progress(seconds, WORD_GONE - 0.14, WORD_GONE)),
+    };
+  };
+}
+
+/** Where each puff of the cloud goes: to the left, below the letters. */
+const CLOUD = [
+  { x: -22, y: 18 },
+  { x: -15, y: 20 },
+  { x: -18, y: 14.5 },
+  { x: -9, y: 17.5 },
+  { x: -26, y: 14 },
+  { x: -12, y: 13 },
+  { x: -4, y: 20 },
+] as const;
+const CLOUD_GONE = BURPED + 0.2;
+
+/** Blown out of the mouth, it swells on its way, then melts as it rises. */
+function puffAt(rank: number): PropTrack['placeAt'] {
+  const from = BURP + 0.03 + rank * 0.045;
+  const gone = CLOUD_GONE - (CLOUD.length - 1 - rank) * 0.02;
+  const { x, y } = CLOUD[rank];
+  return (seconds) => {
+    if (seconds < from || seconds > gone) {
+      return null;
+    }
+    const out = 1 - (1 - progress(seconds, from, from + 0.3, 'linear')) ** 2;
+    return {
+      x: mix(MOUTH.x - 2, x, out),
+      y: mix(MOUTH.y - 3, y, out) + 3 * progress(seconds, from + 0.2, gone),
+      z: MOUTH.z + 5 + (rank % 3),
+      spin: 0.12 * Math.sin(rank * 2 + seconds * 6),
+      size: mix(0.3, 1, out) * (1 - progress(seconds, gone - 0.2, gone)),
     };
   };
 }
@@ -481,6 +511,10 @@ export const STORY: CharacterStory = {
       ...BURP_LETTERS.map((model, rank) => ({
         model,
         placeAt: letterAt(rank),
+      })),
+      ...CLOUD.map((_, rank) => ({
+        model: PUFFS[rank % PUFFS.length],
+        placeAt: puffAt(rank),
       })),
       ...Array.from({ length: WAVES }, (_, rank) => ({
         model: BURP_WAVE,
@@ -538,14 +572,6 @@ export const STORY: CharacterStory = {
         width: 34,
       },
       { at: HICCUP + 0.02, kind: BUBBLE, count: 1, from: [-6, 30, 8] },
-      {
-        at: BURP,
-        until: BURPED - 0.08,
-        kind: STENCH,
-        count: 15,
-        from: [-13, 15, 12],
-        width: 20,
-      },
       { at: SPAT, kind: 'dust', count: 8, from: [6, 20, 12], width: 12 },
       { at: SPAT + 0.04, kind: 'sweat', count: 8, from: [4, 20, 14], width: 8 },
       { at: BACK, kind: 'dust', count: 8, from: [-12, 1, 6], width: 14 },

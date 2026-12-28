@@ -205,7 +205,7 @@ export const STATUE_HEAD: PropModel = [
 
 /** Swollen with what it swallowed, around the middle of its belly. */
 export const SWOLLEN_BELLY: PropModel = bellyOf(
-  [STONES[2], 0x4b4855, 0x5a5666],
+  [STONES[0], 0x3e3c47, 0x43414d],
   BACKLIGHT,
 );
 
