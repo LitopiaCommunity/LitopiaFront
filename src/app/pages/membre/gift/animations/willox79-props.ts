@@ -61,8 +61,8 @@ export const GEAR: PropModel = [
 
 /** It turns around its foot. */
 export const LEVER: PropModel = [
-  { at: [0, 0, 0], size: [1.8, 10, 1.8], colors: [COLORS.wood] },
-  { at: [0, 9, 0], size: [4, 4, 4], colors: [COLORS.redstone] },
+  { at: [0, 0, 0], size: [1.8, 7, 1.8], colors: [COLORS.wood] },
+  { at: [0, 6, 0], size: [4, 4, 4], colors: [COLORS.redstone] },
 ];
 export const LEVER_FOOT: PropModel = [
   { at: [0, -2.5, 0], size: [3, 5, 5], colors: [COLORS.darkStone] },
@@ -104,7 +104,7 @@ const LETTERS = {
   F: ['###', '#..', '##.', '#..', '#..'],
   A: ['###', '#.#', '###', '#.#', '#.#'],
   R: ['##.', '#.#', '##.', '#.#', '#.#'],
-  À: ['#..', '.#.', '...', '###', '#.#', '###', '#.#', '#.#'],
+  À: ['##.', '.##', '...', '###', '#.#', '###', '#.#', '#.#'],
   ' ': ['.'],
 } as const;
 type Letter = keyof typeof LETTERS;

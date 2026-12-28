@@ -73,7 +73,7 @@ const CHEST_AT = { x: 31.5, y: 0, z: 0 };
 const SPOUT: Point = [25.5, 13, -1];
 const CHIMNEY: Point = [WORKS_AT.x - 6, 30, -4];
 /** Where his right hand is when he jumps for the ingot. */
-const CATCHING_HAND: Point = [HOME - 7, 34, 2];
+const CATCHING_HAND: Point = [HOME - 10, 36, 2];
 
 const LEAVES = [0.62, 0.84, 1.0, 1.12, 1.22, 1.31, 1.39, 1.47];
 const FLIGHT = 0.36;
@@ -350,7 +350,8 @@ function slipAt(seconds: number): PropPlace | null {
 export const STORY: CharacterStory = {
   aura: IRON_GLINT,
   animation: {
-    caption: 'Il ouvre l’« usine à faire » : du fer pour tous, 2019',
+    caption:
+      'Il ouvre l’«\u00a0usine\u00a0à\u00a0faire\u00a0»\u00a0: du fer pour tous, 2019',
     seconds: SECONDS,
     zoom: 1,
     frames: [
@@ -399,7 +400,7 @@ export const STORY: CharacterStory = {
       })),
       onWorks(LEVER_FOOT, [-10, 13, 1]),
       onWorks(LEVER, [-11, 13, 1], (seconds) => ({
-        spin: mix(0.35, 2.05, progress(seconds, CLACK - 0.1, CLACK, 'drop')),
+        spin: mix(0.35, 2.6, progress(seconds, CLACK - 0.1, CLACK, 'drop')),
       })),
       standing(CHEST, { from: 0.04, to: TIDY }, CHEST_AT),
       {
@@ -419,12 +420,12 @@ export const STORY: CharacterStory = {
           turns: 1,
         }),
       ),
-      // Too much iron for one chest
+      // Too much iron for one chest: a small heap in front of it, above the plaque of the page
       ...(
         [
-          [22, 0, 13],
-          [36, 0, 10],
-          [29, 0, 14],
+          [20, 0, 8],
+          [27.5, 0, 8],
+          [23.6, 2.6, 8],
         ] as const
       ).map((to, rank) =>
         flying([CHEST_AT.x, 12, 1], to, {
@@ -440,7 +441,7 @@ export const STORY: CharacterStory = {
       flying(CHIMNEY, CATCHING_HAND, {
         leaves: TOSS,
         lands: CAUGHT,
-        height: 12,
+        height: 18,
         turns: -1,
         size: 1.5,
       }),
