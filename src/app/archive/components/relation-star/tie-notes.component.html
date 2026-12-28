@@ -11,7 +11,12 @@
       }
     </p>
     @if (tie.note; as note) {
-      <p>{{ typeset(note) }}</p>
+      <p>
+        @if (tie.toldBy) {
+          <span class="told-by">Selon {{ tie.toldBy }}&nbsp;:</span>
+        }
+        {{ typeset(note) }}
+      </p>
     }
   </div>
 }

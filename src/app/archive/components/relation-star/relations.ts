@@ -45,6 +45,8 @@ export interface Tie {
   seasonNames: readonly string[];
   note: string | null;
   confidence: Confidence;
+  /** The name of the one whose fiche tells it, when it is not the player in the middle. */
+  toldBy: string | null;
 }
 
 /** All the links of one type between two players: a single line of the star. */
@@ -82,18 +84,29 @@ export interface Relations {
   companions: readonly Companion[];
 }
 
-/** What a view tells of the relations of a player. The archive adds `companions` in its 0.10.0. */
-type PageWithLinks = Pick<PlayerPage, 'player'> & {
-  companions?: readonly { player: string; events: number }[];
-};
+/** What a view tells of the relations of a player. */
+type PageWithLinks = Pick<
+  PlayerPage,
+  'player' | 'receivedLinks' | 'companions'
+>;
+
+/** A link of the archive, on the fiche of the player or only on the one of the other. */
+interface ToldLink {
+  link: PlayerLink;
+  isReceived: boolean;
+}
 
 /** Null when there is nothing to show: the page then leaves out the whole section. */
 export function relationsOf(
-  { player, companions = [] }: PageWithLinks,
+  { player, receivedLinks, companions }: PageWithLinks,
   refs: RefTable,
 ): Relations | null {
   const events = new Map(companions.map((met) => [met.player, met.events]));
-  const people = peopleOf(player.links, refs, events);
+  const links = [
+    ...player.links.map((link) => ({ link, isReceived: false })),
+    ...receivedLinks.map((link) => ({ link, isReceived: true })),
+  ];
+  const people = peopleOf(links, refs, events);
   const met =
     people.length > 0 ? [] : companionsOf(companions, refs, MAX_COMPANIONS);
   return people.length > 0 || met.length > 0
@@ -106,16 +119,14 @@ export function relationsOf(
 }
 
 function peopleOf(
-  links: readonly PlayerLink[],
+  links: readonly ToldLink[],
   refs: RefTable,
   events: ReadonlyMap<string, number>,
 ): RelatedPlayer[] {
-  const linksByPlayer = new Map<string, PlayerLink[]>();
-  for (const link of links) {
-    linksByPlayer.set(link.player, [
-      ...(linksByPlayer.get(link.player) ?? []),
-      link,
-    ]);
+  const linksByPlayer = new Map<string, ToldLink[]>();
+  for (const told of links) {
+    const { player } = told.link;
+    linksByPlayer.set(player, [...(linksByPlayer.get(player) ?? []), told]);
   }
   return [...linksByPlayer]
     .flatMap(([id, links]) => {
@@ -133,12 +144,12 @@ function peopleOf(
 
 function relatedPlayer(
   player: FicheRef,
-  links: readonly PlayerLink[],
+  links: readonly ToldLink[],
   refs: RefTable,
   sharedEvents: number | null,
 ): RelatedPlayer {
   const ties = links
-    .map((link) => toTie(link, refs))
+    .map((told) => toTie(told, player, refs))
     .sort(
       (a, b) =>
         STRONGEST_FIRST.indexOf(a.type) - STRONGEST_FIRST.indexOf(b.type),
@@ -158,13 +169,18 @@ function relatedPlayer(
   };
 }
 
-function toTie(link: PlayerLink, refs: RefTable): Tie {
+function toTie(
+  { link, isReceived }: ToldLink,
+  { name }: FicheRef,
+  refs: RefTable,
+): Tie {
   return {
     type: link.type,
     seasonIds: link.seasons,
     seasonNames: namesOf(link.seasons, refs),
     note: link.note,
     confidence: link.confidence,
+    toldBy: isReceived ? name : null,
   };
 }
 

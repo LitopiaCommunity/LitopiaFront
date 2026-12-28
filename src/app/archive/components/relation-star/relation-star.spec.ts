@@ -20,9 +20,13 @@ const REFS = refTable(DREIDRO.refs);
 
 type Companions = { player: string; events: number }[];
 
-function dreidro(links: PlayerLink[], companions?: Companions) {
+function dreidro(
+  links: PlayerLink[],
+  companions: Companions = [],
+  receivedLinks: PlayerLink[] = [],
+) {
   return relationsOf(
-    { player: { ...DREIDRO.player, links }, companions },
+    { player: { ...DREIDRO.player, links }, companions, receivedLinks },
     REFS,
   );
 }
@@ -48,7 +52,14 @@ function crowd(): Relations {
     confidence: (['probable', 'approx'] as const)[index] ?? 'sûr',
     mutual: true,
   }));
-  return relationsOf({ player: { ...DREIDRO.player, links } }, refs)!;
+  return relationsOf(
+    {
+      player: { ...DREIDRO.player, links },
+      companions: [],
+      receivedLinks: [],
+    },
+    refs,
+  )!;
 }
 
 describe('les relations d’un joueur', () => {
@@ -87,6 +98,20 @@ describe('les relations d’un joueur', () => {
   it('laissent de côté un joueur sans fiche', () => {
     const [link] = DREIDRO.player.links;
     expect(dreidro([{ ...link, player: 'inconnu' }])).toBeNull();
+  });
+
+  it('comptent aussi les liens que seule l’autre fiche raconte', () => {
+    const [first, second] = DREIDRO.player.links;
+    const { people } = dreidro([first], [], [second])!;
+    const toldBy = people.map(({ player, ties }) => [
+      player.id,
+      ties[0].toldBy,
+    ]);
+    expect(toldBy).toContainEqual([first.player, null]);
+    expect(toldBy).toContainEqual([
+      second.player,
+      REFS.get(second.player)!.name,
+    ]);
   });
 
   it('gardent les saisons dans l’ordre du temps', () => {
@@ -314,6 +339,15 @@ describe('le graphe des relations', () => {
     expect(element.querySelector('app-star-graph, details')).toBeNull();
     expect(element.querySelectorAll('li').length).toBe(1);
     expect(text('app-tie-notes')).toContain('Saison');
+  });
+
+  it('dit qui raconte un lien écrit du point de vue de l’autre', () => {
+    const [link] = DREIDRO.player.links;
+    const received = { ...link, note: 'Lui fait connaître Litopia.' };
+    render(dreidro([], [], [received])!);
+    expect(text('app-tie-notes')).toContain(
+      `Selon ${REFS.get(link.player)!.name} : Lui fait connaître Litopia.`,
+    );
   });
 
   it('nomme ceux qu’il a le plus croisés quand il n’a aucun lien', () => {
