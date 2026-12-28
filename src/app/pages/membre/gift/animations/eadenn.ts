@@ -188,8 +188,8 @@ const TIMING: StoryTiming = {
     { name: 'peers-left', until: LEFT_SEEN, lasts: 0.28, hold: 0.2 },
     { name: 'looks-right', until: TURNED, lasts: 0.36 },
     { name: 'scans-right', until: RIGHT_SCANNED, lasts: 0.4 },
-    { name: 'peers-right', until: RIGHT_SEEN, lasts: 0.28, hold: 0.35 },
-    { name: 'nobody', until: SHRUGGED, lasts: 0.26, hold: 0.35 },
+    { name: 'peers-right', until: RIGHT_SEEN, lasts: 0.28, hold: 0.2 },
+    { name: 'nobody', until: SHRUGGED, lasts: 0.26, hold: 0.25 },
     { name: 'gives-up', until: GAVE_UP, lasts: 0.42, hold: 0.45 },
     { name: 'fox-comes', until: FOX_SITS, lasts: 0.16, hold: 0.12 },
     { name: 'sees-it', until: SEEN, lasts: 0.12, hold: 0.25 },
@@ -197,11 +197,12 @@ const TIMING: StoryTiming = {
     { name: 'charmed', until: CHARMED, lasts: 0.35, hold: 0.3 },
     { name: 'takes-them-off', until: GLASSES_OFF, lasts: 0.3 },
     { name: 'swings-back', until: SWUNG_BACK, lasts: 0.18, hold: 0.1 },
-    { name: 'throws', until: GLASSES_CAUGHT, lasts: 0.34 },
+    { name: 'throws', until: GLASSES_THROWN, lasts: 0.1 },
+    { name: 'flies', until: GLASSES_CAUGHT, lasts: 0.11 },
     { name: 'wears-them', until: WEARS_THEM, lasts: 0.14, hold: 0.4 },
     { name: 'gathers', until: TOGETHER, lasts: 0.14 },
-    { name: 'together', until: POSED_TOGETHER, lasts: 0.28, hold: 0.4 },
-    { name: 'wink', until: WINKED, lasts: 0.36, hold: 0.5 },
+    { name: 'together', until: POSED_TOGETHER, lasts: 0.2, hold: 0.4 },
+    { name: 'wink', until: WINKED, lasts: 0.3, hold: 0.5 },
   ],
 };
 
@@ -386,9 +387,9 @@ const SWINGING_BACK: DrawnPose = at({
   bend: -0.16,
   lean: 0.14,
 });
-/** Her hand is in front of her, still up: they leave from there. */
+/** Her hand is still up, and at its fastest: they leave from there. */
 const LETTING_GO: DrawnPose = at({
-  leftArm: [-1.7, 0.8],
+  leftArm: [-2.25, 0.5],
   rightArm: [0.5, -0.7],
   rightLeg: [0.1, -0.22],
   leftLeg: [-0.15, 0.2],
@@ -492,7 +493,7 @@ const FRAMES: Keyframe[] = [
   { at: GLASSES_OFF, pose: TAKING_OFF },
   { at: SWUNG_BACK, pose: SWINGING_BACK },
   { at: GLASSES_THROWN, pose: LETTING_GO, ease: 'drop' },
-  { at: 3.9, pose: THROWING, ease: 'snap' },
+  { at: 3.94, pose: THROWING, ease: 'snap' },
   { at: GLASSES_CAUGHT, pose: THROWING },
   { at: WEARS_THEM, pose: WAITING },
   { at: TOGETHER, pose: GATHERING },
@@ -578,7 +579,7 @@ const HELD_GLASSES: PropTrack = {
 };
 
 /** Where her fist lets them go. */
-const THROWN_FROM = { x: 12, y: 23, z: 11 };
+const THROWN_FROM = { x: 13.1, y: 26.9, z: 10 };
 
 const THROWN_GLASSES: PropTrack = {
   model: HEART_GLASSES,
@@ -589,7 +590,7 @@ const THROWN_GLASSES: PropTrack = {
       x: mix(THROWN_FROM.x, FOX.x, part),
       y:
         mix(THROWN_FROM.y, SITTING_FOX_EYES, part) +
-        arc(seconds, GLASSES_THROWN, GLASSES_CAUGHT) * 9,
+        arc(seconds, GLASSES_THROWN, GLASSES_CAUGHT),
       z: mix(THROWN_FROM.z, FOX.z + 5.2, part),
       spin: -part * 2 * Math.PI,
       turn: FOX.turn * part,

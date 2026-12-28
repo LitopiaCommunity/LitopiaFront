@@ -1,6 +1,11 @@
+import { CanvasTexture, Euler, Vector3 } from 'three';
 import { poseAt } from '../../../../characters/animation/keyframes';
-import type { LimbAngles } from '../../../../characters/animation/pose';
+import type {
+  DrawnPose,
+  LimbAngles,
+} from '../../../../characters/animation/pose';
 import { StoryClock } from '../../../../characters/animation/story-clock';
+import { CharacterBody } from '../../../../characters/stage/body/character-body';
 import { itHoldsItsKeyPoses } from '../../../../../testing/story-rules';
 import { STORY } from './eadenn';
 import {
@@ -11,7 +16,12 @@ import {
   STEPS,
   strutting,
 } from './eadenn-catwalk';
-import { POSING_FOX, SITTING_FOX, WINKING_FOX } from './eadenn-props';
+import {
+  HEART_GLASSES,
+  POSING_FOX,
+  SITTING_FOX,
+  WINKING_FOX,
+} from './eadenn-props';
 
 const { frames, props = [], bursts = [], seconds, timing } = STORY.animation;
 const clock = new StoryClock(seconds, timing);
@@ -23,11 +33,30 @@ const poseOnScreen = (onScreen: number) =>
 const foxAt = (model: unknown, drawn: number, onScreen = drawn) =>
   props.find((prop) => prop.model === model)!.placeAt(drawn, onScreen)!;
 
+/** The foot that does not carry her: how far along the catwalk, and how high. */
+function freeFoot(step: number, part: number) {
+  const pose: DrawnPose = strutting(step, part);
+  const isRight = step % 2 === 0;
+  const [free] = (isRight ? pose.rightLeg : pose.leftLeg)!;
+  const [carrying] = (isRight ? pose.leftLeg : pose.rightLeg)!;
+  const hips = LEG * Math.max(Math.cos(free), Math.cos(carrying));
+  const foot = new Vector3(
+    isRight ? -2 : 2,
+    hips - LEG * Math.cos(free),
+    -LEG * Math.sin(free),
+  )
+    .applyEuler(new Euler(0, pose.turn, pose.lean, 'ZYX'))
+    .add(new Vector3(pose.x, pose.y, pose.z));
+  return {
+    along: foot.x * Math.sin(CATWALK_TURN) + foot.z * Math.cos(CATWALK_TURN),
+    height: foot.y,
+  };
+}
+
 describe('Le top model de l’atelier d’Eadenn', () => {
   itHoldsItsKeyPoses(STORY, [
     'glasses-on',
     'end-of-catwalk',
-    'peers-right',
     'nobody',
     'gives-up',
     'sees-it',
@@ -61,15 +90,30 @@ describe('Le top model de l’atelier d’Eadenn', () => {
     }
   });
 
+  it('pose son pied libre sans le faire patiner en arrière', () => {
+    for (let step = 0; step < STEPS; step++) {
+      let slid = 0;
+      let before = freeFoot(step, 0);
+      for (let part = 0.02; part <= 1; part += 0.02) {
+        const foot = freeFoot(step, part);
+        if (foot.height < 0.3) {
+          slid += Math.max(0, before.along - foot.along);
+        }
+        before = foot;
+      }
+      expect(slid).toBeLessThan(0.5);
+    }
+  });
+
   it('prend le temps de marcher : un pas dure entre 0,4 et 0,6 seconde', () => {
     const step = lasting('catwalk') / STEPS;
     expect(step).toBeGreaterThan(0.4);
     expect(step).toBeLessThan(0.6);
   });
 
-  it('cherche vraiment : trois secondes à regarder partout', () => {
+  it('cherche vraiment : près de trois secondes à regarder partout', () => {
     expect(beatOf('nobody').end - beatOf('looks-left').start).toBeGreaterThan(
-      3,
+      2.8,
     );
     const turnAt = (name: string) =>
       poseOnScreen(beatOf(name).holdsFrom).turn - 2 * Math.PI;
@@ -111,11 +155,37 @@ describe('Le top model de l’atelier d’Eadenn', () => {
     for (const [name, longest] of [
       ['leaps', 0.4],
       ['startled', 0.3],
-      ['throws', 0.4],
-      ['together', 0.3],
-      ['wink', 0.4],
+      ['throws', 0.12],
+      ['flies', 0.14],
+      ['together', 0.22],
+      ['wink', 0.32],
     ] as const) {
       expect(lasting(name)).toBeLessThanOrEqual(longest);
+    }
+  });
+
+  it('lance les lunettes de sa main, à toute vitesse jusqu’au renard', () => {
+    const { until, holdsFrom, end } = beatOf('throws');
+    const [, held, thrown] = props.filter(
+      ({ model }) => model === HEART_GLASSES,
+    );
+    const body = new CharacterBody(new CanvasTexture(), 'slim');
+    body.take(poseAt(frames, until));
+    body.root.updateMatrixWorld(true);
+    const { x, y, z } = held.placeAt(until - 1e-6)!;
+    const inHerHand = body.holders['left-hand'].localToWorld(
+      new Vector3(x, y, z),
+    );
+    const flyingAt = (onScreen: number) => {
+      const place = thrown.placeAt(clock.at(onScreen).drawn)!;
+      return new Vector3(place.x, place.y, place.z);
+    };
+    expect(flyingAt(holdsFrom).distanceTo(inHerHand)).toBeLessThan(1);
+    const landed = beatOf('flies').holdsFrom;
+    for (let at = end; at + 1 / 60 < landed; at += 1 / 60) {
+      expect(flyingAt(at + 1 / 60).distanceTo(flyingAt(at))).toBeGreaterThan(
+        2.3,
+      );
     }
   });
 

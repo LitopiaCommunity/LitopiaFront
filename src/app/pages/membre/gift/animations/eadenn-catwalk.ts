@@ -1,4 +1,7 @@
-import type { Keyframe } from '../../../../characters/animation/keyframes';
+import {
+  type Keyframe,
+  progress,
+} from '../../../../characters/animation/keyframes';
 import { type DrawnPose, mix } from '../../../../characters/animation/pose';
 
 export const LEG = 12;
@@ -18,9 +21,12 @@ export const START = {
 const STRIDE = LENGTH / (STEPS - 0.5);
 
 /** How high the free leg is kicked, as models do: what makes a small step look like a big one. */
-const KICK = 0.55;
+const KICK = 0.4;
+/** The part of a step when the free foot is above its place: then it only comes down, it does not skate back. */
+const ABOVE_ITS_PLACE = 0.7;
+const KICKED = 0.64;
 const SWAY = 0.15;
-const SAMPLES = 8;
+const SAMPLES = 12;
 
 /** Her weight stays for a while on each foot, and goes fast from one to the other. */
 const strut = (part: number) =>
@@ -39,13 +45,17 @@ export function strutting(step: number, part: number): DrawnPose {
   const ahead =
     (isFirst ? 0 : STRIDE / 2) - going * STRIDE * (isFirst ? 0.5 : 1);
   const carrying = -Math.asin(ahead / LEG);
-  const reach = Math.asin(STRIDE / 2 / LEG);
-  const free = mix(isFirst ? 0 : reach, -reach, going) - KICK * swing;
+  // From one place on the carpet to the next one, faster than she goes
+  const flown = progress(part, 0, ABOVE_ITS_PLACE);
+  const freeAhead = ahead + mix(isFirst ? 0 : -STRIDE, STRIDE, flown);
+  const kick = KICK * Math.sin(Math.PI * Math.min(1, part / KICKED)) ** 2;
+  const free = -Math.asin(freeAhead / LEG) - kick;
   const arms = mix(isFirst ? 0 : -1, 1, going) * 0.5;
 
   /** 1: she stands on her left leg, and her right one goes. */
   const side = step % 2 === 0 ? 1 : -1;
-  const lean = -SWAY * side * swing;
+  // Half a step, half a swing: leaning more would drag her free foot on the carpet
+  const lean = -SWAY * (isFirst ? 0.5 : 1) * side * swing;
   const right = side * HIP * Math.cos(CATWALK_TURN);
   const across = right + ahead * Math.sin(CATWALK_TURN);
   const lifted = LEG * (1 - Math.cos(carrying));
