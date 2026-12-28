@@ -166,6 +166,25 @@ export const PARTICLE_KINDS = {
     gravity: 85,
     wander: 2,
   },
+  cloud: {
+    shapes: ['smoke'],
+    colors: [0xffffff, 0xe3f1fa, 0xc3def0],
+    size: [5, 9],
+    life: [0.8, 1.5],
+    speed: [3, 9],
+    spread: 1.3,
+    gravity: -2,
+    wander: 3,
+  },
+  luggage: {
+    shapes: ['bag'],
+    colors: [0xc98445, 0xe5492f, 0x3f8fd6, 0x6cae4a],
+    size: [7, 9],
+    life: [0.9, 1.2],
+    speed: [58, 84],
+    spread: 0.8,
+    gravity: 150,
+  },
 } satisfies Record<string, ParticleKind>;
 
 export type ParticleKindName = keyof typeof PARTICLE_KINDS;

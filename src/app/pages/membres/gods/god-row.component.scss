@@ -12,17 +12,22 @@
 }
 
 .gods {
+  // Two lines of the same length, or one where they all fit; an odd one is in the middle of the second line
+  --per-line: var(--half);
+  --gap: 1rem;
+
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
+  max-width: calc(var(--per-line) * (9.5rem + var(--gap)));
   // Between two lines, the story of the first one fits above the heads of the second one
-  gap: 4.25rem 1rem;
-  margin: 0;
+  gap: 4.25rem var(--gap);
+  margin: 0 auto;
   padding: 0;
   list-style: none;
 
   li {
-    flex: 0 1 9.5rem;
+    flex: 0 0 calc(100% / var(--per-line) - var(--gap));
     position: relative;
   }
 }
@@ -72,12 +77,11 @@
   }
 }
 
-// At the end of the line of the title, over the one who jumps in front of it
+// At the end of the line of the title, behind the one who jumps: the stage lets the clicks through
 .wake {
   position: absolute;
   right: 0;
   bottom: calc(100% + 2.35rem);
-  z-index: 2;
 }
 
 button {
@@ -88,14 +92,26 @@ button {
   }
 }
 
-@media screen and (max-width: 750px) {
+@media screen and (min-width: 1200px) {
   .gods {
-    gap: 4.25rem 0.5rem;
+    --per-line: var(--count);
+  }
+}
 
-    // Three by three
-    li {
-      flex-basis: calc((100% - 1rem) / 3);
-    }
+@media screen and (max-width: 750px) {
+  // Four in a line need all the width of the screen
+  .row {
+    margin-inline: -0.6rem;
+  }
+
+  .gods {
+    --gap: 0.25rem;
+
+    row-gap: 4.75rem;
+  }
+
+  .stage {
+    inset-inline: -0.4rem;
   }
 
   // Its place is kept: the button only comes once the gods are seen

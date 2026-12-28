@@ -108,7 +108,7 @@ export const APRIL_FOOL: GodAnimation = {
     // He waves it, then drops it: it stays there, planted in front of him
     {
       kind: 'key',
-      isHeld: true,
+      on: 'right-hand',
       placeAt: (seconds) =>
         seconds > KEY_DROPPED
           ? null

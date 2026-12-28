@@ -1,10 +1,11 @@
 @use "src/app/archive/surfaces" as surfaces;
 
 :host {
+  --statue-height: 11rem;
+
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: flex-end;
   position: relative;
   height: 100%;
 }
@@ -12,7 +13,7 @@
 img {
   display: block;
   width: auto;
-  height: 11rem;
+  height: var(--statue-height);
   border-radius: 0;
   filter: drop-shadow(4px 4px 0 rgb(0 0 0 / 25%));
   transition: transform var(--motion-fast) var(--motion-ease);
@@ -29,12 +30,16 @@ img {
 app-player-head {
   width: 4.5rem;
   height: 4.5rem;
-  margin-bottom: 0.75rem;
+  // Its chin where the feet of a statue are
+  margin: calc(var(--statue-height) - 5.25rem) 0 0.75rem;
 }
 
 .pedestal {
   @include surfaces.soft-card;
 
+  // All of the same height, even when a role takes two lines
+  flex: 1;
+  container-type: inline-size;
   box-sizing: border-box;
   width: 100%;
   padding: 0.6rem 0.4rem;
@@ -53,6 +58,11 @@ h3 {
   font-size: 0.95rem;
   font-weight: 600;
   letter-spacing: -0.02em;
+
+  // On one line, as long as it can be read
+  &.very-long {
+    font-size: clamp(0.6rem, 11.7cqi, 0.95rem);
+  }
 }
 
 p {
@@ -82,21 +92,33 @@ a {
 }
 
 @media screen and (max-width: 750px) {
-  img {
-    height: 8rem;
+  :host {
+    --statue-height: 6.75rem;
+  }
+
+  .pedestal {
+    padding: 0.5rem 0;
   }
 
   h3 {
-    font-size: 0.8rem;
+    font-size: 0.78rem;
 
-    &.long {
+    &.long:not(.very-long) {
       font-size: 0.72rem;
       letter-spacing: -0.04em;
     }
   }
 
   p {
-    font-size: 0.75rem;
-    letter-spacing: 0;
+    font-size: 0.7rem;
+    letter-spacing: -0.02em;
+  }
+}
+
+// The longest names take two lines: the second one is not a lonely letter
+@media screen and (max-width: 350px) {
+  h3.very-long {
+    max-width: 5em;
+    margin-inline: auto;
   }
 }

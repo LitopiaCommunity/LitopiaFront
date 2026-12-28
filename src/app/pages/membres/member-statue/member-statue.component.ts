@@ -6,8 +6,8 @@ import {
 } from '../../../archive/archive-file';
 import { ImageErrorDirective } from '../../../archive/components/archive-image/image-error.directive';
 import { PlayerHeadComponent } from '../../../archive/components/player-head/player-head.component';
-import { roleLabel } from '../../../utils/user-default';
-import { LONG_NAME, MemberCard } from '../member-cards';
+import { godTitle } from '../gods/god-list';
+import { LONG_NAME, MemberCard, VERY_LONG_NAME } from '../member-cards';
 
 /** One of those who run the server, standing on his pedestal. */
 @Component({
@@ -32,5 +32,6 @@ export class MemberStatueComponent {
   });
 
   protected readonly longName = LONG_NAME;
-  protected readonly roleLabel = roleLabel;
+  protected readonly veryLongName = VERY_LONG_NAME;
+  protected readonly title = computed(() => godTitle(this.member()));
 }

@@ -123,6 +123,16 @@ export const PARTICLE_DRAWINGS = {
     '4.4.4..4',
     '........',
   ],
+  bag: [
+    '..3443..',
+    '..3..3..',
+    '44444444',
+    '43444434',
+    '43444434',
+    '33333333',
+    '43444434',
+    '32222223',
+  ],
 } satisfies Record<string, readonly string[]>;
 
 export type ParticleShape = keyof typeof PARTICLE_DRAWINGS;

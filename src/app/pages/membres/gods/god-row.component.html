@@ -1,5 +1,5 @@
 <div class="row" #row>
-  <ul class="gods">
+  <ul class="gods" [style.--count]="gods().length" [style.--half]="half()">
     @for (member of gods(); track member.name) {
       <li
         appReveal

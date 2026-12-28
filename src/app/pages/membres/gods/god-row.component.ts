@@ -1,6 +1,7 @@
 import {
   afterNextRender,
   Component,
+  computed,
   DestroyRef,
   effect,
   ElementRef,
@@ -64,6 +65,9 @@ const LABELS: Record<RowState, string> = {
 })
 export class GodRowComponent {
   readonly gods = input.required<readonly MemberCard[]>();
+
+  /** On two lines, how many stand on the first one. */
+  protected readonly half = computed(() => Math.ceil(this.gods().length / 2));
 
   private readonly row = viewChild.required<ElementRef<HTMLElement>>('row');
   private readonly stageHost =

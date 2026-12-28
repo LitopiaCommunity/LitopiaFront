@@ -5,6 +5,7 @@ import {
   Mesh,
   MeshLambertMaterial,
 } from 'three';
+import { PropHolder } from '../../animation/god-animation';
 import { HeadAngles, LimbAngles, Pose } from '../../animation/pose';
 import { SKIN_SIZE } from './skin-canvas';
 import { skinBox } from './skin-box';
@@ -14,6 +15,8 @@ import { BodyPart, SkinModel, skinRegions } from './skin-regions';
 const HIPS = 12;
 /** From the hips. */
 const NECK = 12;
+/** From the neck. */
+const HEAD = 8;
 const SHOULDERS: Record<SkinModel, number> = { classic: 10, slim: 9.5 };
 /** From the shoulder to the middle of the arm. */
 const ARM_SHIFT: Record<SkinModel, number> = { classic: 1, slim: 0.5 };
@@ -30,7 +33,8 @@ export class CharacterBody {
   readonly root = new Group();
   /** From the hips up: what is on it leans with the chest. */
   readonly chest = new Group();
-  readonly rightHand = new Group();
+  /** What he carries hangs there. */
+  readonly holders: Readonly<Record<PropHolder, Group>>;
   private readonly hips = new Group();
   private readonly joints: Record<BodyPart, Group>;
 
@@ -54,8 +58,11 @@ export class CharacterBody {
     };
     this.joints.head.rotation.order = 'YXZ';
     this.dress(texture, model);
-    this.rightHand.position.set(-ARM_SHIFT[model], -9, 0);
-    this.joints.rightArm.add(this.rightHand);
+    this.holders = {
+      'right-hand': joint(this.joints.rightArm, -ARM_SHIFT[model], -9),
+      head: joint(this.joints.head, 0, HEAD),
+      waist: hips,
+    };
   }
 
   take(pose: Pose) {

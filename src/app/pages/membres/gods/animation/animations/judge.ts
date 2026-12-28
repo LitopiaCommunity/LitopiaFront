@@ -106,7 +106,7 @@ export const JUDGE: GodAnimation = {
   props: [
     {
       kind: 'mallet',
-      isHeld: true,
+      on: 'right-hand',
       placeAt: (seconds) => ({
         x: 0,
         y: 0,

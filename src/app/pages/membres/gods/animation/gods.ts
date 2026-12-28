@@ -1,5 +1,7 @@
 import { bareUuid } from '../../../../utils/user-default';
+import { GOD_ACCOUNTS } from '../god-list';
 import { APRIL_FOOL } from './animations/april-fool';
+import { CAPTAIN } from './animations/captain';
 import { DISCO } from './animations/disco';
 import { FORTUNE_TELLING } from './animations/fortune-telling';
 import { FROG_LAMPS } from './animations/frog-lamps';
@@ -9,28 +11,15 @@ import { JUDGE } from './animations/judge';
 import { MOUNTAIN } from './animations/mountain';
 import { God } from './god-animation';
 
-/** By Minecraft account: a god can change his name, or lose his fiche. */
 const GODS: Readonly<Record<string, God>> = {
-  // MrSolarius
-  '3f94e55aa73a4efcad66a5d17c6e5789': { animation: ICE_CUBES, aura: 'snow' },
-  // loffguerrier
-  c7387598366a4ad0b45a16ff8ad40fbd: { animation: JUDGE, aura: 'glint' },
-  // Jsepacoa
-  '7de7232788b64c7e9f36c35293c14a3f': {
-    animation: FROG_LAMPS,
-    aura: 'firefly',
-  },
-  // Kardi_
-  bac30637fc6946c1a90c3d72003fb185: {
-    animation: FORTUNE_TELLING,
-    aura: 'rune',
-  },
-  // Kirova51
-  '3d22cdc495534ec2bd742eb61f8a958d': { animation: MOUNTAIN, aura: 'snow' },
-  // mathemathique
-  '79ae3b88bf3e481984cef1c08ec70e30': { animation: DISCO, aura: 'note' },
-  // mumix_
-  '99be58a87a22424dbd4e4cf691b8cc89': { animation: APRIL_FOOL, aura: 'glint' },
+  [GOD_ACCOUNTS.mrSolarius]: { animation: ICE_CUBES, aura: 'snow' },
+  [GOD_ACCOUNTS.loffguerrier]: { animation: JUDGE, aura: 'glint' },
+  [GOD_ACCOUNTS.kardi]: { animation: FORTUNE_TELLING, aura: 'rune' },
+  [GOD_ACCOUNTS.kirova51]: { animation: MOUNTAIN, aura: 'snow' },
+  [GOD_ACCOUNTS.mathemathique]: { animation: DISCO, aura: 'note' },
+  [GOD_ACCOUNTS.jsepacoa]: { animation: FROG_LAMPS, aura: 'firefly' },
+  [GOD_ACCOUNTS.mumix]: { animation: APRIL_FOOL, aura: 'glint' },
+  [GOD_ACCOUNTS.dreidro]: { animation: CAPTAIN, aura: 'cloud' },
 };
 
 const NEW_GOD: God = { animation: GREETING, aura: 'glint' };

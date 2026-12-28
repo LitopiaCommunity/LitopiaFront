@@ -1,4 +1,5 @@
 import { APRIL_FOOL } from './animations/april-fool';
+import { CAPTAIN } from './animations/captain';
 import { DISCO } from './animations/disco';
 import { FORTUNE_TELLING } from './animations/fortune-telling';
 import { FROG_LAMPS } from './animations/frog-lamps';
@@ -7,6 +8,7 @@ import { ICE_CUBES } from './animations/ice-cubes';
 import { JUDGE } from './animations/judge';
 import { MOUNTAIN } from './animations/mountain';
 import { GodAnimation } from './god-animation';
+import { GOD_ACCOUNTS } from '../god-list';
 import { godOf } from './gods';
 import { poseAt } from './keyframes';
 import { cast, seededRandom } from './particles';
@@ -14,6 +16,7 @@ import { AT_REST, Pose } from './pose';
 
 const ANIMATIONS: Record<string, GodAnimation> = {
   APRIL_FOOL,
+  CAPTAIN,
   DISCO,
   FORTUNE_TELLING,
   FROG_LAMPS,
@@ -100,15 +103,9 @@ describe('godOf', () => {
   });
 
   it('donne à chacun la sienne', () => {
-    const known = [
-      '3f94e55aa73a4efcad66a5d17c6e5789',
-      'c7387598366a4ad0b45a16ff8ad40fbd',
-      '7de7232788b64c7e9f36c35293c14a3f',
-      'bac30637fc6946c1a90c3d72003fb185',
-      '3d22cdc495534ec2bd742eb61f8a958d',
-      '79ae3b88bf3e481984cef1c08ec70e30',
-      '99be58a87a22424dbd4e4cf691b8cc89',
-    ].map((uuid) => godOf(uuid).animation);
-    expect(new Set([...known, GREETING]).size).toBe(8);
+    const known = Object.values(GOD_ACCOUNTS).map(
+      (mcUuid) => godOf(mcUuid).animation,
+    );
+    expect(new Set([...known, GREETING]).size).toBe(known.length + 1);
   });
 });

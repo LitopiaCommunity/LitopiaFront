@@ -205,9 +205,9 @@ export class GodActor {
   }
 
   private buildProps() {
-    this.animation.props?.forEach(({ kind, isHeld }, track) => {
+    this.animation.props?.forEach(({ kind, on }, track) => {
       const prop = new Prop(kind, this.grain);
-      (isHeld ? this.body.rightHand : this.root).add(prop.root);
+      (on ? this.body.holders[on] : this.root).add(prop.root);
       this.props.push({ prop, track });
     });
   }

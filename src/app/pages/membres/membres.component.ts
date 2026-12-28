@@ -19,9 +19,9 @@ import { MEMBERS } from '../../archive/trail';
 import { SeoService } from '../../utils/seo.service';
 import { injectPageStatus } from '../../utils/ssr-response';
 import { MemberBannerComponent } from '../membre/member-banner/member-banner.component';
+import { godsAmong } from './gods/god-list';
 import { GodRowComponent } from './gods/god-row.component';
 import {
-  MemberCard,
   matching,
   roleChoices,
   SEASONS,
@@ -88,10 +88,11 @@ export class MembresComponent {
   );
   private readonly cards = computed(() => this.list()?.cards ?? []);
 
-  readonly gods = computed(() =>
-    sorted(this.cards().filter(isGod), 'playerRole'),
-  );
-  readonly others = computed(() => this.cards().filter((card) => !isGod(card)));
+  readonly gods = computed(() => godsAmong(this.cards()));
+  readonly others = computed(() => {
+    const gods = new Set(this.gods());
+    return this.cards().filter((card) => !gods.has(card));
+  });
   readonly roles = computed(() => roleChoices(this.others()));
   /** The members shown: filtered, then sorted. */
   readonly members = computed(() => {
@@ -147,8 +148,4 @@ export class MembresComponent {
   protected seasonName(id: PlaceSeason): string {
     return capitalized(theWorld(id, id).replace(/^la /, ''));
   }
-}
-
-function isGod({ role }: MemberCard): boolean {
-  return role === 'unique-god' || role === 'litogod';
 }

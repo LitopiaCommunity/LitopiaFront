@@ -72,7 +72,8 @@ L'archive met jusqu'à une minute à démarrer. Sa première recherche de skins 
 Sur `/membres`, la rangée des dieux (`src/app/pages/membres/gods/`) est faite d'images ; three.js n'arrive qu'après, sur ordinateur dès que le visiteur la regarde, ailleurs par le bouton « Les réveiller ».
 
 - `animation/` n'a que des nombres (poses, images clés, cape, particules) ; `stage/` est le seul dossier qui importe three, et n'est chargé qu'à la demande.
-- **Ajouter un dieu** : une animation dans `animation/animations/`, puis une ligne dans `animation/gods.ts`, avec l'uuid du compte. Sans cela, il salue. Une animation raconte un fait de l'archive : dire lequel.
+- **Ajouter un dieu** : une animation dans `animation/animations/`, son compte dans `god-list.ts`, puis une ligne dans `animation/gods.ts`. Sans cela, il salue. Une animation raconte un fait de l'archive : dire lequel.
+- `god-list.ts` dit aussi l'ordre de la rangée, et qui y reste comme ancien dieu quel que soit son rôle sur le site. Un nouveau dieu se place avant les anciens.
 - Le skin, la carrure et la cape viennent de l'archive (`skin.png`, `outfit.json`, `cape.png`). Une archive d'avant les capes les montre sans cape.
 
 ### Les pages de l'archive

@@ -18,9 +18,15 @@ export type PropKind =
   | 'snow'
   | 'dance-floor'
   | 'dancing-pigman'
-  | 'key';
+  | 'key'
+  | 'captain-cap'
+  | 'plane'
+  | 'propeller';
 
-/** Where a prop is: from the feet of the character, or from his hand. Lengths in pixels of a skin. */
+/** What a prop moves with, instead of standing next to him. */
+export type PropHolder = 'right-hand' | 'head' | 'waist';
+
+/** Where a prop is: from the feet of the character, or from what holds it. Lengths in pixels of a skin. */
 export interface PropPlace {
   x: number;
   y: number;
@@ -28,6 +34,8 @@ export interface PropPlace {
   turn?: number;
   /** Around the axis that goes to the right of the screen. */
   roll?: number;
+  /** Around the axis that comes out of its front. */
+  spin?: number;
   size?: number;
   /** Which of its colours it shows: 0.5 is halfway between the first two. */
   shade?: number;
@@ -35,8 +43,7 @@ export interface PropPlace {
 
 export interface PropTrack {
   kind: PropKind;
-  /** It moves with his right hand. */
-  isHeld?: boolean;
+  on?: PropHolder;
   /** Null: it is not there. */
   placeAt: (seconds: number) => PropPlace | null;
 }

@@ -112,6 +112,19 @@ describe('MembresComponent', () => {
     expect(response.status).not.toHaveBeenCalled();
   });
 
+  it('garde sa place à un ancien dieu, sans changer son rôle', () => {
+    const dreidro = member(
+      'Dreidro',
+      'inactive-litopien',
+      '2026-01-01',
+      '0d3c0aa5-cdef-42fc-8f1a-64cdd692ac7c',
+    );
+    render([dreidro, ...USERS]);
+    expect(texts('.gods .user-name')).toEqual(['mumix_', 'Dreidro']);
+    expect(texts('.gods .pedestal p')).toEqual(['Litodieu', 'Ancien Litodieu']);
+    expect(names()).not.toContain('Dreidro');
+  });
+
   it('mène directement à la page de chacun', () => {
     render();
     const links = (fixture.nativeElement as HTMLElement).querySelectorAll(
