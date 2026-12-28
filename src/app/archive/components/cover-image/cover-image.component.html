@@ -6,7 +6,8 @@
   >
     <!-- 16/9, like most screenshots -->
     <app-archive-image
-      [path]="media.thumb ?? media.src"
+      [image]="media"
+      [sizes]="sizes()"
       [alt]="media.caption ?? name()"
       [width]="16"
       [height]="9"

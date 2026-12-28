@@ -1,0 +1,106 @@
+import { TestBed } from '@angular/core/testing';
+import { ArchiveConfiguration, Media } from '../apis/archive-api';
+import { AppTestingModule } from '../../testing/app-testing.module';
+import { SEASONS } from '../../testing/archive/views';
+import {
+  ArchiveImage,
+  archivePicture,
+  ArchiveSizes,
+  injectArchivePicture,
+  sizePath,
+} from './archive-picture';
+
+const PICTURE: ArchiveSizes = {
+  path: 'images/m1',
+  w: 1366,
+  h: 768,
+  widths: [256, 512, 1024, 1366],
+};
+const IMAGE: ArchiveImage = {
+  picture: PICTURE,
+  thumb: 'vignettes/m1.webp',
+  src: 'medias/m1.png',
+};
+const describeImage = (image: ArchiveImage) =>
+  archivePicture(image, (path) => `/api/archive/${path}`);
+
+describe('archivePicture', () => {
+  it('propose les largeurs que l’archive annonce, et aucune autre', () => {
+    const picture = describeImage(IMAGE)!;
+
+    for (const format of ['avif', 'webp', 'jpeg'] as const) {
+      expect(picture.srcsets![format]).toBe(
+        [256, 512, 1024, 1366]
+          .map((width) => `/api/archive/images/m1/${width}.${format} ${width}w`)
+          .join(', '),
+      );
+    }
+    expect(picture).toMatchObject({
+      src: '/api/archive/images/m1/1024.jpeg',
+      width: 1366,
+      height: 768,
+      spare: '/api/archive/vignettes/m1.webp',
+    });
+  });
+
+  it('n’agrandit jamais une petite image', () => {
+    const small = { ...PICTURE, w: 200, h: 100 };
+    expect(
+      describeImage({ ...IMAGE, picture: { ...small, widths: [200] } })!
+        .srcsets!.avif,
+    ).toBe('/api/archive/images/m1/200.avif 200w');
+    // Even if the archive were wrong
+    expect(
+      describeImage({ ...IMAGE, picture: { ...small, widths: [200, 256] } })!
+        .srcsets!.avif,
+    ).toBe('/api/archive/images/m1/200.avif 200w');
+  });
+
+  it('garde la vignette, puis l’original, quand il n’y a pas de tailles', () => {
+    const files = [
+      { ...IMAGE, picture: null },
+      { ...IMAGE, picture: undefined },
+      { ...IMAGE, picture: { ...PICTURE, widths: [] } },
+      { thumb: null, src: 'medias/m1.png' },
+    ].map(describeImage);
+
+    expect(files.map((file) => file?.srcsets)).toEqual([
+      null,
+      null,
+      null,
+      null,
+    ]);
+    expect(files.map((file) => file?.src)).toEqual([
+      '/api/archive/vignettes/m1.webp',
+      '/api/archive/vignettes/m1.webp',
+      '/api/archive/vignettes/m1.webp',
+      '/api/archive/medias/m1.png',
+    ]);
+  });
+
+  it('ne montre rien d’une fiche sans image', () => {
+    expect(describeImage({ picture: null, thumb: null })).toBeNull();
+  });
+
+  it('ne prend pas l’original comme secours : il pèse trop', () => {
+    expect(describeImage({ ...IMAGE, thumb: null })!.spare).toBeNull();
+  });
+});
+
+describe('injectArchivePicture', () => {
+  it('lit les vues d’aujourd’hui, sous l’adresse de l’archive', () => {
+    TestBed.configureTestingModule({ imports: [AppTestingModule] });
+    const picture = TestBed.runInInjectionContext(injectArchivePicture);
+    const media: Media = SEASONS.rich.media[0];
+    const { basePath } = TestBed.inject(ArchiveConfiguration);
+
+    expect(picture(media)!.src).toBe(`${basePath}/${media.thumb}`);
+    expect(picture(null)).toBeNull();
+  });
+});
+
+describe('sizePath', () => {
+  it('donne l’adresse d’une seule taille', () => {
+    expect(sizePath(PICTURE, 256, 'webp')).toBe('images/m1/256.webp');
+  });
+});

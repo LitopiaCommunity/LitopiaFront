@@ -17,6 +17,8 @@ export class CoverImageComponent {
   readonly name = input.required<string>();
 
   readonly index = input(0);
+  /** The width of this picture on the page: by default, the one of the column of facts of a fiche. */
+  readonly sizes = input('(max-width: 750px) 100vw, 320px');
 
   readonly images = computed(() =>
     this.media().filter(({ kind }) => kind === 'image'),

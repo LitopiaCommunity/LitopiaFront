@@ -250,7 +250,11 @@ describe('les images', () => {
     const { fixture, element } = render(ArchiveImageComponent, inputs);
     const image = element.querySelector('img')!;
     expect(image.src).toContain('/api/archive/vignettes/a.webp');
-    expect(image.style.aspectRatio).toBe('4 / 3');
+    expect(
+      image
+        .closest<HTMLElement>('app-picture-content-delivery')!
+        .style.getPropertyValue('--image-ratio'),
+    ).toBe('4 / 3');
 
     image.dispatchEvent(new Event('error'));
     fixture.detectChanges();

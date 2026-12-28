@@ -7,17 +7,14 @@
     }
   </div>
 } @else {
-  <img
-    [src]="src()"
+  <app-picture-content-delivery
+    [picture]="picture()"
     [alt]="alt()"
-    [class.whole]="whole()"
-    [style.aspect-ratio]="ratio()"
-    [attr.loading]="eager() ? 'eager' : 'lazy'"
-    [attr.fetchpriority]="eager() ? 'high' : null"
-    decoding="async"
-    referrerpolicy="no-referrer"
-    (load)="onLoad(image)"
-    (appImageError)="failed.set(true)"
-    #image
+    [sizes]="sizes()"
+    [priority]="eager()"
+    [classNames]="whole() ? ['whole'] : []"
+    [style.--image-ratio]="ratio()"
+    (loaded)="onLoad($event)"
+    (failed)="failed.set(true)"
   />
 }
