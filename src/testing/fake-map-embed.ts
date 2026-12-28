@@ -1,4 +1,7 @@
-import { createEmptyRuntimeState } from '@litopiacommunity/bluemap-core';
+import {
+  createEmptyRuntimeState,
+  type ResolvedLivePlayerState,
+} from '@litopiacommunity/bluemap-core';
 import type {
   BluemapCamera,
   BluemapEmbedFactory,
@@ -17,7 +20,7 @@ export class FakeMapEmbed {
   mapId: string;
   isInteractive: boolean;
   isDestroyed = false;
-  drive = vi.fn(() => true);
+  drive = vi.fn<MapEmbed['drive']>(() => true);
   stopDrive = vi.fn(() => this.camera);
   flyTo = vi.fn(async (camera: Partial<BluemapCamera>) => {
     this.camera = { ...this.camera, ...camera };
@@ -27,17 +30,32 @@ export class FakeMapEmbed {
   });
   snapshot = vi.fn(async () => 'data:image/jpeg;base64,');
 
+  /** Where each marker is drawn, by its id. */
+  readonly markerPositions = new Map<string, BluemapCamera['position']>();
+  getMarkerPosition = vi.fn(
+    (id: string) => this.markerPositions.get(id) ?? null,
+  );
+
   readonly session = {
-    getSnapshot: () => ({
-      ...createEmptyRuntimeState(),
-      diagnostics: [],
-      map: { id: this.mapId, skyColor: SKY_COLOR },
-    }),
-    subscribe: () => () => undefined,
-    patchConfig: vi.fn(async () => undefined),
+    getSnapshot: () => {
+      const state = createEmptyRuntimeState();
+      return {
+        ...state,
+        diagnostics: [],
+        liveData: { ...state.liveData, players: this.players },
+        map: { id: this.mapId, skyColor: SKY_COLOR },
+      };
+    },
+    subscribe: (follow: Listener) => {
+      this.followers.add(follow);
+      return () => this.followers.delete(follow);
+    },
+    patchConfig: vi.fn<(patch: object) => Promise<void>>(async () => undefined),
   };
 
   private camera: BluemapCamera;
+  private players: ResolvedLivePlayerState[] = [];
+  private readonly followers = new Set<Listener>();
   private readonly listeners = new Map<string, Set<Listener>>();
 
   constructor(readonly options: MapEmbedOptions) {
@@ -58,6 +76,19 @@ export class FakeMapEmbed {
     event: object,
   ) {
     this.listeners.get(type)?.forEach((listener) => listener(event as never));
+  }
+
+  /** The server of the game has said who is there. */
+  showPlayers(players: ResolvedLivePlayerState[]) {
+    this.players = players;
+    const event = {
+      type: 'runtime.state.patch',
+      payload: {
+        patch: { liveData: { players } },
+        snapshot: this.session.getSnapshot(),
+      },
+    };
+    this.followers.forEach((follow) => follow(event as never));
   }
 
   getLiveCamera = () => this.camera;
