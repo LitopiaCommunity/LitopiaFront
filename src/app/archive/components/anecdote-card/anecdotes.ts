@@ -12,6 +12,34 @@ const MIN_COUNT = 5;
 const SAME_WEEK = 3;
 const DAY = 24 * 60 * 60 * 1000;
 
+/** Whether its summary is a small story, that can be told alone. */
+export function isAnecdote({ level, summary }: EventCard): boolean {
+  return (
+    level === LEVEL &&
+    !!summary &&
+    summary.length >= MIN_LENGTH &&
+    summary.length <= MAX_LENGTH
+  );
+}
+
+/** The small stories of this time of the year first: those that a page keeps when it cannot hold them all. */
+export function closestAnecdotes(
+  events: readonly EventCard[],
+  today: string,
+  count: number,
+): EventCard[] {
+  return events
+    .filter(isAnecdote)
+    .sort(
+      (a, b) =>
+        Number(!a.thumb) - Number(!b.thumb) ||
+        // Two of them can both be infinitely far
+        daysFrom(a, today) - daysFrom(b, today) ||
+        0,
+    )
+    .slice(0, count);
+}
+
 /**
  * The small stories of a season, that its great moments leave aside: an event told twice on a page would
  * be a repetition. Only those with a picture when there are enough of them. Empty when there are too few.
@@ -21,12 +49,7 @@ export function anecdotesOf(
   moments: readonly EventCard[],
 ): EventCard[] {
   const anecdotes = events.filter(
-    (event) =>
-      event.level === LEVEL &&
-      !!event.summary &&
-      event.summary.length >= MIN_LENGTH &&
-      event.summary.length <= MAX_LENGTH &&
-      !moments.includes(event),
+    (event) => isAnecdote(event) && !moments.includes(event),
   );
   const pictured = anecdotes.filter(({ thumb }) => thumb);
   const told = pictured.length < MIN_COUNT ? anecdotes : pictured;

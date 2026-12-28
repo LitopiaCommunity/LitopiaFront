@@ -1,4 +1,8 @@
-import { EventCard, FicheRef } from '../apis/archive-api';
+import { EventCard, FicheRef, SeasonPage } from '../apis/archive-api';
+import {
+  closestAnecdotes,
+  todayInFrance,
+} from './components/anecdote-card/anecdotes';
 import { eventRef, refTable } from './refs';
 
 /** The page of a group, or of a season. */
@@ -28,5 +32,33 @@ export function completed<View extends ViewWithEvents>(view: View): View {
         seasonName: refs.get(event.season)?.name ?? null,
       })),
     ],
+  };
+}
+
+/** The last priority whose summaries the page of a season writes. */
+const LAST_TOLD = 2;
+/** Enough small stories for a visitor who asks for another one several times. */
+const MAX_ANECDOTES = 24;
+
+/**
+ * For the page of the server only: the summaries that it does not write stay out of it. A season has up to
+ * 200 events, and the small ones only show theirs in a preview: its timeline then asks for them.
+ */
+export function withoutSmallSummaries(view: SeasonPage): SeasonPage {
+  const { highlights } = view.season;
+  const anecdotes = closestAnecdotes(
+    view.events,
+    todayInFrance(),
+    MAX_ANECDOTES,
+  );
+  return {
+    ...view,
+    events: view.events.map((event) =>
+      event.level <= LAST_TOLD ||
+      highlights.includes(event.id) ||
+      anecdotes.includes(event)
+        ? event
+        : { ...event, summary: null },
+    ),
   };
 }
