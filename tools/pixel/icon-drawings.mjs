@@ -487,4 +487,18 @@ cccccccccccccc
 ....CCCCcc....
 .....CCcc.....
 ......Cc......`,
+  // Four arrows that push the corners of the window
+  enlarge: `
+OOOOO..OOOOO
+OJJo....oJJO
+OJJJo..oJJJO
+OoJJJ..JJJoO
+O.oJJ..JJo.O
+............
+............
+O.oJJ..JJo.O
+OoJJJ..JJJoO
+OJJJo..oJJJO
+OJJo....oJJO
+OOOOO..OOOOO`,
 };
