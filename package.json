@@ -6,6 +6,7 @@
     "start": "ng serve",
     "build": "ng build",
     "images:generate": "node tools/generate-images.mjs",
+    "pixel:generate": "node tools/pixel/generate-pixel-art.mjs",
     "build:analyze": "ng build --configuration analyze --stats-json",
     "analyze:main": "node tools/analyze-stats.mjs main",
     "analyze:bundle": "npm run build:analyze && npm run analyze:main",
