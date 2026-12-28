@@ -101,24 +101,24 @@ export const FOX_GLASSES = 0.86;
 const EYES_BEHIND_GLASSES: PropModel = [
   ...moved(scaled(heartGlasses([]), FOX_GLASSES), [0, ON_ITS_NOSE, 4.8]),
   ...lit([
-    { at: [2.9, 4, 5.4], size: [1.6, 2, 0.6], colors: [DARK] },
-    { at: [2.5, 5.1, 5.7], size: [0.7, 0.7, 0.5], colors: [0xffffff] },
+    { at: [-2.9, 4, 5.4], size: [1.6, 2, 0.6], colors: [DARK] },
+    { at: [-3.3, 5.1, 5.7], size: [0.7, 0.7, 0.5], colors: [0xffffff] },
   ]),
 ];
 const OPEN_EYES_IN_GLASSES: PropModel = [
   ...EYES_BEHIND_GLASSES,
   ...lit([
-    { at: [-2.9, 4, 5.4], size: [1.6, 2, 0.6], colors: [DARK] },
-    { at: [-3.3, 5.1, 5.7], size: [0.7, 0.7, 0.5], colors: [0xffffff] },
+    { at: [2.9, 4, 5.4], size: [1.6, 2, 0.6], colors: [DARK] },
+    { at: [2.5, 5.1, 5.7], size: [0.7, 0.7, 0.5], colors: [0xffffff] },
   ]),
 ];
 /** The wink of the poster. */
 const WINKING_EYES: PropModel = [
   ...EYES_BEHIND_GLASSES,
   ...lit([
-    { at: [-2.9, 5, 5.4], size: [2, 0.8, 0.7], colors: [DARK] },
-    { at: [-4.2, 4.3, 5.4], size: [0.9, 0.9, 0.7], colors: [DARK] },
-    { at: [-1.6, 4.3, 5.4], size: [0.9, 0.9, 0.7], colors: [DARK] },
+    { at: [2.9, 5, 5.4], size: [2, 0.8, 0.7], colors: [DARK] },
+    { at: [1.6, 4.3, 5.4], size: [0.9, 0.9, 0.7], colors: [DARK] },
+    { at: [4.2, 4.3, 5.4], size: [0.9, 0.9, 0.7], colors: [DARK] },
   ]),
 ];
 

@@ -128,13 +128,15 @@ const PINK_DUST: ParticleKind = {
 const POSED = 0.12;
 const GLASSES_ON = 0.42;
 const BACKSTAGE = 0.78;
-const STEP = 0.2;
-const STEPS = 5;
+const STEP = 0.23;
+const STEPS = 4;
 const END_OF_CATWALK = BACKSTAGE + STEP * STEPS;
-const SPUN = 2.1;
+const SPUN = 2.02;
 const FOX_COMES = 2.55;
 const GLASSES_OFF = 2.82;
-const GLASSES_CAUGHT = 3.08;
+/** She holds them until then. */
+const GLASSES_THROWN = 2.9;
+const GLASSES_CAUGHT = 3.1;
 const TOGETHER = 3.16;
 const WINK = 3.5;
 const OVER = 4;
@@ -166,7 +168,7 @@ function catwalk(): Keyframe[] {
     const side = rank % 2 === 0 ? 1 : -1;
     const isDown = half % 2 === 1;
     const part = (half + 1) / (STEPS * 2);
-    const stride = isDown ? 0.72 : 0.15;
+    const stride = isDown ? 0.5 : 0.12;
     const sway = isDown ? 0.17 : 0.05;
     return {
       at: BACKSTAGE + ((half + 1) * STEP) / 2,
@@ -191,14 +193,27 @@ function catwalk(): Keyframe[] {
 const HERE: DrawnPose = { ...turned({}, 1), ...END };
 const at = (pose: DrawnPose): DrawnPose => ({ ...pose, ...HERE });
 
-/** A hand above the eyes: where is he, this top model? */
-const SEARCHING: DrawnPose = at({
-  rightArm: [-2.75, 0.4],
+/**
+ * A hand above the eyes: where is he, this top model? She looks aside, and the hand is the one behind her head:
+ * it goes past her forehead without hiding her face.
+ */
+const LOOKING_LEFT: DrawnPose = {
+  rightArm: [-2.45, 0.08],
   leftArm: [0.35, 0.75],
   rightLeg: [0, -0.16],
   leftLeg: [0, 0.16],
-  bend: 0.16,
-});
+  bend: 0.12,
+  head: [-0.05, 0, 0],
+};
+const ASIDE = 0.8;
+const SEARCHING_LEFT: DrawnPose = {
+  ...at(LOOKING_LEFT),
+  turn: 2 * Math.PI - ASIDE,
+};
+const SEARCHING_RIGHT: DrawnPose = {
+  ...at(mirrored(LOOKING_LEFT)),
+  turn: 2 * Math.PI + ASIDE,
+};
 const STARTLED: DrawnPose = at({
   rightArm: [-0.4, -1.5],
   leftArm: [-0.4, 1.5],
@@ -214,6 +229,16 @@ const TAKING_OFF: DrawnPose = at({
   leftLeg: [0, 0.2],
   head: [0.15, 0.35, 0],
   bend: 0.05,
+});
+/** Her hand is in front of her, still up: they leave from there. */
+const LETTING_GO: DrawnPose = at({
+  leftArm: [-1.7, 0.8],
+  rightArm: [0.5, -0.7],
+  rightLeg: [0.1, -0.22],
+  leftLeg: [-0.15, 0.2],
+  head: [0.1, 0.55, 0],
+  bend: 0.1,
+  lean: -0.05,
 });
 const THROWING: DrawnPose = at({
   leftArm: [-0.75, 1.3],
@@ -279,14 +304,15 @@ const FRAMES: Keyframe[] = [
   },
   { at: SPUN - 0.07, pose: at(MODEL_AGAIN), ease: 'snap' },
   { at: SPUN + 0.06, pose: at(MODEL_AGAIN) },
-  { at: 2.22, pose: { ...SEARCHING, head: [0, 0.55, 0] } },
-  { at: 2.32, pose: { ...SEARCHING, head: [0, 0.55, 0] } },
-  { at: 2.44, pose: { ...SEARCHING, head: [0, -0.75, 0] } },
-  { at: FOX_COMES + 0.03, pose: { ...SEARCHING, head: [0, -0.75, 0] } },
+  { at: 2.18, pose: SEARCHING_LEFT },
+  { at: 2.31, pose: SEARCHING_LEFT },
+  { at: 2.43, pose: SEARCHING_RIGHT },
+  { at: FOX_COMES + 0.04, pose: SEARCHING_RIGHT },
   { at: FOX_COMES + 0.12, pose: { ...STARTLED, y: 4 } },
   { at: GLASSES_OFF - 0.06, pose: TAKING_OFF, ease: 'drop' },
   { at: GLASSES_OFF, pose: TAKING_OFF },
-  { at: GLASSES_OFF + 0.1, pose: THROWING, ease: 'snap' },
+  { at: GLASSES_THROWN, pose: LETTING_GO, ease: 'drop' },
+  { at: GLASSES_THROWN + 0.09, pose: THROWING, ease: 'snap' },
   { at: GLASSES_CAUGHT, pose: THROWING },
   // The same pose at the same moment, twice
   { at: TOGETHER + 0.04, pose: at({ ...MODEL, y: 2 }), ease: 'snap' },
@@ -356,17 +382,33 @@ const WORN_GLASSES: PropTrack = {
   },
 };
 
+/** Turned back from her raised arm: they still look at the visitor. */
+const HELD_GLASSES: PropTrack = {
+  model: HEART_GLASSES,
+  on: 'left-hand',
+  placeAt: (seconds) => ({
+    x: 0,
+    y: -2,
+    z: 1.5,
+    roll: 1.9,
+    size: seconds >= GLASSES_OFF && seconds < GLASSES_THROWN ? HER_GLASSES : 0,
+  }),
+};
+
+/** Where her fist lets them go. */
+const THROWN_FROM = { x: 12, y: 23, z: 11 };
+
 const THROWN_GLASSES: PropTrack = {
   model: HEART_GLASSES,
   placeAt: (seconds) => {
-    const isFlying = seconds >= GLASSES_OFF && seconds < TOGETHER;
-    const part = progress(seconds, GLASSES_OFF, GLASSES_CAUGHT, 'linear');
+    const isFlying = seconds >= GLASSES_THROWN && seconds < TOGETHER;
+    const part = progress(seconds, GLASSES_THROWN, GLASSES_CAUGHT, 'linear');
     return {
-      x: mix(END.x + 1, FOX.x, part),
+      x: mix(THROWN_FROM.x, FOX.x, part),
       y:
-        mix(25.5, SITTING_FOX_EYES, part) +
-        arc(seconds, GLASSES_OFF, GLASSES_CAUGHT) * 9,
-      z: mix(END.z + 6, FOX.z + 5.2, part),
+        mix(THROWN_FROM.y, SITTING_FOX_EYES, part) +
+        arc(seconds, GLASSES_THROWN, GLASSES_CAUGHT) * 9,
+      z: mix(THROWN_FROM.z, FOX.z + 5.2, part),
       spin: -part * 2 * Math.PI,
       turn: FOX.turn * part,
       size: isFlying ? mix(HER_GLASSES, FOX_GLASSES, part) : 0,
@@ -418,6 +460,7 @@ export const STORY: CharacterStory = {
       ),
       ROLL,
       WORN_GLASSES,
+      HELD_GLASSES,
       THROWN_GLASSES,
       fox(SITTING_FOX, { from: FOX_COMES, to: TOGETHER }),
       fox(POSING_FOX, { from: TOGETHER, to: WINK }),
@@ -426,23 +469,23 @@ export const STORY: CharacterStory = {
     bursts: [
       { at: GLASSES_ON, kind: STARS, count: 4, from: [0, 31, -5], width: 12 },
       {
-        at: BACKSTAGE + 2 * STEP,
+        at: BACKSTAGE + STEP,
         kind: CAMERA_FLASH,
         count: 1,
         from: [20, 22, 0],
       },
       {
-        at: BACKSTAGE + 4 * STEP,
+        at: BACKSTAGE + 3 * STEP,
         kind: CAMERA_FLASH,
         count: 1,
         from: [-20, 27, 0],
       },
-      { at: 2.2, kind: WHERE_IS_HE, count: 1, from: [END.x, 38, 0] },
+      { at: 2.16, kind: WHERE_IS_HE, count: 1, from: [END.x, 38, 0] },
       {
         at: FOX_COMES,
         kind: PINK_DUST,
         count: 12,
-        from: [FOX.x, 1, FOX.z + 4],
+        from: [FOX.x, 4, FOX.z + 4],
         width: 12,
       },
       {
