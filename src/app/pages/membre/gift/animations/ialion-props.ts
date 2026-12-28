@@ -10,6 +10,8 @@ const BLOCK = 7;
 /** Greys close to each other: the statue must be one, not a chessboard. */
 const STONES = [0x8d8d92, 0x96969b, 0x87878c, 0x929297, 0x9b9b9f] as const;
 const DARK_STONES = [0x66666c, 0x6e6e74, 0x606066] as const;
+const ARM_STONE = STONES[4];
+/** The hand is lighter than the rest: it must be seen on his clothes. */
 const LIGHT_STONE = 0xb9b9bd;
 const VISOR = 0xd3202b;
 
@@ -47,12 +49,13 @@ export const STATUE: PropModel = [
 ];
 
 /**
- * Behind his neck, then a big hand on the shoulder that is the farthest from the statue: over there, no stone
+ * From its shoulder, behind his neck, then a big hand on the shoulder that is the farthest from the statue: over there, no stone
  * hides it. It stands on that shoulder.
  */
 export const FRIENDLY_ARM: PropModel = [
-  { at: [9, -1.4, -5.6], size: [24, 5, 4], colors: [LIGHT_STONE] },
-  { at: [0, 0, -0.6], size: [6, 3.6, 10], colors: [LIGHT_STONE] },
+  { at: [23, -4, -9], size: [8, 9, 9], colors: [ARM_STONE] },
+  { at: [9.5, -1.4, -5.6], size: [25, 5, 4], colors: [ARM_STONE] },
+  { at: [0, 0, -0.6], size: [6, 3.6, 10], colors: [ARM_STONE] },
   { at: [0, -2, 4.2], size: [6.2, 5.6, 3], colors: [LIGHT_STONE] },
   // Three fingers, a little apart
   { at: [-2.3, -4.6, 4.2], size: [1.7, 2.8, 2.7], colors: [LIGHT_STONE] },

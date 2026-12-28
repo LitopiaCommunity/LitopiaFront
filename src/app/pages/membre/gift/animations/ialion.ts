@@ -97,6 +97,15 @@ const HUGGED: DrawnPose = {
   head: [0.05, 0, 0],
 };
 
+/** A sigh, and his head falls to its side: friends, then. */
+const RESIGNED: DrawnPose = {
+  ...HUGGED,
+  rightArm: [-0.2, 0.05],
+  leftArm: [-0.2, -0.05],
+  head: [0.16, 0, -0.3],
+  bend: 0.16,
+};
+
 /** He slides to the side where it looks over his shoulder. */
 function hide(at: number, side: number): Keyframe[] {
   const there: DrawnPose = {
@@ -128,7 +137,7 @@ function statueAt(seconds: number): PropPlace {
     y: 3 * arc(seconds, 0.06, LANDED),
     // It looks for the culprit too, exactly as he does
     turn: STATUE_TURN + 0.6 * lookAround(seconds),
-    spin: -0.26 * peek + 0.15 * hug,
+    spin: -0.2 * peek + 0.15 * hug,
     size:
       sizeBetween(seconds, 0, GONE) *
       (1 - 0.07 * pulse(seconds, LANDED + 0.03, 0.09)),
@@ -194,7 +203,9 @@ export const STORY: CharacterStory = {
       },
       { at: 3.42, pose: { ...HUGGED, head: [0.25, -0.85, 0] } },
       { at: 3.54, pose: { ...HUGGED, head: [0.25, -0.85, 0] } },
-      { at: 3.66, pose: HUGGED, ease: 'snap' },
+      { at: 3.66, pose: { ...HUGGED, y: 1, head: [-0.15, 0, 0] } },
+      { at: 3.8, pose: RESIGNED, ease: 'drop' },
+      { at: 4.12, pose: RESIGNED },
       { at: SECONDS, pose: HUGGED },
     ],
     props: [
@@ -203,12 +214,16 @@ export const STORY: CharacterStory = {
         model: FRIENDLY_ARM,
         placeAt: (seconds) => {
           const above = 1 - progress(seconds, HUG - 0.14, HUG + 0.02, 'drop');
+          const size = sizeBetween(seconds, HUG - 0.2, GONE);
+          // Its shoulder stays on the statue, that shrinks down to its feet
+          const statue = sizeBetween(seconds, 0, GONE);
           return {
-            x: -11.5 + 8 * above,
-            y: 24.2 + 12 * above,
-            z: 5,
+            // From the outside: his face stays in sight
+            x: STATUE_PLACE.x + 6.5 * statue - 23 * size - 4 * above,
+            y: 24.2 * statue + 12 * above,
+            z: STATUE_PLACE.z + 8 * statue + 9 * size,
             roll: -0.7 * above,
-            size: sizeBetween(seconds, HUG - 0.2, 4.1),
+            size,
           };
         },
       },
@@ -216,9 +231,9 @@ export const STORY: CharacterStory = {
     bursts: [
       { at: 0.03, kind: 'dust', count: 14, from: [0, 2, -4], width: 34 },
       { at: LANDED, kind: 'dust', count: 14, from: [0, 1, -4], width: 34 },
-      { at: PEEKS[0], kind: 'sweat', count: 6, from: [7, 33, 3], width: 8 },
-      { at: PEEKS[1], kind: 'sweat', count: 6, from: [-7, 33, 3], width: 8 },
-      ...[-20, 11, 24].map((x, rank) => ({
+      { at: PEEKS[0], kind: 'sweat', count: 6, from: [20, 28, 6], width: 3 },
+      { at: PEEKS[1], kind: 'sweat', count: 6, from: [-20, 28, 6], width: 3 },
+      ...[-20, 0, 15].map((x, rank) => ({
         at: WHO + 0.06 + rank * 0.14,
         kind: QUESTION_MARKS,
         count: 1,
