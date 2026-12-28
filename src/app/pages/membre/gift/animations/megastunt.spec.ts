@@ -25,7 +25,7 @@ describe('L’idée de MegaStunt', () => {
     from: WORD_LANDS,
     until: DRAWS,
   });
-  // He only starts to jump once one has read it
+  // One has read it before he leaves the ground: the crouch counts, the word does not move
   itLeavesTimeToRead(STORY, { text: 'UTOPIA', from: GOLDEN, until: WINDS_UP });
   itHoldsItsKeyPoses(STORY, ['gives-up', 'idea', 'steps-back', 'utopia']);
 

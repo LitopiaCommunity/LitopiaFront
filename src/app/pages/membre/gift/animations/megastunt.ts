@@ -45,10 +45,9 @@ const SCRATCHED = 0.78;
 const STEP = 0.12;
 const TO_THE_LEFT = SCRATCHED + 3 * STEP;
 /** A finger on his chin, three times: a dot each time. */
-const TAPS = [0.16, 0.34, 0.52].map((after) => TO_THE_LEFT + after);
-const NO = TAPS[2] + 0.2;
-const SAID_NO = NO + 0.3;
-const TO_THE_RIGHT = SAID_NO + 3 * STEP;
+const TAPS = [0.14, 0.29, 0.44].map((after) => TO_THE_LEFT + after);
+const TURNS_BACK = TAPS[2] + 0.18;
+const TO_THE_RIGHT = TURNS_BACK + 3 * STEP;
 const TILTED = TO_THE_RIGHT + 0.14;
 const TILTED_BACK = TILTED + 0.24;
 const STILL = TILTED_BACK + 0.2;
@@ -66,7 +65,7 @@ const CHECKS = LANDED + 0.2;
 export const MERGES = CHECKS + 0.05;
 /** From the first letter to the last one, all the word is of gold. */
 export const GOLDEN = MERGES + 0.31;
-const AMAZED_AT = MERGES + 0.4;
+const AMAZED_AT = MERGES + 0.5;
 export const WINDS_UP = AMAZED_AT + 0.18;
 const LANDS = WINDS_UP + 0.5;
 const HOPS = LANDS + 0.12;
@@ -132,11 +131,14 @@ const FINGER_OFF: DrawnPose = {
   leftLeg: [-0.35, 0.14],
   head: [-0.5, 0.25, -0.44],
 };
-const saysNo = (side: number): DrawnPose => ({
+/** All his weight on the far foot, before he goes the other way. */
+const LEANING_LEFT: DrawnPose = {
   ...ON_THE_LEFT,
-  bend: 0.06,
-  head: [-0.1, side * 0.65, 0],
-});
+  x: -10,
+  turn: 0.05,
+  bend: -0.16,
+  head: [-0.3, 0.4, -0.2],
+};
 /** And with the head on the other side? */
 const HEAD_TILTED: DrawnPose = {
   ...ON_THE_RIGHT,
@@ -205,7 +207,7 @@ const READY: DrawnPose = {
 /** In the air, the arm as long as it can be: only the pencil reaches the foot of the letters. */
 const DRAWING_LEFT: DrawnPose = {
   x: -15.6,
-  y: 5,
+  y: 5.6,
   rightArm: [-3, -0.37],
   leftArm: [0.3, 1.2],
   rightLeg: [0.2, -0.1],
@@ -215,6 +217,7 @@ const DRAWING_LEFT: DrawnPose = {
 const DRAWING_RIGHT: DrawnPose = {
   ...DRAWING_LEFT,
   x: -10.8,
+  y: 4.9,
   rightArm: [-3, -0.13],
   leftArm: [0.1, 1.6],
   rightLeg: [-0.3, -0.2],
@@ -241,6 +244,13 @@ const AMAZED: DrawnPose = {
   leftLeg: [-0.1, 0.28],
   bend: -0.2,
   head: [-0.4, -0.35, 0],
+};
+/** His eyes have followed the light, up to the last letter. */
+const AMAZED_TO_THE_END: DrawnPose = {
+  ...AMAZED,
+  y: -0.3,
+  bend: -0.08,
+  head: [-0.42, 0.15, 0.1],
 };
 /** His two fists up. */
 const OVERJOYED: DrawnPose = {
@@ -311,6 +321,24 @@ function airborne(
 /** The pencil goes faster and faster, and the line with it. */
 const STROKE = 'drop';
 
+/** He goes over the top of his jump while he draws: he never hangs in the air. */
+function drawing(from: number, to: number): Keyframe[] {
+  const images = 8;
+  return Array.from({ length: images }, (_, rank) => {
+    const at = mix(from, to, (rank + 1) / images);
+    const pose = mixPoses(
+      complete(DRAWING_LEFT),
+      complete(DRAWING_RIGHT),
+      progress(at, from, to, STROKE),
+    );
+    return {
+      at,
+      pose: { ...pose, y: pose.y + arc(at, from, to) * 0.8 },
+      ease: 'linear',
+    };
+  });
+}
+
 const frames: Keyframe[] = [
   { at: 0, pose: {} },
   { at: 0.13, pose: { ...DISCOVERING, y: 2.2 }, ease: 'snap' },
@@ -322,14 +350,12 @@ const frames: Keyframe[] = [
   { at: SCRATCHED, pose: SCRATCHING },
   ...pace(SCRATCHED, 0, ON_THE_LEFT),
   ...TAPS.flatMap((tap): Keyframe[] => [
-    { at: tap - 0.08, pose: FINGER_OFF },
+    { at: tap - 0.07, pose: FINGER_OFF },
     { at: tap, pose: ON_THE_LEFT, ease: 'drop' },
   ]),
-  { at: NO, pose: { ...ON_THE_LEFT, bend: -0.12 } },
-  { at: NO + 0.1, pose: saysNo(-1) },
-  { at: NO + 0.2, pose: saysNo(1) },
-  { at: SAID_NO, pose: saysNo(-0.6) },
-  ...pace(SAID_NO, -9, ON_THE_RIGHT),
+  { at: TAPS[2] + 0.06, pose: ON_THE_LEFT },
+  { at: TURNS_BACK, pose: LEANING_LEFT },
+  ...pace(TURNS_BACK, -10, ON_THE_RIGHT),
   { at: TILTED, pose: HEAD_TILTED, ease: 'snap' },
   { at: TILTED + 0.1, pose: HEAD_TILTED },
   { at: TILTED_BACK, pose: HEAD_TILTED_BACK, ease: 'snap' },
@@ -342,13 +368,18 @@ const frames: Keyframe[] = [
   { at: RUNS + 0.2, pose: running(-9, -1), ease: 'linear' },
   { at: IS_READY, pose: READY, ease: 'snap' },
   { at: DRAWS, pose: DRAWING_LEFT, ease: 'snap' },
-  { at: DRAWN, pose: DRAWING_RIGHT, ease: STROKE },
+  ...drawing(DRAWS, DRAWN),
   { at: LANDED, pose: { ...CHECKING, x: -8, bend: 0.4 }, ease: 'drop' },
   { at: CHECKS, pose: CHECKING, ease: 'snap' },
   { at: MERGES, pose: CHECKING },
   { at: MERGES + 0.12, pose: { ...AMAZED, y: 2.5 }, ease: 'snap' },
-  { at: MERGES + 0.22, pose: AMAZED, ease: 'drop' },
-  { at: AMAZED_AT, pose: AMAZED },
+  {
+    at: MERGES + 0.22,
+    pose: { ...AMAZED, head: [-0.4, -0.2, 0] },
+    ease: 'drop',
+  },
+  { at: MERGES + 0.34, pose: AMAZED_TO_THE_END },
+  { at: AMAZED_AT, pose: { ...AMAZED, head: [-0.42, 0, 0] }, ease: 'snap' },
   { at: WINDS_UP, pose: COILED },
   ...airborne(
     { from: WINDS_UP, to: LANDS, height: 8 },
@@ -476,17 +507,16 @@ const TIMING: StoryTiming = {
     { name: 'word-falls', until: SEEN, hold: 0.2 },
     { name: 'scratches-his-head', until: SCRATCHED },
     { name: 'goes-left', until: TO_THE_LEFT },
-    { name: 'taps-his-chin', until: NO },
-    { name: 'says-no', until: SAID_NO },
+    { name: 'taps-his-chin', until: TURNS_BACK },
     { name: 'goes-right', until: TO_THE_RIGHT },
     { name: 'tilts-his-head', until: TILTED_BACK, hold: 0.1 },
-    { name: 'gives-up', until: STILL, hold: 0.4 },
-    { name: 'bulb-is-off', until: IDEA, hold: 0.12 },
+    { name: 'gives-up', until: STILL, hold: 0.32 },
+    { name: 'bulb-is-off', until: IDEA, hold: 0.2 },
     { name: 'idea', until: FOUND_IT, hold: 0.4 },
     { name: 'runs', until: IS_READY, hold: 0.1 },
     { name: 'draws-the-line', until: DRAWN },
     { name: 'steps-back', until: CHECKS, hold: 0.3 },
-    { name: 'utopia', until: AMAZED_AT, hold: 0.45 },
+    { name: 'utopia', until: AMAZED_AT, hold: 0.35 },
     { name: 'winds-up', until: WINDS_UP, hold: 0.1 },
     { name: 'spins', until: LANDS },
     { name: 'hops', until: LANDS_AGAIN },
@@ -512,7 +542,7 @@ export const STORY: CharacterStory = {
       ...letters,
       missingCubes,
       ...line,
-      ...threeDots(TAPS, SAID_NO),
+      ...threeDots(TAPS, TURNS_BACK + 2 * STEP),
       ...threeDots(
         [0, 0.08, 0.16].map((after) => TO_THE_RIGHT + after),
         STILL,
