@@ -23,10 +23,12 @@ import { canLoadMuch } from '../../archive/components/banner-image/wants-origina
 import { typeset } from '../../archive/french-text';
 import { Motion } from '../../motion/motion.service';
 import { OnScreen } from '../../motion/on-screen.service';
+import { PixelIconComponent } from '../../pixel/pixel-icon.component';
 // Only their types: their code comes with the engine
 import type { PlaceStageComponent } from '../engine/place-stage/place-stage.component';
 import type { PlaceScene } from '../engine/place-scene';
 import { FrameRateComponent } from '../frame-rate/frame-rate.component';
+import { GestureHintComponent } from '../gesture-hint/gesture-hint.component';
 import { isInWindow } from '../in-window';
 import { FreezableMap, LiveMap } from '../live-map';
 import { MapCatalogue } from '../map-catalogue';
@@ -69,7 +71,12 @@ const SNAPSHOT_TIME = 300;
 @Component({
   selector: 'app-place-map',
   exportAs: 'appPlaceMap',
-  imports: [ArchiveImageComponent, FrameRateComponent],
+  imports: [
+    ArchiveImageComponent,
+    FrameRateComponent,
+    GestureHintComponent,
+    PixelIconComponent,
+  ],
   templateUrl: './place-map.component.html',
   styleUrl: './place-map.component.scss',
   host: {
@@ -112,7 +119,7 @@ export class PlaceMapComponent implements FreezableMap {
   private readonly gesture = inject(VisitorGesture);
   private readonly onScreen = inject(OnScreen);
   private readonly zone = inject(NgZone);
-  private readonly element =
+  protected readonly element =
     inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly destroyRef = inject(DestroyRef);
   private readonly container = viewChild.required('stage', {
@@ -142,8 +149,6 @@ export class PlaceMapComponent implements FreezableMap {
   protected readonly stillPicture = signal<string | null>(null);
   protected readonly settings = inject(MapSettings);
   protected readonly typeset = typeset;
-  /** Decided once: the hint names the gestures of this device. */
-  protected readonly isTouch = signal(false);
 
   private readonly isLookedAt = signal(false);
   private readonly wantsAuto = signal(false);
@@ -348,7 +353,6 @@ export class PlaceMapComponent implements FreezableMap {
   }
 
   private prepare() {
-    this.isTouch.set(window.matchMedia('(pointer: coarse)').matches);
     this.destroyRef.onDestroy(
       this.onScreen.once(this.element, () =>
         this.canDraw.set(this.engine.isSupported()),

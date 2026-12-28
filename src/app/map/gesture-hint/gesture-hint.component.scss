@@ -1,0 +1,29 @@
+@use "src/app/archive/surfaces" as surfaces;
+
+:host {
+  display: block;
+}
+
+p {
+  @include surfaces.on-picture;
+
+  box-sizing: border-box;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0;
+  padding: 0.4rem 0.9rem;
+  background-color: surfaces.veil(75%);
+  font-size: 0.85rem;
+  text-wrap: pretty;
+}
+
+// The global rule on reduced motion makes it leave at once
+.leaving {
+  animation: fade var(--motion-slow) var(--motion-ease) forwards;
+}
+
+@keyframes fade {
+  to {
+    opacity: 0;
+  }
+}

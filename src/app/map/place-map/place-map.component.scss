@@ -131,6 +131,13 @@ button {
     }
   }
 
+  // The compass and the cross
+  &.icon {
+    justify-content: center;
+    width: 44px;
+    padding: 0 0 2px;
+  }
+
   &[aria-pressed="true"] {
     @include surfaces.held-down(
       color-mix(in srgb, var(--litopia-primary) 45%, #0a0e14)
@@ -140,6 +147,14 @@ button {
   &:focus-visible {
     outline: 3px solid var(--litopia-primary);
     outline-offset: 2px;
+  }
+}
+
+app-gesture-hint {
+  margin-top: 0.4rem;
+
+  &:empty {
+    display: none;
   }
 }
 
@@ -205,6 +220,12 @@ button {
       inset: 4rem max(1rem, 50% - 584px) calc(var(--ground-height, 0px) + 1rem)
         auto;
       width: min(30rem, 44vw);
+    }
+
+    // Once the map is there, its buttons are at the top, as everywhere else
+    &:is(.loading, .live) .controls {
+      flex-direction: column;
+      justify-content: space-between;
     }
 
     .messages {

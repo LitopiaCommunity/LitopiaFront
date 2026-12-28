@@ -74,7 +74,8 @@ En développement, les tailles viennent d'une archive locale, comme les têtes :
 `src/app/map/` montre les mondes des saisons passées avec le moteur BlueMap. Leurs tuiles viennent de `https://bluemap.litopia.fr/archive/`, qui n'accepte que litopia.fr et `http://localhost:4321` : en développement, `ng serve` et `local-archive` les relaient sous `/bluemap-archive/`. Avec le site construit, ajouter `MAP_ARCHIVE_URL=http://localhost:4341/bluemap-archive`.
 
 - `<app-place-map [views] [poster] [name]>` montre un lieu : son image, puis la 3D à la demande. `start="auto"` la lance seule sur un ordinateur, après un premier geste.
-- Avec `start="auto"` ou `"now"`, un lieu ne s'ouvre seul qu'une fois : après une panne ou « Revenir à l’image », il faut en choisir un autre, ou cliquer.
+- Avec `start="auto"` ou `"now"`, un lieu ne s'ouvre seul qu'une fois : après une panne ou « Revenir à l’image » (la croix), il faut en choisir un autre, ou cliquer.
+- La boussole donne la caméra au visiteur. `<app-gesture-hint>` lui dit alors les gestes, **à chaque fois**, et s'efface dès qu'il a bougé la carte ; rien n'est retenu d'une fois à l'autre.
 - Le moteur (1,3 Mo) n'est chargé qu'à la première carte ouverte. Une seule carte vit à la fois.
 - Le toit du Nether a trois affichages (`?toit=bati|plein|masque`), sur la même carte : seules ses tuiles détaillées changent de source (`engine/roof-sources.ts`), et la vue de loin reste celle de la carte sans le toit. « Constructions du toit » cache la roche d’après la liste de `engine/roof-textures.ts` ; une saison avec des mods peut y avoir la sienne.
 - `MAP_3D=off` (ou `false`, `0`, `no`) éteint toutes les cartes 3D : les images restent.

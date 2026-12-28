@@ -111,10 +111,11 @@ describe('PlaceMapComponent', () => {
 
   const map = (index = 0): HTMLElement =>
     fixture.nativeElement.querySelectorAll('app-place-map')[index];
+  /** What is written on it, or its name when it only has an icon. */
+  const labelOf = (button: HTMLElement) =>
+    button.textContent?.trim() || button.ariaLabel;
   const labels = (index = 0) =>
-    [...map(index).querySelectorAll('button')].map((button) =>
-      button.textContent?.trim(),
-    );
+    [...map(index).querySelectorAll('button')].map(labelOf);
   const stateIs = (state: string, index = 0) =>
     vi.waitFor(() => {
       fixture.detectChanges();
@@ -123,7 +124,7 @@ describe('PlaceMapComponent', () => {
 
   function click(label: string, index = 0) {
     [...map(index).querySelectorAll('button')]
-      .find((button) => button.textContent?.trim() === label)
+      .find((button) => labelOf(button) === label)
       ?.click();
     fixture.detectChanges();
   }
@@ -168,7 +169,7 @@ describe('PlaceMapComponent', () => {
     expect(embed.isInteractive).toBe(false);
     await vi.waitFor(() => expect(embed.drive).toHaveBeenCalledTimes(1));
 
-    click('Explorer');
+    click('Explorer la carte');
     await vi.waitFor(() => expect(embed.isInteractive).toBe(true));
     expect(embed.stopDrive).toHaveBeenCalled();
 
@@ -183,6 +184,66 @@ describe('PlaceMapComponent', () => {
     click('Revenir à l’image');
     expect(labels()).toEqual(['Voir en 3D']);
     await vi.waitFor(() => expect(embed.isDestroyed).toBe(true));
+  });
+
+  it('se commande par une boussole et une croix, à la même place que « Voir en 3D »', async () => {
+    await render();
+    const toggle = map().querySelector('button');
+    toggle?.focus();
+    await open();
+    expect(labels()).toEqual(['Explorer la carte', 'Revenir à l’image']);
+    // The keyboard does not lose its place
+    expect(document.activeElement).toBe(toggle);
+    const icons = [...map().querySelectorAll('button app-pixel-icon')];
+    expect(icons).toHaveLength(2);
+  });
+
+  it('dit les gestes à chaque exploration, jusqu’au premier déplacement', async () => {
+    const hint = (index = 0) =>
+      map(index).querySelector('app-gesture-hint')?.textContent?.trim() ?? '';
+    /** The fake engine draws nothing. */
+    const drag = (index = 0) => {
+      const canvas = document.createElement('canvas');
+      map(index).querySelector('.stage')?.append(canvas);
+      for (const [type, clientX] of [
+        ['pointerdown', 10],
+        ['pointermove', 60],
+      ] as const) {
+        canvas.dispatchEvent(
+          new PointerEvent(type, { clientX, bubbles: true }),
+        );
+      }
+      fixture.detectChanges();
+    };
+
+    await render();
+    await open();
+    expect(hint()).toBe('');
+    drag();
+
+    click('Explorer la carte');
+    expect(hint()).toContain('déplace la carte');
+    drag();
+    expect(hint()).toBe('');
+
+    // The camera given back, then taken again
+    click('Explorer la carte');
+    click('Explorer la carte');
+    expect(hint()).toContain('déplace la carte');
+    drag();
+
+    // Back to the picture, then in the map again
+    click('Revenir à l’image');
+    await open();
+    expect(hint()).toBe('');
+    click('Explorer la carte');
+    expect(hint()).toContain('déplace la carte');
+    drag();
+
+    // On another view
+    await open(1);
+    click('Explorer la carte', 1);
+    expect(hint(1)).toContain('déplace la carte');
   });
 
   it('ne laisse vivre qu’une carte sur un téléphone : l’autre garde une image', async () => {

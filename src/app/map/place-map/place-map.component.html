@@ -23,20 +23,30 @@
       @if (state() === "live") {
         <button
           type="button"
+          class="icon"
+          aria-label="Explorer la carte"
+          title="Explorer la carte"
           [attr.aria-pressed]="isExploring()"
           (click)="toggleExploring()"
         >
-          Explorer
+          <app-pixel-icon name="compass" />
         </button>
       }
       <button
         type="button"
         #toggleButton
-        [class.main]="!isOpen()"
-        [attr.aria-label]="isOpen() ? null : 'Voir en 3D : ' + typeset(name())"
+        [class]="isOpen() ? 'icon' : 'main'"
+        [title]="isOpen() ? 'Revenir à l’image' : ''"
+        [attr.aria-label]="
+          isOpen() ? 'Revenir à l’image' : 'Voir en 3D : ' + typeset(name())
+        "
         (click)="toggle()"
       >
-        {{ isOpen() ? "Revenir à l’image" : "Voir en 3D" }}
+        @if (isOpen()) {
+          <app-pixel-icon name="cross" />
+        } @else {
+          Voir en 3D
+        }
       </button>
     </div>
   }
@@ -60,21 +70,11 @@
               les constructions.
             </p>
           }
-          @if (isExploring()) {
-            <p>
-              @if (isTouch()) {
-                Un doigt déplace la carte, deux doigts la tournent et
-                l’approchent.
-              } @else {
-                Glisser ou presser les flèches déplace la carte, le clic droit
-                la tourne, la molette l’approche. Échap rend la caméra.
-              }
-            </p>
-          }
         }
       }
     </div>
     @if (state() === "live") {
+      <app-gesture-hint [isExploring]="isExploring()" [frame]="element" />
       <ng-content select="[mapNote]" />
     }
   </div>
