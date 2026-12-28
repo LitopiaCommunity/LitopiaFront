@@ -112,19 +112,24 @@ export function groupSentence(view: GroupPage): string {
   ]);
 }
 
+/** Of the events, only their number: a page can do without all their titles. */
+export type PlayerFacts = Omit<PlayerPage, 'events'> & {
+  events: readonly unknown[];
+};
+
 /** Whether the sentence of a player says more than his name. */
 export function hasPlayerFacts({
   player,
   events,
   built,
   groups,
-}: PlayerPage): boolean {
+}: PlayerFacts): boolean {
   return [player.seasons, events, built, groups].some(
     (known) => known.length > 0,
   );
 }
 
-export function playerSentence(view: PlayerPage): string {
+export function playerSentence(view: PlayerFacts): string {
   const { player } = view;
   const refs = refTable(view.refs);
   const seasons = namesOf(player.seasons, refs);

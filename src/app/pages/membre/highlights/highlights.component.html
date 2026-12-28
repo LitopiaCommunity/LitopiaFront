@@ -1,0 +1,11 @@
+<p>
+  {{ name() }} était là pour
+  <strong>{{ count() === 1 ? "un" : count() }}</strong>{{ after() }}
+</p>
+<!-- Only a drawing: the sentence says the same -->
+<div
+  class="blocks"
+  aria-hidden="true"
+  [style.--total]="total()"
+  [style.--count]="count()"
+></div>

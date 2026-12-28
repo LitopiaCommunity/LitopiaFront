@@ -69,20 +69,18 @@
         }
       </app-fiche-section>
     }
-    @if (fiche.moments.length > 0) {
+    @if (fiche.moments.length > 0 || fiche.highlightCount > 0) {
       <app-fiche-section plain anchor="moments" title="Temps forts">
-        @if (fiche.essentialCount > 0) {
-          <p class="essential">
-            Son nom apparaît dans
-            <strong>{{
-              fiche.essentialCount === 1
-                ? "un"
-                : formatNumber(fiche.essentialCount)
-            }}</strong>
-            des événements essentiels de l’archive.
-          </p>
+        @if (fiche.highlightCount > 0) {
+          <app-member-highlights
+            [name]="fiche.player.name"
+            [count]="fiche.highlightCount"
+            [total]="fiche.allHighlightCount"
+          />
         }
-        <app-moment-list [events]="fiche.moments" />
+        @if (fiche.moments.length > 0) {
+          <app-moment-list [events]="fiche.moments" />
+        }
         @if (fiche.hasLevels && fiche.essentialCount > fiche.moments.length) {
           <button type="button" class="essentials" (click)="showEssentials()">
             Voir les {{ fiche.essentialCount }} événements essentiels
@@ -95,21 +93,25 @@
         @if (fiche.hasLevels) {
           <app-level-switch
             sectionTool
-            [(level)]="level"
+            [level]="level()"
+            (levelChange)="chooseLevel($event)"
             [levelCounts]="fiche.levelCounts"
           />
         }
         <app-event-list
           compact
-          [events]="fiche.timeline"
+          [events]="chronology().events"
+          [missing]="chronology().missing"
+          [loading]="chronology().isLoading"
+          (wantMissing)="loadMissingEvents()"
           [level]="fiche.hasLevels ? level() : 'tout'"
           [max]="maxShown()"
         />
       </app-fiche-section>
     }
-    @if (fiche.circle.length > 0) {
-      <app-fiche-section anchor="cercle" title="Son cercle">
-        <app-member-circle [groups]="fiche.circle" />
+    @if (fiche.relations; as relations) {
+      <app-fiche-section anchor="cercle" title="Ses relations">
+        <app-relation-star [relations]="relations" />
       </app-fiche-section>
     }
     @if (fiche.groups.length > 0) {

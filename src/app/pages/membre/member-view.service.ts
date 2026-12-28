@@ -19,6 +19,17 @@ import {
   SiteProfileService,
 } from './site-profile.service';
 
+/** What the numbers of a page need of an event that it does not name. */
+export type EventTrace = Pick<
+  EventCard,
+  'season' | 'level' | 'date' | 'endDate' | 'datePrecision'
+>;
+
+/** All the events of a player leave their trace; `timeline` has the ones to read. */
+export type MemberPage = Omit<PlayerPage, 'events'> & {
+  events: readonly EventTrace[];
+};
+
 const MANY_EVENTS = 100;
 /** The small stories that such a player keeps: enough for the die to go on for a while. */
 const MAX_STORIES = 12;
@@ -26,7 +37,9 @@ const MAX_STORIES = 12;
 /** All that is known about a member: his fiche in the archive, and his profile on the site. */
 export interface MemberView {
   /** Without a fiche: made from his profile, with empty lists. */
-  page: PlayerPage;
+  page: MemberPage;
+  /** Without the minor events of a player who has hundreds of them: see loadEvents(). */
+  timeline: readonly EventCard[];
   hasFiche: boolean;
   /** As everyone can see it, without a candidature that still waits: see loadProfile(). */
   profile: SiteProfile | null;
@@ -56,6 +69,13 @@ export class MemberViewService {
     );
   }
 
+  /** All the events of a player, with those that his page left out. */
+  loadEvents(slug: string): Observable<readonly EventCard[]> {
+    return this.archive
+      .getPlayerPage(slug, 'body', false, freshRequest())
+      .pipe(map(({ events }) => events));
+  }
+
   /** The profile again. A logged member may also read a candidature that still waits. */
   loadProfile(
     { page, profile }: MemberView,
@@ -72,7 +92,8 @@ export class MemberViewService {
       map((profile) => ({ profile, isProfileDown: false })),
       catchError(() => of({ profile: null, isProfileDown: true })),
       map(({ profile, isProfileDown }) => ({
-        page: withoutUnusedFacts(page),
+        page: memberPage(page),
+        timeline: mainEvents(page.events),
         hasFiche: true,
         profile: profile && publicProfile(profile),
         isProfileDown,
@@ -91,6 +112,7 @@ export class MemberViewService {
         profile
           ? of({
               page: pageOfProfile(profile),
+              timeline: [],
               hasFiche: false,
               profile: publicProfile(profile),
               isProfileDown: false,
@@ -103,7 +125,10 @@ export class MemberViewService {
 }
 
 /** The names under which the site may know him, the most likely first. */
-function namesOf({ player, mcName }: PlayerPage): string[] {
+function namesOf({
+  player,
+  mcName,
+}: Pick<PlayerPage, 'player' | 'mcName'>): string[] {
   const names = [
     mcName ?? player.name,
     ...player.accounts.map((a) => a.mcName),
@@ -111,27 +136,37 @@ function namesOf({ player, mcName }: PlayerPage): string[] {
   return names.filter((name) => name !== null);
 }
 
-function accountsOf({ player }: PlayerPage): string[] {
+function accountsOf({ player }: Pick<PlayerPage, 'player'>): string[] {
   const accounts = [player.mcUuid, ...player.accounts.map((a) => a.mcUuid)];
   return accounts.filter((mcUuid) => mcUuid !== null);
 }
 
-/**
- * The page is sent with its view: what it does not show would only make it heavier. The minor events of
- * a player who has hundreds of them lose the few words that only their preview says, but for some stories.
- */
-function withoutUnusedFacts(page: PlayerPage): PlayerPage {
-  const isHeavy = page.events.length > MANY_EVENTS;
-  const stories = isHeavy ? someStories(page.events) : [];
+/** The page is sent with its view: what it does not show would only make it heavier. */
+function memberPage(page: PlayerPage): MemberPage {
   return {
     ...page,
     player: { ...page.player, stats: [] },
-    events: page.events.map((event) =>
-      isHeavy && !isShownAt('detaille', event) && !stories.includes(event)
-        ? { ...event, summary: null }
-        : event,
+    events: page.events.map(
+      ({ season, level, date, endDate, datePrecision }) => ({
+        season,
+        level,
+        date,
+        endDate,
+        datePrecision,
+      }),
     ),
   };
+}
+
+/** All of them, unless there are hundreds: then the important ones, and some stories. */
+function mainEvents(events: readonly EventCard[]): readonly EventCard[] {
+  if (events.length <= MANY_EVENTS) {
+    return events;
+  }
+  const stories = someStories(events);
+  return events.filter(
+    (event) => isShownAt('detaille', event) || stories.includes(event),
+  );
 }
 
 /** From the first years to the last ones. */
@@ -143,7 +178,7 @@ function someStories(events: readonly EventCard[]): EventCard[] {
   );
 }
 
-function pageOfProfile(profile: SiteProfile): PlayerPage {
+function pageOfProfile(profile: SiteProfile): MemberPage {
   const summary = candidatureSentence(profile);
   return {
     player: {

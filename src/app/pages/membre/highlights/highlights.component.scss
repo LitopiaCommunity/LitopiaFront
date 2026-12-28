@@ -1,0 +1,29 @@
+:host {
+  display: block;
+  margin-bottom: 1.25rem;
+}
+
+p {
+  margin: 0;
+  color: var(--litopia-text-soft);
+}
+
+strong {
+  color: var(--litopia-text);
+  font-weight: 600;
+}
+
+// A row of blocks: the gaps are cut out of two bars, the gold one over the other
+.blocks {
+  --block: calc(100% / var(--total));
+
+  height: 0.85rem;
+  margin-top: 0.6rem;
+  background: linear-gradient(var(--litopia-gold) 0 0) 0 0 /
+    calc(var(--block) * var(--count)) 100% no-repeat var(--litopia-outline);
+  mask: repeating-linear-gradient(
+    90deg,
+    #000 0 calc(var(--block) - 2px),
+    transparent calc(var(--block) - 2px) var(--block)
+  );
+}

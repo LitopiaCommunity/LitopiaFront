@@ -1,0 +1,22 @@
+@for (tie of ties(); track $index) {
+  <div>
+    <p class="kind">
+      <app-tie-icon [type]="tie.type" />
+      <strong>{{ labels[tie.type] }}</strong>
+      @if (doubtOf(tie.confidence); as doubt) {
+        <app-badge>{{ doubt }}</app-badge>
+      }
+      @if (tie.seasonNames.length > 0) {
+        <span class="seasons">{{ tie.seasonNames.join(" · ") }}</span>
+      }
+    </p>
+    @if (tie.note; as note) {
+      <p>
+        @if (tie.toldBy) {
+          <span class="told-by">Selon {{ tie.toldBy }}&nbsp;:</span>
+        }
+        {{ typeset(note) }}
+      </p>
+    }
+  </div>
+}

@@ -3,7 +3,6 @@ import {
   GroupPage,
   Media,
   PlacePage,
-  PlayerPage,
   SeasonPage,
   WorldPage,
 } from '../apis/archive-api';
@@ -18,6 +17,7 @@ import {
   eventSentence,
   groupSentence,
   placeSentence,
+  PlayerFacts,
   playerSentence,
   seasonSentence,
   worldSentence,
@@ -110,7 +110,7 @@ export function groupSeo(view: GroupPage): PageSeo {
   };
 }
 
-export function playerSeo(view: PlayerPage): PageSeo {
+export function playerSeo(view: PlayerFacts): PageSeo {
   const { player } = view;
   const image = player.mcUuid
     ? {

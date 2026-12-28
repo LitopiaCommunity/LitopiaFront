@@ -86,7 +86,10 @@ export function groupData(view: GroupPage, summary: PageSummary): object {
   });
 }
 
-export function playerData(view: PlayerPage, summary: PageSummary): object {
+export function playerData(
+  view: Omit<PlayerPage, 'events'>,
+  summary: PageSummary,
+): object {
   const { player } = view;
   const refs = refTable(view.refs);
   const trail = playerTrail(view);

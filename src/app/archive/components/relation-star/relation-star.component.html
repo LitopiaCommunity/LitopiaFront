@@ -1,0 +1,26 @@
+@let all = relations();
+@if (hasStar()) {
+  <app-star-graph [relations]="all" (showAll)="openList()" />
+  <details #details>
+    <summary>Lire ce qui les lie ({{ counted(linkCount(), "lien") }})</summary>
+    <app-related-players [people]="all.people" />
+  </details>
+} @else if (all.people.length > 0) {
+  <app-related-players [people]="all.people" />
+} @else {
+  <p>A partagé le plus d’événements avec :</p>
+  <ul>
+    @for (companion of all.companions; track companion.player.id) {
+      <li>
+        <app-player-head
+          [name]="companion.player.name"
+          [mcUuid]="companion.player.mcUuid"
+        />
+        <div>
+          <app-fiche-link class="stretched" [fiche]="companion.player" />
+          <span>{{ counted(companion.events, "événement") }}</span>
+        </div>
+      </li>
+    }
+  </ul>
+}

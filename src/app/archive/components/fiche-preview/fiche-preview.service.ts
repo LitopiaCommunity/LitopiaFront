@@ -8,7 +8,14 @@ import {
 import { ComponentPortal } from '@angular/cdk/portal';
 import { inject, Injectable, Injector } from '@angular/core';
 import { FicheRef } from '../../../apis/archive-api';
+import { Tie } from '../relation-star/relations';
 import { FichePreviewComponent, PREVIEW_ID } from './fiche-preview.component';
+
+/** What a preview shows. */
+interface PreviewContent {
+  fiche: FicheRef;
+  ties: readonly Tie[];
+}
 
 /** In milliseconds: a mouse that only passes over a link opens nothing. */
 const OPEN_DELAY = 300;
@@ -18,23 +25,39 @@ const CLOSE_DELAY = 150;
 const GAP = 6;
 const MARGIN = 8;
 
-/** Under the link if there is room, else above it. */
-const POSITIONS = (['start', 'end'] as const).flatMap((side) => [
+/** Under the link if there is room, else above it, else beside it: the card must not hide what it is about. */
+const POSITIONS = [
+  ...(['start', 'end'] as const).flatMap((side) => [
+    {
+      originX: side,
+      originY: 'bottom' as const,
+      overlayX: side,
+      overlayY: 'top' as const,
+      offsetY: GAP,
+    },
+    {
+      originX: side,
+      originY: 'top' as const,
+      overlayX: side,
+      overlayY: 'bottom' as const,
+      offsetY: -GAP,
+    },
+  ]),
   {
-    originX: side,
-    originY: 'bottom' as const,
-    overlayX: side,
-    overlayY: 'top' as const,
-    offsetY: GAP,
+    originX: 'end' as const,
+    originY: 'center' as const,
+    overlayX: 'start' as const,
+    overlayY: 'center' as const,
+    offsetX: GAP,
   },
   {
-    originX: side,
-    originY: 'top' as const,
-    overlayX: side,
-    overlayY: 'bottom' as const,
-    offsetY: -GAP,
+    originX: 'start' as const,
+    originY: 'center' as const,
+    overlayX: 'end' as const,
+    overlayY: 'center' as const,
+    offsetX: -GAP,
   },
-]);
+];
 
 /** Shows one preview at a time, beside its link. FichePreviewDirective says when. */
 @Injectable({ providedIn: 'root' })
@@ -49,13 +72,13 @@ export class FichePreviewService {
   private timer?: ReturnType<typeof setTimeout>;
 
   /** `pointer` is where the mouse is; without it, the link has the focus of the keyboard. */
-  openSoon(link: HTMLElement, fiche: FicheRef, pointer?: MouseEvent) {
+  openSoon(link: HTMLElement, content: PreviewContent, pointer?: MouseEvent) {
     clearTimeout(this.timer);
     this.nextLink = link;
     // The mouse comes back from the card to its link
     if (link !== this.link) {
       this.timer = setTimeout(
-        () => this.open(link, fiche, pointer),
+        () => this.open(link, content, pointer),
         OPEN_DELAY,
       );
     }
@@ -82,7 +105,11 @@ export class FichePreviewService {
     }
   }
 
-  private open(link: HTMLElement, fiche: FicheRef, pointer?: MouseEvent) {
+  private open(
+    link: HTMLElement,
+    { fiche, ties }: PreviewContent,
+    pointer?: MouseEvent,
+  ) {
     this.close();
     const overlay = createOverlayRef(this.injector, {
       positionStrategy: createFlexibleConnectedPositionStrategy(
@@ -99,6 +126,7 @@ export class FichePreviewService {
     });
     const card = overlay.attach(new ComponentPortal(FichePreviewComponent));
     card.setInput('fiche', fiche);
+    card.setInput('ties', ties);
     card.changeDetectorRef.detectChanges();
     overlay.updatePosition();
 

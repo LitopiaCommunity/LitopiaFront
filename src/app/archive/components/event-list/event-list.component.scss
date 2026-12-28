@@ -130,6 +130,11 @@ details a:not(:hover) {
   text-decoration: none;
 }
 
+.missing {
+  margin-top: 0.75rem;
+  color: var(--litopia-text-soft);
+}
+
 details .date {
   flex: 0 0 surfaces.$date-width;
 }

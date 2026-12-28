@@ -1,7 +1,8 @@
-import { EventCard, FicheRef, Player, SeasonId } from '../../apis/archive-api';
+import { FicheRef, Player, SeasonId } from '../../apis/archive-api';
 import { formatDate } from '../../archive/dates';
 import { formatNumber } from '../../archive/french-text';
 import { RefTable, refsOf } from '../../archive/refs';
+import { EventTrace } from './member-view.service';
 
 /** A season of a player, all his accounts together. */
 export interface PlayedSeasonRow {
@@ -17,7 +18,7 @@ export interface PlayedSeasonRow {
 export function playedSeasonRows(
   { seasons, playedSeasons }: Player,
   refs: RefTable,
-  events: readonly EventCard[],
+  events: readonly EventTrace[],
 ): PlayedSeasonRow[] {
   return refsOf(seasons, refs).map((season) => {
     const played = playedSeasons.filter((entry) => entry.season === season.id);
