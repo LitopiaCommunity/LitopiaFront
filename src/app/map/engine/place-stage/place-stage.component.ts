@@ -20,6 +20,7 @@ import {
 } from '@litopiacommunity/bluemap-angular';
 import type { ColorValue } from '@litopiacommunity/bluemap-core';
 import { Motion } from '../../../motion/motion.service';
+import { isInWindow } from '../../in-window';
 import { eyeOfCamera, flightOver, targetOf } from '../camera-path';
 import { listenToKeys } from '../map-keys';
 import type { PlaceScene } from '../place-scene';
@@ -63,6 +64,9 @@ export class PlaceStageComponent {
   readonly scene = input.required<PlaceScene>();
   /** The visitor holds the camera. Once he lets it go, it comes back to the place. */
   readonly isExploring = input(false);
+
+  /** Something hides the page: nothing is drawn until it goes. */
+  readonly isResting = input(false);
 
   /** There is something to see: the first tiles are there. Again after each change of map. */
   readonly shown = output<void>();
@@ -126,7 +130,7 @@ export class PlaceStageComponent {
 
   /** What is on the screen now; null when there is nothing to keep, or out of the window. */
   async snapshot(timeout: number): Promise<string | null> {
-    return this.isReady() && this.isInSight()
+    return this.isReady() && isInWindow(this.element) && !this.isResting()
       ? this.map().snapshot({ timeoutMs: timeout })
       : null;
   }
@@ -189,17 +193,12 @@ export class PlaceStageComponent {
     clearTimeout(this.stallTimer);
     this.stallTimer = setTimeout(() => {
       // Out of sight, the engine rests: it is not late
-      if (this.isInSight()) {
+      if (isInWindow(this.element) && !this.isResting()) {
         this.failed.emit();
       } else {
         this.waitForNews();
       }
     }, PATIENCE);
-  }
-
-  private isInSight(): boolean {
-    const { top, bottom } = this.element.getBoundingClientRect();
-    return !document.hidden && bottom > 0 && top < window.innerHeight;
   }
 
   private async moveTo(scene: PlaceScene, isExploring: boolean) {

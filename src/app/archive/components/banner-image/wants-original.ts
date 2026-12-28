@@ -16,7 +16,12 @@ export function injectWantsOriginal(): Signal<boolean> {
 
 /** In a browser only: a computer, whose visitor does not save his data. */
 export function canLoadMuch(): boolean {
-  return window.matchMedia(COMPUTER).matches && !savesData(navigator);
+  return isComputer() && !savesData(navigator);
+}
+
+/** In a browser only. */
+export function isComputer(): boolean {
+  return window.matchMedia(COMPUTER).matches;
 }
 
 /** Only some browsers tell it. */

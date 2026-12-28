@@ -84,6 +84,17 @@
   gap: 0.5rem;
 }
 
+// Several maps of a page can live without having been asked for: their buttons come with the mouse
+@media (hover: hover) and (pointer: fine) {
+  :host(.live:not(.banner, .exploring)) .tools {
+    transition: opacity var(--motion-fast);
+  }
+
+  :host(.live:not(.banner, .exploring, :hover, :focus-within)) .tools {
+    opacity: 0;
+  }
+}
+
 button {
   @include surfaces.pill-button;
 

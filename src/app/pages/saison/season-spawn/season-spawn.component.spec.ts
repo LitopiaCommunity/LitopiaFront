@@ -1,11 +1,14 @@
 import { HttpTestingController } from '@angular/common/http/testing';
+import { signal, WritableSignal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
 import { AppTestingModule } from '../../../../testing/app-testing.module';
 import { PLACES, SEASONS } from '../../../../testing/archive/views';
 import { PlacePage } from '../../../apis/archive-api';
 import { MapEngine } from '../../../map/map-engine';
 import { PlaceMapComponent } from '../../../map/place-map/place-map.component';
+import { VisitorGesture } from '../../../map/visitor-gesture';
 import { SeasonSpawnComponent } from './season-spawn.component';
 
 const spawn = SEASONS.rich.refs.find(({ id }) => id === SEASONS.rich.spawn)!;
@@ -13,15 +16,20 @@ const spawn = SEASONS.rich.refs.find(({ id }) => id === SEASONS.rich.spawn)!;
 describe('le spawn d’une saison', () => {
   let fixture: ComponentFixture<SeasonSpawnComponent>;
   let isSupported: boolean;
+  const hasMoved = signal(false);
 
   beforeEach(() => {
     isSupported = true;
+    hasMoved.set(false);
     TestBed.configureTestingModule({
       imports: [AppTestingModule],
       providers: [provideRouter([])],
     });
     vi.spyOn(TestBed.inject(MapEngine), 'isSupported').mockImplementation(
       () => isSupported,
+    );
+    vi.spyOn(TestBed.inject(VisitorGesture), 'hasHappened').mockImplementation(
+      () => hasMoved(),
     );
     vi.spyOn(PlaceMapComponent.prototype, 'open').mockResolvedValue();
     vi.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue({
@@ -62,6 +70,26 @@ describe('le spawn d’une saison', () => {
 
     expect(PlaceMapComponent.prototype.open).toHaveBeenCalled();
     expect(button()).toBeNull();
+  });
+
+  it('va la chercher de lui-même dès que la carte est attendue', async () => {
+    await render();
+    const map = fixture.debugElement.query(By.directive(PlaceMapComponent))
+      .componentInstance as PlaceMapComponent;
+    TestBed.inject(HttpTestingController).verify();
+
+    // What a computer tells once the picture is in the window
+    (map['wantsAuto'] as WritableSignal<boolean>).set(true);
+    (map['isLookedAt'] as WritableSignal<boolean>).set(true);
+    TestBed.tick();
+    TestBed.inject(HttpTestingController).verify();
+    hasMoved.set(true);
+    TestBed.tick();
+    askedPage().flush(null, { status: 503, statusText: 'Down' });
+    await settle();
+    // Only the button tries again
+    TestBed.inject(HttpTestingController).verify();
+    expect(button()!.disabled).toBe(false);
   });
 
   it('dit que la carte vient d’un autre monde', async () => {

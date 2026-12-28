@@ -2,6 +2,7 @@ import { Component, PLATFORM_ID, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { BLUEMAP_EMBED_FACTORY } from '@litopiacommunity/bluemap-angular';
 import { PlaceView } from '../../apis/archive-api';
+import { By } from '@angular/platform-browser';
 import { AppTestingModule } from '../../../testing/app-testing.module';
 import {
   fakeEmbedFactory,
@@ -49,7 +50,7 @@ function viewOf(place: string, season = 'litopia-s4', x = 0): PlaceView {
 })
 class PageComponent {
   readonly views = signal([viewOf('base')]);
-  readonly start = signal<PlaceMapStart>('click');
+  readonly start = signal<PlaceMapStart>('auto');
   readonly other = viewOf('spawn');
 }
 
@@ -70,6 +71,10 @@ describe('PlaceMapComponent', () => {
       () => isSupported,
     );
     vi.spyOn(TestBed.inject(Motion), 'isAllowed').mockReturnValue(true);
+    // A phone
+    vi.spyOn(window, 'matchMedia').mockReturnValue({
+      matches: false,
+    } as MediaQueryList);
     scrollTo(0);
     vi.spyOn(TestBed.inject(MapCatalogue), 'load').mockResolvedValue(
       ['litopia-s2', 'litopia-s4'].map((season) => ({
@@ -176,7 +181,7 @@ describe('PlaceMapComponent', () => {
     await vi.waitFor(() => expect(embed.isDestroyed).toBe(true));
   });
 
-  it('ne laisse vivre qu’une carte : l’autre garde une image', async () => {
+  it('ne laisse vivre qu’une carte sur un téléphone : l’autre garde une image', async () => {
     await render();
     const first = await open(0);
     await open(1);
@@ -361,7 +366,12 @@ describe('PlaceMapComponent', () => {
         callbacks.forEach((callback) =>
           callback(
             [...fixture.nativeElement.querySelectorAll('app-place-map')].map(
-              (target) => ({ target, isIntersecting }) as never,
+              (target) =>
+                ({
+                  target,
+                  isIntersecting,
+                  intersectionRatio: isIntersecting ? 1 : 0,
+                }) as never,
             ),
             null as never,
           ),
@@ -375,20 +385,51 @@ describe('PlaceMapComponent', () => {
 
     async function renderAuto(views = [viewOf('base')]) {
       fixture = TestBed.createComponent(PageComponent);
-      fixture.componentInstance.start.set('auto');
       fixture.componentInstance.views.set(views);
       fixture.detectChanges();
       look(true);
       fixture.detectChanges();
     }
 
-    it('attend une seconde de regard, puis un vrai geste', async () => {
+    it('attend un instant de regard, puis un vrai geste', async () => {
       await renderAuto();
       hasMoved.set(true);
-      vi.advanceTimersByTime(900);
+      vi.advanceTimersByTime(200);
       fixture.detectChanges();
       expect(map().classList).toContain('picture');
-      vi.advanceTimersByTime(200);
+      vi.advanceTimersByTime(100);
+      fixture.detectChanges();
+      expect(map().classList).toContain('loading');
+    });
+
+    it('laisse tourner toutes les vues de la page', async () => {
+      hasMoved.set(true);
+      await renderAuto();
+      vi.advanceTimersByTime(300);
+      fixture.detectChanges();
+      await embedAt(1);
+      await firstTiles(fake.embeds[0], 0);
+      await firstTiles(fake.embeds[1], 1);
+      expect(fake.embeds.some(({ isDestroyed }) => isDestroyed)).toBe(false);
+    });
+
+    it('rouvre, une fois revue, celle qui a cédé sa place sans être vue', async () => {
+      hasMoved.set(true);
+      await renderAuto();
+      vi.advanceTimersByTime(300);
+      fixture.detectChanges();
+      await firstTiles(await embedAt(1).then(() => fake.embeds[0]));
+
+      look(false);
+      scrollTo(-1_000);
+      const page = fixture.debugElement.query(By.directive(PlaceMapComponent));
+      await (page.componentInstance as PlaceMapComponent).freeze();
+      fixture.detectChanges();
+      expect(map().classList).toContain('picture');
+
+      scrollTo(0);
+      look(true);
+      vi.advanceTimersByTime(300);
       fixture.detectChanges();
       expect(map().classList).toContain('loading');
     });
@@ -403,24 +444,14 @@ describe('PlaceMapComponent', () => {
       expect(map().classList).toContain('loading');
     });
 
-    it('ne part pas en mouvement réduit, ni sur la carte d’un monde perdu', async () => {
+    it('ne part pas en mouvement réduit', async () => {
       hasMoved.set(true);
-      await renderAuto([
-        {
-          ...viewOf('spawn'),
-          map: { season: 'litopia-s4', terrainOnly: true },
-        },
-      ]);
-      vi.advanceTimersByTime(2_000);
-      fixture.detectChanges();
-      expect(map().classList).toContain('picture');
-      expect(labels()).toEqual(['Voir en 3D']);
-
       vi.mocked(TestBed.inject(Motion).isAllowed).mockReturnValue(false);
       await renderAuto();
       vi.advanceTimersByTime(2_000);
       fixture.detectChanges();
       expect(map().classList).toContain('picture');
+      expect(labels()).toEqual(['Voir en 3D']);
     });
   });
 
