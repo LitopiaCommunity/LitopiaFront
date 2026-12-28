@@ -1,6 +1,7 @@
 import { Component, computed, input } from '@angular/core';
 import { Media } from '../../../apis/archive-api';
 import { injectArchiveFile } from '../../archive-file';
+import { coveringSizes } from '../../archive-picture';
 import { ArchiveImageComponent } from '../archive-image/archive-image.component';
 import { injectGalleryOpener } from '../gallery/open-gallery';
 
@@ -17,13 +18,16 @@ export class CoverImageComponent {
   readonly name = input.required<string>();
 
   readonly index = input(0);
-  /** The width of this picture on the page: by default, the one of the column of facts of a fiche. */
+  /** The width of this frame on the page: by default, the one of the column of facts of a fiche. */
   readonly sizes = input('(max-width: 750px) 100vw, 320px');
 
   readonly images = computed(() =>
     this.media().filter(({ kind }) => kind === 'image'),
   );
   readonly cover = computed(() => this.images().at(this.index()));
+  protected readonly drawnSizes = computed(() =>
+    coveringSizes(this.cover() ?? { thumb: null }, this.sizes()),
+  );
 
   protected readonly archiveFile = injectArchiveFile();
   protected readonly open = injectGalleryOpener();

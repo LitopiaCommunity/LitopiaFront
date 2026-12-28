@@ -5,9 +5,12 @@ import {
 } from '../utils/picture-content-delivery/picture-source';
 import { injectArchiveFile } from './archive-file';
 
+/** From this shape on, an image is a strip: a panorama, a line of text. */
+const STRIP_RATIO = 3;
+
 /** The sizes that the archive makes of an image, since its version 0.12.0. */
 export interface ArchiveSizes {
-  /** « images/… », without width nor format. */
+  /** « images/… », without width nor format. It changes when the image is replaced. */
   readonly path: string;
   /** The size of the original. */
   readonly w: number;
@@ -34,13 +37,14 @@ export function injectArchivePicture(): (
 }
 
 /**
- * The thumbnail stays the spare file of the sizes, and the only file of an image that has none; the
- * original comes after it, because it can weigh several megabytes. Null when there is nothing to show.
+ * The thumbnail is the spare file of the sizes, and the only file of an image that has none. The original
+ * only serves without a thumbnail: it can weigh several megabytes. Null when there is nothing to show.
  */
 export function archivePicture(
   { picture, thumb, src }: ArchiveImage,
   archiveFile: (path: string) => string,
 ): PictureSource | null {
+  const file = thumb ?? src;
   const widths = picture?.widths.filter((width) => width <= picture.w) ?? [];
   if (picture && widths.length > 0) {
     return {
@@ -49,11 +53,10 @@ export function archivePicture(
       ),
       width: picture.w,
       height: picture.h,
-      spare: thumb && archiveFile(thumb),
+      spare: file ? archiveFile(file) : null,
     };
   }
 
-  const file = thumb ?? src;
   return file
     ? {
         src: archiveFile(file),
@@ -63,6 +66,19 @@ export function archivePicture(
         spare: null,
       }
     : null;
+}
+
+/**
+ * `sizes` for an image that fills a frame of an ordinary shape, `frameSizes` wide. A strip is enlarged a lot
+ * to fill its height, far wider than its frame: its largest file is needed, and is light.
+ */
+export function coveringSizes(
+  { picture }: ArchiveImage,
+  frameSizes: string,
+): string {
+  return picture && picture.w / picture.h > STRIP_RATIO
+    ? `${picture.w}px`
+    : frameSizes;
 }
 
 /** One of the sizes, for what cannot hold a <picture>: an SVG, a social network. */

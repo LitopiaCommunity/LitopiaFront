@@ -59,7 +59,7 @@ L'archive met jusqu'à une minute à démarrer. Sa première recherche de skins 
 
 ### Les tailles des images
 
-L'archive sert chaque image en plusieurs largeurs, en AVIF, WebP et JPEG (`/api/archive/images/<id>/<largeur>.<format>`, LitopiaArchive 0.12.0). Le navigateur prend la bonne.
+L'archive sert chaque image en plusieurs largeurs, en AVIF, WebP et JPEG (`/api/archive/images/<id>/<version>/<largeur>.<format>`, LitopiaArchive 0.12.0). Le navigateur prend la bonne.
 
 - `<app-archive-image [image]="fiche" sizes="320px" />` montre l'image d'une fiche, d'un média ou d'un événement. `sizes` est la largeur à laquelle elle est **dessinée** : une capture 16/9 qui remplit un cadre 4/3 l'est 1,33 fois plus large que lui.
 - `<app-picture-content-delivery>` est le `<picture>` lui-même : `name` pour une image du site, `[picture]` pour une autre (`injectArchivePicture()` pour l'archive).

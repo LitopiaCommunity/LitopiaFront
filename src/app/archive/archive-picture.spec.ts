@@ -6,6 +6,7 @@ import {
   ArchiveImage,
   archivePicture,
   ArchiveSizes,
+  coveringSizes,
   injectArchivePicture,
   sizePath,
 } from './archive-picture';
@@ -82,8 +83,11 @@ describe('archivePicture', () => {
     expect(describeImage({ picture: null, thumb: null })).toBeNull();
   });
 
-  it('ne prend pas l’original comme secours : il pèse trop', () => {
-    expect(describeImage({ ...IMAGE, thumb: null })!.spare).toBeNull();
+  it('ne prend l’original comme secours que s’il n’y a pas de vignette', () => {
+    expect(describeImage({ ...IMAGE, thumb: null })!.spare).toBe(
+      '/api/archive/medias/m1.png',
+    );
+    expect(describeImage({ picture: PICTURE, thumb: null })!.spare).toBeNull();
   });
 });
 
@@ -96,6 +100,18 @@ describe('injectArchivePicture', () => {
 
     expect(picture(media)!.src).toBe(`${basePath}/${media.thumb}`);
     expect(picture(null)).toBeNull();
+  });
+});
+
+describe('coveringSizes', () => {
+  it('prend la plus grande taille d’une image très allongée', () => {
+    const strip = { ...IMAGE, picture: { ...PICTURE, w: 1653, h: 124 } };
+    expect(coveringSizes(strip, '320px')).toBe('1653px');
+  });
+
+  it('garde la largeur du cadre pour les autres, ou sans taille connue', () => {
+    expect(coveringSizes(IMAGE, '320px')).toBe('320px');
+    expect(coveringSizes({ thumb: null }, '320px')).toBe('320px');
   });
 });
 
