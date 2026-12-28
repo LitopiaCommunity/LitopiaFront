@@ -25,12 +25,15 @@ import {
   playerFaceFile,
 } from '../../../archive/archive-file';
 import {
-  type CameraPose,
   eyeOfCamera,
   flightOver,
   toEngineCamera,
 } from '../../../map/engine/camera-path';
 import { FrameRateComponent } from '../../../map/frame-rate/frame-rate.component';
+import {
+  type LiveGroundHeight,
+  liveGroundOf,
+} from '../../../map/engine/ground';
 import { listenToKeys } from '../../../map/engine/map-keys';
 import { stageQuality } from '../../../map/engine/stage-quality';
 import { MapSettings } from '../../../map/map-settings';
@@ -48,13 +51,14 @@ import {
   routeMarkers,
   routeOfMarker,
 } from './markers';
-import { HiddenRoom, inFreeRoom } from './overview';
+import { HiddenRoom, inFreeRoom, MapRoom } from './overview';
 import {
   playerMarker,
   playerMarkerId,
   playerOfMarker,
   Pursuit,
 } from './player-markers';
+import { onGround, pathAlongWith, PLAYER_VIEW } from './player-pursuit';
 
 /** What the map is asked to show. A new object is a new wish, even for the same place. */
 export interface AtlasView {
@@ -109,11 +113,6 @@ const IMPORTANCE_OF_ROUTE = 10;
 
 /** In milliseconds, between two positions of the players. */
 const STEP_OF_PLAYERS = 1_000;
-/** How the camera looks at a player: from behind the trees, close enough to see what he builds. */
-const PLAYER_VIEW = { distance: 45, angle: 0.95, rotation: 0 };
-
-type Position = Pick<CameraPose, 'x' | 'y' | 'z'>;
-
 /** How bright the void is, next to the sky: the void of the maps is black. */
 const FAR_LIGHT = 0.4;
 
@@ -237,7 +236,11 @@ export class AtlasStageComponent {
     ),
     ...this.pins().map(pinMarker),
     ...this.players().map((player) =>
-      playerMarker(player, this.archiveFile(playerFaceFile(player.uuid))),
+      playerMarker(
+        player,
+        this.archiveFile(playerFaceFile(player.uuid)),
+        this.motion.isAllowed() ? STEP_OF_PLAYERS : undefined,
+      ),
     ),
   ]);
   private readonly importances = computed(
@@ -272,6 +275,24 @@ export class AtlasStageComponent {
   private readonly granted = signal<Pursuit | null>(null);
   /** The account of the player that the camera goes along with. */
   private readonly followed = signal<string | null>(null);
+  /** The camera is moving with him. False while he is in another dimension, or gone. */
+  private isAlongside = false;
+  /**
+   * The camera is where a player has led it, maybe high over the ground. The engine must not follow the ground
+   * meanwhile: it would put the camera back on it at once.
+   */
+  protected readonly isHeld = signal(false);
+  private groundAt: LiveGroundHeight | null = null;
+  /** Measured when it changes, not at each frame. */
+  private followingRoom: MapRoom = {
+    width: 0,
+    height: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+  };
+  /** The camera is being given back to the engine: a flight leaves after that. */
+  private landing = Promise.resolve();
   /** The visitor has moved the camera since the last player was asked for. */
   private isCameraTaken = false;
 
@@ -284,7 +305,14 @@ export class AtlasStageComponent {
 
   constructor() {
     moveMapFromPins(this.element);
+    // The window, or the map alone when it takes the whole screen of a phone
+    const resize =
+      typeof ResizeObserver === 'undefined'
+        ? null
+        : new ResizeObserver(() => this.keepInMiddle());
+    resize?.observe(this.element);
     inject(DestroyRef).onDestroy(() => {
+      resize?.disconnect();
       this.flight++;
       clearTimeout(this.stallTimer);
       clearTimeout(this.tilesTimer);
@@ -305,12 +333,20 @@ export class AtlasStageComponent {
       }
     });
     effect(() => {
-      const player = this.players().find(
-        ({ uuid }) => uuid === this.followed(),
-      );
-      if (player) {
-        untracked(() => this.goAlongWith(player.position));
+      const followed = this.followed();
+      const isThere = this.players().some(({ uuid }) => uuid === followed);
+      if (!isThere) {
+        // A map that starts again has nobody either, and has lost its drive
+        this.isAlongside = false;
+      } else if (followed && !this.isAlongside) {
+        // He was away, and is back
+        untracked(() => this.flyToPlayer(followed));
       }
+    });
+    effect(() => {
+      // The panels have made or taken room: he goes back to the middle of what is left
+      this.hidden();
+      untracked(() => this.keepInMiddle());
     });
     effect(() => {
       const loaded = this.map().tiles()?.loaded ?? 0;
@@ -334,7 +370,13 @@ export class AtlasStageComponent {
 
   protected takeCamera() {
     this.isCameraTaken = true;
-    this.followed.set(null);
+    this.stopFollowing();
+  }
+
+  private keepInMiddle() {
+    if (this.isAlongside) {
+      this.followingRoom = this.room();
+    }
   }
 
   protected onMapLoaded({ skyColor }: { skyColor: ColorValue }) {
@@ -501,13 +543,15 @@ export class AtlasStageComponent {
   }
 
   private follow(view: AtlasView) {
-    this.followed.set(null);
     if (this.opening().view !== view && this.opening().mapId === view.mapId) {
+      this.stopFollowing();
       if (view.camera) {
         void this.fly(view.camera);
       }
       return;
     }
+    // Another map has another ground
+    this.letGo();
     this.isShown = false;
     this.flight++;
     this.waitForTiles();
@@ -517,40 +561,79 @@ export class AtlasStageComponent {
   private flyToPlayer(uuid: string) {
     const player = this.players().find((other) => other.uuid === uuid);
     if (player) {
-      this.followed.set(null);
+      this.stopFollowing();
       this.isCameraTaken = false;
-      const arrival = this.fly(this.viewOver(player.position, PLAYER_VIEW));
+      const arrival = this.fly(
+        toEngineCamera(
+          inFreeRoom({ ...player.position, ...PLAYER_VIEW }, this.room()),
+        ),
+      );
       const { flight } = this;
       void arrival.then(() => {
         const isStillWanted = flight === this.flight && !this.isCameraTaken;
         if (isStillWanted && this.motion.isAllowed()) {
-          this.followed.set(uuid);
+          this.goAlongWith(uuid);
         }
       });
     }
   }
 
-  /** From the side and the distance that the visitor has chosen. */
-  private goAlongWith(position: Position) {
-    const live = this.map().getLiveCamera();
-    if (live && live.mode !== 'free') {
-      void this.map().flyTo(this.viewOver(position, live), {
-        durationMs: STEP_OF_PLAYERS,
+  /** One drive for as long as he is there: at each frame, it reads where his marker is. */
+  private goAlongWith(uuid: string) {
+    const map = this.map();
+    const start = map.getLiveCamera();
+    if (!start) {
+      return;
+    }
+    const markerId = playerMarkerId(uuid);
+    const { folder, followsGround } = this.view();
+    this.followingRoom = this.room();
+    this.groundAt = followsGround
+      ? liveGroundOf(folder, this.opening().mapId)
+      : null;
+    const path = pathAlongWith(
+      {
+        whereIsMarker: () => map.getMarkerPosition(markerId),
+        room: () => this.followingRoom,
+        groundAt: this.groundAt,
+      },
+      start,
+    );
+    this.followed.set(uuid);
+    this.isHeld.set(true);
+    this.isAlongside = map.drive((elapsed) => {
+      const camera = path(elapsed);
+      this.isAlongside = camera !== null;
+      return camera;
+    });
+  }
+
+  /** The picture does not move: the camera only looks at the ground again, for the engine to follow it. */
+  private stopFollowing() {
+    const { groundAt } = this;
+    this.letGo();
+    const camera = this.map().getLiveCamera();
+    if (camera && groundAt) {
+      this.landing = this.map().flyTo(onGround(camera, groundAt), {
+        durationMs: 0,
       });
     }
   }
 
-  private viewOver(
-    position: Position,
-    { distance, angle, rotation }: Omit<CameraPose, 'x' | 'y' | 'z'>,
-  ): BluemapCamera {
+  /** Only stops this drive: a long flight is one too, and must reach its place. */
+  private letGo() {
+    if (this.isAlongside) {
+      this.isAlongside = false;
+      this.map().stopDrive();
+    }
+    this.followed.set(null);
+    this.isHeld.set(false);
+    this.groundAt = null;
+  }
+
+  private room(): MapRoom {
     const { width, height } = this.element.getBoundingClientRect();
-    return toEngineCamera(
-      inFreeRoom(
-        { ...position, distance, angle, rotation },
-        { width, height, ...this.hidden() },
-      ),
-    );
+    return { width, height, ...this.hidden() };
   }
 
   private waitForTiles() {
@@ -569,6 +652,10 @@ export class AtlasStageComponent {
   private async fly(camera: BluemapCamera): Promise<void> {
     const flight = ++this.flight;
     const map = this.map();
+    await this.landing;
+    if (flight !== this.flight) {
+      return;
+    }
     const live = map.getLiveCamera();
     const isMoving = this.motion.isAllowed();
     if (!live || !isMoving || !isFar(live, camera)) {
@@ -586,8 +673,7 @@ export class AtlasStageComponent {
         // Out of the frame that is being drawn
         queueMicrotask(() => {
           if (flight === this.flight) {
-            void map.flyTo(camera, { durationMs: 0 });
-            arrive();
+            void map.flyTo(camera, { durationMs: 0 }).then(arrive);
           }
         });
         return null;

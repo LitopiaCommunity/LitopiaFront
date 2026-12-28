@@ -5,7 +5,7 @@
   [camera]="opening().camera"
   [flyDurationMs]="0"
   [interactive]="isMovable()"
-  [terrainFollowing]="view().followsGround"
+  [terrainFollowing]="view().followsGround && !isHeld()"
   [maxDistance]="farthest"
   [preset]="quality().preset"
   [maxPixelRatio]="quality().pixelRatio"

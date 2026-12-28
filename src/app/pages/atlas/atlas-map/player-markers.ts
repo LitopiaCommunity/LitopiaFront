@@ -9,8 +9,8 @@ export interface Pursuit {
 
 /** The ids of the markers of players: nothing else has a colon but the routes. */
 const PLAYER = 'joueur:';
-/** In blocks: the head of a player is that high above his feet. */
-const HEIGHT = 2;
+/** In blocks: the marker of a player is that high above his feet, over his head. */
+export const MARKER_HEIGHT = 2;
 
 export function playerMarkerId(uuid: string): string {
   return PLAYER + uuid;
@@ -23,15 +23,18 @@ export function playerOfMarker(markerId: string): string | null {
 
 /**
  * The face of a player over his place, with his name. The one of the engine would also show, at a wrong place,
- * those who are in another dimension.
+ * those who are in another dimension. From one position to the next, only `position` may change: the engine then
+ * moves the marker, in `moveDurationMs` if it is given; it would make another one for anything else.
  */
 export function playerMarker(
   { uuid, name, position }: ResolvedLivePlayerState,
   faceUrl: string,
+  moveDurationMs?: number,
 ): BluemapMarker {
   return {
     id: playerMarkerId(uuid),
-    position: { ...position, y: position.y + HEIGHT },
+    position: { ...position, y: position.y + MARKER_HEIGHT },
+    moveDurationMs,
     html:
       `<div class="atlas-player" aria-hidden="true">` +
       `<img src="${escapeHtml(faceUrl)}" alt="" width="32" height="32" />` +
