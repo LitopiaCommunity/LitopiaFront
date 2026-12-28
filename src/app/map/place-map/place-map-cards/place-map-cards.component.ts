@@ -25,7 +25,7 @@ interface PlaceMapCard {
   atlas: AtlasLink | null;
 }
 
-/** A few places that can be seen in 3D, on a click: one with its text beside it, two side by side, or one large and two small. */
+/** A few places seen in 3D: one with its text beside it, two side by side, or one large and two small. */
 @Component({
   selector: 'app-place-map-cards',
   imports: [

@@ -1,34 +1,180 @@
-<figure>
-  @if (item().kind === "video") {
-    <!-- The videos of the archive have no subtitles -->
-    <video [src]="src()" controls></video>
-  } @else {
-    <img [src]="src()" [alt]="item().caption ?? 'Image sans légende'" />
+<div class="glow" aria-hidden="true">
+  @for (glow of glows(); track glow.id) {
+    <img [src]="glow.src" alt="" referrerpolicy="no-referrer" />
   }
-  <figcaption aria-live="polite">
-    {{ item().caption }}
-    @if (date()) {
-      <span class="date">{{ date() }}</span>
+</div>
+
+<div class="stage" #stage>
+  <ul class="track" [style.--at]="position()" (transitionend)="settle($event)">
+    @for (slide of slides(); track slide.position + ":" + slide.index) {
+      <li
+        [class.current]="slide.isCurrent"
+        [style.--place]="slide.position"
+        [attr.aria-hidden]="!slide.isCurrent"
+        [attr.inert]="slide.isCurrent ? null : ''"
+      >
+        <div class="picture">
+          @if (slide.item.kind === "video") {
+            @if (slide.original; as video) {
+              <!-- The videos of the archive have no subtitles -->
+              <video
+                [src]="video"
+                controls
+                playsinline
+                preload="metadata"
+                (loadedmetadata)="onLoaded(slide.index)"
+              ></video>
+            }
+          } @else {
+            @if (slide.thumb; as thumb) {
+              <img
+                class="thumb"
+                [src]="thumb"
+                [alt]="typeset(slide.item.caption ?? 'Image sans légende')"
+                draggable="false"
+                referrerpolicy="no-referrer"
+                (appImageError)="onBroken(slide.item.thumb!)"
+              />
+            }
+            @if (slide.original; as original) {
+              <img
+                class="original"
+                [class.ready]="isReady(slide.index)"
+                [src]="original"
+                [alt]="
+                  slide.thumb
+                    ? ''
+                    : typeset(slide.item.caption ?? 'Image sans légende')
+                "
+                draggable="false"
+                decoding="async"
+                referrerpolicy="no-referrer"
+                (load)="onLoaded(slide.index)"
+                (appImageError)="onBroken(slide.item.src)"
+              />
+            }
+            @if (slide.isCurrent && !slide.thumb && !slide.original) {
+              <p class="missing">Image indisponible</p>
+            }
+          }
+        </div>
+      </li>
     }
-  </figcaption>
-</figure>
-<div class="actions">
+  </ul>
+</div>
+
+<div class="bar">
   @if (count > 1) {
-    <button type="button" aria-label="Image précédente" (click)="move(-1)">
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M15 5l-7 7 7 7" />
-      </svg>
-    </button>
-    <span>{{ index() + 1 }} / {{ count }}</span>
-    <button type="button" aria-label="Image suivante" (click)="move(1)">
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M9 5l7 7-7 7" />
-      </svg>
-    </button>
+    <p class="count">
+      {{ index() + 1 }}<span class="of"> / {{ count }}</span>
+    </p>
   }
-  <button type="button" aria-label="Fermer" mat-dialog-close>
-    <svg viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M6 6l12 12M18 6L6 18" />
-    </svg>
+  @if (isLoading()) {
+    <span class="loading" aria-hidden="true"><i></i><i></i><i></i></span>
+  }
+  <div class="tools">
+    @if (item().kind === "image") {
+      <button
+        type="button"
+        class="farther"
+        aria-label="Réduire"
+        title="Réduire (−)"
+        [attr.aria-disabled]="!isZoomed()"
+        (click)="zoomBy(1 / zoomStep)"
+      >
+        <app-viewer-icon name="farther" />
+      </button>
+      <button
+        type="button"
+        aria-label="Agrandir"
+        title="Agrandir (+, molette ou double clic)"
+        (click)="zoomBy(zoomStep)"
+      >
+        <app-viewer-icon name="closer" />
+      </button>
+    }
+    @if (canFullscreen) {
+      <button
+        type="button"
+        [attr.aria-label]="
+          isFullscreen() ? 'Quitter le plein écran' : 'Plein écran'
+        "
+        [title]="
+          isFullscreen() ? 'Quitter le plein écran (F)' : 'Plein écran (F)'
+        "
+        (click)="toggleFullscreen()"
+      >
+        <app-viewer-icon [name]="isFullscreen() ? 'smaller' : 'larger'" />
+      </button>
+    }
+    <button
+      type="button"
+      aria-label="Fermer"
+      title="Fermer (Échap)"
+      (click)="close()"
+    >
+      <app-viewer-icon name="close" />
+    </button>
+  </div>
+</div>
+
+@if (count > 1) {
+  <button
+    type="button"
+    class="side previous"
+    aria-label="Image précédente"
+    (click)="move(-1)"
+  >
+    <app-viewer-icon name="previous" />
   </button>
+  <button
+    type="button"
+    class="side next"
+    aria-label="Image suivante"
+    (click)="move(1)"
+  >
+    <app-viewer-icon name="previous" />
+  </button>
+}
+
+<div class="panel">
+  @if (hasCaptions) {
+    <div class="caption" aria-live="polite">
+      @for (shown of [item()]; track shown.id) {
+        <p>
+          {{ typeset(shown.caption ?? "") }}
+          @if (date(); as text) {
+            <span class="date">{{ text }}</span>
+          }
+        </p>
+      }
+    </div>
+  }
+  @if (count > 1) {
+    <div class="band" #band role="group" aria-label="Toutes les images">
+      @for (thumb of thumbs; track thumb.id) {
+        <!-- A single stop for the keyboard: the arrows do the rest -->
+        <button
+          type="button"
+          [tabindex]="$index === index() ? 0 : -1"
+          [attr.aria-current]="$index === index() ? 'true' : null"
+          [attr.aria-label]="'Image ' + ($index + 1) + ' : ' + thumb.label"
+          (click)="goTo($index)"
+        >
+          @if (thumb.src; as src) {
+            <img
+              [src]="src"
+              alt=""
+              loading="lazy"
+              decoding="async"
+              draggable="false"
+              referrerpolicy="no-referrer"
+            />
+          } @else {
+            <span aria-hidden="true">▶</span>
+          }
+        </button>
+      }
+    </div>
+  }
 </div>

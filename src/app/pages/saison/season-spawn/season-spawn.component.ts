@@ -1,11 +1,13 @@
 import {
   afterNextRender,
   Component,
+  effect,
   inject,
   Injector,
   input,
   linkedSignal,
   signal,
+  untracked,
   viewChild,
 } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
@@ -28,8 +30,8 @@ interface Spawn {
 }
 
 /**
- * The spawn of a season, in 3D on a click. The page of a season is already heavy: what the map needs is on the
- * page of the spawn, and only asked for then.
+ * The spawn of a season, in 3D: by itself on a computer, on a click elsewhere. The page of a season is already
+ * heavy: what the map needs is on the page of the spawn, and only asked for then.
  */
 @Component({
   selector: 'app-season-spawn',
@@ -50,12 +52,46 @@ export class SeasonSpawnComponent {
     computation: () => null,
   });
   readonly isLoading = signal(false);
-  readonly hasFailed = signal(false);
+  readonly hasFailed = linkedSignal({
+    source: this.spawn,
+    computation: () => false,
+  });
+  /** The visitor has pressed the button: the map no longer waits for anything else. */
+  protected readonly isAsked = linkedSignal({
+    source: this.spawn,
+    computation: () => false,
+  });
 
   protected readonly noViews: readonly PlaceView[] = [];
   protected readonly typeset = typeset;
 
-  protected async open() {
+  constructor() {
+    effect(() => {
+      const isWanted =
+        this.map().isSupported() &&
+        this.map().isAwaited() &&
+        !this.loaded() &&
+        !this.isLoading();
+      // After a failure, only the button tries again
+      if (isWanted && !this.hasFailed()) {
+        untracked(() => void this.load());
+      }
+    });
+  }
+
+  protected async ask() {
+    this.isAsked.set(true);
+    await this.load();
+    if (this.loaded()) {
+      // The button that had the focus is gone
+      afterNextRender(() => this.map().focus(), { injector: this.injector });
+    }
+  }
+
+  private async load() {
+    if (this.isLoading()) {
+      return;
+    }
     const spawn = this.spawn();
     this.isLoading.set(true);
     this.hasFailed.set(false);
@@ -70,11 +106,9 @@ export class SeasonSpawnComponent {
         this.loaded.set(
           view ? { views: [view], note: otherWorldNote(spawn, shown) } : null,
         );
-        // The button that had the focus is gone
-        afterNextRender(() => this.map().focus(), { injector: this.injector });
       }
     } catch {
-      this.hasFailed.set(true);
+      this.hasFailed.set(spawn === this.spawn());
     } finally {
       this.isLoading.set(false);
     }

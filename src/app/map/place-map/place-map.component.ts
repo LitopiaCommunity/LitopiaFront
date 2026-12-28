@@ -26,6 +26,7 @@ import { OnScreen } from '../../motion/on-screen.service';
 // Only their types: their code comes with the engine
 import type { PlaceStageComponent } from '../engine/place-stage/place-stage.component';
 import type { PlaceScene } from '../engine/place-scene';
+import { isInWindow } from '../in-window';
 import { FreezableMap, LiveMap } from '../live-map';
 import { MapCatalogue } from '../map-catalogue';
 import { LoadedMapEngine, MapEngine } from '../map-engine';
@@ -33,20 +34,22 @@ import { VisitorGesture } from '../visitor-gesture';
 
 /**
  * When the map opens:
- * - `click`: on the button only;
- * - `auto`: by itself too, for a computer that has seen the picture for a second and whose visitor has
- *   already moved. Never when he saves his data or asked for less motion;
- * - `now`: as soon as there is a place to show. For a page where the visitor has just chosen it.
+ * - `auto`: by itself on a computer, once the picture is in the window and its visitor has moved. Never when
+ *   he saves his data or asked for less motion. On a phone, on the button;
+ * - `now`: as soon as there is a place to show. For a page where the visitor has just chosen it;
+ * - `click`: on the button only.
  *
  * With `auto` and `now`, each place opens once: after a failure or « Revenir à l’image », the picture stays
  * until the page shows another place.
  */
-export type PlaceMapStart = 'click' | 'auto' | 'now';
+export type PlaceMapStart = 'auto' | 'now' | 'click';
 
 export type PlaceMapState = 'picture' | 'loading' | 'live' | 'failed';
 
-/** In milliseconds: someone looks at the picture, he does not only go past it. */
-const LOOKING_TIME = 1_000;
+/** In milliseconds: someone who scrolls past the picture to go farther does not open its map. */
+const LOOKING_TIME = 250;
+/** The part of the picture that has to be in the window. */
+const LOOKED_AT = 0.3;
 /** In milliseconds: what the next map waits for the still picture of this one. */
 const SNAPSHOT_TIME = 300;
 
@@ -94,7 +97,7 @@ export class PlaceMapComponent implements FreezableMap {
    * buttons beside that title.
    */
   readonly banner = input(false, { transform: booleanAttribute });
-  readonly start = input<PlaceMapStart>('click');
+  readonly start = input<PlaceMapStart>('auto');
   /** Tells how far to stand from a place that nobody has framed. */
   readonly type = input<PlaceType>('autre');
   /** Prefers the still view of the place, if it has one, to a camera that moves. */
@@ -141,6 +144,10 @@ export class PlaceMapComponent implements FreezableMap {
 
   private readonly isLookedAt = signal(false);
   private readonly wantsAuto = signal(false);
+  /** It opens by itself as soon as it has a place: the page can then go and get it. */
+  readonly isAwaited = computed(
+    () => this.wantsAuto() && this.isLookedAt() && this.gesture.hasHappened(),
+  );
   /** Whether this place was already opened: it does not open again by itself. */
   private hasStarted = false;
   /** Its last picture is being taken, then its map goes. */
@@ -192,8 +199,8 @@ export class PlaceMapComponent implements FreezableMap {
   }
 
   /**
-   * Another map opens: this one leaves the last thing it has shown. Out of the window, the engine draws
-   * nothing: the first picture then comes back.
+   * Another map takes its place: this one leaves the last thing it has shown. Out of the window, the engine
+   * draws nothing: the first picture then comes back, and the map too once it is seen again.
    */
   async freeze(): Promise<void> {
     const run = ++this.run;
@@ -203,7 +210,12 @@ export class PlaceMapComponent implements FreezableMap {
       this.remove();
       this.stillPicture.set(picture);
       this.currentState.set('picture');
+      this.hasStarted = this.isInSight();
     }
+  }
+
+  isInSight(): boolean {
+    return isInWindow(this.element);
   }
 
   /** Null when the map has not shown anything yet, or cannot tell in time. */
@@ -275,6 +287,7 @@ export class PlaceMapComponent implements FreezableMap {
       bindings: [
         inputBinding('scene', this.scene),
         inputBinding('isExploring', this.isExploring),
+        inputBinding('isResting', this.liveMap.isCovered),
         outputBinding('shown', () => {
           this.stillPicture.set(null);
           this.currentState.set('live');
@@ -317,21 +330,16 @@ export class PlaceMapComponent implements FreezableMap {
       case 'now':
         return true;
       case 'auto':
-        return (
-          this.wantsAuto() &&
-          !this.isTerrainOnly() &&
-          this.isLookedAt() &&
-          this.gesture.hasHappened()
-        );
+        return this.isAwaited();
       case 'click':
         return false;
     }
   }
 
   private startByItself() {
-    // Two views of the same page do not take the map from each other
-    const isFree = this.start() === 'now' || !this.liveMap.isTaken;
-    if (!this.hasStarted && isFree) {
+    // By themselves, the views of a page do not take the map from each other
+    const hasRoom = this.start() === 'now' || this.liveMap.hasRoom();
+    if (!this.hasStarted && hasRoom) {
       void this.open();
     }
   }
@@ -359,13 +367,13 @@ export class PlaceMapComponent implements FreezableMap {
     const observer = new IntersectionObserver(
       (entries) => {
         clearTimeout(timer);
-        if (entries.at(-1)?.isIntersecting) {
+        if ((entries.at(-1)?.intersectionRatio ?? 0) >= LOOKED_AT) {
           timer = setTimeout(() => this.isLookedAt.set(true), LOOKING_TIME);
         } else {
           this.isLookedAt.set(false);
         }
       },
-      { threshold: 0.5 },
+      { threshold: LOOKED_AT },
     );
     this.zone.runOutsideAngular(() => observer.observe(this.element));
     this.destroyRef.onDestroy(() => {
