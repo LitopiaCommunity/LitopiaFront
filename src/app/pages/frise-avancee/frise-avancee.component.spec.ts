@@ -121,6 +121,25 @@ describe('la frise avancée', () => {
     expect(query()['fiche']).toBeUndefined();
   });
 
+  it('ne montre pas en grand l’image d’un écran', async () => {
+    const { harness, page } = await render();
+    const { thumb } = timeline.events.find(({ id }) => id === 'j03')!;
+    page.querySelector<HTMLElement>('[data-event="j03"]')!.click();
+    await settle(harness);
+    expect(page.querySelector('app-timeline-sheet .opening')).not.toBeNull();
+
+    const [image] = EVENTS.rich.media;
+    const media = [{ ...image, thumb, tags: ['site-web'] }];
+    asked('/v1/pages/events/').forEach((one) =>
+      one.flush({ ...EVENTS.rich, media }),
+    );
+    await settle(harness);
+    expect(page.querySelector('app-timeline-sheet .opening')).toBeNull();
+    expect(
+      page.querySelectorAll('app-timeline-sheet app-screen-shelf li').length,
+    ).toBe(1);
+  });
+
   it('va d’un moment essentiel à l’autre avec les flèches', async () => {
     const { harness, page } = await render('?fiche=j03');
     const first = text(page, 'app-timeline-sheet h2');

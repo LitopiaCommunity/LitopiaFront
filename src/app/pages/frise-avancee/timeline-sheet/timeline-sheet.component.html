@@ -24,7 +24,7 @@
 </div>
 
 <div class="scroller" #scroller>
-  @if (head().thumb; as thumb) {
+  @if (opening(); as thumb) {
     <app-archive-image
       class="opening"
       [path]="thumb"
@@ -142,7 +142,7 @@
           }
         </ul>
       }
-      @if (more.media.length > 1) {
+      @if (more.media.length > (opening() ? 1 : 0)) {
         <h3 class="pictures">Images</h3>
         <app-gallery [media]="more.media" />
       }

@@ -33,6 +33,7 @@ import { counted, typeset } from '../../../archive/french-text';
 import { placeType } from '../../../archive/labels';
 import { RecentViews } from '../../../archive/recent-views.service';
 import { refsOf, refTable } from '../../../archive/refs';
+import { isFromScreen } from '../../../archive/screen-pictures';
 import { SEASON_COLORS } from '../../../archive/season-colors';
 import { otherPlayersOf, playersOf } from '../../evenement/event-view';
 import { LinkTable } from '../timeline-choice';
@@ -158,6 +159,14 @@ export class TimelineSheetComponent {
   protected readonly details = computed(() =>
     this.page.hasValue() ? detailsOf(this.page.value()) : null,
   );
+  /** The large picture at the top. One of a screen stays small, among those of the gallery. */
+  protected readonly opening = computed(() => {
+    const { thumb } = this.head();
+    const media = this.details()?.media ?? [];
+    return media.some((item) => item.thumb === thumb && isFromScreen(item))
+      ? null
+      : thumb;
+  });
   /** Another story on the same subject, that the timeline knows. */
   protected readonly thread = computed(() =>
     (this.details()?.subjects ?? []).flatMap((id) => {
