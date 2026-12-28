@@ -127,6 +127,14 @@
   left: calc(0.75rem + var(--hidden-left, 0px));
   pointer-events: none;
 
+  // Three choices of one setting: closer to each other than to the other buttons
+  .roof {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.3rem;
+  }
+
   // The finished one is lost
   p {
     @include surfaces.on-picture;
@@ -159,6 +167,22 @@
     &:focus-visible {
       outline: 3px solid var(--litopia-primary);
       outline-offset: 2px;
+    }
+  }
+}
+
+// On a phone, four buttons would hide the map: they share two lines
+@media (max-width: 600px) {
+  .tools {
+    gap: 0.5rem;
+
+    button {
+      padding: 0 0.5rem 2px;
+      font-size: 0.8rem;
+    }
+
+    .roof {
+      display: contents;
     }
   }
 }

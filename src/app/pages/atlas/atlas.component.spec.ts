@@ -174,6 +174,76 @@ describe('l’Atlas', () => {
     expect((await openMap()).mapId).toBe('litopia_s4_nether_complet');
   });
 
+  describe('avec les constructions du toit', () => {
+    beforeEach(() => {
+      vi.mocked(TestBed.inject(MapCatalogue).load).mockResolvedValue(
+        MAPS.map((map) => ({
+          ...map,
+          roof: map.roof && {
+            ...map.roof,
+            built: 'litopia_s4_nether_bati',
+            isBuiltReady: true,
+          },
+        })),
+      );
+    });
+
+    const pressed = () =>
+      [...page.querySelectorAll('.roof button')]
+        .filter((found) => found.getAttribute('aria-pressed') === 'true')
+        .map(({ textContent }) => textContent?.trim());
+
+    it('les montre d’abord, et laisse trois choix', async () => {
+      await render('/carte/s4?dimension=nether');
+      const embed = await openMap();
+      expect(embed.mapId).toBe('litopia_s4_nether_bati');
+      expect(
+        [...page.querySelectorAll('.roof button')].map(({ textContent }) =>
+          textContent?.trim(),
+        ),
+      ).toEqual(['Constructions du toit', 'Toit entier', 'Sans le toit']);
+      expect(pressed()).toEqual(['Constructions du toit']);
+
+      for (const [label, roof, mapId] of [
+        ['Sans le toit', 'masque', 'litopia_s4_nether'],
+        ['Toit entier', 'plein', 'litopia_s4_nether_complet'],
+        ['Constructions du toit', 'bati', 'litopia_s4_nether_bati'],
+      ]) {
+        button(label, '.roof').click();
+        await vi.waitFor(() => {
+          harness.detectChanges();
+          expect(embed.mapId).toBe(mapId);
+        });
+        embed.emit('idle', { loaded: 12, failed: 0, pending: 0 });
+        harness.detectChanges();
+        expect(address()).toBe(`/carte/s4?dimension=nether&toit=${roof}`);
+        expect(pressed()).toEqual([label]);
+      }
+    });
+
+    it('garde la caméra du visiteur quand il change le toit autour d’un lieu', async () => {
+      await render('/carte/s4?lieu=s4-hub-du-nether');
+      const embed = await openMap();
+      const camera = {
+        mode: 'perspective',
+        position: { x: 12, y: 100, z: 34 },
+        distance: 77,
+        angle: 0.5,
+        rotation: 1,
+      } as const;
+      await embed.flyTo(camera);
+      button('Sans le toit').click();
+      await vi.waitFor(() => {
+        harness.detectChanges();
+        expect(embed.mapId).toBe('litopia_s4_nether');
+      });
+      expect(embed.getLiveCamera()).toEqual(camera);
+      expect(embed.setMap.mock.lastCall).toContainEqual(
+        expect.objectContaining({ camera }),
+      );
+    });
+  });
+
   it('cherche dans toutes les dimensions, et masque un type', async () => {
     await render('/carte/s4');
     const input = page.querySelector<HTMLInputElement>(

@@ -60,7 +60,8 @@ export async function findScene(
   if (framing) {
     return sceneAt(framing, pathOf(framing));
   }
-  if (mapId !== archiveMap.id) {
+  if (mapId === archiveMap.roof?.full) {
+    // Dug in the rock. Without it, the place shows from outside like any other
     return sceneAt(indoorPose(coord), null);
   }
   const pose = await defaultPose(

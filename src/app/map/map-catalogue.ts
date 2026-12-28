@@ -17,8 +17,22 @@ export interface ArchiveMap {
   season: string;
   /** Besides those of the game, « nether_complet »: the Nether with its roof. */
   dimension: string;
-  /** The slice of blocks that this map leaves out, to see inside the Nether, and the map that keeps it. */
-  roof: { full: string; minY: number; maxY: number } | null;
+  roof: MapRoof | null;
+}
+
+/** The slice of blocks that a map leaves out, to see inside the Nether, and the maps that keep it. */
+export interface MapRoof {
+  minY: number;
+  maxY: number;
+  /** With all its blocks. Null: not published. */
+  full: string | null;
+  /** Only what the players built in it, without the rock. */
+  built?: string | null;
+  /**
+   * Whether `built` has tiles of its own. Its address always answers: without them, the server gives the
+   * tiles of the usual map, and nothing in the answer tells it.
+   */
+  isBuiltReady?: boolean;
 }
 
 /** Where maps come from: the archive of the past seasons, or the server that is open now. */
@@ -72,20 +86,53 @@ export function findMap(
   );
 }
 
+/** What can be shown of the roof on this map, in the order of the buttons. Empty: it has no roof. */
+export function roofChoices({ roof }: ArchiveMap): NetherRoof[] {
+  if (!roof) {
+    return [];
+  }
+  return [
+    ...(builtMapOf(roof) ? (['bati'] as const) : []),
+    ...(roof.full ? (['plein'] as const) : []),
+    'masque',
+  ];
+}
+
+/** What a map of the Nether shows of its roof. Null for a map without a roof. */
+export function roofShownBy(
+  { id, roof }: ArchiveMap,
+  mapId: string,
+): NetherRoof | null {
+  if (!roof) {
+    return null;
+  }
+  if (mapId === roof.full) {
+    return 'plein';
+  }
+  return mapId !== id && mapId === roof.built ? 'bati' : 'masque';
+}
+
 /**
- * The map where a place can be seen. The usual map of the Nether is cut under its roof: a place in the
- * roof is only on the full map. `wanted` is the choice made for the camera of the place; « bati » (only
- * what was built in the roof) is not published, so the height decides.
+ * The map where a place can be seen. The usual map of the Nether is cut under its roof. `wanted` is the
+ * choice of the visitor, or the one made for the camera of the place. Without any, or when its map is not
+ * published: what was built in the roof, without its rock; failing that, the height decides, because a place
+ * in the roof is then only on the full map.
  */
 export function mapIdAt(
-  map: ArchiveMap,
+  { id, roof }: ArchiveMap,
   y: number | null,
   wanted?: NetherRoof,
 ): string {
-  const { roof } = map;
   if (!roof || wanted === 'masque') {
-    return map.id;
+    return id;
+  }
+  if (wanted === 'plein' && roof.full) {
+    return roof.full;
   }
   const isInRoof = y !== null && y >= roof.minY && y <= roof.maxY;
-  return isInRoof || wanted === 'plein' ? roof.full : map.id;
+  return builtMapOf(roof) ?? (isInRoof ? roof.full : null) ?? id;
+}
+
+function builtMapOf(roof: MapRoof): string | null {
+  return roof.isBuiltReady ? (roof.built ?? null) : null;
 }

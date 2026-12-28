@@ -47,15 +47,19 @@
       <p>Le monde d’avant les constructions</p>
     }
     <button type="button" (click)="showAll()">Vue d’ensemble</button>
-    @if (hasRoof()) {
-      <button
-        type="button"
-        [attr.aria-pressed]="isRoofShown()"
-        title="Les blocs du plafond, où passent beaucoup de chemins et de bases"
-        (click)="roofChosen.emit(isRoofShown() ? 'masque' : 'plein')"
-      >
-        Toit du Nether
-      </button>
+    @if (roofButtons().length > 0) {
+      <div class="roof" role="group" aria-label="Toit du Nether">
+        @for (button of roofButtons(); track button.roof) {
+          <button
+            type="button"
+            [attr.aria-pressed]="button.isShown"
+            [title]="button.title"
+            (click)="roofChosen.emit(button.roof)"
+          >
+            {{ button.label }}
+          </button>
+        }
+      </div>
     }
   </div>
 }
