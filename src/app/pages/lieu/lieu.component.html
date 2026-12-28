@@ -1,6 +1,7 @@
 @if (fiche(); as fiche) {
   <app-fiche-layout
-    [banner]="fiche.isOpeningLarge ? fiche.media : undefined"
+    [class.on-map]="fiche.sights.length > 0"
+    [banner]="fiche.banner"
     [title]="fiche.place.name"
     [kicker]="fiche.type"
     tone="place"
@@ -9,6 +10,21 @@
     [sentence]="fiche.sentence"
     [season]="fiche.place.season"
   >
+    <!-- Not marked inside the @if: even false, it would take the place of the picture of the layout -->
+    <ng-container ngProjectAs="[ficheBanner]">
+      @if (fiche.sights.length > 0) {
+        <app-place-opening
+          [name]="fiche.place.name"
+          [type]="fiche.place.type"
+          [sights]="fiche.sights"
+          [media]="fiche.media"
+          [isLarge]="fiche.isOpeningLarge"
+          [thumb]="fiche.openingThumb ?? fiche.place.vignette ?? null"
+        />
+      } @else {
+        <app-banner-image [media]="fiche.media" />
+      }
+    </ng-container>
     @if (fiche.parent; as parent) {
       <app-part-of
         ficheIntro
@@ -45,7 +61,16 @@
     }
     <app-infobox ficheInfobox [facts]="fiche.facts">
       @if (fiche.mapUrl; as url) {
-        <a class="live-map" [href]="url">Voir sur la carte 3D</a>
+        <a class="on-a-map" [href]="url">Voir sur la carte 3D</a>
+      }
+      @if (fiche.atlas; as atlas) {
+        <a
+          class="on-a-map"
+          [routerLink]="atlas.path"
+          [queryParams]="atlas.query"
+        >
+          Voir dans l’Atlas
+        </a>
       }
     </app-infobox>
 
@@ -122,7 +147,7 @@
         @if (fiche.otherEvents.length > 0) {
           <div class="events">
             <app-event-list
-              [compact]="fiche.isOpeningLarge"
+              [compact]="!!fiche.banner"
               [events]="fiche.otherEvents"
               [max]="maxFirstEvents"
               [seasons]="fiche.eventSeasons"

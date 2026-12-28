@@ -1,0 +1,39 @@
+<ul>
+  @for (card of cards(); track card.fiche.id) {
+    <li [style.--season-color]="card.color">
+      <app-place-map
+        [views]="card.views"
+        [name]="card.fiche.name"
+        [type]="card.type"
+      >
+        <div mapPoster class="before">
+          @if (card.thumb; as thumb) {
+            <app-archive-image
+              [path]="thumb"
+              [alt]="typeset(card.fiche.name)"
+              [icon]="card.fiche.type"
+            />
+          } @else {
+            <span class="moon"></span>
+          }
+        </div>
+      </app-place-map>
+      <div class="text">
+        <span class="detail">{{ typeset(refDetail(card.fiche)) }}</span>
+        <app-fiche-link [fiche]="card.fiche" [preview]="false" />
+        @if (card.atlas; as atlas) {
+          <a
+            class="atlas"
+            [routerLink]="atlas.path"
+            [queryParams]="atlas.query"
+            [attr.aria-label]="
+              'Voir dans l’Atlas : ' + typeset(card.fiche.name)
+            "
+          >
+            Voir dans l’Atlas
+          </a>
+        }
+      </div>
+    </li>
+  }
+</ul>

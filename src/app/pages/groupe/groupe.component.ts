@@ -57,6 +57,8 @@ import { refDetail, RefTable, refsOf, refTable } from '../../archive/refs';
 import { groupTrail } from '../../archive/trail';
 import { RevealDirective } from '../../motion/reveal.directive';
 import { greatMoments } from '../../archive/great-moments';
+import { MapEngine } from '../../map/map-engine';
+import { PlaceMapCardsComponent } from '../../map/place-map/place-map-cards/place-map-cards.component';
 import { chaptersOf } from './group-chapters/group-chapters';
 import { GroupChaptersComponent } from './group-chapters/group-chapters.component';
 import { memberCards } from './group-members/group-members';
@@ -114,6 +116,7 @@ const MAX_BESIDE_TEXT = 12;
     OtherGroupsComponent,
     PictureCardComponent,
     PictureFanComponent,
+    PlaceMapCardsComponent,
     RevealDirective,
     RichTextComponent,
     TerrainComponent,
@@ -125,6 +128,7 @@ export class GroupeComponent {
   private readonly archive = inject(ArchivePubliqueService);
   private readonly recent = inject(RecentViews);
   private readonly router = inject(Router);
+  private readonly mapEngine = inject(MapEngine);
 
   readonly page = injectFichePage({
     load: (slug) =>
@@ -167,7 +171,13 @@ export class GroupeComponent {
         ({ level, event }) => level <= 2 && event && !moments.includes(event),
       );
     const hasLevels = hasTimeline && steps.length > FEW_STEPS;
-    const orderedPlaces = placesInOrder(places, [
+    const onMap = this.mapEngine.isOn
+      ? view.placeViews.filter(({ place }) => refs.has(place))
+      : [];
+    const isOnMap = ({ id }: FicheRef) =>
+      onMap.some(({ place }) => place === id);
+    const otherPlaces = places.filter((place) => !isOnMap(place));
+    const orderedPlaces = placesInOrder(otherPlaces, [
       openingThumb,
       ...chapters.map(({ illustration }) => illustration?.thumb),
     ]);
@@ -192,7 +202,14 @@ export class GroupeComponent {
         members.length <= MAX_BESIDE_TEXT,
       opening,
       openingPlace,
-      onlyPlace: places.length === 1 ? openingPlace : null,
+      openingThumb,
+      onlyPlace:
+        places.length === 1
+          ? onMap.length > 0
+            ? places[0]
+            : openingPlace
+          : null,
+      onMap,
       isFramed: opening ? !fillsWindow(opening) : !!openingPlace,
       // Without a picture of its own, the page has a lower opening
       banner: opening ? [opening] : [],

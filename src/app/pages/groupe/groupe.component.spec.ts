@@ -94,13 +94,35 @@ describe('la fiche d’un groupe', () => {
   });
 
   it('ne montre pas deux fois la même grande image', async () => {
-    const { page } = await render(poor);
+    const { page } = await render({ ...poor, placeViews: [] });
 
     expect(page.querySelector('app-moment-list img')).toBeNull();
     // Its only place opens the page, and is small further down
     expect(texts(page, 'app-opening-banner .plaque')).toHaveLength(1);
     expect(page.querySelector('.places')).toBeNull();
     expect(page.querySelectorAll('#lieux app-fiche-card')).toHaveLength(1);
+  });
+
+  it('montre ses lieux marquants en 3D, et pas une seconde fois plus bas', async () => {
+    const { page } = await render(rich);
+    const [first, second] = rich.placeViews.map(({ place }) => place);
+    const linksTo = (slug: string) =>
+      page.querySelectorAll(`#lieux a[href="/lieux/${slug}"]`);
+
+    expect(page.querySelectorAll('#lieux app-place-map')).toHaveLength(2);
+    expect(linksTo(first)).toHaveLength(1);
+    expect(linksTo(second)).toHaveLength(1);
+    expect(page.querySelector('#lieux .atlas')!.getAttribute('href')).toBe(
+      `/carte/s4?lieu=${first}`,
+    );
+  });
+
+  it('garde sous un ciel de nuit un lieu dont l’image ouvre déjà la page', async () => {
+    const { page } = await render(poor);
+
+    expect(page.querySelector('#lieux app-place-map img')).toBeNull();
+    expect(page.querySelector('#lieux .moon')).not.toBeNull();
+    expect(page.querySelector('#lieux app-fiche-card')).toBeNull();
   });
 
   it('n’appelle pas « grand moment » un événement mineur', async () => {

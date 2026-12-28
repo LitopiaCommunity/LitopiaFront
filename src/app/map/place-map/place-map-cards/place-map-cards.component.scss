@@ -1,0 +1,125 @@
+@use "src/app/archive/surfaces" as surfaces;
+
+:host {
+  display: block;
+}
+
+ul {
+  display: grid;
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+li {
+  @include surfaces.soft-card;
+
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+// The card has the round corners
+app-place-map {
+  border-radius: 0;
+}
+
+// Without a picture, a night sky, as at the top of the pages
+.before {
+  height: 100%;
+  background-color: color-mix(in srgb, var(--season-color) 30%, #0e141b);
+  --image-height: 100%;
+  --image-radius: 0;
+}
+
+.moon {
+  position: absolute;
+  top: 38%;
+  left: 18%;
+  width: 3rem;
+  height: 3rem;
+  background:
+    linear-gradient(#c9d3df, #c9d3df) 62% 28% / 25% 25% no-repeat,
+    linear-gradient(#c9d3df, #c9d3df) 20% 75% / 25% 12.5% no-repeat,
+    #eef3f8;
+  box-shadow: 0 0 60px 16px rgb(238 243 248 / 22%);
+}
+
+app-archive-image {
+  height: 100%;
+}
+
+.text {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0 1rem;
+  padding: 0.6rem 0.9rem;
+  font-weight: 500;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.detail {
+  color: var(--litopia-text-soft);
+  font-size: 0.85rem;
+  font-weight: 400;
+}
+
+app-fiche-link {
+  grid-row: 2;
+}
+
+.atlas {
+  grid-row: 1 / 3;
+  grid-column: 2;
+  color: var(--litopia-text);
+  font-size: 0.85rem;
+  // Easy to touch
+  line-height: 44px;
+  text-underline-offset: 0.2em;
+}
+
+@media screen and (min-width: 751px) {
+  // Alone, across the whole page, it would be higher than the window, and its picture blurred
+  li:only-child {
+    flex-direction: row;
+
+    app-place-map {
+      flex: 3;
+    }
+
+    .text {
+      flex: 2;
+      grid-template-columns: minmax(0, 1fr);
+      align-content: center;
+      padding: 1.5rem;
+      font-size: 1.15rem;
+    }
+
+    .atlas {
+      grid-row: 3;
+      grid-column: 1;
+      justify-self: start;
+    }
+  }
+
+  ul:has(> :nth-child(2)) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  // The first one is as high as the two others
+  ul:has(> :nth-child(3)) {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+
+    li:first-child {
+      grid-row: 1 / 3;
+
+      app-place-map {
+        flex: 1;
+        aspect-ratio: auto;
+      }
+    }
+  }
+}

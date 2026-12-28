@@ -11,6 +11,7 @@ import {
 } from '../../apis/archive-api';
 import { foundView, injectFichePage } from '../../archive/archive-page';
 import { ArchiveImageComponent } from '../../archive/components/archive-image/archive-image.component';
+import { BannerImageComponent } from '../../archive/components/banner-image/banner-image.component';
 import { CitedInComponent } from '../../archive/components/cited-in/cited-in.component';
 import { CoverImageComponent } from '../../archive/components/cover-image/cover-image.component';
 import { EventListComponent } from '../../archive/components/event-list/event-list.component';
@@ -55,8 +56,11 @@ import { RefTable, refsOf, refTable } from '../../archive/refs';
 import { placeTrail, worldName } from '../../archive/trail';
 import { RevealDirective } from '../../motion/reveal.directive';
 import { RuntimeConfigService } from '../../runtime-config.service';
+import { AtlasLink, atlasLinkTo } from '../../map/atlas-link';
 import { liveMapUrl } from './live-map';
 import { PartOfComponent } from './part-of/part-of.component';
+import { PlaceOpeningComponent } from './place-opening/place-opening.component';
+import { sightsOf } from './place-opening/place-sights';
 import { PlaceInsideComponent } from './place-inside/place-inside.component';
 
 /** In pixels: a smaller picture is too blurred to open the page. It then stays on the side. */
@@ -74,13 +78,14 @@ interface PlaceWithTree extends PlacePage {
 }
 
 /**
- * The page of a place: what it is, who built it and where, the spawn or the village that it belongs to,
+ * The page of a place: the place itself in 3D, when there is a map of its world, what it is, who built it and where, the spawn or the village that it belongs to,
  * what it holds, then its other versions, what happened there and what is around. Most places only have a few lines and a picture.
  */
 @Component({
   selector: 'app-lieu',
   imports: [
     ArchiveImageComponent,
+    BannerImageComponent,
     CitedInComponent,
     CoverImageComponent,
     EventListComponent,
@@ -95,6 +100,7 @@ interface PlaceWithTree extends PlacePage {
     PartOfComponent,
     PictureFanComponent,
     PlaceInsideComponent,
+    PlaceOpeningComponent,
     PlayerListComponent,
     RevealDirective,
     RichTextComponent,
@@ -139,6 +145,8 @@ export class LieuComponent {
       ...moments.map(({ thumb }) => thumb),
     ]);
     const imageCount = galleryMedia(gallery).length;
+    const isOpeningLarge = (opening?.w ?? 0) >= MIN_OPENING_WIDTH;
+    const sights = this.runtimeConfig.isMap3dOn ? sightsOf(view, refs) : [];
     return {
       ...view,
       table: refs,
@@ -148,10 +156,14 @@ export class LieuComponent {
       world,
       ofWorld: ofWorld(place.season, world),
       hasCover: !!opening,
-      isOpeningLarge: (opening?.w ?? 0) >= MIN_OPENING_WIDTH,
+      isOpeningLarge,
+      sights,
+      // On a map, the page opens on it, even without a large picture
+      banner: bannerOf(view.media, isOpeningLarge, sights.length > 0),
       foldAfter:
         (place.description?.length ?? 0) > LONG_DESCRIPTION ? 1 : Infinity,
       facts: placeFacts(place, refs),
+      atlas: atlasLinkOf(view),
       mapUrl: liveMapUrl(place, this.runtimeConfig.blueMapUrl),
       versionsTitle: versionsTitle(
         place.season,
@@ -198,6 +210,24 @@ export class LieuComponent {
         : of(NO_TREE);
     return tree$.pipe(map((tree) => ({ ...view, tree })));
   }
+}
+
+/** An empty one is a banner without a picture; none, and the title is above the text. */
+function bannerOf(
+  media: readonly Media[],
+  isLarge: boolean,
+  isOnMap: boolean,
+): readonly Media[] | undefined {
+  if (isLarge) {
+    return media;
+  }
+  return isOnMap ? [] : undefined;
+}
+
+/** Only for a place that is on the map of its own world, and a map with its constructions. */
+function atlasLinkOf({ place, placeViews }: PlacePage): AtlasLink | null {
+  const own = placeViews.find((view) => view.place === place.id);
+  return own && !own.map.terrainOnly ? atlasLinkTo(own, place.season) : null;
 }
 
 function placeFacts(place: Place, refs: RefTable): Fact[] {

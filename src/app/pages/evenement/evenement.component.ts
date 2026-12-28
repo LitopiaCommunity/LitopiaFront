@@ -39,6 +39,8 @@ import { RecentViews } from '../../archive/recent-views.service';
 import { RefTable, refsOf, refTable } from '../../archive/refs';
 import { eventTrail } from '../../archive/trail';
 import { RevealDirective } from '../../motion/reveal.directive';
+import { MapEngine } from '../../map/map-engine';
+import { PlaceMapCardsComponent } from '../../map/place-map/place-map-cards/place-map-cards.component';
 import { EventPlayersComponent } from './event-players/event-players.component';
 import {
   openingOf,
@@ -75,6 +77,7 @@ const MAX_BESIDE_STORY = 16;
     MomentListComponent,
     OpeningBannerComponent,
     PictureFanComponent,
+    PlaceMapCardsComponent,
     PreviousNextComponent,
     RevealDirective,
     RichTextComponent,
@@ -85,6 +88,7 @@ const MAX_BESIDE_STORY = 16;
 export class EvenementComponent {
   private readonly archive = inject(ArchivePubliqueService);
   private readonly recent = inject(RecentViews);
+  private readonly mapEngine = inject(MapEngine);
 
   readonly page = injectFichePage({
     load: (slug) =>
@@ -110,6 +114,9 @@ export class EvenementComponent {
     const gallery = withoutShown(view.media, [opening, images[storyImage]]);
     const imageCount = galleryMedia(gallery).length;
     const groups = refsOf(event.groups, refs);
+    const onMap = this.mapEngine.isOn
+      ? view.placeViews.filter(({ place }) => refs.has(place))
+      : [];
     return {
       ...view,
       table: refs,
@@ -140,7 +147,12 @@ export class EvenementComponent {
       otherPlayers: otherPlayersOf(event),
       // The infobox already names a single one
       groups: groups.length > 1 ? groups : [],
-      places: placesOf(places),
+      onMap,
+      // Without the one that the map shows
+      places: placesOf(
+        places.filter(({ id }) => !onMap.some(({ place }) => place === id)),
+      ),
+      placeCount: places.length,
       subjects: subjectsOf(event, refs, openingThumb),
       citing: refsOf(view.citedBy, refs),
       previousRef: refsOf([view.previous ?? ''], refs)[0] ?? null,

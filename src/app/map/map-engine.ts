@@ -33,6 +33,11 @@ export class MapEngine {
   private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
   private engine?: Promise<LoadedMapEngine>;
 
+  /** False when the maps are turned off, on the server too: a page is then what it was without them. */
+  get isOn(): boolean {
+    return this.config.isMap3dOn;
+  }
+
   /** Never on the server. The first call in a browser tries WebGL: not while the page is opening. */
   isSupported(): boolean {
     return this.isBrowser && this.config.isMap3dOn && hasWebGl();

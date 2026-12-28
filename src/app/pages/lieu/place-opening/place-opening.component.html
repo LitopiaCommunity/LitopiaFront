@@ -1,0 +1,59 @@
+<app-place-map
+  banner
+  start="auto"
+  [views]="views()"
+  [name]="name()"
+  [type]="type()"
+>
+  <div mapPoster class="before">
+    @if (isLarge()) {
+      <app-banner-image [media]="media()" />
+    } @else if (backdrop(); as thumb) {
+      <img
+        class="backdrop"
+        [src]="archiveFile(thumb)"
+        alt=""
+        referrerpolicy="no-referrer"
+        (appImageError)="backdrop.set(null)"
+      />
+      @if (hasImage()) {
+        <!-- On a computer it is hidden, and never loads -->
+        <app-banner-image class="on-phone" lazy [media]="media()" />
+      }
+    } @else {
+      <app-opening-banner class="sky" [name]="name()" />
+    }
+  </div>
+
+  @if (sides().length > 0) {
+    <div mapTool class="sides" role="group" aria-label="Monde montré en 3D">
+      @for (side of sides(); track side.label) {
+        <button
+          type="button"
+          [attr.aria-pressed]="side.sights.includes(shown())"
+          [title]="typeset(side.sights[0].world)"
+          (click)="showSide(side)"
+        >
+          {{ side.label }}
+        </button>
+      }
+    </div>
+  }
+
+  <div mapNote class="note">
+    <p>{{ typeset(shown().note) }}</p>
+    @if (choices().length > 0) {
+      <select
+        aria-label="Version montrée"
+        #choice
+        (change)="showChoice(choice.value)"
+      >
+        @for (sight of choices(); track sight.view.place) {
+          <option [value]="$index" [selected]="sight === shown()">
+            {{ typeset(sight.name) }} · {{ typeset(sight.world) }}
+          </option>
+        }
+      </select>
+    }
+  </div>
+</app-place-map>

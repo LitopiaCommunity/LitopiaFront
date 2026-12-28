@@ -69,6 +69,10 @@ app-picture-card {
   margin-bottom: 1rem;
 }
 
+app-season-spawn:has(+ .places li) {
+  margin-bottom: 1.25rem;
+}
+
 .all-places {
   @include surfaces.pill-button;
 

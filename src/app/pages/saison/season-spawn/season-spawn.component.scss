@@ -1,0 +1,67 @@
+@use "src/app/archive/surfaces" as surfaces;
+
+:host {
+  @include surfaces.soft-card;
+
+  display: grid;
+  overflow: hidden;
+}
+
+// The card has the round corners
+app-place-map {
+  border-radius: 0;
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 1rem;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.detail,
+.text p {
+  color: var(--litopia-text-soft);
+  font-size: 0.85rem;
+  font-weight: 400;
+}
+
+.text p {
+  margin: 0.5rem 0 0;
+}
+
+button {
+  @include surfaces.pill-button;
+
+  margin-top: 0.75rem;
+
+  &:disabled {
+    cursor: progress;
+  }
+}
+
+[mapNote] {
+  width: fit-content;
+  margin: 0.4rem 0 0;
+  padding: 0.4rem 0.9rem;
+  border-radius: surfaces.$radius;
+  background-color: surfaces.veil(75%);
+}
+
+@media screen and (min-width: 751px) {
+  :host {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  }
+
+  app-place-map {
+    aspect-ratio: 16 / 9;
+  }
+
+  .text {
+    padding: 1.5rem;
+    font-size: 1.15rem;
+  }
+}
