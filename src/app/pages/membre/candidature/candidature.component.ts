@@ -13,16 +13,15 @@ import {
 import { DomSanitizer } from '@angular/platform-browser';
 import { siteDate } from '../../../archive/dates';
 import { typeset } from '../../../archive/french-text';
-import { AuthenticationService } from '../../../auth/services/authentication.service';
-import { isWaiting, SiteProfile } from '../site-profile.service';
+import { SiteProfile } from '../site-profile.service';
 import { candidatureHtml } from './candidature-html';
 
 /** In characters: beyond, only the start is shown. */
 const LONG = 1200;
 
 /**
- * The text with which a player asked to join Litopia, as he wrote it. It tells his first name, his age or
- * where he lives: only the logged members can read it.
+ * The text with which a player asked to join Litopia, as he wrote it. The whole text is in the page of the
+ * server, for the search engines too: a long one is only folded.
  */
 @Component({
   selector: 'app-candidature',
@@ -32,14 +31,11 @@ const LONG = 1200;
 export class CandidatureComponent {
   readonly profile = input.required<SiteProfile>();
 
-  private readonly auth = inject(AuthenticationService);
   private readonly sanitizer = inject(DomSanitizer);
   private readonly injector = inject(Injector);
   private readonly text = viewChild<ElementRef<HTMLElement>>('text');
 
   readonly candidature = computed(() => this.profile().candidature);
-  readonly isWaiting = computed(() => isWaiting(this.profile().role));
-  readonly isLogged = computed(() => !!this.auth.currentUser().logged);
   readonly html = computed(() =>
     this.sanitizer.sanitize(
       SecurityContext.HTML,
@@ -56,10 +52,6 @@ export class CandidatureComponent {
 
   protected readonly siteDate = siteDate;
   protected readonly typeset = typeset;
-
-  protected logIn() {
-    void this.auth.login();
-  }
 
   /** The button goes away: the focus moves to the text. */
   protected expand() {

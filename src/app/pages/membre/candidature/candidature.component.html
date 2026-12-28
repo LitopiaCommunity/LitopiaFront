@@ -17,17 +17,7 @@
   }
 } @else {
   <p>
-    @if (isWaiting()) {
-      Cette candidature n’est pas encore acceptée.
-    }
-    @if (isLogged()) {
-      Le texte ne peut pas être affiché pour le moment.
-    } @else {
-      Son auteur s’y présente avec ses mots, parfois avec son prénom ou son
-      âge&nbsp;: le texte est réservé aux membres connectés.
-    }
+    Cette candidature n’est pas encore acceptée. Tout le monde pourra la lire
+    dès qu’elle le sera.
   </p>
-  @if (!isLogged()) {
-    <button type="button" (click)="logIn()">Se connecter pour la lire</button>
-  }
 }

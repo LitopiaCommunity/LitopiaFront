@@ -17,7 +17,7 @@ export interface SiteProfile {
   name: string;
   mcUuid: string | null;
   role: UserEntity.RoleEnum;
-  /** Markdown, as he wrote it, without the means to reach him. Null when he has none that can be read. */
+  /** Markdown, as he wrote it, without the means to reach him. Null when he has none that can be read: see publicProfile(). */
   candidature: string | null;
   /** He wrote one, whether or not this visitor can read it. */
   hasCandidature: boolean;
@@ -84,12 +84,12 @@ export class SiteProfileService {
   }
 }
 
-/** The profile for everyone. In a candidature, a player gives his first name, his age, where he lives. */
+/** The profile for everyone: an accepted candidature is public, one that still waits is not. */
 export function publicProfile(profile: SiteProfile): SiteProfile {
-  return { ...profile, candidature: null };
+  return isWaiting(profile.role) ? { ...profile, candidature: null } : profile;
 }
 
-/** Until it is accepted, the site only gives the candidature to the logged members. */
+/** Until it is accepted, LitopiaBack only gives the candidature to its author and to the accepted players. */
 export function isWaiting(role: UserEntity.RoleEnum): boolean {
   return role === 'candidate' || role === 'pre-accepted';
 }

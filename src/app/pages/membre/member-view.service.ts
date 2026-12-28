@@ -28,7 +28,7 @@ export interface MemberView {
   /** Without a fiche: made from his profile, with empty lists. */
   page: PlayerPage;
   hasFiche: boolean;
-  /** As everyone can see it, without the text of his candidature: see loadProfile(). */
+  /** As everyone can see it, without a candidature that still waits: see loadProfile(). */
   profile: SiteProfile | null;
   /** The site did not answer: he may have a profile that this page does not show. */
   isProfileDown: boolean;
@@ -56,7 +56,7 @@ export class MemberViewService {
     );
   }
 
-  /** The profile again. A logged member gets all of it, with the candidature. */
+  /** The profile again. A logged member may also read a candidature that still waits. */
   loadProfile(
     { page, profile }: MemberView,
     logged: boolean,

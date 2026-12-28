@@ -75,10 +75,10 @@ import {
 } from './played-seasons';
 import { SeasonChartComponent } from './season-chart/season-chart.component';
 import { SeasonsComponent } from './seasons/seasons.component';
-import { SiteProfile } from './site-profile.service';
+import { isWaiting, SiteProfile } from './site-profile.service';
 import { recordYear, tenureOf } from './tenure';
 
-/** With fewer events, the candidature comes first for those who can read it. */
+/** With fewer events, the candidature comes first. */
 const WELL_KNOWN_FROM = 3;
 
 /**
@@ -143,13 +143,13 @@ export class MembreComponent {
     distinctUntilChanged(),
   );
   /**
-   * The profile is asked again for a logged member, who can read the candidature, and in the browser
-   * when the site did not answer the first time.
+   * The profile is asked again in the browser when the site did not answer the first time, and for a logged
+   * member, who may read a candidature that still waits.
    */
   private readonly freshProfile = toSignal(
     combineLatest([toObservable(this.view), this.logged$]).pipe(
       switchMap(([view, logged]) =>
-        view && this.isBrowser && (logged || view.isProfileDown)
+        view && this.isBrowser && canLearnMore(view, logged)
           ? this.members.loadProfile(view, logged).pipe(
               catchError(() => of(null)),
               map((profile) => ({ view, profile })),
@@ -214,6 +214,13 @@ export class MembreComponent {
       queryParamsHandling: 'preserve',
     });
   }
+}
+
+function canLearnMore(
+  { profile, isProfileDown }: MemberView,
+  logged: boolean,
+): boolean {
+  return isProfileDown || (logged && !!profile && isWaiting(profile.role));
 }
 
 function ficheOf(page: PlayerPage) {

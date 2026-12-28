@@ -174,8 +174,7 @@ describe('la fiche d’un joueur', () => {
   });
 
   it('assainit la candidature, et met ses titres sous celui de la section', async () => {
-    const { harness, page } = await render('dreidro', PLAYERS.rich, DREIDRO);
-    logIn(harness, DREIDRO);
+    const { page } = await render('dreidro', PLAYERS.rich, DREIDRO);
     const text = page.querySelector('app-candidature blockquote')!;
 
     expect(text.querySelector('h3')!.textContent).toBe('Bonjour');
@@ -183,15 +182,42 @@ describe('la fiche d’un joueur', () => {
     expect(text.querySelector('script')).toBeNull();
   });
 
-  it('ne montre ni ne transmet à un visiteur le texte de la candidature', async () => {
-    const contact = 'Je m’appelle Jeanne, écris à Jeanne#1234';
-    const user = { ...DREIDRO, candidature: contact };
+  it('montre à tous la candidature, sans le moyen de joindre son auteur', async () => {
+    const candidature = 'Je veux bâtir, écris à Bob#1234 ou à bob@exemple.fr';
+    const user = { ...DREIDRO, candidature };
+    const { page } = await render('dreidro', PLAYERS.rich, user);
+
+    expect(texts(page, 'app-candidature blockquote')).toEqual([
+      'Je veux bâtir, écris à [masqué] ou à [masqué]',
+    ]);
+    expect(page.querySelector('app-candidature button')).toBeNull();
+  });
+
+  it('replie une longue candidature, toute dans la page', async () => {
+    const candidature = `${'Je bâtis. '.repeat(200)}Voilà la fin.`;
+    const { harness, page } = await render('dreidro', PLAYERS.rich, {
+      ...DREIDRO,
+      candidature,
+    });
+    const text = page.querySelector('app-candidature blockquote')!;
+    expect(text.textContent).toContain('Voilà la fin.');
+    expect(text.classList).toContain('folded');
+
+    page.querySelector<HTMLButtonElement>('app-candidature button')!.click();
+    harness.detectChanges();
+    expect(text.classList).not.toContain('folded');
+    expect(page.querySelector('app-candidature button')).toBeNull();
+  });
+
+  it('ne montre ni ne transmet à un visiteur une candidature en attente', async () => {
+    const user: UserEntity = {
+      ...DREIDRO,
+      role: 'candidate',
+      candidature: 'Je suis encore un secret',
+    };
     const { harness, page } = await render('dreidro', PLAYERS.rich, user);
 
-    expect(page.textContent).not.toContain('Jeanne');
-    expect(page.querySelector('app-candidature button')!.textContent).toBe(
-      'Se connecter pour la lire',
-    );
+    expect(page.textContent).not.toContain('secret');
     // What the server writes in the page for the browser
     const view = await firstValueFrom(
       TestBed.runInInjectionContext(() => {
@@ -205,15 +231,15 @@ describe('la fiche d’un joueur', () => {
       }),
     );
     expect(view.profile!.hasCandidature).toBe(true);
-    expect(JSON.stringify(view)).not.toContain('Jeanne');
+    expect(JSON.stringify(view)).not.toContain('secret');
 
     logIn(harness, user);
     expect(texts(page, 'app-candidature blockquote')).toEqual([
-      'Je m’appelle Jeanne, écris à [masqué]',
+      'Je suis encore un secret',
     ]);
   });
 
-  it('commence par la candidature, une fois connecté, quand l’archive en sait peu', async () => {
+  it('commence par la candidature quand l’archive en sait peu', async () => {
     const { player } = PLAYERS.poor;
     const user = {
       ...PEWI7,
@@ -222,8 +248,7 @@ describe('la fiche d’un joueur', () => {
         minecraftNickname: player.name,
       },
     };
-    const { harness, page } = await render('alexiis', PLAYERS.poor, user);
-    logIn(harness, user);
+    const { page } = await render('alexiis', PLAYERS.poor, user);
 
     expect(texts(page, 'h2')).toEqual(['Candidature']);
     // A season without anything to say about it is only a fact
@@ -253,8 +278,7 @@ describe('la fiche d’un joueur', () => {
     answerSite(DREIDRO);
     harness.detectChanges();
     expect(texts(page, 'app-badge')[0]).toBe('Litodieu');
-    expect(page.querySelector('app-candidature blockquote')).toBeNull();
-    expect(page.querySelector('app-candidature')).not.toBeNull();
+    expect(page.querySelector('app-candidature blockquote')).not.toBeNull();
   });
 
   it('sans fiche d’archive, montre la seule candidature', async () => {
