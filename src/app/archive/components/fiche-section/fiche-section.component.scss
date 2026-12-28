@@ -16,11 +16,11 @@ section {
   min-width: 0;
   padding: 1.5rem;
 
-  // The ground needs its room
+  // The grass needs its room
   &:not(.plain) {
     @include pixel.ground;
 
-    padding-top: 2.75rem;
+    padding-top: 2.25rem;
   }
 
   &:focus {

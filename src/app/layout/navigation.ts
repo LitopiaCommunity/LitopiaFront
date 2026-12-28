@@ -1,3 +1,4 @@
+import { PixelIconName } from '../pixel/icon-names';
 import {
   ATLAS_FOLDER,
   atlasPath,
@@ -21,8 +22,8 @@ export interface NavTab {
   label: string;
   /** For the bar of a phone, where the whole label does not fit. */
   shortLabel: string;
-  /** In Material Icons. */
-  icon: string;
+  /** In tools/pixel/icon-drawings.mjs. */
+  icon: PixelIconName;
   path: string;
   views: readonly NavView[];
   /** Declared, but without a page to show yet. */
@@ -35,7 +36,7 @@ const ALL_TABS: readonly NavTab[] = [
     id: 'chronicles',
     label: 'Chroniques',
     shortLabel: 'Chroniques',
-    icon: 'auto_stories',
+    icon: 'book',
     path: LIST_PATHS.chronicles,
     views: [
       {
@@ -90,7 +91,7 @@ const ALL_TABS: readonly NavTab[] = [
     id: 'community',
     label: 'Communauté',
     shortLabel: 'Communauté',
-    icon: 'groups',
+    icon: 'group',
     path: LIST_PATHS.members,
     views: [
       {
@@ -106,7 +107,7 @@ const ALL_TABS: readonly NavTab[] = [
     id: 'play',
     label: 'Jouer',
     shortLabel: 'Jouer',
-    icon: 'sports_esports',
+    icon: 'gamepad',
     path: '/jouer',
     views: [{ label: 'Litopia Elytra', path: '/jouer', folders: ['jouer'] }],
   },

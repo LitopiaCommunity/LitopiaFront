@@ -1,5 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
-import { MatIconModule } from '@angular/material/icon';
+import { MatTooltipModule } from '@angular/material/tooltip';
+import { PixelIconComponent } from '../../pixel/pixel-icon.component';
 import { SITE_SEARCH } from '../site-search';
 
 /** The die keeps rolling at least this long, in milliseconds: one must see it. */
@@ -8,7 +9,7 @@ const ROLL_TIME = 500;
 /** « Surprends-moi »: a fiche at random. Nothing while the search is not plugged in. */
 @Component({
   selector: 'app-surprise-button',
-  imports: [MatIconModule],
+  imports: [MatTooltipModule, PixelIconComponent],
   templateUrl: './surprise-button.component.html',
   styleUrl: './surprise-button.component.scss',
 })

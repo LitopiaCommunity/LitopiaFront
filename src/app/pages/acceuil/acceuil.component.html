@@ -17,11 +17,11 @@
     </p>
     <div class="actions">
       <a class="main" [routerLink]="paths.chronicles">
-        <mat-icon aria-hidden="true">auto_stories</mat-icon>
+        <app-pixel-icon name="book" />
         Lire l’histoire
       </a>
       <a [routerLink]="paths.worlds">
-        <mat-icon aria-hidden="true">map</mat-icon>
+        <app-pixel-icon name="map" />
         Visiter les lieux
       </a>
     </div>
@@ -41,6 +41,7 @@
       @for (figure of home.figures; track figure.label) {
         <li>
           <a [routerLink]="figure.path">
+            <app-pixel-icon [name]="figure.icon" />
             <strong [appCountUp]="figure.count" [countFormat]="formatNumber">{{
               formatNumber(figure.count)
             }}</strong>
@@ -86,9 +87,15 @@
       historiques.
     </p>
     <p class="links">
-      <a routerLink="/archives">Télécharger les mondes</a>
-      <a routerLink="/reglement">Lire le règlement</a>
-      <a href="https://discord.gg/DTtDnSqg7X">Rejoindre le Discord</a>
+      <a routerLink="/archives">
+        <app-pixel-icon name="download" />Télécharger les mondes
+      </a>
+      <a routerLink="/reglement">
+        <app-pixel-icon name="scroll" />Lire le règlement
+      </a>
+      <a href="https://discord.gg/DTtDnSqg7X">
+        <app-pixel-icon name="chat" />Rejoindre le Discord
+      </a>
     </p>
   </section>
 

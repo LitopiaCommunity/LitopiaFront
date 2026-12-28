@@ -92,6 +92,20 @@ line {
   background: linear-gradient(0deg, surfaces.veil(92%) 35%, surfaces.veil(0%));
 }
 
+// In the corner that the drawings leave
+app-pixel-icon {
+  --pixel-icon-dot: 3px;
+
+  position: absolute;
+  top: 0.9rem;
+  left: 0.9rem;
+  transition: transform var(--motion-fast) steps(3);
+
+  li:hover & {
+    transform: translateY(-4px);
+  }
+}
+
 a {
   @include pixel.letters(24px, 28px);
 
@@ -123,6 +137,10 @@ p {
 }
 
 @media screen and (max-width: 1000px) {
+  app-pixel-icon {
+    --pixel-icon-dot: 2px;
+  }
+
   a {
     @include pixel.letters(16px, 24px);
   }

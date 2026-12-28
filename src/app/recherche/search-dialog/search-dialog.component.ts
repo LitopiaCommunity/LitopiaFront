@@ -23,6 +23,7 @@ import {
   quoted,
   typeset,
 } from '../../archive/french-text';
+import { PixelIconComponent } from '../../pixel/pixel-icon.component';
 import { RandomFiche } from '../random-fiche.service';
 import { RecentFiches } from '../recent-fiches.service';
 import { groupResults } from '../search-groups';
@@ -71,7 +72,13 @@ function moreLabel(title: string): string {
  */
 @Component({
   selector: 'app-search-dialog',
-  imports: [BadgeComponent, MatDialogModule, RouterLink, SearchRowComponent],
+  imports: [
+    BadgeComponent,
+    MatDialogModule,
+    PixelIconComponent,
+    RouterLink,
+    SearchRowComponent,
+  ],
   templateUrl: './search-dialog.component.html',
   styleUrl: './search-dialog.component.scss',
 })

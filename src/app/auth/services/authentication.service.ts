@@ -143,6 +143,8 @@ export class AuthenticationService implements OnDestroy {
     if (displayPopup) {
       const ref = this.dialog.open(AuthPopupComponent, {
         data: { canLogin: false },
+        maxWidth: '100vw',
+        panelClass: 'auth-panel',
       });
       openLoginBox = await firstValueFrom(ref.afterClosed());
     }

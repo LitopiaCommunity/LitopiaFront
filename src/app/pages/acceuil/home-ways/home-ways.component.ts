@@ -8,6 +8,7 @@ import {
 } from '../../../archive/fiche-path';
 import { SEASON_COLORS } from '../../../archive/season-colors';
 import { RevealDirective } from '../../../motion/reveal.directive';
+import { PixelIconComponent } from '../../../pixel/pixel-icon.component';
 
 const { s2, s4, pirate, s5, s6, s7, s8, ultime } = SEASON_COLORS;
 
@@ -60,7 +61,12 @@ const TIES = [
 /** The three ways to look at everything at once: the 3D maps, the circles, the groups. */
 @Component({
   selector: 'app-home-ways',
-  imports: [ArchiveImageComponent, RevealDirective, RouterLink],
+  imports: [
+    ArchiveImageComponent,
+    PixelIconComponent,
+    RevealDirective,
+    RouterLink,
+  ],
   templateUrl: './home-ways.component.html',
   styleUrl: './home-ways.component.scss',
 })

@@ -8,6 +8,7 @@ import {
 import { AuthenticationService } from '../../auth/services/authentication.service';
 import { NotFoundComponent } from '../../pages/not-found/not-found.component';
 import { RuntimeConfigService } from '../../runtime-config.service';
+import { ThemesChooserService } from '../../utils/themes-chooser.service';
 import { SITE_SEARCH } from '../site-search';
 import { NavbarComponent } from './navbar.component';
 
@@ -87,6 +88,18 @@ describe('NavbarComponent', () => {
     expect(search.openRandomFiche).toHaveBeenCalledTimes(1);
   });
 
+  it('n’écrit rien sous ses icônes, mais dit leur nom', async () => {
+    await render();
+    const name = (selector: string) => {
+      const found = element.querySelector(selector)!;
+      return found.getAttribute('aria-label') ?? found.textContent?.trim();
+    };
+    expect(name('app-surprise-button button')).toBe('Surprends-moi');
+    expect(name('.support')).toBe('Soutenir Litopia sur PayPal');
+    expect(name('.more')).toBe('Plus');
+    expect(element.querySelector('mat-icon')).toBeNull();
+  });
+
   it('sans recherche branchée, cache le bouton et le dé', async () => {
     await render(false);
     expect(element.querySelector('.search')).toBeNull();
@@ -134,6 +147,34 @@ describe('NavbarComponent', () => {
     expect(
       next.nativeElement.querySelector('a.avatar').getAttribute('href'),
     ).toBe('/membre/dreidro');
+  });
+
+  it('change de thème dans le menu, qui reste ouvert', async () => {
+    await render();
+    click('.more');
+    fixture.detectChanges();
+
+    const choices = () => [
+      ...document.querySelectorAll<HTMLElement>('[role="menuitemradio"]'),
+    ];
+    const chosen = () =>
+      choices()
+        .filter((choice) => choice.getAttribute('aria-checked') === 'true')
+        .map((choice) => choice.getAttribute('aria-label'));
+    expect(choices()).toHaveLength(3);
+    expect(chosen()).toEqual(['Thème de l’appareil']);
+
+    choices()[1].click();
+    fixture.detectChanges();
+    expect(chosen()).toEqual(['Thème sombre']);
+    expect(TestBed.inject(ThemesChooserService).settings.value).toEqual({
+      theme: 'dark',
+      overrideSystemTheme: true,
+    });
+
+    choices()[2].click();
+    fixture.detectChanges();
+    expect(chosen()).toEqual(['Thème de l’appareil']);
   });
 
   it('range la carte en ligne et la déconnexion dans le menu', async () => {

@@ -1,3 +1,119 @@
-.dialog-checkbox-row {
-  margin-top: 8px;
+@use "src/app/archive/surfaces" as surfaces;
+@use "src/pixel/pixel" as pixel;
+
+// The frame that Material puts around this component, only while it is open
+::ng-deep .auth-panel.cdk-overlay-pane {
+  box-shadow: surfaces.$floating-shadow;
+
+  @media (prefers-reduced-motion: no-preference) {
+    animation: open-window 160ms steps(4);
+  }
+}
+
+@keyframes open-window {
+  from {
+    opacity: 0;
+    transform: translateY(24px) scale(0.92);
+  }
+}
+
+:host {
+  @include pixel.ground;
+
+  display: block;
+  box-sizing: border-box;
+  width: min(30rem, 100vw - 2rem);
+  padding: 2rem 1.5rem 1.5rem;
+  color: var(--litopia-text);
+}
+
+.title {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+h1.mat-mdc-dialog-title {
+  @include pixel.letters(24px, 32px);
+
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  color: inherit;
+
+  // Material keeps a line of nothing above it
+  &::before {
+    content: none;
+  }
+}
+
+.mat-mdc-dialog-content.mat-mdc-dialog-content {
+  // The outline of the box to tick goes out of it
+  overflow: visible;
+  max-height: none;
+  padding: 1rem 0 0;
+  color: var(--litopia-text);
+  font-size: 1rem;
+  line-height: 1.6;
+  letter-spacing: 0;
+}
+
+p {
+  margin: 0 0 0.75rem;
+}
+
+label {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 44px;
+  cursor: pointer;
+}
+
+// A slot, that a green block fills
+input {
+  appearance: none;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  background-color: var(--pixel-slot);
+  box-shadow: pixel.$pushed;
+  cursor: pointer;
+
+  &:checked {
+    background: linear-gradient(#5ca83e, #5ca83e) center / 14px 14px no-repeat
+      var(--pixel-slot);
+  }
+}
+
+input,
+button {
+  &:focus-visible {
+    outline: 2px solid var(--litopia-text);
+    outline-offset: 4px;
+  }
+}
+
+.actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+button {
+  @include surfaces.pill-button;
+
+  justify-content: center;
+}
+
+.main {
+  background-color: var(--litopia-primary);
+  // Both primary colours are light
+  color: #181e24;
+
+  &:hover {
+    background-color: color-mix(in srgb, var(--litopia-primary) 85%, #ffffff);
+  }
 }

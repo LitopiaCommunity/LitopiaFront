@@ -4,30 +4,34 @@
 
 /** The colour of each letter; a dot is transparent. */
 export const PALETTE = {
-  K: '#1f1712',
-  B: '#fff6e3',
-  G: '#c9ccd6',
-  g: '#8d91a0',
-  d: '#5a5e6c',
-  J: '#ffe08a',
-  O: '#f5b82e',
-  o: '#b8791a',
-  R: '#e5484d',
-  r: '#9c2530',
-  P: '#ffa9a0',
-  V: '#6cc24a',
-  v: '#3d7d2c',
-  L: '#a8e06c',
-  C: '#7cc8f0',
-  c: '#3a86c8',
-  n: '#244a7c',
-  T: '#c98f52',
-  t: '#8f5a2e',
-  u: '#5c3519',
-  A: '#e8b48a',
-  M: '#b98ae6',
-  m: '#6b3fa0',
-  E: '#ef7d2a',
+  K: "#1f1712",
+  B: "#fff6e3",
+  G: "#c9ccd6",
+  g: "#8d91a0",
+  d: "#5a5e6c",
+  J: "#ffe08a",
+  O: "#f5b82e",
+  o: "#b8791a",
+  R: "#e5484d",
+  r: "#9c2530",
+  P: "#ffa9a0",
+  V: "#6cc24a",
+  v: "#3d7d2c",
+  L: "#a8e06c",
+  C: "#7cc8f0",
+  c: "#3a86c8",
+  n: "#244a7c",
+  T: "#c98f52",
+  t: "#8f5a2e",
+  u: "#5c3519",
+  A: "#e8b48a",
+  M: "#b98ae6",
+  m: "#6b3fa0",
+  E: "#ef7d2a",
+  // Old parchment: lit, in the shade, its ink and its edges
+  H: "#f7e6b8",
+  h: "#dfbf83",
+  w: "#a5783f",
 };
 
 /** 14 dots wide at most: a dark outline is added around them, in a square of 16. */
@@ -198,19 +202,22 @@ RBBBBBGGBBBBBR
 RrrBBBGGBBBrrR
 .rrrrrGGrrrrr.
 ......rr......`,
+  // It unfolds: three panels of old parchment, the one of the middle in the shade
   map: `
-TTTT.....TTTTT
-TJJJTTTTTJJJJT
-TJVVJJJJJJCCJT
-TJVVVJJRJCCCJT
-TJJVVVJJJCCJJT
-TJJJVJJJJJCJJT
-TJCCJJRJJJJJJT
-TJCCCJJJVVJJJT
-TJJCJJJVVVVJJT
-TJJJJJJJVVJJJT
-TtttJJJJJJtttT
-....ttttttt...`,
+H.......wH....
+HHH....hwHHH..
+VVVH..hhwRHHH.
+VLVHhhhhwHHHHH
+HVVVhhhhwHRRRH
+HVVVhhhhwRRRHH
+HHHHvhhwwHHHHH
+HwHHhhhhwHHHRH
+HHwHhhhccCHHHH
+HHHHhwhcwCHHHH
+HHHHwhchwHCCCH
+.HHHhhch..HHCC
+...Hhch.....HH
+....hh.......H`,
   picture: `
 TTTTTTTTTTTTTT
 TttttttttttttT
@@ -250,4 +257,176 @@ rrrrrrrrRRR...
 .......rRR....
 .......rR.....
 .......r......`,
+  // The header, its menu, the home page and the search
+  heart: `
+..RRR...RRR..
+.RPPRR.RRRRR.
+RPBRRRRRRRRRr
+RPRRRRRRRRRRr
+RRRRRRRRRRRRr
+RRRRRRRRRRRRr
+.RRRRRRRRRRr.
+..RRRRRRRRr..
+...RRRRRRr...
+....RRRRr....
+.....RRr.....
+......r......`,
+  sun: `
+......O......
+.oO...O...Oo.
+.O.........O.
+....OJJJO....
+...OJBBJJO...
+...JBBJJJJ...
+OO.JBJJJJO.OO
+...JJJJJOO...
+...OJJJOOO...
+....OJOOo....
+.O.........O.
+.oO...O...Oo.
+......O......`,
+  moon: `
+....JJJJ....
+..JJBBB.....
+.JBBBJ......
+.JBBJ.......
+JBBBJ.......
+JBJBJ.......
+JBBBJ.......
+JBBBBJ....J.
+.JBJBBJJJBJ.
+.JBBBBBBBBJ.
+..JJBBJBJJ..
+....JJJJ....`,
+  "day-night": `
+....OOnn....
+..OOJJccnn..
+.OJJJJccccn.
+.OJBBJcBccn.
+OJBBJJcccccn
+OJBJJJcccBcn
+OJJJJJcccccn
+OJJJJJcBcccn
+.OJJJJccccn.
+.OJJJJccBcn.
+..OOJJccnn..
+....OOnn....`,
+  compass: `
+....OOOO....
+..OOBBBBoo..
+.OBBBBBRRBo.
+.OBBBBRRRBo.
+OBBBBRRRRBBo
+OBBBRrrRBBBo
+OBBBCKKcBBBo
+OBBCCCcBBBBo
+.OBCCcBBBBo.
+.OBcBBBBBBo.
+..ooBBBBoo..
+....oooo....`,
+  scroll: `
+.HHHHHHHHHw.
+HwHHHHHHHHHw
+HwHwwwwwHHHw
+.wHHHHHHHHw.
+..HwwwwwwHw.
+..HHHHHHHHw.
+..HwwwwwHHw.
+..HHHHHHHHw.
+..HwwwHRRHw.
+..HHHHRPRRw.
+.HHHHHRRRrHw
+HhhhhhhRrhhw
+.wwwwwwwwww.`,
+  door: `
+tttttttt.....
+tTTTTTTt.....
+tTuTTuTt.....
+tTuTTuTt.L...
+tTTTTTTt.VL..
+tTTTTTTVVVVL.
+tTTTTOTVVVVVL
+tTTTTTTVVVVv.
+tTuTTuTt.Vv..
+tTuTTuTt.v...
+tTuTTuTt.....
+tTTTTTTt.....
+tttttttt.....`,
+  cross: `
+PR......RR
+RRR....RRR
+.RRR..RRR.
+..RRRRRR..
+...RRRR...
+...RRRR...
+..RRRRRR..
+.RRr..rRR.
+RRr....rRR
+rr......rr`,
+  // An emerald, some gold, a diamond
+  more: `
+LV
+Vv
+..
+..
+..
+JO
+Oo
+..
+..
+..
+BC
+Cc`,
+  block: `
+......VV......
+....VVLLVV....
+..VVLLVVVVVV..
+VVLVVVVVLLVVVV
+VvVVVVLVVVVVvv
+TvvvVVVVVVvvtv
+TTTvvVVVvvttut
+TtTTTvvvttuttt
+TTTTtTTttttttu
+TTtTTTTtuttttt
+TTTTTTTttttutt
+..TTTtTttutt..
+....TTTttt....
+......Tt......`,
+  circles: `
+....CCCCCC....
+..CCnnnnnnCC..
+.CnnnnnnnnnnC.
+.CnVVVnnnnnnC.
+CnVLVVvnnOOnnC
+CnVVVVvnOJOonC
+CnVVVVvnOOOonC
+CnnVVvnnnoonnC
+CnnnnnRRnnnnnC
+CnnnnRPRrnnnnC
+.CnnnRRRrnnnC.
+.CnnnnrrnnnnC.
+..CCnnnnnnCC..
+....CCCCCC....`,
+  chat: `
+.MMMMMMMMMMM.
+MMMMMMMMMMMMm
+MMMMMMMMMMMMm
+MMBBMBBMBBMMm
+MMBBMBBMBBMMm
+MMMMMMMMMMMMm
+MMMMMMMMMMMMm
+.mMMMmmmmmmm.
+..MMMm.......
+..MMm........
+..Mm.........`,
+  gamepad: `
+...GG....GG...
+.GGGGGGGGGGGG.
+GGKGGGGGGGRGGg
+GKKKGGddGVGOGg
+GGKGGGGGGGCGGg
+GGGGGGGGGGGGGg
+GGGGggggggGGGg
+GGGg......GGGg
+.gg........gg.`,
 };

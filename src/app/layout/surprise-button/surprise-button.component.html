@@ -2,10 +2,10 @@
   <button
     type="button"
     [class.rolling]="isRolling()"
-    title="Ouvrir une fiche au hasard"
+    matTooltip="Une fiche au hasard"
     (click)="roll()"
   >
-    <mat-icon aria-hidden="true">casino</mat-icon>
+    <app-pixel-icon name="die" />
     <span>Surprends-moi</span>
   </button>
 }
