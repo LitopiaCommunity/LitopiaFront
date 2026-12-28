@@ -56,7 +56,7 @@ describe('PlayerStatsComponent', () => {
       'Roche',
       'Bûche de chêne',
     ]);
-    expect(texts('.bar__value')).toEqual(['100,0 km', '23,5 km', '4 000', '321']);
+    expect(texts('.bar__value')).toEqual(['100,00 km', '23,46 km', '4 000', '321']);
   });
 
   it('fait monter les chiffres d’un joueur en jeu', () => {
@@ -71,6 +71,61 @@ describe('PlayerStatsComponent', () => {
       '+ 100 m depuis l’ouverture de la page',
       '+ 9 depuis l’ouverture de la page',
     ]);
+  });
+
+  it('fait monter les petits chiffres et les barres, qui changent d’ordre sans être recréées', () => {
+    const stats = playerStats({ online: true });
+    showStats(stats, true);
+    const bars = Array.from(element.querySelectorAll('.bar'));
+
+    showStats(
+      {
+        ...stats,
+        summary: { ...stats.summary, deaths: 8, jumps: 9_002 },
+        stats: {
+          'minecraft:custom': {
+            ...stats.stats['minecraft:custom'],
+            'minecraft:walk_one_cm': 20_000_000,
+          },
+          'minecraft:mined': {
+            ...stats.stats['minecraft:mined'],
+            'minecraft:dirt': 1,
+          },
+        },
+      },
+      true,
+    );
+    expect(texts('.number__value')).toEqual(['8', '250', '2', '9 002']);
+    expect(texts('.bar__label')).toEqual([
+      'À pied',
+      'En élytres',
+      'Roche',
+      'Bûche de chêne',
+      'Terre',
+    ]);
+    expect(texts('.bar__value')[0]).toBe('200,00 km');
+    const widths = Array.from(
+      element.querySelectorAll<HTMLElement>('.bar__fill'),
+      (fill) => fill.style.width,
+    );
+    expect(widths.slice(0, 2)).toEqual(['100%', '50%']);
+    const moved = Array.from(element.querySelectorAll('.bar'));
+    expect(moved.slice(0, 4)).toEqual([bars[1], bars[0], bars[2], bars[3]]);
+  });
+
+  it('suit le nombre de sortes de blocs cassées', () => {
+    const kinds = (count: number) =>
+      playerStats({
+        stats: {
+          'minecraft:mined': Object.fromEntries(
+            Array.from({ length: count }, (_, i) => [`minecraft:kind_${i}`, i + 1]),
+          ),
+        },
+      });
+    showStats(kinds(9), true);
+    expect(texts('.stats__more')).toEqual(['Sur 9 sortes de blocs cassées.']);
+    showStats(kinds(10), true);
+    expect(texts('.stats__more')).toEqual(['Sur 10 sortes de blocs cassées.']);
   });
 
   it('garde le point de départ quand le joueur part et revient', () => {

@@ -13,7 +13,7 @@ import { StatsSummaryDto } from './statsSummaryDto';
 
 
 /**
- * The totals are live while the player is connected
+ * Live while the player is connected
  */
 export interface PlayerStatsDtoSummary { 
     /**

@@ -64,7 +64,12 @@
               <mat-icon class="number__icon">{{ number.icon }}</mat-icon>
               {{ number.label }}
             </dt>
-            <dd class="number__value">{{ number.value }}</dd>
+            <dd class="number__value">
+              <app-live-number
+                [value]="number.value"
+                [format]="measureCount"
+              ></app-live-number>
+            </dd>
           </div>
         }
       </dl>

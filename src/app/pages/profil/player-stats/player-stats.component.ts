@@ -18,7 +18,6 @@ import { StatBar, StatBarsComponent } from './stat-bars/stat-bars.component';
 import {
   formatCount,
   formatDistance,
-  formatRoughDistance,
   measureCount,
   measureDistance,
   measurePlayTime,
@@ -31,7 +30,7 @@ export type MemberStatsState = PlayerStatsState | { status: 'no-account' };
 interface SmallNumber {
   icon: string;
   label: string;
-  value: string;
+  value: number;
 }
 
 const LONGEST_LIST = 8;
@@ -104,10 +103,10 @@ export class PlayerStatsComponent {
       return [];
     }
     return [
-      { icon: 'heart_broken', label: 'Morts', value: formatCount(summary.deaths) },
-      { icon: 'pest_control', label: 'Créatures tuées', value: formatCount(summary.mobKills) },
-      { icon: 'sports_kabaddi', label: 'Joueurs tués', value: formatCount(summary.playerKills) },
-      { icon: 'keyboard_double_arrow_up', label: 'Sauts', value: formatCount(summary.jumps) },
+      { icon: 'heart_broken', label: 'Morts', value: summary.deaths },
+      { icon: 'pest_control', label: 'Créatures tuées', value: summary.mobKills },
+      { icon: 'sports_kabaddi', label: 'Joueurs tués', value: summary.playerKills },
+      { icon: 'keyboard_double_arrow_up', label: 'Sauts', value: summary.jumps },
     ];
   });
 
@@ -118,13 +117,17 @@ export class PlayerStatsComponent {
     );
     return longestFirst(distances).map(([id, distanceCm]) => {
       const { name, icon } = describeTravel(id);
-      const text = formatRoughDistance(distanceCm);
-      return { id, label: name, icon, value: distanceCm, text };
+      const format = measureDistance;
+      return { id, label: name, icon, value: distanceCm, format };
     });
   });
 
+  /** Stays the same object while no block is mined: the list is then not sorted again. */
+  private readonly mined = computed(
+    () => this.stats()?.stats['minecraft:mined'],
+  );
   private readonly minedBlocks = computed(() =>
-    Object.entries(this.stats()?.stats['minecraft:mined'] ?? {}),
+    Object.entries(this.mined() ?? {}),
   );
   readonly blockKinds = computed(() => this.minedBlocks().length);
   readonly blocks = computed<StatBar[]>(() =>
@@ -135,7 +138,7 @@ export class PlayerStatsComponent {
         label: name,
         blockColor: color,
         value: count,
-        text: formatCount(count),
+        format: measureCount,
       };
     }),
   );

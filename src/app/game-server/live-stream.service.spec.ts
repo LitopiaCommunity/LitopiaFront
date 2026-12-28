@@ -174,11 +174,17 @@ describe('LiveStreamService', () => {
     expect(FakeEventSource.opened.length).toBe(2);
   });
 
-  it('ignore un message illisible', () => {
+  it('rouvre le flux après un message illisible', () => {
     watch();
     FakeEventSource.last.send('count', { count: 3 });
     FakeEventSource.last.sendRaw('count', '{"count":');
-    expect(lastState()).toMatchObject({ status: 'live', value: { count: 3 } });
+    expect(lastState()).toMatchObject({
+      status: 'interrupted',
+      value: { count: 3 },
+    });
+    vi.advanceTimersByTime(3_000);
+    expect(FakeEventSource.opened.length).toBe(2);
+    expect(FakeEventSource.stillOpen.length).toBe(1);
   });
 
   it('dit que la valeur est périmée après une minute de coupure, essais compris', () => {

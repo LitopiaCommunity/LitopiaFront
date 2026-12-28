@@ -113,13 +113,14 @@ class LiveConnection<T> {
   }
 
   private onValue(data: string) {
-    this.onAlive();
     let value: T;
     try {
       value = JSON.parse(data) as T;
     } catch {
-      return; // A broken message is skipped: the next one carries the full state again
+      this.onFailure(); // Only a new connection is sure to give the full state again
+      return;
     }
+    this.onAlive();
     clearTimeout(this.cutTimer);
     this.cutTimer = undefined;
     this.publish({ status: 'live', value, outdated: false });

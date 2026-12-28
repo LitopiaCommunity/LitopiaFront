@@ -37,7 +37,7 @@ export interface PlayerStatsDto {
     updatedAt: string;
     summary: PlayerStatsDtoSummary;
     /**
-     * Every Minecraft statistic (type, then identifier), as of the last time the player joined or left
+     * Every Minecraft statistic (type, then identifier), live while the player is connected
      */
     stats: { [key: string]: { [key: string]: number; }; };
 }

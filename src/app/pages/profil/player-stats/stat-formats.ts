@@ -3,10 +3,6 @@ const PRECISE = new Intl.NumberFormat('fr-FR', {
   minimumFractionDigits: 2,
   maximumFractionDigits: 2,
 });
-const ROUGH = new Intl.NumberFormat('fr-FR', {
-  minimumFractionDigits: 1,
-  maximumFractionDigits: 1,
-});
 
 const CM_PER_METER = 100;
 const CM_PER_KM = 100_000;
@@ -37,12 +33,6 @@ export function measureDistance(distanceCm: number): Measure {
 export function formatDistance(distanceCm: number): string {
   const { value, unit } = measureDistance(distanceCm);
   return `${value} ${unit}`;
-}
-
-export function formatRoughDistance(distanceCm: number): string {
-  return distanceCm < CM_PER_KM
-    ? formatDistance(distanceCm)
-    : `${ROUGH.format(distanceCm / CM_PER_KM)} km`;
 }
 
 /** Hours and minutes, with the seconds for a player who is in the game. */

@@ -28,6 +28,11 @@
   &__value {
     font-weight: 600;
     white-space: nowrap;
+
+    // The unit is as big as the number here
+    ::ng-deep small {
+      font-size: inherit;
+    }
   }
 
   // The notches are cut in the bar: one every tenth, as wide as the whole track
@@ -47,6 +52,7 @@
     min-width: 2px;
     height: 100%;
     background: var(--stat-bar, var(--litopia-primary));
+    transition: width 0.9s linear; // As long as the numbers take to count up
   }
 
   &__shade {

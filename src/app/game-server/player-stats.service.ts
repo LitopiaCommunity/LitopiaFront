@@ -25,12 +25,20 @@ import {
   PlayerStatsDto,
 } from '../apis/litopia-api';
 import { FRESH_REQUEST } from '../pages/profil/fresh-request';
+import { highest, highestStats } from './highest';
 import { LiveState, LiveStreamService } from './live-stream.service';
 import { injectRequestBudget } from './request-budget';
 
 export type PlayerStatsState =
   | { status: 'loading' | 'none' | 'error' }
   | { status: 'known'; stats: PlayerStatsDto; live: boolean };
+
+/** The API before its version 1.4 only sends the first three totals. */
+type LivePlayerStats = Pick<
+  LivePlayerStatsDto,
+  'online' | 'at' | 'distanceCm' | 'blocksMined' | 'playTimeTicks'
+> &
+  Partial<LivePlayerStatsDto>;
 
 /** The full statistics are saved just after the player joins or leaves. */
 const SAVE_DELAY_MS = 2_000;
@@ -47,31 +55,39 @@ export class PlayerStatsService {
 
   watch(uuid: string): Observable<PlayerStatsState> {
     const path = `/api/minecraft-users/${encodeURIComponent(uuid)}/stats/stream`;
-    return this.streams.watch<LivePlayerStatsDto>(path, 'stats').pipe(
+    return this.streams.watch<LivePlayerStats>(path, 'stats').pipe(
+      scan(gatherChanges),
       connect((live$) =>
         combineLatest([this.readRecords(uuid, live$), live$]).pipe(
           map(([record, live]) => this.merge(record, live)),
+          scan(neverBack),
         ),
       ),
     );
   }
 
-  /** The record, read again each time the player joins or leaves the game. */
+  /** The record, read again each time the player joins, leaves or changes world. */
   private readRecords(
     uuid: string,
-    live$: Observable<LiveState<LivePlayerStatsDto>>,
+    live$: Observable<LiveState<LivePlayerStats>>,
   ): Observable<PlayerStatsState> {
-    let onlineWhenRead: boolean | undefined;
+    let lastRead: PlayerStatsDto | undefined;
     const remember = (record: PlayerStatsState) => {
-      onlineWhenRead =
-        record.status === 'known' ? record.stats.online : undefined;
+      lastRead = record.status === 'known' ? record.stats : undefined;
     };
     const outdated$ = live$.pipe(
-      map((live) => live.value?.online),
-      filter((online) => online !== undefined),
-      distinctUntilChanged(),
+      map((live) => live.value),
+      filter((live) => live !== undefined),
+      distinctUntilChanged(
+        (a, b) => a.online === b.online && a.world === b.world,
+      ),
       delay(SAVE_DELAY_MS),
-      filter((online) => online !== onlineWhenRead),
+      filter(
+        (live) =>
+          !lastRead ||
+          live.online !== lastRead.online ||
+          isElsewhere(live, lastRead),
+      ),
     );
     const firstReading$ = of(this.read(uuid));
     const nextReadings$ = outdated$.pipe(map(() => this.readAgain(uuid)));
@@ -142,28 +158,67 @@ export class PlayerStatsService {
    */
   private merge(
     record: PlayerStatsState,
-    live: LiveState<LivePlayerStatsDto>,
+    live: LiveState<LivePlayerStats>,
   ): PlayerStatsState {
     if (record.status !== 'known') {
       return record;
     }
-    if (!live.value) {
+    if (!live.value || isElsewhere(live.value, record.stats)) {
       const online = record.stats.online && !live.outdated;
       return { ...record, stats: { ...record.stats, online } };
     }
     const { at, distanceCm, blocksMined, playTimeTicks } = live.value;
+    const { deaths, mobKills, playerKills, jumps } = live.value;
     const online = live.value.online && !live.outdated;
-    const summary = {
-      ...record.stats.summary,
+    const summary = highest(record.stats.summary, {
       distanceCm,
       blocksMined,
       playTimeTicks,
-    };
+      deaths,
+      mobKills,
+      playerKills,
+      jumps,
+    });
+    const stats = highestStats(record.stats.stats, live.value.stats);
     const updatedAt = live.value.online ? at : record.stats.updatedAt;
     return {
       status: 'known',
-      stats: { ...record.stats, online, updatedAt, summary },
+      stats: { ...record.stats, online, updatedAt, summary, stats },
       live: live.status === 'live',
     };
   }
+}
+
+/** The stream only sends what changed: each message completes those before it. */
+function gatherChanges(
+  before: LiveState<LivePlayerStats>,
+  now: LiveState<LivePlayerStats>,
+): LiveState<LivePlayerStats> {
+  if (!before.value?.stats || !now.value || before.value.world !== now.value.world) {
+    return now;
+  }
+  const stats = highestStats(before.value.stats, now.value.stats);
+  return { ...now, value: { ...now.value, stats } };
+}
+
+/** What the page shows never goes down, as long as it is about the same world. */
+function neverBack(
+  shown: PlayerStatsState,
+  next: PlayerStatsState,
+): PlayerStatsState {
+  if (
+    shown.status !== 'known' ||
+    next.status !== 'known' ||
+    shown.stats.world !== next.stats.world
+  ) {
+    return next;
+  }
+  const summary = highest(shown.stats.summary, next.stats.summary);
+  const stats = highestStats(shown.stats.stats, next.stats.stats);
+  return { ...next, stats: { ...next.stats, summary, stats } };
+}
+
+/** The live values are about another world than the record. */
+function isElsewhere(live: LivePlayerStats, record: PlayerStatsDto): boolean {
+  return live.world !== undefined && live.world !== record.world;
 }

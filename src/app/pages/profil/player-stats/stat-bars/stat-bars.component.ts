@@ -1,12 +1,14 @@
 import { Component, computed, input } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
+import { LiveNumberComponent } from '../live-number/live-number.component';
+import { Measure } from '../stat-formats';
 
 export interface StatBar {
   id: string;
   label: string;
   value: number;
-  /** The value as it is read: "12,4 km". */
-  text: string;
+  /** The value as it is read: "12,43 km". */
+  format: (value: number) => Measure;
   /** Before the label: a Material icon, or a small block of this color. */
   icon?: string;
   blockColor?: string;
@@ -16,7 +18,7 @@ export interface StatBar {
 @Component({
   selector: 'app-stat-bars',
   standalone: true,
-  imports: [MatIconModule],
+  imports: [LiveNumberComponent, MatIconModule],
   templateUrl: './stat-bars.component.html',
   styleUrls: ['./stat-bars.component.scss'],
 })

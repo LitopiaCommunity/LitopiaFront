@@ -21,11 +21,23 @@ export interface LivePlayerStatsDto {
      * 20 ticks = 1 second
      */
     playTimeTicks: number;
+    deaths: number;
+    mobKills: number;
+    playerKills: number;
+    jumps: number;
     minecraftUUID: string;
+    /**
+     * World of these statistics
+     */
+    world: string;
     online: boolean;
     /**
      * Date of these values
      */
     at: string;
+    /**
+     * Entries of `minecraft:custom` and `minecraft:mined`: all of them in the first event and when the world changes, then only those that changed. Always totals, to merge over the entries already known in the same world.
+     */
+    stats: { [key: string]: { [key: string]: number; }; };
 }
 

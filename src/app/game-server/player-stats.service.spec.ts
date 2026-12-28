@@ -80,6 +80,75 @@ describe('PlayerStatsService', () => {
     expect(state).toHaveProperty('live', true);
   });
 
+  it('ajoute au relevé les statistiques changées, sans perdre les précédentes', () => {
+    watch();
+    // The stream is often faster than the record: its first changes wait for it
+    live({
+      world: 'LitopiaS9',
+      deaths: 8,
+      stats: { 'minecraft:mined': { 'minecraft:stone': 4_001 } },
+    });
+    live({
+      world: 'LitopiaS9',
+      jumps: 9_001,
+      stats: {
+        'minecraft:mined': { 'minecraft:dirt': 1 },
+        'minecraft:custom': { 'minecraft:walk_one_cm': 2_346_000 },
+      },
+    });
+    request().flush(playerStats({ online: true }));
+
+    expect(shown().stats).toEqual({
+      'minecraft:mined': {
+        'minecraft:stone': 4_001,
+        'minecraft:oak_log': 321,
+        'minecraft:dirt': 1,
+      },
+      'minecraft:custom': {
+        ...playerStats().stats['minecraft:custom'],
+        'minecraft:walk_one_cm': 2_346_000,
+      },
+    });
+    expect(shown().summary).toMatchObject({ jumps: 9_001, mobKills: 250 });
+  });
+
+  it('ne fait jamais reculer une valeur', () => {
+    watch();
+    request().flush(playerStats({ online: true }));
+    const world = 'LitopiaS9';
+    const stats = { 'minecraft:mined': { 'minecraft:stone': 4_010 } };
+    live({ world, deaths: 9, stats });
+    const before = shown();
+
+    // The API has just restarted from what it had saved
+    const older = { 'minecraft:mined': { 'minecraft:stone': 4_005 } };
+    live({ world, deaths: 8, blocksMined: 4_300, stats: older });
+    expect(shown().summary).toEqual(before.summary);
+    expect(shown().stats['minecraft:mined']).toBe(before.stats['minecraft:mined']);
+  });
+
+  it('relit le relevé quand le joueur change de monde, sans mélanger les deux', () => {
+    watch();
+    request().flush(playerStats({ online: true }));
+    live({ world: 'LitopiaS9', deaths: 9 });
+    const newWorld = {
+      world: 'LitopiaS10',
+      deaths: 1,
+      stats: { 'minecraft:mined': { 'minecraft:stone': 3 } },
+    };
+    live(newWorld);
+    expect(shown().world).toBe('LitopiaS9');
+    expect(shown().stats).toEqual(playerStats().stats);
+
+    vi.advanceTimersByTime(2_000);
+    const summary = { ...playerStats().summary, deaths: 0, mobKills: 0 };
+    request().flush(
+      playerStats({ world: 'LitopiaS10', online: true, summary, stats: {} }),
+    );
+    expect(shown().summary).toMatchObject({ deaths: 1, mobKills: 0 });
+    expect(shown().stats).toEqual(newWorld.stats);
+  });
+
   it('relit le relevé complet quand le joueur arrive, puis quand il repart', () => {
     watch();
     request().flush(playerStats());
