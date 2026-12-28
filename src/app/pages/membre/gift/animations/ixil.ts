@@ -7,7 +7,6 @@ import {
 import {
   type DrawnPose,
   type LimbAngles,
-  mix,
 } from '../../../../characters/animation/pose';
 import type { PropModel } from '../../../../characters/animation/prop-model';
 import type {
@@ -24,15 +23,30 @@ import {
   type Point,
   standing,
 } from '../../../../characters/animation/toolbox/tracks';
+import type { StoryTiming } from '../../../../characters/animation/story-clock';
+import {
+  ARRIVES,
+  BACK_TURNED,
+  BOO,
+  DOORSTEP,
+  FACES_IT,
+  FALLS_BACK,
+  FAR,
+  FLEES,
+  GONE,
+  LEANS_IN,
+  PASSER_BY_TRACKS,
+  SHIVERS,
+  STOPS,
+  TURNS_ROUND,
+} from './ixil-passer-by';
 import {
   CHUNK,
   DOORWAY,
   FRIGHT,
-  FRIGHTENED,
   HORNS,
   LEDGE,
   LIVING_EYES,
-  PASSER_BY,
   RUBBLE,
   STONE_ARM,
   STONE_CHEST,
@@ -46,16 +60,51 @@ import {
 } from './ixil-props';
 
 const PERCHED = 0.34;
-const PETRIFIED = 0.42;
+/** Footsteps, on the right: quick, he becomes a statue. */
+const HEARS = 0.52;
+const PETRIFIED = 0.62;
+const ALL_STONE = 0.82;
 /** The statue looks at the passer-by, then away: he turns round too late. */
-const PEEKS = 1.0;
-const LOOKS_AWAY = 1.32;
-const BOO = 1.66;
-const LAUGHS = 2.3;
-const PERCHED_AGAIN = 3.08;
-const LEAVES = 3.4;
-const LANDS = 3.65;
-const SECONDS = 4;
+const PEEKS = BACK_TURNED + 0.02;
+const EYES_ON_HIM = PEEKS + 0.08;
+const LOOKS_AWAY = TURNS_ROUND - 0.03;
+/** Its eyes light up right in front of his nose. */
+const EYES_AGAIN = BOO - 0.16;
+const BACK_ON_LEDGE = BOO + 1.24;
+const WATCHES = BACK_ON_LEDGE + 0.14;
+const LAUGHS = WATCHES + 0.14;
+const LAUGH_STEP = 0.12;
+const LAUGHED = LAUGHS + 0.12 + 9 * LAUGH_STEP;
+const PERCHED_AGAIN = LAUGHED + 0.3;
+const WINKS = PERCHED_AGAIN + 0.16;
+const LEAVES = WINKS + 0.04;
+const LANDS = LEAVES + 0.3;
+const SECONDS = LANDS + 0.35;
+
+const TIMING: StoryTiming = {
+  beats: [
+    { name: 'up-on-the-door', until: PERCHED, hold: 0.12 },
+    { name: 'someone-comes', until: HEARS, hold: 0.3 },
+    { name: 'turns-to-stone', until: ALL_STONE },
+    // While he is made of stone, no hold: he would breathe
+    { name: 'just-a-statue', until: ARRIVES },
+    { name: 'walks-by', until: STOPS },
+    { name: 'nice-statue', until: BACK_TURNED },
+    { name: 'eyes-on-him', until: EYES_ON_HIM },
+    { name: 'none-the-wiser', until: SHIVERS - 0.14 },
+    { name: 'shivers', until: LOOKS_AWAY },
+    { name: 'turns-round', until: FACES_IT },
+    { name: 'leans-in', until: LEANS_IN },
+    { name: 'silence', until: EYES_AGAIN },
+    { name: 'eyes-again', until: BOO },
+    { name: 'boo', until: FALLS_BACK },
+    { name: 'scared-stiff', until: FLEES },
+    { name: 'runs-away', until: WATCHES, hold: 0.3 },
+    { name: 'laughs', until: LAUGHED },
+    { name: 'back-to-work', until: WINKS, hold: 0.5 },
+    { name: 'leaves', until: LANDS },
+  ],
+};
 
 /** Squatting, his knees wide apart, his hands between his feet, his chin up. */
 const GARGOYLE: DrawnPose = {
@@ -71,6 +120,15 @@ const GARGOYLE: DrawnPose = {
 };
 /** Only his head turns, and it stays level: the visitor sees both eyes. */
 const PEEKING: DrawnPose = { ...GARGOYLE, head: [-0.42, 0.76, -0.42] };
+/** An ear towards the street. */
+const LISTENING: DrawnPose = {
+  ...GARGOYLE,
+  turn: 0.4,
+  bend: 0.4,
+  rightArm: [-0.8, -0.1],
+  leftArm: [-0.2, 1.1],
+  head: [-0.4, 0.75, 0.15],
+};
 /** As on his own screenshot: flat above the void, his arms wide open. His wings hold him up. */
 const POUNCING: DrawnPose = {
   y: LEDGE + 5,
@@ -97,6 +155,24 @@ const MOCKING: DrawnPose = {
   head: [0, 0.35, 0.1],
 };
 
+/** Hands on his knees, he watches him run. */
+const WATCHING: DrawnPose = {
+  y: LEDGE,
+  turn: 0.55,
+  bend: 0.5,
+  rightLeg: [-0.25, -0.25],
+  leftLeg: [-0.25, 0.25],
+  rightArm: [-0.75, -0.15],
+  leftArm: [-0.75, 0.15],
+  head: [-0.45, 0.35, 0],
+};
+const WINKING: DrawnPose = {
+  ...GARGOYLE,
+  bend: 0.5,
+  turn: 0.2,
+  head: [-0.7, 0, 0.32],
+};
+
 const FRAMES: readonly Keyframe[] = [
   { at: 0, pose: {} },
   {
@@ -116,41 +192,43 @@ const FRAMES: readonly Keyframe[] = [
     pose: { ...GARGOYLE, y: LEDGE + 5, rightArm: [0, -1.5], leftArm: [0, 1.5] },
   },
   { at: PERCHED, pose: GARGOYLE, ease: 'drop' },
+  { at: HEARS - 0.08, pose: { ...LISTENING, y: LEDGE + 1.5 } },
+  { at: HEARS, pose: LISTENING, ease: 'drop' },
+  { at: HEARS + 0.08, pose: { ...GARGOYLE, y: LEDGE + 1.5 } },
+  { at: PETRIFIED + 0.02, pose: GARGOYLE, ease: 'drop' },
   // Not a breath: he is made of stone
   { at: PEEKS, pose: GARGOYLE },
-  { at: PEEKS + 0.06, pose: PEEKING, ease: 'linear' },
+  { at: EYES_ON_HIM, pose: PEEKING, ease: 'snap' },
   { at: LOOKS_AWAY, pose: PEEKING },
   { at: LOOKS_AWAY + 0.05, pose: GARGOYLE, ease: 'linear' },
-  { at: BOO - 0.06, pose: GARGOYLE },
-  { at: BOO + 0.07, pose: POUNCING, ease: 'snap' },
+  { at: BOO - 0.05, pose: GARGOYLE },
+  { at: BOO + 0.08, pose: POUNCING, ease: 'snap' },
   ...alternate(
     [
       { ...POUNCING, head: [-0.9, -0.4, 0.2], y: LEDGE + 6 },
       { ...POUNCING, head: [-0.8, -0.8, 0.45] },
     ],
-    { from: BOO + 0.14, step: 0.07, count: 5 },
+    { from: BOO + 0.17, step: 0.09, count: 10 },
   ),
   {
-    at: LAUGHS - 0.08,
-    pose: { ...MOCKING, x: 1, bend: 0.5, head: [-0.3, 0.3, 0] },
+    at: BACK_ON_LEDGE,
+    pose: { ...WATCHING, x: 1, bend: 0.75 },
     ease: 'drop',
   },
-  { at: LAUGHS, pose: { ...MOCKING, bend: -0.15 } },
+  { at: WATCHES, pose: WATCHING },
+  { at: LAUGHS, pose: { ...MOCKING, bend: -0.2, head: [-0.4, 0.3, 0] } },
   ...alternate(
     [
       { ...MOCKING, bend: 0.38, head: [0.1, 0.35, 0.15] },
       { ...MOCKING, bend: -0.12, head: [-0.35, 0.3, -0.1], y: LEDGE + 1 },
     ],
-    { from: LAUGHS + 0.12, step: 0.11, count: 5 },
+    { from: LAUGHS + LAUGH_STEP, step: LAUGH_STEP, count: 9 },
   ),
+  { at: LAUGHED, pose: { ...MOCKING, bend: 0.1 } },
   { at: PERCHED_AGAIN - 0.12, pose: { ...GARGOYLE, y: LEDGE + 3 } },
   { at: PERCHED_AGAIN, pose: GARGOYLE, ease: 'drop' },
-  {
-    at: PERCHED_AGAIN + 0.12,
-    pose: { ...GARGOYLE, head: [-0.75, 0, 0.3] },
-    ease: 'snap',
-  },
-  { at: LEAVES - 0.04, pose: { ...GARGOYLE, head: [-0.75, 0, 0.3] } },
+  { at: WINKS, pose: WINKING, ease: 'snap' },
+  { at: LEAVES, pose: { ...WINKING, bend: 0.75 } },
   {
     at: LEAVES + 0.12,
     pose: {
@@ -209,6 +287,10 @@ function stone(
   };
 }
 
+/** As many as he needs to stay in the air. */
+const FLAP = 0.25;
+const FLAPS = [0, 1, 2, 3, 4].map((rank) => BOO - 0.02 + rank * FLAP);
+
 /** Half open on his back; they flap when he pounces and when he jumps. */
 function wingTrack(side: 1 | -1): PropTrack {
   return {
@@ -216,8 +298,7 @@ function wingTrack(side: 1 | -1): PropTrack {
     on: 'chest',
     placeAt: (seconds) => {
       const flap =
-        arc(seconds, BOO - 0.02, BOO + 0.24) +
-        arc(seconds, BOO + 0.24, BOO + 0.5) +
+        FLAPS.reduce((sum, at) => sum + arc(seconds, at, at + FLAP), 0) +
         arc(seconds, LEAVES, LANDS);
       return {
         x: side * 1.5,
@@ -260,44 +341,13 @@ const chunks: PropTrack[] = PIECES.map(({ from, speed }, rank) => ({
   },
 }));
 
-const DOORSTEP = 22;
-const FAR = 43;
-const ARRIVES = 0.5;
-const STOPS = 0.92;
-const TURNS_ROUND = LOOKS_AWAY + 0.02;
-const FLEES = BOO + 0.42;
-const GONE = 2.52;
-
-/** Little hops: from the right to the door, then back a lot faster. */
-function passerByAt(seconds: number) {
-  const coming = progress(seconds, ARRIVES, STOPS, 'linear');
-  const fleeing = progress(seconds, FLEES, GONE, 'linear');
-  const hops =
-    Math.abs(Math.sin(coming * 3 * Math.PI)) * 2.5 +
-    Math.abs(Math.sin(fleeing * 3 * Math.PI)) * 5;
-  const leap = arc(seconds, BOO + 0.05, FLEES);
-  const facing =
-    mix(-1.4, -0.1, progress(seconds, STOPS, STOPS + 0.08)) -
-    2.3 * progress(seconds, TURNS_ROUND, TURNS_ROUND + 0.1) +
-    (2.3 + 1.6 + 2 * Math.PI) * progress(seconds, BOO + 0.05, FLEES, 'linear');
-  return {
-    x: mix(mix(FAR, DOORSTEP, coming), FAR, fleeing),
-    y: hops + 14 * leap,
-    z: 9,
-    turn: facing,
-    // At once, behind a little cloud
-    size:
-      progress(seconds, ARRIVES - 0.02, ARRIVES + 0.04) -
-      progress(seconds, GONE - 0.04, GONE + 0.02),
-  };
-}
-
 /** One « HA » at a time, each one beside the last. */
 const HAS: readonly Point[] = [
   [-10, 40, 2],
   [-21, 41, 2],
   [-11, 39, 2],
   [-22, 40, 2],
+  [-10, 40, 2],
 ];
 
 const HIP = 2;
@@ -312,6 +362,7 @@ export const STORY: CharacterStory = {
     caption: '« je me suis ré-incarné en gargouille », 2020',
     seconds: SECONDS,
     zoom: 1,
+    timing: TIMING,
     frames: FRAMES,
     props: [
       standing(
@@ -335,34 +386,29 @@ export const STORY: CharacterStory = {
         model: LIVING_EYES,
         on: 'head',
         placeAt: (seconds) =>
-          seconds < PEEKS || seconds >= LOOKS_AWAY
-            ? null
-            : { x: 0, y: 0, z: 0 },
+          (seconds >= PEEKS && seconds < LOOKS_AWAY) ||
+          (seconds >= EYES_AGAIN && seconds < BOO)
+            ? { x: 0, y: 0, z: 0 }
+            : null,
       },
       carried(HORNS, 'head', { from: PETRIFIED + 0.05, to: LANDS + 0.1 }),
       wingTrack(1),
       wingTrack(-1),
       ...chunks,
-      carried(SWORD, 'right-hand', { from: BOO - 0.08, to: LAUGHS + 0.05 }),
-      {
-        model: PASSER_BY,
-        placeAt: (seconds) =>
-          seconds < BOO + 0.05 ? passerByAt(seconds) : null,
-      },
-      {
-        model: FRIGHTENED,
-        placeAt: (seconds) =>
-          seconds < BOO + 0.05 ? null : passerByAt(seconds),
-      },
+      carried(SWORD, 'right-hand', {
+        from: BOO - 0.08,
+        to: BACK_ON_LEDGE + 0.05,
+      }),
+      ...PASSER_BY_TRACKS,
     ],
     bursts: [
       { at: 0.08, kind: 'dust', count: 14, from: [0, 1, 9], width: 26 },
       { at: PETRIFIED, kind: 'dust', count: 8, from: [0, 16, -5], width: 22 },
       {
-        at: LOOKS_AWAY + 0.04,
+        at: SHIVERS,
         kind: WONDER,
         count: 1,
-        from: [DOORSTEP, 19, 9],
+        from: [DOORSTEP + 1, 19, 9],
         width: 0,
       },
       { at: BOO, kind: RUBBLE, count: 20, from: [0, 22, -6], width: 14 },
@@ -376,9 +422,9 @@ export const STORY: CharacterStory = {
       },
       {
         at: BOO + 0.12,
-        until: FLEES,
+        until: FLEES + 0.2,
         kind: 'sweat',
-        count: 6,
+        count: 12,
         from: [DOORSTEP, 24, 10],
         width: 6,
       },
@@ -386,11 +432,11 @@ export const STORY: CharacterStory = {
         at: at - 0.05,
         kind: 'dust' as const,
         count: 5,
-        from: [FAR, 4, 12] as const,
+        from: [FAR, 4, 4] as const,
         width: 6,
       })),
       ...HAS.map((from, rank) => ({
-        at: LAUGHS + 0.05 + rank * 0.2,
+        at: LAUGHS + 0.05 + rank * 0.24,
         kind: 'laugh' as const,
         count: 1,
         from,

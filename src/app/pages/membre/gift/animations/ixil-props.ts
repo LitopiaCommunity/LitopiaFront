@@ -103,29 +103,42 @@ export const SWORD: PropModel = [
   ]),
 ];
 
-/** Nobody in particular: whoever walks past the door. */
-const BODY: PropModel = [
-  { at: [-1.4, 0, 0], size: [2.4, 4, 2.6], colors: [0x3d4a63] },
-  { at: [1.4, 0, 0], size: [2.4, 4, 2.6], colors: [0x46546f] },
-  { at: [0, 4, 0], size: [5.4, 5, 3], colors: [0xf0b13c] },
-  { at: [0, 9, 0], size: [5.6, 5.4, 5.4], colors: [0xe8b88f] },
-  { at: [0, 12.6, -0.2], size: [6.1, 2.4, 6], colors: [0x6b4226] },
-  { at: [-1.3, 11, 2.6], size: [0.9, 1.3, 0.5], colors: [COLORS.coal] },
-  { at: [1.3, 11, 2.6], size: [0.9, 1.3, 0.5], colors: [COLORS.coal] },
+export const LEG_LENGTH = 4;
+export const TORSO_LENGTH = 5;
+
+/** Nobody in particular: whoever walks past the door. Hung from the hip, the right one then the left one. */
+export const PASSER_BY_LEG: readonly PropModel[] = [0x3d4a63, 0x46546f].map(
+  (color): PropModel => [
+    { at: [0, -LEG_LENGTH, 0], size: [2.4, LEG_LENGTH, 2.6], colors: [color] },
+  ],
+);
+/** Stands on the hips. */
+const TORSO: PropModel = [
+  { at: [0, 0, 0], size: [5.4, TORSO_LENGTH, 3], colors: [0xf0b13c] },
+];
+/** Stands on the shoulders. */
+export const PASSER_BY_HEAD: PropModel = [
+  { at: [0, 0, 0], size: [5.6, 5.4, 5.4], colors: [0xe8b88f] },
+  { at: [0, 3.6, -0.2], size: [6.1, 2.4, 6], colors: [0x6b4226] },
+  { at: [-1.3, 2, 2.6], size: [0.9, 1.3, 0.5], colors: [COLORS.coal] },
+  { at: [1.3, 2, 2.6], size: [0.9, 1.3, 0.5], colors: [COLORS.coal] },
 ];
 const SLEEVE: PropModel = [
   { at: [0, 0, 0], size: [1.8, 4.8, 2], colors: [0xd9982b] },
 ];
 export const PASSER_BY: PropModel = [
-  ...BODY,
-  ...moved(SLEEVE, [-3.6, 4.1, 0]),
-  ...moved(SLEEVE, [3.6, 4.1, 0]),
+  ...TORSO,
+  ...moved(SLEEVE, [-3.6, 0.1, 0]),
+  ...moved(SLEEVE, [3.6, 0.1, 0]),
 ];
 export const FRIGHTENED: PropModel = [
-  ...BODY,
-  ...moved(SLEEVE, [-3.9, 8.4, 0]),
-  ...moved(SLEEVE, [3.9, 8.4, 0]),
-  { at: [0, 9.3, 2.6], size: [1.8, 1.4, 0.5], colors: [0x5a1f1f] },
+  ...TORSO,
+  ...moved(SLEEVE, [-3.9, 4.4, 0]),
+  ...moved(SLEEVE, [3.9, 4.4, 0]),
+];
+export const FRIGHTENED_HEAD: PropModel = [
+  ...PASSER_BY_HEAD,
+  { at: [0, 0.3, 2.6], size: [1.8, 1.4, 0.5], colors: [0x5a1f1f] },
 ];
 
 export const CHUNK: PropModel = [
@@ -169,17 +182,19 @@ const QUESTION: ParticleKind['shapes'] = [
 const SIGN = {
   size: [8, 8],
   life: [0.3, 0.3],
-  speed: [6, 6],
+  speed: [3, 3],
   spread: 0,
   gravity: 0,
 } as const;
 export const WONDER: ParticleKind = {
   ...SIGN,
+  life: [0.8, 0.8],
   shapes: QUESTION,
   colors: [0xffcf4a],
 };
 export const FRIGHT: ParticleKind = {
   ...SIGN,
+  life: [0.6, 0.6],
   shapes: EXCLAMATION,
   colors: [0xff4a3d],
   size: [11, 11],

@@ -1,15 +1,35 @@
 import { poseAt } from '../../../../characters/animation/keyframes';
 import type { PropModel } from '../../../../characters/animation/prop-model';
+import { StoryClock } from '../../../../characters/animation/story-clock';
+import { itHoldsItsKeyPoses } from '../../../../../testing/story-rules';
 import { STORY } from './ixil';
 import {
+  ARRIVES,
+  BACK_TURNED,
+  BOO,
+  DOORSTEP,
+  FACES_IT,
+  FAR,
+  passerByAt,
+  STOPS,
+} from './ixil-passer-by';
+import {
   FRIGHTENED,
+  LEG_LENGTH,
+  LIVING_EYES,
+  PASSER_BY_LEG,
   STONE_ARM,
   STONE_CHEST,
   STONE_HEAD,
   STONE_LEG,
 } from './ixil-props';
 
-const { frames, props = [], seconds } = STORY.animation;
+const { frames, props = [], seconds, timing } = STORY.animation;
+const clock = new StoryClock(seconds, timing);
+const lengthOf = (name: string) => {
+  const { start, end } = clock.beats.find((beat) => beat.name === name)!;
+  return end - start;
+};
 const STATUE: readonly PropModel[] = [
   STONE_LEG,
   STONE_CHEST,
@@ -28,8 +48,8 @@ const piecesAt = (moment: number) =>
 describe('La gargouille d’Ixil_', () => {
   it('est toute de pierre quand le passant arrive', () => {
     expect(stones).toHaveLength(6);
-    expect(piecesAt(0.35)).toBe(0);
-    expect(piecesAt(1)).toBe(6);
+    expect(piecesAt(0.6)).toBe(0);
+    expect(piecesAt(ARRIVES - 0.2)).toBe(6);
   });
 
   it('perd toute sa pierre d’un coup, quand le passant prend peur', () => {
@@ -53,5 +73,63 @@ describe('La gargouille d’Ixil_', () => {
       });
       expect(angles).toEqual([[...rightLeg], [...leftLeg]]);
     }
+  });
+
+  itHoldsItsKeyPoses(STORY, ['someone-comes', 'runs-away', 'back-to-work']);
+
+  it('ne bouge pas d’un cheveu tant qu’il est une statue', () => {
+    const still = JSON.stringify(poseAt(frames, ARRIVES));
+    for (const [from, to] of [
+      [ARRIVES, BACK_TURNED],
+      [FACES_IT, BOO - 0.06],
+    ]) {
+      for (const moment of moments.filter((one) => one > from && one < to)) {
+        expect(JSON.stringify(poseAt(frames, moment))).toBe(still);
+        // Held, he would breathe
+        expect(clock.at(clock.screenAt(moment)).stillness).toBe(0);
+      }
+    }
+  });
+
+  it('laisse le passant marcher : ses pieds ne glissent pas', () => {
+    expect(lengthOf('walks-by')).toBeGreaterThan(1.3);
+    const feet = props.filter(({ model }) => PASSER_BY_LEG.includes(model));
+    const footAt = (rank: number, moment: number) => {
+      const { x, roll = 0, turn = 0 } = feet[rank].placeAt(moment)!;
+      return x - LEG_LENGTH * Math.sin(roll) * Math.sin(turn);
+    };
+    const walking = moments.filter(
+      (one) => one > ARRIVES + 0.06 && one < STOPS - 1 / 60,
+    );
+    const slips = walking.map((moment) =>
+      Math.min(
+        ...feet.map((_foot, rank) =>
+          Math.abs(footAt(rank, moment + 1 / 60) - footAt(rank, moment)),
+        ),
+      ),
+    );
+    const pace = (FAR - DOORSTEP) / (STOPS - ARRIVES) / 60;
+    // Only when he changes feet, between two images
+    expect(slips.filter((slip) => slip > pace / 5).length).toBeLessThan(5);
+  });
+
+  it('ne se laisse surprendre que dans le dos du passant', () => {
+    const eyes = props.find(({ model }) => model === LIVING_EYES)!;
+    const alive = moments.filter(
+      (one) => eyes.placeAt(one) !== null && one < FACES_IT,
+    );
+    expect(alive.length / 60).toBeGreaterThan(0.8);
+    for (const moment of alive) {
+      expect(passerByAt(moment).turn).toBeGreaterThan(-0.5);
+    }
+  });
+
+  it('se tait avant de bondir, puis bondit d’un coup', () => {
+    expect(lengthOf('silence')).toBeGreaterThanOrEqual(0.3);
+    expect(lengthOf('silence')).toBeLessThanOrEqual(0.5);
+    expect(lengthOf('eyes-again')).toBeLessThan(0.2);
+    const { y, bend } = poseAt(frames, BOO + 0.08);
+    expect(y - poseAt(frames, BOO - 0.06).y).toBeGreaterThan(4);
+    expect(bend).toBeGreaterThan(1);
   });
 });
