@@ -3,64 +3,127 @@ import type {
   PropBox,
   PropModel,
 } from '../../../../characters/animation/prop-model';
-import { moved } from '../../../../characters/animation/toolbox/models';
 
-/** The side of a block of the statue. */
-const BLOCK = 7;
-/** Greys close to each other: the statue must be one, not a chessboard. */
-const STONES = [0x8d8d92, 0x96969b, 0x87878c, 0x929297, 0x9b9b9f] as const;
-const DARK_STONES = [0x66666c, 0x6e6e74, 0x606066] as const;
-const ARM_STONE = STONES[4];
-/** The hand is lighter than the rest: it must be seen on his clothes. */
-const LIGHT_STONE = 0xb9b9bd;
-const VISOR = 0xd3202b;
+const TEAL = 0x2f9c95;
+const DARK_TEAL = 0x23766f;
+const ORANGE = 0xf08a3c;
+const THROAT = 0x7d1f3f;
+const PALATE = 0xc93f63;
+const TONGUE = 0xff7fa3;
+const IVORY = 0xfff3d2;
+const HAIR = 0x5b3a22;
 
-/** Block after block, never twice the same grey side by side. */
-function wall(
-  {
-    columns = 1,
-    rows = 1,
-    depth,
-  }: { columns?: number; rows?: number; depth: number },
-  stones: readonly number[],
+const WIDTH = 28;
+const DEPTH = 22;
+const WALL = 3;
+/** Where the lid turns, from the feet of the idol. */
+export const HINGE = { up: 9, back: DEPTH / 2 };
+
+/** A row of teeth across the mouth, each one a wide box then a narrow one: `up` is 1 or -1. */
+function teeth(
+  places: readonly number[],
+  [base, front]: readonly [number, number],
+  up: 1 | -1,
 ): PropModel {
-  return Array.from({ length: columns * rows }, (_, rank): PropBox => {
-    const column = rank % columns;
-    const row = Math.floor(rank / columns);
-    return {
-      at: [(column - (columns - 1) / 2) * BLOCK, row * BLOCK, 0],
-      size: [BLOCK, BLOCK, depth],
-      colors: [stones[(column * 2 + row * 3) % stones.length]],
-    };
+  return places.flatMap((x): PropBox[] => {
+    const low = (height: number, from: number) =>
+      up === 1 ? base + from : base - from - height;
+    return [
+      { at: [x, low(2.6, 0), front], size: [3.8, 2.6, 2], colors: [IVORY] },
+      { at: [x, low(2, 2.6), front], size: [2, 2, 1.6], colors: [IVORY] },
+    ];
   });
 }
 
 /**
- * The one of the picture that Abeegillr took: all in stone, a red visor on one side of the face, the bag on the
- * other side. It stands on its feet, and looks at the visitor.
+ * A squat idol of our own, that swallows whoever stands too close: this half is a bowl on four toes, the whole
+ * upper half is its lid. It looks at the visitor.
  */
-export const STATUE: PropModel = [
-  ...moved(wall({ depth: 9 }, STONES), [-BLOCK, 0, 0]),
-  ...moved(wall({ depth: 9 }, STONES), [BLOCK, 0, 0]),
-  ...moved(wall({ columns: 3, rows: 5, depth: 11 }, STONES), [0, BLOCK, 0]),
-  ...moved(wall({ rows: 3, depth: 8 }, DARK_STONES), [2 * BLOCK, 12, -1]),
-  { at: [-3.7, 30, 5.4], size: [14.6, 7.6, 2.6], colors: [VISOR] },
-  { at: [-7.4, 34.8, 6.6], size: [4.6, 1.6, 0.6], colors: [0xff9a94] },
+export const IDOL_JAW: PropModel = [
+  { at: [0, 1, 0], size: [WIDTH, 3, DEPTH], colors: [DARK_TEAL] },
+  {
+    at: [0, 4, DEPTH / 2 - WALL / 2],
+    size: [WIDTH, 5, WALL],
+    colors: [TEAL],
+  },
+  {
+    at: [0, 4, WALL / 2 - DEPTH / 2],
+    size: [WIDTH, 5, WALL],
+    colors: [TEAL],
+  },
+  ...[-1, 1].flatMap((side): PropBox[] => [
+    {
+      at: [(side * (WIDTH - WALL)) / 2, 4, 0],
+      size: [WALL, 5, DEPTH - 2 * WALL],
+      colors: [TEAL],
+    },
+    // Its toes, and a stripe on each cheek
+    { at: [side * 11, 0, 11], size: [5, 3, 5], colors: [ORANGE] },
+    { at: [side * 4.5, 0, 11], size: [5, 3, 5], colors: [ORANGE] },
+    { at: [side * 14, 4.6, 2], size: [0.8, 3, 9], colors: [ORANGE] },
+  ]),
+  {
+    at: [0, 4, 0],
+    size: [WIDTH - 2 * WALL, 0.6, DEPTH - 2 * WALL],
+    colors: [THROAT],
+  },
+  // A gap in the middle: his legs come out of there
+  ...teeth([-11, -6.6, 6.6, 11], [HINGE.up, DEPTH / 2 - 2], 1),
 ];
 
-/**
- * From its shoulder, behind his neck, then a big hand on the shoulder that is the farthest from the statue: over there, no stone
- * hides it. It stands on that shoulder.
- */
-export const FRIENDLY_ARM: PropModel = [
-  { at: [23, -4, -9], size: [8, 9, 9], colors: [ARM_STONE] },
-  { at: [9.5, -1.4, -5.6], size: [25, 5, 4], colors: [ARM_STONE] },
-  { at: [0, 0, -0.6], size: [6, 3.6, 10], colors: [ARM_STONE] },
-  { at: [0, -2, 4.2], size: [6.2, 5.6, 3], colors: [LIGHT_STONE] },
-  // Three fingers, a little apart
-  { at: [-2.3, -4.6, 4.2], size: [1.7, 2.8, 2.7], colors: [LIGHT_STONE] },
-  { at: [0, -5.2, 4.2], size: [1.7, 3.4, 2.7], colors: [LIGHT_STONE] },
-  { at: [2.3, -4.6, 4.2], size: [1.7, 2.8, 2.7], colors: [LIGHT_STONE] },
+/** From its hinge, at the back: the palate below, two big eyes on top. */
+export const IDOL_LID: PropModel = [
+  { at: [0, 0.6, DEPTH / 2], size: [WIDTH, 8, DEPTH], colors: [TEAL] },
+  {
+    at: [0, 8.6, DEPTH / 2 - 2],
+    size: [WIDTH - 6, 2.4, DEPTH - 6],
+    colors: [DARK_TEAL],
+  },
+  {
+    at: [0, 0, DEPTH / 2],
+    size: [WIDTH - 2, 0.8, DEPTH - 2],
+    colors: [PALATE],
+  },
+  { at: [0, -0.5, 9], size: [12, 0.8, 13], colors: [THROAT] },
+  { at: [0, 4.4, DEPTH], size: [9, 1.8, 0.8], colors: [ORANGE] },
+  ...[-1, 1].map((side): PropBox => ({
+    at: [side * 7.5, 6.5, DEPTH - 4],
+    size: [9.5, 9.5, 9],
+    colors: [IVORY],
+  })),
+  // A crest, from one eye to the back
+  { at: [0, 11, 14], size: [3, 3.5, 4], colors: [ORANGE] },
+  { at: [0, 11, 8], size: [3, 2.4, 4], colors: [ORANGE] },
+  // Over the lower lip: even shut, it has a silly smile
+  ...teeth([-10, -5, 0, 5, 10], [0.8, DEPTH + 0.6], -1),
+];
+
+/** Apart from the lid: they look around. Same hinge. */
+export const IDOL_PUPILS: PropModel = [-1, 1].map((side) => ({
+  at: [side * 7.5, 9, DEPTH + 0.7],
+  size: [4, 5, 0.6],
+  colors: [0x20222e],
+}));
+
+/** One ring of the tongue, around its middle. */
+export const TONGUE_RING: PropModel = [
+  { at: [0, -2, 0], size: [4.6, 4, 4.6], colors: [TONGUE] },
+];
+
+/** The end of the tongue, all around his waist. */
+export const TONGUE_LOOP: PropModel = [
+  { at: [0, -2, 3.6], size: [11.5, 4, 2.2], colors: [TONGUE] },
+  { at: [0, -2, -3.6], size: [11.5, 4, 2.2], colors: [TONGUE] },
+  { at: [-5.6, -2, 0], size: [2.2, 4, 6], colors: [TONGUE] },
+  { at: [5.6, -2, 0], size: [2.2, 4, 6], colors: [TONGUE] },
+];
+
+/** Licked from top to toe: his hair stands on end above the crown. */
+export const MESSY_HAIR: PropModel = [
+  { at: [-3, 0.2, 0], size: [1.6, 4, 1.6], colors: [HAIR] },
+  { at: [-0.6, 0.2, 1.5], size: [1.8, 6, 1.8], colors: [HAIR] },
+  { at: [0.6, 0.2, -1.8], size: [1.6, 4.6, 1.6], colors: [HAIR] },
+  { at: [2.9, 0.2, 0.4], size: [1.7, 5, 1.7], colors: [HAIR] },
 ];
 
 /** What comes to everybody's mind. */
