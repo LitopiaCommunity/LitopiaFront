@@ -174,6 +174,12 @@ export class AtlasStageComponent {
     return route ? routeMarkerId(route) : this.chosenPlace();
   });
 
+  /** The map has had its time: it shows with its first tile, without waiting for the others. */
+  private readonly hasWaited = linkedSignal({
+    source: () => this.opening().mapId,
+    computation: () => false,
+  });
+
   private isShown = false;
   /** Counts the flights: one that ends too late does not take the camera back. */
   private flight = 0;
@@ -190,6 +196,12 @@ export class AtlasStageComponent {
     effect(() => {
       const view = this.view();
       untracked(() => this.follow(view));
+    });
+    effect(() => {
+      const loaded = this.map().tiles()?.loaded ?? 0;
+      if (this.hasWaited() && loaded > 0) {
+        untracked(() => this.show());
+      }
     });
     effect(() => {
       // The engine has just put other pins
@@ -217,8 +229,14 @@ export class AtlasStageComponent {
       void this.map().flyTo(camera, { durationMs: 0 });
     }
     this.hasOpened = true;
+    const { mapId } = this.opening();
     clearTimeout(this.tilesTimer);
-    this.tilesTimer = setTimeout(() => this.show(), WAIT_FOR_TILES);
+    this.tilesTimer = setTimeout(() => {
+      // Another map may have taken its place, and has just begun to wait
+      if (mapId === this.opening().mapId) {
+        this.hasWaited.set(true);
+      }
+    }, WAIT_FOR_TILES);
   }
 
   protected onIdle({ loaded }: { loaded: number }) {
@@ -340,10 +358,16 @@ export class AtlasStageComponent {
     }
     this.isShown = false;
     this.flight++;
+    this.waitForTiles();
+  }
+
+  private waitForTiles() {
     clearTimeout(this.stallTimer);
     this.stallTimer = setTimeout(() => {
-      // A hidden tab draws nothing: it is not late
-      if (!document.hidden && !(this.map().tiles()?.loaded ?? 0)) {
+      if (document.hidden) {
+        // It draws nothing: it is not late
+        this.waitForTiles();
+      } else if (!(this.map().tiles()?.loaded ?? 0)) {
         this.failed.emit();
       }
     }, PATIENCE);

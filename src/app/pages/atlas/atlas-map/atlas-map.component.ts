@@ -36,6 +36,7 @@ import {
 } from '../../../map/map-catalogue';
 import { LoadedMapEngine, MapEngine } from '../../../map/map-engine';
 import { VisitorGesture } from '../../../map/visitor-gesture';
+import { Motion } from '../../../motion/motion.service';
 // Only their types: their code comes with the engine
 import type { AtlasStageComponent, AtlasView } from './atlas-stage.component';
 import { DrawnRoute, PlacePin } from './markers';
@@ -48,7 +49,8 @@ import {
 } from './overview';
 
 /**
- * `waiting`: a button opens the map, or the first gesture of the visitor on a computer.
+ * `waiting`: a button opens the map, or the first gesture of the visitor on a computer, unless he asked for
+ * less motion.
  * `unsupported`: this browser cannot draw it, or the maps are turned off.
  */
 type AtlasMapState = 'waiting' | 'loading' | 'live' | 'failed' | 'unsupported';
@@ -115,6 +117,7 @@ export class AtlasMapComponent implements FreezableMap {
   private readonly catalogue = inject(MapCatalogue);
   private readonly liveMap = inject(LiveMap);
   private readonly gesture = inject(VisitorGesture);
+  private readonly motion = inject(Motion);
   private readonly element =
     inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly container = viewChild.required('stage', {
@@ -124,7 +127,7 @@ export class AtlasMapComponent implements FreezableMap {
   private readonly currentState = signal<AtlasMapState | null>(null);
   /** Null on the server, and until the browser has said what it can do. */
   readonly state = this.currentState.asReadonly();
-  private readonly opensByItself = signal(false);
+  protected readonly opensByItself = signal(false);
   private readonly atlas = signal<Atlas | null>(null);
   private readonly view = signal<AtlasView | null>(null);
   private readonly heights = signal<ReadonlyMap<string, number>>(new Map());
@@ -186,11 +189,16 @@ export class AtlasMapComponent implements FreezableMap {
       if (atlas) {
         const { season } = this.world();
         const known = atlas.maps.filter((map) => map.season === season);
-        this.dimensionsKnown.emit(
-          DIMENSIONS_IN_ORDER.filter((dimension) =>
-            known.some((map) => map.dimension === dimension),
-          ),
+        const dimensions = DIMENSIONS_IN_ORDER.filter((dimension) =>
+          known.some((map) => map.dimension === dimension),
         );
+        if (dimensions.length > 0) {
+          this.dimensionsKnown.emit(dimensions);
+        } else {
+          // The page would have nothing left to show, not even a message
+          this.catalogue.forget();
+          untracked(() => this.fail());
+        }
       }
     });
     effect(() => {
@@ -260,7 +268,7 @@ export class AtlasMapComponent implements FreezableMap {
       return;
     }
     this.currentState.set('waiting');
-    if (canLoadMuch()) {
+    if (canLoadMuch() && this.motion.isAllowed()) {
       this.gesture.watch();
       this.opensByItself.set(true);
     }

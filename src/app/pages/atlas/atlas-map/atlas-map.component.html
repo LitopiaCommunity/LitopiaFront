@@ -24,6 +24,9 @@
         <button type="button" class="open" (click)="open()">
           Ouvrir la carte 3D
         </button>
+        @if (!opensByItself()) {
+          <p class="weight">Environ 15 Mo à télécharger</p>
+        }
       }
     }
   </div>

@@ -48,6 +48,11 @@ export class MapCatalogue {
     );
     return this.maps;
   }
+
+  /** For a list without the map that was looked for: the next call asks for it again. */
+  forget() {
+    this.maps = undefined;
+  }
 }
 
 export function findMap(

@@ -92,7 +92,7 @@ const ROOFS: readonly (string | null)[] = ['plein', 'masque'];
   styleUrl: './atlas.component.scss',
   host: {
     '[style.--season-color]': 'seasonColor()',
-    '(document:keydown.escape)': 'close()',
+    '(document:keydown.escape)': 'onEscape($event)',
   },
 })
 export class AtlasComponent {
@@ -364,6 +364,13 @@ export class AtlasComponent {
 
   protected chooseRoof(roof: NetherRoof) {
     this.go({ toit: roof }, true);
+  }
+
+  /** The search, or a menu, that closes over the page keeps the key for itself. */
+  protected onEscape(event: Event) {
+    if (!event.defaultPrevented) {
+      this.close();
+    }
   }
 
   /** The map stays where it is. */

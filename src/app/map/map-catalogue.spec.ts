@@ -61,6 +61,11 @@ describe('MapCatalogue', () => {
     void catalogue.load();
     http.expectOne(url).flush({ maps: [NETHER] });
     expect(await maps).toEqual([NETHER]);
+
+    // Without the map that was looked for: the list is read again
+    catalogue.forget();
+    void catalogue.load();
+    http.expectOne(url).flush({ maps: [] });
     http.verify();
   });
 });

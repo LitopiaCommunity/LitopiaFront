@@ -219,6 +219,60 @@ describe('l’Atlas', () => {
     expect(names().length).toBeGreaterThan(5);
   });
 
+  it('laisse à la recherche la touche Échap qui la ferme', async () => {
+    await render('/carte/s4?lieu=s4-spawn');
+    const event = new KeyboardEvent('keydown', {
+      key: 'Escape',
+      cancelable: true,
+    });
+    event.preventDefault();
+    document.dispatchEvent(event);
+    await settle();
+    expect(address()).toBe('/carte/s4?lieu=s4-spawn');
+  });
+
+  it('garde un message quand l’archive des cartes n’a plus ce monde', async () => {
+    await render('/carte/s4');
+    vi.mocked(TestBed.inject(MapCatalogue).load).mockResolvedValue([]);
+    button('Ouvrir la carte 3D').click();
+    await vi.waitFor(() => {
+      harness.detectChanges();
+      expect(button('Réessayer')).toBeDefined();
+    });
+    expect(page.querySelector('.message')!.textContent).toContain(
+      'ne répond pas',
+    );
+    expect(button('Overworld')).toBeDefined();
+  });
+
+  it('ne montre pas une carte dont aucune tuile n’arrive', async () => {
+    vi.useFakeTimers({
+      shouldAdvanceTime: true,
+      toFake: ['setTimeout', 'clearTimeout'],
+    });
+    try {
+      await render('/carte/s4');
+      button('Ouvrir la carte 3D').click();
+      await vi.waitFor(() => {
+        vi.advanceTimersByTime(1);
+        harness.detectChanges();
+        expect(fake.embeds).toHaveLength(1);
+      });
+      await settle();
+      const map = page.querySelector('app-atlas-map')!;
+      vi.advanceTimersByTime(8_000);
+      harness.detectChanges();
+      expect(map.classList).toContain('loading');
+
+      vi.advanceTimersByTime(8_000);
+      harness.detectChanges();
+      expect(map.classList).toContain('failed');
+      expect(button('Réessayer')).toBeDefined();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('dit que la carte ne répond pas, et laisse réessayer', async () => {
     vi.spyOn(console, 'warn').mockReturnValue();
     await render('/carte/s4');
