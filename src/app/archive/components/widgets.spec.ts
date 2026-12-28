@@ -230,8 +230,6 @@ describe('« Le saviez-vous ? »', () => {
       anecdotes: few,
     });
     const link = () => element.querySelector('a')!.getAttribute('href');
-    const page = () => text(element.querySelector('.left p'));
-    expect(page()).toBe('Page 1 sur 9');
     const seen = new Set([link()]);
     for (let i = 1; i < few.length; i++) {
       element.querySelector('button')!.click();
@@ -239,7 +237,8 @@ describe('« Le saviez-vous ? »', () => {
       seen.add(link());
     }
     expect(seen.size).toBe(few.length);
-    expect(page()).toBe('Page 9 sur 9');
+    // Drawn at random, they have no page number
+    expect(element.textContent).not.toMatch(/Page \d/);
 
     const last = link();
     element.querySelector('button')!.click();

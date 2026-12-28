@@ -1,10 +1,16 @@
 @use "src/pixel/pixel" as pixel;
 
-// An open book: its frame and its spine are drawn dot by dot (tools/pixel/generate-pixel-art.mjs)
+// An open book, drawn dot by dot by tools/pixel/book-drawings.mjs, that also has these numbers of dots. The
+// page that turns copies the whole book: see page-turn.ts
+$book: 2px;
+// The leather, then the edges of the sheets
+$leather: 8 * $book;
+$border: 14 * $book;
+// The part of the drawing that does not come back along the sides
+$corner: 22;
+$spine: 22 * $book;
+
 :host {
-  // A dot of the drawing, and the cover around the pages
-  --book: 2px;
-  --cover: calc(12 * var(--book));
   // Brown ink on old paper, in both themes
   --litopia-text: #33230f;
   --litopia-text-soft: #5d4522;
@@ -14,7 +20,17 @@
   display: block;
   position: relative;
   max-width: 780px;
+  // The bookmark hangs under the book
+  padding-bottom: 20px;
   container-type: inline-size;
+
+  // What the book casts on the page of the site
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 12px 4px 12px;
+    background: var(--pixel-cast);
+  }
 }
 
 section {
@@ -25,9 +41,9 @@ section {
   box-sizing: border-box;
   position: relative;
   // The same for all the stories, or the page would move under the finger that turns them
-  min-height: 19rem;
-  border: var(--cover) solid transparent;
-  border-image: var(--pixel-book) 12 fill stretch;
+  min-height: 19.5rem;
+  border: $border solid transparent;
+  border-image: var(--pixel-book) $corner fill / #{$corner * $book} repeat;
   image-rendering: pixelated;
   color: var(--litopia-text);
 
@@ -36,26 +52,27 @@ section {
     content: "";
     box-sizing: border-box;
     position: absolute;
-    inset: calc(-1 * var(--cover)) auto calc(-1 * var(--cover))
-      calc(50% - 5 * var(--book));
-    width: calc(10 * var(--book));
+    inset: (-$border) auto (-$border) calc(50% - #{$spine * 0.5});
+    width: $spine;
     border: solid transparent;
-    border-width: var(--cover) 0;
-    border-image: var(--pixel-spine) 12 0 fill stretch;
+    border-width: $border 0;
+    border-image: var(--pixel-spine) 14 0 fill repeat;
     image-rendering: pixelated;
+    pointer-events: none;
   }
-}
 
-.left {
-  display: flex;
-  flex-direction: column;
-  gap: 0.6rem;
-  min-width: 0;
-  padding: 0.35rem 1.25rem 0 0.35rem;
-
-  p {
-    color: var(--litopia-text-soft);
-    text-align: center;
+  // The bookmark
+  &::after {
+    content: "";
+    position: absolute;
+    top: calc(100% - 2 * #{$book});
+    left: calc(50% + 24px);
+    width: 10 * $book;
+    height: 27 * $book;
+    background: var(--pixel-ribbon) 0 0 / 100% 100%;
+    transform-origin: top;
+    image-rendering: pixelated;
+    pointer-events: none;
   }
 }
 
@@ -63,11 +80,12 @@ section {
   --image-height: 100%;
 
   // It fills the page, whose height the text gives
-  flex: 1;
   contain: size;
+  margin: 0.5rem 1.6rem 0.6rem 0.5rem;
   box-shadow:
-    0 0 0 var(--book) #fffaf0,
-    0 0 0 calc(2 * var(--book)) #a98a55;
+    0 0 0 $book #fffaf0,
+    0 0 0 (2 * $book) #a98a55,
+    (2 * $book) (2 * $book) 0 (2 * $book) #e3cf9f;
 
   // An old engraving, for a story without a picture
   &:empty {
@@ -85,7 +103,7 @@ app-archive-image {
   flex-direction: column;
   min-width: 0;
   // The button is under it
-  padding: 0.1rem 0.25rem 2.25rem 1.25rem;
+  padding: 0.25rem 0.7rem 2.2rem 1.6rem;
 }
 
 p {
@@ -114,35 +132,46 @@ a {
   }
 }
 
+// It is the corner of the page
 button {
   @include pixel.letters(16px, 36px);
 
+  $fold: 16 * $book;
+
   position: absolute;
-  right: calc(var(--cover) + 0.25rem);
-  bottom: calc(var(--cover) - 4px);
-  z-index: 1;
+  right: 0;
+  bottom: 0;
   min-height: 44px;
-  padding: 0;
+  padding: 0 ($fold + 6px) 0 0;
   border: 0;
   background: none;
   color: #8c2130;
+  white-space: nowrap;
   cursor: pointer;
 
+  // It lifts under the mouse
   &::after {
-    @include pixel.icon(arrow, 24px);
-
-    margin-left: 0.4rem;
-    vertical-align: -7px;
-    transition: transform var(--motion-fast) steps(2);
+    content: "";
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: $fold;
+    height: $fold;
+    background: var(--pixel-fold) 0 0 / 300% 100%;
+    image-rendering: pixelated;
   }
 
-  &:hover {
+  &:hover,
+  .held & {
     text-decoration: underline;
     text-underline-offset: 0.25em;
+  }
 
-    &::after {
-      transform: translateX(4px);
-    }
+  .held &::after,
+  &:hover::after,
+  &:focus-visible::after {
+    background-position-x: 100%;
+    animation: lift var(--motion-fast) steps(2);
   }
 
   &:focus-visible {
@@ -155,77 +184,148 @@ button {
   }
 }
 
-// It only shows while it turns
-.leaf {
-  --turn-end: -180deg;
+@keyframes lift {
+  from {
+    background-position-x: 0;
+  }
+}
+
+// ---------- the page that turns ----------
+.stage {
+  position: absolute;
+  // Without the room of the bookmark
+  inset: 0 0 20px;
+  z-index: 2;
+  perspective: 1500px;
+  pointer-events: none;
+}
+
+// The page before, on the left, until the other one covers it
+.rest {
+  position: absolute;
+  inset: 0 50% 0 0;
+  overflow: hidden;
+}
+
+.ground {
+  position: absolute;
+  top: $leather;
+  bottom: $border - 2 * $book;
+  overflow: hidden;
+
+  &.left {
+    left: $border - 2 * $book;
+    right: 50%;
+  }
+
+  &.right {
+    left: 50%;
+    right: $border - 2 * $book;
+  }
+}
+
+// In steps, like everything here
+.shadow {
+  $ink: #33230f;
 
   position: absolute;
-  inset: 0 0 0 50%;
-  z-index: 2;
-  visibility: hidden;
-  background-color: #f8efd6;
-  box-shadow:
-    inset 0 0 0 2px #a98a55,
-    inset calc(3 * var(--book)) 0 0 #ead9b0;
+  inset: 0;
+  background: linear-gradient(
+    to right,
+    rgba($ink, 0.42) 70%,
+    rgba($ink, 0.3) 70% 80%,
+    rgba($ink, 0.2) 80% 90%,
+    rgba($ink, 0.1) 90%
+  );
+  transform-origin: left;
+
+  .left > & {
+    background: linear-gradient(
+      to left,
+      rgba($ink, 0.42) 70%,
+      rgba($ink, 0.3) 70% 80%,
+      rgba($ink, 0.2) 80% 90%,
+      rgba($ink, 0.1) 90%
+    );
+    transform-origin: right;
+  }
+}
+
+.strip {
+  position: absolute;
   transform-origin: left;
   transform-style: preserve-3d;
+  will-change: transform;
+}
 
-  // Its other side is in the shade
-  &::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background-color: #e9d9ae;
-    box-shadow: inset 0 0 0 2px #a98a55;
-    transform: translateZ(-1px) rotateY(180deg);
-  }
+.face {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  backface-visibility: hidden;
 
-  > .text,
-  &::after {
-    backface-visibility: hidden;
-  }
-
-  > .text {
-    height: 100%;
-    box-sizing: border-box;
-  }
-
-  > .left {
+  // The bookmark stays with the book
+  section::after {
     display: none;
   }
+
+  &.back {
+    transform: rotateY(180deg);
+  }
+}
+
+.shade {
+  position: absolute;
+  inset: 0;
+  background: #33230f;
+  opacity: 0;
 }
 
 // One page, bound on its left, where two would be too narrow
 @container (max-width: 600px) {
   section {
     grid-template: 9rem 1fr / 1fr;
-    min-height: 30rem;
+    min-height: 30.5rem;
 
+    // The binding is over the edge of the cover: only its right half shows
     &::before {
-      left: calc(-5 * var(--book));
+      left: calc(#{$leather - $border} - #{$spine * 0.5});
+      clip-path: inset(0 0 0 50%);
     }
   }
 
-  .left {
-    padding: 0.35rem 0.35rem 0.6rem 0.85rem;
+  .picture {
+    margin: 0.4rem 0.4rem 0.75rem 0.75rem;
   }
 
   .text {
-    padding: 0 0.1rem 2.25rem 0.85rem;
+    padding: 0 0.4rem 2.2rem 0.6rem;
   }
 
-  .leaf {
-    --turn-end: -90deg;
+  .stage {
+    --single: 1;
+  }
 
-    grid-template: 9rem 1fr / 1fr;
-    inset: 0;
-
-    &:not(:empty) {
-      display: grid;
+  .ground {
+    &.left {
+      display: none;
     }
 
-    > .left {
-      display: flex;
+    &.right {
+      left: $leather;
     }
+  }
+}
+
+// The smallest phones: the words of the button take two lines
+@container (max-width: 290px) {
+  .text {
+    padding-bottom: 3.25rem;
+  }
+
+  button {
+    line-height: 20px;
+    text-align: right;
+    white-space: normal;
   }
 }
