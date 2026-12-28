@@ -147,7 +147,7 @@ const FRIGHTENED: DrawnPose = {
 /** All his weight on the other side. */
 const GRABBED: DrawnPose = {
   ...HIS,
-  x: -9.5,
+  x: -8.5,
   lean: 0.28,
   rightArm: [-0.4, -2.2],
   leftArm: [-0.4, 2.2],
