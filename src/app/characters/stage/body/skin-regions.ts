@@ -1,4 +1,6 @@
-export type SkinModel = 'classic' | 'slim';
+import { GetOutfit200Response } from '../../../apis/archive-api';
+
+export type SkinModel = GetOutfit200Response.ModelEnum;
 
 /** An unfolded box: its corner in the picture, then its sizes, all in pixels. */
 export type SkinRegion = readonly [

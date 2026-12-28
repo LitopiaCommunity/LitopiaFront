@@ -140,7 +140,7 @@ function subjectOf(
 
 /** A ref says less than a card: neither how important the event is, nor its end. */
 function momentOf(fiche: FicheRef, season: SeasonId): EventCard {
-  const { id, slug, name, summary, date, dateLabel, thumb } = fiche;
+  const { id, slug, name, summary, date, dateLabel, thumb, picture } = fiche;
   return {
     id,
     slug,
@@ -154,6 +154,7 @@ function momentOf(fiche: FicheRef, season: SeasonId): EventCard {
     sortDate: date ?? '',
     level: EventPriority.NUMBER_3,
     thumb,
+    picture,
     detailOf: null,
   };
 }

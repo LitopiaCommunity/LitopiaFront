@@ -188,6 +188,7 @@ function seasonRef({ id, slug, name, image }: WorldCard): FicheRef {
     datePrecision: null,
     dateLabel: null,
     thumb: image?.thumb ?? null,
+    picture: image?.picture ?? null,
     mcUuid: null,
     summary: null,
   };

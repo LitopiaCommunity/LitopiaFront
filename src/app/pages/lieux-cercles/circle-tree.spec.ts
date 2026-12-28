@@ -21,7 +21,8 @@ function place(
   more: Partial<CircledPlace> = {},
 ): CircledPlace {
   return {
-    ...{ id, name: id, type: 'base', parent, eventCount: 0, thumb: null },
+    ...{ id, name: id, type: 'base', parent, eventCount: 0 },
+    ...{ thumb: null, picture: null },
     hasCoord: true,
     ...more,
   };

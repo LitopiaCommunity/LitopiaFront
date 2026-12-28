@@ -1,3 +1,4 @@
+import { Picture } from '../apis/archive-api';
 import {
   PictureFormat,
   PictureSource,
@@ -8,21 +9,10 @@ import { injectArchiveFile } from './archive-file';
 /** From this shape on, an image is a strip: a panorama, a line of text. */
 const STRIP_RATIO = 3;
 
-/** The sizes that the archive makes of an image, since its version 0.12.0. */
-export interface ArchiveSizes {
-  /** « images/… », without width nor format. It changes when the image is replaced. */
-  readonly path: string;
-  /** The size of the original. */
-  readonly w: number;
-  readonly h: number;
-  /** The widths that exist, in ascending order: up to 2560, and none is larger than the original. */
-  readonly widths: readonly number[];
-}
-
 /** How the views describe an image: a Media, a Cover, a FicheRef, an EventCard… all have this shape. */
 export interface ArchiveImage {
   /** Absent before the version 0.12.0; null for what is not an image. */
-  readonly picture?: ArchiveSizes | null;
+  readonly picture?: Picture | null;
   readonly thumb: string | null;
   /** The original. */
   readonly src?: string;
@@ -83,7 +73,7 @@ export function coveringSizes(
 
 /** One of the sizes, for what cannot hold a <picture>: an SVG, a social network. */
 export function sizePath(
-  { path }: ArchiveSizes,
+  { path }: Picture,
   width: number,
   format: PictureFormat,
 ): string {

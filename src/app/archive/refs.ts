@@ -31,7 +31,7 @@ export function namesOf(ids: readonly string[], table: RefTable): string[] {
 
 /** An event of a list, as the links and their preview want it. */
 export function eventRef(event: EventCard): FicheRef {
-  const { id, slug, title, season, thumb, summary } = event;
+  const { id, slug, title, season, thumb, picture, summary } = event;
   return {
     type: 'event',
     id,
@@ -45,6 +45,7 @@ export function eventRef(event: EventCard): FicheRef {
     // With its end, that a ref does not have
     dateLabel: ficheDate(event),
     thumb,
+    picture,
     mcUuid: null,
     summary,
   };
@@ -52,7 +53,7 @@ export function eventRef(event: EventCard): FicheRef {
 
 /** A group of a list, in the same way. */
 export function groupRef(group: GroupCard): FicheRef {
-  const { id, slug, name, type, thumb, summary } = group;
+  const { id, slug, name, type, thumb, picture, summary } = group;
   return {
     type: 'group',
     id,
@@ -65,6 +66,7 @@ export function groupRef(group: GroupCard): FicheRef {
     datePrecision: null,
     dateLabel: null,
     thumb,
+    picture,
     mcUuid: null,
     summary,
   };

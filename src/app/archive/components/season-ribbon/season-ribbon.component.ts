@@ -74,6 +74,7 @@ function previewOf(season: SeasonCard): FicheRef {
     datePrecision: null,
     dateLabel: season.years,
     thumb: season.thumb,
+    picture: season.picture,
     mcUuid: null,
     summary: [
       counted(season.eventCount, 'événement'),

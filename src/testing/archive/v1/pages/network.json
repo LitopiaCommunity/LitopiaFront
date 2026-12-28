@@ -824,6 +824,17 @@
       "datePrecision": "year",
       "dateLabel": "2014",
       "thumb": "vignettes/kraftopia-trailer-21.webp",
+      "picture": {
+        "path": "images/kraftopia-trailer-21/ec7e",
+        "w": 1280,
+        "h": 720,
+        "widths": [
+          256,
+          512,
+          1024,
+          1280
+        ]
+      },
       "mcUuid": null,
       "summary": null
     },
@@ -839,6 +850,17 @@
       "datePrecision": "month",
       "dateLabel": "Janvier 2017",
       "thumb": "vignettes/s1-shader-02-spawn.webp",
+      "picture": {
+        "path": "images/s1-shader-02-spawn/b832",
+        "w": 1280,
+        "h": 720,
+        "widths": [
+          256,
+          512,
+          1024,
+          1280
+        ]
+      },
       "mcUuid": null,
       "summary": null
     },
@@ -854,6 +876,20 @@
       "datePrecision": "month",
       "dateLabel": "Août 2017",
       "thumb": "vignettes/1487826915913105549_1487826916869275789.webp",
+      "picture": {
+        "path": "images/1487826915913105549_1487826916869275789/b50a",
+        "w": 2552,
+        "h": 1344,
+        "widths": [
+          256,
+          512,
+          1024,
+          1600,
+          1920,
+          2048,
+          2552
+        ]
+      },
       "mcUuid": null,
       "summary": null
     },
@@ -869,6 +905,18 @@
       "datePrecision": "day",
       "dateLabel": "Juillet 2018",
       "thumb": "vignettes/470686471838236682_470686471154696212.webp",
+      "picture": {
+        "path": "images/470686471838236682_470686471154696212/2179",
+        "w": 1680,
+        "h": 1050,
+        "widths": [
+          256,
+          512,
+          1024,
+          1600,
+          1680
+        ]
+      },
       "mcUuid": null,
       "summary": null
     },
@@ -884,6 +932,16 @@
       "datePrecision": "day",
       "dateLabel": "Mai 2019",
       "thumb": "vignettes/610023777652441089_610023777194999830.webp",
+      "picture": {
+        "path": "images/610023777652441089_610023777194999830/4c25",
+        "w": 895,
+        "h": 662,
+        "widths": [
+          256,
+          512,
+          895
+        ]
+      },
       "mcUuid": null,
       "summary": null
     },
@@ -899,6 +957,18 @@
       "datePrecision": "day",
       "dateLabel": "Décembre 2019",
       "thumb": "vignettes/660170963102728223_660170963102728222.webp",
+      "picture": {
+        "path": "images/660170963102728223_660170963102728222/5685",
+        "w": 1920,
+        "h": 1080,
+        "widths": [
+          256,
+          512,
+          1024,
+          1600,
+          1920
+        ]
+      },
       "mcUuid": null,
       "summary": null
     },
@@ -914,6 +984,18 @@
       "datePrecision": "day",
       "dateLabel": "Mars 2020",
       "thumb": "vignettes/688321894817988638_688321894474186796.webp",
+      "picture": {
+        "path": "images/688321894817988638_688321894474186796/b8a6",
+        "w": 1920,
+        "h": 1017,
+        "widths": [
+          256,
+          512,
+          1024,
+          1600,
+          1920
+        ]
+      },
       "mcUuid": null,
       "summary": null
     },
@@ -929,6 +1011,20 @@
       "datePrecision": "day",
       "dateLabel": "Juin 2020",
       "thumb": "vignettes/1498742714273890345_1498742717444919316.webp",
+      "picture": {
+        "path": "images/1498742714273890345_1498742717444919316/2e75",
+        "w": 2560,
+        "h": 1369,
+        "widths": [
+          256,
+          512,
+          1024,
+          1600,
+          1920,
+          2048,
+          2560
+        ]
+      },
       "mcUuid": null,
       "summary": null
     },
@@ -944,6 +1040,18 @@
       "datePrecision": "day",
       "dateLabel": "Juillet 2021",
       "thumb": "vignettes/913216242331033620_913216239273402438.webp",
+      "picture": {
+        "path": "images/913216242331033620_913216239273402438/e422",
+        "w": 1920,
+        "h": 1057,
+        "widths": [
+          256,
+          512,
+          1024,
+          1600,
+          1920
+        ]
+      },
       "mcUuid": null,
       "summary": null
     },
@@ -959,6 +1067,20 @@
       "datePrecision": "day",
       "dateLabel": "Decembre 2021",
       "thumb": "vignettes/930900931434934382_930900929635582012.webp",
+      "picture": {
+        "path": "images/930900931434934382_930900929635582012/2da5",
+        "w": 2560,
+        "h": 1440,
+        "widths": [
+          256,
+          512,
+          1024,
+          1600,
+          1920,
+          2048,
+          2560
+        ]
+      },
       "mcUuid": null,
       "summary": null
     },
@@ -974,6 +1096,18 @@
       "datePrecision": "day",
       "dateLabel": "Septembre 2022",
       "thumb": "vignettes/1020781306864476321_1020781306537316352.webp",
+      "picture": {
+        "path": "images/1020781306864476321_1020781306537316352/7ef2",
+        "w": 1920,
+        "h": 1080,
+        "widths": [
+          256,
+          512,
+          1024,
+          1600,
+          1920
+        ]
+      },
       "mcUuid": null,
       "summary": null
     },
@@ -989,6 +1123,18 @@
       "datePrecision": "day",
       "dateLabel": "Juin 2023",
       "thumb": "vignettes/1122494465253310514_1122494464628379738.webp",
+      "picture": {
+        "path": "images/1122494465253310514_1122494464628379738/6741",
+        "w": 1920,
+        "h": 1051,
+        "widths": [
+          256,
+          512,
+          1024,
+          1600,
+          1920
+        ]
+      },
       "mcUuid": null,
       "summary": null
     },
@@ -1004,6 +1150,20 @@
       "datePrecision": "day",
       "dateLabel": "Juin 2024",
       "thumb": "vignettes/1254066057409466428_1254066060844335136.webp",
+      "picture": {
+        "path": "images/1254066057409466428_1254066060844335136/27c3",
+        "w": 2256,
+        "h": 1504,
+        "widths": [
+          256,
+          512,
+          1024,
+          1600,
+          1920,
+          2048,
+          2256
+        ]
+      },
       "mcUuid": null,
       "summary": null
     },
@@ -1019,6 +1179,20 @@
       "datePrecision": "day",
       "dateLabel": "Juillet 2026",
       "thumb": "vignettes/1532493830656360498_1532493830291718274.webp",
+      "picture": {
+        "path": "images/1532493830656360498_1532493830291718274/c799",
+        "w": 2560,
+        "h": 1369,
+        "widths": [
+          256,
+          512,
+          1024,
+          1600,
+          1920,
+          2048,
+          2560
+        ]
+      },
       "mcUuid": null,
       "summary": null
     },
@@ -1034,6 +1208,7 @@
       "datePrecision": null,
       "dateLabel": null,
       "thumb": null,
+      "picture": null,
       "mcUuid": null,
       "summary": null
     },
@@ -1049,6 +1224,7 @@
       "datePrecision": null,
       "dateLabel": null,
       "thumb": null,
+      "picture": null,
       "mcUuid": null,
       "summary": null
     },
@@ -1064,6 +1240,7 @@
       "datePrecision": null,
       "dateLabel": null,
       "thumb": null,
+      "picture": null,
       "mcUuid": null,
       "summary": null
     },
@@ -1079,6 +1256,16 @@
       "datePrecision": null,
       "dateLabel": null,
       "thumb": "vignettes/1483544732121694218_1483544732465496177.webp",
+      "picture": {
+        "path": "images/1483544732121694218_1483544732465496177/bdc7",
+        "w": 854,
+        "h": 480,
+        "widths": [
+          256,
+          512,
+          854
+        ]
+      },
       "mcUuid": null,
       "summary": null
     },
@@ -1094,6 +1281,7 @@
       "datePrecision": null,
       "dateLabel": null,
       "thumb": null,
+      "picture": null,
       "mcUuid": null,
       "summary": null
     },
@@ -1109,6 +1297,20 @@
       "datePrecision": null,
       "dateLabel": null,
       "thumb": "vignettes/930900931434934382_930900929635582012.webp",
+      "picture": {
+        "path": "images/930900931434934382_930900929635582012/2da5",
+        "w": 2560,
+        "h": 1440,
+        "widths": [
+          256,
+          512,
+          1024,
+          1600,
+          1920,
+          2048,
+          2560
+        ]
+      },
       "mcUuid": null,
       "summary": null
     },
@@ -1124,6 +1326,18 @@
       "datePrecision": null,
       "dateLabel": null,
       "thumb": "vignettes/1258436072258666550_1258436078327562343.webp",
+      "picture": {
+        "path": "images/1258436072258666550_1258436078327562343/94c4",
+        "w": 1920,
+        "h": 1017,
+        "widths": [
+          256,
+          512,
+          1024,
+          1600,
+          1920
+        ]
+      },
       "mcUuid": null,
       "summary": null
     },
@@ -1139,6 +1353,18 @@
       "datePrecision": null,
       "dateLabel": null,
       "thumb": "vignettes/1485239396956504164_1485239398919573534.webp",
+      "picture": {
+        "path": "images/1485239396956504164_1485239398919573534/6cfe",
+        "w": 1920,
+        "h": 1057,
+        "widths": [
+          256,
+          512,
+          1024,
+          1600,
+          1920
+        ]
+      },
       "mcUuid": null,
       "summary": null
     },
@@ -1154,6 +1380,7 @@
       "datePrecision": null,
       "dateLabel": null,
       "thumb": null,
+      "picture": null,
       "mcUuid": null,
       "summary": null
     },
@@ -1169,6 +1396,7 @@
       "datePrecision": null,
       "dateLabel": null,
       "thumb": null,
+      "picture": null,
       "mcUuid": null,
       "summary": null
     },
@@ -1184,6 +1412,7 @@
       "datePrecision": null,
       "dateLabel": null,
       "thumb": null,
+      "picture": null,
       "mcUuid": null,
       "summary": null
     },
@@ -1199,6 +1428,7 @@
       "datePrecision": null,
       "dateLabel": null,
       "thumb": null,
+      "picture": null,
       "mcUuid": null,
       "summary": null
     },
@@ -1214,6 +1444,7 @@
       "datePrecision": null,
       "dateLabel": null,
       "thumb": null,
+      "picture": null,
       "mcUuid": "26c13316-ee35-49ab-bdf8-2632c0625507",
       "summary": null
     },
@@ -1229,6 +1460,7 @@
       "datePrecision": null,
       "dateLabel": null,
       "thumb": null,
+      "picture": null,
       "mcUuid": "011d0df9-35cf-4b2b-94c0-51d29f524603",
       "summary": null
     },
@@ -1244,6 +1476,7 @@
       "datePrecision": null,
       "dateLabel": null,
       "thumb": null,
+      "picture": null,
       "mcUuid": "bac30637-fc69-46c1-a90c-3d72003fb185",
       "summary": null
     },
@@ -1259,6 +1492,7 @@
       "datePrecision": null,
       "dateLabel": null,
       "thumb": null,
+      "picture": null,
       "mcUuid": "79ae3b88-bf3e-4819-84ce-f1c08ec70e30",
       "summary": null
     },
@@ -1274,6 +1508,7 @@
       "datePrecision": null,
       "dateLabel": null,
       "thumb": null,
+      "picture": null,
       "mcUuid": "ff6016e6-1ceb-4f99-b437-a55653b46c38",
       "summary": null
     },
@@ -1289,6 +1524,7 @@
       "datePrecision": null,
       "dateLabel": null,
       "thumb": null,
+      "picture": null,
       "mcUuid": "99be58a8-7a22-424d-bd4e-4cf691b8cc89",
       "summary": null
     },
@@ -1304,6 +1540,7 @@
       "datePrecision": null,
       "dateLabel": null,
       "thumb": null,
+      "picture": null,
       "mcUuid": "30c27f17-9574-4f0a-a877-a94e7988b3a3",
       "summary": null
     },
@@ -1319,6 +1556,7 @@
       "datePrecision": null,
       "dateLabel": null,
       "thumb": null,
+      "picture": null,
       "mcUuid": "ae7d6804-ea1c-4b6d-80e8-5628be22a47a",
       "summary": null
     },
@@ -1334,6 +1572,7 @@
       "datePrecision": null,
       "dateLabel": null,
       "thumb": null,
+      "picture": null,
       "mcUuid": "0d851e3e-fff6-4c34-a9b3-ba0e22ea7552",
       "summary": null
     },
@@ -1349,6 +1588,7 @@
       "datePrecision": null,
       "dateLabel": null,
       "thumb": null,
+      "picture": null,
       "mcUuid": "0d3c0aa5-cdef-42fc-8f1a-64cdd692ac7c",
       "summary": null
     },
@@ -1364,6 +1604,7 @@
       "datePrecision": null,
       "dateLabel": null,
       "thumb": null,
+      "picture": null,
       "mcUuid": "b2b9659b-3e53-4653-a419-7762e56bb3cd",
       "summary": null
     },
@@ -1379,6 +1620,7 @@
       "datePrecision": null,
       "dateLabel": null,
       "thumb": null,
+      "picture": null,
       "mcUuid": "8cf362b5-144d-4007-a767-67325ffe7af5",
       "summary": null
     }

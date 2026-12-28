@@ -15,6 +15,7 @@ function mediaOf(id: string, kind: Media['kind'] = 'image'): Media {
     kind,
     src: `medias/${id}`,
     thumb: kind === 'image' ? `vignettes/${id}` : null,
+    picture: null,
     date: '2020-06-28',
     author: null,
     caption: `Le ${id}`,

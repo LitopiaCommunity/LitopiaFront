@@ -25,6 +25,7 @@ const place = (
   parent,
   eventCount: 0,
   thumb: null,
+  picture: null,
   coord: dimension && { x: 0, y: 64, z: 0, dimension },
   view: null,
 });

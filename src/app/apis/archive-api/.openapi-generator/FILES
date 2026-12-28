@@ -45,6 +45,7 @@ model/ficheType.ts
 model/galleryImage.ts
 model/galleryPage.ts
 model/gallerySeason.ts
+model/getOutfit200Response.ts
 model/group.ts
 model/groupCard.ts
 model/groupCards.ts
@@ -66,6 +67,7 @@ model/mediaTag.ts
 model/models.ts
 model/netherRoof.ts
 model/networkPage.ts
+model/picture.ts
 model/place.ts
 model/placeAlignment.ts
 model/placeCoordinates.ts

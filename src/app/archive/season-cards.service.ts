@@ -2,6 +2,7 @@ import { inject, Injectable, signal } from '@angular/core';
 import { map } from 'rxjs';
 import {
   ArchivePubliqueService,
+  Picture,
   PlaceSeason,
   SeasonId,
   WorldCard,
@@ -19,6 +20,7 @@ export interface SeasonCard {
   label: string;
   years: string;
   thumb: string | null;
+  picture: Picture | null;
   eventCount: number;
   placeCount: number;
   /** Whether the Atlas has a map of it. */
@@ -73,6 +75,7 @@ export function seasonCards(worlds: readonly WorldCard[]): SeasonCard[] {
             })
           : '',
       thumb: world.image?.thumb ?? null,
+      picture: world.image?.picture ?? null,
       eventCount: world.eventCount,
       placeCount: world.placeCount,
       hasMap: world.map !== null,

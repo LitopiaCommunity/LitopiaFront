@@ -28,6 +28,7 @@ function place(name: string, changes: Partial<SearchEntry> = {}): SearchEntry {
     kind: 'monument',
     date: null,
     thumb: null,
+    picture: null,
     weight: 10,
     ...changes,
   };

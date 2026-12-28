@@ -1,17 +1,16 @@
 import { TestBed } from '@angular/core/testing';
-import { ArchiveConfiguration, Media } from '../apis/archive-api';
+import { ArchiveConfiguration, Media, Picture } from '../apis/archive-api';
 import { AppTestingModule } from '../../testing/app-testing.module';
 import { SEASONS } from '../../testing/archive/views';
 import {
   ArchiveImage,
   archivePicture,
-  ArchiveSizes,
   coveringSizes,
   injectArchivePicture,
   sizePath,
 } from './archive-picture';
 
-const PICTURE: ArchiveSizes = {
+const PICTURE: Picture = {
   path: 'images/m1',
   w: 1366,
   h: 768,
@@ -107,13 +106,16 @@ describe('archivePicture', () => {
 });
 
 describe('injectArchivePicture', () => {
-  it('lit les vues d’aujourd’hui, sous l’adresse de l’archive', () => {
+  it('lit les vraies vues, sous l’adresse de l’archive', () => {
     TestBed.configureTestingModule({ imports: [AppTestingModule] });
     const picture = TestBed.runInInjectionContext(injectArchivePicture);
     const media: Media = SEASONS.rich.media[0];
     const { basePath } = TestBed.inject(ArchiveConfiguration);
 
-    expect(picture(media)!.src).toBe(`${basePath}/${media.thumb}`);
+    expect(picture(media)).toMatchObject({
+      src: `${basePath}/${media.picture!.path}/1024.jpeg`,
+      spare: `${basePath}/${media.thumb}`,
+    });
     expect(picture(null)).toBeNull();
   });
 });
