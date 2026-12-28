@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import {
   afterNextRender,
   Component,
@@ -21,7 +22,7 @@ import { FicheFallbackComponent } from '../../archive/components/fiche-fallback/
 import { FicheLayoutComponent } from '../../archive/components/fiche-layout/fiche-layout.component';
 import { fichePath, LIST_PATHS, worldPath } from '../../archive/fiche-path';
 import { listSeo } from '../../archive/fiche-seo';
-import { counted, typeset } from '../../archive/french-text';
+import { counted, formatNumber, typeset } from '../../archive/french-text';
 import { SEASON_COLORS } from '../../archive/season-colors';
 import { WORLDS } from '../../archive/trail';
 import { PlaceMapStart } from '../../map/place-map/place-map.component';
@@ -35,9 +36,7 @@ import {
   circleTree,
   creativeWorld,
   findCircle,
-  isLost,
   openedBy,
-  pagePath,
   pathTo,
   seasonsOf,
 } from './circle-tree';
@@ -63,6 +62,7 @@ const CREATIVE = 'crea-';
     CirclePanelComponent,
     FicheFallbackComponent,
     FicheLayoutComponent,
+    NgTemplateOutlet,
     RouterLink,
   ],
   templateUrl: './lieux-cercles.component.html',
@@ -136,8 +136,13 @@ export class LieuxCerclesComponent {
   });
 
   protected readonly family = signal<Family | null>(null);
-  /** The map of a place opens by itself once the visitor has chosen one, on a computer. */
-  protected readonly start = signal<PlaceMapStart>('click');
+  /** On a computer, the map of a place opens at once when the visitor has chosen it in the circles. */
+  protected readonly start = signal<PlaceMapStart>('auto');
+  /** The panel over the circles too. */
+  protected readonly wantsLarge = signal(false);
+  protected readonly isLarge = computed(
+    () => this.wantsLarge() && !!this.chosen() && !this.isNarrow(),
+  );
 
   /** Of what is drawn: the creative servers count once they are there. */
   protected readonly figures = computed(() => {
@@ -161,24 +166,22 @@ export class LieuxCerclesComponent {
   });
   /** The same in words, for those who do not see the circles. */
   protected readonly index = computed(() =>
-    (this.seasons() ?? []).map(({ world, places }) => {
+    (this.seasons() ?? []).map((season) => {
+      const { world, places } = season;
+      const { root } = circleTree([season]);
       const parents = new Set(places.map(({ parent }) => parent));
-      const sets = places.filter(({ id }) => parents.has(id));
+      const setCount = places.filter(({ id }) => parents.has(id)).length;
       return {
         world,
-        // « 34 en contiennent d’autres »
+        // « 44 en contiennent d’autres »
         summary:
-          sets.length > 1
-            ? `${sets.length} en contiennent d’autres`
+          setCount > 1
+            ? `${setCount} en contiennent d’autres`
             : '1 en contient d’autres',
         color: colorOf(world),
         path: worldPath(world.id),
         count: counted(places.length, 'lieu', 'lieux'),
-        sets: sets.map(({ id, name }) => ({
-          id,
-          name: typeset(name),
-          path: fichePath('place', id),
-        })),
+        sets: root.children.flatMap(namedSets),
       };
     }),
   );
@@ -200,6 +203,13 @@ export class LieuxCerclesComponent {
       destroyRef.onDestroy(() => narrow.removeEventListener('change', follow));
       this.isReady.set(true);
     });
+    // An address that names a circle: its panel is seen at once. A creative one comes after its server
+    const arrival = effect(() => {
+      if (this.chosen()) {
+        arrival.destroy();
+        this.showChosen();
+      }
+    });
     effect(() => {
       if (this.isCreativeOn()) {
         untracked(() => this.loadCreative());
@@ -207,17 +217,23 @@ export class LieuxCerclesComponent {
     });
   }
 
+  /** Whatever the circle, the visitor stays here: only the link of the panel leads to its page. */
   protected choose(circle: Circle) {
-    // Nothing more to show of it here
-    if (circle.children.length === 0 && isLost(circle)) {
-      void this.router.navigateByUrl(pagePath(circle));
-      return;
-    }
     if (canLoadMuch() && this.motion.isAllowed()) {
       this.start.set('now');
     }
-    void this.goTo(circle).then(() =>
-      afterNextRender(() => this.bringIntoView(), { injector: this.injector }),
+    void this.goTo(circle).then(() => this.showChosen());
+  }
+
+  /** Once its panel is there. */
+  private showChosen() {
+    afterNextRender(
+      () => {
+        if (this.chosen()) {
+          this.bringIntoView();
+        }
+      },
+      { injector: this.injector },
     );
   }
 
@@ -305,6 +321,29 @@ export class LieuxCerclesComponent {
         error: () => this.creativeStatus.set('failed'),
       });
   }
+}
+
+/** A place that holds others, as the lists under the circles name it. */
+interface NamedSet {
+  id: string;
+  name: string;
+  path: string;
+  /** All that it holds, at every depth. */
+  count: string;
+  sets: NamedSet[];
+}
+
+/** The places of a circle that hold others, each one under the one that holds it. */
+function namedSets({ children }: Circle): NamedSet[] {
+  return children
+    .filter((circle) => circle.children.length > 0)
+    .map((circle) => ({
+      id: circle.id,
+      name: typeset(circle.name),
+      path: fichePath('place', circle.id),
+      count: formatNumber(circle.placeCount),
+      sets: namedSets(circle),
+    }));
 }
 
 function colorOf({ id }: WorldCard): string | null {

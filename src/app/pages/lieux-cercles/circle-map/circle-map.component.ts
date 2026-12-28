@@ -200,16 +200,18 @@ export class CircleMapComponent {
   }
 
   protected onClick(event: MouseEvent) {
-    const under = this.circleOf(event);
+    const named = this.namedBy(event);
+    const under = named ?? this.circleOf(event);
     const opensElsewhere = event.ctrlKey || event.metaKey || event.shiftKey;
-    if (under && opensElsewhere) {
+    if (under && !named && opensElsewhere) {
       return;
     }
     event.preventDefault();
     this.hovered.set(null);
     // From the keyboard, the circle that has the focus is the one that is meant
     const isFromKeyboard = event.detail === 0;
-    const circle = under && !isFromKeyboard ? this.aimed(under) : under;
+    const isAimed = under && !named && !isFromKeyboard;
+    const circle = isAimed ? this.aimed(under) : under;
     if (circle) {
       this.picked.emit(circle);
       if (isFromKeyboard && circle.children.length > 0) {
@@ -365,6 +367,14 @@ export class CircleMapComponent {
     const isLarge = (other: Circle) =>
       onScreen(other, this.view(), this.frame()).r >= AIMED_RADIUS;
     return aimedAt(circle, this.around(), isLarge);
+  }
+
+  /** The circle whose name is under the pointer. */
+  private namedBy({ target }: Event): Circle | null {
+    const id = (target as Element)
+      .closest?.('[data-label]')
+      ?.getAttribute('data-label');
+    return (id && this.tree().byId.get(id)) || null;
   }
 
   private circleOf({ target }: Event): Circle | null {

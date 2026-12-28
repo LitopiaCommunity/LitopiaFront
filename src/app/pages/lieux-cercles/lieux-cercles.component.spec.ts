@@ -45,7 +45,7 @@ async function render(address = '/lieux/cercles') {
       [...page.querySelectorAll('button')].find(
         (found) => found.textContent?.trim() === text,
       )!,
-    title: () => page.querySelector('app-circle-panel h2')?.textContent,
+    title: () => page.querySelector('app-circle-panel h2')?.textContent?.trim(),
     address: () => TestBed.inject(Router).url,
   };
 }
@@ -127,11 +127,83 @@ describe('la page des cercles', () => {
     expect(address()).toBe('/lieux/cercles?dans=s4');
   });
 
-  it('ouvre directement la fiche d’un lieu perdu', async () => {
-    const { enter, address } = await render('/lieux/cercles?dans=kraftopia');
-    await enter('kraftopia-cite-medievale');
+  it('ne quitte jamais la page au clic, quel que soit le cercle', async () => {
+    const { page, enter, title, address } = await render();
+    const ids = [...page.querySelectorAll('[data-id]')].map((circle) =>
+      circle.getAttribute('data-id')!,
+    );
+    const lost = 'kraftopia-cite-medievale';
+    expect(ids).toContain(lost);
 
-    expect(address()).toBe('/lieux/kraftopia-cite-medievale');
+    for (const id of new Set(['s4', SET, lost, ...ids.slice(0, 40)])) {
+      await enter(id);
+      expect(address()).toBe(`/lieux/cercles?dans=${id}`);
+      expect(title()).toBeTruthy();
+    }
+  });
+
+  it('choisit un cercle par son nom écrit dessus', async () => {
+    const { page, settle, address } = await render();
+    page
+      .querySelector('[data-label="s4"]')!
+      .dispatchEvent(
+        new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1 }),
+      );
+    await settle();
+
+    expect(address()).toBe('/lieux/cercles?dans=s4');
+  });
+
+  it('laisse Ctrl+clic ouvrir un onglet', async () => {
+    const { circle, settle, address } = await render();
+    const click = new MouseEvent('click', {
+      bubbles: true,
+      cancelable: true,
+      ctrlKey: true,
+    });
+    // jsdom would follow the link
+    const stop = (event: Event) => {
+      expect(event.defaultPrevented).toBe(false);
+      event.preventDefault();
+    };
+    document.addEventListener('click', stop, { once: true });
+    circle('s4').dispatchEvent(click);
+    await settle();
+
+    expect(address()).toBe('/lieux/cercles');
+  });
+
+  it('va d’un lieu à ce qu’il contient depuis le panneau, puis remonte', async () => {
+    const { page, settle, address, title } = await render(
+      '/lieux/cercles?dans=s4',
+    );
+    const follow = async (selector: string) => {
+      const link = page.querySelector<HTMLElement>(selector)!;
+      link.click();
+      await settle();
+      return link.getAttribute('href');
+    };
+    const path = await follow('app-circle-panel .tiles a');
+    expect(address()).toBe(path!.replace('/lieux/', '/lieux/cercles?dans='));
+    expect(title()).toBeTruthy();
+    expect(document.activeElement?.tagName).toBe('H2');
+
+    await follow('app-circle-panel .up');
+    expect(address()).toBe('/lieux/cercles?dans=s4');
+  });
+
+  it('agrandit la fiche, qu’Échap ramène à sa place', async () => {
+    const { page, settle } = await render('/lieux/cercles?dans=s4');
+    const stage = page.querySelector('.stage')!;
+    page.querySelector<HTMLElement>('.resize')!.click();
+    await settle();
+    expect(stage.classList).toContain('large');
+
+    page
+      .querySelector('app-circle-panel')!
+      .dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    await settle();
+    expect(stage.classList).not.toContain('large');
   });
 
   it('montre toutes les saisons quand l’adresse ne nomme rien de connu', async () => {

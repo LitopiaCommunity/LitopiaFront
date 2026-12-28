@@ -8,11 +8,12 @@
   [family]="family()"
 />
 
-<!-- The links already say them -->
+<!-- The links already say them; a click on a name is a click on its circle -->
 <div class="labels" aria-hidden="true">
   @for (label of labels(); track label.id) {
     <span
       [class]="label.kind"
+      [attr.data-label]="label.id"
       [style.left.%]="label.left"
       [style.top.%]="label.top"
       [style.font-size.px]="label.fontSize"
