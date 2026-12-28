@@ -89,14 +89,20 @@ export const CRASHED = Math.max(...LANDINGS);
 const SETTLED = CRASHED + 0.14;
 const LOOKS_AT_NOTHING = SETTLED + 0.12;
 const LOOKS_AT_US = LOOKS_AT_NOTHING + 0.12;
-export const FLAT = LOOKS_AT_US + 0.4;
+/** He feels it: he pulls himself back, for nothing. */
+const LOSES_IT = LOOKS_AT_US + 0.08;
+export const FLAT = LOSES_IT + 0.35;
 const LIES = FLAT + 0.2;
 /** The heap goes back into the book, the top first. */
 const TIDIES = LIES + 0.02;
 const TIDY_STEP = 0.045;
 const TIDY = 0.26;
 export const SHUT = TIDIES + (HEAP.length - 1) * TIDY_STEP + TIDY + 0.06;
-const COMPOSED_AT = SHUT + 0.34;
+/** His hands push the ground, he leaps, he lands on his feet. */
+const PUSHES = SHUT + 0.07;
+const LEAPS = SHUT + 0.2;
+const ON_HIS_FEET = LEAPS + 0.14;
+const COMPOSED_AT = ON_HIS_FEET + 0.07;
 /** It does not last. */
 const SNORTS = COMPOSED_AT + 0.3;
 export const LAUGHS = SNORTS + 0.02;
@@ -126,8 +132,8 @@ const TIMING: StoryTiming = {
     { name: 'did-it-move', until: 6.06 },
     { name: 'it-holds', until: RELIEVED, hold: 0.4 },
     { name: 'tower-falls', until: CRASHED },
-    { name: 'dust-settles', until: SETTLED, hold: 0.12 },
-    { name: 'leans-on-nothing', until: LOOKS_AT_NOTHING, hold: 0.2 },
+    { name: 'dust-settles', until: SETTLED },
+    { name: 'leans-on-nothing', until: LOOKS_AT_NOTHING, hold: 0.1 },
     { name: 'looks-at-us', until: LOOKS_AT_US, hold: 0.4 },
     { name: 'falls-too', until: FLAT },
     { name: 'flat-out', until: LIES, hold: 0.4 },
@@ -226,7 +232,7 @@ function roofAt(seconds: number): PropPlace {
 const SIGN: Piece = {
   rank: 1,
   at: [7.6, SHOP_HEIGHT + 7, 6.6],
-  rest: { x: 28, y: 5.5, z: 11.5, turn: -0.1, roll: -0.15, spin: 0.35 },
+  rest: { x: 24.5, y: 5.5, z: 14, turn: -0.1, roll: -0.15, spin: 0.3 },
 };
 const signFalling = towerPiece(SIGN);
 
@@ -521,6 +527,13 @@ const DOOMED: DrawnPose = {
   lean: -0.4,
   head: [-0.02, 0.05, 0.36],
 };
+/** Not that way: his free hand goes up, his body goes back. */
+const RECOILING: DrawnPose = {
+  ...DOOMED,
+  lean: -0.33,
+  rightArm: [-0.2, -1.7],
+  head: [-0.14, 0.05, 0.2],
+};
 /** Like a plank, and his feet slip away: on his stomach, his cheek on the edge of the book, his face to the visitor. */
 const FLAT_OUT: DrawnPose = {
   x: -15,
@@ -542,7 +555,19 @@ const GOING_DOWN: DrawnPose = {
   leftArm: [-0.6, 2.35],
   rightArm: [-0.3, -1.4],
 };
-/** The book claps next to his ear. */
+/** The book claps next to his ear: both hands on the ground, his knees under him. */
+const PUSHING_UP: DrawnPose = {
+  x: -13,
+  y: 3,
+  z: 9,
+  turn: 1.25,
+  lean: -1.05,
+  rightArm: [-0.5, -0.7],
+  leftArm: [-1.5, 1.1],
+  rightLeg: [-0.9, -0.2],
+  leftLeg: [-0.5, 0.3],
+  head: [-0.3, -1.1, 0],
+};
 const SPRINGING_UP: DrawnPose = {
   x: -7,
   y: 7,
@@ -581,10 +606,10 @@ const LAUGHING_HARD: DrawnPose = { ...LAUGHING, x: -4, turn: -0.2 };
 
 /** One « HA » at a time, on both sides of his head. Further left, a phone cuts them. */
 const HAS: readonly Point[] = [
-  [-13, 33, 4],
+  [-13, 37, 4],
   [9, 32, 4],
   [-20, 28, 4],
-  [18, 37, 4],
+  [18, 28, 4],
 ];
 
 const FOOT: Point = [BOOK[0] - 1, 3, 9];
@@ -692,13 +717,15 @@ export const STORY: CharacterStory = {
       { at: SETTLED, pose: LEANING_MORE },
       { at: LOOKS_AT_NOTHING, pose: LEANING_ON_NOTHING },
       { at: LOOKS_AT_US, pose: DOOMED },
-      { at: mix(LOOKS_AT_US, FLAT, 0.6), pose: GOING_DOWN, ease: 'drop' },
+      { at: LOSES_IT, pose: RECOILING },
+      { at: mix(LOSES_IT, FLAT, 0.6), pose: GOING_DOWN, ease: 'drop' },
       { at: FLAT, pose: FLAT_OUT, ease: 'linear' },
       { at: FLAT + 0.08, pose: { ...FLAT_OUT, y: 4.4, lean: -1.42 } },
       { at: FLAT + 0.16, pose: FLAT_OUT, ease: 'drop' },
       { at: SHUT, pose: FLAT_OUT },
-      { at: SHUT + 0.13, pose: SPRINGING_UP, ease: 'snap' },
-      { at: SHUT + 0.27, pose: COMPOSED, ease: 'drop' },
+      { at: PUSHES, pose: PUSHING_UP },
+      { at: LEAPS, pose: SPRINGING_UP },
+      { at: ON_HIS_FEET, pose: COMPOSED, ease: 'drop' },
       { at: COMPOSED_AT, pose: COMPOSED },
       ...alternate([HOLDING_IT_IN, COMPOSED], {
         from: COMPOSED_AT + 0.075,
@@ -769,7 +796,7 @@ export const STORY: CharacterStory = {
         at: CRASHED,
         kind: STONE_DUST,
         count: 5,
-        from: [32, 17, 8],
+        from: [36, 2, 16],
         width: 18,
       },
       { at: FLAT, kind: 'dust', count: 6, from: [-5, 1, 13], width: 18 },

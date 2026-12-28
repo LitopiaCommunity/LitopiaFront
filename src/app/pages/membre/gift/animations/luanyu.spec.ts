@@ -198,7 +198,7 @@ describe('Le grate-ciel de Luanyu', () => {
     // What lies on another one comes after it
     expect(landings[2]).toBeGreaterThan(landings[0]);
     expect(landings[3]).toBeGreaterThan(landings[1]);
-    expect(landings[4]).toBeGreaterThan(landings[3]);
+    expect(landings[4]).toBeGreaterThan(landings[2]);
   });
 
   it('ne saute pas quand un étage se détache', () => {
@@ -211,6 +211,50 @@ describe('Le grate-ciel de Luanyu', () => {
           5,
         );
       }
+    }
+  });
+
+  it('garde l’élan de la tour : aucun étage ne freine d’un coup avant de toucher le sol', () => {
+    const step = 1 / 60;
+    const rows = [...storeys, roof];
+    rows.forEach(({ placeAt }, rank) => {
+      const { lands } = fallOf({
+        rank,
+        at: [0, SHOP_HEIGHT + rank * STOREY_HEIGHT, 0],
+        rest: HEAP[rank],
+      });
+      const speeds: number[] = [];
+      for (let at = TOPPLES; at + step < lands; at += step) {
+        speeds.push((placeAt(at + step)!.x - placeAt(at)!.x) / step);
+      }
+      speeds.slice(1).forEach((speed, frame) => {
+        // Slower than that, nobody sees it brake
+        if (speeds[frame] > 30) {
+          expect(speed).toBeGreaterThan((speeds[frame] * 2) / 3);
+        }
+      });
+    });
+  });
+
+  it('couche le toit dans le sens de sa chute, sans jamais le redresser', () => {
+    let lowest = 0;
+    for (let at = TOPPLES; at < CRASHED; at += 1 / 60) {
+      const { spin = 0 } = roof.placeAt(at)!;
+      expect(spin).toBeLessThan(lowest + 0.02);
+      lowest = Math.min(lowest, spin);
+    }
+    expect(roof.placeAt(CRASHED + 0.5)!.spin).toBeLessThan(-1.2);
+  });
+
+  it('se retient avant de tomber, et se relève sans coupe', () => {
+    const { start } = beatOf('falls-too');
+    expect(drawnPoseAt(start + 0.08).lean).toBeGreaterThan(
+      drawnPoseAt(start - 0.05).lean + 0.05,
+    );
+    const { start: claps } = beatOf('nothing-happened');
+    for (let at = claps; at < claps + 0.4; at += 1 / 60) {
+      const turned = drawnPoseAt(at + 1 / 60).lean - drawnPoseAt(at).lean;
+      expect(Math.abs(turned)).toBeLessThan(0.2);
     }
   });
 

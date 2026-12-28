@@ -1,5 +1,5 @@
 import { progress } from '../../../../characters/animation/keyframes';
-import { mix } from '../../../../characters/animation/pose';
+import { clamp, mix } from '../../../../characters/animation/pose';
 import type { PropPlace } from '../../../../characters/animation/story';
 import { arc } from '../../../../characters/animation/toolbox/timing';
 import type { Point } from '../../../../characters/animation/toolbox/tracks';
@@ -13,11 +13,8 @@ export const BOOK_TURN = -0.5;
 export const LEANS = 5.62;
 export const TOPPLES = 6.18;
 /** The floors come apart, from the lowest one to the roof. */
-const COMES_APART = TOPPLES + 0.38;
-const BREAK_STEP = 0.02;
-/** One on top of the other: none is in place before the one that carries it. */
-const SHORTEST_FALL = 0.39;
-const HEAP_STEP = 0.018;
+const COMES_APART = TOPPLES + 0.32;
+const BREAK_STEP = 0.015;
 
 /** The floors tip over the edge of the shop, away from him: the shop does not move. */
 const EDGE = 7.4;
@@ -27,21 +24,23 @@ const TIPPED = 0.1;
 const LAG = 0.03;
 /** A tower that falls: slow at first, then faster and faster. */
 const FALLING_OVER = 6.2;
-const GRAVITY = 260;
+const GRAVITY = 300;
+/** Once off, a floor goes on where the tower threw it: how long it takes at most to lose its speed. */
+const COASTS = 0.3;
 
 /** Where a piece ends up in the heap. */
 export type Rest = Required<
   Pick<PropPlace, 'x' | 'y' | 'z' | 'turn' | 'roll' | 'spin'>
 >;
 
-/** The five floors, then the roof, that lands last and on top. */
+/** Two heaps of two floors, the fifth one leans on them, and the roof lies on its side in front. */
 export const HEAP: readonly Rest[] = [
-  { x: 33.5, y: 1.5, z: 3, turn: -0.3, roll: 0, spin: 0 },
-  { x: 34, y: 1.6, z: -11, turn: -0.95, roll: 0, spin: 0.05 },
-  { x: 31, y: 8.6, z: 0, turn: -0.05, roll: 0.16, spin: 0.3 },
-  { x: 33.5, y: 7.6, z: -13, turn: -0.9, roll: -0.1, spin: -0.12 },
-  { x: 31.5, y: 14.2, z: -6, turn: -0.65, roll: 0.1, spin: -0.3 },
-  { x: 33, y: 18, z: -5, turn: -0.3, roll: 0.2, spin: -0.5 },
+  { x: 33, y: 1.5, z: -1, turn: -0.3, roll: 0, spin: 0 },
+  { x: 34, y: 1.6, z: -14, turn: -0.95, roll: 0, spin: -0.05 },
+  { x: 30.5, y: 8.8, z: -2, turn: -0.1, roll: 0.1, spin: -0.2 },
+  { x: 33.5, y: 9.6, z: -14, turn: -0.9, roll: -0.1, spin: -0.4 },
+  { x: 36, y: 13.5, z: -4, turn: -0.35, roll: 0.05, spin: -1.2 },
+  { x: 35.5, y: 7.9, z: 11, turn: -0.2, roll: 0, spin: -1.52 },
 ];
 
 /** Negative: to the right of the screen. */
@@ -82,24 +81,51 @@ export interface Piece {
 interface Fall {
   leaves: number;
   lands: number;
-  from: PropPlace;
-  /** Upwards, when it comes off. */
-  speed: number;
+  from: Rest;
+  /** What the tower gave it, a second. */
+  speed: Rest;
 }
 
-/** It keeps about the speed that the tower gave it, then it is only its weight. */
+/** The part of a place that a fall changes. */
+function restOf(place: PropPlace): Rest {
+  const { x, y, z, turn = 0, roll = 0, spin = 0 } = place;
+  return { x, y, z, turn, roll, spin };
+}
+
+/** It comes off with the speed that it had in the tower, then it is only its weight. */
 export function fallOf({ rank, at, rest }: Piece): Fall {
   const leaves = COMES_APART + rank * BREAK_STEP;
-  const from = onBuilding(at, tiltOf(leaves, rank));
-  const before = onBuilding(at, tiltOf(leaves - 0.01, rank));
-  const thrown = (from.y - before.y) / 0.01;
-  const down = from.y - rest.y;
-  const lasts = Math.max(
-    (thrown + Math.sqrt(thrown ** 2 + 2 * GRAVITY * down)) / GRAVITY,
-    SHORTEST_FALL + rank * (HEAP_STEP - BREAK_STEP),
-  );
-  const speed = (GRAVITY * lasts) / 2 - down / lasts;
+  const inTower = (seconds: number) =>
+    restOf(onBuilding(at, tiltOf(seconds, rank)));
+  const [before, from] = [inTower(leaves - 0.001), inTower(leaves)];
+  const speedOf = (axis: keyof Rest) => (from[axis] - before[axis]) / 0.001;
+  const speed: Rest = {
+    x: speedOf('x'),
+    y: speedOf('y'),
+    z: speedOf('z'),
+    turn: speedOf('turn'),
+    roll: speedOf('roll'),
+    spin: speedOf('spin'),
+  };
+  const lasts =
+    (speed.y + Math.sqrt(speed.y ** 2 + 2 * GRAVITY * (from.y - rest.y))) /
+    GRAVITY;
   return { leaves, lands: leaves + lasts, from, speed };
+}
+
+/** From one place to another without a jolt: it keeps its speed, that fades, and the others push it the rest of the way. */
+function coast(
+  since: number,
+  lasts: number,
+  { from, speed, to }: { from: number; speed: number; to: number },
+): number {
+  const fades = speed === 0 ? COASTS : clamp((to - from) / speed, 0.12, COASTS);
+  const pushed = to - from - speed * fades;
+  return (
+    from +
+    speed * fades * (1 - Math.exp(-since / fades)) +
+    pushed * progress(since, 0, lasts)
+  );
 }
 
 /** Whole, then in pieces: always in sight. */
@@ -110,17 +136,23 @@ export function towerPiece(piece: Piece): (seconds: number) => PropPlace {
     if (seconds <= leaves) {
       return onBuilding(at, tiltOf(seconds, rank));
     }
-    const since = Math.min(seconds, lands) - leaves;
-    const part = since / (lands - leaves);
+    const since = seconds - leaves;
+    const falls = Math.min(seconds, lands) - leaves;
     const after = Math.max(0, seconds - lands);
     const bounce = Math.exp(-9 * after) * Math.abs(Math.sin(15 * after));
+    const along = (axis: keyof Rest) =>
+      coast(since, lands - leaves, {
+        from: from[axis],
+        speed: speed[axis],
+        to: rest[axis],
+      });
     return {
-      x: mix(from.x, rest.x, part),
-      y: from.y + speed * since - (GRAVITY * since ** 2) / 2 + bounce * 3,
-      z: mix(from.z, rest.z, part),
-      turn: mix(BOOK_TURN, rest.turn, part),
-      roll: rest.roll * part,
-      spin: mix(from.spin!, rest.spin, part) + bounce * 0.12,
+      x: along('x'),
+      y: from.y + speed.y * falls - (GRAVITY * falls ** 2) / 2 + bounce * 3,
+      z: along('z'),
+      turn: along('turn'),
+      roll: along('roll'),
+      spin: along('spin') + bounce * 0.12,
     };
   };
 }
