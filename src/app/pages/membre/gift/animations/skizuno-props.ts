@@ -5,6 +5,7 @@ import { COLORS, lit } from '../../../../characters/animation/toolbox/models';
 const PLANK = 0xc79a5b;
 const PALE_PLANK = 0xdcb476;
 const GRENADINE = 0xf0304a;
+const EMPTY_GLASS = 0xcfe3ea;
 const GREY_SKIN = 0x9ba3a3;
 const DARK_HAIR = 0x2b3030;
 
@@ -67,10 +68,16 @@ export const GUEST_ARM: PropModel = [
   },
 ];
 
-/** Grenadine, with a straw. */
+/** Grenadine, with a straw. Its second shade: most of it is drunk. */
 export const GLASS: PropModel = [
   { at: [0, -0.6, 0], size: [3.6, 0.9, 3.6], colors: [COLORS.paper] },
-  { at: [0, 0.3, 0], size: [3.4, 4, 3.4], colors: [GRENADINE], isLit: true },
+  { at: [0, 0.3, 0], size: [3.4, 1.3, 3.4], colors: [GRENADINE], isLit: true },
+  {
+    at: [0, 1.6, 0],
+    size: [3.4, 2.7, 3.4],
+    colors: [GRENADINE, EMPTY_GLASS],
+    isLit: true,
+  },
   { at: [0, 4.3, 0], size: [3.7, 0.8, 3.7], colors: [COLORS.paper] },
   { at: [0.7, 4.6, 0], size: [0.8, 3.6, 0.8], colors: [COLORS.gold] },
 ];

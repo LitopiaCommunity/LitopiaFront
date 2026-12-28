@@ -22,6 +22,7 @@ import {
   DANIEL,
   DOCKED,
   DRINK,
+  drunk,
   GUESTS_ON_BOARD,
   heldBy,
   PIERRICK,
@@ -53,29 +54,29 @@ const HAILING: DrawnPose = {
 /** Bent like a butler, the tray under their noses. */
 const SERVING: DrawnPose = {
   x: X,
-  turn: 0.95,
-  rightArm: [-1.75, 0],
+  turn: 0.6,
+  rightArm: [-1.4, 0.35],
   leftArm: [0.9, -0.2],
   bend: 0.42,
-  head: [-0.3, -0.35, 0],
+  head: [-0.3, -0.25, 0],
   rightLeg: [-0.25, 0],
   leftLeg: [0.25, 0],
 };
 const TOASTING: DrawnPose = {
-  x: X + 4,
-  turn: 1,
-  rightArm: [-2.3, 0],
+  x: X + 5,
+  turn: 0.6,
+  rightArm: [-1.95, 0.6],
   leftArm: [0.3, 0.9],
   lean: -0.2,
   bend: 0.1,
-  head: [-0.25, -0.45, 0],
+  head: [-0.25, -0.25, 0],
   rightLeg: [0, -0.15],
   leftLeg: [0, 0.15],
 };
 const DRINKING: DrawnPose = {
   x: X,
-  turn: 1,
-  rightArm: [-1.75, 0.3],
+  turn: 0.6,
+  rightArm: [-1.75, 0.35],
   leftArm: [0.2, 0.75],
   bend: -0.24,
   head: [-0.45, -0.25, 0],
@@ -85,7 +86,7 @@ const FROZEN: DrawnPose = {
   ...DRINKING,
   rightArm: [-1.45, 0.1],
   bend: 0,
-  head: [0.05, -1.05, 0],
+  head: [0.05, -0.65, 0],
 };
 const HIDING: DrawnPose = {
   x: (X + FAR) / 2,
@@ -123,11 +124,14 @@ const FRAMES: readonly Keyframe[] = [
     step: 0.09,
     count: 4,
   }),
-  { at: 0.72, pose: { ...SERVING, bend: 0.1, rightArm: [-1.5, 0] } },
+  { at: 0.72, pose: { ...SERVING, bend: 0.1, rightArm: [-1.2, 0.35] } },
   { at: 0.86, pose: SERVING, ease: 'snap' },
-  { at: TOSS - 0.05, pose: { ...SERVING, rightArm: [-1.5, 0] } },
-  { at: TOSS + 0.03, pose: { ...SERVING, rightArm: [-2.1, 0], bend: 0.25 } },
-  { at: SERVED, pose: { ...SERVING, rightArm: [-1.7, 0], bend: 0.2 } },
+  { at: TOSS - 0.05, pose: { ...SERVING, rightArm: [-1.2, 0.35] } },
+  {
+    at: TOSS + 0.03,
+    pose: { ...SERVING, rightArm: [-1.75, 0.35], bend: 0.25 },
+  },
+  { at: SERVED, pose: { ...SERVING, rightArm: [-1.4, 0.35], bend: 0.2 } },
   {
     at: 1.32,
     pose: {
@@ -195,6 +199,7 @@ function handedOver(
     roll: to.roll,
     spin: -turns * 2 * Math.PI * part,
     size: mix(1, to.size ?? 1, part),
+    shade: drunk(seconds),
   };
 }
 
@@ -238,6 +243,7 @@ function onTrayAt(seconds: number, across: number): PropPlace {
     z: Math.sin(roll) * 1.4,
     roll,
     size: sizeBetween(seconds, TRAY_COMES, SECONDS),
+    shade: drunk(seconds),
   };
 }
 
@@ -308,13 +314,13 @@ export const STORY: CharacterStory = {
       },
     ],
     bursts: [
-      { at: DOCKED, kind: 'sweat', count: 14, from: [14, 2, 8], width: 20 },
-      { at: CLINK, kind: 'gold', count: 12, from: [6, 28, 6], width: 6 },
+      { at: DOCKED, kind: 'sweat', count: 14, from: [11, 2, 8], width: 17 },
+      { at: CLINK, kind: 'glint', count: 6, from: [9, 28, 6], width: 8 },
       {
         at: CLINK,
         kind: GRENADINE_DROPS,
         count: 10,
-        from: [6, 27, 6],
+        from: [10, 27, 6],
         width: 8,
       },
       { at: HIDES, kind: 'sweat', count: 8, from: [FAR, 31, -4], width: 10 },
@@ -322,7 +328,7 @@ export const STORY: CharacterStory = {
         at: CATCH,
         kind: GRENADINE_DROPS,
         count: 6,
-        from: [27, 24, 2],
+        from: [22, 24, -6],
         width: 4,
       },
       {
@@ -330,8 +336,8 @@ export const STORY: CharacterStory = {
         until: BOAT_GONE - 0.2,
         kind: 'note',
         count: 6,
-        from: [25, 26, -6],
-        width: 22,
+        from: [18, 24, -6],
+        width: 18,
       },
     ],
     shocks: [DOCKED],

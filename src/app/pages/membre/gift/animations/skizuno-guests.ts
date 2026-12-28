@@ -27,11 +27,13 @@ export const DRINK = 1.72;
 export const CAUGHT = 2.06;
 export const CATCH = 2.86;
 export const TOAST = 3.06;
-export const BOAT_GOES = 3.62;
-export const BOAT_GONE = 3.94;
+export const BOAT_GOES = 3.5;
+export const BOAT_GONE = 3.96;
 
+/** Small enough to stay whole beside the host, where the window of a small computer ends. */
+const BOAT_SIZE = 0.82;
 /** Where the boat stops, and how it is turned: towards the visitor, and a little towards the host. */
-const DOCK_X = 23;
+const DOCK_X = 16;
 const BOAT_TURN = -0.2;
 
 type Stop = readonly [at: number, value: number, ease?: Ease];
@@ -58,27 +60,36 @@ function rocking(seconds: number, since: number, strength: number): number {
 }
 
 function boatSize(seconds: number): number {
-  return (
+  const shown =
     progress(seconds, 0.02, 0.2, 'snap') -
-    progress(seconds, BOAT_GONE - 0.22, BOAT_GONE)
-  );
+    progress(seconds, BOAT_GONE - 0.12, BOAT_GONE);
+  const faraway = progress(seconds, BOAT_GOES, BOAT_GONE) * 0.35;
+  return BOAT_SIZE * shown * (1 - faraway);
 }
 
 function boatX(seconds: number): number {
   return follow(
     [
-      [0.02, 30],
+      [0.02, 21],
       [DOCKED, DOCK_X, 'linear'],
       [BOAT_GOES, DOCK_X],
-      [BOAT_GONE, 34, 'drop'],
+      [BOAT_GONE, 23],
     ],
     seconds,
   );
 }
 
-/** From a little further away. */
+/** From a little further away, and back there at the end. */
 function boatZ(seconds: number): number {
-  return mix(-13, -1, progress(seconds, 0.02, DOCKED, 'linear'));
+  return follow(
+    [
+      [0.02, -13],
+      [DOCKED, -1, 'linear'],
+      [BOAT_GOES, -1],
+      [BOAT_GONE, -20],
+    ],
+    seconds,
+  );
 }
 
 function boatAt(seconds: number): PropPlace {
@@ -225,6 +236,11 @@ function armOf(guest: Guest, seconds: number, side: -1 | 1): ArmAngles {
   return guest === DANIEL ? catchingArm(seconds) : HANGING;
 }
 
+/** How much of the grenadine is gone, in every glass: they all drink together. */
+export function drunk(seconds: number): number {
+  return progress(seconds, DRINK, CAUGHT, 'linear');
+}
+
 /** What he holds, upright in his hand, whatever his arm does. */
 export function heldBy(
   guest: Guest,
@@ -246,7 +262,7 @@ export function heldBy(
       y - Math.cos(open) * Math.cos(forward) * reach,
       z - Math.cos(open) * Math.sin(forward) * reach,
     ],
-    { roll: -0.9 * tipped, size: 0.85 },
+    { roll: -0.9 * tipped },
   );
 }
 
@@ -307,6 +323,11 @@ function guestTracks(guest: Guest): PropTrack[] {
   ];
 }
 
+/** The time spent rowing: to come, then to go. */
+function rowing(seconds: number): number {
+  return Math.min(seconds, DOCKED) + Math.max(0, seconds - BOAT_GOES);
+}
+
 /** The boat, its puddle and its two passengers. */
 export const GUESTS_ON_BOARD: readonly PropTrack[] = [
   {
@@ -325,7 +346,7 @@ export const GUESTS_ON_BOARD: readonly PropTrack[] = [
     placeAt: (seconds) =>
       aboard(seconds, [1, 8, 6.4], {
         roll: -0.35,
-        spin: 0.7 + Math.sin(Math.min(seconds, DOCKED) * 16) * 0.35,
+        spin: 0.7 + Math.sin(rowing(seconds) * 16) * 0.35,
       }),
   },
   ...guestTracks(PIERRICK),
