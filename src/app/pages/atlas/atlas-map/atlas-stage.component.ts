@@ -26,7 +26,7 @@ import {
 } from '../../../archive/archive-file';
 import {
   eyeOfCamera,
-  flightOver,
+  flightInSight,
   toEngineCamera,
 } from '../../../map/engine/camera-path';
 import { FrameRateComponent } from '../../../map/frame-rate/frame-rate.component';
@@ -845,7 +845,7 @@ export class AtlasStageComponent {
       return;
     }
     // Over the mountains, then in the pose of the place, that the visitor can turn around
-    const path = flightOver(live, camera, LONG_FLIGHT);
+    const path = flightInSight(live, camera, LONG_FLIGHT);
     await new Promise<void>((arrive) => {
       map.drive((elapsed) => {
         if (elapsed < LONG_FLIGHT) {
@@ -854,7 +854,10 @@ export class AtlasStageComponent {
         // Out of the frame that is being drawn
         queueMicrotask(() => {
           if (flight === this.flight) {
-            void map.flyTo(camera, { durationMs: 0 }).then(arrive);
+            void map.flyTo(camera, { durationMs: 0 }).then(() => {
+              requestAnimationFrame(() => this.placeLabels());
+              arrive();
+            });
           }
         });
         return null;

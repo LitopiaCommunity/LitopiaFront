@@ -2,6 +2,7 @@ import { Camera, CameraShot } from '../../apis/archive-api';
 import {
   eyeOf,
   eyeOfCamera,
+  flightInSight,
   flightOver,
   orbitPath,
   pathOf,
@@ -116,6 +117,34 @@ describe('un vol vers un lieu lointain', () => {
   it('passe au-dessus des montagnes', () => {
     expect(at(2000).position.y).toBeGreaterThan(500);
     expect(at(2000).angle).toBeCloseTo(0.9);
+  });
+});
+
+describe('un vol au-dessus des repères de l’Atlas', () => {
+  const from = toEngineCamera(POSE);
+  const to = toEngineCamera({ ...POSE, x: 3000, distance: 4000, angle: 0.6 });
+
+  it('suit la même trajectoire, sans la caméra libre qui cache les repères', () => {
+    const free = flightOver(from, to, 4000);
+    const at = flightInSight(from, to, 4000);
+    for (const time of [0, 700, 2000, 3500, 4000]) {
+      const camera = at(time);
+      const eye = eyeOfCamera(camera);
+      const expected = free(time);
+      expect(camera.mode).toBe('perspective');
+      expect(eye.x).toBeCloseTo(expected.position.x);
+      expect(eye.y).toBeCloseTo(expected.position.y);
+      expect(eye.z).toBeCloseTo(expected.position.z);
+      expect(camera.angle).toBe(expected.angle);
+    }
+    expect(at(0).distance).toBeCloseTo(from.distance);
+    expect(at(4000).distance).toBeCloseTo(to.distance);
+    expect(at(2000).distance).toBeGreaterThan(2000);
+  });
+
+  it('reste libre pour finir au-dessus de l’horizon', () => {
+    const sky = toEngineCamera({ ...POSE, x: 3000, angle: 1.9 });
+    expect(flightInSight(from, sky, 4000)(4000).mode).toBe('free');
   });
 });
 
