@@ -1,0 +1,111 @@
+@use "src/app/motion/motion" as motion;
+
+// Told apart by everybody, colour-blind people included, on both themes
+:host {
+  --homes: #d28e05;
+  --trade: #e24d8b;
+  --works: #0b8f5a;
+  --landmarks: #338ced;
+  --other: #8a929c;
+
+  display: block;
+}
+
+svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  // The circles go on beyond the square
+  overflow: visible;
+}
+
+a {
+  cursor: pointer;
+  outline: none;
+  transition: opacity var(--motion-base);
+}
+
+circle {
+  stroke: var(--family);
+  stroke-width: 1.5px;
+  vector-effect: non-scaling-stroke;
+  fill: color-mix(in srgb, var(--family) var(--strength), transparent);
+  transition: fill var(--motion-fast);
+}
+
+@each $family in homes, trade, works, landmarks, other {
+  [data-family="#{$family}"] {
+    --family: var(--#{$family});
+  }
+
+  // Only one family is asked for
+  :host([data-only="#{$family}"]) .leaf:not([data-family="#{$family}"]) {
+    opacity: 0.12;
+  }
+}
+
+.world {
+  --family: var(--season-color);
+  --strength: 13%;
+
+  circle {
+    stroke-width: 2px;
+  }
+}
+
+.set {
+  --strength: 16%;
+}
+
+.leaf {
+  --strength: 42%;
+
+  @include motion.allowed {
+    animation: appear var(--motion-slow) backwards;
+  }
+}
+
+.lost {
+  --strength: 10%;
+
+  circle {
+    stroke-dasharray: 3 3;
+  }
+}
+
+a:hover circle {
+  fill: color-mix(
+    in srgb,
+    var(--family) calc(var(--strength) + 14%),
+    transparent
+  );
+}
+
+a[aria-current] circle {
+  stroke: var(--litopia-text);
+  stroke-width: 3px;
+}
+
+a:focus-visible circle {
+  stroke: var(--litopia-text);
+  stroke-width: 4px;
+  stroke-dasharray: none;
+}
+
+image {
+  pointer-events: none;
+
+  @include motion.allowed {
+    animation: appear var(--motion-base) backwards;
+  }
+}
+
+:host([data-only]) image {
+  opacity: 0.35;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}

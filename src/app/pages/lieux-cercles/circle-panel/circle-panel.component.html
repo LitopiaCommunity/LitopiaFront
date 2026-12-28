@@ -1,0 +1,49 @@
+@let shown = content();
+@if (scene(); as scene) {
+  <!-- A place that nobody has a picture nor a map of has nothing to show here -->
+  @if (scene.poster || scene.views.length > 0) {
+    <app-place-map
+      class="picture"
+      still
+      [views]="scene.views"
+      [name]="scene.name"
+      [poster]="scene.poster"
+      [type]="scene.type"
+      [start]="start()"
+    />
+  }
+} @else if (shown.picture) {
+  <app-archive-image class="picture" [path]="shown.picture" />
+}
+
+<div class="text">
+  <app-badge [tone]="shown.tone">{{ shown.kicker }}</app-badge>
+  <h2>{{ typeset(shown.title) }}</h2>
+  <p class="detail">{{ typeset(shown.detail) }}</p>
+  @if (shown.details; as details) {
+    @if (details.owners.length > 0) {
+      <p class="owners">
+        Bâti par
+        @for (owner of details.owners; track owner.id) {
+          <app-fiche-link [fiche]="owner" />{{ $last ? "" : ", " }}
+        }
+      </p>
+    }
+    @if (details.summary) {
+      <p class="summary">{{ typeset(details.summary) }}</p>
+    }
+  }
+  @if (shown.isPlace && shown.isLost) {
+    <p class="lost">Son emplacement ou sa carte sont perdus.</p>
+  }
+  <div class="links">
+    @for (link of shown.links; track link.path) {
+      <a [routerLink]="link.path">{{ link.label }}</a>
+    }
+  </div>
+</div>
+
+<button type="button" class="close" (click)="closed.emit()">
+  <span aria-hidden="true">✕</span>
+  <span class="cdk-visually-hidden">Fermer</span>
+</button>

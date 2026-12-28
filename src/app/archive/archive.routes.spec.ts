@@ -57,8 +57,8 @@ const PAGES: [string, string, object, string][] = [
   ['/lieux', 'worlds', LISTS.worlds, 'Les lieux de Litopia'],
   [
     '/lieux/cercles',
-    'worlds',
-    LISTS.worlds,
+    'circles',
+    LISTS.circles,
     'Les lieux de Litopia, en cercles',
   ],
   ['/carte/s1', 'worlds/s1', WORLDS.poor, 'L’Atlas de la saison 1'],

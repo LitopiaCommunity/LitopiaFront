@@ -6,6 +6,10 @@
     [trail]="trail"
     [lead]="description"
   >
+    <a ficheIntro class="circles" [routerLink]="circlesPath">
+      Voir les lieux en cercles
+    </a>
+
     @for (part of view.parts; track part.title) {
       <section>
         <h2>{{ part.title }}</h2>
