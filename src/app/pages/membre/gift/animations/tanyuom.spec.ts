@@ -1,9 +1,18 @@
+import { CanvasTexture, Vector3 } from 'three';
 import { poseAt } from '../../../../characters/animation/keyframes';
 import type { Pose } from '../../../../characters/animation/pose';
 import { StoryClock } from '../../../../characters/animation/story-clock';
+import { CharacterBody } from '../../../../characters/stage/body/character-body';
 import { itHoldsItsKeyPoses } from '../../../../../testing/story-rules';
 import { STORY } from './tanyuom';
-import { CREEPER, FORGE, SWORD } from './tanyuom-props';
+import {
+  CREEPER,
+  CREEPER_BODY,
+  CREEPER_FEET,
+  CREEPER_OTHER_FEET,
+  FORGE,
+  SWORD,
+} from './tanyuom-props';
 
 const { frames, props = [], shocks = [], seconds, timing } = STORY.animation;
 const clock = new StoryClock(seconds, timing);
@@ -22,6 +31,25 @@ const valuesOf = (name: string, pick: (pose: Pose) => number) => {
 // The forge comes first, in the order of its parts
 const forge = props.slice(0, FORGE.length);
 const placesAt = (drawn: number) => forge.map(({ placeAt }) => placeAt(drawn)!);
+const swords = props.filter(({ model }) => model === SWORD);
+
+/** The real body of the site carries the sword: its middle, on the stage. */
+const body = new CharacterBody(new CanvasTexture(null!), 'classic');
+function swordAt(onScreen: number): Vector3 {
+  const { drawn } = clock.at(onScreen);
+  const [shown, ...others] = swords.flatMap(({ on, placeAt }) => {
+    const place = placeAt(drawn, onScreen);
+    return place ? [{ on, place }] : [];
+  });
+  expect(others).toHaveLength(0);
+  const { x, y, z } = shown.place;
+  if (!shown.on) {
+    return new Vector3(x, y, z);
+  }
+  body.take(poseOn(onScreen));
+  body.root.updateMatrixWorld(true);
+  return body.holders[shown.on].localToWorld(new Vector3(x, y, z));
+}
 const creepers = props.filter(({ model }) => model === CREEPER);
 
 describe('La forge deux fois soufflée de tanyuom', () => {
@@ -36,7 +64,13 @@ describe('La forge deux fois soufflée de tanyuom', () => {
     'looks-at-us',
     'second-boom',
     'brandishes',
-    'for-you',
+    'satisfied',
+    'third-one-comes',
+    'hears-it',
+    'not-three-times',
+    'silence',
+    'only-a-cloud',
+    'victory',
   ]);
 
   it('garde ses coups vifs : le marteau, le sursaut, le pied par terre', () => {
@@ -45,6 +79,11 @@ describe('La forge deux fois soufflée de tanyuom', () => {
       ['takes-fright', 0.3],
       ['stamps', 0.26],
       ['puts-it-back', 0.3],
+      ['stamps-again', 0.3],
+      ['puts-it-back-again', 0.3],
+      ['winds-up', 0.26],
+      ['throws', 0.3],
+      ['hits', 0.12],
     ] as const) {
       const { start, holdsFrom } = beatOf(name);
       expect(holdsFrom - start).toBeLessThanOrEqual(longest);
@@ -70,21 +109,15 @@ describe('La forge deux fois soufflée de tanyuom', () => {
     expect(watching).toBeGreaterThan(0.5);
   });
 
-  it('marche pour apporter son cadeau, il ne court pas', () => {
-    const { start } = beatOf('first-step');
-    const { holdsFrom } = beatOf('second-step');
-    expect(holdsFrom - start).toBeGreaterThan(0.8);
-  });
-
   it('se secoue sans que ses pieds glissent', () => {
     const { drawn } = clock.at(beatOf('shakes').holdsFrom);
     const { from } = beatOf('shakes');
     for (let moment = from; moment <= drawn; moment += 1 / 60) {
-      const { leftLeg, rightLeg, z } = poseAt(frames, moment);
-      const { leftLeg: left, rightLeg: right, z: at } = poseAt(frames, from);
+      const { leftLeg, rightLeg, x } = poseAt(frames, moment);
+      const { leftLeg: left, rightLeg: right, x: at } = poseAt(frames, from);
       expect(leftLeg[0]).toBeCloseTo(left[0]);
       expect(rightLeg[0]).toBeCloseTo(right[0]);
-      expect(z).toBeCloseTo(at);
+      expect(x).toBeCloseTo(at);
     }
   });
 
@@ -131,41 +164,114 @@ describe('La forge deux fois soufflée de tanyuom', () => {
     }
   });
 
-  it('remet tout en place, un peu de travers', () => {
-    const { holdsFrom } = beatOf('good-as-new');
-    placesAt(clock.at(holdsFrom).drawn).forEach(({ x, y, spin = 0 }, rank) => {
-      expect(x).toBeCloseTo(FORGE[rank].home[0]);
-      expect(y).toBeCloseTo(FORGE[rank].home[1]);
-      expect(Math.abs(spin)).toBeGreaterThan(0.05);
-      expect(Math.abs(spin)).toBeLessThan(0.15);
-    });
-  });
+  it.each(['good-as-new', 'satisfied', 'victory'])(
+    'remet tout en place, un peu de travers : %s',
+    (name) => {
+      const { holdsFrom } = beatOf(name);
+      placesAt(clock.at(holdsFrom).drawn).forEach(
+        ({ x, y, spin = 0 }, rank) => {
+          expect(x).toBeCloseTo(FORGE[rank].home[0]);
+          expect(y).toBeCloseTo(FORGE[rank].home[1]);
+          expect(Math.abs(spin)).toBeGreaterThan(0.05);
+          expect(Math.abs(spin)).toBeLessThan(0.15);
+        },
+      );
+    },
+  );
 
-  it('attrape l’épée sans qu’elle saute d’un endroit à l’autre', () => {
-    const { placeAt } = props.find(({ model }) => model === SWORD)!;
+  it('garde l’épée d’une seule traite : lancée en l’air, tenue, puis jetée', () => {
     const { start } = beatOf('last-strike');
-    const { end } = beatOf('gives');
-    let last = null;
-    for (let onScreen = start; onScreen < end; onScreen += 1 / 60) {
-      const place = placeAt(clock.at(onScreen).drawn);
-      if (place && last) {
-        expect(Math.hypot(place.x - last.x, place.y - last.y)).toBeLessThan(4);
-      }
+    const { end } = beatOf('victory');
+    // Drawn on every image, and never far from where it was: only his arm moves it that fast
+    let last = swordAt(start + 0.11);
+    for (let onScreen = start + 0.11; onScreen < end; onScreen += 1 / 240) {
+      const place = swordAt(onScreen);
+      expect(place.distanceTo(last)).toBeLessThan(5.5);
       last = place;
     }
   });
 
-  it('s’avance en deux pas, sans glisser sur le pied qui porte', () => {
-    const { start } = beatOf('first-step');
-    const { start: middle, holdsFrom } = beatOf('second-step');
-    const footOf = (onScreen: number, leg: 'rightLeg' | 'leftLeg') => {
-      const pose = poseOn(onScreen);
-      return pose.z - 12 * pose.size * Math.sin(pose[leg][0]);
-    };
-    expect(footOf(middle, 'leftLeg')).toBeCloseTo(footOf(start, 'leftLeg'), 0);
-    expect(
-      Math.abs(footOf(holdsFrom, 'rightLeg') - footOf(middle, 'rightLeg')),
-    ).toBeLessThan(0.5);
-    expect(footOf(holdsFrom, 'leftLeg')).toBeGreaterThan(10);
+  describe('Le troisième creeper', () => {
+    const third = props.find(({ model }) => model === CREEPER_BODY)!;
+    const thirdAt = (onScreen: number) =>
+      third.placeAt(clock.at(onScreen).drawn, onScreen);
+
+    it('se laisse voir avant que tanyuom ne l’entende', () => {
+      const { holdsFrom, end } = beatOf('third-one-comes');
+      for (let onScreen = holdsFrom - 0.25; onScreen < end; onScreen += 0.05) {
+        expect(thirdAt(onScreen)!.x).toBeLessThan(42);
+        const { head, turn } = poseOn(onScreen);
+        expect(head[1] + turn).toBeLessThan(0);
+      }
+    });
+
+    it('ne sort jamais du cadre, tout entier dès sa première image', () => {
+      const parts = props.filter(({ model }) =>
+        [CREEPER_BODY, CREEPER_FEET, CREEPER_OTHER_FEET].includes(model),
+      );
+      const { start } = beatOf('third-one-comes');
+      const { end } = beatOf('hits');
+      for (let onScreen = start; onScreen < end; onScreen += 1 / 60) {
+        for (const { model, placeAt } of parts) {
+          const place = placeAt(clock.at(onScreen).drawn, onScreen);
+          if (!place) {
+            continue;
+          }
+          const { x, turn = 0, size = 1 } = place;
+          const [cos, sin] = [Math.cos(turn), Math.abs(Math.sin(turn))];
+          for (const { at, size: box } of model) {
+            const middle = at[0] * cos + at[2] * Math.sin(turn);
+            const half = (box[0] * cos + box[2] * sin) / 2;
+            expect(x + size * (middle + half)).toBeLessThan(48);
+          }
+        }
+      }
+    });
+
+    it('marche sans que ses pieds glissent', () => {
+      const feet = props.filter(({ model }) =>
+        [CREEPER_FEET, CREEPER_OTHER_FEET].includes(model),
+      );
+      const { start, holdsFrom } = beatOf('third-one-comes');
+      for (let t = start + 0.05; t < holdsFrom - 1 / 60; t += 1 / 60) {
+        const slides = feet.map(({ placeAt }) => {
+          const now = placeAt(clock.at(t).drawn)!;
+          const next = placeAt(clock.at(t + 1 / 60).drawn)!;
+          return now.y === 0 && next.y === 0 ? Math.abs(next.x - now.x) : 1;
+        });
+        // One of the two is on the ground, except on the image where they change
+        const isChanging = slides.every((slide) => slide === 1);
+        expect(isChanging || Math.min(...slides) < 0.01).toBe(true);
+      }
+    });
+
+    it('fait dire non à tanyuom, pour de bon', () => {
+      const turned = valuesOf('not-three-times', ({ head }) => head[1]);
+      expect(Math.min(...turned)).toBeLessThan(-0.35);
+      expect(Math.max(...turned)).toBeGreaterThan(0.35);
+    });
+
+    it('laisse un silence avant le lancer', () => {
+      const { holdsFrom, end } = beatOf('silence');
+      expect(end - holdsFrom).toBeGreaterThanOrEqual(0.3);
+      expect(end - holdsFrom).toBeLessThanOrEqual(0.5);
+    });
+
+    it('est touché avant d’exploser : ni secousse, ni forge soufflée', () => {
+      const { start, holdsFrom } = beatOf('hits');
+      expect(thirdAt(start)).not.toBeNull();
+      expect(swordAt(start).x + 10).toBeGreaterThan(thirdAt(start)!.x);
+      expect(thirdAt(holdsFrom + 0.05)).toBeNull();
+      expect(shocks).toHaveLength(2);
+    });
+
+    it('reçoit une épée qui file et qui tournoie', () => {
+      const { holdsFrom: hit } = beatOf('throws');
+      const flight = swords.find(({ on }) => !on)!;
+      const from = flight.placeAt(clock.at(hit - 0.2).drawn)!;
+      const to = flight.placeAt(clock.at(hit - 0.01).drawn)!;
+      expect((to.x - from.x) / 0.19 / 60).toBeGreaterThan(2);
+      expect(to.roll! - from.roll!).toBeGreaterThan(1.9 * Math.PI);
+    });
   });
 });

@@ -15,6 +15,7 @@ const DARK_LEAF = 0x3f8f36;
 const WHITE = 0xffffff;
 const EMBER = 0xff8a1f;
 const FLAME = 0xffd257;
+const DARK_DIRT = 0x5d3f27;
 const SOOT = 0x2b2826;
 const ASH = 0x57524d;
 const BLADE = 0x54dcd6;
@@ -68,6 +69,25 @@ export const CREEPER: PropModel = [
   { at: [0, 15.2, 4.4], size: [2.2, 2.6, 0.8], colors: [COLORS.coal] },
   { at: [-1.5, 14.2, 4.4], size: [1.3, 2.4, 0.8], colors: [COLORS.coal] },
   { at: [1.5, 14.2, 4.4], size: [1.3, 2.4, 0.8], colors: [COLORS.coal] },
+];
+
+/** The same one, for the only time he walks: two feet on the ground, two in the air. */
+export const CREEPER_FEET: PropModel = [CREEPER[0], CREEPER[3]];
+export const CREEPER_OTHER_FEET: PropModel = [CREEPER[1], CREEPER[2]];
+export const CREEPER_BODY: PropModel = CREEPER.slice(4);
+
+/** What a creeper leaves behind when he has not blown up. */
+export const PUFF: PropModel = [
+  { at: [0, -5, 0], size: [10, 10, 8], colors: [WHITE] },
+  { at: [-6, -4, 1], size: [7, 7, 6], colors: [0xe9eef2] },
+  { at: [6, -2, 1], size: [7, 7, 6], colors: [0xdfe6ea] },
+  { at: [1, 2, -1], size: [8, 7, 6], colors: [0xf4f7f9] },
+];
+
+/** What a sword lifts when it lands on its point. */
+export const CLOD: PropModel = [
+  { at: [0, 0, 0], size: [6, 1.8, 4.6], colors: [COLORS.earth] },
+  { at: [0.4, 1.6, 0], size: [3.6, 1.2, 3], colors: [DARK_DIRT] },
 ];
 
 /** What swells in the middle of an explosion. */
@@ -288,4 +308,23 @@ export const SOOT_FALLING: ParticleKind = {
   speed: [6, 24],
   spread: 1.5,
   gravity: 90,
+};
+
+/** « Psssh »: a fuse that burns. */
+export const HISS: ParticleKind = {
+  shapes: ['smoke'],
+  colors: [WHITE, 0xd9dde0],
+  size: [2.5, 4],
+  life: [0.35, 0.6],
+  speed: [14, 24],
+  spread: 0.7,
+  gravity: -10,
+};
+
+/** Much smaller than an explosion: it opens, and there is nobody left. */
+export const SMALL_CLOUD: ParticleKind = {
+  ...BLAST,
+  size: [5, 8],
+  life: [0.3, 0.6],
+  speed: [12, 34],
 };
