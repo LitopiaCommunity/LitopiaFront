@@ -11,6 +11,7 @@ import type {
   PropPlace,
   PropTrack,
 } from '../../../../characters/animation/story';
+import type { StoryTiming } from '../../../../characters/animation/story-clock';
 import { turned } from '../../../../characters/animation/toolbox/gestures';
 import {
   pulse,
@@ -39,17 +40,27 @@ import {
 } from './donnla-props';
 
 /** Each call to the crowd brings the prophet higher, behind his back. */
-const CALLS = [0.42, 0.72, 1.02] as const;
-const BITE = 1.42;
-const CHANGE = 1.62;
-const REPTILE = 1.88;
+export const CALLS = [0.42, 0.92, 1.32] as const;
+/** The prophet is up, with his halo: the pope is the only one who does not know. */
+const RISEN = CALLS[2] + 0.22;
+const JAWS_OPEN = 1.66;
+export const BITE = 1.8;
+const FROZEN = BITE + 0.13;
+/** He looks over his shoulder at last. */
+const RECOGNIZED = 2.06;
+const CHANGE = 2.18;
+const REPTILE = 2.44;
 /** They nod to each other, as raptors do. */
-const NODS = [2.02, 2.24, 2.46] as const;
-const SNAP = 2.7;
-const SEEN = 2.84;
-const CAUGHT = 3.32;
-const LEAVING = 3.85;
-const SECONDS = 4.2;
+export const NODS = [2.6, 2.82, 3.04] as const;
+const SNAP = 3.26;
+const SEEN = 3.4;
+const STARING = SEEN + 0.13;
+export const CAUGHT = 3.88;
+const STRAIGHT = CAUGHT + 0.1;
+/** Towards the other one: does it work? */
+const GLANCING = CAUGHT + 0.32;
+export const LEAVING = 4.41;
+const SECONDS = 4.76;
 
 const PULPIT = 11.5;
 const TOWER_X = -18.5;
@@ -82,6 +93,66 @@ const HIGH: DrawnPose = {
   head: [-0.14, 0.2, -0.1],
   y: 2.5,
 };
+/** His hand above his eyes, and the card lower, to see over it: is anybody coming? */
+const LISTENING: DrawnPose = {
+  ...PREACHING,
+  leftArm: [-1.2, 0.3],
+  rightArm: [-3.02, 0.02],
+  bend: 0.14,
+  head: [0.02, -0.4, 0.22],
+};
+/** He stretches his neck: there, perhaps? */
+const SQUINTING: DrawnPose = {
+  ...LISTENING,
+  turn: 0.85,
+  rightArm: [-2.98, 0],
+  bend: 0.24,
+  head: [-0.14, 0.2, 0.1],
+};
+const OTHER_SIDE: DrawnPose = {
+  ...LISTENING,
+  turn: 0.3,
+  bend: 0.1,
+  head: [-0.06, -0.75, -0.06],
+};
+/** Nobody: his head goes down, his hand is still above his eyes. */
+const NOBODY: DrawnPose = {
+  ...OTHER_SIDE,
+  leftArm: [-1.1, 0.3],
+  rightArm: [-2.9, 0.02],
+  bend: 0.18,
+  head: [0.3, -0.25, 0.16],
+};
+/** Then his arm falls: he gives up looking. */
+const LET_DOWN: DrawnPose = {
+  ...NOBODY,
+  leftArm: [-0.95, 0.3],
+  rightArm: [-0.15, -0.12],
+  bend: 0.28,
+  head: [0.38, 0.05, -0.08],
+};
+/** He turns back to his crowd in the air: his feet never slide. */
+const LOW_AGAIN: DrawnPose = { ...LOW, turn: OTHER_SIDE.turn };
+/** The second time, he leans out further: they must be over there. */
+const PEERING: DrawnPose = {
+  ...LISTENING,
+  bend: 0.3,
+  head: [-0.2, -0.25, 0.1],
+};
+const PEERING_FURTHER: DrawnPose = {
+  ...PEERING,
+  turn: 0.85,
+  rightArm: [-2.98, 0],
+  bend: 0.42,
+  head: [-0.4, 0.2, -0.08],
+};
+/** He takes it for an answer from heaven. */
+const BLISSFUL: DrawnPose = {
+  ...HIGH,
+  y: 0,
+  rightArm: [-0.35, -2],
+  head: [-0.4, 0.35, 0.15],
+};
 const STARTLED: DrawnPose = {
   ...PREACHING,
   leftArm: [-2.05, 0.1],
@@ -90,6 +161,23 @@ const STARTLED: DrawnPose = {
   leftLeg: [-0.25, 0.22],
   bend: 0.16,
   head: [0.05, -0.1, 0],
+};
+
+const LOOKING_BACK: DrawnPose = {
+  ...STARTLED,
+  turn: 0,
+  rightArm: [-0.4, -0.7],
+  bend: 0.02,
+  head: [-0.25, -1.2, 0],
+};
+/** His eyes go first, his feet follow. */
+const TURNING_BACK: DrawnPose = {
+  ...STARTLED,
+  turn: 0.5,
+  y: 1.2,
+  rightArm: [-0.6, -0.95],
+  bend: 0.08,
+  head: [-0.05, -0.75, 0],
 };
 
 /** After a whole turn on himself. */
@@ -114,7 +202,6 @@ const NODDING: DrawnPose = {
   head: [-0.65, 0.4, 0],
   rightArm: [-1.5, 0.12],
   leftArm: [-1.5, -0.12],
-  y: 1,
 };
 const SPOTTED: DrawnPose = {
   ...PROWLING,
@@ -139,13 +226,35 @@ const INNOCENT: DrawnPose = turned(
   TURNS,
 );
 
-function call(at: number): Keyframe[] {
+const AFTER_ONE_TURN: DrawnPose = { turn: TURNS * 2 * Math.PI };
+/** He gathers himself before the hop. */
+const STEPPING_DOWN: DrawnPose = {
+  ...INNOCENT,
+  leftArm: [-1.3, 0.2],
+  rightArm: [-0.2, -0.8],
+  rightLeg: [0, -0.3],
+  leftLeg: [0, 0.2],
+  bend: 0.2,
+  head: [0.1, 0, 0],
+};
+/** Towards the prophet, without moving the card: does it work? */
+const PEEKING: DrawnPose = {
+  ...INNOCENT,
+  bend: 0.07,
+  rightArm: [-0.4, -1.7],
+  head: [0.05, -0.6, 0],
+};
+
+function call(at: number, low = LOW): Keyframe[] {
   return [
-    { at: at - 0.08, pose: LOW },
+    { at: at - 0.08, pose: low },
     { at: at + 0.06, pose: HIGH, ease: 'snap' },
     { at: at + 0.18, pose: { ...HIGH, y: 0, bend: -0.12 }, ease: 'drop' },
   ];
 }
+
+/** The foot that is in front of him when they snap their jaws. */
+const LAST_STEP: DrawnPose = { rightLeg: [-0.45, 0], leftLeg: [0.45, 0] };
 
 function nod(at: number, rank: number): Keyframe[] {
   const side = rank % 2 === 0 ? 1 : -1;
@@ -154,7 +263,9 @@ function nod(at: number, rank: number): Keyframe[] {
     leftLeg: [0.45 * side, 0],
   };
   return [
-    { at: at - 0.08, pose: { ...PROWLING, ...legs } },
+    // He changes feet in the air
+    { at: at - 0.13, pose: { ...PROWLING, y: 2 } },
+    { at: at - 0.08, pose: { ...PROWLING, ...legs }, ease: 'drop' },
     { at, pose: { ...NODDING, ...legs }, ease: 'snap' },
   ];
 }
@@ -163,11 +274,40 @@ const FRAMES: readonly Keyframe[] = [
   { at: 0, pose: {} },
   { at: 0.12, pose: { ...HIGH, y: 4 }, ease: 'snap' },
   { at: 0.24, pose: { ...PREACHING, bend: 0.06 }, ease: 'drop' },
-  ...CALLS.flatMap(call),
-  { at: BITE - 0.04, pose: HIGH },
-  { at: BITE + 0.06, pose: { ...STARTLED, y: 3.5 }, ease: 'snap' },
-  { at: BITE + 0.13, pose: STARTLED, ease: 'drop' },
-  { at: CHANGE, pose: { ...STARTLED, bend: 0.24, leftArm: [-1.9, 0.1] } },
+  ...call(CALLS[0]),
+  { at: CALLS[0] + 0.24, pose: LISTENING },
+  { at: CALLS[0] + 0.28, pose: SQUINTING },
+  // One light hop, to turn the other way
+  {
+    at: CALLS[0] + 0.3,
+    pose: {
+      ...OTHER_SIDE,
+      turn: 0.7,
+      y: 1,
+      rightLeg: [-0.3, -0.12],
+      head: [-0.1, -0.3, 0],
+    },
+    ease: 'drop',
+  },
+  { at: CALLS[0] + 0.32, pose: OTHER_SIDE, ease: 'snap' },
+  { at: CALLS[0] + 0.36, pose: NOBODY },
+  { at: CALLS[0] + 0.39, pose: LET_DOWN, ease: 'drop' },
+  ...call(CALLS[1], LOW_AGAIN),
+  { at: CALLS[1] + 0.23, pose: PEERING },
+  { at: CALLS[1] + 0.27, pose: PEERING_FURTHER },
+  ...call(CALLS[2]),
+  { at: RISEN, pose: { ...HIGH, y: 0, bend: -0.16 } },
+  { at: JAWS_OPEN, pose: BLISSFUL },
+  // He hears it, then he jumps
+  { at: BITE, pose: BLISSFUL },
+  { at: BITE + 0.07, pose: { ...STARTLED, y: 3.5 }, ease: 'snap' },
+  { at: FROZEN, pose: STARTLED, ease: 'drop' },
+  { at: FROZEN + 0.05, pose: TURNING_BACK, ease: 'drop' },
+  { at: RECOGNIZED, pose: LOOKING_BACK, ease: 'snap' },
+  {
+    at: CHANGE,
+    pose: { ...LOOKING_BACK, bend: 0.3, leftArm: [-1.9, 0.1] },
+  },
   {
     at: (CHANGE + REPTILE) / 2,
     pose: {
@@ -182,15 +322,38 @@ const FRAMES: readonly Keyframe[] = [
   },
   { at: REPTILE, pose: PROWLING, ease: 'linear' },
   ...NODS.flatMap(nod),
-  { at: SNAP - 0.09, pose: { ...PROWLING, bend: 0.3, head: [-0.65, 0.4, 0] } },
-  { at: SNAP, pose: { ...NODDING, head: [-0.25, 0.4, 0] }, ease: 'drop' },
-  { at: SEEN, pose: { ...SPOTTED, head: [-0.25, 0.4, 0] } },
-  { at: SEEN + 0.13, pose: SPOTTED },
+  {
+    at: SNAP - 0.09,
+    pose: { ...PROWLING, ...LAST_STEP, bend: 0.3, head: [-0.65, 0.4, 0] },
+  },
+  {
+    at: SNAP,
+    pose: { ...NODDING, ...LAST_STEP, head: [-0.25, 0.4, 0] },
+    ease: 'drop',
+  },
+  // One little hop towards the visitor
+  { at: SEEN - 0.07, pose: { ...PROWLING, y: 1.5 } },
+  { at: SEEN, pose: { ...SPOTTED, head: [-0.25, 0.4, 0] }, ease: 'drop' },
+  { at: STARING, pose: SPOTTED },
   { at: CAUGHT - 0.12, pose: SPOTTED },
   { at: CAUGHT, pose: { ...INNOCENT, y: 2 }, ease: 'snap' },
-  { at: CAUGHT + 0.1, pose: INNOCENT, ease: 'drop' },
+  { at: STRAIGHT, pose: INNOCENT, ease: 'drop' },
+  { at: CAUGHT + 0.2, pose: INNOCENT },
+  { at: GLANCING, pose: PEEKING },
   { at: LEAVING, pose: { ...INNOCENT, head: [-0.12, 0, -0.1] } },
-  { at: SECONDS, pose: { turn: TURNS * 2 * Math.PI } },
+  // Off his pulpit in one hop
+  { at: LEAVING + 0.07, pose: STEPPING_DOWN },
+  {
+    at: LEAVING + 0.16,
+    pose: { ...STEPPING_DOWN, x: 5, y: 3.5, bend: 0.05 },
+    ease: 'linear',
+  },
+  {
+    at: LEAVING + 0.24,
+    pose: { ...AFTER_ONE_TURN, bend: 0.16, head: [0.12, 0, 0] },
+    ease: 'linear',
+  },
+  { at: SECONDS, pose: AFTER_ONE_TURN },
 ];
 
 // --- The prophet
@@ -213,7 +376,8 @@ const HEIGHT: readonly Step[] = [
   [CALLS[1] + 0.12, 20, 'snap'],
   [CALLS[2], 19],
   [CALLS[2] + 0.14, 32, 'snap'],
-  [BITE - 0.14, 34],
+  [RISEN, 32],
+  [JAWS_OPEN, 34],
   [BITE, 30, 'drop'],
   [CHANGE, 32],
   [LEAVING - 0.02, 31],
@@ -225,7 +389,8 @@ const PITCH: readonly Step[] = [
   [CALLS[1] + 0.12, -0.5, 'snap'],
   [CALLS[2], -0.35],
   [CALLS[2] + 0.14, 0, 'snap'],
-  [BITE - 0.14, -0.4],
+  [RISEN, 0],
+  [JAWS_OPEN, -0.4],
   [BITE, 0.2, 'drop'],
   [CHANGE, 0.08],
   [SNAP - 0.09, -0.25],
@@ -235,8 +400,8 @@ const PITCH: readonly Step[] = [
   [LEAVING + 0.12, -1.45],
 ];
 const JAW_OPENING: readonly Step[] = [
-  [CALLS[2], 0.05],
-  [BITE - 0.14, 0.75],
+  [RISEN, 0.05],
+  [JAWS_OPEN, 0.75],
   [BITE, 0, 'drop'],
   [SNAP - 0.2, 0],
   [SNAP - 0.09, 0.6],
@@ -247,7 +412,7 @@ const JAW_OPENING: readonly Step[] = [
 /** Towards the pope, then towards the visitor. */
 const LOOK: readonly Step[] = [
   [SEEN, 1.05],
-  [SEEN + 0.13, 0.42],
+  [STARING, 0.42],
 ];
 const TILT: readonly Step[] = [
   [CAUGHT, 0],
@@ -255,12 +420,12 @@ const TILT: readonly Step[] = [
 ];
 const HALO_HOP: readonly Step[] = [
   [BITE, 0],
-  [BITE + 0.1, 4],
-  [BITE + 0.24, 0, 'drop'],
+  [BITE + 0.06, 4],
+  [FROZEN, 0, 'drop'],
 ];
 const HALO_TILT: readonly Step[] = [
   [BITE, 0],
-  [BITE + 0.24, -0.28, 'snap'],
+  [FROZEN, -0.28, 'snap'],
 ];
 
 const NECK_PARTS = 5;
@@ -271,12 +436,25 @@ function nodding(seconds: number): number {
   return Math.max(...[...NODS, SNAP].map((at) => pulse(seconds, at, 0.09)));
 }
 
+/** Up and down with his breath, that he holds when he is seen. */
+function breath(seconds: number, onScreen: number): number {
+  const held =
+    progress(seconds, SEEN, SEEN + 0.1) -
+    progress(seconds, CAUGHT, CAUGHT + 0.2);
+  return Math.sin(onScreen * 4) * 0.6 * (1 - held);
+}
+
 /** Where a point of his head is: from the top of his neck, before he turns and nods. */
-function onHead(seconds: number, up: number, front: number): PropPlace {
+function onHead(
+  seconds: number,
+  onScreen: number,
+  up: number,
+  front: number,
+): PropPlace {
   const roll = follow(PITCH, seconds) + nodding(seconds) * 0.12;
   const turn = follow(LOOK, seconds);
   const forward = up * Math.sin(roll) + front * Math.cos(roll);
-  const top = neckAt(seconds, 1);
+  const top = neckAt(seconds, onScreen, 1);
   return {
     x: top.x + forward * Math.sin(turn),
     y: top.y + up * Math.cos(roll) - front * Math.sin(roll),
@@ -288,9 +466,10 @@ function onHead(seconds: number, up: number, front: number): PropPlace {
 }
 
 /** From the bottom of his neck (0) to its top (1): it bends forward when he nods. */
-function neckAt(seconds: number, part: number) {
+function neckAt(seconds: number, onScreen: number, part: number) {
   const nod = nodding(seconds);
-  const height = follow(HEIGHT, seconds) - nod * 2.5;
+  const height =
+    follow(HEIGHT, seconds) - nod * 2.5 + breath(seconds, onScreen);
   const reach =
     (progress(seconds, CALLS[2], CALLS[2] + 0.2) * 1.5 +
       nod * 3.2 -
@@ -308,11 +487,12 @@ const isOut = (seconds: number) =>
 
 function ofProphet(
   model: PropTrack['model'],
-  placeAt: (seconds: number) => PropPlace,
+  placeAt: (seconds: number, onScreen: number) => PropPlace,
 ): PropTrack {
   return {
     model,
-    placeAt: (seconds) => (isOut(seconds) ? placeAt(seconds) : null),
+    placeAt: (seconds, onScreen = seconds) =>
+      isOut(seconds) ? placeAt(seconds, onScreen) : null,
   };
 }
 
@@ -322,9 +502,9 @@ const PROPHET: readonly PropTrack[] = [
     { from: 0.02, to: SECONDS - 0.04 },
     { x: TOWER_X, y: 0, z: TOWER_Z, turn: 0.18 },
   ),
-  ofProphet(HEAD, (seconds) => onHead(seconds, 0, 0)),
-  ofProphet(JAW, (seconds) => {
-    const place = onHead(seconds, JAW_HINGE.up, JAW_HINGE.front);
+  ofProphet(HEAD, (seconds, onScreen) => onHead(seconds, onScreen, 0, 0)),
+  ofProphet(JAW, (seconds, onScreen) => {
+    const place = onHead(seconds, onScreen, JAW_HINGE.up, JAW_HINGE.front);
     return {
       ...place,
       roll: (place.roll ?? 0) + follow(JAW_OPENING, seconds),
@@ -332,8 +512,13 @@ const PROPHET: readonly PropTrack[] = [
   }),
   {
     model: HALO,
-    placeAt: (seconds) => {
-      const place = onHead(seconds, 12 + follow(HALO_HOP, seconds), 1);
+    placeAt: (seconds, onScreen = seconds) => {
+      const place = onHead(
+        seconds,
+        onScreen,
+        12 + follow(HALO_HOP, seconds),
+        1,
+      );
       // It is a little late when he leaves
       const y = Math.max(
         place.y,
@@ -348,8 +533,8 @@ const PROPHET: readonly PropTrack[] = [
     },
   },
   ...Array.from({ length: NECK_PARTS }, (_, rank) =>
-    ofProphet(neckPart(rank), (seconds) => ({
-      ...neckAt(seconds, rank / NECK_PARTS),
+    ofProphet(neckPart(rank), (seconds, onScreen) => ({
+      ...neckAt(seconds, onScreen, rank / NECK_PARTS),
       turn: NECK_TURN,
     })),
   ),
@@ -370,7 +555,8 @@ const PROPHET: readonly PropTrack[] = [
 const leftHandAt = (seconds: number) => leftHandOf(poseAt(FRAMES, seconds));
 
 const THROWN = CHANGE + 0.02;
-const GONE = THROWN + 0.42;
+/** Before he stops: nothing hangs in the air while he waits. */
+const GONE = REPTILE - 0.02;
 const BACK = CAUGHT - 0.3;
 /** Over the green half of his face, and only that one. */
 const MASK: Point = [PULPIT + 6.3, 31, 9.5];
@@ -399,14 +585,14 @@ function cardAt(seconds: number): PropPlace | null {
       x,
       y: mix(y + CARD_UP, ABOVE, 1 - (1 - part) ** 2),
       z: z + CARD_FRONT,
-      turn: part * 9,
+      turn: part * 6,
       size: 1 - part ** 3,
     };
   }
   const part = progress(seconds, BACK, CAUGHT, 'drop');
-  // At the end, it goes down with his hand
-  const held = leftHandAt(LEAVING);
-  const hand = leftHandAt(Math.max(seconds, LEAVING));
+  // Once it is there, it goes where his hand goes
+  const held = leftHandAt(STRAIGHT);
+  const hand = leftHandAt(Math.max(seconds, STRAIGHT));
   return {
     x: MASK[0] + hand[0] - held[0],
     y: mix(BACK_FROM, MASK[1], part) + hand[1] - held[1],
@@ -421,7 +607,7 @@ function cardAt(seconds: number): PropPlace | null {
 const TAIL_PARTS = 4;
 const TAIL_SHOWN = { from: (CHANGE + REPTILE) / 2, to: CAUGHT + 0.07 };
 
-function tailAt(seconds: number, rank: number): PropPlace {
+function tailAt(seconds: number, onScreen: number, rank: number): PropPlace {
   const isStill = progress(seconds, SEEN, SEEN + 0.1);
   let [x, y, z] = [0, 1, -1.8];
   let turn = 0;
@@ -433,7 +619,7 @@ function tailAt(seconds: number, rank: number): PropPlace {
       y += TAIL_PART_LENGTH * Math.sin(roll);
       z -= back * Math.cos(turn);
     }
-    turn += Math.sin(seconds * 14 - part * 0.9) * 0.24 * (1 - isStill);
+    turn += Math.sin(onScreen * 9 - part * 0.9) * 0.24 * (1 - isStill);
     roll += part === 0 ? 0 : -0.22 + isStill * 0.5;
   }
   return { x, y, z, turn, roll };
@@ -444,8 +630,8 @@ const TAIL: readonly PropTrack[] = Array.from(
   (_, rank) => ({
     model: tailPart(rank),
     on: 'waist',
-    placeAt: (seconds) => ({
-      ...tailAt(seconds, rank),
+    placeAt: (seconds, onScreen = seconds) => ({
+      ...tailAt(seconds, onScreen, rank),
       size: sizeBetween(seconds, TAIL_SHOWN.from, TAIL_SHOWN.to),
     }),
   }),
@@ -484,6 +670,50 @@ const GROUND: ParticleKind = {
   gravity: 90,
 };
 
+const TIMING: StoryTiming = {
+  beats: [
+    // He shows the card: the visitor looks at it
+    { name: 'shows-the-card', until: 0.24, lasts: 0.28, hold: 0.35 },
+    { name: 'breathes-in', until: CALLS[0] - 0.08, lasts: 0.22 },
+    { name: 'first-call', until: CALLS[0] + 0.18, lasts: 0.3 },
+    // He looks for them on one side, then on the other: never behind him
+    { name: 'looks-for-them', until: CALLS[0] + 0.24, lasts: 0.3 },
+    { name: 'squints', until: CALLS[0] + 0.28, lasts: 0.45, hold: 0.2 },
+    { name: 'other-side', until: CALLS[0] + 0.32, lasts: 0.28, hold: 0.25 },
+    { name: 'nobody', until: CALLS[0] + 0.36, lasts: 0.28, hold: 0.3 },
+    {
+      name: 'lets-his-arm-fall',
+      until: CALLS[0] + 0.39,
+      lasts: 0.2,
+      hold: 0.15,
+    },
+    { name: 'breathes-in-again', until: CALLS[1] - 0.08, lasts: 0.18 },
+    { name: 'second-call', until: CALLS[1] + 0.18, lasts: 0.3 },
+    { name: 'leans-out', until: CALLS[1] + 0.23, lasts: 0.28 },
+    { name: 'still-nobody', until: CALLS[1] + 0.27, lasts: 0.45, hold: 0.15 },
+    { name: 'gathers', until: CALLS[2] - 0.08, lasts: 0.2, hold: 0.1 },
+    { name: 'the-prophet-is-up', until: RISEN, lasts: 0.42, hold: 0.15 },
+    { name: 'opens-his-jaws', until: JAWS_OPEN, lasts: 0.45, hold: 0.35 },
+    { name: 'clack', until: BITE, lasts: 0.12 },
+    { name: 'freezes', until: FROZEN, lasts: 0.2, hold: 0.35 },
+    { name: 'looks-back', until: RECOGNIZED, lasts: 0.32, hold: 0.4 },
+    { name: 'ducks', until: CHANGE, lasts: 0.18, hold: 0.1 },
+    { name: 'changes', until: REPTILE, lasts: 0.4, hold: 0.25 },
+    { name: 'greets', until: NODS[0], lasts: 0.24, hold: 0.2 },
+    { name: 'nods', until: NODS[2], lasts: 0.5 },
+    { name: 'jaws-wide', until: SNAP - 0.09, lasts: 0.22, hold: 0.12 },
+    { name: 'snaps', until: SNAP, lasts: 0.1, hold: 0.1 },
+    { name: 'savours', until: SEEN, lasts: 0.25 },
+    { name: 'is-seen', until: STARING, lasts: 0.18, hold: 0.4 },
+    { name: 'takes-cover', until: CAUGHT, lasts: 0.38 },
+    { name: 'stands-straight', until: STRAIGHT, lasts: 0.12 },
+    { name: 'innocent', until: CAUGHT + 0.2, lasts: 0.12, hold: 0.5 },
+    { name: 'does-it-work', until: GLANCING, lasts: 0.2, hold: 0.35 },
+    { name: 'so-innocent', until: LEAVING, lasts: 0.22 },
+    { name: 'leaves', until: SECONDS, lasts: 0.55 },
+  ],
+};
+
 /**
  * On 31 October 2020, the great pope of Raptor Jesus calls the whole server: « REJOIGNEZ RAPTOR JESUS »
  * (fiche c162). He holds the card of the prophet that he posted that evening. The tower is one of those that
@@ -495,6 +725,7 @@ export const STORY: CharacterStory = {
     caption: '« REJOIGNEZ RAPTOR JESUS », Halloween 2020',
     seconds: SECONDS,
     zoom: 1,
+    timing: TIMING,
     frames: FRAMES,
     props: [
       ...PROPHET,
