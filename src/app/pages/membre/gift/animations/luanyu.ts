@@ -579,11 +579,11 @@ const HOLDING_IT_IN: DrawnPose = {
 /** Bent double, both hands on his stomach. */
 const LAUGHING_HARD: DrawnPose = { ...LAUGHING, x: -4, turn: -0.2 };
 
-/** One « HA » at a time, on both sides of his head. */
+/** One « HA » at a time, on both sides of his head. Further left, a phone cuts them. */
 const HAS: readonly Point[] = [
-  [-17, 30, 4],
+  [-11, 33, 4],
   [9, 32, 4],
-  [-26, 35, 4],
+  [-19.5, 29, 4],
   [18, 37, 4],
 ];
 
