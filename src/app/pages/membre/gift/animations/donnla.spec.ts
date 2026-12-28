@@ -1,12 +1,14 @@
 import { poseAt } from '../../../../characters/animation/keyframes';
 import { StoryClock } from '../../../../characters/animation/story-clock';
 import { itHoldsItsKeyPoses } from '../../../../../testing/story-rules';
-import { BITE, CALLS, CAUGHT, NODS, STORY } from './donnla';
+import { BITE, CALLS, CAUGHT, LEAVING, NODS, STORY } from './donnla';
 import { CARD, HEAD } from './donnla-props';
 
 describe('Le prophète de Donnla', () => {
   itHoldsItsKeyPoses(STORY, [
     'shows-the-card',
+    'other-side',
+    'nobody',
     'opens-his-jaws',
     'freezes',
     'looks-back',
@@ -45,17 +47,44 @@ describe('Le prophète de Donnla', () => {
   it('prend le temps de chercher qui répond', () => {
     const searching = beatOf('nobody').end - beatOf('looks-for-them').start;
     expect(searching).toBeGreaterThan(1.2);
-    expect(searching).toBeLessThan(2);
-    // All of him turns: one way, then the other
-    const facing = (seconds: number) => poseAt(frames, seconds).turn;
+    expect(searching).toBeLessThan(2.3);
+    // His eyes go one way, then the other: his head does not undo what his body does
+    const facing = (seconds: number) => {
+      const { turn, head } = poseAt(frames, seconds);
+      return turn + head[1];
+    };
     expect(facing(CALLS[0] + 0.28) - facing(CALLS[0] + 0.32)).toBeGreaterThan(
-      0.5,
+      1,
+    );
+    expect(facing(CALLS[1] + 0.27) - facing(CALLS[1] + 0.23)).toBeGreaterThan(
+      0.4,
     );
   });
 
   it('ne sursaute qu’après le claquement', () => {
     expect(poseAt(frames, BITE).y).toBeCloseTo(0);
     expect(poseAt(frames, BITE + 0.07).y).toBeGreaterThan(3);
+  });
+
+  it('laisse retomber son bras quand personne ne vient', () => {
+    const arm = (name: string) =>
+      poseAt(frames, beatOf(name).until).rightArm[0];
+    expect(arm('nobody')).toBeLessThan(-2.5);
+    expect(arm('lets-his-arm-fall')).toBeGreaterThan(-0.5);
+  });
+
+  it('se retourne vers le prophète, et pas vers le visiteur', () => {
+    const { turn, head } = poseAt(frames, beatOf('looks-back').until);
+    expect(turn + head[1]).toBeLessThan(-1.1);
+  });
+
+  it('descend de sa chaire en sautant : il ne glisse pas', () => {
+    for (let seconds = LEAVING; seconds < drawnSeconds; seconds += 0.01) {
+      const { x, y } = poseAt(frames, seconds);
+      if (x > 1 && x < 10.5) {
+        expect(y).toBeGreaterThan(0.2);
+      }
+    }
   });
 
   it('change de pied en l’air, entre deux saluts', () => {

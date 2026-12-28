@@ -56,9 +56,10 @@ const SNAP = 3.26;
 const SEEN = 3.4;
 const STARING = SEEN + 0.13;
 export const CAUGHT = 3.88;
+const STRAIGHT = CAUGHT + 0.1;
 /** Towards the other one: does it work? */
 const GLANCING = CAUGHT + 0.32;
-const LEAVING = 4.41;
+export const LEAVING = 4.41;
 const SECONDS = 4.76;
 
 const PULPIT = 11.5;
@@ -92,34 +93,46 @@ const HIGH: DrawnPose = {
   head: [-0.14, 0.2, -0.1],
   y: 2.5,
 };
-/** His hand above his eyes: is anybody coming? */
+/** His hand above his eyes, and the card lower, to see over it: is anybody coming? */
 const LISTENING: DrawnPose = {
   ...PREACHING,
-  rightArm: [-3, 0.2],
+  leftArm: [-1.2, 0.3],
+  rightArm: [-3.02, 0.02],
   bend: 0.14,
   head: [0.02, -0.4, 0.22],
 };
 /** He stretches his neck: there, perhaps? */
 const SQUINTING: DrawnPose = {
   ...LISTENING,
-  turn: 1.05,
-  rightArm: [-2.92, 0.26],
+  turn: 0.85,
+  rightArm: [-2.98, 0],
   bend: 0.24,
-  head: [-0.14, -0.62, 0.1],
+  head: [-0.14, 0.2, 0.1],
 };
 const OTHER_SIDE: DrawnPose = {
   ...LISTENING,
   turn: 0.3,
   bend: 0.1,
-  head: [-0.06, -0.35, -0.06],
+  head: [-0.06, -0.75, -0.06],
 };
-/** Nobody: his head goes down. */
+/** Nobody: his head goes down, his hand is still above his eyes. */
 const NOBODY: DrawnPose = {
   ...OTHER_SIDE,
-  rightArm: [-2.8, 0.14],
+  leftArm: [-1.1, 0.3],
+  rightArm: [-2.9, 0.02],
   bend: 0.18,
-  head: [0.2, 0.15, 0.16],
+  head: [0.3, -0.25, 0.16],
 };
+/** Then his arm falls: he gives up looking. */
+const LET_DOWN: DrawnPose = {
+  ...NOBODY,
+  leftArm: [-0.95, 0.3],
+  rightArm: [-0.15, -0.12],
+  bend: 0.28,
+  head: [0.38, 0.05, -0.08],
+};
+/** He turns back to his crowd in the air: his feet never slide. */
+const LOW_AGAIN: DrawnPose = { ...LOW, turn: OTHER_SIDE.turn };
 /** The second time, he leans out further: they must be over there. */
 const PEERING: DrawnPose = {
   ...LISTENING,
@@ -128,10 +141,10 @@ const PEERING: DrawnPose = {
 };
 const PEERING_FURTHER: DrawnPose = {
   ...PEERING,
-  turn: 0.95,
-  rightArm: [-2.85, 0.28],
+  turn: 0.85,
+  rightArm: [-2.98, 0],
   bend: 0.42,
-  head: [-0.4, -0.5, -0.08],
+  head: [-0.4, 0.2, -0.08],
 };
 /** He takes it for an answer from heaven. */
 const BLISSFUL: DrawnPose = {
@@ -152,10 +165,19 @@ const STARTLED: DrawnPose = {
 
 const LOOKING_BACK: DrawnPose = {
   ...STARTLED,
-  turn: 0.35,
+  turn: 0,
   rightArm: [-0.4, -0.7],
   bend: 0.02,
-  head: [-0.25, -1.15, 0],
+  head: [-0.25, -1.2, 0],
+};
+/** His eyes go first, his feet follow. */
+const TURNING_BACK: DrawnPose = {
+  ...STARTLED,
+  turn: 0.5,
+  y: 1.2,
+  rightArm: [-0.6, -0.95],
+  bend: 0.08,
+  head: [-0.05, -0.75, 0],
 };
 
 /** After a whole turn on himself. */
@@ -204,9 +226,28 @@ const INNOCENT: DrawnPose = turned(
   TURNS,
 );
 
-function call(at: number): Keyframe[] {
+const AFTER_ONE_TURN: DrawnPose = { turn: TURNS * 2 * Math.PI };
+/** He gathers himself before the hop. */
+const STEPPING_DOWN: DrawnPose = {
+  ...INNOCENT,
+  leftArm: [-1.3, 0.2],
+  rightArm: [-0.2, -0.8],
+  rightLeg: [0, -0.3],
+  leftLeg: [0, 0.2],
+  bend: 0.2,
+  head: [0.1, 0, 0],
+};
+/** Towards the prophet, without moving the card: does it work? */
+const PEEKING: DrawnPose = {
+  ...INNOCENT,
+  bend: 0.07,
+  rightArm: [-0.4, -1.7],
+  head: [0.05, -0.6, 0],
+};
+
+function call(at: number, low = LOW): Keyframe[] {
   return [
-    { at: at - 0.08, pose: LOW },
+    { at: at - 0.08, pose: low },
     { at: at + 0.06, pose: HIGH, ease: 'snap' },
     { at: at + 0.18, pose: { ...HIGH, y: 0, bend: -0.12 }, ease: 'drop' },
   ];
@@ -236,9 +277,22 @@ const FRAMES: readonly Keyframe[] = [
   ...call(CALLS[0]),
   { at: CALLS[0] + 0.24, pose: LISTENING },
   { at: CALLS[0] + 0.28, pose: SQUINTING },
-  { at: CALLS[0] + 0.32, pose: OTHER_SIDE },
+  // One light hop, to turn the other way
+  {
+    at: CALLS[0] + 0.3,
+    pose: {
+      ...OTHER_SIDE,
+      turn: 0.7,
+      y: 1,
+      rightLeg: [-0.3, -0.12],
+      head: [-0.1, -0.3, 0],
+    },
+    ease: 'drop',
+  },
+  { at: CALLS[0] + 0.32, pose: OTHER_SIDE, ease: 'snap' },
   { at: CALLS[0] + 0.36, pose: NOBODY },
-  ...call(CALLS[1]),
+  { at: CALLS[0] + 0.39, pose: LET_DOWN, ease: 'drop' },
+  ...call(CALLS[1], LOW_AGAIN),
   { at: CALLS[1] + 0.23, pose: PEERING },
   { at: CALLS[1] + 0.27, pose: PEERING_FURTHER },
   ...call(CALLS[2]),
@@ -248,7 +302,8 @@ const FRAMES: readonly Keyframe[] = [
   { at: BITE, pose: BLISSFUL },
   { at: BITE + 0.07, pose: { ...STARTLED, y: 3.5 }, ease: 'snap' },
   { at: FROZEN, pose: STARTLED, ease: 'drop' },
-  { at: RECOGNIZED, pose: LOOKING_BACK },
+  { at: FROZEN + 0.05, pose: TURNING_BACK, ease: 'drop' },
+  { at: RECOGNIZED, pose: LOOKING_BACK, ease: 'snap' },
   {
     at: CHANGE,
     pose: { ...LOOKING_BACK, bend: 0.3, leftArm: [-1.9, 0.1] },
@@ -282,11 +337,23 @@ const FRAMES: readonly Keyframe[] = [
   { at: STARING, pose: SPOTTED },
   { at: CAUGHT - 0.12, pose: SPOTTED },
   { at: CAUGHT, pose: { ...INNOCENT, y: 2 }, ease: 'snap' },
-  { at: CAUGHT + 0.1, pose: INNOCENT, ease: 'drop' },
+  { at: STRAIGHT, pose: INNOCENT, ease: 'drop' },
   { at: CAUGHT + 0.2, pose: INNOCENT },
-  { at: GLANCING, pose: { ...INNOCENT, head: [0.05, -0.6, 0] } },
+  { at: GLANCING, pose: PEEKING },
   { at: LEAVING, pose: { ...INNOCENT, head: [-0.12, 0, -0.1] } },
-  { at: SECONDS, pose: { turn: TURNS * 2 * Math.PI } },
+  // Off his pulpit in one hop
+  { at: LEAVING + 0.07, pose: STEPPING_DOWN },
+  {
+    at: LEAVING + 0.16,
+    pose: { ...STEPPING_DOWN, x: 5, y: 3.5, bend: 0.05 },
+    ease: 'linear',
+  },
+  {
+    at: LEAVING + 0.24,
+    pose: { ...AFTER_ONE_TURN, bend: 0.16, head: [0.12, 0, 0] },
+    ease: 'linear',
+  },
+  { at: SECONDS, pose: AFTER_ONE_TURN },
 ];
 
 // --- The prophet
@@ -523,9 +590,9 @@ function cardAt(seconds: number): PropPlace | null {
     };
   }
   const part = progress(seconds, BACK, CAUGHT, 'drop');
-  // At the end, it goes down with his hand
-  const held = leftHandAt(LEAVING);
-  const hand = leftHandAt(Math.max(seconds, LEAVING));
+  // Once it is there, it goes where his hand goes
+  const held = leftHandAt(STRAIGHT);
+  const hand = leftHandAt(Math.max(seconds, STRAIGHT));
   return {
     x: MASK[0] + hand[0] - held[0],
     y: mix(BACK_FROM, MASK[1], part) + hand[1] - held[1],
@@ -611,9 +678,15 @@ const TIMING: StoryTiming = {
     { name: 'first-call', until: CALLS[0] + 0.18, lasts: 0.3 },
     // He looks for them on one side, then on the other: never behind him
     { name: 'looks-for-them', until: CALLS[0] + 0.24, lasts: 0.3 },
-    { name: 'squints', until: CALLS[0] + 0.28, lasts: 0.45, hold: 0.12 },
-    { name: 'other-side', until: CALLS[0] + 0.32, lasts: 0.28, hold: 0.12 },
-    { name: 'nobody', until: CALLS[0] + 0.36, lasts: 0.45 },
+    { name: 'squints', until: CALLS[0] + 0.28, lasts: 0.45, hold: 0.2 },
+    { name: 'other-side', until: CALLS[0] + 0.32, lasts: 0.28, hold: 0.25 },
+    { name: 'nobody', until: CALLS[0] + 0.36, lasts: 0.28, hold: 0.3 },
+    {
+      name: 'lets-his-arm-fall',
+      until: CALLS[0] + 0.39,
+      lasts: 0.2,
+      hold: 0.15,
+    },
     { name: 'breathes-in-again', until: CALLS[1] - 0.08, lasts: 0.18 },
     { name: 'second-call', until: CALLS[1] + 0.18, lasts: 0.3 },
     { name: 'leans-out', until: CALLS[1] + 0.23, lasts: 0.28 },
@@ -623,20 +696,20 @@ const TIMING: StoryTiming = {
     { name: 'opens-his-jaws', until: JAWS_OPEN, lasts: 0.45, hold: 0.35 },
     { name: 'clack', until: BITE, lasts: 0.12 },
     { name: 'freezes', until: FROZEN, lasts: 0.2, hold: 0.35 },
-    { name: 'looks-back', until: RECOGNIZED, lasts: 0.45, hold: 0.3 },
+    { name: 'looks-back', until: RECOGNIZED, lasts: 0.32, hold: 0.4 },
     { name: 'ducks', until: CHANGE, lasts: 0.18, hold: 0.1 },
     { name: 'changes', until: REPTILE, lasts: 0.4, hold: 0.25 },
     { name: 'greets', until: NODS[0], lasts: 0.24, hold: 0.2 },
-    { name: 'nods', until: NODS[2], lasts: 0.6 },
+    { name: 'nods', until: NODS[2], lasts: 0.5 },
     { name: 'jaws-wide', until: SNAP - 0.09, lasts: 0.22, hold: 0.12 },
     { name: 'snaps', until: SNAP, lasts: 0.1, hold: 0.1 },
     { name: 'savours', until: SEEN, lasts: 0.25 },
-    { name: 'is-seen', until: STARING, lasts: 0.18, hold: 0.5 },
+    { name: 'is-seen', until: STARING, lasts: 0.18, hold: 0.4 },
     { name: 'takes-cover', until: CAUGHT, lasts: 0.38 },
-    { name: 'stands-straight', until: CAUGHT + 0.1, lasts: 0.12 },
+    { name: 'stands-straight', until: STRAIGHT, lasts: 0.12 },
     { name: 'innocent', until: CAUGHT + 0.2, lasts: 0.12, hold: 0.5 },
     { name: 'does-it-work', until: GLANCING, lasts: 0.2, hold: 0.35 },
-    { name: 'so-innocent', until: LEAVING, lasts: 0.3, hold: 0.2 },
+    { name: 'so-innocent', until: LEAVING, lasts: 0.22 },
     { name: 'leaves', until: SECONDS, lasts: 0.55 },
   ],
 };
