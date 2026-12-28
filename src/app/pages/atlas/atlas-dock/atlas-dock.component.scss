@@ -1,0 +1,36 @@
+@use "src/app/archive/surfaces" as surfaces;
+
+:host {
+  --pixel-icon-dot: 1px;
+
+  display: flex;
+  gap: 0.5rem;
+}
+
+button,
+select {
+  @include surfaces.pill-button;
+
+  flex: 1 1 auto;
+  justify-content: center;
+  gap: 0.4rem;
+  min-width: 0;
+  padding: 0 0.4rem 2px;
+  border: 0;
+  background-color: var(--litopia-card);
+
+  &:hover {
+    background-color: var(--litopia-card-soft);
+  }
+
+  &[aria-expanded="true"] {
+    @include surfaces.held-down(
+      color-mix(in srgb, var(--litopia-primary) 45%, var(--litopia-card))
+    );
+  }
+
+  &:focus-visible {
+    outline: 3px solid var(--litopia-primary);
+    outline-offset: 2px;
+  }
+}

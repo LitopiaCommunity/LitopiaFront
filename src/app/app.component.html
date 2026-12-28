@@ -1,5 +1,5 @@
 <app-navbar />
-<app-section-nav />
+<app-section-nav [attr.inert]="isPageCovered() ? '' : null" />
 <main
   [@.disabled]="animationsDisabled()"
   [@fadeAnimations]="getRouteAnimationData()"

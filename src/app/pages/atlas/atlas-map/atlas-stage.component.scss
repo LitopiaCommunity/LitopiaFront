@@ -1,3 +1,5 @@
+@use "src/pixel/pixel" as pixel;
+
 // Not scoped: the pins are made by the engine. All the names start with « atlas- ».
 app-atlas-stage {
   display: block;
@@ -10,6 +12,41 @@ app-atlas-stage {
   }
 }
 
+// In the bottom left corner that the panels leave free
+app-atlas-stage app-frame-rate {
+  position: absolute;
+  bottom: calc(0.5rem + var(--hidden-bottom, 0px));
+  left: calc(0.5rem + var(--hidden-left, 0px));
+  z-index: 1;
+}
+
+/// The plate of a name in the game, whose corners are cut in steps.
+@mixin plate {
+  $plate: rgb(16 20 26 / 88%);
+
+  // A dot of the letters takes 2 px, or 3 of the smaller ones of a sharp screen
+  @include pixel.letters(16px, 20px);
+
+  box-sizing: border-box;
+  // The last letter brings its own space
+  padding: 1px 3px 3px 5px;
+  background-color: $plate;
+  box-shadow:
+    0 -2px 0 $plate,
+    0 2px 0 $plate,
+    -2px 0 0 $plate,
+    2px 0 0 $plate;
+  text-shadow: 2px 2px 0 #3b4048;
+  // On the lines of labels.ts
+  white-space: pre;
+
+  @media (min-resolution: 2dppx) {
+    font-size: 12px;
+    line-height: 15px;
+    text-shadow: 1.5px 1.5px 0 #3b4048;
+  }
+}
+
 .atlas-pin,
 .atlas-route {
   position: relative;
@@ -18,10 +55,10 @@ app-atlas-stage {
   pointer-events: auto;
 }
 
-// The icon of a place, that stands on a small foot whose tip is on the place. Without room for it, a third of
-// its size.
+// The icon of a place in its slot, that stands on a small foot whose tip is on the place. Without room for it,
+// a third of its size.
 .atlas-pin {
-  --size: 16px;
+  --size: 20px;
 
   box-sizing: border-box;
   width: var(--size);
@@ -37,7 +74,7 @@ app-atlas-stage {
   }
 
   &.large {
-    --size: 32px;
+    --size: 40px;
 
     transform: translate(-50%, calc(-100% - 6px));
 
@@ -56,12 +93,29 @@ app-atlas-stage {
       border: solid #1f1712;
       border-width: 0 2px 2px;
       box-sizing: border-box;
-      background-color: #fff6e3;
+      background-color: var(--slot);
     }
   }
 
   &.major {
-    --size: 48px;
+    --size: 60px;
+
+    @media (min-resolution: 2dppx) {
+      --size: 50px;
+    }
+  }
+
+  // The white frame of the slot under the mouse, then the golden one of the slot that is held
+  &:hover > i,
+  &.pointed > i,
+  &.chosen > i {
+    box-shadow:
+      0 0 0 2px var(--frame, #fefefe),
+      0 0 0 4px #1f1712;
+  }
+
+  &.chosen {
+    --frame: #ffd34d;
   }
 
   &:hover > i,
@@ -75,7 +129,7 @@ app-atlas-stage {
 
     content: "";
     position: absolute;
-    inset: -8px;
+    inset: -10px;
     background:
       $line 0 0 / 12px 3px,
       $line 0 0 / 3px 12px,
@@ -133,14 +187,12 @@ app-atlas-stage {
     image-rendering: pixelated;
   }
 
+  // As the names of the places, in the green of who is there now
   span {
-    padding: 0 8px;
-    background-color: rgb(16 20 26 / 85%);
+    @include plate;
+
+    margin-bottom: 2px;
     color: #9dff9d;
-    font:
-      600 12px/20px "Poppins",
-      sans-serif;
-    white-space: nowrap;
   }
 
   &::after {
@@ -168,28 +220,26 @@ app-atlas-stage {
 
 .atlas-name {
   display: none;
-  overflow: hidden;
   position: absolute;
-  bottom: calc(100% + 3px);
+  @include plate;
+
+  bottom: calc(100% + 5px);
   left: 50%;
-  box-sizing: border-box;
-  max-width: 230px;
-  padding: 0 8px;
-  background-color: rgb(16 20 26 / 85%);
   color: #fefefe;
-  font:
-    600 12px/20px "Poppins",
-    sans-serif;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  text-align: center;
   transform: translateX(-50%);
 
   .atlas-pin.chosen > & {
-    bottom: calc(100% + 11px);
+    bottom: calc(100% + 14px);
+    color: #ffe08a;
   }
 
   .atlas-route & {
-    border: 1px solid var(--pin);
+    box-shadow:
+      0 -2px 0 var(--pin),
+      0 2px 0 var(--pin),
+      -2px 0 0 var(--pin),
+      2px 0 0 var(--pin);
   }
 
   .named > &,

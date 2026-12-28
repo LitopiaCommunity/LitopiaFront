@@ -1,0 +1,13 @@
+@if (isShown()) {
+  <p animate.leave="leaving">
+    @if (isTouch()) {
+      Un doigt déplace la carte, deux doigts la tournent et l’approchent.
+    } @else {
+      Glisser ou presser les flèches déplace la carte, le clic droit la tourne,
+      la molette l’approche.
+      @if (hasEscape()) {
+        Échap rend la caméra.
+      }
+    }
+  </p>
+}

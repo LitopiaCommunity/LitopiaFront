@@ -16,14 +16,15 @@ import {
   BluemapCamera,
   BluemapErrorEvent,
   BluemapMapComponent,
-  BluemapRendering,
 } from '@litopiacommunity/bluemap-angular';
 import type { ColorValue } from '@litopiacommunity/bluemap-core';
 import { Motion } from '../../../motion/motion.service';
 import { isInWindow } from '../../in-window';
+import { MapSettings } from '../../map-settings';
 import { eyeOfCamera, flightOver, targetOf } from '../camera-path';
 import { listenToKeys } from '../map-keys';
 import type { PlaceScene } from '../place-scene';
+import { stageQuality } from '../stage-quality';
 
 /**
  * In blocks. What is far hardly shows in a small view, and a relief of 1000 would weigh 8 MB more. With 500,
@@ -31,11 +32,6 @@ import type { PlaceScene } from '../place-scene';
  */
 const COMPUTER_VIEW = { relief: 500, details: 128, pixelRatio: 1.5 };
 const PHONE_VIEW = { relief: 500, details: 96, pixelRatio: 1 };
-/** What a Galaxy S9+ can draw and keep, measured in LitopiaElytra. */
-const PHONE_LIMITS: BluemapRendering = {
-  hiresTriangleLimit: 1.8e6,
-  hiresHeldTriangles: 3e6,
-};
 
 /** In milliseconds: a map that receives nothing for this long is out of order. */
 const PATIENCE = 10_000;
@@ -57,7 +53,7 @@ const EXPLORING = { distance: 40, highestAngle: 1.3 };
   selector: 'app-place-stage',
   imports: [BluemapMapComponent],
   templateUrl: './place-stage.component.html',
-  styles: ':host { display: block; height: 100%; }',
+  styles: ':host { display: block; position: relative; height: 100%; }',
 })
 export class PlaceStageComponent {
   /** On the same map, the camera flies to the next one. */
@@ -95,9 +91,14 @@ export class PlaceStageComponent {
     computation: () => false,
   });
 
-  private readonly isPhone = window.matchMedia('(pointer: coarse)').matches;
-  protected readonly view = this.isPhone ? PHONE_VIEW : COMPUTER_VIEW;
-  protected readonly rendering = this.isPhone ? PHONE_LIMITS : undefined;
+  protected readonly settings = inject(MapSettings);
+  protected readonly quality = computed(() =>
+    stageQuality(this.settings.isPhone ? PHONE_VIEW : COMPUTER_VIEW, {
+      quality: this.settings.quality(),
+      profile: this.settings.profile(),
+      isPhone: this.settings.isPhone,
+    }),
+  );
 
   /**
    * The void of the maps is black: a line at the horizon, and a hole where the relief ends. This one looks

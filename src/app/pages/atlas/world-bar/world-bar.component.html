@@ -28,6 +28,8 @@
           @default {
             <a
               [routerLink]="atlasPath(slot.id)"
+              [queryParams]="query()"
+              [replaceUrl]="!!query()"
               [title]="nameOf(slot)"
               [attr.aria-label]="nameOf(slot)"
               [attr.aria-current]="slot.id === current() ? 'page' : null"

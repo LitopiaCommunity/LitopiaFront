@@ -4,11 +4,14 @@
   [hiresSources]="view().hiresSources"
   [camera]="opening().camera"
   [flyDurationMs]="0"
+  [interactive]="isMovable()"
   [terrainFollowing]="view().followsGround"
   [maxDistance]="farthest"
-  [maxPixelRatio]="isPhone ? 1 : 1.5"
-  [lowresViewDistance]="relief"
-  [rendering]="rendering"
+  [preset]="quality().preset"
+  [maxPixelRatio]="quality().pixelRatio"
+  [lowresViewDistance]="quality().relief"
+  [rendering]="quality().rendering"
+  [dayNightMode]="settings.isNight() && view().hasNight ? 'night' : 'day'"
   [voidColor]="voidColor()"
   [markers]="markers()"
   [liveData]="isLive()"
@@ -23,3 +26,6 @@
   (contextLost)="failed.emit()"
   (markerClick)="onMarkerClick($event)"
 />
+@if (settings.showsFrameRate()) {
+  <app-frame-rate />
+}

@@ -1,0 +1,105 @@
+<div class="profiles" role="group" aria-label="Profil graphique">
+  @for (profile of profiles; track profile.id) {
+    <button
+      type="button"
+      [attr.aria-pressed]="settings.profile() === profile.id"
+      (click)="settings.chooseProfile(profile.id)"
+    >
+      <app-pixel-icon [name]="profile.icon" />
+      <span>
+        <strong>{{ profile.name }}</strong>
+        <small>{{ profile.detail }}</small>
+      </span>
+    </button>
+  }
+</div>
+
+<h2>
+  Réglages fins
+  @if (!settings.profile()) {
+    <span>à votre goût</span>
+  }
+</h2>
+@for (slider of sliders(); track slider.setting) {
+  <div class="setting">
+    <label [for]="'map-' + slider.setting">{{ slider.name }}</label>
+    <output [for]="'map-' + slider.setting">{{ slider.shown }}</output>
+    <input
+      type="range"
+      min="0"
+      step="1"
+      [id]="'map-' + slider.setting"
+      [max]="slider.steps.length - 1"
+      [value]="slider.rank"
+      [style.--notches]="slider.steps.length - 1"
+      [style.--rank]="slider.rank"
+      [attr.aria-valuetext]="slider.shown"
+      [attr.aria-describedby]="'map-' + slider.setting + '-help'"
+      (input)="slide(slider.setting, field.value)"
+      #field
+    />
+    <p [id]="'map-' + slider.setting + '-help'">{{ slider.help }}</p>
+  </div>
+}
+
+<div class="setting">
+  <span id="map-light">Lumière</span>
+  <div class="choices" role="group" aria-labelledby="map-light">
+    <button
+      type="button"
+      [attr.aria-pressed]="!settings.isNight()"
+      (click)="settings.setNight(false)"
+    >
+      <app-pixel-icon name="sun" /> Jour
+    </button>
+    <button
+      type="button"
+      [attr.aria-pressed]="settings.isNight()"
+      (click)="settings.setNight(true)"
+    >
+      <app-pixel-icon name="moon" /> Nuit
+    </button>
+  </div>
+  <p>
+    La nuit, les lumières posées par les joueurs ressortent. Le Nether et l’End
+    n’en ont pas : rien n’y change.
+  </p>
+</div>
+
+<div class="setting">
+  <span id="map-rate">Images par seconde</span>
+  <button
+    type="button"
+    class="switch"
+    role="switch"
+    aria-labelledby="map-rate"
+    aria-describedby="map-rate-help"
+    [attr.aria-checked]="settings.showsFrameRate()"
+    (click)="settings.showFrameRate(!settings.showsFrameRate())"
+  >
+    {{ settings.showsFrameRate() ? "Affichées" : "Cachées" }}
+  </button>
+  <p id="map-rate-help">
+    Un petit compteur dans un coin de la carte. Sous 30, un profil plus léger
+    aide.
+  </p>
+</div>
+
+<!-- Not `disabled`: the keyboard would lose its place once it is pressed -->
+<button
+  type="button"
+  class="reset"
+  [attr.aria-disabled]="settings.isUntouched()"
+  (click)="settings.reset()"
+>
+  Rétablir
+</button>
+<p class="scope">
+  Ces choix restent sur cet appareil, et valent pour toutes les cartes 3D du
+  site.
+</p>
+@if (!isCompact()) {
+  <button type="button" class="to-map" (click)="mapAsked.emit()">
+    <app-pixel-icon name="map" /> Voir la carte
+  </button>
+}

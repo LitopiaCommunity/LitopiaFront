@@ -6,7 +6,7 @@ import {
   input,
   viewChild,
 } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Params, RouterLink } from '@angular/router';
 import { ArchiveImageComponent } from '../../../archive/components/archive-image/archive-image.component';
 import { atlasPath, LIST_PATHS } from '../../../archive/fiche-path';
 import { SEASON_COLORS } from '../../../archive/season-colors';
@@ -26,6 +26,8 @@ export class WorldBarComponent {
   readonly slots = input.required<readonly WorldSlot[]>();
   /** The id of the world that is shown. */
   readonly current = input.required<string>();
+  /** What the address of the next world keeps, without a new step in the history. */
+  readonly query = input<Params | null>(null);
 
   private readonly band = viewChild.required<ElementRef<HTMLElement>>('band');
 

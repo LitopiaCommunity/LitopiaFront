@@ -17,7 +17,6 @@ import {
   BluemapCamera,
   BluemapErrorEvent,
   BluemapMapComponent,
-  BluemapRendering,
 } from '@litopiacommunity/bluemap-angular';
 import type { ColorValue, HiresSource } from '@litopiacommunity/bluemap-core';
 import type { NetherRoof } from '../../../apis/archive-api';
@@ -31,11 +30,15 @@ import {
   flightOver,
   toEngineCamera,
 } from '../../../map/engine/camera-path';
+import { FrameRateComponent } from '../../../map/frame-rate/frame-rate.component';
 import { listenToKeys } from '../../../map/engine/map-keys';
+import { stageQuality } from '../../../map/engine/stage-quality';
+import { MapSettings } from '../../../map/map-settings';
 import { Motion } from '../../../motion/motion.service';
 import { injectIsPageVisible } from '../../../utils/page-visible';
 import { MAJOR, TOWN } from '../atlas-places';
-import { roomFor } from './labels';
+import { moveMapFromPins } from './drags-on-pins';
+import { roomFor, widthInDots } from './labels';
 import {
   DrawnRoute,
   PIN_ICONS,
@@ -66,20 +69,16 @@ export interface AtlasView {
   camera: BluemapCamera | null;
   /** Not in the Nether: its ground is its roof, and the camera would jump over it. */
   followsGround: boolean;
+  /** Not in the Nether nor in the End: they would only be darker. */
+  hasNight: boolean;
 }
 
 /**
  * In blocks. From afar, the map only has its relief; a larger one would weigh 20 MB more. The details of a
  * place would go on as far as the computer can draw them, for tens of megabytes: they stop here.
  */
-const RELIEF = 1_000;
-const DETAILS: BluemapRendering = { maxHiresViewDistance: 128 };
-/** What a Galaxy S9+ can draw and keep, measured in LitopiaElytra. */
-const PHONE_LIMITS: BluemapRendering = {
-  maxHiresViewDistance: 96,
-  hiresTriangleLimit: 1.8e6,
-  hiresHeldTriangles: 3e6,
-};
+const COMPUTER_VIEW = { relief: 1_000, details: 128, pixelRatio: 1.5 };
+const PHONE_VIEW = { relief: 1_000, details: 96, pixelRatio: 1 };
 
 /** In milliseconds: a map that receives nothing for this long is out of order. */
 const PATIENCE = 15_000;
@@ -97,11 +96,11 @@ const NEAR = 700;
 /** Closer still, the camera is in a room: the pins of the places behind the walls would fill it. */
 const INSIDE = 25;
 /** In pixels, as in the styles: the icon of a town, of another place, and of one that has no room. */
-const PIN = { major: 48, side: 32, dot: 16, foot: 6 };
-/** Above the feet of a player: his face, his name and the foot. */
-const PLAYER = { width: 110, height: 72 };
-/** The labels are cut by the styles beyond the widest one. */
-const LABEL = { widest: 230, perLetter: 6.8, sides: 16, height: 22 };
+const PIN = { major: 60, sharpMajor: 50, side: 40, dot: 20, foot: 6 };
+/** Above the feet of a player: his face in its frame, then with his name and the foot. */
+const PLAYER = { face: 40, height: 78 };
+/** As in the styles: a line in dots of the letters, then in pixels the plate around them and its room below. */
+const LABEL = { line: 10, sides: 14, ends: 8, gap: 3, chosenGap: 12 };
 /** What the visitor has chosen, or points at, always has its name. */
 const CHOSEN = 1e6;
 /** Then come the places that it holds: they show even when the camera is still far. */
@@ -124,7 +123,7 @@ const FAR_LIGHT = 0.4;
  */
 @Component({
   selector: 'app-atlas-stage',
-  imports: [BluemapMapComponent],
+  imports: [BluemapMapComponent, FrameRateComponent],
   templateUrl: './atlas-stage.component.html',
   styleUrl: './atlas-stage.component.scss',
   // The pins are made by the engine, out of the reach of scoped styles
@@ -156,6 +155,9 @@ export class AtlasStageComponent {
   /** In pixels, what the panels hide on each side: no name goes under them. */
   readonly hidden = input<HiddenRoom>({ left: 0, right: 0, bottom: 0 });
 
+  /** Otherwise the page scrolls over it, as over a picture. */
+  readonly isMovable = input(true);
+
   readonly placeChosen = output<string>();
   readonly routeChosen = output<string>();
   /** The first tiles are there. Again after each change of map. */
@@ -169,9 +171,20 @@ export class AtlasStageComponent {
     inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly map = viewChild.required(BluemapMapComponent);
 
-  protected readonly isPhone = window.matchMedia('(pointer: coarse)').matches;
-  protected readonly rendering = this.isPhone ? PHONE_LIMITS : DETAILS;
-  protected readonly relief = RELIEF;
+  protected readonly settings = inject(MapSettings);
+  protected readonly quality = computed(() =>
+    stageQuality(this.settings.isPhone ? PHONE_VIEW : COMPUTER_VIEW, {
+      quality: this.settings.quality(),
+      profile: this.settings.profile(),
+      isPhone: this.settings.isPhone,
+    }),
+  );
+  /** As in the styles: sharp screens, those of the phones, show smaller letters and smaller towns. */
+  private readonly isSharp = window.matchMedia('(min-resolution: 2dppx)')
+    .matches;
+  /** In pixels, a dot of the letters. */
+  private readonly dot = this.isSharp ? 1.5 : 2;
+  private readonly majorSide = this.isSharp ? PIN.sharpMajor : PIN.major;
   protected readonly labelInterval = 200;
   protected readonly farthest = 8_000;
   /** It never goes back to undefined: the engine would start again. */
@@ -270,6 +283,7 @@ export class AtlasStageComponent {
   private tilesTimer?: ReturnType<typeof setTimeout>;
 
   constructor() {
+    moveMapFromPins(this.element);
     inject(DestroyRef).onDestroy(() => {
       this.flight++;
       clearTimeout(this.stallTimer);
@@ -404,7 +418,7 @@ export class AtlasStageComponent {
         element,
         isWanted,
         importance: isWanted ? CHOSEN : importance,
-        side: isWanted || importance >= TOWN ? PIN.major : PIN.side,
+        side: isWanted || importance >= TOWN ? this.majorSide : PIN.side,
         x: left + width / 2,
         // The place itself: the tip of a large pin, the middle of a small one
         ground: isLarge ? top + height + PIN.foot : top + height / 2,
@@ -414,11 +428,13 @@ export class AtlasStageComponent {
       ...this.element.querySelectorAll<HTMLElement>('.atlas-player'),
     ].map((element, index) => {
       const { left, bottom, width } = element.getBoundingClientRect();
+      const name = widthInDots([element.textContent ?? '']) * this.dot;
       return {
         id: playerMarkerId(String(index)),
         x: left + width / 2,
         y: bottom - PLAYER.height / 2,
-        ...PLAYER,
+        width: Math.max(PLAYER.face, name + LABEL.sides),
+        height: PLAYER.height,
       };
     });
 
@@ -438,23 +454,26 @@ export class AtlasStageComponent {
     const roomy = roomFor(large, players);
     const pins = large.filter(({ id }) => roomy.has(id));
 
-    const { left, right } = this.element.getBoundingClientRect();
+    const { left, right, top } = this.element.getBoundingClientRect();
     const hidden = this.hidden();
     const names = markers
-      .map(({ element, ground, side, ...name }) => ({
-        ...name,
-        y:
-          ground -
-          LABEL.height / 2 -
-          (roomy.has(name.id) ? PIN.foot + side : PIN.dot / 2),
-        width: Math.min(
-          LABEL.widest,
-          (element.textContent?.length ?? 0) * LABEL.perLetter + LABEL.sides,
-        ),
-        height: LABEL.height,
-      }))
+      .map(({ element, ground, side, ...name }) => {
+        const lines = (element.textContent ?? '').split('\n');
+        const height = lines.length * LABEL.line * this.dot + LABEL.ends;
+        return {
+          ...name,
+          y:
+            ground -
+            height / 2 -
+            (name.id === chosen ? LABEL.chosenGap : LABEL.gap) -
+            (roomy.has(name.id) ? PIN.foot + side : PIN.dot / 2),
+          width: widthInDots(lines) * this.dot + LABEL.sides,
+          height,
+        };
+      })
       .filter(
-        ({ x, width, isWanted }) =>
+        ({ x, y, width, height, isWanted }) =>
+          y - height / 2 > top &&
           x - width / 2 > left + hidden.left &&
           x + width / 2 < right - hidden.right &&
           (!isInside || isWanted),
@@ -464,7 +483,7 @@ export class AtlasStageComponent {
     for (const { element, id, side } of markers) {
       const isLarge = roomy.has(id);
       element.classList.toggle('large', isLarge);
-      element.classList.toggle('major', isLarge && side === PIN.major);
+      element.classList.toggle('major', isLarge && side === this.majorSide);
       element.classList.toggle('named', named.has(id));
       element.classList.toggle('chosen', id === chosen);
       element.classList.toggle('pointed', id === pointed);

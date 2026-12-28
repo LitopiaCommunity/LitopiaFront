@@ -27,11 +27,13 @@ import {
 } from '../../../apis/archive-api';
 import { canLoadMuch } from '../../../archive/components/banner-image/wants-original';
 import { LIST_PATHS } from '../../../archive/fiche-path';
+import { GestureHintComponent } from '../../../map/gesture-hint/gesture-hint.component';
 import { FreezableMap, LiveMap } from '../../../map/live-map';
 import { LIVE_WORLD, LiveWorld } from '../../../map/live-world';
 import {
   ArchiveMap,
   findMap,
+  hasNight,
   MapCatalogue,
   MapSource,
   roofChoices,
@@ -40,6 +42,7 @@ import {
 import { LoadedMapEngine, MapEngine } from '../../../map/map-engine';
 import { VisitorGesture } from '../../../map/visitor-gesture';
 import { Motion } from '../../../motion/motion.service';
+import { PixelIconComponent } from '../../../pixel/pixel-icon.component';
 // Only their types: their code comes with the engine
 import type { AtlasStageComponent, AtlasView } from './atlas-stage.component';
 import { DrawnRoute, PlacePin } from './markers';
@@ -115,10 +118,14 @@ const DIMENSIONS_IN_ORDER: readonly Dimension[] = [
  */
 @Component({
   selector: 'app-atlas-map',
-  imports: [RouterLink],
+  imports: [GestureHintComponent, PixelIconComponent, RouterLink],
   templateUrl: './atlas-map.component.html',
   styleUrl: './atlas-map.component.scss',
-  host: { '[class]': 'state()' },
+  host: {
+    '[class]': 'state()',
+    '[class.compact]': 'isCompact()',
+    '[class.covered]': 'isCovered()',
+  },
 })
 export class AtlasMapComponent implements FreezableMap {
   readonly world = input.required<WorldMap>();
@@ -139,11 +146,28 @@ export class AtlasMapComponent implements FreezableMap {
   /** In pixels, what the panels hide on each side. */
   readonly hidden = input<HiddenRoom>({ left: 0, right: 0, bottom: 0 });
 
+  /** It takes the whole window under the main navigation. */
+  readonly isEnlarged = input(false);
+  /** Enlarged on a small screen: its buttons go under the thumb. */
+  readonly isCompact = input(false);
+  /** A panel is over its buttons. */
+  readonly isCovered = input(false);
+  /** On a phone, the finger that scrolls the page would move the map: only once it is enlarged. */
+  readonly isMovable = input(true);
+  /** The visitor had it open just before, on another page or in another world. */
+  readonly opensAtOnce = input(false);
+
+  readonly enlargeAsked = output<void>();
+  readonly reduceAsked = output<void>();
+  /** The visitor has just asked for it, with its button. */
+  readonly opening = output<void>();
   readonly placeChosen = output<string>();
   readonly routeChosen = output<string>();
   readonly roofChosen = output<NetherRoof>();
   /** The visitor wants the whole world: nothing is chosen any more. */
   readonly overviewChosen = output<void>();
+  /** The visitor looks for the settings of the maps: the page has them. */
+  readonly settingsAsked = output<void>();
   /** Once the archive of the maps has said which ones exist. */
   readonly dimensionsKnown = output<Dimension[]>();
 
@@ -153,8 +177,10 @@ export class AtlasMapComponent implements FreezableMap {
   private readonly liveMap = inject(LiveMap);
   private readonly gesture = inject(VisitorGesture);
   private readonly motion = inject(Motion);
-  private readonly element =
+  protected readonly element =
     inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  private readonly frameButton =
+    viewChild<ElementRef<HTMLElement>>('frameButton');
   private readonly container = viewChild.required('stage', {
     read: ViewContainerRef,
   });
@@ -314,6 +340,16 @@ export class AtlasMapComponent implements FreezableMap {
     }
   }
 
+  protected openHere() {
+    this.opening.emit();
+    void this.open();
+  }
+
+  /** On the button that enlarges it, or on the cross. */
+  focus() {
+    this.frameButton()?.nativeElement.focus({ preventScroll: true });
+  }
+
   /** Another map opens. The page goes away soon: no still picture is kept. */
   async freeze(): Promise<void> {
     this.remove();
@@ -345,7 +381,9 @@ export class AtlasMapComponent implements FreezableMap {
       return;
     }
     this.currentState.set('waiting');
-    if (canLoadMuch() && this.motion.isAllowed()) {
+    if (this.opensAtOnce()) {
+      void this.open();
+    } else if (canLoadMuch() && this.motion.isAllowed()) {
       this.gesture.watch();
       this.opensByItself.set(true);
     }
@@ -368,7 +406,11 @@ export class AtlasMapComponent implements FreezableMap {
     map: ArchiveMap,
     { place, route, roof }: Wanted,
   ): Promise<AtlasView> {
-    const followsGround = map.dimension !== 'nether';
+    const setting = {
+      folder,
+      followsGround: map.dimension !== 'nether',
+      hasNight: hasNight(map.dimension),
+    };
     const room = this.room();
     if (!place && !route) {
       // The sheet is closing
@@ -387,7 +429,7 @@ export class AtlasMapComponent implements FreezableMap {
       });
       if (scene) {
         const { mapId, roof, hiresSources, start } = scene;
-        const view = { folder, mapId, roof, hiresSources, followsGround };
+        const view = { ...setting, mapId, roof, hiresSources };
         if (isSameChoice) {
           return { ...view, camera: null };
         }
@@ -424,12 +466,11 @@ export class AtlasMapComponent implements FreezableMap {
       pose = poseOver(this.pointsToShow(), room);
     }
     return {
-      folder,
+      ...setting,
       mapId: map.id,
       roof: shownRoof,
       hiresSources: engine.hiresSourcesOf(map, shownRoof),
       camera: pose && parts.toEngineCamera(pose),
-      followsGround,
     };
   }
 
@@ -480,6 +521,7 @@ export class AtlasMapComponent implements FreezableMap {
         inputBinding('isLive', this.isLive),
         inputBinding('pursuit', this.pursuit),
         inputBinding('hidden', this.hidden),
+        inputBinding('isMovable', this.isMovable),
         outputBinding<string>('placeChosen', (id) => this.placeChosen.emit(id)),
         outputBinding<string>('routeChosen', (id) => this.routeChosen.emit(id)),
         outputBinding<boolean>('farFromDetails', (isFar) =>
@@ -517,11 +559,9 @@ const LIVE_VIEW = [
   { x: 600, z: 600 },
 ];
 
+/** In the rock of the roof, or on top of it: a path often goes there, one block above. */
 function isInRoof(points: readonly MapPoint[], { roof }: ArchiveMap): boolean {
-  return (
-    roof !== null &&
-    points.some(({ y }) => y !== null && y >= roof.minY && y <= roof.maxY)
-  );
+  return roof !== null && points.some(({ y }) => y !== null && y >= roof.minY);
 }
 
 /** When neither the archive nor the map knows it. */

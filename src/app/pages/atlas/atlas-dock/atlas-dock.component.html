@@ -1,0 +1,28 @@
+<button
+  type="button"
+  aria-controls="atlas-panel"
+  [attr.aria-expanded]="isListOpen()"
+  (click)="listAsked.emit()"
+  #listButton
+>
+  <app-pixel-icon name="lens" /> Lieux
+</button>
+@if (dimensions().length > 1) {
+  <select aria-label="Dimension" (change)="choose(menu.value)" #menu>
+    @for (dimension of dimensions(); track dimension) {
+      <option [value]="dimension" [selected]="dimension === current()">
+        {{ names[dimension] }}
+      </option>
+    }
+  </select>
+}
+@if (areWorldsOpen() !== null) {
+  <button
+    type="button"
+    aria-controls="atlas-worlds"
+    [attr.aria-expanded]="areWorldsOpen()"
+    (click)="worldsAsked.emit()"
+  >
+    <app-pixel-icon name="season" /> Mondes
+  </button>
+}

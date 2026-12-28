@@ -1,6 +1,6 @@
 <aside [attr.aria-label]="typeset(title())">
   <button type="button" class="close" (click)="closed.emit()">
-    <span aria-hidden="true">✕</span>
+    <app-pixel-icon name="cross" />
     <span class="hidden-text">Fermer</span>
   </button>
   @if (place(); as place) {
@@ -10,10 +10,12 @@
     <div class="text">
       <p class="detail">
         <app-place-icon [type]="place.type" />
-        {{ typeOf(place) }}
-        @if (place.eventCount > 0) {
-          · {{ counted(place.eventCount, "événement") }}
-        }
+        <span>
+          {{ typeOf(place) }}
+          @if (place.eventCount > 0 && !isCompact()) {
+            · {{ counted(place.eventCount, "événement") }}
+          }
+        </span>
       </p>
       <h2 tabindex="-1" #heading>{{ typeset(place.name) }}</h2>
       @if (holders().length > 0) {
@@ -37,10 +39,14 @@
         <p class="where">{{ text }}</p>
       }
       @if (missing(); as text) {
-        <p class="where">{{ text }}</p>
+        <p class="where missing">{{ text }}</p>
       }
-      <a class="fiche" [routerLink]="fichePath('place', place.id)">
-        Ouvrir sa fiche
+      <a
+        class="fiche"
+        [routerLink]="fichePath('place', place.id)"
+        aria-label="Ouvrir sa fiche"
+      >
+        {{ isCompact() ? "Sa fiche" : "Ouvrir sa fiche" }}
       </a>
       @if (children().length > 0) {
         <h3>{{ insideTitle() }}</h3>
@@ -69,7 +75,9 @@
     </div>
   } @else if (route(); as route) {
     <div class="text">
-      <p class="detail">{{ kindsOf(route) }}</p>
+      <p class="detail">
+        <span>{{ kindsOf(route) }}</span>
+      </p>
       <h2 tabindex="-1" #heading>{{ typeset(route.name) }}</h2>
       <p class="where">
         {{ counted(route.length, "bloc") }}

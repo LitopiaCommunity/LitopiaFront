@@ -1,10 +1,12 @@
 import type { BluemapMarker } from '@litopiacommunity/bluemap-angular';
 import type { AtlasPlace, Route } from '../../../apis/archive-api';
 import { linesOf, middleOf, RoutePoint } from '../atlas-routes';
+import { nameLines } from './labels';
 import {
   knownType,
   PLACE_TYPES,
   placeIconImage,
+  SLOT_COLORS,
 } from '../place-icon/place-icons';
 
 /** A place, where its pin stands. */
@@ -31,9 +33,12 @@ export function routeMarkerId(routeId: string): string {
   return ROUTE + routeId;
 }
 
-/** The icons, as variables of the map: hundreds of pins share them. */
+/** The icons and the colours of their slots, as variables of the map: hundreds of pins share them. */
 export const PIN_ICONS: Readonly<Record<string, string>> = Object.fromEntries(
-  PLACE_TYPES.map((type) => [`--pin-${type}`, placeIconImage(type)]),
+  PLACE_TYPES.flatMap((type) => [
+    [`--pin-${type}`, placeIconImage(type)],
+    [`--slot-${type}`, SLOT_COLORS[type]],
+  ]),
 );
 
 /**
@@ -41,14 +46,15 @@ export const PIN_ICONS: Readonly<Record<string, string>> = Object.fromEntries(
  * only: with a keyboard or a screen reader, the list of the panel leads to the same places.
  */
 export function pinMarker({ place, position }: PlacePin): BluemapMarker {
-  const { id, name, type } = place;
+  const { id, name } = place;
+  const type = knownType(place.type);
   return {
     id,
     position,
     html:
       `<div class="atlas-pin" data-marker="${escapeHtml(id)}"` +
-      ` style="--icon: var(--pin-${knownType(type)})" aria-hidden="true">` +
-      `<span class="atlas-name">${escapeHtml(name)}</span><i></i></div>`,
+      ` style="--icon: var(--pin-${type}); --slot: var(--slot-${type})" aria-hidden="true">` +
+      `${nameTag(name)}<i></i></div>`,
   };
 }
 
@@ -71,13 +77,17 @@ export function routeMarkers(
       position: aboveGround([x, y, z]),
       html:
         `<div class="atlas-route" data-marker="${escapeHtml(id)}" style="--pin: ${color}"` +
-        ` aria-hidden="true"><span class="atlas-name">${escapeHtml(route.name)}</span></div>`,
+        ` aria-hidden="true">${nameTag(route.name)}</div>`,
     },
   ];
 }
 
 export function escapeHtml(text: string): string {
   return text.replace(/[&<>"']/g, (mark) => `&#${mark.charCodeAt(0)};`);
+}
+
+function nameTag(name: string): string {
+  return `<span class="atlas-name">${escapeHtml(nameLines(name).join('\n'))}</span>`;
 }
 
 function aboveGround([x, y, z]: RoutePoint) {

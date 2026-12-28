@@ -30,6 +30,10 @@ export const PIXEL_ICONS = [
   'circles',
   'chat',
   'gamepad',
+  'settings',
+  'leaf',
+  'gem',
+  'enlarge',
 ] as const;
 
 export type PixelIconName = (typeof PIXEL_ICONS)[number];
