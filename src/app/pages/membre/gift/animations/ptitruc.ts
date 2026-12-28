@@ -41,16 +41,17 @@ import {
 
 const ARRIVED = 0.2;
 const LEFT_SEEN = 0.42;
-const RIGHT_SEEN = 0.8;
+const RIGHT_SEEN = 0.94;
+const LOOKED = 1.24;
 /** A footprint, on the ground. */
-const TRAIL_SEEN = 1.2;
+const TRAIL_SEEN = LOOKED + 0.22;
 /** Two steps on tiptoe, then he compares the trail with the map, then one more. */
 const STRIDE = 0.46;
 const PUZZLED = TRAIL_SEEN + 2 * STRIDE;
-/** He looks at the map, taps his chin, goes back to the footprint, then to the map again. */
+/** He taps his chin, searches the map from side to side, goes back to the footprint, then to the map again. */
 const THINKING = PUZZLED + 0.24;
-const CHECKED = THINKING + 0.42;
-const COMPARED = CHECKED + 0.66;
+const CHECKED = THINKING + 0.84;
+const COMPARED = CHECKED + 1.14;
 const FROZEN = COMPARED + 1.5 * STRIDE;
 /** The last footprints go to the visitor, and so do his eyes. */
 const SUSPECTED = FROZEN + 0.5;
@@ -105,6 +106,12 @@ const COMPARING: DrawnPose = {
   rightArm: [-0.75, -0.1],
   leftArm: [-1.8, -0.7],
   head: [-0.1, 0.5, 0.2],
+};
+/** The other end of the island: nobody there either. */
+const SEARCHING: DrawnPose = {
+  ...COMPARING,
+  bend: 0.2,
+  head: [0.04, 0.78, 0.04],
 };
 /** The footprint, one more time: his hand stays on his chin. */
 const CHECKING: DrawnPose = {
@@ -254,10 +261,10 @@ const FRAMES: readonly Keyframe[] = [
   { at: ARRIVED, pose: DETECTIVE, ease: 'drop' },
   { at: 0.28, pose: { ...DETECTIVE, bend: 0.36 } },
   { at: LEFT_SEEN, pose: { ...DETECTIVE, head: [-0.1, -0.42, 0.12] } },
-  { at: 0.64, pose: { ...DETECTIVE, head: [-0.05, -0.48, 0.15] } },
+  { at: 0.76, pose: { ...DETECTIVE, head: [-0.05, -0.5, 0.15] } },
   { at: RIGHT_SEEN, pose: { ...DETECTIVE, head: [-0.1, 0.42, 0.05] } },
-  { at: 0.98, pose: { ...DETECTIVE, head: [0, 0.48, 0] } },
-  { at: 1.08, pose: { ...onTrail(0), y: 1.5, bend: 0.25 } },
+  { at: LOOKED, pose: { ...DETECTIVE, head: [0, 0.5, 0] } },
+  { at: LOOKED + 0.1, pose: { ...onTrail(0), y: 1.5, bend: 0.25 } },
   {
     at: TRAIL_SEEN,
     pose: onTrail(0, { ...SNEAKING, bend: 0.7 }),
@@ -267,10 +274,16 @@ const FRAMES: readonly Keyframe[] = [
   ...tiptoe(TRAIL_SEEN + STRIDE, 1),
   { at: THINKING, pose: onTrail(2, COMPARING) },
   ...chinTaps(THINKING, COMPARING),
+  { at: THINKING + 0.42, pose: onTrail(2, SEARCHING) },
+  { at: THINKING + 0.66, pose: onTrail(2, { ...SEARCHING, bend: 0.25 }) },
   { at: CHECKED, pose: onTrail(2, CHECKING) },
-  { at: CHECKED + 0.12, pose: onTrail(2, { ...CHECKING, bend: 0.3 }) },
-  { at: CHECKED + 0.3, pose: onTrail(2, AT_A_LOSS) },
-  ...chinTaps(CHECKED + 0.3, AT_A_LOSS),
+  { at: CHECKED + 0.26, pose: onTrail(2, { ...CHECKING, bend: 0.33 }) },
+  { at: CHECKED + 0.46, pose: onTrail(2, AT_A_LOSS) },
+  ...chinTaps(CHECKED + 0.46, AT_A_LOSS),
+  {
+    at: CHECKED + 0.94,
+    pose: onTrail(2, { ...AT_A_LOSS, bend: 0.2, head: [0.02, 0.4, -0.34] }),
+  },
   { at: COMPARED, pose: onTrail(2) },
   ...tiptoe(COMPARED, 2),
   { at: FROZEN, pose: FOOT_IN_THE_AIR },
@@ -329,7 +342,7 @@ const FRAMES: readonly Keyframe[] = [
 const TIMING: StoryTiming = {
   beats: [
     { name: 'on-the-case', until: ARRIVED },
-    { name: 'looks-around', until: 0.98 },
+    { name: 'looks-around', until: LOOKED },
     { name: 'a-footprint', until: TRAIL_SEEN, hold: 0.3 },
     { name: 'tiptoes', until: PUZZLED },
     { name: 'whose-is-it', until: COMPARED },
@@ -360,7 +373,7 @@ function aimed(seconds: number, angle: number): number {
 }
 
 /** He bends over the first footprint. */
-const GLASS_DOWN = 1;
+const GLASS_DOWN = TRAIL_SEEN - 0.2;
 
 /** Up in front of his eye, down over the trail, and up again. */
 function magnifierAt(seconds: number): PropPlace {
@@ -387,8 +400,8 @@ function magnifierAt(seconds: number): PropPlace {
 /** Where his pupil goes in the glass, and when: his eye is always ahead of his head. */
 const GLANCES = [
   { at: 0.3, by: -1.5 },
-  { at: 0.66, by: 3 },
-  { at: 0.98, by: -1.5 },
+  { at: 0.76, by: 3 },
+  { at: LOOKED, by: -1.5 },
   { at: NOSE_LANDED + 0.02, by: -1.5 },
   { at: NOSE_LANDED + 0.42, by: 3 },
   { at: NOSE_LANDED + 0.84, by: -1.5 },
@@ -459,12 +472,12 @@ const LEAVING = SECONDS - 0.05;
 const WONDERS = [
   { at: TRAIL_SEEN - 0.04, x: -8 },
   { at: PUZZLED + 0.18, x: -15 },
-  { at: CHECKED + 0.26, x: 2 },
+  { at: CHECKED + 0.42, x: 2 },
 ];
 
 /** Where the trail goes: along his way, then straight to the visitor. */
 const TRAIL = [
-  { from: 1.02, x: -7, z: 0, turn: TO_MAP },
+  { from: TRAIL_SEEN - 0.18, x: -7, z: 0, turn: TO_MAP },
   { from: TRAIL_SEEN + 0.3, x: -4.5, z: 4.5, turn: TO_MAP },
   { from: PUZZLED - 0.1, x: 0.5, z: 5, turn: TO_MAP },
   { from: COMPARED + 0.4, x: 1.5, z: 9, turn: 0.5 },

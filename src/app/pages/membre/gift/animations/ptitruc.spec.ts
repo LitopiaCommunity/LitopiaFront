@@ -78,7 +78,8 @@ describe('La carte de Ptitruc', () => {
   it('prend le temps de marcher, de réfléchir et d’examiner', () => {
     // Two steps, without a noise
     expect(onScreen('tiptoes') / 2).toBeGreaterThan(0.4);
-    expect(onScreen('whose-is-it')).toBeGreaterThan(1.2);
+    expect(onScreen('looks-around')).toBeGreaterThan(0.9);
+    expect(onScreen('whose-is-it')).toBeGreaterThan(2);
     expect(onScreen('examines-you')).toBeGreaterThan(1.2);
   });
 
