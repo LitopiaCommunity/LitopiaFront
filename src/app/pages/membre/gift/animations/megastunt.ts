@@ -139,14 +139,18 @@ const LEANING_LEFT: DrawnPose = {
   bend: -0.16,
   head: [-0.3, 0.4, -0.2],
 };
-/** And with the head on the other side? */
+/** And with the head on the other side? All of him goes with it, on one foot. */
 const HEAD_TILTED: DrawnPose = {
   ...ON_THE_RIGHT,
+  lean: -0.2,
+  rightLeg: [-0.1, -0.4],
   bend: -0.16,
   head: [-0.5, -0.1, -0.5],
 };
 const HEAD_TILTED_BACK: DrawnPose = {
   ...ON_THE_RIGHT,
+  lean: 0.14,
+  leftLeg: [-0.1, 0.36],
   bend: 0.05,
   head: [-0.45, -0.3, 0.55],
 };
