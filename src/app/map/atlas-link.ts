@@ -1,5 +1,5 @@
 import { Params } from '@angular/router';
-import { FicheRef, PlaceView } from '../apis/archive-api';
+import { FicheRef, PlaceCoordinates } from '../apis/archive-api';
 import { atlasPath } from '../archive/fiche-path';
 
 export interface AtlasLink {
@@ -9,7 +9,10 @@ export interface AtlasLink {
 
 /** Where the Atlas shows a place, among those of its world. */
 export function atlasLinkTo(
-  { place, coord }: Pick<PlaceView, 'place' | 'coord'>,
+  {
+    place,
+    coord,
+  }: { place: string; coord: Pick<PlaceCoordinates, 'dimension'> },
   season: NonNullable<FicheRef['season']>,
 ): AtlasLink {
   const { dimension } = coord;

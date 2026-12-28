@@ -71,9 +71,10 @@ describe('sitemap', () => {
           map: { season: 'litopia-s4', terrainOnly: false },
         },
         { ...card, id: 's5', map: null },
+        { ...card, id: 'ultime', map: null },
         { ...card, id: 's7', map: { season: 'litopia-s7', terrainOnly: true } },
       ]),
-    ).toEqual(['s4']);
+    ).toEqual(['s4', 'ultime']);
     expect(sitemapIndex([])).not.toContain('cartes');
     expect(sitemapFile('cartes', directory, [])).toBeNull();
   });

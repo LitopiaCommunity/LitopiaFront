@@ -40,7 +40,12 @@ import { PlayerListComponent } from '../../archive/components/player-list/player
 import { RichTextComponent } from '../../archive/components/rich-text/rich-text.component';
 import { placeSentence } from '../../archive/fact-sentence';
 import { galleryOf } from '../../archive/gallery-order';
-import { fichePath, LIST_PATHS, worldPath } from '../../archive/fiche-path';
+import {
+  fichePath,
+  LIST_PATHS,
+  LIVE_ATLAS_WORLD,
+  worldPath,
+} from '../../archive/fiche-path';
 import { placeSeo } from '../../archive/fiche-seo';
 import { counted, formatNumber } from '../../archive/french-text';
 import {
@@ -57,7 +62,6 @@ import { placeTrail, worldName } from '../../archive/trail';
 import { RevealDirective } from '../../motion/reveal.directive';
 import { RuntimeConfigService } from '../../runtime-config.service';
 import { AtlasLink, atlasLinkTo } from '../../map/atlas-link';
-import { liveMapUrl } from './live-map';
 import { PartOfComponent } from './part-of/part-of.component';
 import { PlaceOpeningComponent } from './place-opening/place-opening.component';
 import { sightsOf } from './place-opening/place-sights';
@@ -164,7 +168,7 @@ export class LieuComponent {
         (place.description?.length ?? 0) > LONG_DESCRIPTION ? 1 : Infinity,
       facts: placeFacts(place, refs),
       atlas: atlasLinkOf(view),
-      mapUrl: liveMapUrl(place, this.runtimeConfig.blueMapUrl),
+      isLive: place.season === LIVE_ATLAS_WORLD,
       versionsTitle: versionsTitle(
         place.season,
         versionCards.map(({ fiche }) => fiche.season),
@@ -227,6 +231,11 @@ function bannerOf(
 
 /** Only for a place that is on the map of its own world, and a map with its constructions. */
 function atlasLinkOf({ place, placeViews }: PlacePage): AtlasLink | null {
+  // The archive has no map of the world that is open, but the Atlas shows it
+  if (place.season === LIVE_ATLAS_WORLD) {
+    const { id, coord } = place;
+    return coord && atlasLinkTo({ place: id, coord }, place.season);
+  }
   const own = placeViews.find((view) => view.place === place.id);
   return own && !own.map.terrainOnly ? atlasLinkTo(own, place.season) : null;
 }

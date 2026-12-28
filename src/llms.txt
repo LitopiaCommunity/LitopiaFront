@@ -9,7 +9,13 @@
 - [Récit](https://litopia.fr/chroniques/recit) : l'histoire du serveur, saison par saison
 - [Frise chronologique](https://litopia.fr/chroniques/frise) : tous les événements dans l'ordre
 - [Galerie](https://litopia.fr/chroniques/galerie) : les images de toutes les saisons
+- [Lieux](https://litopia.fr/lieux) : les constructions, monde par monde
+- [Atlas](https://litopia.fr/carte/s4) : les mondes en 3D, avec leurs lieux et leurs chemins
+- [Carte en direct](https://litopia.fr/carte/ultime) : le monde ouvert aujourd'hui, avec les joueurs en ligne
+- [Cercles](https://litopia.fr/lieux/cercles) : les lieux rangés les uns dans les autres
 - [Archives](https://litopia.fr/archives) : cartes des saisons passées à télécharger
 - [Jouer](https://litopia.fr/jouer) : Litopia Elytra, le jeu de vol à élytres au-dessus des mondes de Litopia
 - [Membres](https://litopia.fr/membres) : les joueurs de la communauté
+- [Groupes](https://litopia.fr/groupes) : les factions, saison par saison, et leurs alliances
+- [Réseau](https://litopia.fr/reseau) : les liens entre les joueurs
 - [Règlement](https://litopia.fr/reglement) : les règles du serveur

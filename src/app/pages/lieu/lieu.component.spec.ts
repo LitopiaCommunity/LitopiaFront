@@ -197,7 +197,7 @@ describe('la fiche d’un lieu', () => {
     const [live, circles] = [...page.querySelectorAll('.on-a-map')].map(
       (link) => link.getAttribute('href'),
     );
-    expect(live).toContain('#litopias9:1:2:3:');
+    expect(live).toBe(`/carte/ultime?lieu=${UNKNOWN.place.id}`);
     expect(circles).toBe(`/lieux/cercles?dans=${UNKNOWN.place.id}`);
   });
 

@@ -7,7 +7,6 @@ import {
 } from '../../../testing/app-testing.module';
 import { AuthenticationService } from '../../auth/services/authentication.service';
 import { NotFoundComponent } from '../../pages/not-found/not-found.component';
-import { RuntimeConfigService } from '../../runtime-config.service';
 import { ThemesChooserService } from '../../utils/themes-chooser.service';
 import { SITE_SEARCH } from '../site-search';
 import { NavbarComponent } from './navbar.component';
@@ -189,9 +188,7 @@ describe('NavbarComponent', () => {
     ];
     const item = (text: string) =>
       items.find(({ textContent }) => textContent?.includes(text));
-    expect(item('Carte en direct')?.getAttribute('href')).toBe(
-      TestBed.inject(RuntimeConfigService).blueMapUrl,
-    );
+    expect(item('Carte en direct')?.getAttribute('href')).toBe('/carte/ultime');
     item('Déconnexion')!.click();
     expect(auth.logout).toHaveBeenCalled();
   });

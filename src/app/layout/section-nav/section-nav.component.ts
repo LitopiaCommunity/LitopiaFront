@@ -45,7 +45,7 @@ export class SectionNavComponent {
   readonly season = computed(
     () => seasonInAddress(this.currentUrl()) ?? this.pageSeason.current(),
   );
-  /** The bar of the chronicles names their only page, that the ribbon follows. */
+  /** On the page of a season or of an event, the ribbon says where the visitor is, not the first page. */
   readonly isOnStory = computed(() =>
     this.currentUrl().startsWith('/chroniques'),
   );

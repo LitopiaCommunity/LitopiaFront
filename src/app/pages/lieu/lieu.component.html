@@ -60,16 +60,15 @@
       />
     }
     <app-infobox ficheInfobox [facts]="fiche.facts">
-      @if (fiche.mapUrl; as url) {
-        <a class="on-a-map" [href]="url">Voir sur la carte en direct</a>
-      }
       @if (fiche.atlas; as atlas) {
         <a
           class="on-a-map"
           [routerLink]="atlas.path"
           [queryParams]="atlas.query"
         >
-          Voir dans l’Atlas
+          {{
+            fiche.isLive ? "Voir sur la carte en direct" : "Voir dans l’Atlas"
+          }}
         </a>
       }
       <a

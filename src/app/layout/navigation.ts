@@ -71,19 +71,21 @@ const ALL_TABS: readonly NavTab[] = [
         folders: [ATLAS_FOLDER],
       },
       {
+        label: 'Carte en direct',
+        shortLabel: 'En direct',
+        path: atlasPath(LIVE_ATLAS_WORLD),
+        folders: [atlasPath(LIVE_ATLAS_WORLD).slice(1)],
+      },
+      {
         label: 'Cercles',
         path: LIST_PATHS.circles,
         folders: ['lieux/cercles'],
       },
       {
         label: 'Télécharger les mondes',
+        shortLabel: 'Télécharger',
         path: '/archives',
         folders: ['archives'],
-      },
-      {
-        label: 'Carte en direct',
-        path: atlasPath(LIVE_ATLAS_WORLD),
-        folders: [atlasPath(LIVE_ATLAS_WORLD).slice(1)],
       },
     ],
   },

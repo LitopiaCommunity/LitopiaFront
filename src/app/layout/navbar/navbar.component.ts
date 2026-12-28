@@ -8,8 +8,8 @@ import {
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { catchError, map, Observable, of, switchMap, tap } from 'rxjs';
 import { ArchivePubliqueService } from '../../apis/archive-api';
+import { atlasPath, LIVE_ATLAS_WORLD } from '../../archive/fiche-path';
 import { AuthenticationService } from '../../auth/services/authentication.service';
-import { RuntimeConfigService } from '../../runtime-config.service';
 import { injectCurrentUrl } from '../../utils/current-url';
 import { NAV_TABS, placeInSite } from '../navigation';
 import { SITE_SEARCH } from '../site-search';
@@ -38,7 +38,7 @@ export class NavbarComponent {
   private readonly currentUrl = injectCurrentUrl();
 
   protected readonly search = inject(SITE_SEARCH);
-  protected readonly blueMapUrl = inject(RuntimeConfigService).blueMapUrl;
+  protected readonly liveMapPath = atlasPath(LIVE_ATLAS_WORLD);
   protected readonly themes = inject(ThemeChoices);
   protected readonly tabs = NAV_TABS;
   readonly currentTab = computed(() => placeInSite(this.currentUrl())?.tab);
