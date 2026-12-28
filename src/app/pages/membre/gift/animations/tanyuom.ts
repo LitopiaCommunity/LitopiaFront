@@ -86,24 +86,26 @@ const STAMP_AGAIN = 7.46;
 const REBUILT_AGAIN = 7.74;
 const SATISFIED = 7.94;
 const THIRD_CREEPER = 7.96;
-const ARRIVED = 9.0;
-const HEARD_AGAIN = 9.12;
+/** Out of the ground, he takes his first step. */
+const SETS_OFF = 8.12;
+const ARRIVED = 8.6;
+const HEARD_AGAIN = 8.72;
 /** His head says no, three times. */
-const REFUSED = 9.66;
-const REMEMBERED = 9.86;
-const FACED = 10.02;
-const WOUND_UP = 10.26;
+const REFUSED = 9.26;
+const REMEMBERED = 9.46;
+const FACED = 9.62;
+const WOUND_UP = 9.86;
 /** The sword leaves on the way, when his hand is at its highest. */
-const RELEASED = 10.31;
-const ARM_DOWN = 10.33;
-const HIT = 10.53;
-const PLANTED = 10.63;
-const CLEARED = 11.07;
-const VICTORY = 11.45;
-const SHAKEN = 11.63;
+const RELEASED = 9.91;
+const ARM_DOWN = 9.93;
+const HIT = 10.13;
+const PLANTED = 10.23;
+const CLEARED = 10.67;
+const VICTORY = 11.05;
+const SHAKEN = 11.23;
 /** Clean again, he goes back to his place. */
-const HOPS = 12.05;
-const SECONDS = 12.45;
+const HOPS = 11.65;
+const SECONDS = 12.05;
 
 const ANVIL_AT: Point = [-11, 0, 7];
 const RIGHT_CREEPER: Point = [19, 0, 5];
@@ -349,10 +351,16 @@ const THROWN: DrawnPose = {
   bend: 0.5,
   head: [-0.4, 0.05, 0],
 };
-/** Both fists up, under a roof that is still there. */
-const VICTORIOUS: DrawnPose = { ...CHEERING, x: 2, turn: 0.12 };
+/** Both fists up, a small jump forward: his head stays out of the roof. */
+const VICTORIOUS: DrawnPose = {
+  ...CHEERING,
+  x: 2,
+  z: 5,
+  turn: 0.12,
+};
 const SHAKING: DrawnPose = {
   x: VICTORIOUS.x,
+  z: VICTORIOUS.z,
   rightLeg: VICTORIOUS.rightLeg,
   leftLeg: VICTORIOUS.leftLeg,
 };
@@ -462,28 +470,25 @@ function fireball([x, , z]: Point, boom: number): PropTrack {
 }
 
 /** How far he goes with each step: the foot on the ground does not slide. */
-const STRIDE = 6;
-const STEPS = 3.5;
-
-/**
- * A hair less than 1: no eye sees it, and a foot that he puts down outside the screen still counts as passing by, not as
- * something that stands there (itsPropsFitInTheBanner).
- */
-const GRIP_OF_A_FOOT = 0.98;
+const STRIDE = 3;
+const STEPS = 2;
 
 /** Where a pair of feet is around him, and how high, after some steps. */
 function footOffset(steps: number, isFirst: boolean) {
   const part = steps % 1;
   const isPlanted = Math.floor(steps) % 2 === (isFirst ? 0 : 1);
   return isPlanted
-    ? { along: STRIDE * (0.5 - part * GRIP_OF_A_FOOT), up: 0 }
+    ? { along: STRIDE * (0.5 - part), up: 0 }
     : {
         along: STRIDE * (progress(part, 0, 1) - 0.5),
         up: 2.2 * arc(part, 0, 1) * progress(STEPS - steps, 0, 0.3),
       };
 }
 
-/** The third one comes on foot, from the edge of the screen. The sword is there before he blows up. */
+/**
+ * The third one comes out of the ground like the two others, inside the picture: its edge would cut him in two. Then he
+ * walks up to the forge. The sword is there before he blows up.
+ */
 function thirdCreeper(
   model: PropTrack['model'],
   feet?: { isFirst: boolean },
@@ -496,11 +501,17 @@ function thirdCreeper(
       if (seconds < THIRD_CREEPER || struck >= 1) {
         return null;
       }
-      const steps = STEPS * progress(seconds, THIRD_CREEPER, ARRIVED, 'linear');
+      const steps = STEPS * progress(seconds, SETS_OFF, ARRIVED, 'linear');
       const { along, up } = feet
         ? footOffset(steps, feet.isFirst)
         : { along: 0, up: 0.9 * arc(steps % 1, 0, 1) };
       const waddle = feet ? 0 : 0.07 * Math.sin(steps * Math.PI);
+      const rising = progress(
+        seconds,
+        THIRD_CREEPER,
+        THIRD_CREEPER + 0.12,
+        'snap',
+      );
       const arrived = progress(seconds, ARRIVED - 0.1, ARRIVED + 0.15);
       const swelling = progress(seconds, REMEMBERED, HIT);
       const blink = 0.45 * (1 - Math.cos(onScreen * BLINKS * 2 * Math.PI));
@@ -510,10 +521,11 @@ function thirdCreeper(
         z,
         turn: mix(-0.95, -0.5, arrived),
         spin: waddle - 0.4 * struck,
-        size: (1 + 0.14 * swelling) * (1 - 0.75 * struck ** 2),
+        size: rising * (1 + 0.14 * swelling) * (1 - 0.75 * struck ** 2),
         shade: Math.max(
           mix(arrived * blink, 0.75, swelling * 0.8),
-          Math.min(1, struck * 4),
+          // White as soon as the blade is in him, and as long as the image holds
+          seconds >= HIT ? 1 : 0,
         ),
       };
     },
@@ -524,7 +536,7 @@ function thirdCreeper(
 const puff: PropTrack = {
   model: PUFF,
   placeAt: (seconds) => {
-    const part = progress(seconds, HIT + 0.02, HIT + 0.4, 'linear');
+    const part = progress(seconds, HIT + 0.06, HIT + 0.44, 'linear');
     return part <= 0 || part >= 1
       ? null
       : {
@@ -676,11 +688,11 @@ const TIMING: StoryTiming = {
     { name: 'satisfied', until: SATISFIED, hold: 0.25 },
     { name: 'third-one-comes', until: ARRIVED, hold: 0.25 },
     { name: 'hears-it', until: HEARD_AGAIN, lasts: 0.14, hold: 0.35 },
-    { name: 'not-three-times', until: REFUSED },
-    { name: 'remembers-his-sword', until: REMEMBERED, hold: 0.3 },
+    { name: 'not-three-times', until: REFUSED, hold: 0.26 },
+    { name: 'remembers-his-sword', until: REMEMBERED, hold: 0.15 },
     { name: 'silence', until: FACED, hold: 0.45 },
     { name: 'winds-up', until: WOUND_UP, hold: 0.1 },
-    { name: 'throws', until: HIT },
+    { name: 'throws', until: HIT, hold: 0.1 },
     { name: 'hits', until: PLANTED },
     { name: 'only-a-cloud', until: CLEARED, hold: 0.25 },
     { name: 'victory', until: VICTORY, hold: 0.6 },
@@ -807,17 +819,13 @@ export const STORY: CharacterStory = {
       { at: 7.58, pose: { ...VEXED, rightArm: [-0.2, -0.45], bend: 0.1 } },
       { at: SATISFIED, pose: SATISFIED_POSE },
       // He nods, and sees nothing of what comes
-      { at: 8.2, pose: { ...SATISFIED_POSE, head: [0.02, 0.05, 0.1] } },
-      { at: 8.4, pose: { ...SATISFIED_POSE, head: [-0.42, 0.05, 0.1] } },
-      {
-        at: 8.62,
-        pose: { ...SATISFIED_POSE, bend: -0.1, head: [-0.05, 0, 0.05] },
-      },
+      { at: 8.14, pose: { ...SATISFIED_POSE, head: [0.02, 0.05, 0.1] } },
+      { at: 8.34, pose: { ...SATISFIED_POSE, head: [-0.42, 0.05, 0.1] } },
       { at: ARRIVED, pose: { ...SATISFIED_POSE, bend: -0.2 } },
       { at: HEARD_AGAIN, pose: HEARING_AGAIN, ease: 'snap' },
-      { at: 9.26, pose: { ...REFUSING, head: [0.06, -0.4, 0.04] } },
-      { at: 9.4, pose: { ...REFUSING, head: [0.06, 0.42, -0.04] } },
-      { at: 9.54, pose: { ...REFUSING, head: [0.06, -0.38, 0.04] } },
+      { at: 8.86, pose: { ...REFUSING, head: [0.06, -0.4, 0.04] } },
+      { at: 9.0, pose: { ...REFUSING, head: [0.06, 0.42, -0.04] } },
+      { at: 9.14, pose: { ...REFUSING, head: [0.06, -0.38, 0.04] } },
       { at: REFUSED, pose: REFUSING },
       { at: REMEMBERED, pose: REMEMBERING },
       { at: FACED, pose: FACING },
@@ -835,7 +843,7 @@ export const STORY: CharacterStory = {
       },
       {
         at: CLEARED + 0.24,
-        pose: { ...VICTORIOUS, y: 6, rightLeg: [-0.5, -0.2] },
+        pose: { ...VICTORIOUS, y: 2, rightLeg: [-0.5, -0.2] },
         ease: 'snap',
       },
       { at: VICTORY - 0.04, pose: { ...VICTORIOUS, bend: 0.1 }, ease: 'drop' },
@@ -980,7 +988,7 @@ export const STORY: CharacterStory = {
         width: 8,
       },
       {
-        at: HIT,
+        at: HIT + 0.06,
         kind: SMALL_CLOUD,
         count: 9,
         from: [THIRD_AT[0] + 1, 13, THIRD_AT[2] + 3],

@@ -67,7 +67,7 @@ describe('La forge deux fois soufflée de tanyuom', () => {
     'satisfied',
     'third-one-comes',
     'hears-it',
-    'remembers-his-sword',
+    'not-three-times',
     'silence',
     'only-a-cloud',
     'victory',
@@ -205,6 +205,29 @@ describe('La forge deux fois soufflée de tanyuom', () => {
       }
     });
 
+    it('ne sort jamais du cadre, tout entier dès sa première image', () => {
+      const parts = props.filter(({ model }) =>
+        [CREEPER_BODY, CREEPER_FEET, CREEPER_OTHER_FEET].includes(model),
+      );
+      const { start } = beatOf('third-one-comes');
+      const { end } = beatOf('hits');
+      for (let onScreen = start; onScreen < end; onScreen += 1 / 60) {
+        for (const { model, placeAt } of parts) {
+          const place = placeAt(clock.at(onScreen).drawn, onScreen);
+          if (!place) {
+            continue;
+          }
+          const { x, turn = 0, size = 1 } = place;
+          const [cos, sin] = [Math.cos(turn), Math.abs(Math.sin(turn))];
+          for (const { at, size: box } of model) {
+            const middle = at[0] * cos + at[2] * Math.sin(turn);
+            const half = (box[0] * cos + box[2] * sin) / 2;
+            expect(x + size * (middle + half)).toBeLessThan(48);
+          }
+        }
+      }
+    });
+
     it('marche sans que ses pieds glissent', () => {
       const feet = props.filter(({ model }) =>
         [CREEPER_FEET, CREEPER_OTHER_FEET].includes(model),
@@ -243,7 +266,7 @@ describe('La forge deux fois soufflée de tanyuom', () => {
     });
 
     it('reçoit une épée qui file et qui tournoie', () => {
-      const { start: hit } = beatOf('hits');
+      const { holdsFrom: hit } = beatOf('throws');
       const flight = swords.find(({ on }) => !on)!;
       const from = flight.placeAt(clock.at(hit - 0.2).drawn)!;
       const to = flight.placeAt(clock.at(hit - 0.01).drawn)!;
