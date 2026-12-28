@@ -19,8 +19,8 @@ import { CAPTAIN_CAP, PLANE, PROPELLER } from './captain-props';
 
 /** In pixels of a skin. */
 const LEG = 12;
-/** From the side: the plane is easier to see. */
-const TURN = -0.7;
+/** His runway mostly comes from afar: the last of the row, he has no room on his side on a phone. */
+const TURN = -0.45;
 /** Towards the visitor, or nearly. */
 const FACING = -0.25;
 /** He leaves with a whole circle: he does not undo it. */
@@ -29,7 +29,7 @@ const FACING_AGAIN = FACING - WHOLE_TURN;
 
 /** In the seconds of the drawing. */
 const SALUTES = 0.24;
-export const PLANE_COMES = SALUTES + 0.18;
+const PLANE_COMES = SALUTES + 0.18;
 const ON_HIS_FEET = PLANE_COMES + 0.24;
 const CHECKS = ON_HIS_FEET + 0.3;
 const ALL_IS_WELL = CHECKS + 1.2;
@@ -40,18 +40,21 @@ export const AT_THE_END = BACKS_UP + BACK_STEP * BACK_STEPS;
 const RUNS = AT_THE_END + 0.52;
 /** Longer and longer steps: how far, in pixels of a skin, and for how long. */
 const STRIDES = [
-  [2.8, 0.15],
-  [3.6, 0.13],
-  [4.2, 0.12],
-  [4.6, 0.11],
-  [4.8, 0.11],
+  [2.3, 0.15],
+  [2.9, 0.13],
+  [3.4, 0.12],
+  [3.9, 0.11],
+  [4.5, 0.11],
 ] as const;
 const RUNWAY = STRIDES.reduce((sum, [length]) => sum + length, 0);
-export const TAKES_OFF = STRIDES.reduce((sum, [, lasts]) => sum + lasts, RUNS);
+/** He takes off a little further than where he put his plane on. */
+const PAST_THE_START = 4;
+const BACKED = RUNWAY - PAST_THE_START;
+const TAKES_OFF = STRIDES.reduce((sum, [, lasts]) => sum + lasts, RUNS);
 const CIRCLED = TAKES_OFF + 1.9;
 const GREETS = CIRCLED + 0.2;
 /** The engine stops. */
-export const CUT = GREETS + 0.6;
+const CUT = GREETS + 0.6;
 export const PROPELLER_STOPS = CUT + 0.45;
 const LOOKS_DOWN = PROPELLER_STOPS + 0.08;
 export const UNDERSTANDS = LOOKS_DOWN + 0.24;
@@ -137,14 +140,14 @@ const ALL_CLEAR: DrawnPose = {
   bend: 0.12,
   head: [0.3, 0, 0],
 };
-/** How far each foot lands behind the place where he takes off, in turns: he ends up halfway between the last two. */
+/** How far each foot lands behind the place where he starts, in turns: he ends up halfway between the last two. */
 const FOOTFALLS = Array.from(
   { length: BACK_STEPS + 1 },
-  (_, step) => (RUNWAY * step) / (BACK_STEPS - 0.5),
+  (_, step) => (BACKED * step) / (BACK_STEPS - 0.5),
 );
 /** At the end of the runway, all his weight on the back foot. */
 const REVVING: DrawnPose = {
-  ...standingOn(RUNWAY + 1, FOOTFALLS.slice(-2)),
+  ...standingOn(BACKED + 1, FOOTFALLS.slice(-2)),
   rightArm: [0.5, -1.2],
   leftArm: [0.5, 1.2],
   bend: 0.42,
@@ -238,7 +241,7 @@ const STUNNED_POSE: DrawnPose = {
 };
 const PROUD: DrawnPose = { ...SALUTE, turn: FACING_AGAIN };
 
-/** That far from where he takes off, behind him: he moves where he looks. */
+/** That far from where he starts, behind him: he moves where he looks. */
 function onRunway(distance: number): DrawnPose {
   return {
     turn: TURN,
@@ -295,7 +298,7 @@ function backingUp(): Keyframe[] {
 
 function running(): Keyframe[] {
   let at = RUNS;
-  let left = RUNWAY;
+  let left = BACKED;
   return STRIDES.map(([length, lasts], step) => {
     at += lasts;
     left -= length;
@@ -319,13 +322,15 @@ function running(): Keyframe[] {
   });
 }
 
-const CIRCLE = 6;
+const CIRCLE = 5.5;
 const CIRCLE_STEPS = 16;
 
 /** Around his pedestal, his nose always in front, fast at first; leaning into the turn. */
 function circling(): Keyframe[] {
+  const { x = 0, z = 0 } = onRunway(-PAST_THE_START);
   return Array.from({ length: CIRCLE_STEPS }, (_, step) => {
     const part = (step + 1) / CIRCLE_STEPS;
+    const isBack = progress(part, 0, 1);
     const turn = mix(TURN, FACING_AGAIN, part * (1.4 - 0.4 * part));
     return {
       at: mix(TAKES_OFF, CIRCLED, part),
@@ -333,8 +338,8 @@ function circling(): Keyframe[] {
       pose: {
         ...FLYING,
         turn,
-        x: CIRCLE * (Math.cos(turn) - Math.cos(TURN)),
-        z: CIRCLE * (Math.sin(TURN) - Math.sin(turn)),
+        x: mix(x, 0, isBack) + CIRCLE * (Math.cos(turn) - Math.cos(TURN)),
+        z: mix(z, 0, isBack) + CIRCLE * (Math.sin(TURN) - Math.sin(turn)),
         y:
           mix(2, ALTITUDE, Math.sin((part * Math.PI) / 2)) +
           Math.sin(part * WHOLE_TURN) * 0.9,
@@ -528,7 +533,7 @@ export const CAPTAIN: CharacterAnimation = {
       until: RUNS + 0.2,
       kind: 'dust',
       count: 9,
-      from: [17, 1, -19],
+      from: [8, 1, -17],
       width: 6,
     },
     {
@@ -536,7 +541,7 @@ export const CAPTAIN: CharacterAnimation = {
       until: TAKES_OFF,
       kind: 'dust',
       count: 8,
-      from: [9, 1, -9],
+      from: [3, 1, -7],
       width: 6,
     },
     {

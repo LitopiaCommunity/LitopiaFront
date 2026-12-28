@@ -64,6 +64,12 @@ describe('Le vol du commandant Dreidro', () => {
     }
   });
 
+  it('reste au-dessus de son socle : dernier de la rangée, il touche le bord d’un téléphone', () => {
+    const places = frames.map(({ pose: { x = 0 } }) => x);
+    expect(Math.max(...places)).toBeLessThan(7);
+    expect(Math.min(...places)).toBeGreaterThan(-13);
+  });
+
   it('perd sa casquette en tombant, et elle revient la dernière', () => {
     expect(capHeightAt(FALLS)).toBeCloseTo(0);
     expect(capHeightAt(CRASH)).toBeGreaterThan(12);
