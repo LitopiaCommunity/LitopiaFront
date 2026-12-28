@@ -194,8 +194,8 @@ describe('Les orbes de Miette', () => {
         veil.filter(
           (orb) => particleAt(orb, clock.screenAt(moment))?.size === orb.size,
         ).length;
-      expect(wholeAt(LANDS - 0.6)).toBeLessThan(wholeAt(LANDS - 0.4));
-      expect(wholeAt(LANDS - 0.4)).toBeLessThan(wholeAt(LANDS - 0.14));
+      expect(wholeAt(LANDS - 0.41)).toBeLessThan(wholeAt(LANDS - 0.34));
+      expect(wholeAt(LANDS - 0.34)).toBeLessThan(wholeAt(LANDS - 0.14));
       for (const moment of [LANDS, LANDS + 0.2, ABSORBED - 0.01]) {
         expect(wholeAt(moment)).toBeGreaterThanOrEqual(40);
       }
@@ -250,9 +250,12 @@ describe('Le rythme de Miette', () => {
   itHoldsItsKeyPoses(STORY, [
     'not-bad',
     'preens',
+    'bends',
     'looks-up',
+    'stands',
     'bar-empties',
-    'back-to-zero',
+    'notices',
+    'sags',
     'road-to-1000',
   ]);
 
@@ -284,7 +287,8 @@ describe('Le rythme de Miette', () => {
     expect(end - start).toBeLessThan(0.3);
     const heightAt = (seconds: number) =>
       poseAt(frames, clock.at(seconds).drawn).y;
-    expect(heightAt(start + 3 / 60)).toBeGreaterThan(7);
+    expect(heightAt(start + 3 / 60)).toBeGreaterThan(3);
+    expect(heightAt(start + 8 / 60)).toBeGreaterThan(7);
     const silence = beatOf('silence');
     expect(silence.end - silence.start).toBeGreaterThanOrEqual(0.3);
     expect(silence.end - silence.start).toBeLessThanOrEqual(0.5);
@@ -293,11 +297,44 @@ describe('Le rythme de Miette', () => {
   it('laisse le visiteur voir la barre vide avant lui', () => {
     const { start, end } = beatOf('bar-empties');
     expect(end - start).toBeGreaterThanOrEqual(0.4);
-    expect(end - start).toBeLessThanOrEqual(0.6);
+    expect(end - start).toBeLessThanOrEqual(0.75);
     const headAt = (seconds: number) =>
       poseAt(frames, clock.at(seconds).drawn).head[0];
     expect(headAt(end - 1 / 60)).toBeCloseTo(headAt(start), 1);
     expect(headAt(end + 0.2)).toBeLessThan(headAt(start) - 0.4);
+  });
+
+  it('regarde la première pièce noire quand elle arrive, pas avant', () => {
+    const [first] = tracksOf(2);
+    const isLookingAt = (moment: number) =>
+      poseAt(frames, moment).head[1] < -0.4;
+    expect(first.placeAt(4.6)).toBeNull();
+    expect(isLookingAt(4.6)).toBe(false);
+    expect(first.placeAt(4.78)?.size).toBe(1);
+    expect(isLookingAt(4.78)).toBe(true);
+  });
+
+  it('se montre tout en noir avant de sauter : rien ne reste en l’air, les orbes s’écartent', () => {
+    const { until } = beatOf('bends');
+    expect(piecesAt(1, until)).toHaveLength(0);
+    const { x, z } = poseAt(frames, until);
+    const distances = props
+      .filter(({ model }) => model === ORB)
+      .flatMap(({ placeAt }) => placeAt(until) ?? [])
+      .map((orb) => Math.hypot(orb.x - x, orb.z - z));
+    expect(Math.min(...distances)).toBeGreaterThan(18);
+  });
+
+  it('est fier, barre pleine, avant qu’elle se vide', () => {
+    expect(
+      beatOf('bar-empties').start - clock.screenAt(7.35),
+    ).toBeGreaterThanOrEqual(0.45);
+  });
+
+  it('lève la tête vers la barre, puis la baisse', () => {
+    const headAt = (name: string) => poseAt(frames, beatOf(name).until).head[0];
+    expect(headAt('notices')).toBeLessThan(-0.8);
+    expect(headAt('sags')).toBeGreaterThan(0.2);
   });
 
   it('se rengorge quand la barre se vide, puis baisse les épaules', () => {

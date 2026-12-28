@@ -9,8 +9,10 @@ import type { PropTrack } from '../../../../characters/animation/story';
 import type { StoryClock } from '../../../../characters/animation/story-clock';
 import { BURST_OF_LIGHT, ORB, orbsFor } from './miette-2-pain-props';
 
-/** When the swarm hides him, when it rushes into him, and when nothing is left of it. */
+/** When it is driven away and is back around him, when it hides him, when it rushes into him, and when nothing is left of it. */
 export interface Swarm {
+  scattered: number;
+  back: number;
   thickest: number;
   absorbed: number;
   gone: number;
@@ -40,6 +42,8 @@ export const ORBITING = 48;
 /** Already there at the first image. */
 const FIRST_ONES = 6;
 const FAR = 40;
+/** How much wider the rings are once driven away. */
+const SCATTERED = 0.75;
 const ARRIVAL = 0.5;
 const GOLDEN_ANGLE = 2.4;
 /** The visitor looks from a little above. */
@@ -58,7 +62,7 @@ export function orbitingOrbs(
   frames: readonly Keyframe[],
   swarm: Swarm,
 ): PropTrack[] {
-  const { thickest, absorbed, gone } = swarm;
+  const { scattered, back, thickest, absorbed, gone } = swarm;
   // At each image they all ask for the same pose
   let last = { seconds: 0, pose: poseAt(frames, 0) };
   const poseOf = (seconds: number) => {
@@ -82,10 +86,14 @@ export function orbitingOrbs(
         const closing = progress(seconds, 0, thickest, 'drop');
         const taken = progress(seconds, absorbed, gone, 'drop');
         const far = 1 - progress(since, 0, ARRIVAL);
+        const away =
+          progress(seconds, scattered, scattered + 0.1) *
+          (1 - progress(seconds, back - 0.24, back));
         const angle =
           rank * GOLDEN_ANGLE + ring.speed * (onScreen + closing * 0.8);
         const radius =
           mix(ring.radius * mix(1, ring.closed, closing), FAR, far * far) *
+          (1 + SCATTERED * away) *
           (1 - taken);
         const stature = mix(
           STANDING,
@@ -115,10 +123,13 @@ export function orbitingOrbs(
 /** A particle keeps its whole size during this part of its life, then shrinks. */
 const WHOLE_PART = 0.65;
 
-/** Closest to the visitor, drawn all together. How long before 700 they come, and until when they are whole. */
+/**
+ * Closest to the visitor, drawn all together. How long before 700 they come, and until when they are whole.
+ * Not before he leaps: his black armour must be seen first.
+ */
 const VEIL = [
-  { from: 0.72, until: 0.11, heights: [8, 24], count: 2 },
-  { from: 0.5, until: 0.11, heights: [5, 15, 26], count: 3 },
+  { from: 0.42, until: 0.11, heights: [8, 24], count: 2 },
+  { from: 0.36, until: 0.11, heights: [5, 15, 26], count: 3 },
   // He leaps: up to his helmet
   { from: 0.32, until: 0.1, heights: [15, 24, 31, 37], count: 4 },
 ] as const;

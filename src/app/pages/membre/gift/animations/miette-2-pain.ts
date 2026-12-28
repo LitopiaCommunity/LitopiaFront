@@ -42,7 +42,14 @@ const LEAPS = 5.98;
 /** On one knee, a fist on the ground: level 700. */
 const LANDS = 6.13;
 /** At 700 the orbs hide him, then he takes them all: he is found again on his knee, all in black. */
-const SWARM: Swarm = { thickest: LANDS, absorbed: 6.55, gone: 6.66 };
+const SWARM: Swarm = {
+  // The last plate shuts so hard that it drives them away: he is seen all in black
+  scattered: NETHERITE[5],
+  back: 5.96,
+  thickest: LANDS,
+  absorbed: 6.55,
+  gone: 6.66,
+};
 const STANDS = 7.3;
 /** The bar starts again from nothing: he sees it, his shoulders drop, then he shows the next level. */
 const EMPTIES = 7.52;
@@ -63,21 +70,27 @@ const TIMING: StoryTiming = {
     { name: 'other-leg', until: IRON[1] + 0.06 },
     { name: 'iron-closes', until: IRON[5] + 0.06 },
     // He savours his first armour: one fist, then the other
-    { name: 'not-bad', until: 2.98, lasts: 1.15, hold: 0.25 },
+    { name: 'not-bad', until: 2.98, lasts: 1.3, hold: 0.25 },
     { name: 'opens-his-arms', until: 3.2 },
     { name: 'twirls', until: 3.92 },
-    { name: 'preens', until: 4.3, hold: 0.45 },
-    { name: 'here-they-come', until: 4.8 },
+    { name: 'preens', until: 4.3, hold: 0.25 },
+    // He admires his shoulder: he will not see the black one coming
+    { name: 'admires', until: 4.56, lasts: 0.34, hold: 0.2 },
+    { name: 'here-they-come', until: 4.92 },
     { name: 'too-heavy', until: NETHERITE[5] + 0.07 },
+    // All in black, crushed: the last sight of him before the orbs close
+    { name: 'bends', until: 5.7, lasts: 0.28, hold: 0.25 },
     { name: 'gathers', until: 5.88 },
-    { name: 'leaps', until: LANDS },
+    { name: 'leaps', until: LANDS, lasts: 0.29 },
     { name: 'silence', until: SWARM.absorbed },
     { name: 'takes-them-all', until: 6.78 },
     { name: 'looks-up', until: 6.98, hold: 0.3 },
-    { name: 'stands', until: EMPTIES },
+    // The hero of level 700, his bar full: nothing else happens
+    { name: 'stands', until: EMPTIES, hold: 0.4 },
     // The visitor sees it before he does
-    { name: 'bar-empties', until: PROUD_UNTIL, lasts: 0.12, hold: 0.38 },
-    { name: 'back-to-zero', until: SAGS, lasts: 0.42, hold: 0.45 },
+    { name: 'bar-empties', until: PROUD_UNTIL, lasts: 0.3, hold: 0.38 },
+    { name: 'notices', until: NOTICES, lasts: 0.1, hold: 0.3 },
+    { name: 'sags', until: SAGS, lasts: 0.32, hold: 0.35 },
     { name: 'makes-up-his-mind', until: DECIDES, lasts: 0.26, hold: 0.12 },
     { name: 'road-to-1000', until: UNDRESSES, hold: 0.4 },
     { name: 'undresses', until: SECONDS },
@@ -225,6 +238,15 @@ const inIron: Keyframe[] = [
     }),
   },
   {
+    at: 2.88,
+    pose: hovering({
+      y: 3.6,
+      rightArm: [-1.1, 0],
+      leftArm: [-1.6, -0.2],
+      head: [0.25, 0.5, 0.14],
+    }),
+  },
+  {
     at: 2.98,
     pose: hovering({
       y: 3.4,
@@ -267,23 +289,36 @@ const PREENING: DrawnPose = after({
   head: [-0.3, 0.2, 0.08],
 });
 
+/** His arm comes forward for him to see it better. */
+const ADMIRING: DrawnPose = {
+  ...PREENING,
+  y: 5.3,
+  bend: -0.12,
+  lean: -0.08,
+  leftArm: [-0.5, 1.05],
+  head: [0.2, 0.75, 0.16],
+};
+const SEEING_BLACK: DrawnPose = {
+  ...PREENING,
+  bend: 0.02,
+  lean: 0.1,
+  rightArm: [0.1, -0.6],
+  leftArm: [0.1, 0.6],
+  head: [0.05, -0.75, 0],
+};
+
 /** Now they all come at once, and they are heavy: he goes down under them. */
 const inNetherite: Keyframe[] = [
   { at: 4.12, pose: PREENING, ease: 'snap' },
   { at: 4.3, pose: { ...PREENING, y: 5.5, bend: -0.26 } },
+  // What a shoulder
+  { at: 4.56, pose: ADMIRING },
+  { at: 4.66, pose: ADMIRING },
   // The first one, on his right: it is black
+  { at: 4.77, pose: SEEING_BLACK, ease: 'snap' },
+  { at: 4.84, pose: SEEING_BLACK },
   {
-    at: 4.62,
-    pose: {
-      ...PREENING,
-      bend: 0.02,
-      rightArm: [0.1, -0.6],
-      leftArm: [0.1, 0.6],
-      head: [0, -0.65, 0],
-    },
-  },
-  {
-    at: 4.8,
+    at: 4.92,
     pose: after({
       y: 5,
       rightArm: [-1.5, -0.5],
@@ -415,18 +450,20 @@ const PROUDEST: DrawnPose = {
 /** What was that, up there? */
 const NOTICING: DrawnPose = {
   ...PROUDER,
-  bend: -0.16,
+  bend: -0.1,
+  rightArm: [0.1, -0.5],
+  leftArm: [0.1, 0.5],
   head: [-0.95, -0.15, 0],
 };
-/** Level 700, and the bar is empty: his shoulders drop. */
-const LOOKING_UP: DrawnPose = {
+/** Level 700, and the bar is empty: his head and his shoulders drop. */
+const SAGGING: DrawnPose = {
   ...HERO,
-  bend: 0.2,
+  bend: 0.32,
   rightArm: [-0.2, -0.06],
   leftArm: [-0.2, 0.06],
   rightLeg: [-0.1, -0.16],
   leftLeg: [-0.1, 0.16],
-  head: [-0.95, -0.15, 0.16],
+  head: [0.38, -0.1, 0.16],
 };
 /** He bends his knees and draws his arm back. */
 const MAKING_UP_HIS_MIND: DrawnPose = {
@@ -484,7 +521,7 @@ const FRAMES: Keyframe[] = [
       leftLeg: [0.4, 0.1],
       head: [0, 0, 0],
     }),
-    ease: 'snap',
+    ease: 'linear',
   },
   { at: LANDS, pose: LANDING, ease: 'drop' },
   { at: 6.78, pose: LANDING },
@@ -494,7 +531,7 @@ const FRAMES: Keyframe[] = [
   { at: EMPTIES, pose: PROUDER },
   { at: PROUD_UNTIL, pose: PROUDEST },
   { at: NOTICES, pose: NOTICING, ease: 'snap' },
-  { at: SAGS, pose: LOOKING_UP },
+  { at: SAGS, pose: SAGGING },
   { at: DECIDES, pose: MAKING_UP_HIS_MIND },
   { at: POINTS + 0.05, pose: POINTING, ease: 'snap' },
   { at: POINTS + 0.17, pose: POINTING_LESS },
@@ -509,7 +546,8 @@ const WHOLE_ARMOUR = PIECES.map(
 );
 const ASSEMBLIES: readonly Assembly[] = [
   { lands: IRON, leaves: DIAMOND, way: 'across', fall: 0.42 },
-  { lands: DIAMOND, leaves: NETHERITE, way: 'across', fall: 0.42 },
+  // Gone before he bends: what is held must not hang in the air
+  { lands: DIAMOND, leaves: NETHERITE, way: 'across', fall: 0.28 },
   { lands: NETHERITE, leaves: WHOLE_ARMOUR, way: 'back', fall: 0.2 },
 ];
 
