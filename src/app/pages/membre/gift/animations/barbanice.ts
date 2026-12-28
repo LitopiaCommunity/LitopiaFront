@@ -37,9 +37,9 @@ const STAMPS = [SNOW, DESERT, MUSHROOMS];
 
 const OUCH = 1.78;
 /** His head hits the hat of the mushroom. */
-const BUMP = 2.98;
-const PROUD = 3.18;
-const SINKING = 3.68;
+const BUMP = 2.94;
+const PROUD = 3.22;
+const SINKING = 3.72;
 const SECONDS = 4;
 
 /** Two of its sides are seen: it has a depth. */
@@ -115,7 +115,7 @@ const LEFT_STAMP: DrawnPose = {
 const WIPING: DrawnPose = {
   ...ON_TOP,
   rightArm: [-2.5, 0.45],
-  leftArm: [0, 0.35],
+  leftArm: [0.1, 0.12],
   rightLeg: [0, -0.12],
   leftLeg: [0, 0.12],
   head: [-0.2, 0.1, 0.2],
@@ -178,12 +178,12 @@ const LANDED: DrawnPose = {
 const LOOKING_UP: DrawnPose = {
   ...ON_TOP,
   turn: -0.75,
-  rightArm: [0.15, -0.3],
-  leftArm: [0.15, 0.3],
-  rightLeg: [0, -0.12],
-  leftLeg: [0, 0.12],
-  bend: -0.12,
-  head: [-0.75, 0, 0],
+  rightArm: [0.35, -0.35],
+  leftArm: [0.35, 0.35],
+  rightLeg: [-0.6, -0.2],
+  leftLeg: [-0.6, 0.2],
+  bend: 0.3,
+  head: [-0.85, 0, 0],
 };
 const STARTLED: DrawnPose = {
   ...LOOKING_UP,
@@ -191,8 +191,20 @@ const STARTLED: DrawnPose = {
   leftArm: [-0.2, 1.9],
   rightLeg: [-0.3, -0.35],
   leftLeg: [-0.3, 0.35],
-  head: [-0.4, 0, 0],
-  y: ISLAND_HEIGHT + 4,
+  bend: -0.05,
+  head: [-0.2, 0, 0],
+  y: ISLAND_HEIGHT + 7,
+};
+/** The hat sends him back down, his head between his shoulders. */
+const SQUASHED: DrawnPose = {
+  ...ON_TOP,
+  turn: -0.4,
+  rightArm: [-2.7, -0.3],
+  leftArm: [-2.7, 0.3],
+  rightLeg: [-0.7, -0.35],
+  leftLeg: [-0.7, 0.35],
+  bend: 0.45,
+  head: [-0.5, 0.1, 0.12],
 };
 /** A fist on the hip, the other hand shows the visitor round. */
 const SHOWING_ROUND: DrawnPose = {
@@ -225,7 +237,10 @@ const frames: Keyframe[] = [
   { at: 1.27, pose: LEFT_KNEE_UP },
   { at: 1.31, pose: LEFT_KNEE_UP },
   { at: DESERT.at, pose: LEFT_STAMP, ease: 'drop' },
-  { at: 1.45, pose: { ...LEFT_STAMP, y: ISLAND_HEIGHT + 1.2 } },
+  {
+    at: 1.45,
+    pose: { ...LEFT_STAMP, leftArm: [0.2, 0.3], y: ISLAND_HEIGHT + 1.2 },
+  },
   { at: 1.56, pose: WIPING },
   { at: 1.66, pose: { ...WIPING, rightArm: [-2.5, 0.1] } },
   { at: OUCH - 0.03, pose: LEANING },
@@ -241,9 +256,10 @@ const frames: Keyframe[] = [
   { at: MUSHROOMS.at, pose: LANDED, ease: 'drop' },
   { at: 2.52, pose: LANDED },
   { at: 2.72, pose: LOOKING_UP },
-  { at: 2.88, pose: { ...LOOKING_UP, bend: 0.1, head: [-0.85, 0, 0] } },
-  { at: BUMP, pose: STARTLED },
-  { at: 3.08, pose: { ...SHOWING_ROUND, bend: 0.15 }, ease: 'drop' },
+  { at: BUMP - 0.1, pose: { ...LOOKING_UP, bend: 0.42 } },
+  { at: BUMP, pose: STARTLED, ease: 'drop' },
+  { at: BUMP + 0.07, pose: SQUASHED, ease: 'drop' },
+  { at: BUMP + 0.17, pose: SQUASHED },
   { at: PROUD, pose: SHOWING_ROUND, ease: 'snap' },
   ...alternate([{ ...SHOWING_ROUND, y: ISLAND_HEIGHT + 1.8 }, SHOWING_ROUND], {
     from: PROUD + 0.12,
@@ -323,9 +339,12 @@ const hat: PropTrack = {
     const size =
       springing(seconds, MUSHROOMS.at) *
       (1 - progress(seconds, SINKING, SINKING + 0.2));
-    const open = progress(seconds, MUSHROOMS.at + 0.06, MUSHROOMS.at + 0.16);
+    const open =
+      progress(seconds, MUSHROOMS.at + 0.06, MUSHROOMS.at + 0.16) -
+      0.5 * progress(seconds, BUMP + 0.08, PROUD) -
+      0.5 * progress(seconds, SINKING - 0.08, SINKING + 0.04);
     const bounce =
-      pulse(seconds, BUMP + 0.04, 0.1) * 1.8 +
+      pulse(seconds, BUMP + 0.04, 0.1) * 3.5 +
       pulse(seconds, PROUD + 0.18, 0.12) * 1.4 +
       pulse(seconds, PROUD + 0.42, 0.12) * 1.4;
     return {
@@ -334,7 +353,7 @@ const hat: PropTrack = {
       z: -15 + 9 * open,
       turn: 0.4,
       size,
-      spin: pulse(seconds, BUMP + 0.1, 0.14) * 0.06,
+      spin: pulse(seconds, BUMP + 0.1, 0.14) * 0.12,
     };
   },
 };
@@ -350,7 +369,7 @@ export const STORY: CharacterStory = {
   animation: {
     caption: 'Il veut tous les biomes du monde… dans l’End, 2020',
     seconds: SECONDS,
-    zoom: 1,
+    zoom: 0.95,
     frames,
     props: [
       {
@@ -376,7 +395,7 @@ export const STORY: CharacterStory = {
       ),
       grown(
         CACTUS,
-        { from: DESERT.at, to: MUSHROOMS.at },
+        { from: DESERT.at, to: MUSHROOMS.at - 0.12 },
         { x: 13, y: 0, z: 0 },
       ),
       grown(STALK, { from: MUSHROOMS.at, to: END }, { x: 0, y: 0, z: -8 }),
@@ -393,7 +412,7 @@ export const STORY: CharacterStory = {
       ),
     ],
     bursts: [
-      { at: SNOW.at, kind: SNOWFLAKES, count: 14, from: [0, 7, 8], width: 26 },
+      { at: SNOW.at, kind: SNOWFLAKES, count: 14, from: [0, 7, 8], width: 20 },
       {
         at: SNOW.at,
         until: 1.02,
@@ -411,7 +430,7 @@ export const STORY: CharacterStory = {
         from: [-4, 40, 3],
         width: 6,
       },
-      { at: OUCH, kind: STING, count: 7, from: [10, 17, 4], width: 3 },
+      { at: OUCH, kind: STING, count: 7, from: [10, 22, 4], width: 3 },
       {
         at: MUSHROOMS.at,
         kind: SPORES,

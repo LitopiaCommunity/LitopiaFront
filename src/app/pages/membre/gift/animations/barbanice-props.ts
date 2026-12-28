@@ -95,7 +95,7 @@ export const CACTUS: PropModel = [
 ];
 
 const CREAM = 0xeee3cc;
-export const STALK_HEIGHT = 35;
+export const STALK_HEIGHT = 36;
 export const STALK: PropModel = [
   { at: [0, 0, 0], size: [5.5, STALK_HEIGHT, 5.5], colors: [CREAM] },
   { at: [0, 0, 0], size: [7.5, 3, 7.5], colors: [0xdccfb4] },
@@ -105,18 +105,18 @@ const RED = 0xcf2f2a;
 const SPOT = 0xfff8ee;
 /** The hat of the giant mushroom: it stands on its rim. */
 export const RED_HAT: PropModel = [
-  { at: [0, 0.4, 0], size: [27, 4.6, 20], colors: [RED] },
-  { at: [0, 5, 0], size: [21, 3, 15], colors: [RED] },
-  { at: [0, 0, 0], size: [25, 0.6, 18], colors: [CREAM] },
-  { at: [-9, 1.6, 9.9], size: [4, 2.6, 0.8], colors: [SPOT] },
+  { at: [0, 0.4, 0], size: [24, 4.6, 20], colors: [RED] },
+  { at: [0, 5, 0], size: [18.5, 3, 15], colors: [RED] },
+  { at: [0, 0, 0], size: [22, 0.6, 18], colors: [CREAM] },
+  { at: [-8, 1.6, 9.9], size: [4, 2.6, 0.8], colors: [SPOT] },
   { at: [0.5, 1, 9.9], size: [5, 3, 0.8], colors: [SPOT] },
-  { at: [9.5, 2, 9.9], size: [3, 2.4, 0.8], colors: [SPOT] },
+  { at: [8.5, 2, 9.9], size: [3, 2.4, 0.8], colors: [SPOT] },
   { at: [-5, 5.6, 7.4], size: [4, 1.8, 0.8], colors: [SPOT] },
   { at: [6, 5.8, 7.4], size: [3.4, 1.6, 0.8], colors: [SPOT] },
   { at: [-5, 7.8, 1], size: [5, 0.6, 5], colors: [SPOT] },
   { at: [5, 7.8, -2], size: [4, 0.6, 4], colors: [SPOT] },
-  { at: [-13.4, 1.6, 2], size: [0.8, 2.6, 4], colors: [SPOT] },
-  { at: [13.4, 1.6, -3], size: [0.8, 2.6, 4], colors: [SPOT] },
+  { at: [-11.9, 1.6, 2], size: [0.8, 2.6, 4], colors: [SPOT] },
+  { at: [11.9, 1.6, -3], size: [0.8, 2.6, 4], colors: [SPOT] },
 ];
 
 export const BROWN_MUSHROOM: PropModel = [
