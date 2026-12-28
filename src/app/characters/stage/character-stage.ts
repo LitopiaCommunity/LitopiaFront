@@ -12,7 +12,7 @@ import { Gaze, gestureAt } from '../animation/idle';
 import { CharacterStory } from '../animation/story';
 import { createGrain } from './body/prop';
 import { depthOf, CharacterActor, RowMoment } from './character-actor';
-import { loadOutfit, OutfitFiles } from './character-outfit';
+import { loadGuestOutfit, loadOutfit, OutfitFiles } from './character-outfit';
 import { ParticleLayer } from './particle-layer';
 
 /** Where a character stands on the canvas, in pixels of the page: his picture. */
@@ -103,13 +103,30 @@ export class CharacterStage {
     this.scene.add(this.particles.points);
   }
 
-  /** Dresses him and puts him on the stage. Fails without his skin. */
-  async add(rank: number, story: CharacterStory, files: OutfitFiles) {
-    const outfit = await loadOutfit(files);
+  /** Dresses him and puts him on the stage, with the guests of his story. Fails without his skin. */
+  async add(
+    rank: number,
+    story: CharacterStory,
+    files: OutfitFiles,
+    guestFiles: readonly OutfitFiles[] = [],
+  ) {
+    const { guests = [] } = story.animation;
+    const [outfit, ...guestOutfits] = await Promise.all([
+      loadOutfit(files),
+      ...guests.map(({ colors }, guest) =>
+        loadGuestOutfit(guestFiles[guest], colors),
+      ),
+    ]);
     if (this.isDisposed) {
       return;
     }
-    const actor = new CharacterActor(story, rank, outfit, this.grain);
+    const actor = new CharacterActor(
+      story,
+      rank,
+      outfit,
+      this.grain,
+      guestOutfits,
+    );
     this.actors.set(rank, actor);
     this.scene.add(actor.root);
     this.place(rank, actor);

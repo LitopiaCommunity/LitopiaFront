@@ -21,7 +21,7 @@ import { OnScreen } from '../motion/on-screen.service';
 import type { CharacterStory } from './animation/story';
 import { CharacterStageLoader } from './character-stage-loader';
 import { Life } from './life';
-import type { CharacterPlace, CharacterStage } from './stage';
+import type { CharacterPlace, CharacterStage, OutfitFiles } from './stage';
 
 /** One of those who can come to life. */
 export interface CastMember {
@@ -249,17 +249,28 @@ export class CharacterShow {
         return [];
       }
       try {
-        await stage.add(rank, await loadStory(), {
-          outfit: this.archiveFile(playerOutfitFile(mcUuid)),
-          skin: this.archiveFile(playerSkinFile(mcUuid)),
-          cape: this.archiveFile(playerCapeFile(mcUuid)),
-        });
+        const story = await loadStory();
+        const guests = story.animation.guests ?? [];
+        await stage.add(
+          rank,
+          story,
+          this.filesOf(mcUuid),
+          guests.map((guest) => this.filesOf(guest.mcUuid)),
+        );
         return [rank];
       } catch {
         return [];
       }
     });
     return (await Promise.all(dressed)).flat();
+  }
+
+  private filesOf(mcUuid: string): OutfitFiles {
+    return {
+      outfit: this.archiveFile(playerOutfitFile(mcUuid)),
+      skin: this.archiveFile(playerSkinFile(mcUuid)),
+      cape: this.archiveFile(playerCapeFile(mcUuid)),
+    };
   }
 
   private onPlay(rank: number, caption: string | null) {

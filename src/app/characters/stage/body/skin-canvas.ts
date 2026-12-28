@@ -1,3 +1,4 @@
+import type { GuestColors } from '../../animation/story';
 import {
   FaceArea,
   faceAreas,
@@ -13,6 +14,10 @@ const OLD_SKIN_HEIGHT = 32;
 const OPAQUE = 128;
 /** Right behind the right arm: what a slim skin leaves empty. */
 const ONLY_CLASSIC: FaceArea = [54, 20, 2, 12];
+
+/** Among the faces of a box. */
+const FRONT = 4;
+const PUPIL = 0x241a2e;
 
 type Picture = HTMLImageElement | HTMLCanvasElement;
 
@@ -31,6 +36,29 @@ export function prepareSkin(picture: Picture): HTMLCanvasElement {
     copyMirrored(context, picture, rightLeg.skin, leftLeg.skin);
     dropSolidHat(context, head.layer);
   }
+  return context.canvas;
+}
+
+/** No detail, but a face that opens its eyes on the visitor. */
+export function drawPlainSkin({
+  skin,
+  hair,
+  clothes,
+}: GuestColors): HTMLCanvasElement {
+  const context = createContext(SKIN_SIZE, SKIN_SIZE);
+  const fill = (color: number, area: FaceArea) => {
+    context.fillStyle = `#${color.toString(16).padStart(6, '0')}`;
+    context.fillRect(...area);
+  };
+  const { head, ...limbs } = skinRegions('classic');
+  faceAreas(head.skin).forEach((area) => fill(hair, area));
+  for (const { skin: region } of Object.values(limbs)) {
+    faceAreas(region).forEach((area) => fill(clothes, area));
+  }
+  const [x, y, width, height] = faceAreas(head.skin)[FRONT];
+  fill(skin, [x, y + 2, width, height - 2]);
+  fill(PUPIL, [x + 1, y + 4, 1, 1]);
+  fill(PUPIL, [x + width - 2, y + 4, 1, 1]);
   return context.canvas;
 }
 
