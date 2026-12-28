@@ -24,6 +24,9 @@
   @if (detail()) {
     <p class="detail">{{ typeset(detail()) }}</p>
   }
+  @if (ties().length > 0) {
+    <app-tie-notes [ties]="ties()" />
+  }
   @if (ref.summary; as summary) {
     <p>{{ typeset(summary) }}</p>
   }

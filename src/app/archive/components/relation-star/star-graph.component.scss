@@ -1,0 +1,474 @@
+@use "src/app/archive/surfaces" as surfaces;
+
+// From this width, the wide star: see star-boxes.ts
+$wide: 720px;
+// From this width, longer names: see star-layout.ts
+$roomy: 1000px;
+
+:host {
+  display: block;
+  container-type: inline-size;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+
+  button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-height: 2.4rem;
+    padding: 0 0.9rem;
+    border: 1px solid var(--litopia-divider);
+    border-radius: 22px;
+    background-color: var(--litopia-card-soft);
+    color: var(--litopia-text);
+    font: inherit;
+    font-size: 0.9rem;
+    cursor: pointer;
+
+    &:hover {
+      border-color: var(--type);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--litopia-text);
+      outline-offset: 2px;
+    }
+
+    &[aria-pressed="true"] {
+      border-color: var(--type);
+      background-color: color-mix(in srgb, var(--type) 22%, transparent);
+      font-weight: 600;
+    }
+  }
+
+  span {
+    font-size: 0.8em;
+  }
+
+  select {
+    min-height: 2.4rem;
+    max-width: 100%;
+    padding: 0 0.7rem;
+    border: 1px solid var(--litopia-divider);
+    border-radius: 22px;
+    background-color: var(--litopia-card-soft);
+    color: var(--litopia-text);
+    font: inherit;
+    font-size: 0.9rem;
+    cursor: pointer;
+
+    &:hover {
+      border-color: var(--litopia-outline);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--litopia-text);
+      outline-offset: 2px;
+    }
+
+    &.chosen {
+      border-color: var(--litopia-primary);
+      font-weight: 600;
+    }
+  }
+
+  p {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0 0 0 0.25rem;
+    color: var(--litopia-text-soft);
+    font-size: 0.85rem;
+
+    &::before {
+      content: "";
+      width: 1.6rem;
+      border-top: 2px dashed currentColor;
+    }
+
+    &[data-confidence="approx"]::before {
+      border-top: 3px dotted currentColor;
+    }
+  }
+}
+
+// Its height is known before anything is loaded
+.star {
+  position: relative;
+  max-width: var(--narrow-width);
+  height: var(--narrow-height);
+  margin: 0 auto;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--litopia-primary) 12%, transparent),
+    transparent
+  );
+}
+
+.lines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.wide {
+  display: none;
+}
+
+path {
+  stroke-width: 2.5;
+  vector-effect: non-scaling-stroke;
+  // A line follows its head. Where `d` cannot move, it jumps to its place
+  transition:
+    opacity var(--motion-fast),
+    d var(--motion-base) var(--motion-ease);
+
+  &[data-confidence="probable"] {
+    stroke-dasharray: 9 5;
+  }
+
+  &[data-confidence="approx"] {
+    stroke-dasharray: 0 6;
+    stroke-linecap: round;
+  }
+
+  &.active {
+    stroke-width: 4;
+  }
+
+  &.faded {
+    opacity: 0.14;
+  }
+
+  @each $type in amour, famille, ami, coequipier, rival, ennemi {
+    &[data-type="#{$type}"] {
+      stroke: var(--litopia-tie-#{$type});
+    }
+  }
+}
+
+.centre {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  line-height: 20px;
+
+  app-player-head {
+    box-sizing: border-box;
+    width: 64px;
+    height: 64px;
+    padding: 5px;
+    border: 3px solid var(--litopia-primary);
+    border-radius: surfaces.$radius;
+    background-color: var(--litopia-card-soft);
+    // The side of a block
+    box-shadow: 0 4px 0
+      color-mix(in srgb, var(--litopia-primary) 55%, var(--litopia-background));
+  }
+
+  strong {
+    box-sizing: border-box;
+    max-width: 96px;
+    margin-top: 6px;
+    padding: 0 2px;
+    overflow: hidden;
+    border-radius: 6px;
+    background-color: var(--litopia-card);
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+li {
+  position: absolute;
+  top: var(--narrow-y);
+  left: var(--narrow-x);
+  // Not a transform: the entrance moves this one
+  translate: -50% -50%;
+  // On a narrow star, the filter gives other places. Slower than an eye that follows someone
+  transition:
+    top var(--motion-base) var(--motion-ease),
+    left var(--motion-base) var(--motion-ease);
+
+  &.left-out {
+    display: none;
+  }
+
+  &.faded:not(.active) a {
+    opacity: 0.25;
+  }
+
+  &:hover,
+  &.active {
+    z-index: 1;
+  }
+}
+
+a {
+  color: var(--litopia-text);
+  text-decoration: none;
+}
+
+li a {
+  display: block;
+  position: relative;
+  transition: opacity var(--motion-fast);
+
+  &:focus-visible {
+    outline: none;
+
+    .head {
+      outline: 2px solid var(--litopia-text);
+      outline-offset: 2px;
+    }
+  }
+
+  // The space between the head and its name, and a finger that is not precise
+  &::before {
+    content: "";
+    position: absolute;
+    inset: -4px;
+  }
+}
+
+.head {
+  display: block;
+  box-sizing: border-box;
+  position: relative;
+  width: var(--narrow-size);
+  height: var(--narrow-size);
+  padding: 3px;
+  border: 2px solid var(--type);
+  border-radius: 8px;
+  background-color: var(--litopia-card-soft);
+  transition: transform var(--motion-fast) var(--motion-ease);
+
+  app-player-head {
+    width: 100%;
+    height: 100%;
+  }
+}
+
+li:hover .head,
+li.active .head {
+  transform: scale(1.12);
+}
+
+// Astride the corners, on the side of the line: they leave the face visible. The name is on the other side
+.icons {
+  display: flex;
+  justify-content: space-between;
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  min-width: calc(100% + 24px);
+  transform: translateX(-50%);
+
+  app-tie-icon {
+    box-sizing: border-box;
+    flex: none;
+    width: 21px;
+    height: 21px;
+    padding: 4px;
+    border: 2px solid;
+    border-radius: 50%;
+    background-color: var(--litopia-card);
+
+    &:only-child {
+      margin-left: auto;
+    }
+  }
+}
+
+.name {
+  position: absolute;
+  top: calc(100% + 1px);
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: var(--narrow-label);
+  overflow: hidden;
+  // Over a line that passes behind it
+  text-shadow:
+    0 0 3px var(--litopia-card),
+    0 0 3px var(--litopia-card),
+    0 0 3px var(--litopia-card),
+    0 0 5px var(--litopia-card);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 19px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@mixin label-above {
+  .name {
+    top: auto;
+    bottom: calc(100% + 1px);
+  }
+
+  .icons {
+    top: auto;
+    bottom: -12px;
+  }
+}
+
+.others {
+  @include surfaces.pill-button;
+
+  display: flex;
+  margin: 0.25rem auto 0;
+}
+
+// Its place is under the star, and it stays in the window while the star is taller than it
+.touched {
+  position: sticky;
+  bottom: calc(var(--bottom-nav-height) + 0.75rem);
+  z-index: 2;
+
+  > div {
+    @include surfaces.soft-card;
+
+    display: grid;
+    gap: 0.5rem;
+    box-sizing: border-box;
+    position: relative;
+    max-width: 30rem;
+    max-height: 50vh;
+    margin: 0.75rem auto 0;
+    padding: 0.75rem 1rem 1rem;
+    overflow-y: auto;
+    box-shadow: surfaces.$floating-shadow;
+  }
+
+  p {
+    margin: 0;
+    padding-right: 2.5rem;
+    font-size: 1.05rem;
+    font-weight: 600;
+  }
+
+  a {
+    @include surfaces.pill-button;
+
+    justify-self: start;
+  }
+
+  button {
+    display: grid;
+    place-items: center;
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+
+    &:focus-visible {
+      outline: 2px solid var(--litopia-text);
+      outline-offset: -4px;
+    }
+  }
+}
+
+.caption {
+  margin: 0.75rem 0 0;
+  color: var(--litopia-text-soft);
+  font-size: 0.85rem;
+  line-height: 1.5;
+  text-align: center;
+}
+
+@container (width < #{$wide}) {
+  .narrow-above {
+    @include label-above;
+  }
+}
+
+@container (width >= #{$wide}) {
+  .star {
+    max-width: var(--wide-width);
+    height: var(--wide-height);
+  }
+
+  .wide {
+    display: block;
+  }
+
+  .narrow,
+  .others {
+    display: none;
+  }
+
+  li,
+  li.left-out {
+    display: block;
+    top: var(--wide-y);
+    left: var(--wide-x);
+  }
+
+  .head {
+    width: var(--wide-size);
+    height: var(--wide-size);
+  }
+
+  .name {
+    max-width: var(--wide-label);
+  }
+
+  li:hover .name,
+  li.active .name {
+    max-width: none;
+  }
+
+  .centre strong {
+    max-width: 126px;
+    font-size: 0.95rem;
+  }
+
+  .wide-above {
+    @include label-above;
+  }
+}
+
+@container (width >= #{$roomy}) {
+  .name {
+    max-width: var(--roomy-label);
+  }
+}
+
+// Without JavaScript, the legend only explains the colours, and the list under the star has the others
+@media (scripting: none) {
+  .legend button {
+    border-color: transparent;
+    background: none;
+    pointer-events: none;
+  }
+
+  .legend select,
+  .others {
+    display: none;
+  }
+}

@@ -5,7 +5,8 @@
 //
 // Each thing moves once, or when the visitor acts on it. Only transform and opacity move, so that a
 // modest phone can follow. One exception: the pictures of the fan (picture-fan) change their width. They
-// are seven at most, and only on a large screen.
+// are seven at most, and only on a large screen. Another one: on a phone, the eight heads of a star of
+// relations slide to their new places when the visitor filters them (relation-star).
 
 @mixin tokens {
   // Under the mouse

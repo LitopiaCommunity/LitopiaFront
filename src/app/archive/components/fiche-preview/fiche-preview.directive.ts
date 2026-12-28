@@ -6,6 +6,7 @@ import {
   input,
 } from '@angular/core';
 import { FicheRef } from '../../../apis/archive-api';
+import { Tie } from '../relation-star/relations';
 import { FichePreviewService } from './fiche-preview.service';
 
 /**
@@ -26,6 +27,8 @@ import { FichePreviewService } from './fiche-preview.service';
 export class FichePreviewDirective {
   /** Null: no preview for this link. */
   readonly appFichePreview = input.required<FicheRef | null>();
+  /** What links this player to the one of the page. */
+  readonly previewTies = input<readonly Tie[]>([]);
 
   protected readonly previews = inject(FichePreviewService);
   private readonly link =
@@ -51,7 +54,8 @@ export class FichePreviewDirective {
   private openSoon(pointer?: MouseEvent) {
     const fiche = this.appFichePreview();
     if (fiche) {
-      this.previews.openSoon(this.link, fiche, pointer);
+      const ties = this.previewTies();
+      this.previews.openSoon(this.link, { fiche, ties }, pointer);
     }
   }
 }

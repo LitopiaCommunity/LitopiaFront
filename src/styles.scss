@@ -165,6 +165,12 @@ $light-mode: (
   link-group: #7a5200,
   link-place: #2b6a1e,
   link-event: #6a3fa3,
+  tie-amour: #d0409a,
+  tie-famille: #6a4bc8,
+  tie-ami: #3a8a3a,
+  tie-coequipier: #2478c4,
+  tie-rival: #b57a00,
+  tie-ennemi: #b3202c,
   card-soft: #edf5ed,
   card-shadow: 0 4px 16px rgb(24 30 36 / 8%),
   gold: #7a5200,
@@ -222,6 +228,12 @@ $dark-mode: (
   link-group: #e8b04a,
   link-place: #7fd36a,
   link-event: #c4a5ff,
+  tie-amour: #d6529a,
+  tie-famille: #9a72e8,
+  tie-ami: #3f9f52,
+  tie-coequipier: #3d8fe0,
+  tie-rival: #c48a10,
+  tie-ennemi: #dc4c42,
   card-soft: #252e38,
   card-shadow: 0 8px 24px rgb(0 0 0 / 25%),
   gold: #f0b44c,
@@ -259,6 +271,13 @@ $dark-mode: (
   --litopia-link-group: #{map.get($mode, link-group)};
   --litopia-link-place: #{map.get($mode, link-place)};
   --litopia-link-event: #{map.get($mode, link-event)};
+  // The types of links between two players. They also differ by their icons
+  --litopia-tie-amour: #{map.get($mode, tie-amour)};
+  --litopia-tie-famille: #{map.get($mode, tie-famille)};
+  --litopia-tie-ami: #{map.get($mode, tie-ami)};
+  --litopia-tie-coequipier: #{map.get($mode, tie-coequipier)};
+  --litopia-tie-rival: #{map.get($mode, tie-rival)};
+  --litopia-tie-ennemi: #{map.get($mode, tie-ennemi)};
   // The pages of the archive: see also src/app/archive/_surfaces.scss
   --litopia-card-soft: #{map.get($mode, card-soft)};
   --litopia-card-shadow: #{map.get($mode, card-shadow)};
