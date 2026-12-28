@@ -42,6 +42,18 @@ describe('les mondes à télécharger', () => {
     expect(addresses()).toEqual(online);
   });
 
+  it('mènent à l’Atlas de ceux qui ont une carte', () => {
+    request().flush(LISTS.worlds);
+    fixture.detectChanges();
+
+    const atlases = [...page.querySelectorAll('.atlas')].map((link) =>
+      link.getAttribute('href'),
+    );
+    expect(atlases).toContain('/carte/s4');
+    expect(atlases).toContain('/carte/crea-2019-2021');
+    expect(atlases).not.toContain('/carte/litorona');
+  });
+
   it('disent une seule fois lesquels sont perdus', () => {
     request().flush(LISTS.worlds);
     fixture.detectChanges();
