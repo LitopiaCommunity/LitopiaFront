@@ -94,14 +94,48 @@ describe('Le phare de Lechatonsouscoke', () => {
   });
 
   it('prend le temps de chercher, jusque sous son pied', () => {
-    expect(
-      beatOf('under-his-foot').end - beatOf('not-there').start,
-    ).toBeGreaterThan(1.8);
+    expect(beatOf('wobbles').end - beatOf('not-there').start).toBeGreaterThan(
+      1.8,
+    );
     const { rightLeg, leftLeg, head } = poseOn(
       beatOf('under-his-foot').holdsFrom,
     );
     expect(rightLeg[0]).toBeLessThan(leftLeg[0] - 0.7);
     expect(head[0]).toBeGreaterThan(0.2);
+  });
+
+  it('vacille sur un pied, sans rester figé', () => {
+    const leans = posesIn('wobbles').map(({ lean }) => lean);
+    expect(Math.max(...leans) - Math.min(...leans)).toBeGreaterThan(0.2);
+    const { holdsFrom, end } = beatOf('under-his-foot');
+    expect(end - holdsFrom).toBeLessThan(0.4);
+  });
+
+  it('a le temps d’avoir la tête qui tourne : trois balancements, de moins en moins amples', () => {
+    expect(movingIn('dizzy')).toBeGreaterThan(0.75);
+    const leans = posesIn('dizzy').map(({ lean }) => lean);
+    const tops = leans.filter(
+      (lean, image) =>
+        Math.abs(lean) > 0.03 &&
+        (lean - leans[image - 1]) * (leans[image + 1] - lean) < 0,
+    );
+    expect(tops.map(Math.sign)).toEqual([1, -1, 1]);
+    expect(Math.abs(tops[2])).toBeLessThan(Math.abs(tops[1]) * 0.7);
+  });
+
+  it('s’écrase sur la lumière, sans s’y attarder', () => {
+    const { holdsFrom, end } = beatOf('second-leap');
+    expect(poseOn(holdsFrom).y).toBeCloseTo(0);
+    expect(end - holdsFrom).toBeLessThanOrEqual(0.12);
+  });
+
+  it('relève le menton d’un coup sec, à la fin', () => {
+    const [first, ...others] = posesIn('proud-again').map(
+      ({ head }) => head[0],
+    );
+    expect(others[2] - first).toBeLessThan(-0.1);
+    const { start, end } = beatOf('proud-again');
+    expect(end - start).toBeLessThan(0.6);
   });
 
   it('laisse un silence avant de lever les yeux', () => {

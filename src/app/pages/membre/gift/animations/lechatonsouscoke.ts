@@ -65,7 +65,8 @@ const SECOND_LEAP = 1.88;
 const SWAYED = 3.16;
 const LEFT_SEEN = 3.22;
 const RIGHT_SEEN = 3.29;
-const UNDER_SEEN = 3.34;
+const UNDER_SEEN = 3.33;
+const WOBBLED = 3.36;
 const AT_A_LOSS = 3.38;
 const LOOKS_UP = 3.46;
 const FOUND = 3.62;
@@ -308,6 +309,14 @@ const LOOKING_UNDER: DrawnPose = {
   leftLeg: [0, 0.06],
   head: [0.3, -0.1, -0.15],
 };
+/** On one leg, he looks on each side of his foot, and nearly falls. */
+const wobbling = (side: number): DrawnPose => ({
+  ...LOOKING_UNDER,
+  lean: -0.06 + side * 0.13,
+  rightArm: [0.3, -1.1 - side * 0.45],
+  leftArm: [0.1, 1.2 - side * 0.45],
+  head: [0.3, -0.1 + side * 0.4, -0.15 - side * 0.1],
+});
 /** Nothing left to look at, but the visitor. */
 const SHRUGGING: DrawnPose = {
   ...GIDDY,
@@ -414,7 +423,7 @@ const TIMING: StoryTiming = {
     { name: 'lights-up', until: SPOTTED - 0.07, lasts: 0.45 },
     { name: 'spots-it', until: SPOTTED, lasts: 0.14, hold: 0.42 },
     { name: 'crouches', until: CROUCHED, lasts: 0.42 },
-    { name: 'one-step', until: FIRST_STEP, lasts: 0.34, hold: 0.12 },
+    { name: 'one-step', until: FIRST_STEP, lasts: 0.34, hold: 0.22 },
     { name: 'two-steps', until: TEASES, lasts: 0.34, hold: 0.1 },
     { name: 'comes-near', until: TEMPTS, lasts: 0.18, hold: 0.25 },
     { name: 'goes-away', until: WIGGLES_FROM, lasts: 0.18, hold: 0.12 },
@@ -425,20 +434,21 @@ const TIMING: StoryTiming = {
     { name: 'nothing', until: PEEKED, lasts: 0.3, hold: 0.32 },
     { name: 'behind-him', until: BEHIND, lasts: 0.16, hold: 0.18 },
     { name: 'gathers-again', until: SECOND_LEAP, lasts: 0.2, hold: 0.09 },
-    { name: 'second-leap', until: SECOND_MISS, lasts: 0.3 },
+    { name: 'second-leap', until: SECOND_MISS, lasts: 0.3, hold: 0.1 },
     { name: 'missed-again', until: CHASE, lasts: 0.16 },
     { name: 'chase', until: TIRED, lasts: 0.85 },
     { name: 'tires', until: DIZZY, lasts: 0.55 },
     { name: 'on-his-head', until: ON_HEAD, lasts: 0.18 },
-    { name: 'dizzy', until: SWAYED, lasts: 0.54 },
+    { name: 'dizzy', until: SWAYED, lasts: 0.95 },
     { name: 'not-there', until: LEFT_SEEN, lasts: 0.28, hold: 0.36 },
     { name: 'nor-there', until: RIGHT_SEEN, lasts: 0.36, hold: 0.25 },
-    { name: 'under-his-foot', until: UNDER_SEEN, lasts: 0.3, hold: 0.45 },
+    { name: 'under-his-foot', until: UNDER_SEEN, lasts: 0.3, hold: 0.25 },
+    { name: 'wobbles', until: WOBBLED, lasts: 0.36 },
     { name: 'silence', until: AT_A_LOSS, lasts: 0.2, hold: 0.35 },
     { name: 'looks-up', until: LOOKS_UP, lasts: 0.22, hold: 0.18 },
     { name: 'pats-it', until: FOUND, lasts: 0.55, hold: 0.3 },
     { name: 'as-if-nothing', until: DIGNIFIED, lasts: 0.28 },
-    { name: 'proud-again', until: PROUD_AGAIN, lasts: 0.28, hold: 0.5 },
+    { name: 'proud-again', until: PROUD_AGAIN, lasts: 0.16, hold: 0.35 },
     { name: 'leaves', until: SECONDS, lasts: 0.35 },
   ],
 };
@@ -511,7 +521,7 @@ function beamAt(
 export const STORY: CharacterStory = {
   aura: 'glint',
   animation: {
-    caption: '« Suivez le phare ! », juin\u00a02023',
+    caption: '«\u00a0Suivez le phare\u00a0!\u00a0», juin\u00a02023',
     seconds: SECONDS,
     zoom: 1,
     timing: TIMING,
@@ -570,12 +580,15 @@ export const STORY: CharacterStory = {
       ...Array.from({ length: CHASE_STEPS }, chase),
       // Where has it gone?
       { at: ON_HEAD, pose: BRAKING, ease: 'snap' },
-      { at: 3.04, pose: swaying(1) },
-      { at: 3.1, pose: swaying(-1) },
+      { at: 3.03, pose: swaying(1) },
+      { at: 3.08, pose: swaying(-1) },
+      { at: 3.125, pose: swaying(0.5) },
       { at: SWAYED, pose: GIDDY },
       { at: LEFT_SEEN, pose: searching(-1) },
       { at: RIGHT_SEEN, pose: searching(1) },
       { at: UNDER_SEEN, pose: LOOKING_UNDER },
+      { at: 3.345, pose: wobbling(1) },
+      { at: WOBBLED, pose: wobbling(-1) },
       { at: AT_A_LOSS, pose: SHRUGGING },
       { at: LOOKS_UP, pose: GLANCING_UP },
       // His paw finds what his eyes were looking for
@@ -586,7 +599,7 @@ export const STORY: CharacterStory = {
       { at: FOUND, pose: PATTING, ease: 'drop' },
       { at: 3.69, pose: { ...AS_IF_NOTHING, y: 3 }, ease: 'snap' },
       { at: DIGNIFIED, pose: AS_IF_NOTHING, ease: 'drop' },
-      { at: PROUD_AGAIN, pose: PROUDER },
+      { at: PROUD_AGAIN, pose: PROUDER, ease: 'snap' },
       { at: SECONDS, pose: PROUDER },
     ],
     props: [
