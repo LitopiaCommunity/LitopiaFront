@@ -14,10 +14,12 @@ import {
   distinctUntilChanged,
   map,
   of,
+  startWith,
+  Subject,
   switchMap,
   tap,
 } from 'rxjs';
-import { FicheRef, Media, PlayerPage } from '../../apis/archive-api';
+import { FicheRef, Media } from '../../apis/archive-api';
 import { foundView, injectFichePage } from '../../archive/archive-page';
 import { AnecdoteCardComponent } from '../../archive/components/anecdote-card/anecdote-card.component';
 import { anecdotesOf } from '../../archive/components/anecdote-card/anecdotes';
@@ -34,6 +36,8 @@ import {
 } from '../../archive/components/infobox/infobox.component';
 import { LevelSwitchComponent } from '../../archive/components/level-switch/level-switch.component';
 import { MomentListComponent } from '../../archive/components/moment-list/moment-list.component';
+import { RelationStarComponent } from '../../archive/components/relation-star/relation-star.component';
+import { relationsOf } from '../../archive/components/relation-star/relations';
 import { RichTextComponent } from '../../archive/components/rich-text/rich-text.component';
 import { figure } from '../../archive/components/infobox/figure';
 import { siteDate } from '../../archive/dates';
@@ -54,14 +58,14 @@ import { roleLabel } from '../../utils/user-default';
 import { BuildingsComponent } from './buildings/buildings.component';
 import { picturedPlaces } from './buildings/pictured-places';
 import { CandidatureComponent } from './candidature/candidature.component';
-import { circleOf } from './circle';
-import { CircleComponent } from './circle/circle.component';
 import { greatMoments } from '../../archive/great-moments';
 import { GroupsComponent } from './groups/groups.component';
 import { HeadlineComponent } from './headline/headline.component';
+import { HighlightsComponent } from './highlights/highlights.component';
 import { MemberBannerComponent } from './member-banner/member-banner.component';
 import {
   candidatureSentence,
+  MemberPage,
   MemberView,
   MemberViewService,
 } from './member-view.service';
@@ -91,7 +95,6 @@ const WELL_KNOWN_FROM = 3;
     AnecdoteCardComponent,
     BuildingsComponent,
     CandidatureComponent,
-    CircleComponent,
     CitedInComponent,
     EventListComponent,
     FicheFallbackComponent,
@@ -100,10 +103,12 @@ const WELL_KNOWN_FROM = 3;
     GalleryComponent,
     GroupsComponent,
     HeadlineComponent,
+    HighlightsComponent,
     InfoboxComponent,
     LevelSwitchComponent,
     MemberBannerComponent,
     MomentListComponent,
+    RelationStarComponent,
     RichTextComponent,
     SeasonChartComponent,
     SeasonsComponent,
@@ -168,7 +173,7 @@ export class MembreComponent {
   /** What the template shows, once the view has arrived. */
   readonly fiche = computed(() => {
     const view = this.view();
-    return view && { ...view, ...ficheOf(view.page) };
+    return view && { ...view, ...ficheOf(view) };
   });
 
   /** At most one: a list, so that the page of another player is a new one. */
@@ -204,7 +209,50 @@ export class MembreComponent {
     return fiche?.firstLevel === this.level() ? fiche.maxEvents : Infinity;
   });
 
+  private readonly wantedEvents = new Subject<string>();
+  /** Of a player who has hundreds of events: all of them, once the visitor wants to read them. */
+  private readonly allEvents = toSignal(
+    this.wantedEvents.pipe(
+      switchMap((slug) =>
+        this.members.loadEvents(slug).pipe(
+          map((events) => ({ slug, events })),
+          catchError(() => of(null)),
+          startWith({ slug, events: null }),
+        ),
+      ),
+    ),
+    { initialValue: null },
+  );
+  /** The chronology, as far as the page has it. */
+  readonly chronology = computed(() => {
+    const fiche = this.fiche();
+    const all = this.allEvents();
+    const isWanted = !!all && all.slug === fiche?.player.id;
+    return isWanted && all.events
+      ? { events: all.events, missing: 0, isLoading: false }
+      : {
+          events: fiche?.timeline ?? [],
+          missing: fiche?.missingEvents ?? 0,
+          isLoading: isWanted,
+        };
+  });
+
   protected readonly formatNumber = formatNumber;
+
+  protected loadMissingEvents() {
+    const { missing, isLoading } = this.chronology();
+    const slug = this.fiche()?.player.id;
+    if (slug && missing > 0 && !isLoading) {
+      this.wantedEvents.next(slug);
+    }
+  }
+
+  protected chooseLevel(level: Level) {
+    this.level.set(level);
+    if (level === 'tout') {
+      this.loadMissingEvents();
+    }
+  }
 
   /** In the timeline, that then only keeps them. */
   protected showEssentials() {
@@ -223,16 +271,16 @@ function canLearnMore(
   return isProfileDown || (logged && !!profile && isWaiting(profile.role));
 }
 
-function ficheOf(page: PlayerPage) {
-  const { player, events } = page;
+function ficheOf({ page, timeline: events }: MemberView) {
+  const { player, events: traces } = page;
   const refs = refTable(page.refs);
-  const seasons = playedSeasonRows(player, refs, events);
+  const seasons = playedSeasonRows(player, refs, traces);
   const moments = greatMoments(events);
   const opening = timelineOpening(events, moments);
   // A name alone is not worth a section: the infobox gives it
   const hasChart = hasSeasonChart(seasons);
   const hasSeasonSection = hasChart || seasons.some(hasDetails);
-  const levelCounts = levelCountsOf(events);
+  const levelCounts = levelCountsOf(traces);
   const essentialCount = countAt('essentiel', levelCounts);
   const places = {
     built: refsOf(page.built, refs),
@@ -257,24 +305,27 @@ function ficheOf(page: PlayerPage) {
     seasons,
     hasSeasonSection,
     hasSeasonChart: hasChart,
-    record: recordYear(events),
+    record: recordYear(traces),
     lonelySeasons: hasSeasonSection ? [] : seasons.map(({ season }) => season),
     mainSeason: mainSeason(seasons),
-    tenure: tenureOf(player, events),
+    tenure: tenureOf(player, traces),
     essentialCount,
     figures: playerFigures(page, {
-      essentials: essentialCount,
+      highlights: page.highlights.eventIds.length,
       seasons: hasSeasonSection ? seasons.length : 0,
       hours: totalHours(seasons),
       images: gallery.length > 0 ? page.mediaCount : 0,
       hasTimeline: opening.timeline.length > 0,
     }),
-    isWellKnown: events.length >= WELL_KNOWN_FROM,
+    isWellKnown: traces.length >= WELL_KNOWN_FROM,
     moments,
     anecdotes: anecdotesOf(events, moments),
     ...opening,
+    missingEvents: traces.length - events.length,
+    highlightCount: page.highlights.eventIds.length,
+    allHighlightCount: page.highlights.total,
     levelCounts,
-    circle: circleOf(player.links, refs),
+    relations: relationsOf(page, refs),
     places,
     hasPlaces: page.built.length + page.lived.length + page.creative.length > 0,
     groups: playerGroups(page.groups, player.memberships, refs),
@@ -286,9 +337,9 @@ function ficheOf(page: PlayerPage) {
 
 /** His numbers, without the zeros. */
 function playerFigures(
-  { events, built, lived, groups }: PlayerPage,
+  { events, built, lived, groups }: MemberPage,
   known: {
-    essentials: number;
+    highlights: number;
     seasons: number;
     hours: number;
     images: number;
@@ -303,7 +354,7 @@ function playerFigures(
       known.hasTimeline ? 'chronologie' : 'moments',
     ),
     figure(known.seasons, 'saison', 'saisons', 'saisons'),
-    figure(known.essentials, 'temps fort', 'temps forts', 'moments'),
+    figure(known.highlights, 'temps fort', 'temps forts', 'moments'),
     figure(built.length + lived.length, 'lieu', 'lieux', 'constructions'),
     figure(groups.length, 'groupe', 'groupes', 'groupes'),
     figure(known.images, 'image', 'images', 'galerie'),
@@ -312,7 +363,7 @@ function playerFigures(
 }
 
 function playerFacts(
-  { player, mcName }: PlayerPage,
+  { player, mcName }: MemberPage,
   profile: SiteProfile | null,
   seasons: readonly FicheRef[],
 ): Fact[] {

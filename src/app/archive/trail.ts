@@ -75,7 +75,7 @@ export function groupTrail({ group }: GroupPage): Trail {
   return [GROUPS, { name: group.name, path: fichePath('group', group.id) }];
 }
 
-export function playerTrail({ player }: PlayerPage): Trail {
+export function playerTrail({ player }: Pick<PlayerPage, 'player'>): Trail {
   return [MEMBERS, { name: player.name, path: fichePath('player', player.id) }];
 }
 

@@ -1,12 +1,8 @@
-import {
-  DatePrecision,
-  EventCard,
-  Player,
-  SeasonId,
-} from '../../apis/archive-api';
+import { DatePrecision, Player, SeasonId } from '../../apis/archive-api';
 import { formatDate } from '../../archive/dates';
 import { theWorld } from '../../archive/labels';
 import { SEASON_COLORS } from '../../archive/season-colors';
+import { EventTrace } from './member-view.service';
 
 const YEAR = 365.25 * 24 * 60 * 60 * 1000;
 const SEASONS = Object.keys(SEASON_COLORS) as SeasonId[];
@@ -41,7 +37,7 @@ interface Trace {
 /** Null when no date is known. */
 export function tenureOf(
   player: Pick<Player, 'seasons' | 'playedSeasons'>,
-  events: readonly EventCard[],
+  events: readonly EventTrace[],
 ): Tenure | null {
   const traces = tracesOf(player, events);
   if (traces.length === 0) {
@@ -61,7 +57,7 @@ export function tenureOf(
 
 /** The year with the most events. Null when there is nothing to compare. */
 export function recordYear(
-  events: readonly EventCard[],
+  events: readonly EventTrace[],
 ): { year: number; count: number } | null {
   const counts = new Map<number, number>();
   for (const { date } of events) {
@@ -133,7 +129,7 @@ function sinceLabel({ date, precision }: Trace): string {
 /** In order. An event without a date of its own only has the one of its season: it tells nothing. */
 function tracesOf(
   { playedSeasons }: Pick<Player, 'playedSeasons'>,
-  events: readonly EventCard[],
+  events: readonly EventTrace[],
 ): Trace[] {
   const ofEvents = events
     .filter(({ datePrecision }) => datePrecision !== 'season')
@@ -154,7 +150,7 @@ function yearsOf(
   first: number,
   last: number,
   traces: readonly Trace[],
-  events: readonly EventCard[],
+  events: readonly EventTrace[],
 ): TenureYear[] {
   return Array.from({ length: last - first + 1 }, (_, index) => {
     const year = first + index;

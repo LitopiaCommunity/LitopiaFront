@@ -104,7 +104,7 @@ describe('la fiche d’un joueur', () => {
       'Ses saisons',
       'Temps forts',
       'Chronologie',
-      'Son cercle',
+      'Ses relations',
       'Groupes',
       'Constructions',
       'Galerie',
@@ -114,7 +114,7 @@ describe('la fiche d’un joueur', () => {
     expect(texts(page, 'app-member-headline li')).toEqual([
       '100 événements',
       '7 saisons',
-      '7 temps forts',
+      '21 temps forts',
       '34 lieux',
       '6 groupes',
       '326 images',
@@ -145,7 +145,7 @@ describe('la fiche d’un joueur', () => {
       'Candidature acceptée le 25 août 2020, pour la saison 4',
     ]);
     expect(page.querySelectorAll('app-moment-list li').length).toBe(4);
-    expect(page.querySelectorAll('app-member-circle li').length).toBe(8);
+    expect(page.querySelectorAll('#cercle .star li').length).toBe(7);
     expect(page.querySelector('.skin')).not.toBeNull();
     // Unknown, whatever LitopiaBack says
     expect(page.textContent).not.toContain('2012');
@@ -171,6 +171,92 @@ describe('la fiche d’un joueur', () => {
       .click();
     harness.detectChanges();
     expect(shown()).toBe(important.length);
+  });
+
+  describe('avec des centaines d’événements', () => {
+    // Of the third level: neither important nor essential
+    const minor = PLAYERS.rich.events.find(({ level }) => level === 3)!;
+    const view = {
+      ...PLAYERS.rich,
+      events: [
+        ...PLAYERS.rich.events,
+        ...Array.from({ length: 100 }, (_, index) => ({
+          ...minor,
+          id: `petit-${index}`,
+          summary: null,
+        })),
+      ],
+    };
+    const count = view.events.length;
+    const listed = (page: HTMLElement) =>
+      page.querySelectorAll('app-event-list li').length;
+    const openList = (harness: RouterTestingHarness) => {
+      const list = harness.routeNativeElement!.querySelector<HTMLElement>(
+        'app-event-list details',
+      )!;
+      list.setAttribute('open', '');
+      list.dispatchEvent(new Event('toggle'));
+      harness.detectChanges();
+    };
+
+    it('ne met que les principaux dans la page, sans mentir sur leur nombre', async () => {
+      const { page } = await render('dreidro', view, null);
+      expect(listed(page)).toBeLessThan(count - 99);
+      expect(texts(page, 'app-member-headline li')[0]).toBe(
+        `${count} événements`,
+      );
+      expect(texts(page, 'app-event-list summary')).toEqual([
+        `Voir les ${count - page.querySelectorAll('.timeline li').length} autres événements`,
+      ]);
+      expect(
+        page.querySelector('app-event-list .missing a')!.getAttribute('href'),
+      ).toBe('/chroniques/recit?niveau=tout');
+    });
+
+    it('va chercher les autres quand la liste s’ouvre', async () => {
+      const { harness, page } = await render('dreidro', view, null);
+      openList(harness);
+      expect(texts(page, 'app-event-list .missing')).toEqual([
+        'Chargement des autres événements…',
+      ]);
+
+      answer('/pages/players/', view);
+      harness.detectChanges();
+      expect(listed(page)).toBe(count);
+      expect(page.querySelector('app-event-list .missing')).toBeNull();
+    });
+
+    it('va les chercher aussi pour « Tout »', async () => {
+      const { harness, page } = await render('dreidro', view, null);
+      page
+        .querySelector<HTMLButtonElement>('app-level-switch button:last-child')!
+        .click();
+      answer('/pages/players/', view);
+      harness.detectChanges();
+      expect(page.querySelectorAll('.timeline li').length).toBe(count);
+    });
+
+    it('mène aux chroniques quand l’archive ne répond pas', async () => {
+      const { harness, page } = await render('dreidro', view, null);
+      openList(harness);
+      answer('/pages/players/', DOWN);
+      harness.detectChanges();
+      expect(texts(page, 'app-event-list .missing')[0]).toMatch(
+        /^\d+ autres événements à lire dans les chroniques\s?\.$/,
+      );
+    });
+  });
+
+  it('dit combien de moments des saisons il a vécus', async () => {
+    const highlights = { eventIds: ['c011', 'c012'], total: 84 };
+    const { page } = await render(
+      'dreidro',
+      { ...PLAYERS.rich, highlights },
+      null,
+    );
+    expect(texts(page, 'app-member-highlights p')).toEqual([
+      'Dreidro était là pour 2 des 84 moments que retiennent les fiches de saison.',
+    ]);
   });
 
   it('assainit la candidature, et met ses titres sous celui de la section', async () => {

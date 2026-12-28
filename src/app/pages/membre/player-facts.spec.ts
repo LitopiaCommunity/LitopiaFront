@@ -5,7 +5,6 @@ import {
   candidatureHtml,
   withoutContacts,
 } from './candidature/candidature-html';
-import { circleOf } from './circle';
 import { greatMoments } from '../../archive/great-moments';
 import { playerGroups } from './memberships';
 import {
@@ -209,15 +208,7 @@ describe('les grands moments d’un joueur', () => {
   });
 });
 
-describe('le cercle et les groupes', () => {
-  it('rangent les liens par type', () => {
-    const circle = circleOf(DREIDRO.links, REFS);
-    expect(circle.map(({ type, links }) => [type, links.length])).toEqual([
-      ['ami', 4],
-      ['coequipier', 4],
-    ]);
-  });
-
+describe('les groupes', () => {
   it('réunissent les saisons où le rôle était le même', () => {
     const groups = playerGroups(
       ['litodieux'],

@@ -1,9 +1,18 @@
-import { booleanAttribute, Component, computed, input } from '@angular/core';
+import {
+  afterNextRender,
+  booleanAttribute,
+  Component,
+  computed,
+  ElementRef,
+  input,
+  output,
+  viewChild,
+} from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { EventCard } from '../../../apis/archive-api';
 import { ficheDate, machineDate } from '../../dates';
-import { fichePath } from '../../fiche-path';
-import { typeset } from '../../french-text';
+import { fichePath, LIST_PATHS } from '../../fiche-path';
+import { counted, typeset } from '../../french-text';
 import { isShownAt, Level } from '../../level';
 import { eventRef, RefTable } from '../../refs';
 import { SEASON_COLORS } from '../../season-colors';
@@ -12,7 +21,8 @@ import { FichePreviewDirective } from '../fiche-preview/fiche-preview.directive'
 
 /**
  * Events along a vertical line, in the order given. Those beyond the chosen level, or beyond `max`, are
- * only named, in a closed list: every event of the view stays in the page.
+ * only named, in a closed list. All the events given are in the page; a view with too many of them gives the
+ * main ones, says how many are `missing`, and adds those when the visitor opens the list.
  */
 @Component({
   selector: 'app-event-list',
@@ -30,6 +40,21 @@ export class EventListComponent {
   /** The refs of the view, when the events come from several seasons: each one then names its own. */
   readonly seasons = input<RefTable>();
 
+  /** How many events the page has left out of the list. */
+  readonly missing = input(0);
+  /** They are on their way. */
+  readonly loading = input(false);
+  /** The visitor has opened the list of the others, and some are missing. */
+  readonly wantMissing = output<void>();
+
+  private readonly details =
+    viewChild<ElementRef<HTMLDetailsElement>>('details');
+
+  constructor() {
+    // The visitor may have opened it before the page was alive
+    afterNextRender(() => this.askMissing());
+  }
+
   readonly shown = computed(() =>
     this.events()
       .filter((event) => isShownAt(this.level(), event))
@@ -39,12 +64,20 @@ export class EventListComponent {
     this.events().filter((event) => !this.shown().includes(event)),
   );
   readonly othersTitle = computed(() => {
-    const count = this.others().length;
+    const count = this.others().length + this.missing();
     return count === 1
       ? 'Voir l’autre événement'
       : `Voir les ${count} autres événements`;
   });
 
+  protected askMissing() {
+    if (this.details()?.nativeElement.open && this.missing() > 0) {
+      this.wantMissing.emit();
+    }
+  }
+
+  protected readonly chronicles = LIST_PATHS.chronicles;
+  protected readonly counted = counted;
   protected readonly eventRef = eventRef;
   protected readonly colors = SEASON_COLORS;
   protected readonly ficheDate = ficheDate;
