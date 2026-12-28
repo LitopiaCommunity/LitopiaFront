@@ -45,7 +45,7 @@ select {
   color: #181e24;
 }
 
-@each $kind, $icon in (jalon: star, chronique: quill, archive: book) {
+@each $kind, $icon in (jalon: star, chronique: quill) {
   .#{$kind}::before {
     @include pixel.icon($icon);
 
