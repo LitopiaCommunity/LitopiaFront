@@ -1,9 +1,11 @@
 import { poseAt } from '../../../../characters/animation/keyframes';
 import { STORY } from './ialion';
+import { BURP_LETTERS } from './ialion-burp-props';
 import {
   STATUE,
   STATUE_HEAD,
   STATUE_JAW,
+  SWOLLEN_BELLY,
   TONGUE_LOOP,
   TONGUE_RING,
 } from './ialion-props';
@@ -22,9 +24,14 @@ const loop = moments.filter(
   (moment) => trackOf(TONGUE_LOOP).placeAt(moment) !== null,
 );
 
+const letters = BURP_LETTERS.map(trackOf);
+const burping = moments.filter((moment) =>
+  letters.every(({ placeAt }) => placeAt(moment) !== null),
+);
+
 describe('La statue d’Amogus d’ialion', () => {
   it('a l’air d’une simple statue tant qu’il ne lui tourne pas le dos', () => {
-    const before = moments.filter((moment) => moment > 0.3 && moment < 0.85);
+    const before = moments.filter((moment) => moment > 0.3 && moment < 0.7);
     expect(Math.max(...before.map(jawAt))).toBeCloseTo(0);
   });
 
@@ -33,16 +40,32 @@ describe('La statue d’Amogus d’ialion', () => {
     expect(jawAt(inside[inside.length - 1] + 0.08)).toBeGreaterThan(1.4);
   });
 
-  it('garde la bouche fermée, ou presque, tant qu’il est dedans', () => {
+  it('garde la bouche fermée, ou presque, tant qu’il est dedans et qu’elle ne rote pas', () => {
     const { x, z } = trackOf(STATUE).placeAt(inside[0])!;
-    const shut = inside.slice(4, -8);
-    expect(shut.length).toBeGreaterThan(45);
-    for (const moment of shut) {
+    const quiet = inside
+      .slice(4, -8)
+      .filter((one) => one < burping[0] - 0.2 || one > burping[0] + 0.45);
+    expect(quiet.length).toBeGreaterThan(45);
+    for (const moment of quiet) {
       const pose = poseAt(frames, moment);
       expect(jawAt(moment)).toBeLessThan(0.3);
       expect(Math.abs(pose.x - x)).toBeLessThan(8);
       expect(Math.abs(pose.z - z)).toBeLessThan(6);
     }
+  });
+
+  it('gonfle, rote, savoure, et ne le recrache qu’ensuite', () => {
+    const swollen = moments.filter(
+      (moment) => trackOf(SWOLLEN_BELLY).placeAt(moment) !== null,
+    );
+    const last = burping[burping.length - 1];
+    const spat = inside[inside.length - 1];
+    expect(swollen[0]).toBeGreaterThan(inside[0] + 0.3);
+    expect(Math.max(...swollen)).toBeLessThan(burping[0] + 0.1);
+    expect(jawAt(burping[0])).toBeGreaterThan(0.6);
+    expect(last - burping[0]).toBeGreaterThan(0.6);
+    expect(jawAt(last)).toBeLessThan(0.3);
+    expect(spat).toBeGreaterThan(last);
   });
 
   it('le tient par la taille, du bout de la langue', () => {
