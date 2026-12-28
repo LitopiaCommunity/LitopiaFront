@@ -128,6 +128,17 @@ details[open] > summary::before {
       }
     }
 
+    // The icon brings its own slot
+    &:has(app-place-icon) {
+      padding-bottom: 4px;
+      background: none;
+      box-shadow: none;
+
+      &:hover app-place-icon {
+        box-shadow: 0 0 0 2px var(--litopia-text);
+      }
+    }
+
     &[aria-pressed="false"] {
       app-place-icon,
       .line {
@@ -148,10 +159,10 @@ details[open] > summary::before {
     position: absolute;
     right: 2px;
     bottom: -4px;
-    // The outline of the letters is the ground: they are read over any icon, on both themes
-    --ground: var(--litopia-card);
+    // White and outlined, as in the game: they are read over any slot, on both themes
+    --ground: #1f1712;
 
-    color: var(--litopia-text);
+    color: #fefefe;
     text-shadow:
       2px 0 0 var(--ground),
       -2px 0 0 var(--ground),
@@ -228,6 +239,10 @@ details {
     button {
       height: 2.6rem;
       padding-bottom: 6px;
+
+      &:has(app-place-icon) {
+        padding-bottom: 2px;
+      }
     }
   }
 }
@@ -244,7 +259,7 @@ details {
     grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
 
     button {
-      grid-template-columns: 2.25rem minmax(0, 1fr) auto;
+      grid-template-columns: 40px minmax(0, 1fr) auto;
       justify-items: start;
       gap: 0.4rem;
       height: auto;
@@ -254,6 +269,12 @@ details {
       letter-spacing: -0.01em;
       line-height: 1.2;
       text-align: left;
+
+      &:has(app-place-icon) {
+        padding-bottom: 0;
+        background-color: var(--pixel-slot);
+        box-shadow: var(--pixel-sunk);
+      }
     }
 
     .count {

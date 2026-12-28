@@ -2,20 +2,24 @@ import { Component, computed, input } from '@angular/core';
 import { PlaceType } from '../../../apis/archive-api';
 import { ICON_SIDE, placeIconLayers } from './place-icons';
 
-/** The drawing of a type of place. Always beside its name: it says nothing to a screen reader. */
+/** The drawing of a type of place, in its slot. Always beside its name: it says nothing to a screen reader. */
 @Component({
   selector: 'app-place-icon',
   template: `<svg [attr.viewBox]="viewBox" aria-hidden="true">
     @for (layer of layers(); track layer.color) {
-      <path [attr.fill]="layer.color" [attr.d]="layer.path" />
+      <path
+        [attr.fill]="layer.color"
+        [attr.fill-opacity]="layer.opacity"
+        [attr.d]="layer.path"
+      />
     }
   </svg>`,
   styles: `
     :host {
       display: block;
       flex: none;
-      width: 2rem;
-      height: 2rem;
+      width: 40px;
+      height: 40px;
     }
 
     svg {
