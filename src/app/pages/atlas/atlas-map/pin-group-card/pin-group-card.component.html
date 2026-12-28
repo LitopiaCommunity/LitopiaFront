@@ -1,0 +1,54 @@
+<header>
+  <h2 tabindex="-1" #heading>{{ title() }}</h2>
+  @if (town(); as town) {
+    <p>{{ typeset(town) }} et ses environs</p>
+  }
+  <button
+    type="button"
+    class="close"
+    title="Fermer"
+    aria-label="Fermer"
+    (click)="closed.emit()"
+  >
+    <app-pixel-icon name="cross" />
+  </button>
+</header>
+<ul class="types">
+  @for (group of types(); track group.type) {
+    <li>
+      <button
+        type="button"
+        class="type"
+        [attr.aria-expanded]="isOpen(group.type)"
+        (click)="toggle(group.type)"
+      >
+        <span class="count">{{ group.places.length }}</span>
+        <app-place-icon [type]="group.type" />
+        <span class="name">{{ typeset(group.label) }}</span>
+      </button>
+      @if (isOpen(group.type)) {
+        <ul>
+          @for (place of group.places; track place.id) {
+            <li>
+              <button
+                type="button"
+                class="place"
+                (click)="placeChosen.emit(place.id)"
+              >
+                {{ typeset(place.name) }}
+              </button>
+            </li>
+          }
+        </ul>
+      }
+    </li>
+  }
+</ul>
+@if (canZoom()) {
+  <footer>
+    <button type="button" class="zoom" (click)="zoomed.emit()">
+      <app-pixel-icon name="lens" />
+      Zoomer
+    </button>
+  </footer>
+}

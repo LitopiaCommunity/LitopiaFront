@@ -29,3 +29,18 @@
 @if (settings.showsFrameRate()) {
   <app-frame-rate />
 }
+@if (openGroup(); as group) {
+  <app-pin-group-card
+    [places]="placesOfGroup()"
+    [town]="townOfGroup()"
+    [canZoom]="!!group.camera"
+    [style.left.px]="group.spot.left"
+    [style.width.px]="group.spot.width"
+    [style.max-height.px]="group.spot.maxHeight"
+    [style.top.px]="'top' in group.spot ? group.spot.top : null"
+    [style.bottom.px]="'bottom' in group.spot ? group.spot.bottom : null"
+    (zoomed)="zoomOnGroup()"
+    (placeChosen)="placeChosen.emit($event)"
+    (closed)="closeGroup()"
+  />
+}

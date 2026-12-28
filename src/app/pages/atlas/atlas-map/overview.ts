@@ -139,6 +139,40 @@ function halfwayAlong(path: readonly MapPoint[]): MapPoint {
   return path[0];
 }
 
+/** In blocks: around places that are on top of each other. */
+const GROUP = 60;
+
+/** Closer to these points, that then fill the room between the panels, from the side where the camera is. */
+export function poseAround(
+  points: readonly MapPoint[],
+  { rotation, angle }: Pick<CameraPose, 'rotation' | 'angle'>,
+  room: MapRoom,
+): CameraPose {
+  const cos = Math.cos(rotation);
+  const sin = Math.sin(rotation);
+  // To the right of the screen, then to its bottom
+  const [left, right] = extent(points.map(({ x, z }) => x * cos + z * sin));
+  const [top, bottom] = extent(points.map(({ x, z }) => z * cos - x * sin));
+  const freeWidth = Math.max(1, room.width - room.left - room.right);
+  const freeHeight = Math.max(1, room.height - room.bottom);
+  const blocksPerPixel =
+    MARGIN * Math.max((right - left) / freeWidth, (bottom - top) / freeHeight);
+  const across = (left + right) / 2;
+  const down = (top + bottom) / 2;
+  return inFreeRoom(
+    {
+      x: across * cos - down * sin,
+      y: median(points.map(({ y }) => y ?? USUAL_HEIGHT)),
+      z: across * sin + down * cos,
+      distance: Math.max(GROUP, (blocksPerPixel * room.height) / SEEN_HEIGHT),
+      // Near the horizon, they would be behind each other
+      angle: Math.min(angle, TILT),
+      rotation,
+    },
+    room,
+  );
+}
+
 /** The same view, moved so that nothing hides what it looks at. */
 export function inFreeRoom<Pose extends CameraPose>(
   pose: Pose,
