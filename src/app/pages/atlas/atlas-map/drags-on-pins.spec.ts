@@ -36,6 +36,20 @@ describe('un doigt posé sur un repère', () => {
     });
   });
 
+  it('donne aussi la molette à la carte, sans faire défiler la page', () => {
+    const onWheel = vi.fn((event: WheelEvent) => event.preventDefault());
+    canvas.addEventListener('wheel', onWheel);
+    const wheel = new WheelEvent('wheel', {
+      deltaY: 120,
+      bubbles: true,
+      cancelable: true,
+    });
+    pin.dispatchEvent(wheel);
+    expect(onWheel).toHaveBeenCalledTimes(1);
+    expect(onWheel.mock.calls[0][0].deltaY).toBe(120);
+    expect(wheel.defaultPrevented).toBe(true);
+  });
+
   it('laisse un appui choisir le lieu', () => {
     point('pointerdown', 100);
     point('pointerup', 101);
