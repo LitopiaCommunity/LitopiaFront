@@ -52,8 +52,8 @@ const LISTENING: DrawnPose = {
 /** What did he say? */
 const LISTENING_CLOSER: DrawnPose = {
   ...LISTENING,
-  bend: 0.32,
-  lean: 0.17,
+  bend: 0.42,
+  lean: 0.22,
   head: [-0.06, -0.72, 0.36],
 };
 /** He turns to the other side: a foot leaves the ground, it does not slide. */
@@ -72,11 +72,21 @@ const GLARING_RIGHT: DrawnPose = {
   lean: -0.06,
   head: [0.06, 0.6, -0.1],
 };
-/** He loses patience: the mallet beats time. */
-const TAPPING: DrawnPose = {
+/** He loses patience: his mallet taps on the block beside him, and his eyes stay on those who talk. */
+const TAPPED: DrawnPose = {
   ...GLARING_RIGHT,
-  rightArm: [-1.1, -0.3],
+  turn: -0.3,
+  rightArm: [0.28, -0.4],
+  bend: 0.1,
+  lean: 0.06,
+  head: [0.2, 0.9, -0.1],
+};
+const TAPPING: DrawnPose = {
+  ...TAPPED,
+  rightArm: [-0.4, -0.42],
   bend: 0.02,
+  lean: 0.03,
+  head: [-0.02, 0.9, -0.02],
 };
 /** To the visitor: they did not hear him? Very well. */
 const FED_UP: DrawnPose = {
@@ -151,9 +161,15 @@ const PROUD: DrawnPose = {
 const PROUD_LEFT: DrawnPose = {
   ...PROUD,
   turn: -0.1,
+  lean: 0.05,
   head: [-0.22, -0.5, 0],
 };
-const PROUD_RIGHT: DrawnPose = { ...PROUD, turn: 0.4, head: [-0.22, 0.5, 0] };
+const PROUD_RIGHT: DrawnPose = {
+  ...PROUD,
+  turn: 0.4,
+  lean: -0.05,
+  head: [-0.22, 0.5, 0],
+};
 /** The court is in session. */
 const NODDING: DrawnPose = {
   ...PROUD,
@@ -164,6 +180,8 @@ const NODDING: DrawnPose = {
 
 /** He knocks twice, for silence, then once more, for good. */
 export const KNOCKS = [0.36, 0.86, 3.73] as const;
+/** In between, three small taps, faster and faster. */
+export const TAPS = [2.37, 2.62, 2.83] as const;
 const SECONDS = 6.43;
 const BLOCK = { x: -10.5, z: 0.5 };
 
@@ -174,7 +192,7 @@ const TIMING: StoryTiming = {
     { name: 'second-knock', until: 0.94, hold: 0.22 },
     { name: 'glares-left', until: 1.3, lasts: 0.4, hold: 0.22 },
     { name: 'listens', until: 1.5, lasts: 0.36, hold: 0.12 },
-    { name: 'strains-his-ear', until: 1.7, lasts: 0.4, hold: 0.34 },
+    { name: 'strains-his-ear', until: 1.7, lasts: 0.28, hold: 0.34 },
     { name: 'glares-right', until: 2.08, lasts: 0.44, hold: 0.3 },
     { name: 'loses-patience', until: 2.83, lasts: 0.84 },
     { name: 'very-well', until: 3.13, lasts: 0.34, hold: 0.5 },
@@ -182,9 +200,9 @@ const TIMING: StoryTiming = {
     { name: 'leaps-and-smashes', until: 4.09, hold: 0.3 },
     { name: 'peeks', until: 4.36, lasts: 0.24, hold: 0.32 },
     { name: 'peeks-again', until: 4.54, lasts: 0.22, hold: 0.38 },
-    { name: 'order-reigns', until: 4.82, hold: 0.5 },
-    { name: 'not-a-word-left', until: 5.16, lasts: 0.36, hold: 0.18 },
-    { name: 'not-a-word-right', until: 5.56, lasts: 0.44, hold: 0.12 },
+    { name: 'order-reigns', until: 4.82, hold: 0.35 },
+    { name: 'not-a-word-left', until: 5.16, lasts: 0.36, hold: 0.1 },
+    { name: 'not-a-word-right', until: 5.56, lasts: 0.36, hold: 0.12 },
     { name: 'nods', until: 5.82, hold: 0.15 },
   ],
 };
@@ -196,6 +214,12 @@ function knock(at: number): Keyframe[] {
     { at, pose: STRUCK, ease: 'drop' },
     { at: at + 0.08, pose: STRUCK },
   ];
+}
+
+/** The block gives way under a blow, then comes back: in seconds left. */
+function dip(seconds: number, blows: readonly number[]): number {
+  const last = Math.max(-1, ...blows.filter((at) => at <= seconds));
+  return Math.max(0, 0.12 - (seconds - last));
 }
 
 /** He signs « Juge de Litopia » on 22 December 2020, and opens its first trial: fiche c193. */
@@ -229,17 +253,17 @@ export const JUDGE: CharacterAnimation = {
     { at: 1.7, pose: LISTENING_CLOSER },
     { at: 1.88, pose: TURNING },
     { at: 2.08, pose: GLARING_RIGHT },
-    { at: 2.23, pose: TAPPING },
-    { at: 2.33, pose: GLARING_RIGHT, ease: 'drop' },
-    { at: 2.48, pose: TAPPING },
-    { at: 2.58, pose: GLARING_RIGHT, ease: 'drop' },
-    { at: 2.73, pose: TAPPING },
-    { at: 2.83, pose: GLARING_RIGHT, ease: 'drop' },
+    { at: 2.27, pose: TAPPING },
+    { at: TAPS[0], pose: TAPPED, ease: 'drop' },
+    { at: 2.53, pose: TAPPING },
+    { at: TAPS[1], pose: TAPPED, ease: 'drop' },
+    { at: 2.75, pose: TAPPING },
+    { at: TAPS[2], pose: TAPPED, ease: 'drop' },
     { at: 3.13, pose: FED_UP },
     { at: 3.26, pose: STANCE },
     { at: 3.38, pose: GATHERED },
     { at: 3.56, pose: { ...BOTH_HANDS, y: 8.2 }, ease: 'snap' },
-    { at: 3.61, pose: { ...BOTH_HANDS, y: 8.5 } },
+    { at: 3.61, pose: { ...BOTH_HANDS, y: 7.9, bend: -0.3 } },
     { at: KNOCKS[2], pose: SMASHED, ease: 'drop' },
     { at: 3.77, pose: SMASHED },
     { at: 3.87, pose: { ...SMASHED, bend: 0.5, y: 3 } },
@@ -271,16 +295,12 @@ export const JUDGE: CharacterAnimation = {
     },
     {
       model: SOUNDING_BLOCK,
-      placeAt: (seconds) => {
-        const last = Math.max(-1, ...KNOCKS.filter((at) => at <= seconds));
-        return {
-          ...BLOCK,
-          y: -Math.max(0, 0.12 - (seconds - last)) * 14,
-          turn: TURN,
-          size:
-            progress(seconds, 0, 0.2, 'snap') - progress(seconds, 6.03, 6.28),
-        };
-      },
+      placeAt: (seconds) => ({
+        ...BLOCK,
+        y: -dip(seconds, KNOCKS) * 14 - dip(seconds, TAPS) * 5,
+        turn: TURN,
+        size: progress(seconds, 0, 0.2, 'snap') - progress(seconds, 6.03, 6.28),
+      }),
     },
   ],
   bursts: KNOCKS.map((at, rank) => ({

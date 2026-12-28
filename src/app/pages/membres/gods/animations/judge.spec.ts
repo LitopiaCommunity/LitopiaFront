@@ -2,7 +2,7 @@ import { poseAt } from '../../../../characters/animation/keyframes';
 import { StoryClock } from '../../../../characters/animation/story-clock';
 import type { CharacterStory } from '../../../../characters/animation/story';
 import { itHoldsItsKeyPoses } from '../../../../../testing/story-rules';
-import { JUDGE, KNOCKS } from './judge';
+import { JUDGE, KNOCKS, TAPS } from './judge';
 
 const STORY: CharacterStory = { animation: JUDGE, aura: 'glint' };
 const IMAGE = 1 / 60;
@@ -56,6 +56,36 @@ describe('Le juge de Litopia', () => {
         poseAt(frames, from + ((part + 1) / 10) * (until - from)).y,
     );
     expect(Math.min(...heights)).toBeGreaterThan(0.2);
+  });
+
+  it('lève un pied pour se tourner vers l’autre côté', () => {
+    const { from, until } = beatOf('glares-right');
+    const steps = Array.from(
+      { length: 20 },
+      (_unused, part) =>
+        poseAt(frames, from + (part / 20) * (until - from)).leftLeg[0],
+    );
+    expect(Math.min(...steps)).toBeLessThan(-0.3);
+  });
+
+  it('s’impatiente : trois petits coups sur le socle, de plus en plus vite', () => {
+    const { start } = beatOf('loses-patience');
+    const hits = TAPS.map((at) => clock.screenAt(at));
+    const gaps = hits.map((hit, rank) => hit - (hits[rank - 1] ?? start));
+    expect(gaps[1]).toBeLessThan(gaps[0]);
+    expect(gaps[2]).toBeLessThan(gaps[1]);
+    for (const [rank, hit] of hits.entries()) {
+      const lifted = Math.min(
+        ...[0.06, 0.08, 0.1, 0.12].map(
+          (before) => onScreen(hit - before).rightArm[0],
+        ),
+      );
+      expect(poseAt(frames, TAPS[rank]).rightArm[0] - lifted).toBeGreaterThan(
+        0.5,
+      );
+      const [, block] = props!;
+      expect(block.placeAt(TAPS[rank])!.y).toBeLessThan(-0.4);
+    }
   });
 
   it('se tait avant de s’élancer, ni trop peu ni trop longtemps', () => {
