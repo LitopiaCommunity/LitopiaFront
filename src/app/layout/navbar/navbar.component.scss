@@ -295,6 +295,13 @@ a.avatar:hover app-player-head {
   }
 }
 
+// Four tabs beside « Se connecter »
+@media screen and (max-width: 1100px) {
+  nav a {
+    padding: 0 0.5rem;
+  }
+}
+
 @media screen and (max-width: 1000px) {
   // The menu « Plus » has it too
   .support {
@@ -320,10 +327,6 @@ a.avatar:hover app-player-head {
       overflow: hidden;
       clip-path: inset(50%);
     }
-  }
-
-  nav a {
-    padding: 0 0.5rem;
   }
 
   // Their icons already have room around them
