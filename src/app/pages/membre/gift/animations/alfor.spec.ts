@@ -66,20 +66,42 @@ describe('Le cadeau d’Alfor', () => {
     clock.beats.find((one) => one.name === name)!;
   const onScreen = (seconds: number) => poseAt(frames, clock.at(seconds).drawn);
 
-  it('marche jusqu’au guidon, le pied d’appui à sa place', () => {
+  it('marche jusqu’au guidon à une allure qu’on peut suivre, sans glisser', () => {
     const { start, end } = beatOf('walks-to-it');
-    expect(end - start).toBeGreaterThan(0.45);
-    // His right foot, once it has made its step
-    const rightFoot = (seconds: number) => {
-      const { x, rightLeg, turn } = onScreen(seconds);
+    const step = (end - start) / 4;
+    expect(step).toBeGreaterThanOrEqual(0.36);
+    /** Where a foot is, to the right of the screen: 12 for the leg, 2 from the middle of the body. */
+    const footAt = (seconds: number, side: 'left' | 'right') => {
+      const { x, turn, leftLeg, rightLeg } = onScreen(seconds);
+      const [forward, sideways] = side === 'left' ? leftLeg : rightLeg;
       return (
-        x - 2 * Math.cos(turn) - 12 * Math.sin(rightLeg[0]) * Math.sin(turn)
+        x +
+        (side === 'left' ? 2 : -2) * Math.cos(turn) +
+        12 * Math.sin(sideways) * Math.cos(turn) -
+        12 * Math.sin(forward) * Math.cos(sideways) * Math.sin(turn)
       );
     };
-    const planted = rightFoot(start + 0.2);
-    for (let seconds = start + 0.2; seconds < end; seconds += 1 / 60) {
-      expect(Math.abs(rightFoot(seconds) - planted)).toBeLessThan(1.2);
+    // The right foot goes first: the other one stays, then the other way round
+    for (const [rank, planted] of (
+      ['left', 'right', 'left', 'right'] as const
+    ).entries()) {
+      const from = start + rank * step + 0.01;
+      for (let seconds = from; seconds < from + step - 0.02; seconds += 0.02) {
+        expect(
+          Math.abs(footAt(seconds, planted) - footAt(from, planted)),
+        ).toBeLessThan(1);
+      }
     }
+  });
+
+  it('cherche dans le ciel assez longtemps, pendant que l’habitant le regarde', () => {
+    const { start, end } = beatOf('searches-the-sky');
+    expect(end - start).toBeGreaterThan(0.8);
+    const { placeAt } = props.find(({ model }) => model === RESIDENT)!;
+    const seenAt = (seconds: number) => placeAt(clock.at(seconds).drawn)!.y!;
+    expect(seenAt(end - 0.02)).toBeCloseTo(seenAt(start + 0.1), 0);
+    expect(onScreen(start + 0.3).head[1]).toBeLessThan(0);
+    expect(onScreen(end - 0.02).head[1]).toBeGreaterThan(0.2);
   });
 
   it('prend son élan sans bouger, puis part à l’horizontale d’un coup', () => {

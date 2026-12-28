@@ -17,18 +17,18 @@ export const BASE_LANDS = 0.36;
 export const CAGE_LANDS = 0.62;
 export const TOP_LANDS = 0.88;
 /** He turns the handle: twice, then for good. */
-export const FIRST_VRM = 2.4;
-export const SECOND_VRM = 3.26;
+export const FIRST_VRM = 4.26;
+export const SECOND_VRM = 5.12;
 /** « It could go ten times faster »: he tells the visitor with a nod. */
-export const TEN_TIMES = 3.94;
-export const FULL_THROTTLE = 4.76;
+export const TEN_TIMES = 5.92;
+export const FULL_THROTTLE = 6.94;
 /** He lets go, and the factory falls back. */
-export const LETS_GO = 6.16;
+export const LETS_GO = 8.34;
 /** The last pearl was late: it jumps out of the funnel, and comes down on his head. */
-export const LATE_PEARL = 6.94;
+export const LATE_PEARL = 9.12;
 /** He turns to the one who threw it: nobody there any more. */
-export const CAUGHT = 8.26;
-export const FACTORY_LEAVES = 8.86;
+export const CAUGHT = 11.28;
+export const FACTORY_LEAVES = 11.88;
 
 /** The first part is there at once; the others only grow once they fall, clear of the one below. */
 export const BASE_APPEARS = 0.04;
