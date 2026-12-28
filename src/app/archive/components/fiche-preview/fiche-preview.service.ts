@@ -25,23 +25,39 @@ const CLOSE_DELAY = 150;
 const GAP = 6;
 const MARGIN = 8;
 
-/** Under the link if there is room, else above it. */
-const POSITIONS = (['start', 'end'] as const).flatMap((side) => [
+/** Under the link if there is room, else above it, else beside it: the card must not hide what it is about. */
+const POSITIONS = [
+  ...(['start', 'end'] as const).flatMap((side) => [
+    {
+      originX: side,
+      originY: 'bottom' as const,
+      overlayX: side,
+      overlayY: 'top' as const,
+      offsetY: GAP,
+    },
+    {
+      originX: side,
+      originY: 'top' as const,
+      overlayX: side,
+      overlayY: 'bottom' as const,
+      offsetY: -GAP,
+    },
+  ]),
   {
-    originX: side,
-    originY: 'bottom' as const,
-    overlayX: side,
-    overlayY: 'top' as const,
-    offsetY: GAP,
+    originX: 'end' as const,
+    originY: 'center' as const,
+    overlayX: 'start' as const,
+    overlayY: 'center' as const,
+    offsetX: GAP,
   },
   {
-    originX: side,
-    originY: 'top' as const,
-    overlayX: side,
-    overlayY: 'bottom' as const,
-    offsetY: -GAP,
+    originX: 'start' as const,
+    originY: 'center' as const,
+    overlayX: 'end' as const,
+    overlayY: 'center' as const,
+    offsetX: -GAP,
   },
-]);
+];
 
 /** Shows one preview at a time, beside its link. FichePreviewDirective says when. */
 @Injectable({ providedIn: 'root' })
