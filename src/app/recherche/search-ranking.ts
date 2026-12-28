@@ -116,7 +116,7 @@ function chance({ weight }: SearchEntry): number {
 }
 
 /** Without accents, capitals nor punctuation: « _Alexiis_ » is « alexiis ». */
-function comparable(text: string): string {
+export function comparable(text: string): string {
   return simplified(text)
     .replace(/œ/g, 'oe')
     .replace(/æ/g, 'ae')
@@ -130,7 +130,7 @@ function partsOf(pseudo: string): string[] {
   return parts.split(' ');
 }
 
-function usefulWords(text: string): string[] {
+export function usefulWords(text: string): string[] {
   const words = text.split(' ');
   const useful = words.filter((word) => !SMALL_WORDS.has(word));
   return useful.length > 0 ? useful : words;
@@ -145,6 +145,11 @@ function kindOf({ type, kind }: SearchEntry): string {
     default:
       return '';
   }
+}
+
+/** Whether the best result is what the visitor has typed, letter for letter. */
+export function isExact(results: readonly SearchResult[]): boolean {
+  return results[0]?.rank === Rank.Exact;
 }
 
 function rankOf(
@@ -189,7 +194,7 @@ function rankOf(
     : null;
 }
 
-function startsAWord(text: string, start: string): boolean {
+export function startsAWord(text: string, start: string): boolean {
   return ` ${text}`.includes(` ${start}`);
 }
 

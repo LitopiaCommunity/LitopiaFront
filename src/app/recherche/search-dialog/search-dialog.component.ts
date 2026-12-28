@@ -32,11 +32,12 @@ import {
   SearchIndex,
   SearchIndexService,
 } from '../search-index.service';
-import { isSearchable, search, SearchResult } from '../search-ranking';
+import { isExact, isSearchable, search, SearchResult } from '../search-ranking';
 import {
   SearchRow,
   SearchRowComponent,
 } from '../search-row/search-row.component';
+import { searchPages, SitePage } from '../site-pages';
 
 const MAX_RECENT = 5;
 const SHOWN_PER_GROUP = 5;
@@ -48,6 +49,10 @@ interface FicheOption extends SearchRow {
   path: string;
 }
 
+interface PageOption extends SitePage {
+  index: number;
+}
+
 /** A titled part of the list. */
 interface Section {
   key: string;
@@ -55,6 +60,7 @@ interface Section {
   tone: BadgeTone;
   /** Of results, shown or not. */
   count: string | null;
+  pages: PageOption[];
   fiches: FicheOption[];
   /** « Voir plus de lieux », when some are left. */
   more: { index: number; label: string } | null;
@@ -100,6 +106,9 @@ export class SearchDialogComponent {
     return index ? search(index.documents, this.query()) : [];
   });
   private readonly groups = computed(() => groupResults(this.results()));
+  private readonly pages = computed(() =>
+    this.index() ? searchPages(this.query()) : [],
+  );
   /** How many results each group shows. Another query starts again with the first ones. */
   private readonly shown = linkedSignal<string, Record<string, number>>({
     source: this.query,
@@ -135,7 +144,7 @@ export class SearchDialogComponent {
     if (!this.isSearching()) {
       return '';
     }
-    const count = this.results().length;
+    const count = this.results().length + this.pages().length;
     return count === 0 ? 'Aucun résultat' : counted(count, 'résultat');
   });
 
@@ -231,7 +240,23 @@ export class SearchDialogComponent {
 
   private resultSections(): Section[] {
     let index = 0;
-    return this.groups().map(({ key, title, tone, results }) => {
+    const pageSection = (): Section[] =>
+      this.pages().length === 0
+        ? []
+        : [
+            {
+              key: 'page',
+              title: 'Pages du site',
+              tone: 'neutral',
+              count: null,
+              pages: this.pages().map((page) => ({ ...page, index: index++ })),
+              fiches: [],
+              more: null,
+            },
+          ];
+    // Before the fiches, unless one of them has exactly this name
+    const pagesFirst = isExact(this.results()) ? [] : pageSection();
+    const ficheSections = this.groups().map(({ key, title, tone, results }) => {
       const shown = this.shown()[key] ?? SHOWN_PER_GROUP;
       const fiches = results
         .slice(0, shown)
@@ -241,6 +266,7 @@ export class SearchDialogComponent {
         title,
         tone,
         count: formatNumber(results.length),
+        pages: [],
         fiches,
         more:
           results.length > shown
@@ -248,6 +274,9 @@ export class SearchDialogComponent {
             : null,
       };
     });
+    return pagesFirst.length > 0
+      ? [...pagesFirst, ...ficheSections]
+      : [...ficheSections, ...pageSection()];
   }
 
   private recentSections(): Section[] {
@@ -264,6 +293,7 @@ export class SearchDialogComponent {
         title: 'Vues récemment',
         tone: 'neutral',
         count: null,
+        pages: [],
         fiches: entries.map((entry, index) =>
           this.toOption({ entry, alias: null }, index),
         ),
@@ -292,7 +322,8 @@ export class SearchDialogComponent {
 
 function countOptions(sections: readonly Section[]): number {
   return sections.reduce(
-    (count, { fiches, more }) => count + fiches.length + (more ? 1 : 0),
+    (count, { pages, fiches, more }) =>
+      count + pages.length + fiches.length + (more ? 1 : 0),
     0,
   );
 }

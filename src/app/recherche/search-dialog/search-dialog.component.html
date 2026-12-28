@@ -60,6 +60,25 @@
             <span class="count">{{ section.count }}</span>
           }
         </div>
+        @for (page of section.pages; track page.path) {
+          <a
+            class="option page"
+            role="option"
+            tabindex="-1"
+            [id]="'search-option-' + page.index"
+            [attr.aria-selected]="page.index === active()"
+            [routerLink]="page.path"
+            (click)="onFollow($event)"
+            (mousemove)="active.set(page.index)"
+            #option
+          >
+            <app-pixel-icon [name]="page.icon" />
+            <span>
+              {{ page.name }}
+              <small>{{ typeset(page.detail) }}</small>
+            </span>
+          </a>
+        }
         @for (fiche of section.fiches; track fiche.path) {
           <a
             class="option"

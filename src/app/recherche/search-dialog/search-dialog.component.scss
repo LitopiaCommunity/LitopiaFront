@@ -116,6 +116,22 @@ input {
   }
 }
 
+// A page of the site has the icon of its tab where a fiche has its picture
+.page {
+  display: flex;
+  align-items: center;
+  gap: 1.75rem;
+  padding-left: 1.5rem;
+  font-weight: 500;
+
+  small {
+    display: block;
+    color: var(--litopia-text-soft);
+    font-size: 0.85rem;
+    font-weight: 400;
+  }
+}
+
 .action {
   // Under the names: a picture and its gap
   padding-left: 5.25rem;

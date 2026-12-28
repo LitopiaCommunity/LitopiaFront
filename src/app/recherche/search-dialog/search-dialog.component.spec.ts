@@ -115,6 +115,16 @@ describe('SearchDialogComponent', () => {
     expect(dialogRef.close).toHaveBeenCalledOnce();
   });
 
+  it('trouve aussi les pages du site, avant les fiches', async () => {
+    open();
+    await answer();
+    type('galerie');
+    expect(texts('.heading app-badge')[0]).toBe('Pages du site');
+    expect(activeOption()?.getAttribute('href')).toBe('/chroniques/galerie');
+    press('Enter');
+    expect(navigate).toHaveBeenCalledOnce();
+  });
+
   it('ouvre dès que l’index arrive ce qu’Entrée a demandé trop tôt', async () => {
     open();
     type('dreidro');
