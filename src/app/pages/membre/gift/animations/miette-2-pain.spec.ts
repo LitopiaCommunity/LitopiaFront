@@ -246,17 +246,24 @@ describe('Le niveau de Miette', () => {
 
 describe('Le rythme de Miette', () => {
   itLeavesTimeToRead(STORY, { text: 'LVL 700', from: LANDS, until: EMPTIES });
-  itLeavesTimeToRead(STORY, { text: '>1000', from: 8.17, until: 8.45 });
+  // Whole, and read twice
+  itLeavesTimeToRead(STORY, {
+    text: '>1000 >1000 >1000',
+    from: 8.17,
+    until: 8.45,
+  });
   itHoldsItsKeyPoses(STORY, [
     'not-bad',
     'preens',
     'bends',
     'looks-up',
+    'level-700',
     'stands',
     'bar-empties',
     'notices',
     'sags',
     'road-to-1000',
+    'have-you-seen-it',
   ]);
 
   const beatOf = (name: string) =>
@@ -292,6 +299,59 @@ describe('Le rythme de Miette', () => {
     const silence = beatOf('silence');
     expect(silence.end - silence.start).toBeGreaterThanOrEqual(0.3);
     expect(silence.end - silence.start).toBeLessThanOrEqual(0.5);
+  });
+
+  it('reste au moins 2 s sur son genou au niveau 700, sans se figer', () => {
+    const from = beatOf('looks-up').holdsFrom;
+    const { start, holdsFrom, end } = beatOf('level-700');
+    expect(end - from).toBeGreaterThanOrEqual(2);
+    const headAt = (seconds: number) =>
+      poseAt(frames, clock.at(seconds).drawn).head[1];
+    expect(headAt((start + holdsFrom) / 2) - headAt(start)).toBeGreaterThan(
+      0.3,
+    );
+  });
+
+  it('garde le poing au sol pendant toute la tenue', () => {
+    const body = new CharacterBody(
+      new CanvasTexture(document.createElement('canvas')),
+      'classic',
+    );
+    const { holdsFrom } = beatOf('looks-up');
+    const { end } = beatOf('level-700');
+    const fist = body.holders['right-hand'];
+    for (let at = holdsFrom; at < end; at += 1 / 60) {
+      body.take(poseAt(frames, clock.at(at).drawn));
+      body.root.updateMatrixWorld(true);
+      // The end of the arm, a pixel under what the hand holds
+      const { y } = fist.localToWorld(new Vector3(0, -1, 0));
+      expect(y).toBeGreaterThan(-0.2);
+      expect(y).toBeLessThan(1.5);
+    }
+  });
+
+  it('voit retomber les orbes manquées, loin de son visage, avant de se relever', () => {
+    const orbs = props.filter(({ model }) => model === ORB);
+    const orbsAt = (seconds: number) =>
+      orbs.flatMap(
+        ({ placeAt }) => placeAt(clock.at(seconds).drawn, seconds) ?? [],
+      );
+    const { start, end } = beatOf('level-700');
+    const falling = orbsAt(start + 0.2);
+    expect(falling.length).toBeGreaterThanOrEqual(4);
+    for (const { x, y } of falling) {
+      expect(Math.abs(x)).toBeGreaterThan(12);
+      expect(y).toBeLessThan(38);
+    }
+    expect(orbsAt(end - 0.1)).toHaveLength(0);
+  });
+
+  it('montre le niveau suivant plus de 2 s, dont un regard au visiteur', () => {
+    const { until, holdsFrom, start } = beatOf('have-you-seen-it');
+    expect(clock.screenAt(8.45) - clock.screenAt(8.17)).toBeGreaterThan(2);
+    const headAt = (moment: number) => poseAt(frames, moment).head[0];
+    const middle = clock.at((start + holdsFrom) / 2).drawn;
+    expect(headAt(middle)).toBeGreaterThan(headAt(until) + 0.25);
   });
 
   it('laisse le visiteur voir la barre vide avant lui', () => {

@@ -49,7 +49,10 @@ const SWARM: Swarm = {
   thickest: LANDS,
   absorbed: 6.55,
   gone: 6.66,
+  settled: 7,
 };
+/** Still on his knee at level 700: a long breath in, then out. The clock gives it all its time. */
+const BREATHES_IN = 6.99;
 const STANDS = 7.3;
 /** The bar starts again from nothing: he sees it, his shoulders drop, then he shows the next level. */
 const EMPTIES = 7.52;
@@ -58,6 +61,9 @@ const NOTICES = 7.66;
 const SAGS = 7.84;
 const DECIDES = 7.99;
 const POINTS = 8.06;
+/** He has pointed twice: a look at the visitor, then he comes back to the number. */
+const POINTED = POINTS + 0.27;
+const GLANCES = 8.355;
 const UNDRESSES = 8.38;
 const SECONDS = 8.76;
 
@@ -85,6 +91,8 @@ const TIMING: StoryTiming = {
     { name: 'silence', until: SWARM.absorbed },
     { name: 'takes-them-all', until: 6.78 },
     { name: 'looks-up', until: 6.98, hold: 0.3 },
+    // The picture of the story: level 700, a fist on the ground, all in black. It is looked at
+    { name: 'level-700', until: SWARM.settled, lasts: 1.4, hold: 0.4 },
     // The hero of level 700, his bar full: nothing else happens
     { name: 'stands', until: EMPTIES, hold: 0.4 },
     // The visitor sees it before he does
@@ -92,7 +100,9 @@ const TIMING: StoryTiming = {
     { name: 'notices', until: NOTICES, lasts: 0.1, hold: 0.3 },
     { name: 'sags', until: SAGS, lasts: 0.32, hold: 0.35 },
     { name: 'makes-up-his-mind', until: DECIDES, lasts: 0.26, hold: 0.12 },
-    { name: 'road-to-1000', until: UNDRESSES, hold: 0.4 },
+    { name: 'road-to-1000', until: POINTED, hold: 0.3 },
+    // The number stays there long enough to be read twice
+    { name: 'have-you-seen-it', until: UNDRESSES, lasts: 1.1, hold: 0.45 },
     { name: 'undresses', until: SECONDS },
   ],
 };
@@ -414,12 +424,21 @@ const LANDING: DrawnPose = after({
   leftArm: [-1, 1.95],
   head: [-0.4, 0, 0],
 });
-/** Once the orbs are gone: his face looks up from under the helmet. */
+/** Once the orbs are gone: he leans on his fist, right down on the ground, and his face looks up from under the helmet. */
 const HEAD_UP: DrawnPose = {
   ...LANDING,
-  bend: 0.7,
-  leftArm: [-0.9, 2.1],
-  head: [-0.8, -0.25, 0],
+  bend: 1,
+  rightArm: [-1.06, -0.24],
+  leftArm: [-1.2, 2.1],
+  head: [-1.1, -0.25, 0],
+};
+/** His fist stays on the ground: only his chest, his raised arm and his head follow his breath. */
+const BREATHING_IN: DrawnPose = {
+  ...HEAD_UP,
+  bend: 0.95,
+  rightArm: [-0.98, -0.12],
+  leftArm: [-1.26, 2.35],
+  head: [-1.17, 0.15, 0.05],
 };
 const HERO: DrawnPose = after({
   y: 0,
@@ -488,6 +507,13 @@ const POINTING_LESS: DrawnPose = {
   leftArm: [-0.4, 1.85],
   head: [-0.25, 0.5, 0],
 };
+/** « Have you seen it? »: his arm still shows the number. */
+const GLANCING: DrawnPose = {
+  ...POINTING,
+  lean: 0.02,
+  leftArm: [-0.4, 2.2],
+  head: [-0.08, 0.1, 0.1],
+};
 
 const FRAMES: Keyframe[] = [
   { at: 0, pose: {} },
@@ -526,7 +552,9 @@ const FRAMES: Keyframe[] = [
   { at: LANDS, pose: LANDING, ease: 'drop' },
   { at: 6.78, pose: LANDING },
   { at: 6.98, pose: HEAD_UP, ease: 'snap' },
-  { at: 7.14, pose: { ...HEAD_UP, bend: 0.95, head: [-0.5, -0.1, 0] } },
+  { at: BREATHES_IN, pose: BREATHING_IN },
+  { at: SWARM.settled, pose: HEAD_UP },
+  { at: 7.14, pose: { ...HEAD_UP, bend: 1.12, head: [-0.7, -0.1, 0] } },
   { at: STANDS, pose: HERO, ease: 'snap' },
   { at: EMPTIES, pose: PROUDER },
   { at: PROUD_UNTIL, pose: PROUDEST },
@@ -535,7 +563,8 @@ const FRAMES: Keyframe[] = [
   { at: DECIDES, pose: MAKING_UP_HIS_MIND },
   { at: POINTS + 0.05, pose: POINTING, ease: 'snap' },
   { at: POINTS + 0.17, pose: POINTING_LESS },
-  { at: POINTS + 0.27, pose: POINTING, ease: 'snap' },
+  { at: POINTED, pose: POINTING, ease: 'snap' },
+  { at: GLANCES, pose: GLANCING },
   { at: UNDRESSES, pose: POINTING },
   { at: SECONDS, pose: turned({}, 1) },
 ];
@@ -561,6 +590,9 @@ const CELL = 1.2;
 /** When each hundred is reached: a hundred for some pieces, another one for the helmet. */
 const HUNDREDS = [0, IRON[2], IRON[5], DIAMOND[2], DIAMOND[5], NETHERITE[5]];
 const LEVELS = [...HUNDREDS, LANDS];
+
+/** First his look at the visitor; when he turns back to the next level, it gleams. In the seconds of the screen. */
+const GLEAMS = CLOCK.screenAt(GLANCES) + 0.3;
 
 const flash = (seconds: number) =>
   Math.max(
@@ -619,12 +651,13 @@ const level: PropTrack[] = [
     },
   },
   {
-    model: written('>1000', 1, [0xffd34d]),
-    placeAt: (seconds) => ({
+    model: written('>1000', 1, [0xffd34d, 0xffffff]),
+    placeAt: (seconds, onScreen = seconds) => ({
       x: 23.5,
       y: 35.5,
       z: 0,
       size: sizeBetween(seconds, POINTS, HUD_GONE),
+      shade: 0.99 * pulse(onScreen, GLEAMS, 0.4),
     }),
   },
 ];
@@ -655,6 +688,8 @@ const clanks = [IRON, DIAMOND, NETHERITE].flatMap((lands, armour) =>
  * (event c311-miette-niveau-700). The picture shows the level, and tools with the violet tint of enchantments.
  * Iron, then diamond, then netherite come from what the owner of the site remembers: Miette loves good gear,
  * « full en netherite ».
+ * Staged by us, to give the two levels their time: the orbs that fall back around him at 700, his look at the
+ * visitor and the gleam of the number at 1000.
  */
 export const STORY: CharacterStory = {
   aura: FALLING_CRUMBS,
@@ -669,7 +704,7 @@ export const STORY: CharacterStory = {
       ...armourTracks(FRAMES, ASSEMBLIES, (seconds) =>
         progress(seconds, STANDS, STANDS + 0.14, 'snap'),
       ),
-      ...orbitingOrbs(FRAMES, SWARM),
+      ...orbitingOrbs(FRAMES, SWARM, CLOCK),
       ...burstOfLight(FRAMES, SWARM),
       ...level,
     ],
