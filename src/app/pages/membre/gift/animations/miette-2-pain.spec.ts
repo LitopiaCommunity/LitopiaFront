@@ -312,6 +312,24 @@ describe('Le rythme de Miette', () => {
     );
   });
 
+  it('garde le poing au sol pendant toute la tenue', () => {
+    const body = new CharacterBody(
+      new CanvasTexture(document.createElement('canvas')),
+      'classic',
+    );
+    const { holdsFrom } = beatOf('looks-up');
+    const { end } = beatOf('level-700');
+    const fist = body.holders['right-hand'];
+    for (let at = holdsFrom; at < end; at += 1 / 60) {
+      body.take(poseAt(frames, clock.at(at).drawn));
+      body.root.updateMatrixWorld(true);
+      // The end of the arm, a pixel under what the hand holds
+      const { y } = fist.localToWorld(new Vector3(0, -1, 0));
+      expect(y).toBeGreaterThan(-0.2);
+      expect(y).toBeLessThan(1.5);
+    }
+  });
+
   it('voit retomber les orbes manquées, loin de son visage, avant de se relever', () => {
     const orbs = props.filter(({ model }) => model === ORB);
     const orbsAt = (seconds: number) =>

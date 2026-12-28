@@ -424,20 +424,21 @@ const LANDING: DrawnPose = after({
   leftArm: [-1, 1.95],
   head: [-0.4, 0, 0],
 });
-/** Once the orbs are gone: his face looks up from under the helmet. */
+/** Once the orbs are gone: he leans on his fist, right down on the ground, and his face looks up from under the helmet. */
 const HEAD_UP: DrawnPose = {
   ...LANDING,
-  bend: 0.7,
-  leftArm: [-0.9, 2.1],
-  head: [-0.8, -0.25, 0],
+  bend: 1,
+  rightArm: [-1.06, -0.24],
+  leftArm: [-1.2, 2.1],
+  head: [-1.1, -0.25, 0],
 };
 /** His fist stays on the ground: only his chest, his raised arm and his head follow his breath. */
 const BREATHING_IN: DrawnPose = {
   ...HEAD_UP,
-  bend: 0.64,
-  rightArm: [-0.76, -0.3],
-  leftArm: [-0.95, 2.35],
-  head: [-0.86, 0.15, 0.05],
+  bend: 0.95,
+  rightArm: [-0.98, -0.12],
+  leftArm: [-1.26, 2.35],
+  head: [-1.17, 0.15, 0.05],
 };
 const HERO: DrawnPose = after({
   y: 0,
@@ -553,7 +554,7 @@ const FRAMES: Keyframe[] = [
   { at: 6.98, pose: HEAD_UP, ease: 'snap' },
   { at: BREATHES_IN, pose: BREATHING_IN },
   { at: SWARM.settled, pose: HEAD_UP },
-  { at: 7.14, pose: { ...HEAD_UP, bend: 0.95, head: [-0.5, -0.1, 0] } },
+  { at: 7.14, pose: { ...HEAD_UP, bend: 1.12, head: [-0.7, -0.1, 0] } },
   { at: STANDS, pose: HERO, ease: 'snap' },
   { at: EMPTIES, pose: PROUDER },
   { at: PROUD_UNTIL, pose: PROUDEST },
@@ -590,8 +591,8 @@ const CELL = 1.2;
 const HUNDREDS = [0, IRON[2], IRON[5], DIAMOND[2], DIAMOND[5], NETHERITE[5]];
 const LEVELS = [...HUNDREDS, LANDS];
 
-/** While he looks at the visitor, a gleam brings the eye back to the next level. In the seconds of the screen. */
-const GLEAMS = CLOCK.screenAt(GLANCES);
+/** First his look at the visitor; when he turns back to the next level, it gleams. In the seconds of the screen. */
+const GLEAMS = CLOCK.screenAt(GLANCES) + 0.3;
 
 const flash = (seconds: number) =>
   Math.max(
