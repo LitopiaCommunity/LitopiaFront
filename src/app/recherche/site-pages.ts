@@ -1,3 +1,4 @@
+import { atlasPath, LIVE_ATLAS_WORLD } from '../archive/fiche-path';
 import { NAV_TABS } from '../layout/navigation';
 import { PixelIconName } from '../pixel/icon-names';
 import { comparable, startsAWord, usefulWords } from './search-ranking';
@@ -32,6 +33,13 @@ const PAGES: readonly SitePage[] = [
     path: '/reglement',
     detail: 'Les règles du serveur',
     icon: 'scroll',
+  },
+  {
+    // Not a view of its own: the Atlas of the world still played
+    name: 'Carte en direct',
+    path: atlasPath(LIVE_ATLAS_WORLD),
+    detail: 'Carte & Lieux',
+    icon: 'compass',
   },
 ];
 

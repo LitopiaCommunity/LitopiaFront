@@ -3,7 +3,6 @@ import {
   ATLAS_FOLDER,
   atlasPath,
   FIRST_ATLAS_WORLD,
-  LIVE_ATLAS_WORLD,
   LIST_PATHS,
 } from '../archive/fiche-path';
 
@@ -69,12 +68,6 @@ const ALL_TABS: readonly NavTab[] = [
         label: 'Atlas',
         path: atlasPath(FIRST_ATLAS_WORLD),
         folders: [ATLAS_FOLDER],
-      },
-      {
-        label: 'Carte en direct',
-        shortLabel: 'En direct',
-        path: atlasPath(LIVE_ATLAS_WORLD),
-        folders: [atlasPath(LIVE_ATLAS_WORLD).slice(1)],
       },
       {
         label: 'Cercles',
