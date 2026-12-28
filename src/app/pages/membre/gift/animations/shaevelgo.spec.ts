@@ -1,3 +1,7 @@
+import {
+  itHoldsItsKeyPoses,
+  itLeavesTimeToRead,
+} from '../../../../../testing/story-rules';
 import { STORY } from './shaevelgo';
 import {
   blocksAt,
@@ -16,6 +20,29 @@ import { portal } from './shaevelgo-portal';
 import { COUNTER_CASE } from './shaevelgo-props';
 
 describe('Le million de blocs de Shaevelgo', () => {
+  itLeavesTimeToRead(STORY, { text: '999 999', from: STOPPED, until: MILLION });
+  itLeavesTimeToRead(STORY, { text: '1 000 000', from: MILLION, until: 2.6 });
+  itLeavesTimeToRead(STORY, {
+    text: '1 Millions de Blocks',
+    from: 2.94,
+    until: 3.88,
+  });
+  itHoldsItsKeyPoses(STORY, [
+    'one-is-missing',
+    'reads-it',
+    'lifts-the-sign',
+    'so-proud',
+  ]);
+
+  it('laisse dormir les pèlerins pendant les tenues', () => {
+    const places = (seconds: number, onScreen: number) =>
+      STORY.animation.props!.map(
+        ({ placeAt }) => placeAt(seconds, onScreen)?.y ?? null,
+      );
+    const [first, later] = [4.3, 4.6].map((onScreen) => places(1.95, onScreen));
+    expect(later.filter((y, rank) => y !== first[rank])).toHaveLength(2);
+  });
+
   it('compte de plus en plus haut, et cale à un bloc du but', () => {
     expect(blocksAt(START)).toBe(0);
     let last = 0;

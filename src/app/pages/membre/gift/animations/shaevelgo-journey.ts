@@ -152,8 +152,8 @@ export function scenePlace<
 export function asOnePiece(tracks: PropTrack[], gone: number): PropTrack[] {
   return tracks.map(({ model, placeAt }) => ({
     model,
-    placeAt: (seconds) => {
-      const place = placeAt(seconds);
+    placeAt: (seconds, onScreen) => {
+      const place = placeAt(seconds, onScreen);
       return place && scenePlace(place, seconds, gone);
     },
   }));

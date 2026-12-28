@@ -60,6 +60,9 @@ const OUTSIDE = { raised: -2.95, open: 0.45 };
 
 const JUMP = 0.3;
 const SPIN = 0.44;
+/** Per second of the screen, in radians: they neither freeze nor slow down with the story. */
+const HOPS = 7;
+const WAVES = 11;
 
 interface Moments {
   /** The monument falls into place: they open their eyes. */
@@ -74,6 +77,7 @@ function poseOf(
   { x: home, turn, nod, inside, late, turns }: Pilgrim,
   { thud, up: first }: Moments,
   seconds: number,
+  onScreen: number,
 ): Pose | null {
   const x = home + roadLeft(seconds);
   const size = onRoad(x) * SIZE;
@@ -88,8 +92,10 @@ function poseOf(
   const sleeping = 1 - waking;
   const hop =
     arc(seconds, up, cheers) * 2 +
-    (seconds > cheers ? Math.abs(Math.sin((seconds - cheers) * 9)) * 2.2 : 0);
-  const breath = Math.sin(seconds * 5 + home) * 0.05;
+    progress(seconds, cheers, cheers + 0.06) *
+      Math.abs(Math.sin(onScreen * HOPS + late * 9)) *
+      2.2;
+  const breath = Math.sin(onScreen * 2.6 + home) * 0.05;
   const leg = (side: number) =>
     [
       mix(-Math.PI / 2, 0, rising),
@@ -98,7 +104,7 @@ function poseOf(
   const arm = (side: number) => {
     const isInside = side === inside.side;
     const waving =
-      Math.sin(seconds * 19 + side + late * 30) * (isInside ? 0.08 : 0.26);
+      Math.sin(onScreen * WAVES + side + late * 30) * (isInside ? 0.08 : 0.26);
     const { raised, open } = isInside ? inside : OUTSIDE;
     return [
       mix(-0.55, raised, rising),
@@ -117,7 +123,7 @@ function poseOf(
     head: [
       sleeping * (0.95 + breath) - waking * 0.1,
       0,
-      nod * sleeping + waking * Math.sin(seconds * 9 + home) * 0.12,
+      nod * sleeping + waking * Math.sin(onScreen * 5 + home) * 0.12,
     ],
     rightArm: arm(-1),
     leftArm: arm(1),
@@ -126,18 +132,18 @@ function poseOf(
   });
 }
 
-const SNORE_EVERY = 0.34;
+/** In seconds of the screen: they sleep through the holds. */
+const SNORE_LIFE = 1.5;
+const SNORES = 2;
 
 /** One « Z » after the other, two at a time, up to the thud. */
 export function snores(from: number, thud: number): PropTrack[] {
-  const count = Math.ceil((thud - from) / SNORE_EVERY);
-  return Array.from({ length: count }, (_, rank) => {
-    const leaves = from + rank * SNORE_EVERY;
+  return Array.from({ length: SNORES }, (_, rank) => {
     return {
       model: SNORE,
-      placeAt: (seconds) => {
-        const part = (seconds - leaves) / (2 * SNORE_EVERY);
-        if (part <= 0 || part >= 1 || seconds >= thud) {
+      placeAt: (seconds, onScreen = seconds) => {
+        const part = (onScreen / SNORE_LIFE + rank / SNORES) % 1;
+        if (seconds <= from || seconds >= thud) {
           return null;
         }
         return {
@@ -145,7 +151,10 @@ export function snores(from: number, thud: number): PropTrack[] {
           y: 22 + 17 * part,
           z: 4,
           spin: 0.12 * Math.sin(part * 9),
-          size: Math.min(1, part * 6, (1 - part) * 6) * mix(0.6, 1.05, part),
+          size:
+            progress(seconds, from, from + 0.1) *
+            Math.min(1, part * 6, (1 - part) * 6) *
+            mix(0.6, 1.05, part),
         };
       },
     };
@@ -157,8 +166,8 @@ export function pilgrims(moments: Moments): Guest[] {
   return [CHATON, DREIDRO].map((who) => ({
     mcUuid: who.mcUuid,
     colors: who.colors,
-    poseAt: (seconds) => {
-      const pose = poseOf(who, moments, seconds);
+    poseAt: (seconds, onScreen = seconds) => {
+      const pose = poseOf(who, moments, seconds, onScreen);
       return pose && scenePlace(pose, seconds, moments.gone);
     },
   }));

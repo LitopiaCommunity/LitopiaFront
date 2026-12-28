@@ -8,6 +8,7 @@ import type {
   CharacterStory,
   PropTrack,
 } from '../../../../characters/animation/story';
+import type { StoryTiming } from '../../../../characters/animation/story-clock';
 import { CROUCHED } from '../../../../characters/animation/toolbox/poses';
 import {
   asOnePiece,
@@ -15,8 +16,10 @@ import {
   counter,
   CROSSINGS,
   GROUND,
+  INTO_NETHER,
   map,
   MILLION,
+  OUT_OF_NETHER,
   road,
   roadLeft,
   RUN_X,
@@ -133,6 +136,7 @@ const YES: DrawnPose = {
 };
 
 const PLANTED = 2.94;
+const PILGRIMS_UP = 3.32;
 const WORK_X = -5;
 /** Turned away, cape to the visitor: the post is in his hands, and the sign stays in sight behind him. */
 const LIFTING_IT: DrawnPose = {
@@ -218,7 +222,7 @@ const running: Keyframe[] = alternate([SPRINT, OTHER_FOOT], {
 
 const MONUMENT_X = 12.5;
 const MONUMENT_Z = -5;
-const BLOCK_FROM = 2.42;
+const BLOCK_FROM = 2.5;
 const SIGN_FROM = 2.66;
 const MONUMENT: PropTrack[] = [
   {
@@ -229,7 +233,7 @@ const MONUMENT: PropTrack[] = [
         GROUND +
         26 * (1 - progress(seconds, BLOCK_FROM, BLOCK_FROM + 0.16, 'drop')),
       z: MONUMENT_Z,
-      size: progress(seconds, BLOCK_FROM - 0.08, BLOCK_FROM + 0.06, 'snap'),
+      size: progress(seconds, BLOCK_FROM, BLOCK_FROM + 0.06, 'snap'),
     }),
   },
   {
@@ -248,6 +252,34 @@ const MONUMENT: PropTrack[] = [
   },
 ];
 
+/** He runs as one runs, one can read the counter each time that it matters, and the fall waits for its moment. */
+const TIMING: StoryTiming = {
+  beats: [
+    { name: 'sets-off', until: FIRST_STRIDE },
+    { name: 'meadow', until: INTO_NETHER, lasts: 0.95 },
+    { name: 'nether', until: OUT_OF_NETHER, lasts: 1.05 },
+    { name: 'desert', until: BRAKE, lasts: 0.5 },
+    { name: 'brakes', until: STOPPED, lasts: 0.55 },
+    { name: 'pants', until: 1.86, lasts: 0.85 },
+    { name: 'one-is-missing', until: 1.95, lasts: 0.22, hold: 0.75 },
+    { name: 'crouches', until: 2.1, lasts: 0.38, hold: 0.15 },
+    { name: 'last-step', until: MILLION, lasts: 0.36 },
+    { name: 'million', until: 2.36, lasts: 0.2 },
+    { name: 'reads-it', until: 2.5, lasts: 0.24, hold: 0.65 },
+    { name: 'monument', until: 2.72, lasts: 0.6 },
+    { name: 'lifts-the-sign', until: 2.82, lasts: 0.2, hold: 0.35 },
+    { name: 'plants-it', until: PLANTED, lasts: 0.2, hold: 0.12 },
+    { name: 'so-proud', until: 3.14, lasts: 0.4, hold: 0.65 },
+    { name: 'silence', until: PILGRIMS_UP, lasts: 0.15 },
+    { name: 'behind-him', until: 3.42, lasts: 0.25 },
+    { name: 'who-is-it', until: 3.68, lasts: 0.7 },
+    { name: 'startled', until: 3.78, lasts: 0.2, hold: 0.1 },
+    { name: 'falls-back', until: 3.88, lasts: 0.2 },
+    { name: 'together', until: 4.12, lasts: 1.25 },
+    { name: 'leaves', until: SECONDS, lasts: 0.5 },
+  ],
+};
+
 /**
  * In autumn 2020, a trail of new chunks on the map of the server intrigues everybody: it is him, on his way south by
  * the roof of the Nether. In the night of 13 to 14 November 2020, he puts up a monument at Z = 1 000 003, a block of
@@ -262,6 +294,7 @@ export const STORY: CharacterStory = {
     caption: 'Le pèlerinage du million de blocs, novembre 2020',
     seconds: SECONDS,
     zoom: 1,
+    timing: TIMING,
     frames: [
       { at: 0, pose: {} },
       ...running,
@@ -292,9 +325,9 @@ export const STORY: CharacterStory = {
       { at: 3.78, pose: STARTLED },
       { at: 3.88, pose: TOGETHER, ease: 'drop' },
       ...alternate([TOGETHER_UP, TOGETHER], {
-        from: 4,
-        step: 0.12,
-        count: 2,
+        from: 3.94,
+        step: 0.06,
+        count: 4,
       }),
       { at: SECONDS, pose: { turn: 0 } },
     ],
@@ -313,7 +346,7 @@ export const STORY: CharacterStory = {
     ],
     guests: pilgrims({
       thud: PLANTED + 0.02,
-      up: PLANTED + 0.38,
+      up: PILGRIMS_UP,
       gone: GONE,
     }),
     bursts: [
