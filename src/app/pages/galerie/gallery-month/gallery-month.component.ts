@@ -36,7 +36,7 @@ import { WallMonth } from '../months';
   styleUrl: './gallery-month.component.scss',
   host: {
     '[class.short]': 'month().isShort',
-    '[class.framed]': 'framed()',
+    '[class.framed]': 'isFramed()',
     '[style.--wall]': 'month().wallRatio',
     '[style.--shelf]': 'month().shelfRatio',
     '[style.--gaps]': 'month().pictures.length - 1',
@@ -55,10 +55,10 @@ export class GalleryMonthComponent {
   private readonly startMark =
     viewChild.required<ElementRef<HTMLElement>>('start');
   readonly anchor = computed(() => `${this.season().id}-${this.month().id}`);
-  /** The only picture of its row: what it says stands beside it. */
-  protected readonly framed = computed(() => {
-    const { isAlone, count, pictures } = this.month();
-    return isAlone && count === 1 ? pictures.at(0) : undefined;
+  /** The only one of its wall, with the whole row for itself: what it says stands beside it. */
+  protected readonly isFramed = computed(() => {
+    const { isAlone, pictures } = this.month();
+    return isAlone && pictures.at(0)?.share === 1;
   });
 
   protected readonly archiveFile = injectArchiveFile();
