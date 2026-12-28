@@ -24,6 +24,19 @@ const HANDS_LOW: DrawnPose = {
   head: [0.15, 0.25, -0.1],
   lean: -0.04,
 };
+/** The ball is full: his hands sweep wider and wider around it. */
+const WIDE_HIGH: DrawnPose = {
+  ...HANDS_HIGH,
+  rightArm: [-2, -0.2],
+  leftArm: [-0.95, 0.5],
+  bend: 0.28,
+};
+const WIDE_LOW: DrawnPose = {
+  ...HANDS_LOW,
+  rightArm: [-0.95, -0.5],
+  leftArm: [-2, 0.2],
+  bend: 0.28,
+};
 const PEERING: DrawnPose = {
   rightArm: [-1.3, -0.5],
   leftArm: [-1.3, 0.5],
@@ -31,13 +44,24 @@ const PEERING: DrawnPose = {
   head: [-0.1, 0, 0],
   z: -3,
 };
+/** One foot back, then the other: the one on the ground does not slide. */
+const STEPS_BACK: DrawnPose = {
+  rightArm: [-1.5, -0.35],
+  leftArm: [-1.4, 0.4],
+  rightLeg: [0.125, 0],
+  leftLeg: [-0.125, 0],
+  bend: 0.32,
+  head: [0.1, 0, 0],
+  z: -1.5,
+};
 /** He walks around it with his eyes only: one side, then the other. */
 const FROM_THE_LEFT: DrawnPose = {
   ...PEERING,
   turn: 0.22,
   rightArm: [-1.15, -0.65],
   leftArm: [-1.45, 0.35],
-  head: [0.05, -0.4, 0.28],
+  bend: 0.6,
+  head: [0.25, -0.4, 0.28],
   lean: 0.2,
 };
 const FROM_THE_RIGHT: DrawnPose = {
@@ -45,8 +69,31 @@ const FROM_THE_RIGHT: DrawnPose = {
   turn: -0.22,
   rightArm: [-1.45, -0.35],
   leftArm: [-1.15, 0.65],
-  head: [0.05, 0.4, -0.28],
+  head: [-0.25, 0.4, -0.28],
   lean: -0.2,
+};
+/** His face goes up along the ball, then he moves closer to be sure. */
+const UP_ON_THE_LEFT: DrawnPose = {
+  ...FROM_THE_LEFT,
+  bend: 0.32,
+  head: [-0.2, -0.3, 0.2],
+};
+const SURE_ON_THE_LEFT: DrawnPose = {
+  ...UP_ON_THE_LEFT,
+  bend: 0.48,
+  head: [-0.16, -0.6, 0.42],
+};
+/** On the other side, they go down: is there something under it? */
+const DOWN_ON_THE_RIGHT: DrawnPose = {
+  ...FROM_THE_RIGHT,
+  bend: 0.62,
+  head: [0.3, 0.3, -0.42],
+  lean: -0.26,
+};
+const SURE_ON_THE_RIGHT: DrawnPose = {
+  ...DOWN_ON_THE_RIGHT,
+  bend: 0.52,
+  head: [0.02, 0.5, -0.34],
 };
 /** He stands up again, a hand on his chin, the other one under his elbow: that is not much of an answer. */
 const PUZZLED: DrawnPose = {
@@ -57,6 +104,19 @@ const PUZZLED: DrawnPose = {
   bend: -0.06,
   head: [0.12, 0.25, 0.3],
   z: -3,
+};
+/** A finger taps his chin. */
+const TAPS: DrawnPose = {
+  ...PUZZLED,
+  rightArm: [-1.5, 0.55],
+  bend: -0.01,
+  head: [0.02, 0.25, 0.34],
+};
+/** The answer is not on the ceiling either. */
+const LOOKS_UP: DrawnPose = {
+  ...PUZZLED,
+  bend: -0.14,
+  head: [-0.28, -0.15, 0.2],
 };
 /** The same doubt, his head on the other side. */
 const STILL_PUZZLED: DrawnPose = {
@@ -80,6 +140,14 @@ const STUNNED: DrawnPose = {
   head: [-0.3, 0, 0],
   z: -5,
 };
+/** The landing folds him in two: his feet stay where they are. */
+const LANDED: DrawnPose = {
+  ...STUNNED,
+  rightArm: [-0.75, -1.35],
+  leftArm: [-0.75, 1.35],
+  bend: 0.2,
+  head: [0.1, 0, 0],
+};
 /** His arms forget to stay up: who is that, down there? */
 const SEES_THE_PIG: DrawnPose = {
   ...STUNNED,
@@ -101,6 +169,31 @@ const LISTENING: DrawnPose = {
   lean: -0.1,
   z: -3,
 };
+/** Half way down, his left foot goes round: he faces the pig. */
+const GOES_DOWN: DrawnPose = {
+  turn: 0.15,
+  rightArm: [-0.7, -0.45],
+  leftArm: [-0.55, 0.7],
+  rightLeg: [-0.193, -0.284],
+  leftLeg: [0.064, 0.129],
+  bend: 0.15,
+  head: [0.2, 0.5, -0.05],
+  lean: -0.03,
+  z: -4,
+};
+/** An ear closer at each word. */
+const LEANS_CLOSER: readonly DrawnPose[] = [
+  { ...LISTENING, bend: 0.49, head: [0.02, 0.24, -0.26], lean: -0.13 },
+  { ...LISTENING, bend: 0.56, head: [0.04, 0.18, -0.38], lean: -0.16 },
+  { ...LISTENING, bend: 0.64, head: [0.06, 0.12, -0.5], lean: -0.19 },
+];
+/** No! Really? */
+const TAKEN_ABACK: DrawnPose = {
+  ...LISTENING,
+  bend: 0.42,
+  head: [-0.25, 0.36, -0.05],
+  lean: -0.1,
+};
 /** From three quarters: an arm that points straight at the visitor cannot be seen. */
 const POINTING: DrawnPose = {
   turn: -0.7,
@@ -118,6 +211,18 @@ const FINDS_YOU: DrawnPose = {
   bend: 0.02,
   head: [0.1, 0.6, 0],
 };
+/** His eyes go first, then his left foot; the right one follows. */
+const TURNS_TO_YOU: DrawnPose = {
+  turn: -0.2,
+  rightArm: [-0.3, -0.12],
+  leftArm: [-0.7, 0.48],
+  rightLeg: [-0.146, -0.038],
+  leftLeg: [-0.035, 0.212],
+  bend: 0.2,
+  head: [0, 0.15, -0.08],
+  lean: -0.05,
+  z: -1.5,
+};
 const WINDS_UP: DrawnPose = {
   ...FINDS_YOU,
   rightArm: [0.75, -0.35],
@@ -134,18 +239,26 @@ const FINGER_DOWN: DrawnPose = {
 const HELD_BALL = { x: 5.5, y: 17, z: 13 };
 
 /** The hands go around the ball faster and faster: it is filling up. */
-const PASSES = [0.16, 0.6, 1, 1.35, 1.65, 1.9, 2.12];
+const PASSES = [0.16, 0.54, 0.88, 1.16, 1.38, 1.55, 1.7];
 const CHARGED = PASSES[PASSES.length - 1];
-const PEERS = CHARGED + 0.36;
+/** The last ones are for show. */
+const WIDE_PASSES = 3;
+const PEERS = CHARGED + 0.4;
 const LOOKS_LEFT = PEERS + 0.4;
-/** On each side, his eyes go up along the ball. */
-const SEEN_LEFT = LOOKS_LEFT + 0.36;
-const LOOKS_RIGHT = SEEN_LEFT + 0.48;
-const SEEN_RIGHT = LOOKS_RIGHT + 0.36;
-const WONDERS = SEEN_RIGHT + 0.44;
-/** His head goes from one shoulder to the other, once. */
-const TILTS = WONDERS + 0.22;
-const STILL_WONDERS = TILTS + 0.34;
+/** What he does on each side: his eyes run along the ball, then he checks. */
+const RUNS_ALONG = 0.2;
+const CHECKS = RUNS_ALONG + 0.14;
+const SEEN = CHECKS + 0.1;
+const SEEN_LEFT = LOOKS_LEFT + SEEN;
+const LOOKS_RIGHT = SEEN_LEFT + 0.44;
+const SEEN_RIGHT = LOOKS_RIGHT + SEEN;
+const WONDERS = SEEN_RIGHT + 0.42;
+/** Two taps on his chin, a look at the ceiling, then his head goes to the other shoulder. */
+const CHIN_TAPS = [0.16, 0.42].map((after) => WONDERS + after);
+const TAP = 0.1;
+const SEARCHES_UP = CHIN_TAPS[1] + 2 * TAP + 0.22;
+const GIVES_UP = SEARCHES_UP + 0.22;
+const STILL_WONDERS = GIVES_UP + 0.3;
 /** One last look, from as close as he can. */
 const LEANS_IN = STILL_WONDERS + 0.16;
 export const VISION = LEANS_IN + 0.4;
@@ -159,8 +272,9 @@ const SEES_IT = STAGGERS + 0.16;
 const LISTENS = SEES_IT + 0.36;
 /** What the pig whispers: a hop for each word. */
 const WHISPERS = [0.08, 0.36, 0.64].map((after) => LISTENS + after);
-/** Ah? Then he nods, slowly: it all makes sense. */
-const NODS = LISTENS + 0.98;
+/** What? Then he nods, slowly: it all makes sense. */
+const IS_TAKEN_ABACK = LISTENS + 1;
+const NODS = IS_TAKEN_ABACK + 0.3;
 const HAS_HEARD = NODS + 0.24;
 const LOOKS_AT_YOU = HAS_HEARD + 0.4;
 const IS_READY = LOOKS_AT_YOU + 0.16;
@@ -181,8 +295,8 @@ const TIMING: StoryTiming = {
     { name: 'casts-his-spell', until: CHARGED },
     { name: 'peers', until: PEERS },
     { name: 'from-one-side', until: SEEN_LEFT },
-    { name: 'from-the-other', until: SEEN_RIGHT, hold: 0.1 },
-    { name: 'wonders', until: STILL_WONDERS, hold: 0.35 },
+    { name: 'from-the-other', until: SEEN_RIGHT },
+    { name: 'wonders', until: STILL_WONDERS, hold: 0.25 },
     // The ball goes out: nothing happens any more
     { name: 'nose-on-it', until: VISION, hold: 0.45 },
     { name: 'vision', until: LANDS },
@@ -200,44 +314,53 @@ const TIMING: StoryTiming = {
 
 const frames: Keyframe[] = [
   { at: 0, pose: {} },
-  ...PASSES.map((at, rank) => ({
-    at,
-    pose: rank % 2 === 0 ? HANDS_HIGH : HANDS_LOW,
-  })),
+  ...PASSES.map((at, rank) => {
+    const isWide = rank >= PASSES.length - WIDE_PASSES;
+    const [high, low] = isWide
+      ? [WIDE_HIGH, WIDE_LOW]
+      : [HANDS_HIGH, HANDS_LOW];
+    return { at, pose: rank % 2 === 0 ? high : low };
+  }),
+  { at: CHARGED + 0.2, pose: STEPS_BACK },
   { at: PEERS, pose: PEERING },
   { at: LOOKS_LEFT, pose: FROM_THE_LEFT },
-  {
-    at: SEEN_LEFT,
-    pose: { ...FROM_THE_LEFT, bend: 0.5, head: [-0.2, -0.32, 0.36] },
-  },
+  { at: LOOKS_LEFT + RUNS_ALONG, pose: UP_ON_THE_LEFT },
+  { at: LOOKS_LEFT + CHECKS, pose: SURE_ON_THE_LEFT },
+  { at: SEEN_LEFT, pose: { ...SURE_ON_THE_LEFT, bend: 0.45 } },
   { at: LOOKS_RIGHT, pose: FROM_THE_RIGHT },
-  {
-    at: SEEN_RIGHT,
-    pose: { ...FROM_THE_RIGHT, bend: 0.5, head: [-0.2, 0.32, -0.36] },
-  },
+  { at: LOOKS_RIGHT + RUNS_ALONG, pose: DOWN_ON_THE_RIGHT },
+  { at: LOOKS_RIGHT + CHECKS, pose: SURE_ON_THE_RIGHT },
+  { at: SEEN_RIGHT, pose: { ...SURE_ON_THE_RIGHT, bend: 0.49 } },
   { at: WONDERS, pose: PUZZLED },
-  // The fingers on his chin
-  { at: TILTS, pose: { ...PUZZLED, rightArm: [-1.8, 0.62], bend: 0 } },
+  ...CHIN_TAPS.flatMap((at): Keyframe[] => [
+    { at, pose: PUZZLED },
+    { at: at + TAP, pose: TAPS },
+    { at: at + 2 * TAP, pose: PUZZLED },
+  ]),
+  { at: SEARCHES_UP, pose: LOOKS_UP },
+  { at: GIVES_UP, pose: { ...LOOKS_UP, head: [-0.32, 0.1, 0.12] } },
   { at: STILL_WONDERS, pose: STILL_PUZZLED },
   { at: LEANS_IN, pose: { ...STILL_PUZZLED, bend: -0.1 } },
   { at: VISION, pose: NOSE_ON_IT },
   { at: JUMPS, pose: { ...NOSE_ON_IT, bend: 0.66 } },
   { at: JUMPS + 0.16, pose: { ...STUNNED, y: 7 }, ease: 'snap' },
   { at: LANDS, pose: STUNNED, ease: 'drop' },
-  {
-    at: LANDS + 0.08,
-    pose: { ...STUNNED, bend: -0.12, rightLeg: [-0.5, -0.3] },
-  },
+  { at: LANDS + 0.08, pose: LANDED },
   { at: STAGGERS, pose: { ...STUNNED, head: [-0.3, 0, 0.12] } },
   { at: SEES_IT, pose: SEES_THE_PIG, ease: 'snap' },
+  { at: SEES_IT + 0.18, pose: GOES_DOWN },
   { at: LISTENS, pose: LISTENING },
-  // An ear closer and closer
-  {
-    at: LISTENS + 0.64,
-    pose: { ...LISTENING, bend: 0.5, head: [0.02, 0.2, -0.34] },
-  },
-  { at: NODS, pose: { ...LISTENING, head: [0.32, 0.3, -0.15] } },
+  // The pig hops first, then he comes closer
+  ...LEANS_CLOSER.flatMap((pose, rank): Keyframe[] => [
+    { at: WHISPERS[rank] + 0.06, pose: LEANS_CLOSER[rank - 1] ?? LISTENING },
+    { at: WHISPERS[rank] + 0.18, pose },
+  ]),
+  { at: IS_TAKEN_ABACK - 0.16, pose: LEANS_CLOSER[2] },
+  { at: IS_TAKEN_ABACK, pose: TAKEN_ABACK, ease: 'snap' },
+  { at: IS_TAKEN_ABACK + 0.1, pose: TAKEN_ABACK },
+  { at: NODS, pose: { ...LISTENING, bend: 0.52, head: [0.34, 0.3, -0.15] } },
   { at: HAS_HEARD, pose: { ...LISTENING, head: [-0.1, 0.3, -0.05] } },
+  { at: HAS_HEARD + 0.2, pose: TURNS_TO_YOU },
   { at: LOOKS_AT_YOU, pose: FINDS_YOU },
   { at: IS_READY, pose: WINDS_UP },
   { at: POINTS, pose: POINTING, ease: 'snap' },
@@ -245,7 +368,17 @@ const frames: Keyframe[] = [
     { at: at + WORD / 2, pose: FINGER_DOWN },
     { at: at + WORD - 0.01, pose: POINTING },
   ]),
-  { at: SECONDS, pose: POINTING },
+  { at: HAS_TOLD, pose: POINTING },
+  // He has spoken: his chin goes up
+  {
+    at: SECONDS,
+    pose: {
+      ...POINTING,
+      rightArm: [-1.3, -0.3],
+      bend: -0.06,
+      head: [-0.12, 0.6, 0.04],
+    },
+  },
 ];
 
 /** From 0, it is empty, to 1. It fills up under his hands, goes out under his nose, then sees. */

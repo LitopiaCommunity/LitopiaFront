@@ -36,6 +36,44 @@ describe('La voyance de Kardi', () => {
     expect(searching).toBeGreaterThan(2.5);
   });
 
+  it('n’est jamais inerte quand il cherche, réfléchit ou écoute', () => {
+    for (const name of [
+      'from-one-side',
+      'from-the-other',
+      'wonders',
+      'pig-whispers',
+    ]) {
+      const { start, holdsFrom } = beatOf(name);
+      let still = 0;
+      let longest = 0;
+      for (let image = 1; image <= (holdsFrom - start) * 60; image++) {
+        const [before, now] = [image - 1, image]
+          .map((count) => poseOn(start + count / 60))
+          .map(({ head, bend, lean }) => [...head, bend, lean]);
+        const moves = now.some(
+          (angle, rank) => Math.abs(angle - before[rank]) >= 0.01,
+        );
+        still = moves ? 0 : still + 1;
+        longest = Math.max(longest, still);
+      }
+      expect(longest / 60, name).toBeLessThanOrEqual(0.3);
+    }
+  });
+
+  it('se rapproche du cochon à chaque mot, puis recule de surprise', () => {
+    const { start, holdsFrom } = beatOf('pig-whispers');
+    const bends = [0, 0.27, 0.55, 0.83, 1.05].map(
+      (after) => poseOn(start + after).bend,
+    );
+    expect(bends[1]).toBeGreaterThan(bends[0] + 0.04);
+    expect(bends[2]).toBeGreaterThan(bends[1] + 0.04);
+    expect(bends[3]).toBeGreaterThan(bends[2] + 0.04);
+    expect(bends[4]).toBeLessThan(bends[3] - 0.15);
+    // Then he nods
+    const nods = poseOn(start + 1.3).head[0] - poseOn(holdsFrom).head[0];
+    expect(nods).toBeGreaterThan(0.3);
+  });
+
   it('se penche d’un côté de la boule, puis de l’autre', () => {
     expect(poseOn(beatOf('from-one-side').holdsFrom).lean).toBeGreaterThan(0.1);
     expect(poseOn(beatOf('from-the-other').holdsFrom).lean).toBeLessThan(-0.1);
