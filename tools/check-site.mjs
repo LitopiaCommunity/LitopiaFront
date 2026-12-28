@@ -42,6 +42,7 @@ const ARCHIVE_PAGES = [
   "/evenements/x-log-s8-record",
   "/lieux",
   "/lieux/cercles",
+  "/carte/s4",
   "/carte/kraftopia",
   "/lieux/monde/kraftopia",
   "/lieux/monde/s1",
@@ -87,7 +88,7 @@ const REDIRECTS = {
 /** Un monde dont des lieux en contiennent d'autres. */
 const WORLD_WITH_SETS = "s4";
 
-/** Des redirections qui peuvent changer : 302. /carte s'ouvre sur une saison, qui n'est pas dans les données d'essai. */
+/** Des redirections qui peuvent changer : 302. */
 const TEMPORARY_REDIRECTS = {
   "/carte": "/carte/s4",
   "/carte/": "/carte/s4",
@@ -235,6 +236,11 @@ async function checkTemporaryRedirect(from, to) {
     response.status === 302 && location === to,
     `${from} répond ${response.status} vers ${location}, au lieu de 302 vers ${to}`,
   );
+  const target = await ask(SITE + to);
+  check(
+    target.status === 200,
+    `${from} mène à ${to}, qui répond ${target.status}`,
+  );
 }
 
 async function checkMissingPage(path) {
@@ -371,6 +377,9 @@ async function checkSite(folder, checkEverySitemapPage) {
   }
 
   const sitemapPaths = await readSitemaps();
+  for (const path of ["/lieux/cercles", "/carte/s4"]) {
+    check(sitemapPaths.includes(path), `${path} manque aux sitemaps`);
+  }
   if (checkEverySitemapPage) {
     for (const path of sitemapPaths) {
       await checkPage(path);
