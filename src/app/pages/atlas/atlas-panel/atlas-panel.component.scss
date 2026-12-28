@@ -130,7 +130,7 @@ details[open] > summary::before {
 }
 
 // In a bubble, where a mouse can show it: the icons are those of the list below
-@media (hover: hover) and (min-width: 751px) {
+@media (hover: hover) and (min-width: 1001px) {
   .layers .name {
     position: absolute;
     width: 1px;
@@ -223,7 +223,7 @@ small {
   font-size: 0.8rem;
 }
 
-@media screen and (max-width: 750px) {
+@media screen and (max-width: 1000px) {
   .row,
   .dimensions button,
   .layers button,

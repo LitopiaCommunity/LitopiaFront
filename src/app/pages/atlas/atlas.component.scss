@@ -192,8 +192,9 @@ button:focus-visible {
   outline-offset: 2px;
 }
 
-// The title, the map, the worlds, then the list, one under the other
-@media screen and (max-width: 750px) {
+// The title, the map, the worlds, then the list, one under the other: on a tablet, the two panels would leave
+// no map between them
+@media screen and (max-width: 1000px) {
   .stage {
     display: grid;
     grid-template:
@@ -233,6 +234,7 @@ button:focus-visible {
   .sheet {
     align-self: end;
     width: auto;
+    max-width: 30rem;
     max-height: 55%;
     margin: 0.5rem;
   }

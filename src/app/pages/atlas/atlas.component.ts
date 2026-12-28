@@ -61,7 +61,7 @@ import { PlaceSheetComponent } from './place-sheet/place-sheet.component';
 import { WorldBarComponent } from './world-bar/world-bar.component';
 import { WorldSlot, worldSlots } from './world-bar/world-slots';
 
-const PHONE = '(max-width: 750px)';
+const NARROW = '(max-width: 1000px)';
 /** In pixels, with their margins: what the panels of atlas.component.scss hide of the map. */
 const PANEL_ROOM = 376;
 const SHEET_ROOM = 344;
@@ -276,9 +276,9 @@ export class AtlasComponent {
   );
 
   readonly isPanelOpen = signal(true);
-  private readonly isPhone = signal(false);
+  private readonly isNarrow = signal(false);
   readonly hidden = computed(() =>
-    this.isPhone()
+    this.isNarrow()
       ? { left: 0, right: 0, bottom: 0 }
       : {
           left: PANEL_ROOM,
@@ -323,8 +323,8 @@ export class AtlasComponent {
 
     const destroyRef = inject(DestroyRef);
     afterNextRender(() => {
-      const query = window.matchMedia(PHONE);
-      const follow = () => this.isPhone.set(query.matches);
+      const query = window.matchMedia(NARROW);
+      const follow = () => this.isNarrow.set(query.matches);
       follow();
       // Above the list, on a phone: it would push the rest of the page far away
       this.isPanelOpen.set(!query.matches);
