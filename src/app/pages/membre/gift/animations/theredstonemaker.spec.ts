@@ -13,6 +13,7 @@ describe('Le « tadadam » de TheRedstoneMaker', () => {
     'what-is-that',
     'oh-oh',
     'looks-around',
+    'pako-rises',
     'et-voila',
     'who-did-that',
     'face-to-face',
@@ -77,14 +78,41 @@ describe('Le « tadadam » de TheRedstoneMaker', () => {
     );
     expect(new Set(heights).size).toBeGreaterThan(1);
     const waits = placeOn(MINECART, end - 0.01)!.x;
+    const { holdsFrom: goes } = beatOf('draws-back');
+    const back = placeOn(MINECART, goes - 0.001)!.x;
+    expect(back).toBeLessThan(waits - 2);
+    // It gathers itself for an instant, and he sees it coming
+    expect(placeOn(MINECART, goes - 0.05)!.x).toBeCloseTo(back);
+    expect(poseOn(goes - 0.001).head[1]).toBeLessThan(-0.4);
     const along = imagesOf('charges').map((at) => placeOn(MINECART, at)!.x);
-    expect(Math.min(...along)).toBeLessThan(waits - 1.5);
     expect(along[along.length - 1]).toBeGreaterThan(waits + 1.5);
   });
 
   it('prend le temps de se prélasser, puis file autour du temple', () => {
     expect(lasting('lounges')).toBeGreaterThan(1.4);
     expect(lasting('around')).toBeLessThan(lasting('lounges') / 2);
+  });
+
+  it('bat la mesure du pied pendant qu’il se prélasse, puis arrête', () => {
+    const lifted = (name: string) => {
+      const foot = imagesOf(name).map((at) => poseOn(at).leftLeg[0]);
+      const rest = poseOn(beatOf('lounges').holdsFrom).leftLeg[0];
+      return foot.map((angle) => rest - angle > 0.2);
+    };
+    const beats = lifted('lounges').filter(
+      (isUp, image, all) => isUp && image > 0 && !all[image - 1],
+    );
+    expect(beats.length).toBeGreaterThanOrEqual(3);
+    expect(lifted('around')).not.toContain(true);
+  });
+
+  it('montre tout Pako, face à nous, avant que le wagonnet ne ressorte', () => {
+    const { holdsFrom, end } = beatOf('pako-rises');
+    const cart = placeOn(MINECART, holdsFrom)!;
+    for (let at = holdsFrom; at < end - 0.01; at += 1 / 60) {
+      expect(Math.abs(placeOn(PAKO, at)!.turn!)).toBeLessThan(0.3);
+      expect(placeOn(MINECART, at)!.x).toBeCloseTo(cart.x);
+    }
   });
 
   it('ne montre Pako qu’une fois le wagonnet caché', () => {

@@ -54,7 +54,8 @@ const PROUD_OF_IT = 2.72;
 const CART_COMES = 2.74;
 const CART_SEEN = 3.12;
 const WORRIED = 3.32;
-/** It draws back, then charges. */
+/** It draws back, gathers itself, then charges. */
+const DRAWN_BACK = 3.42;
 const CHARGES = 3.46;
 /** Its front is in his legs. */
 const KNOCKED = 3.58;
@@ -66,6 +67,8 @@ const HIDES = 5.5;
 const PAKO_PEEKS = 5.68;
 const PAKO_LOOKED = 6.2;
 const PAKO_RISES = 6.24;
+/** All of him is out, and he still looks at the visitor. */
+const PAKO_SEEN = 6.38;
 const COMES_OUT = 6.42;
 const STOPPED = 6.86;
 const ON_HIS_FEET = 7.12;
@@ -120,6 +123,7 @@ const PARKED = 3;
  */
 const CART_PATH: readonly (readonly [seconds: number, distance: number])[] = [
   [WORRIED, PARKED],
+  [DRAWN_BACK, PARKED - 2.5],
   [CHARGES, PARKED - 2.5],
   [KNOCKED, 9.5],
   [SEATED, PICKS_HIM_UP],
@@ -144,7 +148,7 @@ const sizeOnTrack = (seconds: number) =>
   1 -
   0.6 *
     (progress(seconds, HIDES - 0.08, HIDES + 0.02) -
-      progress(seconds, COMES_OUT - 0.02, COMES_OUT + 0.08));
+      progress(seconds, COMES_OUT + 0.02, COMES_OUT + 0.14));
 /** The joints of the rails. */
 const jolt = (seconds: number) =>
   seconds > CHARGES && seconds < STOPPED
@@ -291,6 +295,15 @@ const OH_OH: DrawnPose = {
   bend: 0.02,
   head: [0, 0.1, 0.24],
 };
+/** It draws back: he knows what comes next, and has no time left to move his feet. */
+const BRACED: DrawnPose = {
+  ...OH_OH,
+  rightArm: [-0.3, -1.75],
+  leftArm: [-0.3, 1.75],
+  lean: -0.16,
+  bend: -0.1,
+  head: [-0.1, -0.5, 0.2],
+};
 
 /** The island works for him: hands behind his head, feet on the edge. */
 const LOUNGING: DrawnPose = {
@@ -359,19 +372,20 @@ function rider(seconds: number): DrawnPose {
     progress(seconds, RECLINES, RECLINES + 0.26),
   );
   const beating =
-    Math.max(0, Math.sin((seconds - RECLINES) * 15)) *
-    progress(seconds, RECLINES + 0.2, RECLINES + 0.3);
+    Math.max(0, Math.sin((seconds - RECLINES) * 30)) *
+    (progress(seconds, RECLINES + 0.18, RECLINES + 0.24) -
+      progress(seconds, SPEEDS_UP - 0.04, SPEEDS_UP));
   return {
     rightArm,
     leftArm,
     rightLeg,
-    leftLeg: [leftLeg[0] - 0.22 * beating, leftLeg[1]],
+    leftLeg: [leftLeg[0] - 0.35 * beating, leftLeg[1]],
     bend,
   };
 }
 
 const RIDE_FROM = SEATED + 0.28;
-const RIDE_STEPS = 72;
+const RIDE_STEPS = 144;
 const ride = Array.from({ length: RIDE_STEPS }, (_, step) => {
   const at = mix(RIDE_FROM, STOPPED, step / (RIDE_STEPS - 1));
   return sitting(at, rider(at));
@@ -455,7 +469,8 @@ const frames: Keyframe[] = [
   { at: CART_SEEN - 0.16, pose: { ...TADADAM, bend: -0.16 } },
   { at: CART_SEEN, pose: SEES_CART },
   { at: WORRIED, pose: OH_OH },
-  { at: KNOCKED, pose: { ...OH_OH, head: [-0.05, -0.05, 0.3] } },
+  { at: CHARGES, pose: BRACED },
+  { at: KNOCKED, pose: { ...BRACED, lean: -0.2 } },
   { at: KNOCKED + 0.1, pose: SCOOPED },
   sitting(SEATED + 0.08, FEET_UP, 5),
   sitting(SEATED + 0.18, FEET_UP, 0),
@@ -575,7 +590,7 @@ const PAKO_LOOKS: readonly (readonly [
   [PAKO_PEEKS + 0.3, 0.5, 0.07],
   [PAKO_LOOKED - 0.06, 0, 0.06],
   // There is the minecart
-  [COMES_OUT - 0.04, -0.75],
+  [PAKO_SEEN, -0.75],
   [ON_HIS_FEET + 0.08, 0],
   // The one who stands next to him
   [PAKO_DOWN + 0.08, -0.95],
@@ -631,7 +646,8 @@ const TIMING: StoryTiming = {
     { name: 'dam', until: LANDED },
     { name: 'tadadam', until: PROUD_OF_IT, hold: 0.55 },
     { name: 'what-is-that', until: CART_SEEN, hold: 0.25 },
-    { name: 'oh-oh', until: WORRIED, hold: 0.4 },
+    { name: 'oh-oh', until: WORRIED, hold: 0.3 },
+    { name: 'draws-back', until: CHARGES, lasts: 0.2 },
     { name: 'charges', until: KNOCKED },
     { name: 'picked-up', until: RECLINES },
     { name: 'lounges', until: SPEEDS_UP, lasts: 1.6 },
@@ -639,7 +655,7 @@ const TIMING: StoryTiming = {
     { name: 'nobody', until: PAKO_PEEKS, lasts: 0.32 },
     { name: 'who-is-there', until: PAKO_PEEKS + 0.16, hold: 0.1 },
     { name: 'looks-around', until: PAKO_LOOKED, lasts: 1.1, hold: 0.25 },
-    { name: 'pako-rises', until: COMES_OUT },
+    { name: 'pako-rises', until: PAKO_SEEN, hold: 0.25 },
     { name: 'comes-out', until: STOPPED },
     { name: 'flung', until: ON_HIS_FEET },
     { name: 'et-voila', until: PRESENTED, hold: 0.45 },
@@ -712,7 +728,7 @@ export const STORY: CharacterStory = {
           y:
             0.6 +
             jolt(seconds) +
-            (seconds < CHARGES ? Math.abs(Math.sin(onScreen * 34)) * 0.45 : 0),
+            (seconds < CHARGES ? Math.abs(Math.sin(onScreen * 34)) : 0),
           // It rears up when it stops
           roll: arc(seconds, STOPPED, STOPPED + 0.2) * 0.3,
           size:
