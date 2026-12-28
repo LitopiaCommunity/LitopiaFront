@@ -14,7 +14,7 @@ import { RouterLink } from '@angular/router';
 import { GroupType } from '../../../apis/archive-api';
 import { RevealDirective } from '../../../motion/reveal.directive';
 import { fichePath } from '../../fiche-path';
-import { FactionGroup } from '../../factions/factions-view';
+import { LivedGroup } from '../../factions/factions-view';
 import { counted, typeset } from '../../french-text';
 import { groupType } from '../../labels';
 import { SeasonCard } from '../../season-cards.service';
@@ -52,7 +52,7 @@ interface PointedBlock {
   styleUrl: './group-arcs.component.scss',
 })
 export class GroupArcsComponent {
-  readonly groups = input.required<readonly FactionGroup[]>();
+  readonly groups = input.required<readonly LivedGroup[]>();
   /** All the seasons, in their order: the columns. */
   readonly seasons = input.required<readonly SeasonCard[]>();
   /** Only the groups that lived for several seasons. */
@@ -98,12 +98,6 @@ export class GroupArcsComponent {
       filteredGroups(this.aged(), { type: this.type(), lasting: false }),
       this.seasons(),
       this.busiest(),
-    ),
-  );
-  /** Whether the archive says how many events there were. */
-  readonly hasCounts = computed(() =>
-    this.groups().some(({ seasons }) =>
-      seasons.some(({ eventCount }) => eventCount !== null),
     ),
   );
   readonly pointed = signal<PointedBlock | null>(null);

@@ -1,5 +1,6 @@
 import { Component, computed, inject, linkedSignal } from '@angular/core';
 import { Router } from '@angular/router';
+import { map } from 'rxjs';
 import {
   ArchivePubliqueService,
   EventCard,
@@ -28,6 +29,7 @@ import {
   Figure,
   InfoboxComponent,
 } from '../../archive/components/infobox/infobox.component';
+import { GroupNetworkComponent } from '../../archive/components/group-network/group-network.component';
 import { LevelSwitchComponent } from '../../archive/components/level-switch/level-switch.component';
 import { MomentListComponent } from '../../archive/components/moment-list/moment-list.component';
 import { fillsWindow } from '../../archive/components/opening-banner/fills-window';
@@ -40,6 +42,8 @@ import { PictureCardComponent } from '../../archive/components/picture-card/pict
 import { RichTextComponent } from '../../archive/components/rich-text/rich-text.component';
 import { figure } from '../../archive/components/infobox/figure';
 import { TerrainComponent } from '../../archive/components/terrain/terrain.component';
+import { FactionsLoader } from '../../archive/factions/factions-loader.service';
+import { groupPageNetwork } from '../../archive/factions/group-page-network';
 import { groupSentence } from '../../archive/fact-sentence';
 import { groupSeo } from '../../archive/fiche-seo';
 import { foundersOf } from '../../archive/founders';
@@ -53,20 +57,22 @@ import {
 import { groupType } from '../../archive/labels';
 import { countAt, Level, levelCountsOf } from '../../archive/level';
 import { RecentViews } from '../../archive/recent-views.service';
+import { SeasonCards } from '../../archive/season-cards.service';
 import { refDetail, RefTable, refsOf, refTable } from '../../archive/refs';
 import { groupTrail } from '../../archive/trail';
 import { RevealDirective } from '../../motion/reveal.directive';
+import { freshRequest } from '../../utils/fresh-request';
+import { injectTransferred } from '../../utils/transferred';
 import { greatMoments } from '../../archive/great-moments';
 import { chaptersOf } from './group-chapters/group-chapters';
 import { GroupChaptersComponent } from './group-chapters/group-chapters.component';
 import { memberCards } from './group-members/group-members';
 import { GroupMembersComponent } from './group-members/group-members.component';
 import { otherNames } from './group-names';
-import { relationLists } from './group-relations/group-relations';
-import { GroupRelationsComponent } from './group-relations/group-relations.component';
 import { printed } from './group-text';
 import { groupTimeline } from './group-timeline/group-timeline';
 import { GroupTimelineComponent } from './group-timeline/group-timeline.component';
+import { completed, lightened } from './light-view';
 import { OtherGroupsComponent } from './other-groups/other-groups.component';
 
 /** In characters: a longer text is folded after its first paragraph. */
@@ -105,7 +111,7 @@ const MAX_BESIDE_TEXT = 12;
     GalleryComponent,
     GroupChaptersComponent,
     GroupMembersComponent,
-    GroupRelationsComponent,
+    GroupNetworkComponent,
     GroupTimelineComponent,
     InfoboxComponent,
     LevelSwitchComponent,
@@ -125,10 +131,19 @@ export class GroupeComponent {
   private readonly archive = inject(ArchivePubliqueService);
   private readonly recent = inject(RecentViews);
   private readonly router = inject(Router);
+  private readonly transferred = injectTransferred();
+  private readonly factions = inject(FactionsLoader);
+  private readonly seasonCards = inject(SeasonCards);
 
   readonly page = injectFichePage({
     load: (slug) =>
-      this.recent.get(`group/${slug}`, () => this.archive.getGroupPage(slug)),
+      this.recent.get(`group/${slug}`, () =>
+        this.transferred(`group/${slug}`, () =>
+          this.archive
+            .getGroupPage(slug, 'body', false, freshRequest())
+            .pipe(map(lightened)),
+        ).pipe(map(completed)),
+      ),
     seo: groupSeo,
   });
 
@@ -218,7 +233,7 @@ export class GroupeComponent {
       firstLevel: firstLevelOf(isDetailUseful, levelCounts),
       maxSteps: hasLevels ? maxStepsOf(isDetailUseful) : Infinity,
       members,
-      relations: relationLists(group, refs),
+      network: groupPageNetwork(view),
       placeCount: places.length,
       mainPlaces: orderedPlaces.slice(0, MAX_PLACES),
       otherPlaces: orderedPlaces.slice(MAX_PLACES),
@@ -280,11 +295,17 @@ export class GroupeComponent {
     return events && this.fiche()?.steps.filter(({ id }) => ids.has(id));
   });
 
+  protected readonly seasons = this.seasonCards.all;
+  protected readonly loadAllTies = () => this.factions.load();
   protected readonly counted = counted;
   protected readonly formatNumber = formatNumber;
   protected readonly readingTime = readingTime;
   protected readonly typeset = typeset;
   protected readonly Infinity = Infinity;
+
+  constructor() {
+    this.seasonCards.load();
+  }
 
   /** The one season of the group is already in its infobox. */
   protected placeDetail(place: FicheRef, onlySeason: string | null): string {

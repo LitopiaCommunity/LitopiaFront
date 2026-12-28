@@ -1,14 +1,12 @@
 import { GroupType } from '../../../apis/archive-api';
-import { FactionGroup, GroupSeasonCount } from '../../factions/factions-view';
-import { shortGroupName } from '../../factions/short-group-name';
+import { LivedGroup } from '../../factions/factions-view';
+import { shortGroupName } from '../../factions/group-name';
 import { capitalized, counted, enumerate } from '../../french-text';
 import { groupType, theWorld } from '../../labels';
 import { SeasonCard } from '../../season-cards.service';
 
 /** The palest block, for a season without any event, in percents of the colour. */
 const MIN_STRENGTH = 35;
-/** When the archive does not count the events. */
-const UNKNOWN_STRENGTH = 70;
 
 /** A season of a group. */
 export interface ArcBlock {
@@ -29,7 +27,7 @@ export interface ArcGap {
 }
 
 export interface ArcRow {
-  group: FactionGroup;
+  group: LivedGroup;
   /** As written in the chart. */
   name: string;
   type: string;
@@ -47,9 +45,9 @@ export interface ArcFilter {
 }
 
 export function filteredGroups(
-  groups: readonly FactionGroup[],
+  groups: readonly LivedGroup[],
   { type, lasting }: ArcFilter,
-): FactionGroup[] {
+): LivedGroup[] {
   return groups.filter(
     (group) =>
       (!type || group.type === type) && (!lasting || group.seasons.length > 1),
@@ -57,11 +55,11 @@ export function filteredGroups(
 }
 
 /** The number of events of the busiest season of a group: the strongest colour. */
-export function busiestOf(groups: readonly FactionGroup[]): number {
+export function busiestOf(groups: readonly LivedGroup[]): number {
   return Math.max(
     1,
     ...groups.flatMap(({ seasons }) =>
-      seasons.map(({ eventCount }) => eventCount ?? 0),
+      seasons.map(({ eventCount }) => eventCount),
     ),
   );
 }
@@ -71,7 +69,7 @@ export function busiestOf(groups: readonly FactionGroup[]): number {
  * `busiest` comes from all the groups, so that a filter does not change the colours.
  */
 export function arcRows(
-  groups: readonly FactionGroup[],
+  groups: readonly LivedGroup[],
   seasons: readonly SeasonCard[],
   busiest: number,
 ): ArcRow[] {
@@ -105,27 +103,20 @@ export function arcRows(
 }
 
 function blockOf(
-  { eventCount }: GroupSeasonCount,
+  { eventCount }: LivedGroup['seasons'][number],
   index: number,
   seasonName: string,
   busiest: number,
 ): ArcBlock {
-  const strength =
-    eventCount === null
-      ? UNKNOWN_STRENGTH
-      : Math.round(
-          MIN_STRENGTH +
-            // The square root: most seasons have a few events, and one has thirty
-            (100 - MIN_STRENGTH) * Math.sqrt(eventCount / busiest),
-        );
   return {
     index,
-    count: eventCount ? String(eventCount) : '',
-    strength,
-    label:
-      eventCount === null
-        ? seasonName
-        : `${seasonName} : ${eventCount === 0 ? 'aucun événement' : counted(eventCount, 'événement')}`,
+    count: eventCount > 0 ? String(eventCount) : '',
+    strength: Math.round(
+      MIN_STRENGTH +
+        // The square root: most seasons have a few events, and one has thirty
+        (100 - MIN_STRENGTH) * Math.sqrt(eventCount / busiest),
+    ),
+    label: `${seasonName} : ${eventCount > 0 ? counted(eventCount, 'événement') : 'aucun événement'}`,
   };
 }
 

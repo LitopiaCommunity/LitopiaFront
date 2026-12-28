@@ -10,7 +10,7 @@ import { refTable } from '../../archive/refs';
 import { chaptersOf } from './group-chapters/group-chapters';
 import { memberCards } from './group-members/group-members';
 import { otherNames } from './group-names';
-import { relationLists } from './group-relations/group-relations';
+import { completed, lightened } from './light-view';
 import { otherGroupsOf } from './other-groups/other-groups';
 import { printed } from './group-text';
 import { groupTimeline } from './group-timeline/group-timeline';
@@ -51,7 +51,7 @@ describe('la fiche d’un groupe', () => {
       'Membres',
       'Temps forts',
       'Saison par saison',
-      'Alliances et rivalités',
+      'Jeux d’alliances',
       'Chronologie',
       'Lieux',
       'Galerie',
@@ -283,41 +283,20 @@ describe('les saisons d’un groupe', () => {
   });
 });
 
-describe('les relations d’un groupe', () => {
-  const lists = relationLists(rich.group, richRefs);
-  const namesIn = (type: string) =>
-    lists
-      .find((list) => list.type === type)
-      ?.groups.map(({ group }) => group.id);
+describe('la vue que le serveur donne au navigateur', () => {
+  it('ne répète pas les événements, sans rien perdre', () => {
+    const light = lightened(rich);
+    const events = new Set(rich.events.map(({ id }) => id));
+    expect(light.refs.length).toBeLessThan(rich.refs.length);
+    expect(light.refs.some(({ id }) => events.has(id))).toBe(false);
 
-  it('fait une liste par nature, « ennemi » compris', () => {
-    expect(lists.map(({ title }) => title)).toEqual([
-      'Alliés',
-      'Rivaux',
-      'Ennemis',
-      'Filiale',
-      'Scission',
-      'Membre de',
-    ]);
-    expect(namesIn('ennemi')).toEqual(['union-litopiste']);
-  });
-
-  it('réunit les épisodes d’une même alliance', () => {
-    const xilidia = lists[0].groups.find(
-      ({ group }) => group.id === 'xilidia',
-    )!;
-
-    expect(xilidia.seasons).toBe('Saison 5 et Ultime Saison');
-    expect(xilidia.notes).toHaveLength(2);
-  });
-
-  it('ajoute celles que seul le détail d’une saison raconte', () => {
-    expect(namesIn('allie')).toContain('sus-society');
-    // The season 5 says « rival », the general list « ennemi »: only the latter is kept
-    expect(
-      lists[1].groups.find(({ group }) => group.id === 'union-litopiste')
-        ?.seasons,
-    ).toBe('Saison 6');
+    const table = refTable(completed(light).refs);
+    for (const { id, type, slug, name, season, seasonName } of rich.refs) {
+      expect(table.get(id)).toMatchObject({ type, slug, season, seasonName });
+      if (type !== 'event') {
+        expect(table.get(id)?.name).toBe(name);
+      }
+    }
   });
 });
 

@@ -1,5 +1,4 @@
-import { GroupRelationType } from '../../../apis/archive-api';
-import { GroupTie } from '../../factions/factions-view';
+import { GroupRelationType, GroupTie } from '../../../apis/archive-api';
 
 interface TieWords {
   /** In the legend. */
@@ -36,6 +35,9 @@ export const TIE_WORDS: Record<GroupRelationType, TieWords> = {
   ennemi: { name: 'ennemi', between: 'ennemi de' },
 };
 
+/** The quarrels. */
+export const HOSTILE: readonly GroupRelationType[] = ['rival', 'ennemi'];
+
 const TIE_TYPES = Object.keys(TIE_WORDS) as GroupRelationType[];
 
 /** A type added to the archive after the last generation of its client comes last, under its own name. */
@@ -69,5 +71,5 @@ export function tieRole(tie: GroupTie, group: string): string {
 }
 
 function goesBothWays({ type }: GroupTie): boolean {
-  return type === 'allie' || type === 'rival' || type === 'ennemi';
+  return type === 'allie' || HOSTILE.includes(type);
 }

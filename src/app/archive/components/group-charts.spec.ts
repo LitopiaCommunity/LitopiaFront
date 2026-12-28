@@ -2,8 +2,8 @@ import { of, Subject, throwError } from 'rxjs';
 import { Type } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { AppTestingModule } from '../../../testing/app-testing.module';
-import { FACTIONS, GROUPS, LISTS } from '../../../testing/archive/views';
-import { FactionPlayer, GroupTie } from '../factions/factions-view';
+import { GROUPS, LISTS } from '../../../testing/archive/views';
+import { GroupTie } from '../../apis/archive-api';
 import { distinctTies } from '../factions/group-ties';
 import { seasonCards } from '../season-cards.service';
 import { arcRows, busiestOf, filteredGroups } from './group-arcs/arcs';
@@ -18,9 +18,9 @@ import { WhoWasWhereComponent } from './who-was-where/who-was-where.component';
 import { playersOf, seasonChoices, whoSentence } from './who-was-where/who';
 
 const SEASONS = seasonCards(LISTS.worlds);
-const { groups, players } = FACTIONS;
+const { groups, players } = LISTS.factions;
 // As the loader gives them
-const ties = distinctTies(FACTIONS.ties);
+const ties = distinctTies(LISTS.factions.ties);
 
 function render<T>(component: Type<T>, inputs: Record<string, unknown>) {
   const fixture = TestBed.createComponent(component);
@@ -75,20 +75,6 @@ describe('les groupes au fil des saisons', () => {
     // After Christmas, and until the season 5
     expect(rowOf('union-litopiste').gaps).toEqual([{ from: 6, to: 9 }]);
     expect(rowOf('likorp').gaps).toEqual([]);
-  });
-
-  it('ne donne pas de chiffre que l’archive ne connaît pas', () => {
-    const [row] = arcRows(
-      [
-        {
-          ...groups[0],
-          seasons: [{ season: 's4', eventCount: null }],
-        },
-      ],
-      SEASONS,
-      1,
-    );
-    expect(row.blocks[0]).toMatchObject({ count: '', label: 'La saison 4' });
   });
 
   it('mène à la fiche de chaque groupe, et filtre', () => {
@@ -159,13 +145,11 @@ describe('qui était où', () => {
     expect(tags).toContain(false);
   });
 
-  it('ne propose pas de saison quand l’archive ne dit rien des époques', () => {
-    const unknown: FactionPlayer[] = players.map((player) => ({
-      ...player,
-      groupBySeason: null,
-    }));
-    expect(seasonChoices(unknown, SEASONS)).toEqual([]);
+  it('propose les saisons où quelqu’un a joué', () => {
     expect(seasonChoices(players, SEASONS)).toHaveLength(14);
+    expect(seasonChoices(players.slice(0, 1), SEASONS)).toHaveLength(
+      players[0].seasons.length,
+    );
   });
 
   it('ne dit pas que ce sont tous les joueurs de l’archive', () => {
@@ -263,6 +247,7 @@ describe('les alliances d’un groupe', () => {
     });
     const tie: GroupTie = {
       ...ties[0],
+      type: 'allie',
       from: 'a',
       to: 'b',
       notes: [
@@ -276,6 +261,14 @@ describe('les alliances d’un groupe', () => {
     expect(told('b')).toEqual(['Selon b.', 'Plus tard, selon b.']);
     expect(told('a')).toEqual(['Selon a.', 'Plus tard, selon b.']);
     expect(told(null)).toEqual(told('a'));
+
+    // A quarrel has two sides
+    const quarrel = notesToTell({ ...tie, type: 'rival' }, 'b');
+    expect(quarrel.map(({ text }) => text)).toEqual([
+      'Selon b.',
+      'Plus tard, selon b.',
+      'Selon a.',
+    ]);
   });
 
   it('dessine de vrais liens, et redit tout dans une liste', () => {
@@ -332,6 +325,30 @@ describe('les alliances d’un groupe', () => {
     expect(
       element.querySelector('g:not(.faded)')?.getAttribute('data-type'),
     ).toBe('scission');
+  });
+
+  it('laisse chaque camp raconter une querelle', () => {
+    const { fixture, element } = render(GroupNetworkComponent, inputs);
+    element
+      .querySelector('[data-pair="likorp union-litopiste"]')!
+      .dispatchEvent(new Event('pointerover', { bubbles: true }));
+    fixture.detectChanges();
+    // Two ties, one version of each: the list has the others
+    expect(texts(element, '.story em')).toEqual([
+      'Selon la LICorp :',
+      'Selon la LICorp :',
+    ]);
+
+    buttonOf(element, 'S5').click();
+    fixture.detectChanges();
+    element
+      .querySelector('[data-pair="likorp union-litopiste"]')!
+      .dispatchEvent(new Event('pointerover', { bubbles: true }));
+    fixture.detectChanges();
+    expect(texts(element, '.story em')).toEqual([
+      'Selon la LICorp :',
+      'Selon l’Union Litopiste :',
+    ]);
   });
 
   it('garde à l’écran l’histoire du trait touché', () => {

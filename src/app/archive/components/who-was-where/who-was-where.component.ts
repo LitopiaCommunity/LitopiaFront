@@ -5,8 +5,8 @@ import {
   linkedSignal,
   signal,
 } from '@angular/core';
-import { PlaceSeason } from '../../../apis/archive-api';
-import { FactionGroup, FactionPlayer } from '../../factions/factions-view';
+import { FactionPlayer, SeasonId } from '../../../apis/archive-api';
+import { NamedGroup } from '../../factions/factions-view';
 import { counted, typeset } from '../../french-text';
 import { SeasonCard } from '../../season-cards.service';
 import { FicheLinkComponent } from '../fiche-link/fiche-link.component';
@@ -32,12 +32,12 @@ const MAX_ON_PHONE = 24;
 })
 export class WhoWasWhereComponent {
   readonly players = input.required<readonly FactionPlayer[]>();
-  readonly groups = input.required<readonly FactionGroup[]>();
+  readonly groups = input.required<readonly NamedGroup[]>();
   /** All the seasons, in their order. */
   readonly seasons = input.required<readonly SeasonCard[]>();
 
   /** Null: all the seasons together. */
-  readonly season = signal<PlaceSeason | null>(null);
+  readonly season = signal<SeasonId | null>(null);
   readonly choices = computed(() =>
     seasonChoices(this.players(), this.seasons()),
   );

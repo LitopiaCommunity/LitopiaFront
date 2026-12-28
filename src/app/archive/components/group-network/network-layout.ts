@@ -15,6 +15,7 @@ const TIE_GAP = 7;
 /** What a finger needs around the dot of an event. */
 const DOT = 24;
 const MAX_DOTS = 3;
+const MIDDLE_SCALE = 1.2;
 
 export interface Line {
   from: string;
@@ -55,7 +56,13 @@ export function starLayout(
   dotCounts: readonly number[],
   format: Format,
 ): NetworkLayout {
-  const sized = groups.map((group) => sizeOf(group, format));
+  // On a wide screen, the name of the one in the middle is written larger
+  const middle = format.isWide
+    ? { ...format, letter: format.letter * MIDDLE_SCALE }
+    : format;
+  const sized = groups.map((group, index) =>
+    sizeOf(group, index === 0 ? middle : format),
+  );
   return laidOut(sized, starSpots(sized, format), lines, dotCounts, format);
 }
 

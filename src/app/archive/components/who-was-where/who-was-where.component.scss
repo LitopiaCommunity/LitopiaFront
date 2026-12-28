@@ -3,6 +3,8 @@
 
 :host {
   display: block;
+  // What is raised in it stays under the table of contents
+  isolation: isolate;
 
   // Up to the edges of the panel
   @media screen and (max-width: 750px) {

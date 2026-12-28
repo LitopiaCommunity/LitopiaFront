@@ -1,6 +1,12 @@
-import { EventCard, GroupPage, GroupType } from '../../apis/archive-api';
-import { GroupTie, NamedGroup } from './factions-view';
-import { distinctTies, tiesOf } from './group-ties';
+import {
+  EventCard,
+  FicheRef,
+  GroupPage,
+  GroupTie,
+  GroupType,
+} from '../../apis/archive-api';
+import { NamedGroup } from './factions-view';
+import { distinctTies } from './group-ties';
 
 /** All that the drawing of the ties of a group needs. */
 export interface GroupPageNetwork {
@@ -10,32 +16,28 @@ export interface GroupPageNetwork {
   events: EventCard[];
 }
 
-/**
- * The ties of the group of a page. As long as the archive does not prepare them, they come from the
- * fiche itself: without the events in common, nor what only the fiches of the others tell.
- */
-export function groupPageNetwork(
-  page: GroupPage & { ties?: GroupTie[] },
-): GroupPageNetwork {
-  const { group, refs, events } = page;
-  const groups = refs
-    .filter(({ type }) => type === 'group')
-    .map(({ id, slug, name, kind }) => ({
-      id,
-      slug,
-      name,
-      type: (kind ?? 'autre') as GroupType,
-    }));
-  const isNamed = groups.some(({ id }) => id === group.id);
+/** The ties of the group of a page, with the names of its neighbours. */
+export function groupPageNetwork({
+  group,
+  ties,
+  refs,
+  events,
+}: GroupPage): GroupPageNetwork {
+  const others = refs.filter(
+    ({ type, id }) => type === 'group' && id !== group.id,
+  );
   return {
     centre: group.id,
-    groups: isNamed
-      ? groups
-      : [
-          { id: group.id, slug: group.id, name: group.name, type: group.type },
-          ...groups,
-        ],
-    ties: page.ties ? distinctTies(page.ties) : tiesOf([group]),
+    groups: [
+      // No link leads to the page that is already open: its slug is never read
+      { id: group.id, slug: group.id, name: group.name, type: group.type },
+      ...others.map(namedGroup),
+    ],
+    ties: distinctTies(ties),
     events,
   };
+}
+
+function namedGroup({ id, slug, name, kind }: FicheRef): NamedGroup {
+  return { id, slug, name, type: (kind ?? 'autre') as GroupType };
 }

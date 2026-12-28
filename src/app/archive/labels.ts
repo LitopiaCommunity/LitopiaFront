@@ -1,7 +1,6 @@
 import {
   Dimension,
   FicheType,
-  GroupRelationType,
   GroupType,
   PlaceSeason,
   PlaceType,
@@ -192,18 +191,4 @@ export const PLAYER_LINKS: Record<PlayerLinkType, string> = {
   famille: 'Famille',
   rival: 'Rivaux',
   ennemi: 'Ennemis',
-};
-
-/**
- * The titles of the lists of linked groups. The archive often writes the same link on both fiches
- * (« filiale » on the company and on its branch): these words do not say which one came first.
- */
-export const GROUP_RELATIONS: Record<GroupRelationType, string> = {
-  allie: 'Alliés',
-  rival: 'Rivaux',
-  ennemi: 'Ennemis',
-  filiale: 'Filiale',
-  scission: 'Scission',
-  successeur: 'Succession',
-  'membre-de': 'Membre de',
 };

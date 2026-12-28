@@ -1,6 +1,6 @@
-import { PlaceSeason } from '../../../apis/archive-api';
-import { FactionGroup, FactionPlayer } from '../../factions/factions-view';
-import { shortGroupName } from '../../factions/short-group-name';
+import { FactionPlayer, SeasonId } from '../../../apis/archive-api';
+import { NamedGroup } from '../../factions/factions-view';
+import { shortGroupName } from '../../factions/group-name';
 import { counted } from '../../french-text';
 import { theWorld } from '../../labels';
 import { SeasonCard } from '../../season-cards.service';
@@ -9,7 +9,7 @@ import { TypeChoice } from '../type-filter/type-filter.component';
 /** A player and his side. */
 export interface TaggedPlayer {
   player: FactionPlayer;
-  group: FactionGroup | null;
+  group: NamedGroup | null;
   groupName: string;
 }
 
@@ -19,8 +19,8 @@ export interface TaggedPlayer {
  */
 export function playersOf(
   players: readonly FactionPlayer[],
-  groups: readonly FactionGroup[],
-  season: PlaceSeason | null,
+  groups: readonly NamedGroup[],
+  season: SeasonId | null,
 ): TaggedPlayer[] {
   const table = new Map(groups.map((group) => [group.id, group]));
   return players
@@ -36,7 +36,7 @@ export function playersOf(
     .sort(
       (a, b) =>
         Number(!!b.group) - Number(!!a.group) ||
-        (b.player.eventCount ?? 0) - (a.player.eventCount ?? 0) ||
+        b.player.eventCount - a.player.eventCount ||
         a.player.name.localeCompare(b.player.name, 'fr'),
     );
 }
@@ -52,18 +52,14 @@ export function whoSentence(
     return `${count} pendant ${theWorld(season.id, season.name)}, dont ${tagged} dans un groupe.`;
   }
   // The view of the archive leaves out the players without any known season: this is not all of them
-  const areDated = players.every(({ player }) => player.seasons.length > 0);
-  return `${count}${areDated ? ' dont au moins une saison est connue' : ''} ; ${tagged} ont eu un groupe.`;
+  return `${count} dont au moins une saison est connue ; ${tagged} ont eu un groupe.`;
 }
 
-/** The seasons when someone played, with the number of players. Empty when nobody knows their groups. */
+/** The seasons when someone played, with the number of players. */
 export function seasonChoices(
   players: readonly FactionPlayer[],
   seasons: readonly SeasonCard[],
-): TypeChoice<PlaceSeason>[] {
-  if (!players.some(({ groupBySeason }) => groupBySeason)) {
-    return [];
-  }
+): TypeChoice<SeasonId>[] {
   return seasons
     .map(({ id, label }) => ({
       type: id,
@@ -75,14 +71,14 @@ export function seasonChoices(
 
 function wasThere(
   { seasons, groupBySeason }: FactionPlayer,
-  season: PlaceSeason,
+  season: SeasonId,
 ): boolean {
-  return seasons.includes(season) || !!groupBySeason?.[season];
+  return seasons.includes(season) || !!groupBySeason[season];
 }
 
 function groupIdOf(
   { mainGroup, groupBySeason }: FactionPlayer,
-  season: PlaceSeason | null,
+  season: SeasonId | null,
 ): string | null {
-  return (season ? groupBySeason?.[season] : mainGroup) ?? null;
+  return (season ? groupBySeason[season] : mainGroup) ?? null;
 }

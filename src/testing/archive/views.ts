@@ -3,6 +3,7 @@ import {
   Chronicles,
   CirclesPage,
   EventPage,
+  FactionsPage,
   GroupCards,
   GroupPage,
   PlacePage,
@@ -13,7 +14,6 @@ import {
 } from '../../app/apis/archive-api';
 import kraftopiaAtlas from './v1/pages/atlas/kraftopia.json';
 import s4Atlas from './v1/pages/atlas/s4.json';
-import { FactionsView } from '../../app/archive/factions/factions-view';
 import chronicles from './v1/pages/chronicles.json';
 import circles from './v1/pages/circles.json';
 import c011 from './v1/pages/events/c011-a-qui-appartient-cette-ile.json';
@@ -88,7 +88,5 @@ export const LISTS = {
   groups: groupCards as unknown as GroupCards,
   /** All the seasons, but only the places of Kraftopia, of the season 1 and of ATLASES.rich. */
   circles: circles as unknown as CirclesPage,
+  factions: factions as unknown as FactionsPage,
 };
-
-/** All the groups, their players and their ties: what the archive is expected to publish. */
-export const FACTIONS = factions as unknown as FactionsView;

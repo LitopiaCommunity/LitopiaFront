@@ -1,4 +1,4 @@
-import { FACTIONS } from '../../../../testing/archive/views';
+import { LISTS } from '../../../../testing/archive/views';
 import { linkedGroups, neighbourhood } from './network';
 import {
   Format,
@@ -120,11 +120,11 @@ describe('la place des groupes liés', () => {
   });
 
   it('tient les vraies alliances de chaque groupe', () => {
-    for (const { id } of FACTIONS.groups) {
-      const groups = neighbourhood(id, FACTIONS, [], null).map(
+    for (const { id } of LISTS.factions.groups) {
+      const groups = neighbourhood(id, LISTS.factions, [], null).map(
         ({ group, name }) => ({ id: group.id, name }),
       );
-      const lines = FACTIONS.ties.filter(
+      const lines = LISTS.factions.ties.filter(
         ({ from, to }) => from === id || to === id,
       );
       for (const [, format] of FORMATS) {
@@ -135,23 +135,29 @@ describe('la place des groupes liés', () => {
   });
 
   it('tient le réseau entier, toujours de la même façon', () => {
-    const groups = linkedGroups(null, FACTIONS).map(({ group, name }) => ({
-      id: group.id,
-      name,
-    }));
-    const layout = webLayout(groups, FACTIONS.ties);
+    const groups = linkedGroups(null, LISTS.factions).map(
+      ({ group, name }) => ({
+        id: group.id,
+        name,
+      }),
+    );
+    const layout = webLayout(groups, LISTS.factions.ties);
 
     expect(groups).toHaveLength(23);
     expect(overlaps(groups, layout, WEB)).toEqual([]);
     expect(isInside(layout, WEB)).toBe(true);
-    expect(webLayout(groups, FACTIONS.ties)).toEqual(layout);
+    expect(webLayout(groups, LISTS.factions.ties)).toEqual(layout);
   });
 
   it('tient le réseau de chaque saison', () => {
-    const seasons = new Set(FACTIONS.ties.flatMap(({ seasons }) => seasons));
+    const seasons = new Set(
+      LISTS.factions.ties.flatMap(({ seasons }) => seasons),
+    );
     for (const season of seasons) {
-      const ties = FACTIONS.ties.filter((tie) => tie.seasons.includes(season));
-      const groups = linkedGroups(null, { ...FACTIONS, ties }).map(
+      const ties = LISTS.factions.ties.filter((tie) =>
+        tie.seasons.includes(season),
+      );
+      const groups = linkedGroups(null, { ...LISTS.factions, ties }).map(
         ({ group, name }) => ({ id: group.id, name }),
       );
       expect(overlaps(groups, webLayout(groups, ties), WEB)).toEqual([]);

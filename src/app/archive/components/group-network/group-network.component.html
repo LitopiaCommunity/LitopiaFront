@@ -152,7 +152,12 @@
   </ul>
 
   <!-- For the mouse and the finger: the list has the same sentences for everyone -->
-  <div class="story" [class.pinned]="isPinned()" aria-hidden="true">
+  <div
+    class="story"
+    [class.pinned]="isPinned()"
+    [class.single]="drawn.sentences.length === 1"
+    aria-hidden="true"
+  >
     @if (isPinned()) {
       <button type="button" tabindex="-1" (click)="isPinned.set(false)">
         Fermer
@@ -165,8 +170,13 @@
           · {{ sentence.verb }} ·
           <strong>{{ typeset(sentence.to.name) }}</strong>
           &ngsp;<span class="seasons">{{ sentence.seasons }}</span>
-          @if (sentence.notes[0]; as note) {
-            <span class="note">{{ typeset(note.text) }}</span>
+          @for (note of sentence.notes; track $index) {
+            <span class="note">
+              <ng-container
+                [ngTemplateOutlet]="told"
+                [ngTemplateOutletContext]="{ note }"
+              />
+            </span>
           }
         </p>
       }
@@ -194,7 +204,12 @@
             &ngsp;<span class="seasons">{{ sentence.seasons }}</span>
           </p>
           @for (note of sentence.notes; track $index) {
-            <p>{{ typeset(note.text) }}</p>
+            <p>
+              <ng-container
+                [ngTemplateOutlet]="told"
+                [ngTemplateOutletContext]="{ note }"
+              />
+            </p>
           }
         </li>
       }
@@ -220,6 +235,13 @@
     </ul>
   </details>
 }
+
+<ng-template #told let-note="note">
+  @if (note.teller) {
+    <em>Selon {{ typeset(note.teller) }} :</em>
+  }
+  {{ typeset(note.text) }}
+</ng-template>
 
 <ng-template #drawing let-line="line" let-at="at">
   <svg:g

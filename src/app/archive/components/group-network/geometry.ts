@@ -14,7 +14,7 @@ export interface Format {
 export const NARROW: Format = {
   width: 300,
   nodeWidth: 94,
-  letter: 7,
+  letter: 8.5,
   isWide: false,
 };
 export const WIDE: Format = {

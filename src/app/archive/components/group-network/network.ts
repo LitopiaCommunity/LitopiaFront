@@ -1,15 +1,16 @@
-import { EventCard, PlaceSeason } from '../../../apis/archive-api';
 import {
+  EventCard,
   GroupTie,
   GroupTieNote,
-  NamedGroup,
-} from '../../factions/factions-view';
-import { shortGroupName } from '../../factions/short-group-name';
+  SeasonId,
+} from '../../../apis/archive-api';
+import { NamedGroup } from '../../factions/factions-view';
+import { groupInSentence, shortGroupName } from '../../factions/group-name';
 import { enumerate } from '../../french-text';
 import { groupType } from '../../labels';
 import { SeasonCard } from '../../season-cards.service';
 import { TypeChoice } from '../type-filter/type-filter.component';
-import { tieRank, tieRole, tieVerb } from './tie-words';
+import { HOSTILE, tieRank, tieRole, tieVerb } from './tie-words';
 
 /** All the groups that are linked to another one, and their ties. */
 export interface WholeNetwork {
@@ -36,14 +37,20 @@ export interface TieSentence {
   verb: string;
   /** « S5 et Ultime » */
   seasons: string;
-  /** What happened, without telling it twice. */
-  notes: GroupTieNote[];
+  /** What happened, each version with the one who tells it. */
+  notes: ToldNote[];
+}
+
+export interface ToldNote {
+  /** « la LICorp ». Empty when both groups say the same. */
+  teller: string;
+  text: string;
 }
 
 /** With only what is told of this season. */
 export function tiesOfSeason(
   ties: readonly GroupTie[],
-  season: PlaceSeason | null,
+  season: SeasonId | null,
 ): GroupTie[] {
   return season
     ? ties
@@ -60,7 +67,7 @@ export function neighbourhood(
   centre: string,
   { groups, ties }: WholeNetwork,
   events: readonly EventCard[],
-  season: PlaceSeason | null,
+  season: SeasonId | null,
 ): NetworkGroup[] {
   const middle = groups.find(({ id }) => id === centre);
   if (!middle) {
@@ -140,10 +147,11 @@ export function tiesBetween(
 
 /**
  * Both fiches often tell the same episode, each in its own words: only those of the group in the middle
- * are kept, or else of the one the tie starts from. The other one is heard for the seasons left out.
+ * are kept, or else of the one the tie starts from. The other one is heard for the seasons left out, and
+ * about a quarrel, that has two sides.
  */
 export function notesToTell(
-  { from, to, notes }: GroupTie,
+  { from, to, type, notes }: GroupTie,
   centre: string | null,
 ): GroupTieNote[] {
   const teller = [centre, from, to].find((id) =>
@@ -153,10 +161,16 @@ export function notesToTell(
     return notes;
   }
   const isOwn = ({ toldBy }: GroupTieNote) => toldBy.includes(teller);
-  const told = new Set(notes.filter(isOwn).flatMap(({ seasons }) => seasons));
-  return notes.filter(
-    (note) => isOwn(note) || note.seasons.some((season) => !told.has(season)),
-  );
+  const own = notes.filter(isOwn);
+  const told = new Set(own.flatMap(({ seasons }) => seasons));
+  const others = notes.filter((note) => !isOwn(note));
+  return [
+    ...own,
+    ...others.filter(
+      ({ seasons }) =>
+        HOSTILE.includes(type) || seasons.some((season) => !told.has(season)),
+    ),
+  ];
 }
 
 /** As sentences, the closest ties first. */
@@ -188,7 +202,13 @@ export function tieSentences(
               to,
               verb: tieVerb(tie),
               seasons: enumerate(names),
-              notes: notesToTell(tie, centre),
+              notes: notesToTell(tie, centre).map(({ text, toldBy }) => ({
+                teller:
+                  toldBy.length === 1
+                    ? groupInSentence(table.get(toldBy[0])?.name ?? '')
+                    : '',
+                text,
+              })),
             },
           ]
         : [];
@@ -209,7 +229,7 @@ export function tieSeasons(
   ties: readonly GroupTie[],
   seasons: readonly SeasonCard[],
   centre: string | null,
-): TypeChoice<PlaceSeason>[] {
+): TypeChoice<SeasonId>[] {
   const choices = seasons
     .map(({ id, label }) => ({
       type: id,

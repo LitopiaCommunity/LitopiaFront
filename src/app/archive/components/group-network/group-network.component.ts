@@ -14,8 +14,9 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Observable, Subscription } from 'rxjs';
-import { EventCard, PlaceSeason } from '../../../apis/archive-api';
-import { GroupTie, NamedGroup } from '../../factions/factions-view';
+import { EventCard, GroupTie, SeasonId } from '../../../apis/archive-api';
+import { NamedGroup } from '../../factions/factions-view';
+import { pairOf } from '../../factions/group-ties';
 import { counted, typeset } from '../../french-text';
 import { eventRef } from '../../refs';
 import { SeasonCard } from '../../season-cards.service';
@@ -80,7 +81,7 @@ export class GroupNetworkComponent {
   readonly mode = linkedSignal<Mode>(() =>
     this.centre() ? 'neighbours' : 'whole',
   );
-  readonly season = linkedSignal<string | null, PlaceSeason | null>({
+  readonly season = linkedSignal<string | null, SeasonId | null>({
     source: this.centre,
     computation: () => null,
   });
@@ -211,7 +212,14 @@ export class GroupNetworkComponent {
         : sentences.some(({ tie }) => touches(tie, group.id)),
     );
     return {
-      sentences: sentences.slice(0, MAX_SENTENCES),
+      sentences: sentences
+        .slice(0, MAX_SENTENCES)
+        // Between two groups, there is room for both versions
+        .map((sentence) => ({
+          ...sentence,
+          notes:
+            sentences.length > 1 ? sentence.notes.slice(0, 1) : sentence.notes,
+        })),
       others: Math.max(0, sentences.length - MAX_SENTENCES),
       common: neighbour
         ? counted(
@@ -306,7 +314,7 @@ export class GroupNetworkComponent {
     }
   }
 
-  protected chooseSeason(season: PlaceSeason | null) {
+  protected chooseSeason(season: SeasonId | null) {
     this.isGliding.set(true);
     this.season.set(season);
     afterNextRender(() => this.showCentre(), { injector: this.injector });
@@ -347,10 +355,6 @@ function firstPair(
   }
   const own = sentences.find(({ tie }) => centre && touches(tie, centre));
   return { pair: pairOf((own ?? sentences[0]).tie) };
-}
-
-function pairOf({ from, to }: GroupTie): string {
-  return [from, to].sort().join(' ');
 }
 
 function isPointed(tie: GroupTie, pointed: Pointed): boolean {
