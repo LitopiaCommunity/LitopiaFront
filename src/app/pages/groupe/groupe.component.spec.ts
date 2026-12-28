@@ -10,7 +10,7 @@ import { refTable } from '../../archive/refs';
 import { chaptersOf } from './group-chapters/group-chapters';
 import { memberCards } from './group-members/group-members';
 import { otherNames } from './group-names';
-import { completed, lightened } from './light-view';
+import { completed, lightened } from '../../archive/light-view';
 import { otherGroupsOf } from './other-groups/other-groups';
 import { printed } from './group-text';
 import { groupTimeline } from './group-timeline/group-timeline';

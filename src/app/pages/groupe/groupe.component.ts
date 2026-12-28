@@ -74,7 +74,7 @@ import { otherNames } from './group-names';
 import { printed } from './group-text';
 import { groupTimeline } from './group-timeline/group-timeline';
 import { GroupTimelineComponent } from './group-timeline/group-timeline.component';
-import { completed, lightened } from './light-view';
+import { completed, lightened } from '../../archive/light-view';
 import { OtherGroupsComponent } from './other-groups/other-groups.component';
 
 /** In characters: a longer text is folded after its first paragraph. */
