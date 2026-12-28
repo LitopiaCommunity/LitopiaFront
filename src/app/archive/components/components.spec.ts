@@ -288,14 +288,13 @@ describe('les images', () => {
     expect(texts(element, '.initial')).toEqual(['D']);
   });
 
-  it('montrent la tête en 3D là où elle est grande', () => {
+  it('montrent les joueurs de face', () => {
     const { element } = render(PlayerHeadComponent, {
       name: 'Dreidro',
       mcUuid: 'aabb',
-      solid: true,
     });
     expect(element.querySelector('img')!.getAttribute('src')).toContain(
-      '/skins/aabb/head.png?size=128',
+      '/skins/aabb/face.png',
     );
   });
 
