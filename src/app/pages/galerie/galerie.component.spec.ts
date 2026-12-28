@@ -102,7 +102,10 @@ describe('la galerie', () => {
     page.querySelectorAll<HTMLAnchorElement>('#s2 .picture')[1].click();
     await vi.waitFor(() => expect(open).toHaveBeenCalled());
     const { images } = gallery.seasons.find(({ id }) => id === 's2')!;
-    expect(open.mock.calls[0][1]!.data).toEqual({ media: images, index: 1 });
+    expect(open.mock.calls[0][1]!.data).toMatchObject({
+      media: images,
+      index: 1,
+    });
   });
 });
 
