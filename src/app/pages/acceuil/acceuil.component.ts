@@ -1,6 +1,5 @@
 import { Component, computed, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { MatIconModule } from '@angular/material/icon';
 import { Router, RouterLink } from '@angular/router';
 import { AnecdoteCardComponent } from '../../archive/components/anecdote-card/anecdote-card.component';
 import { BannerImageComponent } from '../../archive/components/banner-image/banner-image.component';
@@ -15,6 +14,8 @@ import { formatNumber } from '../../archive/french-text';
 import { FooterComponent } from '../../layout/footer/footer.component';
 import { CountUpDirective } from '../../motion/count-up.directive';
 import { RevealDirective } from '../../motion/reveal.directive';
+import { PixelIconName } from '../../pixel/icon-names';
+import { PixelIconComponent } from '../../pixel/pixel-icon.component';
 import { PictureContentDeliveryComponent } from '../../utils/picture-content-delivery/picture-content-delivery.component';
 import { SeoService, SITE_URL } from '../../utils/seo.service';
 import { coversOf, hillsOf } from '../recit/story';
@@ -35,8 +36,8 @@ import { SeasonCardComponent } from './season-card/season-card.component';
     FooterComponent,
     HomeWaysComponent,
     KeepExploringComponent,
-    MatIconModule,
     PictureContentDeliveryComponent,
+    PixelIconComponent,
     RevealDirective,
     RouterLink,
     SeasonCardComponent,
@@ -112,6 +113,7 @@ interface HomeFigure {
   count: number;
   label: string;
   path: string;
+  icon: PixelIconName;
 }
 
 function figuresOf({
@@ -124,14 +126,30 @@ function figuresOf({
     0,
   );
   return [
-    { count: seasons.length, label: 'saisons', path: LIST_PATHS.chronicles },
-    { count: eventCount, label: 'événements', path: LIST_PATHS.chronicles },
-    { count: placeCount, label: 'lieux', path: LIST_PATHS.worlds },
+    {
+      count: seasons.length,
+      label: 'saisons',
+      path: LIST_PATHS.chronicles,
+      icon: 'season',
+    },
+    {
+      count: eventCount,
+      label: 'événements',
+      path: LIST_PATHS.chronicles,
+      icon: 'event',
+    },
+    {
+      count: placeCount,
+      label: 'lieux',
+      path: LIST_PATHS.worlds,
+      icon: 'place',
+    },
     // The list also has members of the site that the archive does not know
     {
       count: playerCount,
       label: 'fiches de joueurs',
       path: LIST_PATHS.members,
+      icon: 'player',
     },
   ];
 }

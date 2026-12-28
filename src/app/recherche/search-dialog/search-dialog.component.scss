@@ -47,17 +47,6 @@ input {
   }
 }
 
-.line-icon {
-  flex: none;
-  width: 24px;
-  height: 24px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
 .close {
   display: grid;
   place-items: center;
@@ -136,9 +125,23 @@ input {
 .die {
   display: flex;
   align-items: center;
-  gap: 2rem;
+  gap: 1.75rem;
   margin-top: 0.5rem;
-  padding-left: 1.75rem;
+  padding-left: 1.5rem;
+
+  &[aria-selected="true"] app-pixel-icon {
+    animation: roll 500ms steps(4);
+  }
+}
+
+@keyframes roll {
+  50% {
+    transform: translateY(-4px) rotate(90deg);
+  }
+
+  to {
+    transform: rotate(180deg);
+  }
 }
 
 .message {

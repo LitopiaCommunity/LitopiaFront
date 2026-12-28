@@ -3,6 +3,7 @@
   <li appReveal>
     <app-archive-image class="drawing" [path]="atlasThumb()" />
     <div class="text">
+      <app-pixel-icon name="block" />
       <a [routerLink]="atlasPath">Survoler les mondes</a>
       <p>L’Atlas : les cartes en 3D, leurs lieux et leurs chemins.</p>
     </div>
@@ -24,6 +25,7 @@
       }
     </svg>
     <div class="text">
+      <app-pixel-icon name="circles" />
       <a [routerLink]="paths.circles">Ouvrir les cercles</a>
       <p>Chaque saison, ses villes, et ce qu’elles contiennent.</p>
     </div>
@@ -48,6 +50,7 @@
       }
     </svg>
     <div class="text">
+      <app-pixel-icon name="group" />
       <a [routerLink]="paths.groups">Voir qui était où</a>
       <p>Les groupes au fil des saisons, et leurs alliances.</p>
     </div>
