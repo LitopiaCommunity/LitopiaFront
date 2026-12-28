@@ -12,9 +12,10 @@ type Metal = readonly [shadow: number, base: number, light: number];
 
 /** From the first armour to the last one. */
 export const METALS = {
-  iron: [0x6c727a, 0x9ea5ad, 0xd8dde2],
+  iron: [0x7d848c, 0xb4bbc2, 0xeef1f4],
   diamond: [0x1f9f9b, 0x3fd6cd, 0xb4fff6],
-  netherite: [0x2b272d, 0x4a434c, 0x786d78],
+  // Nearly black: only its edges say where it stops
+  netherite: [0x09080b, 0x121014, 0x201d24],
 } satisfies Record<string, Metal>;
 
 /** How violet each box is while the glint of the enchantment goes over it. */
@@ -22,7 +23,13 @@ const GLINT = [0, 0, 0, 0, 0, 0, 0.2, 0.75, 0.35];
 const GLINTS: Record<keyof typeof METALS, number> = {
   iron: 0xb566ff,
   diamond: 0xa04dff,
-  netherite: 0x9a4cff,
+  netherite: 0x7a35e6,
+};
+/** On black, the same veil would be all that is seen. */
+const VEILS: Record<keyof typeof METALS, number> = {
+  iron: 1,
+  diamond: 1,
+  netherite: 0.45,
 };
 /** How many colours a box goes through: a `shade` that rises makes the glint slide. */
 export const GLINT_STEPS = GLINT.length;
@@ -41,7 +48,8 @@ function enchanted(metal: keyof typeof METALS): Enchant {
   return (tone, phase) => {
     const color = METALS[metal][Number(tone) - 1];
     const [first, ...others] = GLINT.map((_, step) => {
-      const part = GLINT[(step + GLINT_STEPS * 4 - phase) % GLINT_STEPS];
+      const part =
+        VEILS[metal] * GLINT[(step + GLINT_STEPS * 4 - phase) % GLINT_STEPS];
       return blended(color, GLINTS[metal], part);
     });
     return [first, ...others];
@@ -103,6 +111,27 @@ function plate(
 /** Around what shines on the chest: the experience feeds the armour. */
 const CORE = 0x9dff3c;
 
+/** A thin edge that catches the light, for black to stand out from a dark page. */
+export const EDGE = 0x6a6276;
+const EDGES: ArmourModels = {
+  leg: [
+    { at: [0, -8, 0], size: [5.6, 0.45, 5.9], colors: [EDGE] },
+    { at: [0, -12.3, 0], size: [5.6, 0.4, 5.9], colors: [EDGE] },
+  ],
+  torso: [
+    { at: [0, 11.7, 0.1], size: [9.6, 0.45, 5.7], colors: [EDGE] },
+    { at: [0, 0.5, 0.1], size: [9.6, 0.45, 5.7], colors: [EDGE] },
+  ],
+  arm: [
+    { at: [0, -3, 0], size: [6.1, 0.45, 6.1], colors: [EDGE] },
+    { at: [0, -4.3, 0], size: [5.3, 0.4, 5.3], colors: [EDGE] },
+  ],
+  helmet: [
+    { at: [0, 8.8, 0], size: [11.1, 0.45, 11.1], colors: [EDGE] },
+    { at: [0, 6.2, 5.2], size: [7.8, 0.4, 0.8], colors: [EDGE] },
+  ],
+};
+
 export interface ArmourModels {
   leg: PropModel;
   torso: PropModel;
@@ -161,30 +190,34 @@ function armour(metal: keyof typeof METALS): ArmourModels {
   };
 }
 
+const netherite = armour('netherite');
+
 export const ARMOURS = [
   armour('iron'),
   armour('diamond'),
-  armour('netherite'),
+  {
+    leg: [...netherite.leg, ...EDGES.leg],
+    torso: [...netherite.torso, ...EDGES.torso],
+    arm: [...netherite.arm, ...EDGES.arm],
+    helmet: [...netherite.helmet, ...EDGES.helmet],
+  },
 ] as const;
 
-/** Of experience: green, then yellow, then green again. */
+/**
+ * Of experience: green, then yellow, then green again. Two crossed boxes that face the visitor make a round orb of
+ * large pixels, as those of the particles.
+ */
 export const ORB: PropModel = [
   {
-    at: [0, 0.5, 0],
-    size: [3, 2, 2],
-    colors: [0x58d91e, 0xb6f52e],
+    at: [0, -1.1, 0],
+    size: [3.6, 2.2, 1],
+    colors: [0x3fb515, 0xc3e52c],
     isLit: true,
   },
   {
-    at: [0, 0, 0],
-    size: [2, 3, 2],
-    colors: [0x58d91e, 0xb6f52e],
-    isLit: true,
-  },
-  {
-    at: [0, 0.9, 0.9],
-    size: [1.2, 1.2, 0.8],
-    colors: [0xf4ffb0, 0xffffff],
+    at: [0, -1.8, 0],
+    size: [2.2, 3.6, 1.6],
+    colors: [0x6fe024, 0xf0ff62],
     isLit: true,
   },
 ];
@@ -277,14 +310,49 @@ export function sparks(metal: keyof typeof METALS): ParticleKind {
   };
 }
 
+const ORB_COLORS = [0x7dfb2a, 0xe4ff5a, 0x46bd18, 0xb6f52e];
+
+/** In front of him, all gone at the same moment. */
+export function orbsFor(
+  life: number,
+  size: ParticleKind['size'] = [5, 9],
+  wander = 7,
+): ParticleKind {
+  return {
+    shapes: ['bulb'],
+    colors: ORB_COLORS,
+    size,
+    life: [life, life],
+    speed: [-3, 3],
+    spread: 0,
+    gravity: 0,
+    wander,
+  };
+}
+
+/** Four rays that get thinner in steps, as a spark of large pixels: white, then the green of experience. */
+export const BURST_OF_LIGHT: PropModel = [
+  [9, 9],
+  [18, 4.5],
+  [4.5, 18],
+  [31, 2],
+  [2, 31],
+].map(([width, height], rank) => ({
+  at: [0, -height / 2, rank * 0.25],
+  size: [width, height, 0.6],
+  colors: [0xf6ffc4, 0xb6f52e],
+  isLit: true,
+}));
+
+/** What he could not hold, thrown all around when he takes the others. */
 export const EXPERIENCE: ParticleKind = {
-  shapes: ['bulb'],
-  colors: [0x7dfb2a, 0xd8ff4a, 0x4fd01c],
-  size: [4, 6],
-  life: [0.5, 0.9],
-  speed: [34, 62],
-  spread: 1.3,
-  gravity: 70,
+  shapes: ['bulb', 'spark'],
+  colors: [...ORB_COLORS, 0xffffff],
+  size: [4, 8],
+  life: [0.3, 0.55],
+  speed: [60, 120],
+  spread: Math.PI,
+  gravity: 30,
 };
 
 const CRUMB = [

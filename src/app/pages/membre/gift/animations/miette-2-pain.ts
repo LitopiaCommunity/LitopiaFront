@@ -1,10 +1,9 @@
 import {
   type Keyframe,
-  poseAt,
   progress,
 } from '../../../../characters/animation/keyframes';
 import type { Burst } from '../../../../characters/animation/particles';
-import { type DrawnPose, mix } from '../../../../characters/animation/pose';
+import type { DrawnPose } from '../../../../characters/animation/pose';
 import type {
   CharacterStory,
   PropTrack,
@@ -16,12 +15,17 @@ import {
 } from '../../../../characters/animation/toolbox/timing';
 import { type Assembly, armourTracks, PIECES } from './miette-2-pain-armour';
 import {
+  burstOfLight,
+  orbitingOrbs,
+  type Swarm,
+  veilOfOrbs,
+} from './miette-2-pain-orbs';
+import {
   BAR,
   BAR_STEPS,
   EXPERIENCE,
   FALLING_CRUMBS,
   LEVEL_GREEN,
-  ORB,
   sparks,
   written,
 } from './miette-2-pain-props';
@@ -35,8 +39,10 @@ const NETHERITE = [2.35, 2.4, 2.49, 2.57, 2.62, 2.73];
 const LEAPS = 3.02;
 /** On one knee, a fist on the ground: level 700. */
 const LANDS = 3.19;
-const STANDS = 3.75;
-const POINTS = 3.88;
+/** At 700 the orbs hide him, then he takes them all: he is found again on his knee, all in black. */
+const SWARM: Swarm = { thickest: LANDS, absorbed: 3.31, gone: 3.42 };
+const STANDS = 3.84;
+const POINTS = 3.95;
 const UNDRESSES = 4.15;
 
 const HOVERING: DrawnPose = {
@@ -236,7 +242,7 @@ const LANDING: DrawnPose = after({
   leftArm: [-1, 1.95],
   head: [-0.4, 0, 0],
 });
-/** Held for half a second: his face looks up from under the helmet. */
+/** Held until the orbs are gone, and a little more: his face looks up from under the helmet. */
 const HEAD_UP: DrawnPose = { ...LANDING, head: [-0.9, -0.25, 0] };
 const HERO: DrawnPose = after({
   y: 0,
@@ -382,45 +388,6 @@ const level: PropTrack[] = [
   },
 ];
 
-const ORBS = 16;
-const ORB_FLIGHT = 0.62;
-const LAST_ORB = LEAPS - 0.1;
-/** Those which would pass in front of him while he twirls stay away: his face and the diamond are enough. */
-const isInTheWay = (rank: number, leaves: number) =>
-  rank % 3 === 0 && leaves > DIAMOND[0] - ORB_FLIGHT && leaves < DIAMOND[5];
-
-/** They rush to him from everywhere, one after the other, and come back from elsewhere. */
-const orbs = Array.from({ length: ORBS }, (_, rank): PropTrack => ({
-  model: ORB,
-  placeAt: (seconds) => {
-    // Some are already on their way at the first image
-    const clock = seconds + ORB_FLIGHT * (1 - rank / ORBS);
-    const turn = Math.floor(clock / ORB_FLIGHT);
-    const leaves = seconds - (clock % ORB_FLIGHT);
-    if (leaves > LAST_ORB - ORB_FLIGHT || isInTheWay(rank, leaves)) {
-      return null;
-    }
-    const part = (clock % ORB_FLIGHT) / ORB_FLIGHT;
-    const angle = (rank * 5 + turn * 3) * 2.4;
-    const { x, y } = poseAt(FRAMES, seconds);
-    const near = part * part;
-    const curl = Math.sin(part * Math.PI) * 6;
-    return {
-      x: mix(Math.cos(angle) * 38, x, near) - Math.sin(angle) * curl,
-      y:
-        mix(20 + Math.sin(angle) * 17, y + 17, near) +
-        Math.cos(angle) * curl * 0.6,
-      z: rank % 3 === 0 ? 7 : -5,
-      spin: seconds * 5 + rank,
-      size:
-        progress(part, 0, 0.15) *
-        (1 - 0.75 * progress(part, 0.8, 1)) *
-        progress(seconds, 0, 0.1),
-      shade: 0.5 + 0.49 * Math.sin(seconds * 20 + rank),
-    };
-  },
-}));
-
 /** Where each piece closes, for its sparks. */
 const CLOSES_AT = [
   [-3, 10, 5],
@@ -435,7 +402,8 @@ const clanks = [IRON, DIAMOND, NETHERITE].flatMap((lands, armour) =>
   lands.map((at, rank): Burst => ({
     at,
     kind: sparks(METAL_NAMES[armour]),
-    count: rank === 2 ? 5 : 3,
+    // The orbs already hide most of the last ones
+    count: (rank === 2 ? 4 : 2) / (armour === 2 ? 2 : 1),
     from: CLOSES_AT[rank],
     width: 5,
   })),
@@ -459,20 +427,22 @@ export const STORY: CharacterStory = {
       ...armourTracks(FRAMES, ASSEMBLIES, (seconds) =>
         progress(seconds, STANDS, STANDS + 0.14, 'snap'),
       ),
-      ...orbs,
+      ...orbitingOrbs(FRAMES, SWARM),
+      ...burstOfLight(FRAMES, SWARM),
       ...level,
     ],
     bursts: [
       ...clanks,
+      ...veilOfOrbs(SWARM),
       // On each side: his knee and his fist stay in sight
       { at: LANDS, kind: 'dust', count: 3, from: [-17, 1, 2], width: 8 },
       { at: LANDS, kind: 'dust', count: 3, from: [17, 1, 2], width: 8 },
       {
-        at: LANDS,
+        at: SWARM.gone - 0.03,
         kind: EXPERIENCE,
-        count: 20,
+        count: 4,
         from: [0, 14, -6],
-        width: 26,
+        width: 10,
       },
       // At both ends of the number, never on it
       { at: POINTS, kind: 'glint', count: 2, from: [11, 35, -2], width: 1 },
