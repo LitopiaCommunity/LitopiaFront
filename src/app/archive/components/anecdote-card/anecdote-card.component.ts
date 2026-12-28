@@ -1,4 +1,5 @@
 import {
+  ChangeDetectorRef,
   Component,
   computed,
   ElementRef,
@@ -22,14 +23,15 @@ import {
   shuffled,
   todayInFrance,
 } from './anecdotes';
+import { STRIPS, turnPage } from './page-turn';
 
-/** From the first picture to the last one of the page that turns. */
-const TURN = { duration: 320, easing: 'steps(8)' };
+/** In milliseconds: the page does not wait longer for the next picture. */
+const LONGEST_WAIT = 250;
 
-interface LeftPage {
-  story: EventCard;
-  page: number;
-}
+/** The wind of the page. */
+const RIBBON_SWAY = [0, -14, 10, -5, 2, 0].map((angle) => ({
+  transform: `skewX(${angle}deg)`,
+}));
 
 /**
  * « Le saviez-vous ? »: a small story in an open book, and the page that turns to tell another one. None
@@ -58,20 +60,6 @@ export class AnecdoteCardComponent {
     computation: () => [],
   });
 
-  /** How many the visitor has turned. */
-  private readonly told = linkedSignal({
-    source: this.anecdotes,
-    computation: () => 0,
-  });
-  /** The picture of the story, and its place among all of them, from 1. */
-  private readonly current = computed(() => ({
-    story: this.shown(),
-    page: (this.told() % this.anecdotes().length) + 1,
-  }));
-  /** The left page stays as it was until the page that turns covers it. */
-  private readonly before = signal<LeftPage | null>(null);
-  readonly leftPage = computed<LeftPage>(() => this.before() ?? this.current());
-
   readonly path = computed(() => fichePath('event', this.shown().slug));
 
   protected readonly ficheDate = ficheDate;
@@ -79,65 +67,95 @@ export class AnecdoteCardComponent {
 
   private readonly archiveFile = injectArchiveFile();
   private readonly motion = inject(Motion);
+  private readonly changes = inject(ChangeDetectorRef);
   private readonly book = viewChild.required<ElementRef<HTMLElement>>('book');
-  private readonly leaf = viewChild.required<ElementRef<HTMLElement>>('leaf');
-  private isTurning = false;
+  private readonly stage = viewChild<ElementRef<HTMLElement>>('stage');
+  protected readonly strips = Array.from({ length: STRIPS }, (_, i) => i);
+  protected readonly isTurning = signal(false);
+  private isBusy = false;
+  /** The visitor asked for another one while the page was turning. */
+  private isHurried = false;
+
+  /** The picture of the next story: it has to be there when the page turns. */
+  protected prepare(): Promise<unknown> {
+    const thumb = this.upcoming()?.thumb;
+    if (!thumb || !this.motion.isAllowed()) {
+      return Promise.resolve();
+    }
+    const image = new Image();
+    image.src = this.archiveFile(thumb);
+    // Without it, its frame takes its place
+    return image.decode().catch(() => undefined);
+  }
 
   protected async next() {
-    if (this.isTurning) {
+    this.isHurried = this.isBusy;
+    if (this.isBusy) {
       return;
     }
     if (!this.motion.isAllowed()) {
       this.draw();
       return;
     }
-    this.isTurning = true;
+    this.isBusy = true;
     try {
-      await this.turnPage();
+      do {
+        this.isHurried = false;
+        await Promise.race([this.prepare(), wait(LONGEST_WAIT)]);
+        await this.turn();
+      } while (this.isHurried);
     } catch {
       // The visitor left while the page was turning
     } finally {
-      this.leaf().nativeElement.replaceChildren();
-      this.before.set(null);
-      this.isTurning = false;
+      this.isBusy = false;
+      this.isTurning.set(false);
     }
   }
 
-  /** The new story is under the page that turns, that takes the old one away. */
-  private async turnPage() {
-    const leaf = this.leaf().nativeElement;
-    const pages = [...this.book().nativeElement.children];
-    leaf.replaceChildren(
-      ...pages
-        .filter((page) => page !== leaf)
-        .map((page) => page.cloneNode(true)),
-    );
-    const end = getComputedStyle(leaf).getPropertyValue('--turn-end').trim();
-    // On a phone, there is no left page
-    this.before.set(end === '-180deg' ? this.current() : null);
+  /** The new story is under the page that turns, and its picture on the back of it. */
+  private async turn() {
+    const book = this.book().nativeElement;
+    const before = book.cloneNode(true) as HTMLElement;
+    // A copy is never under the mouse: its corner would fall back
+    const isHeld = !!book.querySelector('button:is(:hover, :focus-visible)');
+    before.classList.toggle('held', isHeld);
     this.draw();
-    const { thumb } = this.shown();
-    if (thumb) {
-      new Image().src = this.archiveFile(thumb);
+    this.isTurning.set(true);
+    this.changes.detectChanges();
+    const stage = this.stage()?.nativeElement;
+    if (stage) {
+      book.animate(RIBBON_SWAY, { duration: 900, pseudoElement: '::after' });
+      const single = getComputedStyle(stage).getPropertyValue('--single');
+      await turnPage({
+        stage,
+        before,
+        after: book,
+        isSingle: single.trim() === '1',
+      });
     }
-    const turned = (angle: string) => ({
-      visibility: 'visible',
-      transform: `perspective(1400px) rotateY(${angle})`,
-    });
-    await leaf.animate([turned('0deg'), turned(end)], TURN).finished;
+    this.isTurning.set(false);
+    this.changes.detectChanges();
   }
 
-  private draw() {
+  /** The next story to tell. */
+  private upcoming(): EventCard | undefined {
     if (this.left().length === 0) {
       this.left.set(
         shuffled(this.anecdotes()).filter((one) => one !== this.shown()),
       );
     }
-    const next = this.left().at(-1);
+    return this.left().at(-1);
+  }
+
+  private draw() {
+    const next = this.upcoming();
     if (next) {
       this.left.update((left) => left.slice(0, -1));
       this.shown.set(next);
-      this.told.update((told) => told + 1);
     }
   }
+}
+
+function wait(duration: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, duration));
 }

@@ -1,17 +1,13 @@
 @let anecdote = shown();
-@let left = leftPage();
 <section aria-label="Le saviez-vous ?" #book>
-  <div class="left">
-    <div class="picture">
-      @if (left.story.thumb; as thumb) {
-        <app-archive-image
-          [path]="thumb"
-          [season]="left.story.season"
-          icon="event"
-        />
-      }
-    </div>
-    <p>Page {{ left.page }} sur {{ anecdotes().length }}</p>
+  <div class="picture">
+    @if (anecdote.thumb; as thumb) {
+      <app-archive-image
+        [path]="thumb"
+        [season]="anecdote.season"
+        icon="event"
+      />
+    }
   </div>
   <div class="text" aria-live="polite">
     <p class="date">
@@ -20,7 +16,26 @@
     <a [routerLink]="path()">{{ typeset(anecdote.title) }}</a>
     <p>{{ typeset(anecdote.summary ?? "") }}</p>
   </div>
-  <!-- The page that turns: it holds the story before while the new one is already under it -->
-  <div class="leaf" aria-hidden="true" inert #leaf></div>
+  <button
+    type="button"
+    (click)="next()"
+    (pointerenter)="prepare()"
+    (focus)="prepare()"
+  >
+    Une autre histoire
+  </button>
 </section>
-<button type="button" (click)="next()">Une autre histoire</button>
+@if (isTurning()) {
+  <!-- The page that turns, in strips that bend: page-turn.ts fills it with copies of the book -->
+  <div class="stage" aria-hidden="true" inert #stage>
+    <div class="rest"></div>
+    <div class="ground left"><div class="shadow"></div></div>
+    <div class="ground right"><div class="shadow"></div></div>
+    @for (strip of strips; track strip) {
+      <div class="strip">
+        <div class="face front"><div class="shade"></div></div>
+        <div class="face back"><div class="shade"></div></div>
+      </div>
+    }
+  </div>
+}
