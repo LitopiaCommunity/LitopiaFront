@@ -13,6 +13,7 @@ describe('Les biomes de Barbanice', () => {
     'nice-and-warm',
     'leans',
     'glares',
+    'finds-the-small-ones',
     'looks-up',
     'bump',
     'shows-round',
@@ -31,9 +32,29 @@ describe('Les biomes de Barbanice', () => {
 
   it('réfléchit assez longtemps pour qu’on se demande à quoi', () => {
     const { start } = beatOf('nothing-here');
-    const { end } = beatOf('ponders');
-    expect(end - start).toBeGreaterThan(1.2);
-    expect(end - start).toBeLessThan(1.8);
+    const { end } = beatOf('only-this-plant');
+    expect(end - start).toBeGreaterThan(2);
+    expect(end - start).toBeLessThan(3);
+  });
+
+  it('se tapote le menton, sans s’arrêter, tant qu’il cherche', () => {
+    const { start, end } = beatOf('ponders');
+    for (let at = start; at < end - 0.2; at += 1 / 60) {
+      const arms = Array.from(
+        { length: 13 },
+        (_unused, image) => poseOnScreen(at + image / 60).rightArm[0],
+      );
+      const heads = Array.from(
+        { length: 13 },
+        (_unused, image) => poseOnScreen(at + image / 60).head[0],
+      );
+      const moved =
+        Math.max(...arms) -
+        Math.min(...arms) +
+        Math.max(...heads) -
+        Math.min(...heads);
+      expect(moved).toBeGreaterThan(0.1);
+    }
   });
 
   it('va vite quand il tape du pied, se pique ou se cogne', () => {
@@ -106,6 +127,33 @@ describe('Les biomes de Barbanice', () => {
     );
     expect(Math.max(...leans)).toBeGreaterThan(0.04);
     expect(Math.min(...leans)).toBeLessThan(-0.04);
+  });
+
+  it('monte d’un seul élan, puis retombe', () => {
+    const { start, end } = beatOf('leaps');
+    const heights = Array.from(
+      { length: Math.floor((end - start) * 60) },
+      (_unused, image) => poseOnScreen(start + image / 60).y,
+    );
+    const top = heights.indexOf(Math.max(...heights));
+    heights.slice(1).forEach((height, rank) => {
+      const climb = height - heights[rank];
+      expect(rank < top ? climb : -climb).toBeGreaterThan(0);
+    });
+  });
+
+  it('se frotte la bosse assez longtemps pour qu’on en rie', () => {
+    const { start, end } = beatOf('rubs-his-head');
+    expect(end - start).toBeGreaterThanOrEqual(0.7);
+    const leans = Array.from(
+      { length: Math.floor((end - start) * 60) },
+      (_unused, image) => poseOnScreen(start + image / 60).lean,
+    );
+    const swings = leans.filter(
+      (lean, rank) =>
+        rank > 0 && Math.sign(lean) !== Math.sign(leans[rank - 1]),
+    );
+    expect(swings.length).toBeGreaterThanOrEqual(4);
   });
 
   it('ne se fige pas en l’air pendant son grand saut', () => {

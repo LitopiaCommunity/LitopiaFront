@@ -31,48 +31,49 @@ import {
 } from './barbanice-props';
 
 /** The three stamps, and where his foot hits the island. */
-const SNOW = { at: 1.74, x: -2 };
-const DESERT = { at: 3.19, x: 2 };
-const MUSHROOMS = { at: 6.05, x: 0 };
+const SNOW = { at: 2.36, x: -2 };
+const DESERT = { at: 3.81, x: 2 };
+const MUSHROOMS = { at: 6.67, x: 0 };
 const STAMPS = [SNOW, DESERT, MUSHROOMS];
 
-const IDEA = 1.42;
-const SHIVERS = 2.14;
-const SHIVERED = 2.89;
-const WIPED = 4.19;
-const LEANT = 4.47;
-const OUCH = 4.49;
-const SHAKES = 4.75;
+const IDEA = 2.04;
+const SHIVERS = 2.76;
+const SHIVERED = 3.51;
+const WIPED = 4.81;
+const LEANT = 5.09;
+const OUCH = 5.11;
+const SHAKES = 5.37;
 /** His head hits the hat of the mushroom. */
-const BUMP = 7.03;
-const PROUD = 7.81;
-const SINKING = 8.35;
-const SECONDS = 8.65;
+const BUMP = 7.65;
+const PROUD = 8.74;
+const SINKING = 9.28;
+const SECONDS = 9.58;
 
 /** What moves is quick; what he thinks, feels and discovers takes its time. */
 const TIMING: StoryTiming = {
   beats: [
     { name: 'thrown-up', until: 0.26 },
-    { name: 'nothing-here', until: 0.46, hold: 0.2 },
-    { name: 'nor-there', until: 0.78, hold: 0.2 },
-    { name: 'ponders', until: 1.28 },
+    { name: 'nothing-here', until: 0.46, hold: 0.35 },
+    { name: 'nor-there', until: 0.78, hold: 0.35 },
+    { name: 'ponders', until: 1.62 },
+    { name: 'only-this-plant', until: 1.9, hold: 0.2 },
     { name: 'idea', until: IDEA, lasts: 0.2, hold: 0.25 },
-    { name: 'lifts-his-foot', until: 1.64, hold: 0.1 },
+    { name: 'lifts-his-foot', until: 2.26, hold: 0.1 },
     { name: 'stamps-snow', until: SNOW.at },
-    { name: 'it-works', until: 2, hold: 0.35 },
+    { name: 'it-works', until: 2.62, hold: 0.35 },
     { name: 'shivers', until: SHIVERED },
-    { name: 'other-foot', until: 3.07, hold: 0.1 },
+    { name: 'other-foot', until: 3.69, hold: 0.1 },
     { name: 'stamps-desert', until: DESERT.at },
-    { name: 'nice-and-warm', until: 3.43, hold: 0.25 },
+    { name: 'nice-and-warm', until: 4.05, hold: 0.25 },
     { name: 'too-hot', until: WIPED },
     { name: 'leans', until: LEANT, hold: 0.4 },
     { name: 'stung', until: SHAKES },
-    { name: 'shakes-his-hand', until: 5.24 },
-    { name: 'glares', until: 5.4, hold: 0.35 },
-    { name: 'gathers', until: 5.65, hold: 0.12 },
+    { name: 'shakes-his-hand', until: 5.86 },
+    { name: 'glares', until: 6.02, hold: 0.35 },
+    { name: 'gathers', until: 6.27, hold: 0.12 },
     { name: 'leaps', until: MUSHROOMS.at },
-    { name: 'finds-the-small-ones', until: 6.47, hold: 0.2 },
-    { name: 'looks-up', until: 6.77, hold: 0.45 },
+    { name: 'finds-the-small-ones', until: 7.09, hold: 0.35 },
+    { name: 'looks-up', until: 7.39, hold: 0.45 },
     { name: 'jumps-for-joy', until: BUMP },
     { name: 'bump', until: BUMP + 0.24, hold: 0.25 },
     { name: 'rubs-his-head', until: PROUD - 0.09 },
@@ -130,13 +131,22 @@ const NOR_THERE: DrawnPose = {
 const SEARCHING: DrawnPose = {
   ...PONDERING,
   turn: -0.2,
-  head: [-0.3, -0.25, 0.2],
+  head: [-0.42, -0.25, 0.2],
   bend: -0.04,
 };
 const TAPPING: DrawnPose = {
   ...SEARCHING,
-  rightArm: [-1.7, 0.42],
-  head: [-0.22, -0.2, 0.26],
+  rightArm: [-1.5, 0.3],
+  head: [-0.34, -0.2, 0.28],
+};
+/** Only this plant of the End, as everywhere here: he bends over it. */
+const ONLY_THIS_PLANT: DrawnPose = {
+  ...PONDERING,
+  turn: -0.4,
+  rightArm: [-1.3, 0.2],
+  head: [0.08, -0.45, 0.05],
+  bend: 0.14,
+  lean: 0.1,
 };
 const FOUND_IT: DrawnPose = {
   ...ON_TOP,
@@ -304,7 +314,19 @@ const LEAPING: DrawnPose = {
   bend: -0.12,
   head: [-0.1, 0, 0],
   x: -1.5,
-  y: ISLAND_HEIGHT + 12,
+  y: ISLAND_HEIGHT + 8.5,
+};
+/** Slower and slower up to the top: his legs change sides. */
+const RISING: DrawnPose = {
+  ...LEAPING,
+  rightArm: [-0.2, -2.9],
+  leftArm: [-0.2, 2.9],
+  rightLeg: [-0.25, -0.3],
+  leftLeg: [-0.2, 0.35],
+  bend: 0,
+  head: [0.1, 0, 0],
+  x: -1.1,
+  y: ISLAND_HEIGHT + 12.2,
 };
 /** He pedals in the air, his eyes on where he will land. */
 const HANGING: DrawnPose = {
@@ -382,15 +404,15 @@ const RUBBING: DrawnPose = {
   rightArm: [-3, 0.25],
   leftArm: [-2.85, 0.1],
   bend: 0.25,
-  head: [-0.15, 0.2, -0.28],
-  lean: 0.09,
+  head: [-0.15, 0.2, -0.32],
+  lean: 0.13,
 };
 const RUBBING_ON: DrawnPose = {
   ...RUBBING,
   rightArm: [-2.85, -0.1],
   leftArm: [-3, -0.25],
-  head: [-0.15, 0, 0.28],
-  lean: -0.09,
+  head: [-0.15, 0, 0.32],
+  lean: -0.13,
 };
 /** Bent before he stands up straight: it was worth it. */
 const GETTING_UP: DrawnPose = {
@@ -421,13 +443,14 @@ const frames: Keyframe[] = [
   { at: 0.26, pose: TOUCHING_DOWN, ease: 'drop' },
   { at: 0.46, pose: NOTHING_HERE },
   { at: 0.78, pose: NOR_THERE },
-  ...alternate([SEARCHING, TAPPING], { from: 0.98, step: 0.1, count: 4 }),
-  { at: 1.35, pose: { ...FOUND_IT, y: ISLAND_HEIGHT + 3 }, ease: 'snap' },
+  ...alternate([SEARCHING, TAPPING], { from: 1.06, step: 0.14, count: 5 }),
+  { at: 1.9, pose: ONLY_THIS_PLANT },
+  { at: 1.97, pose: { ...FOUND_IT, y: ISLAND_HEIGHT + 3 }, ease: 'snap' },
   { at: IDEA, pose: FOUND_IT, ease: 'drop' },
-  { at: 1.64, pose: RIGHT_KNEE_UP },
+  { at: 2.26, pose: RIGHT_KNEE_UP },
   { at: SNOW.at, pose: RIGHT_STAMP, ease: 'drop' },
-  { at: 1.82, pose: { ...RIGHT_STAMP, y: ISLAND_HEIGHT + 1.5 } },
-  { at: 2, pose: IT_WORKS, ease: 'snap' },
+  { at: 2.44, pose: { ...RIGHT_STAMP, y: ISLAND_HEIGHT + 1.5 } },
+  { at: 2.62, pose: IT_WORKS, ease: 'snap' },
   ...alternate(
     [
       { ...SHIVERING, lean: 0.035, head: [0.18, -0.25, 0.05] },
@@ -435,16 +458,16 @@ const frames: Keyframe[] = [
     ],
     { from: SHIVERS, step: 0.05, count: 16 },
   ),
-  { at: 3.07, pose: LEFT_KNEE_UP },
+  { at: 3.69, pose: LEFT_KNEE_UP },
   { at: DESERT.at, pose: LEFT_STAMP, ease: 'drop' },
   {
-    at: 3.27,
+    at: 3.89,
     pose: { ...LEFT_STAMP, leftArm: [0.3, 0.3], y: ISLAND_HEIGHT + 1.2 },
   },
-  { at: 3.43, pose: WARMED },
-  { at: 3.65, pose: WIPING },
-  { at: 3.83, pose: WIPED_OFF },
-  { at: 4.01, pose: WIPING },
+  { at: 4.05, pose: WARMED },
+  { at: 4.27, pose: WIPING },
+  { at: 4.45, pose: WIPED_OFF },
+  { at: 4.63, pose: WIPING },
   { at: WIPED, pose: WIPED_OFF },
   { at: LEANT, pose: LEANING },
   { at: OUCH + 0.12, pose: STUNG, ease: 'snap' },
@@ -453,23 +476,24 @@ const frames: Keyframe[] = [
     step: 0.07,
     count: 8,
   }),
-  { at: 5.4, pose: GLARING },
-  { at: 5.65, pose: GATHERED },
-  { at: 5.82, pose: LEAPING, ease: 'snap' },
-  { at: 5.94, pose: HANGING },
+  { at: 6.02, pose: GLARING },
+  { at: 6.27, pose: GATHERED },
+  { at: 6.34, pose: LEAPING, ease: 'linear' },
+  { at: 6.42, pose: RISING, ease: 'linear' },
+  { at: 6.5, pose: HANGING, ease: 'linear' },
   { at: MUSHROOMS.at, pose: LANDED, ease: 'drop' },
-  { at: 6.12, pose: { ...LANDED, bend: 0.75 } },
-  { at: 6.22, pose: { ...LANDED, bend: 0.4 } },
-  { at: 6.47, pose: SMALL_ONES },
-  { at: 6.77, pose: LOOKING_UP },
+  { at: 6.74, pose: { ...LANDED, bend: 0.75 } },
+  { at: 6.84, pose: { ...LANDED, bend: 0.4 } },
+  { at: 7.09, pose: SMALL_ONES },
+  { at: 7.39, pose: LOOKING_UP },
   { at: BUMP - 0.1, pose: ABOUT_TO_JUMP },
   { at: BUMP, pose: BOUNDING, ease: 'linear' },
   { at: BUMP + 0.08, pose: { ...SQUASHED, bend: 0.7 }, ease: 'drop' },
   { at: BUMP + 0.24, pose: SQUASHED },
   ...alternate([RUBBING, RUBBING_ON], {
     from: BUMP + 0.36,
-    step: 0.11,
-    count: 3,
+    step: 0.13,
+    count: 5,
   }),
   { at: PROUD - 0.09, pose: GETTING_UP },
   { at: PROUD, pose: SHOWING_ROUND, ease: 'snap' },
@@ -636,11 +660,11 @@ export const STORY: CharacterStory = {
       },
       { at: DESERT.at, kind: SAND, count: 18, from: [0, 6, 8], width: 28 },
       {
-        at: 3.6,
+        at: 4.22,
         until: WIPED,
         kind: 'sweat',
         count: 6,
-        from: [-4, 40, 3],
+        from: [-4, 33, 5],
         width: 6,
       },
       { at: OUCH, kind: STING, count: 7, from: [10, 22, 4], width: 3 },
