@@ -263,7 +263,7 @@ function bookAt(seconds: number): PropPlace {
     turn: mix(-0.15, BOOK_TURN, down),
     size:
       progress(seconds, 0, 0.1, 'snap') -
-      progress(seconds, SHUT + 0.26, SHUT + 0.46),
+      progress(seconds, COMPOSED_AT, COMPOSED_AT + 0.2),
   };
 }
 
@@ -570,9 +570,11 @@ const COMPOSED: DrawnPose = {
 /** His lips are shut, his shoulders shake. */
 const HOLDING_IT_IN: DrawnPose = {
   ...COMPOSED,
-  y: 0.8,
-  bend: 0.1,
-  head: [0.18, 0, 0.12],
+  y: 1.4,
+  bend: 0.2,
+  rightArm: [-0.1, -0.35],
+  leftArm: [-0.1, 0.35],
+  head: [0.22, 0, 0.12],
 };
 /** Bent double, both hands on his stomach. */
 const LAUGHING_HARD: DrawnPose = { ...LAUGHING, x: -4, turn: -0.2 };

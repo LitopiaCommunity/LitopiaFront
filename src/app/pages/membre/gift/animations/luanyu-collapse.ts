@@ -34,11 +34,11 @@ export type Rest = Required<
 /** The five floors, then the roof, that lands last and on top. */
 export const HEAP: readonly Rest[] = [
   { x: 33.5, y: 1.5, z: 3, turn: -0.3, roll: 0, spin: 0 },
-  { x: 34, y: 1.6, z: -11, turn: -0.75, roll: 0, spin: 0.05 },
-  { x: 32, y: 7.8, z: 0, turn: -0.15, roll: 0.12, spin: 0.2 },
+  { x: 34, y: 1.6, z: -11, turn: -0.95, roll: 0, spin: 0.05 },
+  { x: 31, y: 8.6, z: 0, turn: -0.05, roll: 0.16, spin: 0.3 },
   { x: 33.5, y: 7.6, z: -13, turn: -0.9, roll: -0.1, spin: -0.12 },
-  { x: 32, y: 13.4, z: -6, turn: -0.35, roll: 0.1, spin: -0.2 },
-  { x: 32.5, y: 18, z: -5, turn: -0.75, roll: 0.12, spin: -0.36 },
+  { x: 31.5, y: 14.2, z: -6, turn: -0.65, roll: 0.1, spin: -0.3 },
+  { x: 33, y: 18, z: -5, turn: -0.3, roll: 0.2, spin: -0.5 },
 ];
 
 /** Negative: to the right of the screen. */
