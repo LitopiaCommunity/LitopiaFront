@@ -34,17 +34,18 @@ const ON_HIS_FEET = PLANE_COMES + 0.24;
 const CHECKS = ON_HIS_FEET + 0.3;
 const ALL_IS_WELL = CHECKS + 1.2;
 export const BACKS_UP = ALL_IS_WELL + 0.3;
-const BACK_STEP = 0.3;
-const BACK_STEPS = 5;
+const BACK_STEP = 0.45;
+/** An odd number: he then stands on his left foot. */
+const BACK_STEPS = 3;
 export const AT_THE_END = BACKS_UP + BACK_STEP * BACK_STEPS;
 const RUNS = AT_THE_END + 0.52;
 /** Longer and longer steps: how far, in pixels of a skin, and for how long. */
 const STRIDES = [
-  [2.3, 0.15],
-  [2.9, 0.13],
-  [3.4, 0.12],
-  [3.9, 0.11],
-  [4.5, 0.11],
+  [1.5, 0.15],
+  [1.9, 0.13],
+  [2.2, 0.12],
+  [2.5, 0.11],
+  [2.9, 0.11],
 ] as const;
 const RUNWAY = STRIDES.reduce((sum, [length]) => sum + length, 0);
 /** He takes off a little further than where he put his plane on. */
@@ -54,7 +55,7 @@ const TAKES_OFF = STRIDES.reduce((sum, [, lasts]) => sum + lasts, RUNS);
 const CIRCLED = TAKES_OFF + 1.9;
 const GREETS = CIRCLED + 0.2;
 /** The engine stops. */
-const CUT = GREETS + 0.6;
+const CUT = GREETS + 0.8;
 export const PROPELLER_STOPS = CUT + 0.45;
 const LOOKS_DOWN = PROPELLER_STOPS + 0.08;
 export const UNDERSTANDS = LOOKS_DOWN + 0.24;
@@ -66,7 +67,8 @@ export const CAP_LANDS = CRASH + 0.98;
 const STUNNED = CAP_LANDS + 0.2;
 const SPRINGS_UP = STUNNED + 0.12;
 const STANDS = SPRINGS_UP + 0.34;
-const SECONDS = STANDS + 0.45;
+const GLANCES = STANDS + 0.1;
+const SECONDS = GLANCES + 0.56;
 
 const TIMING: StoryTiming = {
   beats: [
@@ -78,14 +80,15 @@ const TIMING: StoryTiming = {
     { name: 'runs', until: TAKES_OFF },
     { name: 'flies', until: CIRCLED },
     { name: 'your-captain-speaking', until: CUT },
-    { name: 'engine-stops', until: LOOKS_DOWN, hold: 0.3 },
+    { name: 'engine-stops', until: LOOKS_DOWN, hold: 0.15 },
     { name: 'understands', until: UNDERSTANDS, hold: 0.42 },
     { name: 'flaps', until: FALLS },
     { name: 'falls', until: CRASH },
     { name: 'waits-for-his-cap', until: CAP_LANDS },
     { name: 'stunned', until: STUNNED, hold: 0.45 },
     { name: 'springs-up', until: STANDS },
-    { name: 'as-if-nothing', until: STANDS + 0.1, hold: 0.7 },
+    { name: 'as-if-nothing', until: GLANCES, hold: 0.45 },
+    { name: 'did-anyone-see', until: SECONDS },
   ],
 };
 
@@ -102,13 +105,15 @@ const SALUTE_CUT: DrawnPose = {
   bend: 0.05,
   head: [0.05, 0, 0],
 };
+/** How far each leg is opened on his side, with his plane on. */
+const APART = 0.12;
 /** Both arms are the wings. */
 const WEARING: DrawnPose = {
   turn: FACING,
   rightArm: [0.1, -1.35],
   leftArm: [0.1, 1.35],
-  rightLeg: [0, -0.12],
-  leftLeg: [0, 0.12],
+  rightLeg: [0, -APART],
+  leftLeg: [0, APART],
 };
 const LANDED_IN_IT: DrawnPose = {
   ...WEARING,
@@ -178,6 +183,19 @@ const GREETING: DrawnPose = {
   rightLeg: [0.35, -0.1],
   leftLeg: [0.2, 0.1],
 };
+/** To those on one side of the cabin, then to the others. */
+const TO_ONE_SIDE: DrawnPose = {
+  ...GREETING,
+  y: ALTITUDE + 0.5,
+  lean: -0.06,
+  head: [-0.05, -0.45, 0],
+};
+const TO_THE_OTHER_SIDE: DrawnPose = {
+  ...GREETING,
+  y: ALTITUDE + 0.8,
+  lean: 0.06,
+  head: [-0.05, 0.5, 0],
+};
 /** He still salutes: only his plane knows. */
 const JOLTED: DrawnPose = {
   ...GREETING,
@@ -240,6 +258,13 @@ const STUNNED_POSE: DrawnPose = {
   head: [-0.38, 0.12, 0],
 };
 const PROUD: DrawnPose = { ...SALUTE, turn: FACING_AGAIN };
+/** Without letting go of his salute: did anyone see that? */
+const GLANCING: DrawnPose = {
+  ...PROUD,
+  lean: 0.05,
+  bend: 0.02,
+  head: [0.02, 0.65, 0],
+};
 
 /** That far from where he starts, behind him: he moves where he looks. */
 function onRunway(distance: number): DrawnPose {
@@ -254,25 +279,32 @@ function onRunway(distance: number): DrawnPose {
 function standingOn(
   distance: number,
   [right, left]: readonly number[],
+  [rightSide, leftSide]: readonly number[] = [0, 0],
 ): DrawnPose {
   const legTo = (foot: number) => Math.asin((foot - distance) / LEG);
   return {
     ...onRunway(distance),
-    rightLeg: [legTo(right), 0],
-    leftLeg: [legTo(left), 0],
+    rightLeg: [legTo(right), -rightSide],
+    leftLeg: [legTo(left), leftSide],
   };
 }
 
 /** Small steps, that never slide: a plane goes backwards with care, an eye behind it. */
 function backingUp(): Keyframe[] {
-  const images = 6;
+  const images = 9;
   return FOOTFALLS.slice(1).flatMap((lands, step) => {
     const planted = FOOTFALLS[step];
     const lifted = FOOTFALLS[Math.max(0, step - 1)];
     const side = step % 2 === 0 ? 1 : -1;
     return Array.from({ length: images }, (_, image): Keyframe => {
       const part = (image + 1) / images;
-      const feet = [planted, mix(lifted, lands, progress(part, 0.05, 0.85))];
+      const moved = progress(part, 0.05, 0.85);
+      const feet = [planted, mix(lifted, lands, moved)];
+      // His feet are apart: each one comes back under him the first time that it is lifted
+      const apart = [
+        step === 0 ? APART : 0,
+        step < 2 ? mix(APART, 0, moved) : 0,
+      ];
       const distance = mix(
         (lifted + planted) / 2,
         (planted + lands) / 2,
@@ -284,7 +316,9 @@ function backingUp(): Keyframe[] {
         ease: 'linear',
         pose: {
           ...WEARING,
-          ...standingOn(distance, side > 0 ? feet : feet.reverse()),
+          ...(side > 0
+            ? standingOn(distance, feet, apart)
+            : standingOn(distance, feet.reverse(), apart.reverse())),
           turn: mix(FACING, TURN, start),
           lean: 0.05 * side * Math.sin(part * Math.PI),
           y: 0.7 * arc(part, 0, 1),
@@ -303,7 +337,7 @@ function running(): Keyframe[] {
     at += lasts;
     left -= length;
     const side = step % 2 === 0 ? -1 : 1;
-    const swing = (0.5 + step * 0.1) * side;
+    const swing = (0.25 + step * 0.15) * side;
     return {
       at,
       ease: 'linear',
@@ -408,7 +442,10 @@ const FRAMES: readonly Keyframe[] = [
   ...running(),
   ...circling(),
   { at: GREETS, pose: GREETING },
-  { at: mix(GREETS, CUT, 0.5), pose: { ...GREETING, y: ALTITUDE + 0.8 } },
+  { at: GREETS + 0.18, pose: TO_ONE_SIDE },
+  { at: GREETS + 0.32, pose: { ...TO_ONE_SIDE, y: ALTITUDE + 0.7 } },
+  { at: GREETS + 0.52, pose: TO_THE_OTHER_SIDE },
+  { at: GREETS + 0.64, pose: { ...TO_THE_OTHER_SIDE, y: ALTITUDE + 0.5 } },
   { at: CUT, pose: GREETING },
   { at: CUT + 0.09, pose: JOLTED },
   { at: CUT + 0.2, pose: { ...JOLTED, y: ALTITUDE - 0.6 } },
@@ -431,7 +468,10 @@ const FRAMES: readonly Keyframe[] = [
   { at: SPRINGS_UP, pose: { ...SEATED, bend: 0.5 } },
   { at: SPRINGS_UP + 0.18, pose: { ...PROUD, y: 7 } },
   { at: STANDS, pose: { ...PROUD, bend: 0.06 }, ease: 'drop' },
-  { at: STANDS + 0.1, pose: PROUD, ease: 'snap' },
+  { at: GLANCES, pose: PROUD, ease: 'snap' },
+  { at: GLANCES + 0.1, pose: GLANCING },
+  { at: GLANCES + 0.24, pose: { ...GLANCING, bend: 0.04 } },
+  { at: GLANCES + 0.38, pose: PROUD },
   { at: SECONDS, pose: PROUD },
 ];
 
@@ -479,7 +519,7 @@ function capHeight(seconds: number): number {
 /** Askew once it is back on his head, until he stands. */
 function capAt(seconds: number): PropPlace {
   const isBack = progress(seconds, CAP_LANDS - 0.1, CAP_LANDS);
-  const isStraight = progress(seconds, STANDS, STANDS + 0.1, 'snap');
+  const isStraight = progress(seconds, STANDS, GLANCES, 'snap');
   const { bend, head } = poseAt(FRAMES, seconds);
   // Straight up, even when he bows his head
   const tilt = bend + head[0];
@@ -533,7 +573,7 @@ export const CAPTAIN: CharacterAnimation = {
       until: RUNS + 0.2,
       kind: 'dust',
       count: 9,
-      from: [8, 1, -17],
+      from: [5.5, 1, -11.5],
       width: 6,
     },
     {
@@ -541,7 +581,7 @@ export const CAPTAIN: CharacterAnimation = {
       until: TAKES_OFF,
       kind: 'dust',
       count: 8,
-      from: [3, 1, -7],
+      from: [2, 1, -4.5],
       width: 6,
     },
     {
