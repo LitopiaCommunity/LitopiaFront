@@ -1,7 +1,11 @@
-import { LETTERS, LINE_DASHES, MISSING_CUBES } from './megastunt-props';
+import {
+  BRICK_HEIGHT,
+  CUBE,
+  LETTERS,
+  LINE_DASHES,
+  MISSING_CUBES,
+} from './megastunt-props';
 
-const CUBE = 1.78;
-const BRICK_HEIGHT = 2.2;
 const LEFT = LETTERS[0].x + Math.min(...frontsOf(LETTERS[0]).map(([x]) => x));
 
 type Letter = (typeof LETTERS)[number];
@@ -47,7 +51,7 @@ describe('Le mot devant lequel MegaStunt réfléchit', () => {
     ]);
   });
 
-  it('tient, sur un téléphone, entre le bord de l’écran et la plaque', () => {
+  it('tient, sur un téléphone de 360 px, entre le bord de l’écran et la plaque', () => {
     const sides = LETTERS.flatMap(({ x, model }) =>
       model.flatMap(({ at, size }) => [
         x + at[0] - size[0] / 2,
@@ -55,7 +59,7 @@ describe('Le mot devant lequel MegaStunt réfléchit', () => {
       ]),
     );
     expect(Math.min(...sides)).toBeGreaterThan(-29.5);
-    expect(Math.max(...sides)).toBeLessThan(14);
+    expect(Math.max(...sides)).toBeLessThan(12.4);
   });
 
   it('reçoit un trait qui va du coin du L au pied du I', () => {

@@ -5,8 +5,8 @@ import type {
 } from '../../../../characters/animation/prop-model';
 
 /** One brick of a letter, in pixels of a skin: a little higher than wide, so that the word reads from afar. */
-const CUBE = 1.78;
-const BRICK_HEIGHT = 2.2;
+export const CUBE = 1.74;
+export const BRICK_HEIGHT = 2.2;
 const ROWS = 5;
 const DEPTH = 2.4;
 /** The word is off-white, then lights up in gold: the front gives light, the sides stay darker. */
@@ -47,8 +47,8 @@ const WORD: readonly (readonly [keyof typeof DRAWINGS, column: number])[] = [
   ['A', 20],
 ];
 const COLUMNS = 23;
-/** To the left: on a phone, the screen stops at -29.5 and the plaque starts at 14. The word is as wide as that. */
-export const WORD_MIDDLE = -7.9;
+/** To the left: on a phone 360 pixels wide, the screen stops at -29.5 and the plaque starts at 12.4. */
+export const WORD_MIDDLE = -8.45;
 
 const across = (column: number) => WORD_MIDDLE + (column - COLUMNS / 2) * CUBE;
 
