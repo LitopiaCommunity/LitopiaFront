@@ -6,6 +6,7 @@
     [style.--hidden-left.px]="hidden().left"
     [style.--hidden-right.px]="hidden().right"
     [style.--hidden-bottom.px]="hidden().bottom"
+    [style.--keyboard.px]="keyboard()"
   >
     @if (fiche.world.image?.thumb; as thumb) {
       <!-- Under the map, and in its place when there is none -->
@@ -47,7 +48,7 @@
           #panel
           class="panel"
           [hidden]="isCompact() ? !isDrawerOpen() : !isPanelOpen()"
-          [attr.role]="isCompact() ? 'dialog' : null"
+          [attr.role]="isCompact() ? 'region' : null"
           [attr.aria-label]="isCompact() ? 'Lieux et paramètres' : null"
         >
           @if (isCompact()) {
@@ -80,6 +81,13 @@
               }
             </div>
           }
+          @if (isCovered() && fiche.isLive && currentTab() === "places") {
+            <!-- Those of the title are out of reach -->
+            <app-online-players
+              [dimension]="dimension()"
+              (chosen)="choosePlayer($event)"
+            />
+          }
           <app-atlas-panel
             id="atlas-places"
             [attr.role]="hasSettings() ? 'tabpanel' : null"
@@ -93,6 +101,7 @@
             [hiddenTypes]="hiddenTypes()"
             [hiddenRoutes]="hiddenRoutes()"
             [chosenPlace]="place()?.id ?? null"
+            [isCompact]="isCompact()"
             (dimensionChosen)="chooseDimension($event)"
             (typeToggled)="toggle(hiddenTypes, $event)"
             (routesToggled)="toggle(hiddenRoutes, $event)"
@@ -105,6 +114,7 @@
               role="tabpanel"
               aria-labelledby="atlas-tab-settings"
               [hidden]="currentTab() !== 'settings'"
+              [isCompact]="isCompact()"
               (mapAsked)="showMap()"
             />
           }
@@ -132,6 +142,7 @@
               [hidden]="hidden()"
               [isEnlarged]="isEnlarged()"
               [isCompact]="isCompact()"
+              [isCovered]="isCovered()"
               [isMovable]="isEnlarged() || !isTouch()"
               [opensAtOnce]="isEnlarged() && wasOpen()"
               (opening)="onOpening()"

@@ -488,6 +488,66 @@ describe('l’Atlas', () => {
       await reduced();
     });
 
+    it('cherche sous le champ, sans les dimensions ni les calques', async () => {
+      await render('/carte/s4');
+      const layers = () =>
+        page.querySelector('app-atlas-panel :is(.layers, .dimensions)');
+      const search = async (text: string) => {
+        const field = page.querySelector<HTMLInputElement>(
+          'app-atlas-panel input',
+        )!;
+        field.value = text;
+        field.dispatchEvent(new Event('input'));
+        await settle();
+      };
+      // In the middle of the page, there is room for both
+      await search('spawn');
+      expect(layers()).not.toBeNull();
+      await openMap();
+      await settle();
+      expect(layers()).toBeNull();
+      const panel = page.querySelector('#atlas-panel')!;
+      panel.scrollTop = 40;
+      await search('spawn de');
+      expect(panel.scrollTop).toBe(0);
+      expect(names()).toContain('Spawn de la Saison 4');
+      await search('');
+      expect(layers()).not.toBeNull();
+    });
+
+    it('rend le focus au bouton qui a ouvert le volet, une fois ses commandes découvertes', async () => {
+      await render('/carte/s4');
+      await openMap();
+      const map = page.querySelector('app-atlas-map')!;
+      const list = button('Lieux', 'app-atlas-dock');
+      const gear = page.querySelector<HTMLElement>('app-atlas-map .settings')!;
+      for (const opener of [gear, list]) {
+        opener.click();
+        await settle();
+        expect(map.classList).toContain('covered');
+        expect(button('Voir la carte', 'app-atlas-settings')).toBeUndefined();
+        named('Fermer la liste').click();
+        await settle();
+        expect(map.classList).not.toContain('covered');
+        expect(document.activeElement).toBe(opener);
+      }
+    });
+
+    it('rend le focus à la carte quand on passe à un autre monde', async () => {
+      await render('/carte/s4');
+      await openMap();
+      (document.activeElement as HTMLElement).blur();
+      await harness.navigateByUrl('/carte/s6?ecran=plein');
+      TestBed.inject(HttpTestingController)
+        .expectOne(({ url }) => url.endsWith('/v1/pages/atlas/s6.json'))
+        .flush({
+          ...ATLASES.rich,
+          world: { ...ATLASES.rich.world, id: 's6', slug: 's6' },
+        });
+      await settle();
+      expect(document.activeElement).toBe(named('Quitter le plein écran'));
+    });
+
     it('reste en plein écran d’un monde à l’autre', async () => {
       await render('/carte/s4');
       await openMap();
@@ -816,6 +876,30 @@ describe('l’Atlas', () => {
       });
       expect(fake.embeds[0].mapId).toBe('litopias9');
       expect(TestBed.inject(MapCatalogue).load).not.toHaveBeenCalled();
+    });
+
+    it('redit en plein écran, sur un téléphone, qui est en ligne', async () => {
+      vi.spyOn(window, 'scrollTo').mockReturnValue();
+      vi.spyOn(window, 'matchMedia').mockImplementation(
+        (query) =>
+          ({
+            matches: /coarse|max-width: 1000px/.test(query),
+            addEventListener: () => undefined,
+            removeEventListener: () => undefined,
+          }) as unknown as MediaQueryList,
+      );
+      await render('/carte/ultime?ecran=plein', world);
+      const lists = () =>
+        page.querySelectorAll('#atlas-panel app-online-players').length;
+      expect(lists()).toBe(0);
+      button('Lieux', 'app-atlas-dock').click();
+      await settle();
+      expect(lists()).toBe(1);
+      page
+        .querySelector<HTMLElement>('button[aria-label="Fermer la liste"]')!
+        .click();
+      await settle();
+      expect(lists()).toBe(0);
     });
 
     it('dit qui est en ligne sans ouvrir une carte éteinte', async () => {

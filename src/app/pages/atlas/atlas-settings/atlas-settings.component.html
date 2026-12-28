@@ -98,6 +98,8 @@
   Ces choix restent sur cet appareil, et valent pour toutes les cartes 3D du
   site.
 </p>
-<button type="button" class="to-map" (click)="mapAsked.emit()">
-  <app-pixel-icon name="map" /> Voir la carte
-</button>
+@if (!isCompact()) {
+  <button type="button" class="to-map" (click)="mapAsked.emit()">
+    <app-pixel-icon name="map" /> Voir la carte
+  </button>
+}

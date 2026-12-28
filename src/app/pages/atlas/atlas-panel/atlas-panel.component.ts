@@ -56,6 +56,8 @@ export class AtlasPanelComponent {
   readonly hiddenTypes = input.required<ReadonlySet<PlaceType>>();
   readonly hiddenRoutes = input.required<ReadonlySet<string>>();
   readonly chosenPlace = input<string | null>(null);
+  /** Over the map of a phone: the keyboard leaves little room. */
+  readonly isCompact = input(false);
 
   readonly dimensionChosen = output<Dimension>();
   readonly typeToggled = output<PlaceType>();
@@ -69,6 +71,15 @@ export class AtlasPanelComponent {
 
   protected readonly search = signal('');
   protected readonly isSearching = computed(() => this.search().trim() !== '');
+  /** A search goes through every dimension and layer: on a phone, what it finds takes their place. */
+  protected readonly isOnlySearching = computed(
+    () => this.isCompact() && this.isSearching(),
+  );
+  protected readonly showsLayers = computed(
+    () =>
+      this.types().length + this.routeLayers().length > 1 &&
+      !this.isOnlySearching(),
+  );
 
   protected readonly parts = computed((): Part[] => {
     const { main, others, lost } = placeForest(this.places(), {
@@ -146,6 +157,13 @@ export class AtlasPanelComponent {
       const id = this.chosenPlace();
       if (id) {
         this.bringToSight(id);
+      }
+    });
+    // Each search starts with its field, and with the first place that it finds
+    afterRenderEffect(() => {
+      const panel = this.element.closest('.panel');
+      if (this.isOnlySearching() && this.search() && panel) {
+        panel.scrollTop = 0;
       }
     });
   }

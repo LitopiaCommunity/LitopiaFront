@@ -312,9 +312,11 @@
 :host(.compact) .tools {
   flex-wrap: nowrap;
   align-items: flex-end;
+  --tools-bottom: calc(0.75rem + 6px + 58px);
+
   top: auto;
   right: 0.75rem;
-  bottom: calc(0.75rem + 6px + 58px);
+  bottom: var(--tools-bottom);
   left: 0.75rem;
 
   .overview {
@@ -358,18 +360,33 @@
 
   .hint {
     position: absolute;
+    // Under the buttons of the page that scrolls, on a small screen
+    top: auto;
     right: auto;
-    bottom: calc(100% + 0.6rem);
-    left: 0;
+    // Above the card of a place too
+    bottom: calc(var(--hidden-bottom, 0px) - var(--tools-bottom) + 0.9rem);
+    left: var(--hidden-left, 0px);
+    width: max-content;
+    max-width: calc(100vw - var(--hidden-left, 0px) - 1.5rem);
     text-align: left;
+  }
+}
+
+// The panel is over them: nothing goes there with the keyboard, and one cross at a time is in sight
+:host(.covered) {
+  .frame,
+  .gestures,
+  .tools {
+    visibility: hidden;
   }
 }
 
 @media (orientation: landscape) and (max-height: 500px) {
   // On the left, beside the other row
   :host(.compact) .tools {
+    --tools-bottom: calc(0.75rem + 6px);
+
     right: calc(21rem + 1.5rem);
-    bottom: calc(0.75rem + 6px);
 
     .roof-menu {
       flex-grow: 0;

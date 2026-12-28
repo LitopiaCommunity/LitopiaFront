@@ -48,6 +48,7 @@ import { RevealDirective } from '../../motion/reveal.directive';
 import { PixelIconName } from '../../pixel/icon-names';
 import { PixelIconComponent } from '../../pixel/pixel-icon.component';
 import { freshRequest } from '../../utils/fresh-request';
+import { followKeyboard } from '../../utils/keyboard-room';
 import { injectDoNotKeepPage } from '../../utils/ssr-response';
 import { injectTransferred } from '../../utils/transferred';
 import { AtlasDockComponent } from './atlas-dock/atlas-dock.component';
@@ -99,6 +100,11 @@ interface EnlargedState {
 }
 
 type PanelTab = 'places' | 'settings';
+/** What opens the panel over the map of a phone, and has the focus again after it. */
+const PANEL_OPENERS: Record<PanelTab, string> = {
+  places: 'app-atlas-dock [aria-controls="atlas-panel"]',
+  settings: 'app-atlas-map .settings',
+};
 const TABS: readonly { id: PanelTab; name: string; icon: PixelIconName }[] = [
   { id: 'places', name: 'Lieux', icon: 'place' },
   { id: 'settings', name: 'Paramètres', icon: 'settings' },
@@ -349,6 +355,11 @@ export class AtlasComponent {
   readonly isCompact = computed(() => this.isEnlarged() && this.isNarrow());
   /** The list and the settings, over the map of a phone. */
   readonly isDrawerOpen = signal(false);
+  protected readonly isCovered = computed(
+    () => this.isCompact() && this.isDrawerOpen(),
+  );
+  /** In pixels, what the keyboard of a phone hides at the bottom of the window. */
+  protected readonly keyboard = signal(0);
   /** Once one is chosen, its map shows whole. */
   readonly areWorldsOpen = linkedSignal<string | undefined, boolean>({
     source: () => this.fiche()?.world.id,
@@ -412,6 +423,8 @@ export class AtlasComponent {
   protected readonly currentTab = computed(() =>
     this.hasSettings() ? this.chosenTab() : 'places',
   );
+  /** The tab that the panel of a phone was opened on: the visitor may have changed it since. */
+  private openedTab: PanelTab = 'places';
   /** What had the focus before the sheet took it. */
   private opener: HTMLElement | null = null;
 
@@ -449,6 +462,7 @@ export class AtlasComponent {
       follow(TOUCH, this.isTouch);
       // Above the list, on a phone: it would push the rest of the page far away
       this.isPanelOpen.set(!this.isNarrow());
+      destroyRef.onDestroy(followKeyboard(this.keyboard));
     });
     if (!this.isServer) {
       let isKnown = false;
@@ -462,6 +476,14 @@ export class AtlasComponent {
           });
         }
         isKnown = true;
+      });
+      let shownWorld: string | undefined;
+      effect(() => {
+        const world = this.whole() ? this.fiche()?.world.id : undefined;
+        if (world && world !== shownWorld) {
+          shownWorld = world;
+          untracked(() => this.recoverFocus());
+        }
       });
       destroyRef.onDestroy(() => this.fullView.leave());
     }
@@ -511,7 +533,7 @@ export class AtlasComponent {
 
   protected closeDrawer() {
     this.isDrawerOpen.set(false);
-    this.dock()?.focus();
+    this.focusIn(PANEL_OPENERS[this.openedTab], { preventScroll: true });
   }
 
   protected toggleWorlds() {
@@ -528,6 +550,7 @@ export class AtlasComponent {
     }
     this.areWorldsOpen.set(false);
     this.chosenTab.set(tab);
+    this.openedTab = tab;
     this.isDrawerOpen.set(true);
   }
 
@@ -572,6 +595,9 @@ export class AtlasComponent {
   }
 
   protected choosePlayer({ uuid, dimension }: OnlinePlayer) {
+    if (this.isCovered()) {
+      this.closeDrawer();
+    }
     this.pursuit.set({ uuid });
     this.wasOpen.set(true);
     void this.map()?.open();
@@ -610,7 +636,6 @@ export class AtlasComponent {
 
   /** The way back: the focus goes where `showSettings` took it from. */
   protected showMap() {
-    this.isDrawerOpen.set(false);
     this.showFrame('center', this.motion.isAllowed() ? 'smooth' : 'auto');
     this.element
       .querySelector<HTMLElement>('app-atlas-map .settings')
@@ -633,9 +658,38 @@ export class AtlasComponent {
   }
 
   /** Once it is drawn. */
-  private focusIn(selector: string) {
+  private focusIn(selector: string, options?: FocusOptions) {
     afterNextRender(
-      () => this.element.querySelector<HTMLElement>(selector)?.focus(),
+      () => this.element.querySelector<HTMLElement>(selector)?.focus(options),
+      { injector: this.injector },
+    );
+  }
+
+  /**
+   * In the whole window, the world that the visitor has just left took the focus away with its buttons, as did
+   * the fiche he comes back from: a screen reader would start again from the top of the site.
+   */
+  private recoverFocus() {
+    if (!this.isEnlarged() || !this.wasOpen()) {
+      return;
+    }
+    afterNextRender(
+      () => {
+        const { activeElement, body } = document;
+        // The browser takes it away from what has just been hidden, but only later
+        const isInSight = activeElement?.checkVisibility?.({
+          visibilityProperty: true,
+        });
+        if (activeElement !== body && isInSight !== false) {
+          return;
+        }
+        const sheet = this.sheet();
+        if (sheet) {
+          sheet.focus();
+        } else {
+          this.map()?.focus();
+        }
+      },
       { injector: this.injector },
     );
   }

@@ -1,4 +1,4 @@
-import { Component, computed, inject, output } from '@angular/core';
+import { Component, computed, inject, input, output } from '@angular/core';
 import { MapProfile, MapQuality, MapSettings } from '../../../map/map-settings';
 import { PixelIconName } from '../../../pixel/icon-names';
 import { PixelIconComponent } from '../../../pixel/pixel-icon.component';
@@ -82,6 +82,8 @@ const SLIDERS: readonly QualitySlider[] = [
   styleUrl: './atlas-settings.component.scss',
 })
 export class AtlasSettingsComponent {
+  /** Over the enlarged map of a phone: the cross of the panel leads to it. */
+  readonly isCompact = input(false);
   /** On a phone, the map is above these settings, out of sight. */
   readonly mapAsked = output<void>();
 

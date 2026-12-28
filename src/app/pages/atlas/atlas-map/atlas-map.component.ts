@@ -121,7 +121,11 @@ const DIMENSIONS_IN_ORDER: readonly Dimension[] = [
   imports: [GestureHintComponent, PixelIconComponent, RouterLink],
   templateUrl: './atlas-map.component.html',
   styleUrl: './atlas-map.component.scss',
-  host: { '[class]': 'state()', '[class.compact]': 'isCompact()' },
+  host: {
+    '[class]': 'state()',
+    '[class.compact]': 'isCompact()',
+    '[class.covered]': 'isCovered()',
+  },
 })
 export class AtlasMapComponent implements FreezableMap {
   readonly world = input.required<WorldMap>();
@@ -146,6 +150,8 @@ export class AtlasMapComponent implements FreezableMap {
   readonly isEnlarged = input(false);
   /** Enlarged on a small screen: its buttons go under the thumb. */
   readonly isCompact = input(false);
+  /** A panel is over its buttons. */
+  readonly isCovered = input(false);
   /** On a phone, the finger that scrolls the page would move the map: only once it is enlarged. */
   readonly isMovable = input(true);
   /** The visitor had it open just before, on another page or in another world. */

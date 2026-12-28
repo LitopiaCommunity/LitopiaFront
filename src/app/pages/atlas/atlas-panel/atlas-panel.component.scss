@@ -277,6 +277,13 @@ details {
       }
     }
 
+    // Next to the count, never under it
+    .name {
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
     .count {
       position: static;
       color: var(--litopia-text-soft);

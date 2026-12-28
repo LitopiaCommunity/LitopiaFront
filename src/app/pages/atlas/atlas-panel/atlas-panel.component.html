@@ -1,4 +1,4 @@
-@if (dimensions().length > 1) {
+@if (dimensions().length > 1 && !isOnlySearching()) {
   <div class="dimensions" role="group" aria-label="Dimension">
     @for (dimension of dimensions(); track dimension) {
       <button
@@ -23,7 +23,7 @@
   #field
 />
 
-@if (types().length + routeLayers().length > 1) {
+@if (showsLayers()) {
   <div class="layers" role="group" aria-label="Calques de la carte">
     @for (layer of types(); track layer.type) {
       <button
