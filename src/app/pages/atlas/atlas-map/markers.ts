@@ -2,9 +2,9 @@ import type { BluemapMarker } from '@litopiacommunity/bluemap-angular';
 import type { AtlasPlace, Route } from '../../../apis/archive-api';
 import { linesOf, middleOf, RoutePoint } from '../atlas-routes';
 import {
-  ICON_SIDE,
-  placeColor,
-  placeIconPath,
+  knownType,
+  PLACE_TYPES,
+  placeIconImage,
 } from '../place-icon/place-icons';
 
 /** A place, where its pin stands. */
@@ -31,6 +31,11 @@ export function routeMarkerId(routeId: string): string {
   return ROUTE + routeId;
 }
 
+/** The icons, as variables of the map: hundreds of pins share them. */
+export const PIN_ICONS: Readonly<Record<string, string>> = Object.fromEntries(
+  PLACE_TYPES.map((type) => [`--pin-${type}`, placeIconImage(type)]),
+);
+
 /**
  * The engine inserts this as markup: nothing from the archive goes there without `escapeHtml`. For the mouse
  * only: with a keyboard or a screen reader, the list of the panel leads to the same places.
@@ -42,9 +47,8 @@ export function pinMarker({ place, position }: PlacePin): BluemapMarker {
     position,
     html:
       `<div class="atlas-pin" data-marker="${escapeHtml(id)}"` +
-      ` style="--pin: ${placeColor(type)}" aria-hidden="true">` +
-      `<span class="atlas-name">${escapeHtml(name)}</span>` +
-      `<svg viewBox="0 0 ${ICON_SIDE} ${ICON_SIDE}"><path d="${placeIconPath(type)}"/></svg></div>`,
+      ` style="--icon: var(--pin-${knownType(type)})" aria-hidden="true">` +
+      `<span class="atlas-name">${escapeHtml(name)}</span><i></i></div>`,
   };
 }
 

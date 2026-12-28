@@ -55,6 +55,10 @@ app-atlas-map,
   left: $gap;
   width: $panel;
   max-height: calc(100% - 2 * $gap);
+  // The title goes up with the list, that has the whole height then
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
   border-top: 4px solid var(--season-color, var(--litopia-primary));
   background-color: color-mix(in srgb, var(--litopia-card) 94%, transparent);
   box-shadow: surfaces.$floating-shadow;
@@ -71,6 +75,10 @@ header {
   }
 }
 
+app-online-players {
+  margin-top: 0.75rem;
+}
+
 h1 {
   @include pixel.letters(24px, 32px);
 
@@ -81,18 +89,56 @@ h1 {
 .fold {
   @include surfaces.pill-button;
 
-  align-self: start;
-  min-height: 2.25rem;
-  margin: 0 1.25rem 1rem;
-  padding: 0 1rem 2px;
+  position: absolute;
+  top: 0.9rem;
+  right: 1.25rem;
+  justify-content: center;
+  width: 2.25rem;
+  min-height: 2rem;
+  padding: 0;
+
+  // An arrow, dot by dot: up to put the list away, down to open it
+  &::after {
+    content: "";
+    width: 14px;
+    height: 8px;
+    background-color: currentcolor;
+    clip-path: polygon(
+      6px 0,
+      8px 0,
+      8px 2px,
+      10px 2px,
+      10px 4px,
+      12px 4px,
+      12px 6px,
+      14px 6px,
+      14px 8px,
+      0 8px,
+      0 6px,
+      2px 6px,
+      2px 4px,
+      4px 4px,
+      4px 2px,
+      6px 2px
+    );
+    transition: transform var(--motion-fast) steps(3);
+  }
+
+  &[aria-expanded="false"]::after {
+    transform: scaleY(-1);
+  }
+
+  span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
 }
 
 .panel {
-  min-height: 0;
   padding: 0 1.25rem 1rem;
-  overflow: hidden auto;
-  overscroll-behavior: contain;
-  scrollbar-width: thin;
 }
 
 .sheet {
@@ -257,14 +303,25 @@ button:focus-visible {
 
   .fold {
     grid-area: fold;
+    position: static;
+    justify-self: start;
+    gap: 0.75rem;
+    width: auto;
     min-height: 44px;
     margin: 1rem 1rem 0;
+    padding: 0 1.1rem 2px;
+
+    span {
+      position: static;
+      width: auto;
+      height: auto;
+      clip-path: none;
+    }
   }
 
   .panel {
     grid-area: panel;
     padding: 1rem;
-    overflow: visible;
   }
 
   .cards {

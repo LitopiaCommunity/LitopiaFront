@@ -2,7 +2,6 @@ import { Component, computed, effect, inject, untracked } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { SeasonRibbonComponent } from '../../archive/components/season-ribbon/season-ribbon.component';
 import { PageSeason, SeasonCards } from '../../archive/season-cards.service';
-import { RuntimeConfigService } from '../../runtime-config.service';
 import { injectCurrentUrl } from '../../utils/current-url';
 import {
   CHRONICLES_TAB,
@@ -27,8 +26,6 @@ export class SectionNavComponent {
   private readonly pageSeason = inject(PageSeason);
   private readonly router = inject(Router);
   private readonly currentUrl = injectCurrentUrl();
-
-  protected readonly blueMapUrl = inject(RuntimeConfigService).blueMapUrl;
 
   readonly place = computed(() => placeInSite(this.currentUrl()));
   /** Before the first navigation, the router says « / » for every page. */

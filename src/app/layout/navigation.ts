@@ -2,14 +2,14 @@ import {
   ATLAS_FOLDER,
   atlasPath,
   FIRST_ATLAS_WORLD,
+  LIVE_ATLAS_WORLD,
   LIST_PATHS,
 } from '../archive/fiche-path';
 
 /** A page of a tab, in the bar under the header. */
 export interface NavView {
   label: string;
-  /** Null: the live map, whose address comes from the configuration. */
-  path: string | null;
+  path: string;
   /** How the addresses that belong to it start: « membre » for /membre/dreidro. The longest one wins. */
   folders: readonly string[];
 }
@@ -66,7 +66,11 @@ const ALL_TABS: readonly NavTab[] = [
         path: '/archives',
         folders: ['archives'],
       },
-      { label: 'Carte en direct', path: null, folders: [] },
+      {
+        label: 'Carte en direct',
+        path: atlasPath(LIVE_ATLAS_WORLD),
+        folders: [atlasPath(LIVE_ATLAS_WORLD).slice(1)],
+      },
     ],
   },
   {

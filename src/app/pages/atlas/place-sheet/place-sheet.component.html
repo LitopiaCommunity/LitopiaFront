@@ -16,13 +16,22 @@
         }
       </p>
       <h2 tabindex="-1" #heading>{{ typeset(place.name) }}</h2>
-      @if (parent(); as parent) {
-        <p>
-          Dans
-          <button type="button" class="place" (click)="chosen.emit(parent.id)">
-            {{ typeset(parent.name) }}
-          </button>
-        </p>
+      @if (holders().length > 0) {
+        <nav class="holders" aria-label="Les lieux qui le contiennent">
+          <ol>
+            @for (holder of holders(); track holder.id) {
+              <li>
+                <button
+                  type="button"
+                  class="place"
+                  (click)="chosen.emit(holder.id)"
+                >
+                  {{ typeset(holder.name) }}
+                </button>
+              </li>
+            }
+          </ol>
+        </nav>
       }
       @if (where(); as text) {
         <p class="where">{{ text }}</p>
@@ -36,11 +45,22 @@
       @if (children().length > 0) {
         <h3>{{ counted(children().length, "lieu", "lieux") }} à l’intérieur</h3>
         <ul>
-          @for (child of children(); track child.id) {
+          @for (child of children(); track child.place.id) {
             <li>
-              <button type="button" class="row" (click)="chosen.emit(child.id)">
-                <app-place-icon [type]="child.type" />
-                {{ typeset(child.name) }}
+              <button
+                type="button"
+                class="row"
+                (click)="chosen.emit(child.place.id)"
+              >
+                <app-place-icon [type]="child.place.type" />
+                <span>{{ typeset(child.place.name) }}</span>
+                @if (child.inside > 0) {
+                  <span
+                    class="inside"
+                    [title]="child.inside + ' à l’intérieur'"
+                    >{{ child.inside }}</span
+                  >
+                }
               </button>
             </li>
           }

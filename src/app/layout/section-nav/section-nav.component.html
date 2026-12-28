@@ -6,17 +6,11 @@
           @let isCurrent =
             view === place()?.view && (!hasRibbon() || isOnStory());
           <li>
-            @if (view.path; as path) {
-              <a
-                [routerLink]="path"
-                [attr.aria-current]="isCurrent ? 'true' : null"
-                >{{ view.label }}</a
-              >
-            } @else {
-              <a [href]="blueMapUrl"
-                >{{ view.label }} <span aria-hidden="true">↗</span></a
-              >
-            }
+            <a
+              [routerLink]="view.path"
+              [attr.aria-current]="isCurrent ? 'true' : null"
+              >{{ view.label }}</a
+            >
           </li>
         }
       </ul>

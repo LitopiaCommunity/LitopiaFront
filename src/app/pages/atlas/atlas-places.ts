@@ -1,5 +1,4 @@
 import { AtlasPlace, PlaceType } from '../../apis/archive-api';
-import { simplified } from '../../archive/french-text';
 
 /** Where the players gathered: what a visitor looks for first in a world. */
 const WEIGHTS: Partial<Record<PlaceType, number>> = {
@@ -13,6 +12,8 @@ const WEIGHT_OF_CHILD = 3;
 
 /** From this importance on, a place is worth a large pin on the map of a whole world. */
 export const MAJOR = 20;
+/** From this one on, it is a landmark: its pin is the largest. */
+export const TOWN = 40;
 
 /** What each place holds directly, by its id. */
 export type Children = ReadonlyMap<string, readonly AtlasPlace[]>;
@@ -28,6 +29,11 @@ export function childrenOf(places: readonly AtlasPlace[]): Children {
     }
   }
   return children;
+}
+
+/** Where people gathered, whatever it holds. */
+export function isTown({ type }: AtlasPlace): boolean {
+  return type in WEIGHTS;
 }
 
 export function importanceOf(place: AtlasPlace, children: Children): number {
@@ -54,52 +60,4 @@ export function landmarksOf(
     )
     .slice(0, max)
     .map(({ place }) => place);
-}
-
-/** A line of the list, moved to the right under the place that holds it. */
-export interface PlaceRow {
-  place: AtlasPlace;
-  depth: number;
-}
-
-/**
- * The places as a tree, flattened. A place whose parent is not among them (in another dimension, or of a
- * type that is hidden) stands at the root. `main`: the towns, and what holds other places.
- */
-export function placeRows(places: readonly AtlasPlace[]): {
-  main: PlaceRow[];
-  others: PlaceRow[];
-} {
-  const ids = new Set(places.map(({ id }) => id));
-  const children = childrenOf(places);
-  const rowsUnder = (place: AtlasPlace, depth: number): PlaceRow[] => [
-    { place, depth },
-    ...(children.get(place.id) ?? []).flatMap((child) =>
-      rowsUnder(child, depth + 1),
-    ),
-  ];
-  const roots = places.filter(({ parent }) => !parent || !ids.has(parent));
-  const isMain = ({ id, type }: AtlasPlace) =>
-    type in WEIGHTS || children.has(id);
-  return {
-    main: roots
-      .filter(isMain)
-      .sort((a, b) => importanceOf(b, children) - importanceOf(a, children))
-      .flatMap((place) => rowsUnder(place, 0)),
-    others: roots
-      .filter((place) => !isMain(place))
-      .flatMap((place) => rowsUnder(place, 0)),
-  };
-}
-
-/** The places whose name holds every word, in any order. */
-export function searchPlaces(
-  places: readonly AtlasPlace[],
-  search: string,
-): AtlasPlace[] {
-  const words = simplified(search).split(/\s+/).filter(Boolean);
-  return places.filter(({ name }) => {
-    const simpleName = simplified(name);
-    return words.every((word) => simpleName.includes(word));
-  });
 }

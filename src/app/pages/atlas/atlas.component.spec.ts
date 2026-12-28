@@ -10,6 +10,7 @@ import { AtlasPage } from '../../apis/archive-api';
 import { ARCHIVE_ROUTES } from '../../archive/archive.routes';
 import { ArchiveMap, MapCatalogue } from '../../map/map-catalogue';
 import { MapEngine } from '../../map/map-engine';
+import { RuntimeConfigService } from '../../runtime-config.service';
 import { Motion } from '../../motion/motion.service';
 
 const MAPS: ArchiveMap[] = [
@@ -73,9 +74,13 @@ describe('l’Atlas', () => {
       found.textContent?.includes(text),
     )!;
   const names = () =>
-    [...page.querySelectorAll('app-atlas-panel .row')].map((row) =>
-      row.textContent?.trim(),
+    [...page.querySelectorAll('app-atlas-panel .row .name')].map((name) =>
+      name.textContent?.trim(),
     );
+  const line = (text: string) =>
+    [...page.querySelectorAll<HTMLElement>('app-atlas-panel .row')].find(
+      (found) => found.textContent?.includes(text),
+    )!;
 
   async function openMap() {
     button('Ouvrir la carte 3D').click();
@@ -121,7 +126,7 @@ describe('l’Atlas', () => {
     const embed = await openMap();
     expect(embed.mapId).toBe('litopia_s4_overworld');
 
-    button('Spawn de la Saison 4', 'app-atlas-panel').click();
+    line('Spawn de la Saison 4').click();
     await settle();
     expect(address()).toBe('/carte/s4?lieu=s4-spawn');
     const sheet = page.querySelector('app-place-sheet')!;
@@ -144,7 +149,7 @@ describe('l’Atlas', () => {
     await render('/carte/s4?dimension=nether');
     const embed = await openMap();
     expect(embed.mapId).toBe('litopia_s4_nether');
-    button('Hub du Nether', 'app-atlas-panel').click();
+    line('Hub du Nether').click();
     await vi.waitFor(() => {
       harness.detectChanges();
       expect(embed.mapId).toBe('litopia_s4_nether_complet');
@@ -172,15 +177,19 @@ describe('l’Atlas', () => {
     input.value = 'hub';
     input.dispatchEvent(new Event('input'));
     harness.detectChanges();
-    expect(names()).toHaveLength(2);
-    expect(names()[0]).toMatch(/Hub du Nether\s+Nether/);
+    const found = page.querySelectorAll('app-atlas-panel .row:not(.context)');
+    expect(found).toHaveLength(2);
+    expect([...found].map(({ textContent }) => textContent).join()).toMatch(
+      /Hub du Nether\s+Nether/,
+    );
 
     input.value = '';
     input.dispatchEvent(new Event('input'));
     button('Villes').click();
     harness.detectChanges();
     expect(button('Villes').getAttribute('aria-pressed')).toBe('false');
-    expect(names()).not.toContain('Principauté de Xilidia');
+    // It stays there for what it holds
+    expect(line('Principauté de Xilidia').classList).toContain('context');
   });
 
   it('décrit un chemin et ce qu’il dessert', async () => {
@@ -287,6 +296,99 @@ describe('l’Atlas', () => {
     await vi.waitFor(() => {
       harness.detectChanges();
       expect(fake.embeds).toHaveLength(1);
+    });
+  });
+
+  describe('du monde ouvert', () => {
+    const SITE = 'https://live.example';
+    const world: AtlasPage = {
+      ...ATLASES.poor,
+      routes: [],
+      places: [],
+      world: {
+        ...ATLASES.poor.world,
+        id: 'ultime',
+        slug: 'ultime',
+        shortName: 'Ultime Saison',
+        end: null,
+        map: null,
+      },
+    };
+
+    beforeEach(() => {
+      vi.spyOn(
+        TestBed.inject(RuntimeConfigService),
+        'blueMapUrl',
+        'get',
+      ).mockReturnValue(SITE);
+    });
+
+    const requests = () => TestBed.inject(HttpTestingController);
+
+    it('ouvre la carte en direct, et vole vers un joueur en ligne', async () => {
+      await render('/carte/ultime', world);
+      requests()
+        .expectOne(`${SITE}/settings.json`)
+        .flush({ maps: ['litopias9', 'litopias9_the_nether'] });
+      const players = await vi.waitFor(() =>
+        requests().expectOne(`${SITE}/maps/litopias9/live/players.json`),
+      );
+      players.flush({ players: [{ uuid: 'a-b', name: 'Dreidro' }] });
+      requests()
+        .expectOne(`${SITE}/maps/litopias9_the_nether/live/players.json`)
+        .flush({ players: [] });
+      harness.detectChanges();
+      const list = page.querySelector('app-online-players')!;
+      expect(list.textContent).toContain('1 joueur en ligne');
+
+      button('Dreidro').click();
+      await vi.waitFor(() => {
+        harness.detectChanges();
+        expect(fake.embeds).toHaveLength(1);
+      });
+      expect(fake.embeds[0].mapId).toBe('litopias9');
+      expect(TestBed.inject(MapCatalogue).load).not.toHaveBeenCalled();
+    });
+
+    it('passe d’une saison au monde ouvert sans recharger la page', async () => {
+      await render('/carte/s4');
+      await openMap();
+      await harness.navigateByUrl('/carte/ultime');
+      requests()
+        .expectOne(({ url }) => url.endsWith('/v1/pages/atlas/ultime.json'))
+        .flush(world);
+      const settings = await vi.waitFor(() => {
+        harness.detectChanges();
+        return requests().expectOne(`${SITE}/settings.json`);
+      });
+      settings.flush({ maps: ['litopias9'] });
+      await vi.waitFor(() => {
+        harness.detectChanges();
+        expect(fake.embeds.at(-1)?.mapId).toBe('litopias9');
+      });
+      expect(fake.embeds[0].isDestroyed).toBe(true);
+    });
+
+    it('dit que le serveur ne répond pas, et mène à son site', async () => {
+      vi.spyOn(console, 'warn').mockReturnValue();
+      await render('/carte/ultime', world);
+      requests()
+        .expectOne(`${SITE}/settings.json`)
+        .error(new ProgressEvent('error'));
+      await settle();
+      expect(
+        page.querySelector('app-online-players')!.textContent!.trim(),
+      ).toBe('');
+      button('Ouvrir la carte en direct').click();
+      const settings = await vi.waitFor(() =>
+        requests().expectOne(`${SITE}/settings.json`),
+      );
+      settings.error(new ProgressEvent('error'));
+      await vi.waitFor(() => {
+        harness.detectChanges();
+        expect(button('Réessayer')).toBeDefined();
+      });
+      expect(page.querySelector('.message a')!.getAttribute('href')).toBe(SITE);
     });
   });
 });

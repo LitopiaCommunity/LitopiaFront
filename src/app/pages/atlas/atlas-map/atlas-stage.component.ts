@@ -20,23 +20,41 @@ import {
   BluemapRendering,
 } from '@litopiacommunity/bluemap-angular';
 import type { ColorValue } from '@litopiacommunity/bluemap-core';
-import { eyeOfCamera, flightOver } from '../../../map/engine/camera-path';
+import {
+  injectArchiveFile,
+  playerFaceFile,
+} from '../../../archive/archive-file';
+import {
+  type CameraPose,
+  eyeOfCamera,
+  flightOver,
+  toEngineCamera,
+} from '../../../map/engine/camera-path';
 import { listenToKeys } from '../../../map/engine/map-keys';
 import { Motion } from '../../../motion/motion.service';
-import { MAJOR } from '../atlas-places';
+import { MAJOR, TOWN } from '../atlas-places';
 import { roomFor } from './labels';
 import {
   DrawnRoute,
+  PIN_ICONS,
   pinMarker,
   PlacePin,
   routeMarkerId,
   routeMarkers,
   routeOfMarker,
 } from './markers';
-import type { HiddenRoom } from './overview';
+import { HiddenRoom, inFreeRoom } from './overview';
+import {
+  playerMarker,
+  playerMarkerId,
+  playerOfMarker,
+  Pursuit,
+} from './player-markers';
 
 /** What the map is asked to show. A new object is a new wish, even for the same place. */
 export interface AtlasView {
+  /** Where its maps are. */
+  folder: string;
   mapId: string;
   /** Null: from where the visitor is. */
   camera: BluemapCamera | null;
@@ -70,13 +88,24 @@ const LONG_FLIGHT = 3_200;
 const NEAR = 700;
 /** Closer still, the camera is in a room: the pins of the places behind the walls would fill it. */
 const INSIDE = 25;
-/** In pixels, as in the styles. */
-const PIN = { side: 26, dot: 12, foot: 5 };
+/** In pixels, as in the styles: the icon of a town, of another place, and of one that has no room. */
+const PIN = { major: 48, side: 32, dot: 16, foot: 6 };
+/** Above the feet of a player: his face, his name and the foot. */
+const PLAYER = { width: 110, height: 72 };
 /** The labels are cut by the styles beyond the widest one. */
 const LABEL = { widest: 230, perLetter: 6.8, sides: 16, height: 22 };
-/** What the visitor has chosen always has its name. */
+/** What the visitor has chosen, or points at, always has its name. */
 const CHOSEN = 1e6;
+/** Then come the places that it holds: they show even when the camera is still far. */
+const INSIDE_CHOSEN = 30;
 const IMPORTANCE_OF_ROUTE = 10;
+
+/** In milliseconds, between two positions of the players. */
+const STEP_OF_PLAYERS = 1_000;
+/** How the camera looks at a player: from behind the trees, close enough to see what he builds. */
+const PLAYER_VIEW = { distance: 45, angle: 0.95, rotation: 0 };
+
+type Position = Pick<CameraPose, 'x' | 'y' | 'z'>;
 
 /** How bright the void is, next to the sky: the void of the maps is black. */
 const FAR_LIGHT = 0.4;
@@ -99,6 +128,11 @@ const FAR_LIGHT = 0.4;
       'Carte 3D : les flèches la déplacent. La liste des lieux mène aux mêmes endroits.',
     '(focus)': 'takeKeys(true)',
     '(blur)': 'takeKeys(false)',
+    // The visitor takes the camera back
+    '(pointerdown)': 'takeCamera()',
+    '(wheel)': 'takeCamera()',
+    '(keydown)': 'takeCamera()',
+    '[style]': 'icons',
   },
 })
 export class AtlasStageComponent {
@@ -107,6 +141,10 @@ export class AtlasStageComponent {
   readonly routes = input.required<readonly DrawnRoute[]>();
   readonly chosenPlace = input<string | null>(null);
   readonly chosenRoute = input<string | null>(null);
+  readonly pointedPlace = input<string | null>(null);
+  /** The players are asked for, and move. */
+  readonly isLive = input(false);
+  readonly pursuit = input<Pursuit | null>(null);
   /** In pixels, what the panels hide on each side: no name goes under them. */
   readonly hidden = input<HiddenRoom>({ left: 0, right: 0, bottom: 0 });
 
@@ -149,11 +187,31 @@ export class AtlasStageComponent {
           },
   });
 
+  protected readonly icons = PIN_ICONS;
+  protected readonly stepOfPlayers = STEP_OF_PLAYERS;
+  private readonly archiveFile = injectArchiveFile();
+  /** Those of this dimension. */
+  private readonly players = computed(() =>
+    this.isLive()
+      ? this.map()
+          .players()
+          .filter(({ foreign }) => !foreign)
+      : [],
+  );
+
+  /** Not the players as the engine draws them: ours have their face, and only show in their own dimension. */
+  protected readonly engineSets = computed(() =>
+    this.isLive() ? [] : undefined,
+  );
+
   protected readonly markers = computed(() => [
     ...this.routes().flatMap((drawn) =>
       routeMarkers(drawn, drawn.route.id === this.chosenRoute()),
     ),
     ...this.pins().map(pinMarker),
+    ...this.players().map((player) =>
+      playerMarker(player, this.archiveFile(playerFaceFile(player.uuid))),
+    ),
   ]);
   private readonly importances = computed(
     () =>
@@ -164,7 +222,10 @@ export class AtlasStageComponent {
         ]),
         ...this.pins().map(({ place, importance }): [string, number] => [
           place.id,
-          importance,
+          importance +
+            (place.parent && place.parent === this.chosenPlace()
+              ? INSIDE_CHOSEN
+              : 0),
         ]),
       ]),
   );
@@ -179,6 +240,13 @@ export class AtlasStageComponent {
     source: () => this.opening().mapId,
     computation: () => false,
   });
+
+  /** The last wish that was granted: a player who moves is not a new one. */
+  private readonly granted = signal<Pursuit | null>(null);
+  /** The account of the player that the camera goes along with. */
+  private readonly followed = signal<string | null>(null);
+  /** The visitor has moved the camera since the last player was asked for. */
+  private isCameraTaken = false;
 
   private isShown = false;
   /** Counts the flights: one that ends too late does not take the camera back. */
@@ -198,6 +266,25 @@ export class AtlasStageComponent {
       untracked(() => this.follow(view));
     });
     effect(() => {
+      const pursuit = this.pursuit();
+      // Another dimension may have to open first
+      const isThere = this.players().some(({ uuid }) => uuid === pursuit?.uuid);
+      if (pursuit && isThere && pursuit !== this.granted()) {
+        untracked(() => {
+          this.granted.set(pursuit);
+          this.flyToPlayer(pursuit.uuid);
+        });
+      }
+    });
+    effect(() => {
+      const player = this.players().find(
+        ({ uuid }) => uuid === this.followed(),
+      );
+      if (player) {
+        untracked(() => this.goAlongWith(player.position));
+      }
+    });
+    effect(() => {
       const loaded = this.map().tiles()?.loaded ?? 0;
       if (this.hasWaited() && loaded > 0) {
         untracked(() => this.show());
@@ -207,6 +294,7 @@ export class AtlasStageComponent {
       // The engine has just put other pins
       this.map().markerTree();
       this.chosen();
+      this.pointedPlace();
       this.hidden();
       requestAnimationFrame(() => this.placeLabels());
     });
@@ -214,6 +302,11 @@ export class AtlasStageComponent {
 
   protected takeKeys(isListening: boolean) {
     listenToKeys(this.element, isListening);
+  }
+
+  protected takeCamera() {
+    this.isCameraTaken = true;
+    this.followed.set(null);
   }
 
   protected onMapLoaded({ skyColor }: { skyColor: ColorValue }) {
@@ -256,7 +349,10 @@ export class AtlasStageComponent {
 
   protected onMarkerClick({ markerId }: { markerId: string }) {
     const route = routeOfMarker(markerId);
-    if (route) {
+    const player = playerOfMarker(markerId);
+    if (player) {
+      this.flyToPlayer(player);
+    } else if (route) {
       this.routeChosen.emit(route);
     } else {
       this.placeChosen.emit(markerId);
@@ -273,6 +369,7 @@ export class AtlasStageComponent {
       return;
     }
     const chosen = this.chosen();
+    const pointed = this.pointedPlace();
     const importances = this.importances();
     const isInside = camera.mode === 'free' || camera.distance < INSIDE;
     const isNear = camera.distance < NEAR && !isInside;
@@ -283,41 +380,56 @@ export class AtlasStageComponent {
       const id = element.dataset['marker'] ?? '';
       const { left, top, width, height } = element.getBoundingClientRect();
       const isLarge = element.classList.contains('large');
+      const isWanted = id === chosen || id === pointed;
+      const importance = importances.get(id) ?? 0;
       return {
         id,
         element,
-        importance: id === chosen ? CHOSEN : (importances.get(id) ?? 0),
+        isWanted,
+        importance: isWanted ? CHOSEN : importance,
+        side: isWanted || importance >= TOWN ? PIN.major : PIN.side,
         x: left + width / 2,
-        // The place itself: the tip of a large pin, the middle of a dot
+        // The place itself: the tip of a large pin, the middle of a small one
         ground: isLarge ? top + height + PIN.foot : top + height / 2,
+      };
+    });
+    const players = [
+      ...this.element.querySelectorAll<HTMLElement>('.atlas-player'),
+    ].map((element, index) => {
+      const { left, bottom, width } = element.getBoundingClientRect();
+      return {
+        id: playerMarkerId(String(index)),
+        x: left + width / 2,
+        y: bottom - PLAYER.height / 2,
+        ...PLAYER,
       };
     });
 
     const large = markers
       .filter(
-        ({ id, importance }) =>
+        ({ id, importance, isWanted }) =>
           !routeOfMarker(id) &&
           (importance >= MAJOR || isNear) &&
-          (!isInside || id === chosen),
+          (!isInside || isWanted),
       )
-      .map(({ ground, ...pin }) => ({
+      .map(({ ground, side, ...pin }) => ({
         ...pin,
-        y: ground - PIN.foot - PIN.side / 2,
-        width: PIN.side,
-        height: PIN.side,
+        y: ground - PIN.foot - side / 2,
+        width: side,
+        height: side,
       }));
-    const roomy = roomFor(large);
+    const roomy = roomFor(large, players);
     const pins = large.filter(({ id }) => roomy.has(id));
 
     const { left, right } = this.element.getBoundingClientRect();
     const hidden = this.hidden();
     const names = markers
-      .map(({ element, ground, ...name }) => ({
+      .map(({ element, ground, side, ...name }) => ({
         ...name,
         y:
           ground -
           LABEL.height / 2 -
-          (roomy.has(name.id) ? PIN.foot + PIN.side : PIN.dot / 2),
+          (roomy.has(name.id) ? PIN.foot + side : PIN.dot / 2),
         width: Math.min(
           LABEL.widest,
           (element.textContent?.length ?? 0) * LABEL.perLetter + LABEL.sides,
@@ -325,17 +437,20 @@ export class AtlasStageComponent {
         height: LABEL.height,
       }))
       .filter(
-        ({ id, x, width }) =>
+        ({ x, width, isWanted }) =>
           x - width / 2 > left + hidden.left &&
           x + width / 2 < right - hidden.right &&
-          (!isInside || id === chosen),
+          (!isInside || isWanted),
       );
-    const named = roomFor(names, pins);
+    const named = roomFor(names, [...pins, ...players]);
 
-    for (const { element, id } of markers) {
-      element.classList.toggle('large', roomy.has(id));
+    for (const { element, id, side } of markers) {
+      const isLarge = roomy.has(id);
+      element.classList.toggle('large', isLarge);
+      element.classList.toggle('major', isLarge && side === PIN.major);
       element.classList.toggle('named', named.has(id));
       element.classList.toggle('chosen', id === chosen);
+      element.classList.toggle('pointed', id === pointed);
     }
   }
 
@@ -350,6 +465,7 @@ export class AtlasStageComponent {
   }
 
   private follow(view: AtlasView) {
+    this.followed.set(null);
     if (this.opening().view !== view && this.opening().mapId === view.mapId) {
       if (view.camera) {
         void this.fly(view.camera);
@@ -359,6 +475,46 @@ export class AtlasStageComponent {
     this.isShown = false;
     this.flight++;
     this.waitForTiles();
+  }
+
+  /** The camera goes to him, then goes along with him until the visitor takes it back. */
+  private flyToPlayer(uuid: string) {
+    const player = this.players().find((other) => other.uuid === uuid);
+    if (player) {
+      this.followed.set(null);
+      this.isCameraTaken = false;
+      const arrival = this.fly(this.viewOver(player.position, PLAYER_VIEW));
+      const { flight } = this;
+      void arrival.then(() => {
+        const isStillWanted = flight === this.flight && !this.isCameraTaken;
+        if (isStillWanted && this.motion.isAllowed()) {
+          this.followed.set(uuid);
+        }
+      });
+    }
+  }
+
+  /** From the side and the distance that the visitor has chosen. */
+  private goAlongWith(position: Position) {
+    const live = this.map().getLiveCamera();
+    if (live && live.mode !== 'free') {
+      void this.map().flyTo(this.viewOver(position, live), {
+        durationMs: STEP_OF_PLAYERS,
+      });
+    }
+  }
+
+  private viewOver(
+    position: Position,
+    { distance, angle, rotation }: Omit<CameraPose, 'x' | 'y' | 'z'>,
+  ): BluemapCamera {
+    const { width, height } = this.element.getBoundingClientRect();
+    return toEngineCamera(
+      inFreeRoom(
+        { ...position, distance, angle, rotation },
+        { width, height, ...this.hidden() },
+      ),
+    );
   }
 
   private waitForTiles() {
@@ -373,6 +529,7 @@ export class AtlasStageComponent {
     }, PATIENCE);
   }
 
+  /** Ends on arrival; never, for a flight that another one has replaced. */
   private async fly(camera: BluemapCamera): Promise<void> {
     const flight = ++this.flight;
     const map = this.map();
@@ -385,17 +542,20 @@ export class AtlasStageComponent {
     }
     // Over the mountains, then in the pose of the place, that the visitor can turn around
     const path = flightOver(live, camera, LONG_FLIGHT);
-    map.drive((elapsed) => {
-      if (elapsed < LONG_FLIGHT) {
-        return path(elapsed);
-      }
-      // Out of the frame that is being drawn
-      queueMicrotask(() => {
-        if (flight === this.flight) {
-          void map.flyTo(camera, { durationMs: 0 });
+    await new Promise<void>((arrive) => {
+      map.drive((elapsed) => {
+        if (elapsed < LONG_FLIGHT) {
+          return path(elapsed);
         }
+        // Out of the frame that is being drawn
+        queueMicrotask(() => {
+          if (flight === this.flight) {
+            void map.flyTo(camera, { durationMs: 0 });
+            arrive();
+          }
+        });
+        return null;
       });
-      return null;
     });
   }
 }

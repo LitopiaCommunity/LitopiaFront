@@ -1,4 +1,4 @@
-import { beside, poseOver, withoutExpeditions } from './overview';
+import { above, beside, poseOver, withoutExpeditions } from './overview';
 
 const ROOM = { width: 1280, height: 640, left: 0, right: 0, bottom: 0 };
 const at = (x: number, z: number, y: number | null = 64) => ({ x, y, z });
@@ -45,5 +45,14 @@ describe('la vue d’ensemble d’un monde', () => {
     expect(fromEast.x).toBeCloseTo(0);
     expect(fromEast.z).toBeGreaterThan(0);
     expect(beside(pose, { ...ROOM, left: 300, right: 300 }).x).toBe(0);
+  });
+
+  it('remonte ce qu’une feuille cacherait, sauf dans une pièce', () => {
+    const room = { ...ROOM, bottom: 240 };
+    const pose = { ...poseOver([at(0, 0)], ROOM)!, distance: 100 };
+    // The camera, in the south, looks at a point that is nearer
+    expect(above(pose, room).z).toBeGreaterThan(20);
+    expect(above({ ...pose, rotation: Math.PI }, room).z).toBeLessThan(-20);
+    expect(above({ ...pose, distance: 8 }, room).z).toBe(0);
   });
 });

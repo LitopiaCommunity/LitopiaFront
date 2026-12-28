@@ -13,9 +13,17 @@
 
     <div class="side">
       <header>
-        <app-badge tone="place">Atlas</app-badge>
+        <app-badge tone="place">{{
+          fiche.isLive ? "En direct" : "Atlas"
+        }}</app-badge>
         <h1>{{ typeset(fiche.title) }}</h1>
         <p>{{ typeset(fiche.lead) }}</p>
+        @if (fiche.isLive) {
+          <app-online-players
+            [dimension]="dimension()"
+            (chosen)="choosePlayer($event)"
+          />
+        }
       </header>
       @if (whole(); as whole) {
         <button
@@ -23,9 +31,10 @@
           class="fold"
           aria-controls="atlas-panel"
           [attr.aria-expanded]="isPanelOpen()"
+          [title]="isPanelOpen() ? 'Replier la liste' : listLabel()"
           (click)="isPanelOpen.set(!isPanelOpen())"
         >
-          {{ isPanelOpen() ? "Replier la liste" : listLabel() }}
+          <span>{{ isPanelOpen() ? "Replier la liste" : listLabel() }}</span>
         </button>
         <div id="atlas-panel" class="panel" [hidden]="!isPanelOpen()">
           <app-atlas-panel
@@ -41,6 +50,7 @@
             (typeToggled)="toggle(hiddenTypes, $event)"
             (routesToggled)="toggle(hiddenRoutes, $event)"
             (placeChosen)="choosePlace($event)"
+            (placePointed)="pointedPlace.set($event)"
           />
         </div>
       } @else if (isWholeMissing()) {
@@ -49,7 +59,7 @@
     </div>
 
     <div class="map" #mapFrame>
-      @if (fiche.world.map; as map) {
+      @if (fiche.map; as map) {
         @if (whole(); as whole) {
           @if (dimension(); as dimension) {
             <app-atlas-map
@@ -61,6 +71,8 @@
               [place]="place()"
               [route]="route()"
               [roof]="roof()"
+              [pointedPlace]="pointedPlace()"
+              [pursuit]="pursuit()"
               [hidden]="hidden()"
               (placeChosen)="choosePlace($event)"
               (routeChosen)="chooseRoute($event)"
@@ -73,20 +85,15 @@
       } @else {
         <div class="lost">
           <div>
-            @if (fiche.isBeingPlayed) {
-              <p>La saison est en cours : ses joueurs sont sur la carte.</p>
-              <a [href]="liveMapUrl">Ouvrir la carte en direct ↗</a>
-            } @else {
-              <p class="sign">Carte perdue</p>
-              <p>
-                Personne n’a gardé ce monde. Ses lieux se visitent en cercles.
-              </p>
-              <a
-                [routerLink]="circlesPath"
-                [queryParams]="{ dans: fiche.world.id }"
-                >Voir les cercles</a
-              >
-            }
+            <p class="sign">Carte perdue</p>
+            <p>
+              Personne n’a gardé ce monde. Ses lieux se visitent en cercles.
+            </p>
+            <a
+              [routerLink]="circlesPath"
+              [queryParams]="{ dans: fiche.world.id }"
+              >Voir les cercles</a
+            >
           </div>
         </div>
       }
@@ -98,7 +105,7 @@
         [place]="place()"
         [route]="route()"
         [places]="whole()?.places ?? []"
-        [map]="fiche.world.map"
+        [map]="fiche.map"
         (chosen)="choosePlace($event)"
         (closed)="close()"
       />

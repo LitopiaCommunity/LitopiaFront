@@ -28,11 +28,13 @@ import {
 import { canLoadMuch } from '../../../archive/components/banner-image/wants-original';
 import { LIST_PATHS } from '../../../archive/fiche-path';
 import { FreezableMap, LiveMap } from '../../../map/live-map';
+import { LIVE_WORLD, LiveWorld } from '../../../map/live-world';
 import {
   ArchiveMap,
   findMap,
   MapCatalogue,
   mapIdAt,
+  MapSource,
 } from '../../../map/map-catalogue';
 import { LoadedMapEngine, MapEngine } from '../../../map/map-engine';
 import { VisitorGesture } from '../../../map/visitor-gesture';
@@ -40,9 +42,11 @@ import { Motion } from '../../../motion/motion.service';
 // Only their types: their code comes with the engine
 import type { AtlasStageComponent, AtlasView } from './atlas-stage.component';
 import { DrawnRoute, PlacePin } from './markers';
+import type { Pursuit } from './player-markers';
 import {
-  beside,
+  inFreeRoom,
   HiddenRoom,
+  MapPoint,
   MapRoom,
   poseOver,
   withoutExpeditions,
@@ -60,6 +64,8 @@ interface Atlas {
   engine: LoadedMapEngine;
   parts: typeof import('./index');
   maps: readonly ArchiveMap[];
+  /** The folder of these maps. */
+  folder: string;
 }
 
 /** What the visitor has chosen: a place, or else a route, and what he wants to see of the roof. */
@@ -102,6 +108,10 @@ export class AtlasMapComponent implements FreezableMap {
   readonly route = input<Route | null>(null);
   /** The choice of the visitor. Null: the roof only shows for a place that is in it. */
   readonly roof = input<NetherRoof | null>(null);
+  /** The place that the visitor points at in the list. */
+  readonly pointedPlace = input<string | null>(null);
+  /** The player to go and see, on the live map. */
+  readonly pursuit = input<Pursuit | null>(null);
   /** In pixels, what the panels hide on each side. */
   readonly hidden = input<HiddenRoom>({ left: 0, right: 0, bottom: 0 });
 
@@ -115,6 +125,7 @@ export class AtlasMapComponent implements FreezableMap {
 
   private readonly engine = inject(MapEngine);
   private readonly catalogue = inject(MapCatalogue);
+  protected readonly liveWorld = inject(LiveWorld);
   private readonly liveMap = inject(LiveMap);
   private readonly gesture = inject(VisitorGesture);
   private readonly motion = inject(Motion);
@@ -123,6 +134,14 @@ export class AtlasMapComponent implements FreezableMap {
   private readonly container = viewChild.required('stage', {
     read: ViewContainerRef,
   });
+
+  /** Its players are in it now: the server of the game draws it. */
+  protected readonly isLive = computed(
+    () => this.world().season === LIVE_WORLD.season,
+  );
+  private readonly source = computed<MapSource>(() =>
+    this.isLive() ? this.liveWorld : this.catalogue,
+  );
 
   private readonly currentState = signal<AtlasMapState | null>(null);
   /** Null on the server, and until the browser has said what it can do. */
@@ -186,7 +205,13 @@ export class AtlasMapComponent implements FreezableMap {
     });
     effect(() => {
       const atlas = this.atlas();
-      if (atlas) {
+      if (atlas && atlas.folder !== this.source().folder) {
+        // From a season to the world that is open, or back: another server, so another engine
+        untracked(() => {
+          this.remove();
+          void this.open(true);
+        });
+      } else if (atlas) {
         const { season } = this.world();
         const known = atlas.maps.filter((map) => map.season === season);
         const dimensions = DIMENSIONS_IN_ORDER.filter((dimension) =>
@@ -196,7 +221,7 @@ export class AtlasMapComponent implements FreezableMap {
           this.dimensionsKnown.emit(dimensions);
         } else {
           // The page would have nothing left to show, not even a message
-          this.catalogue.forget();
+          untracked(this.source).forget();
           untracked(() => this.fail());
         }
       }
@@ -216,11 +241,12 @@ export class AtlasMapComponent implements FreezableMap {
     inject(DestroyRef).onDestroy(() => this.remove());
   }
 
-  async open(): Promise<void> {
-    if (this.stage || this.currentState() === 'loading') {
+  async open(isAgain = false): Promise<void> {
+    if (!isAgain && (this.stage || this.currentState() === 'loading')) {
       return;
     }
     const run = ++this.run;
+    const source = this.source();
     this.opensByItself.set(false);
     this.currentState.set('loading');
     try {
@@ -228,10 +254,10 @@ export class AtlasMapComponent implements FreezableMap {
       const [engine, parts, maps] = await Promise.all([
         this.engine.load(),
         import('./index'),
-        this.catalogue.load(),
+        source.load(),
       ]);
       if (run === this.run) {
-        this.atlas.set({ engine, parts, maps });
+        this.atlas.set({ engine, parts, maps, folder: source.folder });
       }
     } catch (error) {
       if (run === this.run) {
@@ -287,7 +313,7 @@ export class AtlasMapComponent implements FreezableMap {
   }
 
   private async findView(
-    { engine, maps, parts }: Atlas,
+    { engine, folder, maps, parts }: Atlas,
     map: ArchiveMap,
     { place, route, roof }: Wanted,
   ): Promise<AtlasView> {
@@ -301,7 +327,7 @@ export class AtlasMapComponent implements FreezableMap {
 
     if (place?.coord && place.coord.dimension === map.dimension) {
       const scene = await engine.findScene(viewOf(place, this.world()), maps, {
-        mapFolder: this.catalogue.folder,
+        mapFolder: folder,
         type: place.type,
         isStill: true,
       });
@@ -311,7 +337,7 @@ export class AtlasMapComponent implements FreezableMap {
           start.mode === 'free'
             ? start
             : parts.toEngineCamera(
-                beside(
+                inFreeRoom(
                   {
                     ...start.position,
                     distance: start.distance,
@@ -321,7 +347,7 @@ export class AtlasMapComponent implements FreezableMap {
                   room,
                 ),
               );
-        return { mapId: forced ?? mapId, camera, followsGround };
+        return { folder, mapId: forced ?? mapId, camera, followsGround };
       }
     }
 
@@ -335,26 +361,35 @@ export class AtlasMapComponent implements FreezableMap {
         )
       : isStaying
         ? null
-        : poseOver(
-            withoutExpeditions(this.placed().map(({ coord }) => coord)),
-            room,
-          );
+        : poseOver(this.pointsToShow(), room);
     return {
+      folder,
       mapId: forced ?? map.id,
       camera: pose && parts.toEngineCamera(pose),
       followsGround,
     };
   }
 
+  /** What the view of a whole world has to show. */
+  private pointsToShow(): MapPoint[] {
+    const points: MapPoint[] = withoutExpeditions(
+      this.placed().map(({ coord }) => coord),
+    );
+    // Few places of the world that is open are known yet: around its middle too
+    return this.isLive()
+      ? [...points, ...LIVE_VIEW.map((point) => ({ ...point, y: null }))]
+      : points;
+  }
+
   /** The pins of the places whose height nobody knows go on the ground. */
-  private async readHeights({ parts }: Atlas, map: ArchiveMap) {
+  private async readHeights({ folder, parts }: Atlas, map: ArchiveMap) {
     const lost = this.placed().filter(
       ({ id, coord }) => coord.y === null && !this.heights().has(id),
     );
     if (lost.length === 0 || map.dimension !== 'overworld') {
       return;
     }
-    const groundAt = parts.groundOf(this.catalogue.folder, map.id);
+    const groundAt = parts.groundOf(folder, map.id);
     const found = await Promise.all(
       lost.map(
         async ({ id, coord }) =>
@@ -378,6 +413,9 @@ export class AtlasMapComponent implements FreezableMap {
         inputBinding('routes', this.drawnRoutes),
         inputBinding('chosenPlace', () => this.place()?.id ?? null),
         inputBinding('chosenRoute', () => this.route()?.id ?? null),
+        inputBinding('pointedPlace', this.pointedPlace),
+        inputBinding('isLive', this.isLive),
+        inputBinding('pursuit', this.pursuit),
         inputBinding('hidden', this.hidden),
         outputBinding<string>('placeChosen', (id) => this.placeChosen.emit(id)),
         outputBinding<string>('routeChosen', (id) => this.routeChosen.emit(id)),
@@ -403,6 +441,12 @@ export class AtlasMapComponent implements FreezableMap {
     this.liveMap.release(this);
   }
 }
+
+/** In blocks, the corners of what the live map shows first. */
+const LIVE_VIEW = [
+  { x: -600, z: -600 },
+  { x: 600, z: 600 },
+];
 
 /** When neither the archive nor the map knows it. */
 const USUAL_HEIGHT = 70;

@@ -72,22 +72,24 @@ export function poseOver(
     FARTHEST,
     Math.max(NEAREST, (blocksPerPixel * room.height) / SEEN_HEIGHT),
   );
-  const hiddenBelow =
-    ((room.bottom / 2) *
-      ((SEEN_HEIGHT * distance) / Math.max(1, room.height))) /
-    Math.cos(TILT);
   const heights = points.flatMap(({ y }) => y ?? []);
-  return beside(
-    {
-      x: (west + east) / 2,
-      y: heights.length > 0 ? median(heights) : USUAL_HEIGHT,
-      z: (north + south) / 2 + hiddenBelow,
-      distance,
-      angle: TILT,
-      rotation: 0,
-    },
-    room,
-  );
+  const pose: CameraPose = {
+    x: (west + east) / 2,
+    y: heights.length > 0 ? median(heights) : USUAL_HEIGHT,
+    z: (north + south) / 2,
+    distance,
+    angle: TILT,
+    rotation: 0,
+  };
+  return inFreeRoom(pose, room);
+}
+
+/** The same view, moved so that nothing hides what it looks at. */
+export function inFreeRoom<Pose extends CameraPose>(
+  pose: Pose,
+  room: MapRoom,
+): Pose {
+  return beside(above(pose, room), room);
 }
 
 /** The same view, moved so that what it looks at is in the middle of what the panels leave free. */
@@ -102,6 +104,29 @@ export function beside<Pose extends CameraPose>(
     ...pose,
     x: pose.x + offset * Math.cos(pose.rotation),
     z: pose.z + offset * Math.sin(pose.rotation),
+  };
+}
+
+/** In blocks: closer, the camera is in a room, whose walls are near. */
+const OUTDOORS = 25;
+/** The camera is never moved farther than from this tilt: near the horizon, it would go out of sight. */
+const LEAST_COSINE = 0.4;
+
+/** The same view, moved so that what it looks at stands above the bar or the sheet at the bottom. */
+export function above<Pose extends CameraPose>(
+  pose: Pose,
+  { bottom, height }: MapRoom,
+): Pose {
+  if (pose.distance < OUTDOORS) {
+    return pose;
+  }
+  const offset =
+    ((bottom / 2) * ((SEEN_HEIGHT * pose.distance) / Math.max(1, height))) /
+    Math.max(LEAST_COSINE, Math.cos(pose.angle));
+  return {
+    ...pose,
+    x: pose.x - offset * Math.sin(pose.rotation),
+    z: pose.z + offset * Math.cos(pose.rotation),
   };
 }
 

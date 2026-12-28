@@ -10,8 +10,17 @@
         </p>
       }
       @case ("failed") {
-        <p>La carte 3D ne répond pas. La liste des lieux, elle, reste là.</p>
+        @if (isLive()) {
+          <p>
+            La carte en direct ne répond pas ici. Elle a aussi son propre site.
+          </p>
+        } @else {
+          <p>La carte 3D ne répond pas. La liste des lieux, elle, reste là.</p>
+        }
         <button type="button" (click)="open()">Réessayer</button>
+        @if (isLive()) {
+          <a [href]="liveWorld.siteUrl">Ouvrir le site de la carte</a>
+        }
       }
       @case ("unsupported") {
         <p>
@@ -22,7 +31,7 @@
       }
       @case ("waiting") {
         <button type="button" class="open" (click)="open()">
-          Ouvrir la carte 3D
+          {{ isLive() ? "Ouvrir la carte en direct" : "Ouvrir la carte 3D" }}
         </button>
         @if (!opensByItself()) {
           <p class="weight">Environ 15 Mo à télécharger</p>

@@ -38,6 +38,9 @@ export const ATLAS_FOLDER = 'carte';
 /** Where /carte leads: the season with the most places. */
 export const FIRST_ATLAS_WORLD = 's4';
 
+/** The season that is being played: its Atlas shows the live map. */
+export const LIVE_ATLAS_WORLD = 'ultime';
+
 /** The state of the page goes after it: ?dimension=&lieu=&toit= */
 export function atlasPath(world: string): string {
   return `/${ATLAS_FOLDER}/${encodeURIComponent(world)}`;

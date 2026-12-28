@@ -3,7 +3,6 @@ import {
   afterRenderEffect,
   Component,
   ElementRef,
-  inject,
   input,
   viewChild,
 } from '@angular/core';
@@ -11,7 +10,6 @@ import { RouterLink } from '@angular/router';
 import { ArchiveImageComponent } from '../../../archive/components/archive-image/archive-image.component';
 import { atlasPath, LIST_PATHS } from '../../../archive/fiche-path';
 import { SEASON_COLORS } from '../../../archive/season-colors';
-import { RuntimeConfigService } from '../../../runtime-config.service';
 import { WorldSlot } from './world-slots';
 
 /**
@@ -33,7 +31,6 @@ export class WorldBarComponent {
 
   protected readonly atlasPath = atlasPath;
   protected readonly circlesPath = LIST_PATHS.circles;
-  protected readonly liveMapUrl = inject(RuntimeConfigService).blueMapUrl;
   protected readonly colors = SEASON_COLORS;
 
   constructor() {
@@ -47,5 +44,9 @@ export class WorldBarComponent {
           slot.offsetLeft - (band.clientWidth - slot.offsetWidth) / 2;
       }
     });
+  }
+
+  protected nameOf({ name, state }: WorldSlot): string {
+    return state === 'live' ? `${name} : la carte en direct` : name;
   }
 }

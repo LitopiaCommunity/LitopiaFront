@@ -1,0 +1,54 @@
+<div role="tree" [attr.aria-label]="label()" (mouseleave)="pointed.emit(null)">
+  @for (line of lines(); track line.node.place.id) {
+    @let place = line.node.place;
+    @let isHolder = line.node.children.length > 0;
+    <div
+      role="treeitem"
+      class="row"
+      [class.context]="line.node.isContext"
+      [style.--level]="line.level"
+      [style.--order]="delayOf(line)"
+      [attr.data-place]="place.id"
+      [attr.aria-level]="line.level"
+      [attr.aria-posinset]="line.position"
+      [attr.aria-setsize]="line.siblings"
+      [attr.aria-expanded]="isHolder ? line.isOpen : null"
+      [attr.aria-selected]="place.id === chosen()"
+      [tabindex]="place.id === current() ? 0 : -1"
+      (click)="placeChosen.emit(place.id)"
+      (keydown)="onKey($event, line)"
+      (focus)="current.set(place.id); pointed.emit(place.id)"
+      (blur)="pointed.emit(null)"
+      (mouseenter)="pointed.emit(place.id)"
+    >
+      @if (isHolder) {
+        <!-- For the mouse and the finger: the keyboard has its arrows -->
+        <span
+          class="twist"
+          aria-hidden="true"
+          (click)="toggle(line, $event)"
+        ></span>
+      }
+      <app-place-icon [type]="place.type" />
+      <span class="name">
+        @for (part of partsOf(line.node); track $index) {
+          @if (part.isFound) {
+            <mark>{{ part.text }}</mark>
+          } @else {
+            <ng-container>{{ part.text }}</ng-container>
+          }
+        }
+        @if (line.node.detail; as detail) {
+          &ngsp;<small>{{ detail }}</small>
+        }
+      </span>
+      @if (line.node.inside > 0) {
+        &ngsp;<span
+          class="inside"
+          [title]="line.node.inside + ' à l’intérieur'"
+          >{{ line.node.inside }}</span
+        >
+      }
+    </div>
+  }
+</div>
