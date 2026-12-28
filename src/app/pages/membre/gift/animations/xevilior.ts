@@ -109,12 +109,16 @@ const STUNNED_BY_HER = 2.24;
 /** One small cluck, right on his head. */
 export const CLUCKS = 2.31;
 const CLUCKED = 2.38;
+/** His chest is full. */
+const SIGHED = 2.43;
 const SPINS = 2.48;
 const WOUND_UP = 2.54;
 const SERVES = 2.88;
 const SERVED = 3.06;
 const CAT_COMES = 3.1;
 const CAT_SITS = 3.3;
+/** He looks down at the cat, that licks its lips. */
+const ADMIRED = 3.36;
 const CHOIR = 3.42;
 const SUNG = 3.72;
 const LEAVES = 3.95;
@@ -128,26 +132,37 @@ const TIMING: StoryTiming = {
     { name: 'fed-up', until: FED_UP, lasts: 0.4 },
     { name: 'hush', until: SILENCE, lasts: 0.28, hold: 0.25 },
     { name: 'all-stare', until: STARED_AT, lasts: 0.2, hold: 0.2 },
-    { name: 'checks-left', until: LEFT_CHECKED, lasts: 0.24, hold: 0.2 },
+    { name: 'checks-left', until: LEFT_CHECKED, lasts: 0.24 },
     { name: 'peers', until: LEFT_PEERED, lasts: 0.35, hold: 0.3 },
-    { name: 'checks-right', until: RIGHT_CHECKED, lasts: 0.45, hold: 0.45 },
-    { name: 'doubts', until: DOUBTED, lasts: 0.16, hold: 0.35 },
+    { name: 'checks-right', until: RIGHT_CHECKED, lasts: 0.45, hold: 0.3 },
+    { name: 'doubts', until: DOUBTED, lasts: 0.16, hold: 0.25 },
     { name: 'pleased', until: PLEASED, lasts: 0.65 },
     { name: 'cannot-hold-it', until: HEN_LEAPS, lasts: 0.65 },
     { name: 'flies', until: HEN_LANDS, lasts: 0.34 },
     { name: 'lands', until: STUNNED_BY_HER, lasts: 0.22, hold: 0.45 },
-    { name: 'clucks', until: CLUCKED, lasts: 0.24, hold: 0.15 },
-    { name: 'gives-up', until: SPINS, lasts: 0.5, hold: 0.3 },
+    { name: 'clucks', until: CLUCKED, lasts: 0.24, hold: 0.25 },
+    { name: 'sighs', until: SIGHED, lasts: 0.45, hold: 0.1 },
+    { name: 'gives-up', until: SPINS, lasts: 0.2, hold: 0.3 },
     { name: 'winds-up', until: WOUND_UP, lasts: 0.16 },
     { name: 'spins', until: SERVES, lasts: 0.42 },
     { name: 'serves', until: SERVED, lasts: 0.22, hold: 0.45 },
-    { name: 'cat-comes', until: CAT_SITS, lasts: 0.32, hold: 0.35 },
+    { name: 'cat-comes', until: CAT_SITS, lasts: 0.32, hold: 0.2 },
     { name: 'licks', until: CHOIR, lasts: 0.6, hold: 0.3 },
     { name: 'choir', until: SUNG, lasts: 1.2 },
     { name: 'leaves', until: SECONDS, lasts: 0.4 },
   ],
 };
 const CLOCK = new StoryClock(SECONDS, TIMING);
+const beatOf = (name: string) =>
+  CLOCK.beats.find((beat) => beat.name === name)!;
+/** The small moves that keep the holds alive follow the seconds of the screen. */
+const SHEEP_BACKS_OFF = beatOf('peers').holdsFrom + 0.04;
+const PIG_LOOKS_AWAY = beatOf('checks-right').holdsFrom + 0.1;
+const PIG_LOOKS_BACK = beatOf('doubts').holdsFrom;
+const HEN_TWITCHES = beatOf('gives-up').holdsFrom + 0.08;
+const LICKS = beatOf('licks').start;
+const LICKED = beatOf('licks').holdsFrom;
+const CHOIR_STARTS = beatOf('choir').start;
 
 /** Both arms along his ears. */
 const DEAFENED: DrawnPose = {
@@ -321,7 +336,7 @@ const FRAMES: Keyframe[] = [
   { at: STUNNED_BY_HER, pose: STUNNED },
   { at: CLUCKS, pose: { ...STUNNED, bend: 0.12, head: [0.02, -0.2, 0.05] } },
   { at: CLUCKED, pose: STUNNED },
-  { at: 2.43, pose: SIGHING },
+  { at: SIGHED, pose: SIGHING },
   { at: SPINS, pose: RESIGNED, ease: 'drop' },
   { at: WOUND_UP, pose: WINDING_UP },
   {
@@ -344,6 +359,10 @@ const FRAMES: Keyframe[] = [
   { at: SERVED, pose: PRINCELY, ease: 'snap' },
   { at: CAT_COMES, pose: PRINCELY },
   { at: CAT_SITS, pose: { ...PRINCELY, bend: 0.04, head: [0.12, 0.45, 0] } },
+  {
+    at: ADMIRED,
+    pose: { ...PRINCELY, bend: 0.08, lean: 0.03, head: [0.3, 0.6, 0.1] },
+  },
   { at: CHOIR, pose: PRINCELY },
   // It starts again: he jumps, then does not turn a hair
   {
@@ -400,9 +419,9 @@ function shoutAt(
   onScreen = CLOCK.screenAt(seconds),
 ): number {
   const isSecond = seconds > CHOIR;
-  // Cut short: every mouth is shut when he lands
+  // Cut short: every mouth is shut when he lands, and again before the farm is put away
   const loudness = isSecond
-    ? 1 - progress(seconds, LEAVES - 0.06, LEAVES)
+    ? 1 - progress(seconds, SUNG - 0.04, SUNG)
     : 1 - progress(seconds, HUSH - 0.05, HUSH);
   const start = first + (isSecond ? CLOCK.screenAt(CHOIR + 0.001) : 0);
   const beat = Math.cos(((onScreen - start) / every) * Math.PI);
@@ -411,34 +430,43 @@ function shoutAt(
 
 const LINES = [-0.42, 0, 0.42];
 
-/** Its body, its head, its mouth, and the lines of its shouts. `lookAt`: how far its head turns. */
+/** Its body, its head, its mouth, and the lines of its shouts. */
 function animalTracks(
   { body, head, mouth, neck, lips }: Animal,
   {
     placeAt,
     shout,
     lookAt,
+    backsOff = () => 0,
     isStraining = () => false,
     towards,
     holder,
   }: {
     placeAt: PropTrack['placeAt'];
     shout: (seconds: number, onScreen?: number) => number;
-    lookAt: (seconds: number) => number;
+    /** How far its head turns. */
+    lookAt: (seconds: number, onScreen: number) => number;
+    /** From 0 to 1: it pulls its head back. */
+    backsOff?: (onScreen: number) => number;
     /** Its eyes are squeezed shut, but its mouth too. */
     isStraining?: (seconds: number) => boolean;
     towards: number;
     holder?: PropHolder;
   },
 ): PropTrack[] {
-  const headAt: PropTrack['placeAt'] = (seconds, onScreen) => {
+  const [right, up, front] = neck;
+  const headAt: PropTrack['placeAt'] = (
+    seconds,
+    onScreen = CLOCK.screenAt(seconds),
+  ) => {
     const base = placeAt(seconds, onScreen);
     const strength = shout(seconds, onScreen);
+    const back = backsOff(onScreen);
     return (
       base &&
-      on(base, neck, {
-        turn: lookAt(seconds),
-        roll: -0.5 * strength,
+      on(base, [right, up + 0.8 * back, front - 2.2 * back], {
+        turn: lookAt(seconds, onScreen),
+        roll: -0.5 * strength - 0.16 * back,
         shade: strength > 0.25 || isStraining(seconds) ? 1 : 0,
       })
     );
@@ -483,12 +511,21 @@ function neighbour(
   { x, y = 0, z, turn }: { x: number; y?: number; z: number; turn: number },
   voice: Voice,
   gone: number,
+  {
+    backsOff,
+    looksAway = () => 0,
+  }: {
+    backsOff?: (onScreen: number) => number;
+    /** From 0, it stares at him, to 1, it has never seen him. */
+    looksAway?: (onScreen: number) => number;
+  } = {},
 ): PropTrack[] {
   const shout = (seconds: number, onScreen?: number) =>
     shoutAt(seconds, voice, onScreen);
   return animalTracks(animal, {
     shout,
     towards: voice.towards,
+    backsOff,
     placeAt: (seconds, onScreen) => ({
       x,
       y: y + 2.6 * shout(seconds, onScreen),
@@ -497,9 +534,10 @@ function neighbour(
       size: sizeBetween(seconds, -0.06, gone),
     }),
     // In the silence, it stares at him; then at what he serves
-    lookAt: (seconds) =>
+    lookAt: (seconds, onScreen) =>
       -Math.sign(x) *
-      (0.6 * progress(seconds, SILENCE, STARED_AT, 'snap') +
+      (0.6 * progress(seconds, SILENCE, STARED_AT, 'snap') -
+        0.8 * looksAway(onScreen) +
         0.15 * progress(seconds, SERVES, SERVES + 0.15)),
   });
 }
@@ -579,13 +617,24 @@ function henTracks(isUp: boolean): PropTrack[] {
       shout,
       holder,
       towards: isUp ? 0 : HEN_VOICE.towards,
-      lookAt: (seconds) =>
-        isUp ? 0 : -0.6 * progress(seconds, SILENCE, STARED_AT, 'snap'),
+      lookAt: (seconds, onScreen) =>
+        isUp
+          ? 0.6 * pulse(onScreen, HEN_TWITCHES, 0.18)
+          : -0.6 * progress(seconds, SILENCE, STARED_AT, 'snap'),
       isStraining: (seconds) => itchAt(seconds) > 0.12,
     }),
     ...wings,
   ];
 }
+
+/** Once to the left, once to the right; then not a move until the noise is back. */
+const lickAt = (onScreen: number) => {
+  if (onScreen < LICKS || (onScreen > LICKED && onScreen < CHOIR_STARTS)) {
+    return 0;
+  }
+  const since = onScreen - (onScreen < CHOIR_STARTS ? LICKS : CHOIR_STARTS);
+  return Math.sin((since / (LICKED - LICKS)) * 2 * Math.PI);
+};
 
 const CAT_SPOT = { x: 12, y: 0, z: 10, turn: -0.45 };
 
@@ -610,8 +659,13 @@ function catTracks(): PropTrack[] {
     { model: CAT.head, placeAt: headAt },
     {
       model: CAT.mouth,
-      placeAt: (seconds, onScreen) =>
-        on(headAt(seconds, onScreen), CAT.lips, { size: happy(seconds) }),
+      placeAt: (seconds, onScreen = CLOCK.screenAt(seconds)) => {
+        const [right, up, front] = CAT.lips;
+        const lick = lickAt(onScreen);
+        return on(headAt(seconds, onScreen), [right + 1.2 * lick, up, front], {
+          size: Math.min(1, 1.4 * Math.abs(lick)),
+        });
+      },
     },
     {
       model: CAT_TAIL,
@@ -648,12 +702,24 @@ export const STORY: CharacterStory = {
         { x: 15, y: 6, z: -11, turn: -0.1 },
         { every: 0.5, first: 0.14, towards: -1.1 },
         LEAVES + 0.03,
+        {
+          // Not me! And as soon as his back is turned, it peeps at him again
+          looksAway: (onScreen) =>
+            progress(onScreen, PIG_LOOKS_AWAY, PIG_LOOKS_AWAY + 0.15) -
+            progress(onScreen, PIG_LOOKS_BACK, PIG_LOOKS_BACK + 0.2),
+        },
       ),
       ...neighbour(
         SHEEP,
         { x: -14, y: 6, z: -15, turn: 0.1 },
         { every: 0.62, first: 0.16, towards: 0.5 },
         LEAVES + 0.06,
+        {
+          // Nose to nose: far too close
+          backsOff: (onScreen) =>
+            progress(onScreen, SHEEP_BACKS_OFF, SHEEP_BACKS_OFF + 0.14) -
+            progress(onScreen, PIG_LOOKS_AWAY, PIG_LOOKS_AWAY + 0.3),
+        },
       ),
       ...henTracks(false),
       ...henTracks(true),
@@ -697,7 +763,8 @@ export const STORY: CharacterStory = {
       },
       {
         at: SERVES,
-        until: 3.4,
+        // The last ones have gone before the silence
+        until: 3.2,
         kind: 'gold',
         count: 18,
         // Behind him: nothing hides his face
