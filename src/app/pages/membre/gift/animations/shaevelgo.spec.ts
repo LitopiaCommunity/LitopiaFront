@@ -1,3 +1,5 @@
+import { poseAt } from '../../../../characters/animation/keyframes';
+import { StoryClock } from '../../../../characters/animation/story-clock';
 import {
   itHoldsItsKeyPoses,
   itLeavesTimeToRead,
@@ -30,9 +32,62 @@ describe('Le million de blocs de Shaevelgo', () => {
   itHoldsItsKeyPoses(STORY, [
     'one-is-missing',
     'reads-it',
+    'who-is-it',
     'lifts-the-sign',
     'so-proud',
   ]);
+
+  const { frames, seconds: drawnSeconds, timing } = STORY.animation;
+  const clock = new StoryClock(drawnSeconds, timing);
+  const beatOf = (name: string) =>
+    clock.beats.find((one) => one.name === name)!;
+
+  it('va vite quand il bouge : la course, le freinage et les coups', () => {
+    const lasting = (name: string) =>
+      beatOf(name).holdsFrom - beatOf(name).start;
+    // The hold in the first portal is part of the run
+    expect(beatOf('desert').end - beatOf('meadow').start).toBeLessThan(1.75);
+    expect(lasting('brakes')).toBeLessThan(0.3);
+    expect(lasting('last-step')).toBeLessThan(0.35);
+    expect(lasting('plants-it')).toBeLessThan(0.15);
+    expect(lasting('behind-him')).toBeLessThan(0.2);
+  });
+
+  it.each([
+    ['le dernier pas', 'last-step', 9],
+    ['la fête', 'together', 8],
+  ])('décolle d’un coup : %s', (_what, name, images) => {
+    const { start } = beatOf(name);
+    // What he climbs from one image to the next, at 60 Hz
+    const climbs = Array.from({ length: images }, (_unused, image) => {
+      const heightAt = (count: number) =>
+        poseAt(frames, clock.at(start + count / 60).drawn).y;
+      return heightAt(image + 1) - heightAt(image);
+    });
+    const fastest = Math.max(...climbs);
+    expect(climbs.indexOf(fastest)).toBeLessThan(3);
+    expect(fastest).toBeGreaterThan(1.5);
+  });
+
+  it('laisse un silence avant la chute, ni bref ni long, et s’y rengorge', () => {
+    const { start, end } = beatOf('silence');
+    expect(end - start).toBeGreaterThanOrEqual(0.3);
+    expect(end - start).toBeLessThanOrEqual(0.5);
+    const chestAt = (seconds: number) =>
+      poseAt(frames, clock.at(seconds).drawn).bend;
+    expect(chestAt(end)).toBeLessThan(chestAt(start) - 0.1);
+  });
+
+  it('les pèlerins se regardent avant de crier, puis font face', () => {
+    const headsAt = (seconds: number) =>
+      pilgrims({ thud: 3, up: 3.3, gone: 4.4 }).map(
+        ({ poseAt }) => poseAt(seconds)!.head[1],
+      );
+    const [left, right] = headsAt(3.24);
+    expect(left).toBeGreaterThan(0.5);
+    expect(right).toBeLessThan(-0.5);
+    headsAt(3.3).forEach((turn) => expect(turn).toBeCloseTo(0));
+  });
 
   it('laisse dormir les pèlerins pendant les tenues', () => {
     const places = (seconds: number, onScreen: number) =>
