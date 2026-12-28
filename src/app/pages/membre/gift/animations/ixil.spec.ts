@@ -113,6 +113,10 @@ describe('La gargouille d’Ixil_', () => {
     expect(slips.filter((slip) => slip > pace / 5).length).toBeLessThan(5);
   });
 
+  it('laisse au passant le temps d’admirer la statue', () => {
+    expect(lengthOf('nice-statue')).toBeGreaterThanOrEqual(0.75);
+  });
+
   it('ne se laisse surprendre que dans le dos du passant', () => {
     const eyes = props.find(({ model }) => model === LIVING_EYES)!;
     const alive = moments.filter(

@@ -25,6 +25,7 @@ import {
 } from '../../../../characters/animation/toolbox/tracks';
 import type { StoryTiming } from '../../../../characters/animation/story-clock';
 import {
+  ADMIRES,
   ARRIVES,
   BACK_TURNED,
   BOO,
@@ -34,6 +35,7 @@ import {
   FAR,
   FLEES,
   GONE,
+  HAS_SEEN_ENOUGH,
   LEANS_IN,
   PASSER_BY_TRACKS,
   SHIVERS,
@@ -89,7 +91,10 @@ const TIMING: StoryTiming = {
     // While he is made of stone, no hold: he would breathe
     { name: 'just-a-statue', until: ARRIVES },
     { name: 'walks-by', until: STOPS },
-    { name: 'nice-statue', until: BACK_TURNED },
+    { name: 'looks-up', until: ADMIRES },
+    // One horn, then the other: he takes his time
+    { name: 'nice-statue', until: HAS_SEEN_ENOUGH, lasts: 0.85 },
+    { name: 'moves-on', until: BACK_TURNED },
     { name: 'eyes-on-him', until: EYES_ON_HIM },
     { name: 'none-the-wiser', until: SHIVERS - 0.14 },
     { name: 'shivers', until: LOOKS_AWAY },

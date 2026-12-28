@@ -20,7 +20,7 @@ export const ARRIVES = 1.12;
 export const STOPS = 2.62;
 /** He looks up at the statue, then turns his back on it. */
 export const ADMIRES = 2.82;
-const HAS_SEEN_ENOUGH = 3.24;
+export const HAS_SEEN_ENOUGH = 3.24;
 export const BACK_TURNED = 3.44;
 /** Something is looking at him: he feels it before he dares to turn round. */
 export const SHIVERS = 4.1;
