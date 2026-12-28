@@ -4,9 +4,30 @@ import {
   placeAt,
   seededRandom,
 } from '../../../../characters/animation/particles';
-import { ANSWERS_AGAIN, CRASH, HEAP_TOP, STORY } from './bidougame';
+import { StoryClock } from '../../../../characters/animation/story-clock';
+import {
+  itHoldsItsKeyPoses,
+  itLeavesTimeToRead,
+} from '../../../../../testing/story-rules';
+import {
+  ANSWERS_AGAIN,
+  CRASH,
+  FIRST_POP,
+  FOUNTAIN,
+  HEAP_TOP,
+  STORY,
+} from './bidougame';
+import { PANEL } from './bidougame-props';
 
-const { frames, props = [], bursts = [] } = STORY.animation;
+const {
+  frames,
+  props = [],
+  bursts = [],
+  seconds: drawnSeconds,
+  timing,
+} = STORY.animation;
+const clock = new StoryClock(drawnSeconds, timing);
+const beatOf = (name: string) => clock.beats.find((one) => one.name === name)!;
 /** From the feet to the hips. */
 const LEGS = 12;
 const START = CRASH + 0.01;
@@ -18,11 +39,11 @@ describe('Le plantage de Bidougame_', () => {
     expect(poseAt(frames, START).y).toBeGreaterThan(10);
   });
 
-  it('fige tout ce qui vole, sauf les trois points du panneau', () => {
+  it('fige tout ce qui vole : seuls le panneau et ses trois points s’allument', () => {
     const moving = props.filter(({ placeAt: at }) => {
       return JSON.stringify(at(START)) !== JSON.stringify(at(END));
     });
-    expect(moving).toHaveLength(3);
+    expect(moving).toHaveLength(4);
     expect(moving.every(({ placeAt: at }) => at(START) === null)).toBe(true);
   });
 
@@ -46,5 +67,60 @@ describe('Le plantage de Bidougame_', () => {
       [0, 0],
       [0, 0],
     ]);
+  });
+
+  itLeavesTimeToRead(STORY, {
+    text: '...',
+    from: CRASH + 0.22,
+    until: ANSWERS_AGAIN,
+  });
+  itHoldsItsKeyPoses(STORY, [
+    'what-was-that',
+    'looks-closer',
+    'is-it-over',
+    'deadpan',
+    'triumph',
+  ]);
+
+  it('ne tient jamais un rail en l’air avant le plantage : il le trahirait', () => {
+    const held = clock.beats.filter(
+      ({ end, holdsFrom, until }) => end > holdsFrom && until < CRASH,
+    );
+    expect(held.length).toBeGreaterThan(0);
+    for (const { until } of held) {
+      const moving = props.filter(
+        ({ placeAt: at }) =>
+          JSON.stringify(at(until)) !== JSON.stringify(at(until + 0.01)),
+      );
+      expect(moving).toEqual([]);
+    }
+  });
+
+  it('va voir d’un vrai pas : sans se presser, et sans glisser ensuite', () => {
+    const { start, holdsFrom } = beatOf('goes-to-see');
+    expect(holdsFrom - start).toBeGreaterThanOrEqual(0.5);
+    const from = poseAt(frames, clock.at(start).drawn).x;
+    const to = poseAt(frames, clock.at(holdsFrom).drawn).x;
+    expect(from - to).toBeGreaterThan(4);
+    expect(poseAt(frames, FOUNTAIN - 0.02).x).toBeCloseTo(to);
+  });
+
+  it('se tait avant de jaillir, puis la jette en arrière d’un coup', () => {
+    const { holdsFrom, end } = beatOf('looks-closer');
+    expect(end - holdsFrom).toBeLessThanOrEqual(0.5);
+    const bendAt = (seconds: number) =>
+      poseAt(frames, clock.at(seconds).drawn).bend;
+    expect(bendAt(end)).toBeGreaterThan(0.6);
+    expect(bendAt(end + 0.1)).toBeLessThan(0);
+  });
+
+  it('fige tout avant de dire pourquoi', () => {
+    const panel = props.find(({ model }) => model === PANEL)!;
+    expect(panel.placeAt(CRASH + 0.15)).toBeNull();
+    expect(panel.placeAt(CRASH + 0.25)).not.toBeNull();
+  });
+
+  it('montre l’idée tôt : le premier rail sort avant deux secondes et demie', () => {
+    expect(clock.screenAt(FIRST_POP)).toBeLessThan(2.5);
   });
 });
