@@ -1,0 +1,83 @@
+<section class="card online" aria-labelledby="online-players-title">
+  <div class="online__summary">
+    <h2 id="online-players-title" class="online__title">
+      <span class="online__dot" [class.online__dot--live]="isLive()"></span>
+      En jeu maintenant
+    </h2>
+    @if (game(); as game) {
+      @if (game.serverOnline) {
+        <p class="online__count">
+          <strong class="online__number">{{ game.online }}</strong>
+          &ngsp;
+          @if (game.max !== null) {
+            <span class="online__max">/ {{ game.max }}</span>
+            &ngsp;
+          }
+          <span class="online__unit">{{
+            game.online > 1 ? "joueurs connectés" : "joueur connecté"
+          }}</span>
+        </p>
+        @if (slots().length) {
+          <div class="online__slots" aria-hidden="true">
+            @for (taken of slots(); track $index) {
+              <span class="online__slot" [class.online__slot--taken]="taken"></span>
+            }
+          </div>
+        }
+      }
+    }
+  </div>
+
+  @if (game(); as game) {
+    @if (!game.serverOnline) {
+      <p class="online__message">
+        Le serveur de jeu ne répond pas pour l’instant.
+      </p>
+    } @else if (players().length) {
+      <ul class="online__players">
+        @for (player of players(); track player.uuid) {
+          <li>
+            @if (player.profile) {
+              <a
+                class="player player--link"
+                [routerLink]="['/', 'membres', 'profile', player.profile]"
+              >
+                <ng-container
+                  [ngTemplateOutlet]="card"
+                  [ngTemplateOutletContext]="{ $implicit: player }"
+                ></ng-container>
+              </a>
+            } @else {
+              <div class="player">
+                <ng-container
+                  [ngTemplateOutlet]="card"
+                  [ngTemplateOutletContext]="{ $implicit: player }"
+                ></ng-container>
+              </div>
+            }
+          </li>
+        }
+      </ul>
+    } @else {
+      <p class="online__message">Personne en jeu pour l’instant.</p>
+    }
+  } @else if (state().status === "loading") {
+    <p class="online__message">Recherche des joueurs connectés…</p>
+  } @else {
+    <p class="online__message">
+      Impossible de savoir qui est en jeu pour le moment.
+    </p>
+  }
+</section>
+
+<ng-template #card let-player>
+  <img class="player__head" [src]="player.head" alt="" />
+  <span class="player__name">{{ player.name }}</span>
+  &ngsp;
+  <span class="player__since">
+    depuis
+    <time [attr.datetime]="player.joinedAt">{{
+      player.joinedAt | date: "HH:mm"
+    }}</time>
+  </span>
+</ng-template>

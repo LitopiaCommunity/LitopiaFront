@@ -1,0 +1,112 @@
+<section class="card stats" aria-labelledby="player-stats-title">
+  <header class="stats__header">
+    <h2 id="player-stats-title" class="stats__title">
+      Statistiques
+      @if (stats()) {
+        <span class="stats__season">{{ season() }}</span>
+      }
+    </h2>
+    @if (stats(); as stats) {
+      @if (stats.online) {
+        <span class="stats__online">
+          <span class="stats__dot" [class.stats__dot--live]="isRunning()"></span>
+          En jeu
+        </span>
+      } @else {
+        <span class="stats__date">
+          Relevé du
+          <time [attr.datetime]="stats.updatedAt">{{
+            stats.updatedAt | date: "dd/MM/yyyy à HH:mm"
+          }}</time>
+        </span>
+      }
+    }
+  </header>
+
+  @switch (state().status) {
+    @case ("known") {
+      @let summary = stats()!.summary;
+      <dl class="stats__heroes">
+        <div class="hero">
+          <dt class="hero__label">Distance parcourue</dt>
+          <dd class="hero__value">
+            <app-live-number
+              [value]="summary.distanceCm"
+              [format]="measureDistance"
+            ></app-live-number>
+          </dd>
+          <dd class="hero__note">{{ distanceNote() }}</dd>
+        </div>
+        <div class="hero">
+          <dt class="hero__label">Blocs cassés</dt>
+          <dd class="hero__value">
+            <app-live-number
+              [value]="summary.blocksMined"
+              [format]="measureCount"
+            ></app-live-number>
+          </dd>
+          <dd class="hero__note">{{ blocksNote() }}</dd>
+        </div>
+        <div class="hero">
+          <dt class="hero__label">Temps de jeu</dt>
+          <dd class="hero__value">
+            @for (part of playTime(); track part.unit) {
+              {{ part.value }}
+              <small>{{ part.unit }}</small>
+            }
+          </dd>
+        </div>
+      </dl>
+      <dl class="stats__numbers">
+        @for (number of smallNumbers(); track number.label) {
+          <div class="number">
+            <dt class="number__label">
+              <mat-icon class="number__icon">{{ number.icon }}</mat-icon>
+              {{ number.label }}
+            </dt>
+            <dd class="number__value">{{ number.value }}</dd>
+          </div>
+        }
+      </dl>
+      <div class="stats__details">
+        @if (travels().length) {
+          <section class="stats__detail">
+            <h3 class="stats__subtitle">Ses déplacements</h3>
+            <app-stat-bars [bars]="travels()"></app-stat-bars>
+          </section>
+        }
+        @if (blocks().length) {
+          <section class="stats__detail stats__detail--blocks">
+            <h3 class="stats__subtitle">Ses blocs les plus cassés</h3>
+            <app-stat-bars [bars]="blocks()"></app-stat-bars>
+            @if (blockKinds() > blocks().length) {
+              <p class="stats__more">
+                Sur {{ formatCount(blockKinds()) }} sortes de blocs cassées.
+              </p>
+            }
+          </section>
+        }
+      </div>
+    }
+    @case ("loading") {
+      <p class="stats__message">Lecture des statistiques…</p>
+    }
+    @case ("no-account") {
+      <p class="stats__message">
+        Aucun compte Minecraft n’est relié à ce membre : pas de statistiques à
+        afficher.
+      </p>
+    }
+    @case ("none") {
+      <p class="stats__message">
+        Pas encore de relevé : les statistiques arriveront à sa prochaine
+        connexion au serveur.
+      </p>
+    }
+    @case ("error") {
+      <p class="stats__message">
+        Les statistiques sont indisponibles pour le moment.
+      </p>
+    }
+  }
+</section>

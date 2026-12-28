@@ -4,9 +4,13 @@ export function getUserName(user: UserEntity | undefined) {
   return user?.minecraftUser?.minecraftNickname || user?.discordNickname || 'Inconnu';
 }
 
+export function getMinecraftHead(uuid: string) {
+  return `https://mc-heads.net/head/${uuid}/left`;
+}
+
 export function getProfilePicture(user: UserEntity | undefined) {
   return user?.minecraftUser?.minecraftUUID ?
-    `https://mc-heads.net/head/${user.minecraftUser.minecraftUUID}/left` :
+    getMinecraftHead(user.minecraftUser.minecraftUUID) :
     user?.discordAvatar ? `https://cdn.discordapp.com/avatars/${user?.discordID}/${user?.discordAvatar}.png` : 'https://cdn.discordapp.com/embed/avatars/0.png';
 }
 

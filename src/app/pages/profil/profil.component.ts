@@ -12,11 +12,13 @@ import {
   map,
   Observable,
   of,
+  shareReplay,
   startWith,
   switchMap,
   tap,
 } from 'rxjs';
 import { UserEntity, UsersService } from '../../apis/litopia-api';
+import { PlayerStatsService } from '../../game-server/player-stats.service';
 import { AuthenticationService } from '../../auth/services/authentication.service';
 import { FooterComponent } from '../../layout/footer/footer.component';
 import { NotFoundComponent } from '../not-found/not-found.component';
@@ -30,6 +32,10 @@ import {
   getUserName,
 } from '../../utils/user-default';
 import { FRESH_REQUEST } from './fresh-request';
+import {
+  MemberStatsState,
+  PlayerStatsComponent,
+} from './player-stats/player-stats.component';
 
 export type ProfileState =
   | { status: 'loading' | 'missing' | 'error' }
@@ -44,6 +50,7 @@ export type ProfileState =
     MatTooltipModule,
     NotFoundComponent,
     PageHeaderComponent,
+    PlayerStatsComponent,
   ],
   templateUrl: './profil.component.html',
   styleUrls: ['./profil.component.scss'],
@@ -52,6 +59,7 @@ export class ProfilComponent {
   private readonly route = inject(ActivatedRoute);
   private readonly seo = inject(SeoService);
   private readonly userService = inject(UsersService);
+  private readonly playerStats = inject(PlayerStatsService);
   private readonly sanitizer = inject(DomSanitizer);
   private readonly auth = inject(AuthenticationService);
   private readonly setPageStatus = injectPageStatus();
@@ -68,11 +76,21 @@ export class ProfilComponent {
     distinctUntilChanged(),
   );
 
+  private readonly state$ = combineLatest([this.nickname$, this.logged$]).pipe(
+    switchMap(([nickname, logged]) => this.load(nickname, logged)),
+    shareReplay({ bufferSize: 1, refCount: true }),
+  );
   /** Undefined until the first answer. */
-  readonly state = toSignal(
-    combineLatest([this.nickname$, this.logged$]).pipe(
-      switchMap(([nickname, logged]) => this.load(nickname, logged)),
+  readonly state = toSignal(this.state$);
+
+  /** The statistics follow the player, not the profile: a login does not read them again. */
+  readonly stats = toSignal(
+    this.state$.pipe(
+      map(playerOf),
+      distinctUntilChanged(),
+      switchMap((player) => this.loadStats(player)),
     ),
+    { initialValue: { status: 'loading' } satisfies MemberStatsState },
   );
 
   protected readonly getUserName = getUserName;
@@ -99,6 +117,17 @@ export class ProfilComponent {
     return logged
       ? request
       : request.pipe(startWith<ProfileState>({ status: 'loading' }));
+  }
+
+  private loadStats(
+    player: string | null | undefined,
+  ): Observable<MemberStatsState> {
+    if (player === undefined) {
+      return of({ status: 'loading' });
+    }
+    return player === null
+      ? of({ status: 'no-account' })
+      : this.playerStats.watch(player);
   }
 
   private describe(nickname: string, state: ProfileState) {
@@ -140,4 +169,12 @@ export class ProfilComponent {
       );
     }
   }
+}
+
+/** The Minecraft account of the member: null without one, undefined without a member. */
+function playerOf(state: ProfileState): string | null | undefined {
+  if (state.status !== 'found') {
+    return undefined;
+  }
+  return state.member.minecraftUser?.minecraftUUID ?? null;
 }

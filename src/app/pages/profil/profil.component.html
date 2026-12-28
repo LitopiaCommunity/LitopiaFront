@@ -20,7 +20,7 @@
             alt="Avatar de {{ getUserName(member) }}"
             [src]="getMnecraftFullSkin(member)"
           />
-          <h2>{{ getUserName(member) }}</h2>
+          <h2 class="profile-name">{{ getUserName(member) }}</h2>
           <p
             class="role"
             matTooltip="Rôle du Litopien"
@@ -30,19 +30,20 @@
           </p>
           <p matTooltip="Date de proposition de candidature">
             <span role="img" aria-label="calendar">📅</span>
-            {{ member.candidatureProposalAt | date: "dd MMM yyyy à hh:mm" }}
+            {{ member.candidatureProposalAt | date: "dd MMM yyyy à HH:mm" }}
           </p>
           <p matTooltip="Date d'acceptation de candidature">
             <span role="img" aria-label="calendar">📅</span>
-            {{ member.candidatureAcceptedAt | date: "dd MMM yyyy à hh:mm" }}
+            {{ member.candidatureAcceptedAt | date: "dd MMM yyyy à HH:mm" }}
           </p>
           <p matTooltip="Date de dernière connexion">
             <span role="img" aria-label="rocket">🚀</span>
-            {{ member.lastActivity | date: "dd MMM yyyy à hh:mm" }}
+            {{ member.lastActivity | date: "dd MMM yyyy à HH:mm" }}
           </p>
         </section>
       </article>
       <article class="candidature">
+        <app-player-stats [state]="stats()"></app-player-stats>
         <section class="card card-manager">
           <h2>Candidature</h2>
           @if (member.candidature) {

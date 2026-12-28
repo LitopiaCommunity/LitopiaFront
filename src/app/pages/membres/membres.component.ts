@@ -5,12 +5,14 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
+import { OnlinePlayersService } from '../../game-server/online-players.service';
 import { SeoService } from '../../utils/seo.service';
 import { UserEntity, UsersService } from '../../apis/litopia-api';
 import { catchError, of } from 'rxjs';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { FooterComponent } from '../../layout/footer/footer.component';
 import { PageHeaderComponent } from '../../layout/page-header/page-header.component';
+import { OnlinePlayersComponent } from './online-players/online-players.component';
 import { ProfilCardComponent } from './profil-card/profil-card.component';
 
 export enum SortType {
@@ -31,6 +33,7 @@ export enum SortType {
     MatIconModule,
     MatInputModule,
     MatSelectModule,
+    OnlinePlayersComponent,
     PageHeaderComponent,
     ProfilCardComponent,
   ],
@@ -64,6 +67,22 @@ export class MembresComponent {
   readonly uniqueGods = this.loadByRoles(['unique-god']);
   readonly litogods = this.loadByRoles(['litogod']);
 
+  /** Every account shown on the page, whatever the search. */
+  readonly everyone = computed(() => [
+    ...(this.uniqueGods() ?? []),
+    ...(this.litogods() ?? []),
+    ...(this.allMembers() ?? []),
+  ]);
+
+  readonly onlinePlayers = toSignal(inject(OnlinePlayersService).watch(), {
+    requireSync: true,
+  });
+  private readonly onlineUuids = computed(() => {
+    const state = this.onlinePlayers();
+    const players = state.status === 'known' ? state.game.players : [];
+    return new Set(players.map((player) => player.minecraftUUID));
+  });
+
   /** The members shown: filtered by the search, then sorted. */
   readonly members = computed(() =>
     this.sortUsers(
@@ -87,6 +106,11 @@ export class MembresComponent {
         localStorage.setItem('membersSort', value || SortType.LAST_ACTIVITY);
       });
     }
+  }
+
+  protected isOnline(user: UserEntity): boolean {
+    const uuid = user.minecraftUser?.minecraftUUID;
+    return !!uuid && this.onlineUuids().has(uuid);
   }
 
   private isBrowser(): boolean {

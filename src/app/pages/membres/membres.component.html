@@ -7,13 +7,21 @@
   </app-page-header>
 </section>
 <div class="members-container">
+  <app-online-players
+    class="online-players"
+    [state]="onlinePlayers()"
+    [members]="everyone()"
+  ></app-online-players>
   <div class="admin">
     <section class="card card-manager">
       <h2 class="members-section-title">Unique Dieux</h2>
       @if (uniqueGods(); as uniqueGodList) {
         <article class="admin__section">
           @for (admin of uniqueGodList; track admin) {
-            <app-profil-card [user]="admin"></app-profil-card>
+            <app-profil-card
+              [user]="admin"
+              [online]="isOnline(admin)"
+            ></app-profil-card>
           }
         </article>
       }
@@ -21,7 +29,10 @@
       @if (litogods(); as litogodList) {
         <article class="admin__section">
           @for (litoGod of litogodList; track litoGod) {
-            <app-profil-card [user]="litoGod"></app-profil-card>
+            <app-profil-card
+              [user]="litoGod"
+              [online]="isOnline(litoGod)"
+            ></app-profil-card>
           }
         </article>
       }
@@ -56,7 +67,10 @@
       </div>
       <div class="litopien__grid">
         @for (user of members(); track user) {
-          <app-profil-card [user]="user"></app-profil-card>
+          <app-profil-card
+            [user]="user"
+            [online]="isOnline(user)"
+          ></app-profil-card>
         }
       </div>
     </article>

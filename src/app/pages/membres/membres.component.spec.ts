@@ -1,8 +1,10 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { HttpTestingController } from '@angular/common/http/testing';
+import { HttpTestingController, TestRequest } from '@angular/common/http/testing';
 import { MembresComponent, SortType } from './membres.component';
 import { UserEntity } from '../../apis/litopia-api';
 import { AppTestingModule } from '../../../testing/app-testing.module';
+import { FakeEventSource } from '../../../testing/fake-event-source';
+import { onlinePlayers } from '../../../testing/game-data';
 
 function member(
   discordNickname: string,
@@ -28,8 +30,10 @@ function member(
 describe('MembresComponent', () => {
   let fixture: ComponentFixture<MembresComponent>;
   let httpMock: HttpTestingController;
+  let game: TestRequest;
 
   beforeEach(async () => {
+    FakeEventSource.install();
     localStorage.removeItem('membersSearch');
     localStorage.removeItem('membersSort');
 
@@ -56,11 +60,15 @@ describe('MembresComponent', () => {
         request.flush([]);
       }
     }
+    game = httpMock.expectOne((req) =>
+      req.url.endsWith('/api/game-server/players'),
+    );
     fixture.detectChanges();
   });
 
   afterEach(() => {
     httpMock.verify();
+    vi.unstubAllGlobals();
     localStorage.removeItem('membersSearch');
     localStorage.removeItem('membersSort');
   });
@@ -96,5 +104,40 @@ describe('MembresComponent', () => {
   it('retient la recherche pour la prochaine visite', () => {
     fixture.componentInstance.searchControl.setValue('zoe');
     expect(localStorage.getItem('membersSearch')).toBe('zoe');
+  });
+
+  const inGame = () =>
+    Array.from(
+      (fixture.nativeElement as HTMLElement).querySelectorAll(
+        '.litopien__grid app-profil-card',
+      ),
+    )
+      .filter((card) => card.querySelector('.user-online'))
+      .map((card) => card.querySelector('.user-name')?.textContent?.trim());
+
+  it('signale en direct les membres en jeu', () => {
+    const players = onlinePlayers().players.map((player) => ({
+      ...player,
+      minecraftUUID: 'uuid-AlexMC',
+    }));
+    game.flush(onlinePlayers({ players }));
+    fixture.detectChanges();
+    expect(inGame()).toEqual(['AlexMC']);
+
+    FakeEventSource.last.send('players', onlinePlayers({ online: 0, players: [] }));
+    fixture.detectChanges();
+    expect(inGame()).toEqual([]);
+  });
+
+  it('montre les membres même quand le serveur de jeu est inconnu', () => {
+    game.flush(null, { status: 500, statusText: 'Error' });
+    fixture.detectChanges();
+    expect(displayedNames().length).toBe(3);
+    expect(fixture.nativeElement.textContent).toContain('Impossible de savoir');
+  });
+
+  it('ferme le direct en quittant la page', () => {
+    fixture.destroy();
+    expect(FakeEventSource.stillOpen.length).toBe(0);
   });
 });
