@@ -1,0 +1,13 @@
+/// For the ::after of a <summary>: an arrow made of dots, that turns down once it is open.
+///
+///   details[open] > summary::after { transform: rotate(90deg); }
+@mixin arrow {
+  content: "";
+  flex: none;
+  width: 14px;
+  height: 14px;
+  background-color: var(--litopia-text);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 7' shape-rendering='crispEdges'%3E%3Cpath d='M1 0h2v1h1v1h1v1h1v1h-1v1h-1v1h-1v1h-2v-2h1v-1h1v-1h-1v-1h-1z'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+  transition: transform var(--motion-fast) var(--motion-settle);
+}

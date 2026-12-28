@@ -1,0 +1,22 @@
+@if (isReady()) {
+  <!-- The events of the boxes inside do not come up to here -->
+  <details (toggle)="onToggle($event)">
+    <summary appUnfoldInPlace>Déplier ses lieux</summary>
+    <div role="status">
+      @switch (status()) {
+        @case ("loading") {
+          <p>Chargement des lieux…</p>
+        }
+        @case ("failed") {
+          <p>
+            Les lieux ne répondent pas pour le moment.
+            <a [routerLink]="worldPath(world().id)">Ouvrir la liste</a>
+          </p>
+        }
+      }
+    </div>
+    @if (branches(); as branches) {
+      <app-place-branches [branch]="branches" />
+    }
+  </details>
+}

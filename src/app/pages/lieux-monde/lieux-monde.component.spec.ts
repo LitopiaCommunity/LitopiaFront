@@ -93,7 +93,7 @@ describe('les lieux d’un monde', () => {
     ]);
     expect(cardCount(page)).toBe(1 + 6 + 6);
     expect(page.querySelector('#type-village .next')).toBeNull();
-    expect(page.querySelectorAll('details li').length).toBe(60);
+    expect(page.querySelectorAll('app-place-forest li').length).toBe(60);
   });
 
   it('ouvre un type en entier, 24 lieux à la fois', async () => {
@@ -192,11 +192,34 @@ describe('les lieux d’un monde', () => {
     expect(page.querySelector('#villes, #isoles')).toBeNull();
   });
 
+  it('déplie un ensemble jusqu’au dernier niveau, sans JavaScript', async () => {
+    const { page } = await render(largeWorld(TREE));
+
+    // The main set is open, the others wait for a click
+    const main = page.querySelector<HTMLDetailsElement>('#villes .inside')!;
+    expect(main.open).toBe(true);
+    expect(
+      [...page.querySelectorAll('#ensembles .inside')].map((found) =>
+        found.hasAttribute('open'),
+      ),
+    ).toEqual([false, false]);
+    // The district, open too, and what it holds
+    const district = main.querySelector<HTMLDetailsElement>('details')!;
+    expect(district.open).toBe(true);
+    expect(district.querySelector('strong')!.textContent).toBe('Lieu 10');
+    expect(district.querySelector('.fiche')!.getAttribute('href')).toBe(
+      '/lieux/lieu-10',
+    );
+    expect(district.querySelector('.alone a')!.getAttribute('href')).toBe(
+      '/lieux/lieu-13',
+    );
+  });
+
   it('range tous les noms sous leur ensemble', async () => {
     const { page } = await render(largeWorld(TREE));
 
-    expect(page.querySelectorAll('details li').length).toBe(60);
-    const inner = [...page.querySelectorAll('details li li li a')];
+    expect(page.querySelectorAll('app-place-forest li').length).toBe(60);
+    const inner = [...page.querySelectorAll('app-place-forest li li li a')];
     expect(inner.map((link) => link.textContent)).toEqual(['Lieu 13']);
   });
 

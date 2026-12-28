@@ -1,4 +1,6 @@
 @use "src/app/archive/surfaces" as surfaces;
+@use "src/app/motion/motion" as motion;
+@use "src/app/archive/components/place-branches/unfold-arrow" as unfold;
 
 .ways a,
 .next,
@@ -44,11 +46,83 @@ ul {
 .sets {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
-  gap: 1.25rem 1rem;
+  // The set that is unfolded takes the whole row: the others fill the room before it
+  grid-auto-flow: dense;
+  gap: 1.5rem 1rem;
+
+  > li {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+    min-width: 0;
+
+    &:has(> .inside[open]) {
+      grid-column: 1 / -1;
+    }
+  }
+
+  app-place-set-card {
+    flex: 1;
+    height: auto;
+  }
 }
 
 .main {
   grid-column: 1 / -1;
+}
+
+.inside {
+  margin-top: 0;
+
+  > summary {
+    gap: 0.75rem;
+
+    &::after {
+      @include unfold.arrow;
+    }
+  }
+
+  &[open] > summary::after {
+    transform: rotate(90deg);
+  }
+
+  span {
+    padding: 0 0.45rem;
+    background-color: color-mix(
+      in srgb,
+      var(--season-color, var(--litopia-primary)) 45%,
+      var(--litopia-card)
+    );
+  }
+
+  &[open] > summary {
+    @include surfaces.held-down(surfaces.$button-color);
+
+    margin-bottom: 1rem;
+  }
+
+  @include motion.allowed {
+    &[open] > app-place-branches {
+      animation: put-down var(--motion-base) var(--motion-settle);
+    }
+  }
+}
+
+@keyframes put-down {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+}
+
+// Unfolded: the card stays as large as it was, what it holds comes beside it
+@media screen and (min-width: 1001px) {
+  .sets > li:not(.main):has(> .inside[open]) {
+    display: grid;
+    grid-template-columns: calc((100% - 2rem) / 3) minmax(0, 1fr);
+    align-items: start;
+    gap: 1rem 1.25rem;
+  }
 }
 
 app-place-filters,
@@ -90,5 +164,11 @@ summary::-webkit-details-marker {
     justify-content: center;
     width: 100%;
     text-align: center;
+  }
+
+  .inside > summary {
+    gap: 0.35rem;
+    padding-inline: 0.25rem;
+    white-space: nowrap;
   }
 }

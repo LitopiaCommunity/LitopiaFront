@@ -1,0 +1,93 @@
+<ng-template #picture let-place>
+  <span class="picture" aria-hidden="true">
+    @if (isReady()) {
+      @if (place.thumb; as thumb) {
+        <app-archive-image [path]="thumb" />
+      } @else {
+        <app-place-icon [type]="typeOf(place.kind)" />
+      }
+    }
+  </span>
+</ng-template>
+
+<ng-template #names let-places>
+  <ul class="alone">
+    @for (place of places; track place.id) {
+      <li [attr.data-family]="family(place)">
+        <a
+          [routerLink]="fichePath('place', place.slug)"
+          [title]="placeType(place.kind).label"
+        >
+          <ng-container
+            [ngTemplateOutlet]="picture"
+            [ngTemplateOutletContext]="{ $implicit: place }"
+          /><span class="name">{{ typeset(place.name) }}</span></a
+        >
+      </li>
+    }
+  </ul>
+</ng-template>
+
+<ng-template #inside let-branch>
+  @if (branch.sets.length > 0) {
+    <ul class="sets">
+      @for (set of branch.sets; track set.place.id) {
+        <li [attr.data-family]="family(set.place)">
+          <details [open]="unfolded()">
+            <summary>
+              <ng-container
+                [ngTemplateOutlet]="picture"
+                [ngTemplateOutletContext]="{ $implicit: set.place }"
+              />
+              <span class="words">
+                <strong>{{ typeset(set.place.name) }}</strong>
+                <span
+                  >{{ placeType(set.place.kind).label }} ·
+                  {{ counted(set.count, "lieu", "lieux") }}</span
+                >
+              </span>
+            </summary>
+            <div class="branch">
+              <a
+                class="fiche"
+                [routerLink]="fichePath('place', set.place.slug)"
+                [attr.aria-label]="
+                  'Ouvrir la fiche : ' + typeset(set.place.name)
+                "
+                >Ouvrir sa fiche</a
+              >
+              <ng-container
+                [ngTemplateOutlet]="inside"
+                [ngTemplateOutletContext]="{ $implicit: set }"
+              />
+            </div>
+          </details>
+        </li>
+      }
+    </ul>
+  }
+  @if (branch.alone.length > 0) {
+    <ng-container
+      [ngTemplateOutlet]="names"
+      [ngTemplateOutletContext]="{ $implicit: first(branch) }"
+    />
+    @if (rest(branch); as others) {
+      @if (others.length > 0) {
+        <details class="rest">
+          <summary>
+            Et {{ counted(others.length, "autre lieu", "autres lieux") }}
+          </summary>
+          <ng-container
+            [ngTemplateOutlet]="names"
+            [ngTemplateOutletContext]="{ $implicit: others }"
+          />
+        </details>
+      }
+    }
+  }
+</ng-template>
+
+<ng-container
+  [ngTemplateOutlet]="inside"
+  [ngTemplateOutletContext]="{ $implicit: branch() }"
+/>

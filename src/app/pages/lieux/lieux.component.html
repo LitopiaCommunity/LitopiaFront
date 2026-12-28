@@ -17,14 +17,21 @@
         <ul>
           @for (world of part.worlds; track world.id) {
             <li [style.--season-color]="colors[world.id]">
-              <app-archive-image [path]="world.image?.thumb ?? null" />
-              <div class="text">
-                <span class="detail">{{ detailOf(world) }}</span>
-                <a [routerLink]="worldPath(world.id)">{{ world.shortName }}</a>
-                <span class="count">{{
-                  counted(world.placeCount, "lieu", "lieux")
-                }}</span>
+              <div class="world">
+                <app-archive-image [path]="world.image?.thumb ?? null" />
+                <div class="text">
+                  <span class="detail">{{ detailOf(world) }}</span>
+                  <a [routerLink]="worldPath(world.id)">{{
+                    world.shortName
+                  }}</a>
+                  <span class="count">{{
+                    counted(world.placeCount, "lieu", "lieux")
+                  }}</span>
+                </div>
               </div>
+              @if (world.placeCount > 1) {
+                <app-world-branches [world]="world" />
+              }
             </li>
           }
         </ul>

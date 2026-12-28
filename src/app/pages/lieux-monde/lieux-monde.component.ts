@@ -31,12 +31,15 @@ import {
   InfoboxComponent,
 } from '../../archive/components/infobox/infobox.component';
 import { PictureCardComponent } from '../../archive/components/picture-card/picture-card.component';
+import { PlaceBranchesComponent } from '../../archive/components/place-branches/place-branches.component';
+import { UnfoldInPlaceDirective } from '../../archive/components/place-branches/unfold-in-place.directive';
 import { PlaceSetCardComponent } from '../../archive/components/place-set-card/place-set-card.component';
 import { worldSentence } from '../../archive/fact-sentence';
 import { atlasPath, fichePath, LIST_PATHS } from '../../archive/fiche-path';
 import { worldSeo, worldTitle } from '../../archive/fiche-seo';
 import { counted, formatNumber } from '../../archive/french-text';
 import { placeType, theWorld } from '../../archive/labels';
+import { placeBranch } from '../../archive/place-branch';
 import { refsOf, refTable } from '../../archive/refs';
 import { worldTrail } from '../../archive/trail';
 import { RevealDirective } from '../../motion/reveal.directive';
@@ -79,7 +82,7 @@ const FIRST_CHOICES: ListChoices = {
 
 /**
  * The places of a season or of a creative server, as they stand: the spawn and the towns, the bases with
- * several buildings, each one with a glimpse of what it holds, then the places that stand alone. Where the
+ * several buildings, each one with a glimpse of what it holds and, unfolded, all of it, then the places that stand alone. Where the
  * archive does not know any set, as on the creative servers, they are sorted out by type. What is
  * inside a place is on its fiche. A type or a name looks everywhere, the inside included. The names of all
  * the places are at the end of the page, for those who look for one and for search engines.
@@ -95,12 +98,14 @@ const FIRST_CHOICES: ListChoices = {
     InfoboxComponent,
     NgTemplateOutlet,
     PictureCardComponent,
+    PlaceBranchesComponent,
     PlaceFiltersComponent,
     PlaceForestComponent,
     PlaceMosaicComponent,
     PlaceSetCardComponent,
     RevealDirective,
     RouterLink,
+    UnfoldInPlaceDirective,
   ],
   templateUrl: './lieux-monde.component.html',
   styleUrl: './lieux-monde.component.scss',
@@ -150,6 +155,13 @@ export class LieuxMondeComponent {
       otherSets,
       otherSetsTitle: otherSetsTitle(otherSets, towns.length > 0),
       alone,
+      // What each set holds, at every depth
+      branches: new Map(
+        [...towns, ...otherSets].map(({ place }) => [
+          place.id,
+          placeBranch(place, tree, table),
+        ]),
+      ),
       hasSets,
       // Without any set, hundreds of cards would follow each other
       shelves:

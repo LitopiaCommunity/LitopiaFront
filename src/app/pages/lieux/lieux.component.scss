@@ -36,14 +36,27 @@ h2 {
 ul {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1.25rem;
+  // The world that is unfolded takes the whole row: the others fill the room before it
+  grid-auto-flow: dense;
+  gap: 1.5rem 1.25rem;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-// The picture of the world, its name written over it
 li {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-width: 0;
+
+  &:has(app-world-branches > [open]) {
+    grid-column: 1 / -1;
+  }
+}
+
+// The picture of the world, its name written over it
+.world {
   @include surfaces.on-picture;
   @include surfaces.lifted-on-hover;
 
@@ -84,7 +97,7 @@ app-archive-image {
   font-size: 0.85rem;
 }
 
-a {
+.world a {
   @include pixel.letters(24px, 32px);
 
   color: var(--litopia-text);
@@ -110,6 +123,16 @@ a {
   font-weight: 600;
 }
 
+// Unfolded: the card stays as large as it was, its places beside it
+@media screen and (min-width: 1001px) {
+  li:has(app-world-branches > [open]) {
+    display: grid;
+    grid-template-columns: calc((100% - 2.5rem) / 3) minmax(0, 1fr);
+    align-items: start;
+    gap: 1.25rem;
+  }
+}
+
 @media screen and (max-width: 1000px) {
   ul {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -126,7 +149,7 @@ a {
     gap: 0.75rem;
   }
 
-  li {
+  .world {
     aspect-ratio: 16 / 8;
   }
 
