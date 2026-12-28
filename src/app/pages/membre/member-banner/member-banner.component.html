@@ -29,6 +29,7 @@
             [mcUuid]="mcUuid()!"
             [picture]="body"
             (aliveChange)="isAlive.set($event)"
+            (playingChange)="isPlaying.set($event)"
           />
         } @placeholder {
           <app-gift-plaque />

@@ -33,7 +33,7 @@ import { isGifted } from '../gift/gifted-players';
   ],
   templateUrl: './member-banner.component.html',
   styleUrl: './member-banner.component.scss',
-  host: { '[class.gifted]': 'hasGift()' },
+  host: { '[class.gifted]': 'hasGift()', '[class.playing]': 'isPlaying()' },
 })
 export class MemberBannerComponent {
   readonly name = input.required<string>();
@@ -53,4 +53,5 @@ export class MemberBannerComponent {
   protected readonly hasGift = computed(() => isGifted(this.mcUuid()));
   /** He moves in 3D, over his picture. */
   protected readonly isAlive = signal(false);
+  protected readonly isPlaying = signal(false);
 }

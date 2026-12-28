@@ -37,6 +37,18 @@ button {
       outline: 2px solid var(--litopia-text);
       outline-offset: 4px;
     }
+
+    // A frame around him would cross his story: the plaque, that tells it, has the focus meanwhile
+    &.playing {
+      .body {
+        outline: none;
+      }
+
+      app-gift-plaque {
+        outline: 2px solid var(--litopia-text);
+        outline-offset: 2px;
+      }
+    }
   }
 }
 

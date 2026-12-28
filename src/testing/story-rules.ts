@@ -1,10 +1,17 @@
+import { Euler, Vector3 } from 'three';
 import { poseAt } from '../app/characters/animation/keyframes';
 import { cast, seededRandom } from '../app/characters/animation/particles';
 import { AT_REST, Pose } from '../app/characters/animation/pose';
-import type { CharacterStory } from '../app/characters/animation/story';
+import type {
+  CharacterStory,
+  PropPlace,
+  PropTrack,
+} from '../app/characters/animation/story';
 
 /** What the canvas has above a head, in pixels of a skin (god-row.component.scss). */
 const ROOM_ABOVE = 19;
+/** What the banner of a player always has on his right (member-banner.component.scss). */
+const ROOM_ON_THE_RIGHT = 45;
 
 const numbersOf = (pose: Pose) => Object.values(pose).flat() as number[];
 
@@ -86,4 +93,43 @@ export function itFollowsTheRules({ animation, aura }: CharacterStory) {
       expect(drawing.join('\n')).toMatch(/^([.1-4]{8}\n){7}[.1-4]{8}$/);
     }
   });
+}
+
+/** What stands next to a player on his own page: a screen must never cut it. What passes by can leave. */
+export function itsPropsFitInTheBanner({ animation }: CharacterStory) {
+  it('garde ses accessoires dans le bandeau, à droite', () => {
+    const { props = [], seconds, zoom = 1.14 } = animation;
+    for (const { model, placeAt } of props.filter(({ on }) => !on)) {
+      for (let image = 1; image < seconds * 60; image++) {
+        const place = placeAt(image / 60);
+        if (place && place.x === placeAt((image - 1) / 60)?.x) {
+          expect(rightOf(model, place) * zoom).toBeLessThanOrEqual(
+            ROOM_ON_THE_RIGHT,
+          );
+        }
+      }
+    }
+  });
+}
+
+/** The farthest corner of its boxes, turned as on the stage. */
+function rightOf(
+  model: PropTrack['model'],
+  { x, turn = 0, roll = 0, spin = 0, size: scale = 1 }: PropPlace,
+): number {
+  const angles = new Euler(roll, turn, spin, 'YXZ');
+  const corners = model.flatMap(({ at, size: [width, height, depth] }) =>
+    [-0.5, 0.5].flatMap((right) =>
+      [0, 1].flatMap((up) =>
+        [-0.5, 0.5].map((front) =>
+          new Vector3(
+            at[0] + right * width,
+            at[1] + up * height,
+            at[2] + front * depth,
+          ).applyEuler(angles),
+        ),
+      ),
+    ),
+  );
+  return x + scale * Math.max(...corners.map((corner) => corner.x));
 }

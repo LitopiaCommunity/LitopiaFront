@@ -1,11 +1,18 @@
-import { itFollowsTheRules } from '../../../../testing/story-rules';
+import {
+  itFollowsTheRules,
+  itsPropsFitInTheBanner,
+} from '../../../../testing/story-rules';
 import { GOD_ACCOUNTS } from '../../membres/gods/god-list';
 import { GIFTED_ACCOUNTS, isGifted } from './gifted-players';
 import { GIFTS, loadGift } from './gifts';
 
 describe.each(Object.entries(GIFTED_ACCOUNTS))(
   'Le cadeau de %s',
-  async (_, account) => itFollowsTheRules(await loadGift(account)),
+  async (_, account) => {
+    const story = await loadGift(account);
+    itFollowsTheRules(story);
+    itsPropsFitInTheBanner(story);
+  },
 );
 
 describe('Les cadeaux', () => {
