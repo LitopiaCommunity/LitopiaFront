@@ -138,9 +138,14 @@ const END_OF_CATWALK = 1.92;
 const WOUND_UP = 2;
 const SPUN = 2.3;
 const STRUCK = 2.36;
+const HAND_UP = 2.47;
+const LEFT_SCANNED = 2.53;
 const LEFT_SEEN = 2.6;
+const TURNED = 2.73;
+const RIGHT_SCANNED = 2.79;
 const RIGHT_SEEN = 2.86;
-const NOBODY = 3.02;
+const SHRUGGED = 2.96;
+const GAVE_UP = 3.02;
 /** A little after: the drawing holds just before it. */
 const FOX_COMES = 3.03;
 const FOX_SITS = 3.16;
@@ -178,9 +183,14 @@ const TIMING: StoryTiming = {
     { name: 'winds-up', until: WOUND_UP, lasts: 0.18 },
     { name: 'spins', until: SPUN, lasts: 0.4 },
     { name: 'end-of-catwalk', until: STRUCK, lasts: 0.1, hold: 0.4 },
-    { name: 'looks-left', until: LEFT_SEEN, lasts: 0.5, hold: 0.2 },
-    { name: 'looks-right', until: RIGHT_SEEN, lasts: 0.6, hold: 0.25 },
-    { name: 'nobody', until: NOBODY, lasts: 0.28, hold: 0.42 },
+    { name: 'looks-left', until: HAND_UP, lasts: 0.24 },
+    { name: 'scans-left', until: LEFT_SCANNED, lasts: 0.5 },
+    { name: 'peers-left', until: LEFT_SEEN, lasts: 0.28, hold: 0.2 },
+    { name: 'looks-right', until: TURNED, lasts: 0.36 },
+    { name: 'scans-right', until: RIGHT_SCANNED, lasts: 0.4 },
+    { name: 'peers-right', until: RIGHT_SEEN, lasts: 0.28, hold: 0.35 },
+    { name: 'nobody', until: SHRUGGED, lasts: 0.26, hold: 0.35 },
+    { name: 'gives-up', until: GAVE_UP, lasts: 0.42, hold: 0.45 },
     { name: 'fox-comes', until: FOX_SITS, lasts: 0.16, hold: 0.12 },
     { name: 'sees-it', until: SEEN, lasts: 0.12, hold: 0.25 },
     { name: 'startled', until: FRIGHT, lasts: 0.24 },
@@ -286,6 +296,12 @@ const PEERING_LEFT: DrawnPose = {
   lean: 0.1,
   head: [-0.3, -0.25, -0.12],
 };
+/** Her hand stays where it is: only her head goes along the audience, from one end to the other. */
+const SCANNING: readonly DrawnPose[] = [-0.42, 0.34].map((aside) => ({
+  ...LOOKING_LEFT,
+  bend: 0.12,
+  head: [-0.05, aside, 0],
+}));
 const ASIDE = 0.8;
 const searching = (pose: DrawnPose, side: 1 | -1): DrawnPose => ({
   ...at(side > 0 ? pose : mirrored(pose)),
@@ -310,10 +326,20 @@ const SHRUGGING: DrawnPose = at({
   bend: -0.06,
   head: [0.05, -0.1, 0.3],
 });
+/** Her arms fall, with a sigh, and she looks away: she does not see what comes. */
+const GIVING_UP: DrawnPose = {
+  ...SHRUGGING,
+  rightArm: [-0.2, -0.12],
+  leftArm: [-0.2, 0.12],
+  bend: 0.2,
+  lean: 0.07,
+  head: [0.12, -0.55, 0.12],
+};
 /** Only her head has understood. */
 const SEEING_IT: DrawnPose = {
-  ...SHRUGGING,
-  bend: 0.04,
+  ...GIVING_UP,
+  bend: 0.1,
+  lean: 0,
   head: [0.08, 0.95, 0],
 };
 const STARTLED: DrawnPose = at({
@@ -445,14 +471,19 @@ const FRAMES: Keyframe[] = [
     ease: 'linear',
   },
   { at: STRUCK, pose: at({ ...MODEL_AGAIN, head: [-0.3, 0, 0.26] }) },
-  { at: 2.47, pose: searching(LOOKING_LEFT, 1) },
+  { at: HAND_UP, pose: searching(LOOKING_LEFT, 1) },
+  { at: 2.495, pose: searching(SCANNING[0], 1) },
+  { at: LEFT_SCANNED, pose: searching(SCANNING[1], 1) },
   { at: LEFT_SEEN, pose: searching(PEERING_LEFT, 1) },
   { at: 2.665, pose: TURNING, ease: 'drop' },
-  { at: 2.73, pose: searching(LOOKING_LEFT, -1), ease: 'linear' },
+  { at: TURNED, pose: searching(LOOKING_LEFT, -1), ease: 'linear' },
+  { at: 2.755, pose: searching(SCANNING[0], -1) },
+  { at: RIGHT_SCANNED, pose: searching(SCANNING[1], -1) },
   { at: RIGHT_SEEN, pose: searching(PEERING_LEFT, -1) },
-  { at: 2.94, pose: { ...SHRUGGING, bend: 0.12, y: -0.2, head: [0.2, 0, 0] } },
-  { at: NOBODY, pose: SHRUGGING, ease: 'snap' },
-  { at: FOX_SITS, pose: SHRUGGING },
+  { at: 2.91, pose: { ...SHRUGGING, bend: 0.12, y: -0.2, head: [0.2, 0, 0] } },
+  { at: SHRUGGED, pose: SHRUGGING, ease: 'snap' },
+  { at: GAVE_UP, pose: GIVING_UP },
+  { at: FOX_SITS, pose: GIVING_UP },
   { at: SEEN, pose: SEEING_IT, ease: 'snap' },
   { at: 3.29, pose: { ...STARTLED, y: 5 }, ease: 'snap' },
   { at: FRIGHT, pose: STARTLED_LANDED, ease: 'drop' },
@@ -626,8 +657,8 @@ export const STORY: CharacterStory = {
       { at: 1.17, kind: CAMERA_FLASH, count: 1, from: [20, 22, 0] },
       { at: 1.67, kind: CAMERA_FLASH, count: 1, from: [-20, 27, 0] },
       { at: STRUCK, kind: CAMERA_FLASH, count: 1, from: [20, 30, 0] },
-      { at: 2.47, kind: WHERE_IS_HE, count: 1, from: [END.x, 38, 0] },
-      { at: 2.73, kind: WHERE_IS_HE, count: 1, from: [END.x, 38, 0] },
+      { at: HAND_UP, kind: WHERE_IS_HE, count: 1, from: [END.x, 38, 0] },
+      { at: TURNED, kind: WHERE_IS_HE, count: 1, from: [END.x, 38, 0] },
       {
         at: FOX_COMES,
         kind: PINK_DUST,

@@ -27,8 +27,9 @@ describe('Le top model de l’atelier d’Eadenn', () => {
   itHoldsItsKeyPoses(STORY, [
     'glasses-on',
     'end-of-catwalk',
-    'looks-right',
+    'peers-right',
     'nobody',
+    'gives-up',
     'sees-it',
     'charmed',
     'wears-them',
@@ -66,9 +67,9 @@ describe('Le top model de l’atelier d’Eadenn', () => {
     expect(step).toBeLessThan(0.6);
   });
 
-  it('cherche vraiment : deux secondes à regarder partout', () => {
+  it('cherche vraiment : trois secondes à regarder partout', () => {
     expect(beatOf('nobody').end - beatOf('looks-left').start).toBeGreaterThan(
-      2,
+      3,
     );
     const turnAt = (name: string) =>
       poseOnScreen(beatOf(name).holdsFrom).turn - 2 * Math.PI;
@@ -77,8 +78,31 @@ describe('Le top model de l’atelier d’Eadenn', () => {
     expect(turnAt('nobody')).toBeCloseTo(0);
   });
 
+  it('parcourt le public du regard, la main immobile au-dessus des yeux', () => {
+    for (const name of ['scans-left', 'scans-right']) {
+      const { start, holdsFrom } = beatOf(name);
+      const poses = Array.from({ length: 21 }, (_, rank) =>
+        poseOnScreen(start + ((holdsFrom - start) * rank) / 20),
+      );
+      const heads = poses.map(({ head }) => head[1]);
+      expect(Math.max(...heads) - Math.min(...heads)).toBeGreaterThan(0.6);
+      const visor = name === 'scans-left' ? 'rightArm' : 'leftArm';
+      expect(poses.at(-1)![visor]).toEqual(poses[0][visor]);
+    }
+  });
+
+  it('renonce en détournant la tête, et ne voit pas le renard arriver', () => {
+    for (const name of ['gives-up', 'fox-comes']) {
+      const [, aside] = poseOnScreen(beatOf(name).holdsFrom).head;
+      expect(aside).toBeLessThan(-0.4);
+    }
+    expect(poseOnScreen(beatOf('sees-it').holdsFrom).head[1]).toBeGreaterThan(
+      0.8,
+    );
+  });
+
   it('laisse un silence sans renard ni poussière avant qu’il arrive', () => {
-    const { until } = beatOf('nobody');
+    const { until } = beatOf('gives-up');
     expect(foxAt(SITTING_FOX, until).size).toBe(0);
     expect(bursts.filter(({ at }) => Math.abs(at - until) < 1e-6)).toEqual([]);
   });
