@@ -16,6 +16,7 @@ import {
   CROUCHED,
   LIFTING,
 } from '../../../../characters/animation/toolbox/poses';
+import { plantedWalk } from '../../../../characters/animation/toolbox/steps';
 import {
   arc,
   pulse,
@@ -46,21 +47,25 @@ const DUSTS = PUT + 0.42;
 const SATISFIED_AT = DUSTS + 0.4;
 export const FIRST_POP = SATISFIED_AT + 0.32;
 const FIRST_LANDS = FIRST_POP + 0.6;
-/** She suspects the minecart, and that is when it does it again. */
-const SUSPECTS = FIRST_LANDS + 0.28;
-const SECOND_POP = SUSPECTS + 0.34;
+/** It did not come from the sky: she suspects the minecart, and that is when it does it again. */
+const SEARCHES = FIRST_LANDS + 0.42;
+const SUSPECTS = SEARCHES + 0.62;
+const STARES = SUSPECTS + 0.3;
+const SECOND_POP = STARES + 0.12;
 const SECOND_LANDS = SECOND_POP + 0.56;
+const SETS_OFF = SECOND_LANDS + 0.46;
+const STEP = 0.42;
 /** She bends over the minecart, that has gone quiet. */
-const PEERS = SECOND_LANDS + 0.76;
-const LOOKS_CLOSER = PEERS + 0.38;
+const PEERS = SETS_OFF + 2 * STEP + 0.3;
+const LOOKS_CLOSER = PEERS + 1;
 export const FOUNTAIN = LOOKS_CLOSER + 0.02;
 const CAUGHT = FOUNTAIN + 0.56;
-const TOSSED = FOUNTAIN + 1.3;
+const TOSSED = FOUNTAIN + 1.55;
 
 // --- The game stops answering: everything reads the same clock, that stands still for a moment
 
-export const CRASH = FOUNTAIN + 2.3;
-export const ANSWERS_AGAIN = CRASH + 1.2;
+export const CRASH = FOUNTAIN + 2.55;
+export const ANSWERS_AGAIN = CRASH + 1.35;
 const STILL = ANSWERS_AGAIN - CRASH;
 
 /** The time in the game. Below, every moment is told in it, but for the panel and the end. */
@@ -69,7 +74,7 @@ const gameTime = (seconds: number) =>
 
 const SEATED = CRASH + 0.2;
 /** She believes that it is over. */
-const RELIEVED_AT = CRASH + 1.26;
+const RELIEVED_AT = CRASH + 1.46;
 const LAST_RAIL = RELIEVED_AT + 0.28;
 const LAUGHS = LAST_RAIL + 0.42;
 const LAUGH = 0.14;
@@ -165,6 +170,21 @@ const LOOKING_RIGHT: DrawnPose = {
   leftArm: [-0.15, 0.55],
   head: [0.2, 0.5, 0.1],
 };
+/** Where does it come from? A hand over her eyes, she searches the sky. */
+const SEARCHING: DrawnPose = {
+  ...STANDING,
+  turn: 0.25,
+  bend: -0.14,
+  rightArm: [-2.7, -0.4],
+  leftArm: [0.3, 0.5],
+  head: [-0.6, 0.35, 0.05],
+};
+const SEARCHING_ELSEWHERE: DrawnPose = {
+  ...SEARCHING,
+  turn: 0,
+  lean: 0.04,
+  head: [-0.6, -0.35, -0.08],
+};
 /** « Was that you? », to the minecart, out of the corner of her eye. */
 const SUSPICIOUS: DrawnPose = {
   ...STANDING,
@@ -189,26 +209,32 @@ const LOOKING_LEFT: DrawnPose = {
   bend: 0.1,
   head: [0.1, -0.5, -0.1],
 };
-/** A step towards the minecart, then she looks into it. */
-const STEPPING: DrawnPose = {
-  x: 5,
-  y: 0.8,
-  turn: -0.75,
-  bend: 0.2,
-  rightArm: [0.35, -0.2],
-  leftArm: [-0.35, 0.2],
-  rightLeg: [-0.55, -0.1],
-  leftLeg: [0.4, 0.1],
-  head: [0.1, -0.1, 0],
+/** Two steps towards the minecart, ready to run away. */
+const WARY: DrawnPose = {
+  x: STANDING.x,
+  turn: -0.7,
+  bend: 0.12,
+  rightArm: [-0.35, -0.45],
+  leftArm: [-0.35, 0.45],
+  head: [0.1, -0.15, 0.1],
 };
+const WARY_STEPS = plantedWalk(
+  [
+    { x: 8, pose: WARY },
+    {
+      x: 3,
+      pose: { ...WARY, turn: -0.8, bend: 0.24, head: [0.05, -0.1, -0.1] },
+    },
+    { x: -1, pose: { ...WARY, turn: -0.85, bend: 0.3 } },
+  ],
+  { from: SETS_OFF, step: STEP },
+);
+/** Then she looks into it, without moving her feet. */
 const PEERING: DrawnPose = {
-  x: 3,
-  turn: -0.85,
+  ...WARY_STEPS[WARY_STEPS.length - 1].pose,
   bend: 0.6,
   rightArm: [0.7, -0.35],
   leftArm: [0.7, 0.35],
-  rightLeg: [-0.25, -0.12],
-  leftLeg: [0.25, 0.12],
   head: [0.15, 0, 0],
 };
 /** Nothing in there? Nearly a head in it. */
@@ -217,6 +243,12 @@ const PEERING_LEFT: DrawnPose = {
   bend: 0.68,
   lean: 0.04,
   head: [0.1, 0.35, 0.15],
+};
+const PEERING_RIGHT: DrawnPose = {
+  ...PEERING,
+  bend: 0.64,
+  lean: -0.03,
+  head: [0.1, -0.4, -0.15],
 };
 const PEERING_CLOSER: DrawnPose = {
   ...PEERING,
@@ -439,8 +471,13 @@ const IN_THE_GAME: readonly Keyframe[] = [
   { at: FIRST_POP + 0.32, pose: RAIL_ABOVE },
   { at: FIRST_LANDS + 0.03, pose: LOOKING_RIGHT },
   { at: FIRST_LANDS + 0.12, pose: { ...LOOKING_RIGHT, bend: 0.2 } },
+  { at: SEARCHES - 0.08, pose: SEARCHING },
+  { at: SEARCHES + 0.08, pose: SEARCHING },
+  { at: SEARCHES + 0.3, pose: SEARCHING_ELSEWHERE },
+  { at: SEARCHES + 0.4, pose: SEARCHING_ELSEWHERE },
   { at: SUSPECTS, pose: SUSPICIOUS },
-  { at: SECOND_POP, pose: { ...SUSPICIOUS, bend: 0.2, lean: -0.09 } },
+  { at: STARES, pose: { ...SUSPICIOUS, bend: 0.2, lean: -0.09 } },
+  { at: SECOND_POP, pose: { ...SUSPICIOUS, bend: 0.24, lean: -0.1 } },
   {
     at: SECOND_POP + 0.1,
     pose: { ...JOLTED, rightArm: [-0.4, -1.2], leftArm: [-0.4, 1.2] },
@@ -449,9 +486,14 @@ const IN_THE_GAME: readonly Keyframe[] = [
   { at: SECOND_POP + 0.28, pose: RAIL_ON_THE_LEFT },
   { at: SECOND_LANDS + 0.03, pose: LOOKING_LEFT },
   { at: SECOND_LANDS + 0.14, pose: { ...LOOKING_LEFT, bend: 0.14 } },
-  { at: SECOND_LANDS + 0.42, pose: STEPPING },
+  { at: SETS_OFF - 0.14, pose: WARY },
+  { at: SETS_OFF, pose: { ...WARY, bend: 0.16 } },
+  ...WARY_STEPS,
   { at: PEERS, pose: PEERING },
-  { at: PEERS + 0.18, pose: PEERING_LEFT },
+  { at: PEERS + 0.28, pose: PEERING_LEFT },
+  { at: PEERS + 0.38, pose: PEERING_LEFT },
+  { at: PEERS + 0.66, pose: PEERING_RIGHT },
+  { at: PEERS + 0.76, pose: PEERING_RIGHT },
   { at: LOOKS_CLOSER, pose: PEERING_CLOSER },
   ...IN_THE_FOUNTAIN.map(onTheHeap),
   { at: CRASH, pose: STUCK },
@@ -463,9 +505,9 @@ const AFTER_THE_CRASH: readonly Keyframe[] = [
   { at: SEATED + 0.14, pose: { ...SITTING, y: 3 }, ease: 'snap' },
   { at: SEATED + 0.3, pose: SITTING },
   { at: SEATED + 0.44, pose: GLANCING_LEFT },
-  { at: SEATED + 0.58, pose: { ...GLANCING_LEFT, bend: 0.14 } },
-  { at: SEATED + 0.74, pose: GLANCING_RIGHT },
-  { at: SEATED + 0.88, pose: { ...GLANCING_RIGHT, bend: 0.14 } },
+  { at: SEATED + 0.68, pose: { ...GLANCING_LEFT, bend: 0.14 } },
+  { at: SEATED + 0.84, pose: GLANCING_RIGHT },
+  { at: SEATED + 1.08, pose: { ...GLANCING_RIGHT, bend: 0.14 } },
   { at: RELIEVED_AT, pose: RELIEVED },
   { at: LAST_RAIL, pose: { ...RELIEVED, bend: 0.08, head: [0, 0, 0.18] } },
   { at: LAST_RAIL + 0.07, pose: HIT, ease: 'snap' },
@@ -500,10 +542,13 @@ const TIMING: StoryTiming = {
     { name: 'it-shakes', until: FIRST_POP },
     { name: 'a-rail', until: FIRST_LANDS + 0.03 },
     { name: 'what-was-that', until: FIRST_LANDS + 0.12, hold: 0.25 },
-    { name: 'was-it-you', until: SECOND_POP },
+    { name: 'from-the-sky', until: SEARCHES + 0.4 },
+    { name: 'was-it-you', until: STARES, hold: 0.35 },
     { name: 'another-one', until: SECOND_LANDS + 0.03 },
     { name: 'again', until: SECOND_LANDS + 0.14 },
-    { name: 'goes-to-see', until: PEERS },
+    { name: 'turns-to-it', until: SETS_OFF },
+    { name: 'goes-to-see', until: PEERS - 0.3 },
+    { name: 'looks-inside', until: PEERS + 0.76 },
     { name: 'looks-closer', until: LOOKS_CLOSER, hold: 0.3 },
     { name: 'fountain', until: CAUGHT },
     { name: 'arms-full', until: TOSSED - 0.1 },
@@ -691,7 +736,7 @@ const FALLEN: readonly Flight[] = [
     lying([5, 8, 3], -0.2, 0.8, 0.2),
   ].map((to, rank) => ({
     // Several at once, in her face
-    leaves: FOUNTAIN + 1.6 * (rank / 11) ** 1.4,
+    leaves: FOUNTAIN + 1.85 * (rank / 11) ** 1.4,
     lasts: 0.46,
     height: 22 + (rank % 3) * 5,
     isBehind: to.at[0] > 0,

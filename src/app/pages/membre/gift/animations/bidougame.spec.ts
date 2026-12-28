@@ -76,6 +76,7 @@ describe('Le plantage de Bidougame_', () => {
   });
   itHoldsItsKeyPoses(STORY, [
     'what-was-that',
+    'was-it-you',
     'looks-closer',
     'is-it-over',
     'deadpan',
@@ -98,11 +99,18 @@ describe('Le plantage de Bidougame_', () => {
 
   it('va voir d’un vrai pas : sans se presser, et sans glisser ensuite', () => {
     const { start, holdsFrom } = beatOf('goes-to-see');
-    expect(holdsFrom - start).toBeGreaterThanOrEqual(0.5);
+    expect(holdsFrom - start).toBeGreaterThanOrEqual(0.8);
     const from = poseAt(frames, clock.at(start).drawn).x;
     const to = poseAt(frames, clock.at(holdsFrom).drawn).x;
     expect(from - to).toBeGreaterThan(4);
     expect(poseAt(frames, FOUNTAIN - 0.02).x).toBeCloseTo(to);
+  });
+
+  it('a le temps de chercher d’où vient le rail, avant que le wagonnet recommence', () => {
+    const wondering = beatOf('was-it-you').end - beatOf('what-was-that').start;
+    expect(wondering).toBeGreaterThan(1.5);
+    const { head } = poseAt(frames, beatOf('from-the-sky').until);
+    expect(head[0]).toBeLessThan(-0.5);
   });
 
   it('se tait avant de jaillir, puis la jette en arrière d’un coup', () => {
