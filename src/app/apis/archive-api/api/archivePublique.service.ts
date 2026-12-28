@@ -37,8 +37,6 @@ import { FactionsPage } from '../model/factionsPage';
 // @ts-ignore
 import { GalleryPage } from '../model/galleryPage';
 // @ts-ignore
-import { GetOutfit200Response } from '../model/getOutfit200Response';
-// @ts-ignore
 import { Group } from '../model/group';
 // @ts-ignore
 import { GroupCards } from '../model/groupCards';
@@ -48,6 +46,8 @@ import { GroupPage } from '../model/groupPage';
 import { Media } from '../model/media';
 // @ts-ignore
 import { NetworkPage } from '../model/networkPage';
+// @ts-ignore
+import { Outfit } from '../model/outfit';
 // @ts-ignore
 import { Place } from '../model/place';
 // @ts-ignore
@@ -1124,9 +1124,9 @@ export class ArchivePubliqueService {
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      */
-    public getOutfit(uuid: string, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext}): Observable<GetOutfit200Response>;
-    public getOutfit(uuid: string, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext}): Observable<HttpResponse<GetOutfit200Response>>;
-    public getOutfit(uuid: string, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext}): Observable<HttpEvent<GetOutfit200Response>>;
+    public getOutfit(uuid: string, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext}): Observable<Outfit>;
+    public getOutfit(uuid: string, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext}): Observable<HttpResponse<Outfit>>;
+    public getOutfit(uuid: string, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext}): Observable<HttpEvent<Outfit>>;
     public getOutfit(uuid: string, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext}): Observable<any> {
         if (uuid === null || uuid === undefined) {
             throw new Error('Required parameter uuid was null or undefined when calling getOutfit.');
@@ -1163,7 +1163,7 @@ export class ArchivePubliqueService {
             }
         }
 
-        return this.httpClient.get<GetOutfit200Response>(`${this.configuration.basePath}/skins/${encodeURIComponent(String(uuid))}/outfit.json`,
+        return this.httpClient.get<Outfit>(`${this.configuration.basePath}/skins/${encodeURIComponent(String(uuid))}/outfit.json`,
             {
                 context: localVarHttpContext,
                 responseType: <any>responseType_,

@@ -1,4 +1,4 @@
-import { GetOutfit200Response } from '../../apis/archive-api';
+import { Outfit as OutfitFile } from '../../apis/archive-api';
 import { SkinModel } from './body/skin-regions';
 import {
   createContext,
@@ -44,7 +44,7 @@ export async function loadOutfit(files: OutfitFiles): Promise<Outfit> {
 /** Null: an archive from before the capes, or that does not answer. */
 async function readOutfit(
   address: string,
-): Promise<Pick<GetOutfit200Response, 'model' | 'hasCape'> | null> {
+): Promise<Pick<OutfitFile, 'model' | 'hasCape'> | null> {
   try {
     const response = await fetch(address, {
       signal: AbortSignal.timeout(PATIENCE),
@@ -52,8 +52,7 @@ async function readOutfit(
     if (!response.ok) {
       return null;
     }
-    const { model, hasCape }: Partial<GetOutfit200Response> =
-      await response.json();
+    const { model, hasCape }: Partial<OutfitFile> = await response.json();
     return {
       model: model === 'slim' ? 'slim' : 'classic',
       hasCape: hasCape === true,

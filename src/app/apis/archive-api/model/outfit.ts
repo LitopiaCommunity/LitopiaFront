@@ -11,12 +11,21 @@
  */
 
 
-export interface GetOutfit200Response { 
-    model: GetOutfit200Response.ModelEnum;
+export interface Outfit { 
+    /**
+     * Bras larges (`classic`) ou fins (`slim`).
+     */
+    model: Outfit.ModelEnum;
+    /**
+     * Aucun skin gardé : `skin.png` est celui de Steve ou d’Alex.
+     */
     isDefault: boolean;
+    /**
+     * `cape.png` existe.
+     */
     hasCape: boolean;
 }
-export namespace GetOutfit200Response {
+export namespace Outfit {
     export type ModelEnum = 'classic' | 'slim';
     export const ModelEnum = {
         Classic: 'classic' as ModelEnum,
