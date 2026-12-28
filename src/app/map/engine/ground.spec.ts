@@ -95,12 +95,20 @@ describe('le sol d’une carte', () => {
       expect(addresses).toHaveLength(8);
     });
 
+    it('compte pour zéro, comme le moteur, un sol que la carte n’a pas dessiné', async () => {
+      height = null;
+      const groundAt = liveGroundOf('/maps', 'overworld');
+      expect(groundAt(12_000, 0)).toBeNull();
+      await vi.advanceTimersByTimeAsync(0);
+      expect(groundAt(12_000, 0)).toBe(0);
+    });
+
     it('redemande plus tard une tuile qui a échoué', async () => {
       height = null;
       const groundAt = liveGroundOf('/maps', 'overworld');
       groundAt(0, 0);
       await vi.advanceTimersByTimeAsync(10_000);
-      expect(groundAt(0, 0)).toBeNull();
+      expect(groundAt(0, 0)).toBe(0);
       expect(addresses).toHaveLength(1);
 
       height = 80;

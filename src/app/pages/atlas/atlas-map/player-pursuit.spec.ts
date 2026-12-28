@@ -124,6 +124,36 @@ describe('la caméra qui accompagne un joueur', () => {
 });
 
 describe('la caméra rendue au visiteur', () => {
+  it('trouve prêt tout le sol qu’elle a devant elle, même à côté de celui du joueur', () => {
+    const asked = new Set<string>();
+    const tileOf = (x: number, z: number) =>
+      `${Math.floor(x / 500)},${Math.floor(z / 500)}`;
+    // The panel moves the camera to the west of the player
+    const beside = { ...ROOM, left: 300 };
+    const path = pathAlongWith(
+      {
+        whereIsMarker: () => ({ x: 5, y: 82, z: 5 }),
+        room: () => beside,
+        groundAt: (x, z) => {
+          asked.add(tileOf(x, z));
+          return 70;
+        },
+      },
+      START,
+    );
+    path(0);
+    const camera = path(CATCH_UP)!;
+    const unasked: string[] = [];
+    onGround(camera, (x, z) => {
+      if (!asked.has(tileOf(x, z))) {
+        unasked.push(tileOf(x, z));
+      }
+      return 70;
+    });
+    expect(camera.position.x).toBeLessThan(0);
+    expect(unasked).toEqual([]);
+  });
+
   it.each([
     ['en vol', 150, 70],
     ['dans une mine', 12, 70],
@@ -152,7 +182,25 @@ describe('la caméra rendue au visiteur', () => {
     },
   );
 
-  it('ne bouge pas où la carte n’a pas de sol', () => {
+  it('garde la même image au-dessus du vide, dont le sol est à zéro', () => {
+    const landed = onGround(START, () => 0);
+    const before = eyeOfCamera(START);
+    const after = eyeOfCamera(landed);
+    for (const axis of ['x', 'y', 'z'] as const) {
+      expect(after[axis]).toBeCloseTo(before[axis]);
+    }
+    const wanted = 4 * (1 - landed.distance / 500);
+    expect(Math.abs(landed.position.y - wanted)).toBeLessThan(0.25);
+  });
+
+  it('regarde plus haut au bord de la carte, comme le moteur, quand le sol est haut sous elle', () => {
+    const landed = onGround(START, (_, z) => (z < 210 ? 0 : 76));
+    // 53 blocks away, the engine keeps the look at 65, high above the hole
+    expect(landed.distance).toBeCloseTo(53, 0);
+    expect(landed.position.y).toBeCloseTo(65.5, 0);
+  });
+
+  it('ne bouge pas tant que le sol n’est pas arrivé', () => {
     expect(onGround(START, () => null)).toEqual(START);
   });
 });

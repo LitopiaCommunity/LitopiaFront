@@ -11,11 +11,14 @@ const IMAGE = { width: TILE + 1, height: 2 * (TILE + 1) };
 const LIVE_PATIENCE = 15_000;
 /** In milliseconds: a tile that has failed is asked for again after this time. */
 const RETRY = 30_000;
-/** Each tile takes 2 MB: only those around the camera are kept. */
+/** Each tile takes 2 MB: only those around the camera, and in front of it, are kept. */
 const KEPT = 6;
 
 export type GroundHeight = (x: number, z: number) => Promise<number | null>;
-/** The same, at once: null also while the tile is on its way. */
+/**
+ * The same, at once: null while the tile is on its way. Where nothing was drawn, the ground is at the height
+ * zero, as for the engine.
+ */
 export type LiveGroundHeight = (x: number, z: number) => number | null;
 
 /**
@@ -57,21 +60,31 @@ export function liveGroundOf(
       const [oldest] = tiles.keys();
       tiles.delete(oldest);
     }
-    const { pixels } = tile;
-    return pixels && heightIn(pixels, x - column * TILE, z - row * TILE);
+    const { pixels, isAnswered } = tile;
+    if (!isAnswered) {
+      return null;
+    }
+    return (pixels && heightIn(pixels, x - column * TILE, z - row * TILE)) ?? 0;
   };
 }
 
 interface LiveTile {
   pixels: ImageData | null;
+  /** Also when there is no such tile. */
+  isAnswered: boolean;
   /** When it is asked for again. */
   staleAt: number;
 }
 
 function loadLiveTile(url: string): LiveTile {
-  const tile: LiveTile = { pixels: null, staleAt: Infinity };
+  const tile: LiveTile = {
+    pixels: null,
+    isAnswered: false,
+    staleAt: Infinity,
+  };
   void readPixels(url, LIVE_PATIENCE).then((pixels) => {
     tile.pixels = pixels;
+    tile.isAnswered = true;
     tile.staleAt = pixels ? Infinity : Date.now() + RETRY;
   });
   return tile;

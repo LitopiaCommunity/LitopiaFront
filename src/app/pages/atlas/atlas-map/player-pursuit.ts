@@ -34,6 +34,8 @@ const MINE_CLIMB = 2_000;
 const ENGINE_GROUND = { above: 4, sea: 500 };
 /** In blocks: how far the ground is looked for in front of the camera, and how closely. */
 const SIGHT = { nearest: 5, farthest: 1_500, step: 0.25 };
+/** In blocks, less than a tile of the relief: how closely the ground in front of the camera is asked for. */
+const AHEAD = 250;
 /** Closer than this, nobody sees the difference. */
 const ON_THE_GROUND = 0.2;
 
@@ -106,8 +108,28 @@ export function pathAlongWith(
       gapSince = elapsed;
     }
     drawn = moved(goal, gap, 1 - smooth((elapsed - gapSince) / CATCH_UP));
-    return toEngineCamera({ ...drawn, rotation: goal.rotation });
+    const camera = toEngineCamera({ ...drawn, rotation: goal.rotation });
+    if (groundAt) {
+      askAhead(camera, groundAt);
+    }
+    return camera;
   };
+}
+
+/** The visitor may take the camera back at any time: the ground that `onGround` looks for must be there by then. */
+function askAhead(camera: BluemapCamera, groundAt: LiveGroundHeight) {
+  const eye = eyeOfCamera(camera);
+  const { angle, rotation } = camera;
+  let height = eye.y;
+  for (
+    let distance = SIGHT.nearest;
+    distance <= SIGHT.farthest && height > 0;
+    distance += AHEAD
+  ) {
+    const point = targetOf(eye, distance, angle, rotation);
+    groundAt(point.x, point.z);
+    height = point.y;
+  }
 }
 
 /**
@@ -120,6 +142,7 @@ export function onGround(
 ): BluemapCamera {
   const eye = eyeOfCamera(camera);
   const { angle, rotation } = camera;
+  const under = groundAt(eye.x, eye.z) ?? 0;
   let best = camera;
   let least = Infinity;
   for (
@@ -131,7 +154,10 @@ export function onGround(
     const ground = groundAt(position.x, position.z);
     if (ground !== null) {
       const share = Math.max(0, 1 - distance / ENGINE_GROUND.sea);
-      const wanted = (ground + ENGINE_GROUND.above) * share;
+      const wanted = Math.max(
+        (ground + ENGINE_GROUND.above) * share,
+        lowestLook(distance, under),
+      );
       const gap = Math.abs(position.y - wanted);
       if (gap < least) {
         least = gap;
@@ -140,6 +166,13 @@ export function onGround(
     }
   }
   return best;
+}
+
+/** The engine also looks higher when the ground under the eye is high, for the eye to stay out of it. */
+function lowestLook(distance: number, under: number): number {
+  const steepness = Math.sqrt(Math.max(0, distance - 5) / 2_000);
+  const lowestAngle = Math.max(0, 1 - steepness) * (Math.PI / 2);
+  return under + 2 - distance * Math.cos(lowestAngle);
 }
 
 /** From none under a tree to all of it over a mine. */
