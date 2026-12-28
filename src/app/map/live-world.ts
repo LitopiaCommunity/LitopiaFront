@@ -42,6 +42,10 @@ export interface OnlinePlayer {
   dimension: Dimension;
 }
 
+interface SettingsFile {
+  maps?: string[];
+}
+
 interface PlayersFile {
   players?: { uuid?: string; name?: string; foreign?: boolean }[];
 }
@@ -65,17 +69,17 @@ export class LiveWorld implements MapSource {
   load(): Promise<readonly ArchiveMap[]> {
     this.maps ??= firstValueFrom(
       this.http
-        .get<{ maps: string[] }>(
+        .get<SettingsFile | null>(
           `${this.siteUrl.replace(/\/$/, '')}/settings.json`,
         )
-        .pipe(timeout(PATIENCE)),
-    ).then(
-      ({ maps }) => mapsOfFirstWorld(maps),
-      (error: unknown) => {
-        this.maps = undefined;
-        throw error;
-      },
-    );
+        .pipe(
+          timeout(PATIENCE),
+          map((settings) => mapsOfFirstWorld(settings?.maps ?? [])),
+        ),
+    ).catch((error: unknown) => {
+      this.maps = undefined;
+      throw error;
+    });
     return this.maps;
   }
 
@@ -96,7 +100,10 @@ export class LiveWorld implements MapSource {
             switchMap((maps) =>
               combineLatest(maps.map((liveMap) => this.playersOn(liveMap))),
             ),
-            map((lists) => byName(lists.flat())),
+            map((lists) => {
+              const known = lists.filter((list) => list !== null);
+              return known.length > 0 ? byName(known.flat()) : null;
+            }),
             catchError(() => of(null)),
             tap((players) => {
               delay = players ? REFRESH : REFRESH_AFTER_FAILURE;
@@ -105,25 +112,35 @@ export class LiveWorld implements MapSource {
     ).pipe(repeat({ delay: () => timer(delay) }));
   }
 
-  /** The file of each map names everybody: `foreign` for those who are in another dimension. */
-  private playersOn({ id, dimension }: ArchiveMap): Observable<OnlinePlayer[]> {
+  /**
+   * The file of each map names everybody: `foreign` for those who are in another dimension. Null: this map
+   * does not answer, but the others may.
+   */
+  private playersOn({
+    id,
+    dimension,
+  }: ArchiveMap): Observable<OnlinePlayer[] | null> {
     return this.http
-      .get<PlayersFile>(`${this.folder}/${id}/live/players.json`)
+      .get<PlayersFile | null>(`${this.folder}/${id}/live/players.json`)
       .pipe(
         timeout(PATIENCE),
-        map(({ players }) =>
-          (players ?? []).flatMap(({ uuid, name, foreign }) =>
+        map((file) =>
+          (file?.players ?? []).flatMap(({ uuid, name, foreign }) =>
             uuid && name && !foreign
               ? [{ uuid, name, dimension: dimension as Dimension }]
               : [],
           ),
         ),
+        catchError(() => of(null)),
       );
   }
 }
 
 /** « litopias9 », then « litopias9_the_nether »: the maps of the world that comes first, one per dimension. */
 function mapsOfFirstWorld(ids: readonly string[]): ArchiveMap[] {
+  if (ids.length === 0) {
+    throw new Error('The live map has no world');
+  }
   const maps = ids.map((id) => {
     const [ending, dimension] = ENDINGS.find(([end]) => id.endsWith(end)) ?? [
       '',

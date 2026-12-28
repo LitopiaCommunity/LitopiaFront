@@ -68,7 +68,7 @@ li {
   }
 }
 
-button {
+.player {
   display: flex;
   flex: 1;
   align-items: center;
@@ -83,6 +83,9 @@ button {
   font-size: 0.9rem;
   font-weight: 600;
   text-align: left;
+}
+
+button {
   cursor: pointer;
 
   &:hover {
@@ -151,7 +154,7 @@ a:focus-visible {
     flex: none;
   }
 
-  button {
+  .player {
     min-height: 44px;
   }
 }

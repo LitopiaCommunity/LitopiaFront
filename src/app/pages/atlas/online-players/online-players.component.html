@@ -1,3 +1,21 @@
+<ng-template #who let-player>
+  <span class="face">
+    @if (faceOf(player); as face) {
+      <img
+        [src]="face"
+        alt=""
+        width="24"
+        height="24"
+        (appImageError)="forgetFace(player)"
+      />
+    }
+  </span>
+  <span class="name">{{ player.name }}</span>
+  @if (placeOf(player); as place) {
+    <small>{{ place }}</small>
+  }
+</ng-template>
+
 @if (players(); as players) {
   <p class="title" role="status" [class.empty]="players.length === 0">
     {{ title() }}
@@ -6,27 +24,26 @@
     <ul aria-label="Joueurs en ligne">
       @for (player of players; track player.uuid) {
         <li>
-          <button
-            type="button"
-            [title]="'Aller voir ' + player.name + ' sur la carte'"
-            (click)="chosen.emit(player)"
-          >
-            <span class="face">
-              @if (faceOf(player); as face) {
-                <img
-                  [src]="face"
-                  alt=""
-                  width="24"
-                  height="24"
-                  (appImageError)="forgetFace(player)"
-                />
-              }
-            </span>
-            <span class="name">{{ player.name }}</span>
-            @if (placeOf(player); as place) {
-              <small>{{ place }}</small>
-            }
-          </button>
+          @if (onMap()) {
+            <button
+              type="button"
+              class="player"
+              [title]="'Aller voir ' + player.name + ' sur la carte'"
+              (click)="chosen.emit(player)"
+            >
+              <ng-container
+                [ngTemplateOutlet]="who"
+                [ngTemplateOutletContext]="{ $implicit: player }"
+              />
+            </button>
+          } @else {
+            <div class="player">
+              <ng-container
+                [ngTemplateOutlet]="who"
+                [ngTemplateOutletContext]="{ $implicit: player }"
+              />
+            </div>
+          }
           @if (pathOf(player); as path) {
             <a
               [routerLink]="path"

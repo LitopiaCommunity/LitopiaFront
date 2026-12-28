@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import {
   afterNextRender,
   Component,
@@ -31,13 +32,15 @@ import { bareUuid } from '../../../utils/user-default';
 /** Who is on the server right now. A click takes the camera to a player. */
 @Component({
   selector: 'app-online-players',
-  imports: [ImageErrorDirective, RouterLink],
+  imports: [ImageErrorDirective, NgTemplateOutlet, RouterLink],
   templateUrl: './online-players.component.html',
   styleUrl: './online-players.component.scss',
 })
 export class OnlinePlayersComponent {
   /** Of the map that is shown: the others say where they are. */
   readonly dimension = input<Dimension | null>(null);
+  /** Without a map, the list only says who is there. */
+  readonly onMap = input(true);
   readonly chosen = output<OnlinePlayer>();
 
   private readonly live = inject(LiveWorld);

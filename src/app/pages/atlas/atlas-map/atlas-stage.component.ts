@@ -32,6 +32,7 @@ import {
 } from '../../../map/engine/camera-path';
 import { listenToKeys } from '../../../map/engine/map-keys';
 import { Motion } from '../../../motion/motion.service';
+import { injectIsPageVisible } from '../../../utils/page-visible';
 import { MAJOR, TOWN } from '../atlas-places';
 import { roomFor } from './labels';
 import {
@@ -188,7 +189,11 @@ export class AtlasStageComponent {
   });
 
   protected readonly icons = PIN_ICONS;
-  protected readonly stepOfPlayers = STEP_OF_PLAYERS;
+  private readonly isPageVisible = injectIsPageVisible();
+  /** Zero: a tab that nobody looks at leaves the server of the game alone. */
+  protected readonly stepOfPlayers = computed(() =>
+    this.isPageVisible() ? STEP_OF_PLAYERS : 0,
+  );
   private readonly archiveFile = injectArchiveFile();
   /** Those of this dimension. */
   private readonly players = computed(() =>

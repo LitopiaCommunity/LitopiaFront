@@ -1,5 +1,6 @@
 import { HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { BLUEMAP_EMBED_FACTORY } from '@litopiacommunity/bluemap-angular';
@@ -12,6 +13,7 @@ import { ArchiveMap, MapCatalogue } from '../../map/map-catalogue';
 import { MapEngine } from '../../map/map-engine';
 import { RuntimeConfigService } from '../../runtime-config.service';
 import { Motion } from '../../motion/motion.service';
+import { AtlasMapComponent } from './atlas-map/atlas-map.component';
 
 const MAPS: ArchiveMap[] = [
   ['overworld', null],
@@ -131,6 +133,9 @@ describe('l’Atlas', () => {
     expect(address()).toBe('/carte/s4?lieu=s4-spawn');
     const sheet = page.querySelector('app-place-sheet')!;
     expect(sheet.querySelector('h2')!.textContent).toBe('Spawn de la Saison 4');
+    expect(sheet.querySelector('h3')!.textContent).toMatch(
+      /^\d+ lieux à l’intérieur/,
+    );
     expect(sheet.querySelector('.fiche')!.getAttribute('href')).toBe(
       '/lieux/s4-spawn',
     );
@@ -348,6 +353,32 @@ describe('l’Atlas', () => {
       });
       expect(fake.embeds[0].mapId).toBe('litopias9');
       expect(TestBed.inject(MapCatalogue).load).not.toHaveBeenCalled();
+    });
+
+    it('dit qui est en ligne sans ouvrir une carte éteinte', async () => {
+      vi.mocked(TestBed.inject(MapEngine).isSupported).mockReturnValue(false);
+      const load = vi.spyOn(TestBed.inject(MapEngine), 'load');
+      await render('/carte/ultime', world);
+      requests()
+        .expectOne(`${SITE}/settings.json`)
+        .flush({ maps: ['litopias9'] });
+      const players = await vi.waitFor(() =>
+        requests().expectOne(`${SITE}/maps/litopias9/live/players.json`),
+      );
+      players.flush({ players: [{ uuid: 'a-b', name: 'Dreidro' }] });
+      harness.detectChanges();
+      expect(page.querySelector('app-online-players')!.textContent).toContain(
+        'Dreidro',
+      );
+      expect(button('Dreidro')).toBeUndefined();
+
+      // Whatever asks for it, the map stays closed
+      const map = harness.fixture.debugElement.query(
+        By.directive(AtlasMapComponent),
+      ).componentInstance as AtlasMapComponent;
+      await map.open();
+      expect(map.state()).toBe('unsupported');
+      expect(load).not.toHaveBeenCalled();
     });
 
     it('passe d’une saison au monde ouvert sans recharger la page', async () => {

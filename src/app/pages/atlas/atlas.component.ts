@@ -319,6 +319,10 @@ export class AtlasComponent {
   private readonly sheet = viewChild(PlaceSheetComponent);
   private readonly map = viewChild(AtlasMapComponent);
   private readonly mapFrame = viewChild<ElementRef<HTMLElement>>('mapFrame');
+  /** Turned off, or too much for this browser: nobody can be shown on it. */
+  protected readonly isMapOff = computed(
+    () => this.map()?.state() === 'unsupported',
+  );
   /** What had the focus before the sheet took it. */
   private opener: HTMLElement | null = null;
 

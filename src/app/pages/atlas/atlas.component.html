@@ -12,7 +12,7 @@
     }
 
     <div class="side">
-      <header>
+      <header [class.live]="fiche.isLive">
         <app-badge tone="place">{{
           fiche.isLive ? "En direct" : "Atlas"
         }}</app-badge>
@@ -21,6 +21,7 @@
         @if (fiche.isLive) {
           <app-online-players
             [dimension]="dimension()"
+            [onMap]="!isMapOff()"
             (chosen)="choosePlayer($event)"
           />
         }

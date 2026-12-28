@@ -245,6 +245,11 @@ export class AtlasMapComponent implements FreezableMap {
     if (!isAgain && (this.stage || this.currentState() === 'loading')) {
       return;
     }
+    if (!this.engine.isSupported()) {
+      // A player of the list can be chosen even then
+      this.currentState.set('unsupported');
+      return;
+    }
     const run = ++this.run;
     const source = this.source();
     this.opensByItself.set(false);
