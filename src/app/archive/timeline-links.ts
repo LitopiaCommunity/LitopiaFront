@@ -54,6 +54,8 @@ export interface EventLinks {
   /** The other stories of the same subject, by their id. */
   related: string[];
   pictureCount: number;
+  /** The archive marks it as a sensitive subject. */
+  isSensitive?: true;
   /** For each kind that its pictures show, the best one. Null: not to be shown out of its gallery. */
   pictures: Partial<Record<PictureKind, string | null>>;
 }
@@ -76,6 +78,7 @@ export type LinkedEvent = Pick<
   | 'related'
   | 'details'
   | 'detailOf'
+  | 'sensitive'
 >;
 export type LinkedPicture = Pick<
   Media,
@@ -107,6 +110,7 @@ export function timelineLinks(sources: LinkSources): TimelineLinks {
         groups: groups.of(event.groups),
         places: places.of(event.places),
         related: relatedTo(event),
+        ...(event.sensitive && { isSensitive: true }),
         ...picturesOf(event, sources.pictures),
       } satisfies EventLinks,
     ]),

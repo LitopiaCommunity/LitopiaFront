@@ -56,6 +56,18 @@ describe('TimelineLinksLoader', () => {
     expect(await loader.get()).not.toBe(links);
   });
 
+  it('ne garde pas ce que l’archive a changé pendant le calcul', async () => {
+    await loader.get();
+    loader.forget();
+    treeOf.mockImplementationOnce(async () => {
+      loader.forget();
+      return {};
+    });
+    const links = await loader.get();
+    expect(links).toBeDefined();
+    expect(await loader.get()).not.toBe(links);
+  });
+
   it('dit qu’il ne sait pas quand l’archive ne répond pas', async () => {
     vi.stubGlobal(
       'fetch',

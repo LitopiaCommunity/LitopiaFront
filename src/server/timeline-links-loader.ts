@@ -21,13 +21,15 @@ export class TimelineLinksLoader {
   >;
   private readonly players: ArchiveFileLoader<PlayerCards, PlayerCards>;
   private links?: TimelineLinks;
+  /** How many times the links have been forgotten. */
+  private changes = 0;
 
   constructor(
     archiveUrl: string,
     private readonly directory: Pick<ArchiveDirectoryLoader, 'getDirectory'>,
     private readonly placeTrees: Pick<PlaceTreesLoader, 'treeOf'>,
   ) {
-    const forget = () => (this.links = undefined);
+    const forget = () => this.forget();
     // Only what the links need: the texts of the events weigh ten times more
     this.events = new ArchiveFileLoader(
       `${archiveUrl}/events.json`,
@@ -42,6 +44,7 @@ export class TimelineLinksLoader {
           related: event.related,
           details: event.details,
           detailOf: event.detailOf,
+          sensitive: event.sensitive,
         })),
       forget,
     );
@@ -73,6 +76,7 @@ export class TimelineLinksLoader {
 
   /** The names of the fiches, or which place holds which, have changed. */
   forget() {
+    this.changes++;
     this.links = undefined;
   }
 
@@ -90,6 +94,8 @@ export class TimelineLinksLoader {
     if (!events || !pictures || !players || !directory) {
       return undefined;
     }
+    // After the files: the first time that they come is a change too
+    const { changes } = this;
     const seasons = [...new Set(events.map(({ season }) => season))];
     const trees = await Promise.all(
       seasons.map((season) => this.placeTrees.treeOf(season)),
@@ -101,8 +107,8 @@ export class TimelineLinksLoader {
       players: players.players,
       trees: trees.filter((tree) => tree !== undefined),
     });
-    // Without the trees, the links are still right, but not to be kept
-    if (!trees.includes(undefined)) {
+    // Without the trees, or made from files that have changed since: good for once, but not to be kept
+    if (!trees.includes(undefined) && changes === this.changes) {
       this.links = links;
     }
     return links;
