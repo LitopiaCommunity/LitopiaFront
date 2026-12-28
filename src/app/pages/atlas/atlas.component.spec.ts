@@ -442,6 +442,22 @@ describe('l’Atlas', () => {
       await vi.waitFor(() => expect(embed.isInteractive).toBe(true));
     });
 
+    it('annonce de nouveau les lieux sous la carte, après les paramètres en plein écran', async () => {
+      await render('/carte/s4');
+      expect(button('Voir la liste')).toBeDefined();
+      await openMap();
+      page.querySelector<HTMLElement>('app-atlas-map .settings')!.click();
+      await settle();
+      expect(isHidden('app-atlas-settings')).toBe(false);
+
+      named('Quitter le plein écran').click();
+      await reduced();
+      expect(button('Voir la liste')).toBeDefined();
+      button('Voir la liste').click();
+      await settle();
+      expect(isHidden('app-atlas-panel')).toBe(false);
+    });
+
     it('sort du plein écran par « Précédent », même après avoir choisi un lieu', async () => {
       await render('/carte/s4');
       await openMap();

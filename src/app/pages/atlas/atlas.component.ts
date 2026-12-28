@@ -566,6 +566,10 @@ export class AtlasComponent {
 
   private uncoverPage() {
     this.closeWhatCovers();
+    if (this.isNarrow() && !this.isPanelOpen()) {
+      // The button of the folded panel announces the places
+      this.chosenTab.set('places');
+    }
     this.fullView.close();
   }
 
