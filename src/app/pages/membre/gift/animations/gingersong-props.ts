@@ -14,6 +14,7 @@ interface Fur {
 
 const DARK = 0x1b1b1b;
 const PINK = 0xff8fab;
+const COLLAR = 0xe0312f;
 
 const GREY: Fur = {
   coat: 0x9a9ca6,
@@ -74,7 +75,7 @@ function sittingCat(fur: Fur): PropModel {
     { at: [0, 0.6, 2], size: [3.8, 3.6, 0.9], colors: [light] },
     { at: [-1.6, 0, 2.6], size: [2, 1.3, 2.2], colors: [light] },
     { at: [1.6, 0, 2.6], size: [2, 1.3, 2.2], colors: [light] },
-    { at: [0, 3.9, 1.2], size: [5.4, 1, 4.8], colors: [0xe0312f] },
+    { at: [0, 3.9, 1.2], size: [5.4, 1, 4.8], colors: [COLLAR] },
     {
       at: [0, 3.1, 3.7],
       size: [1.2, 1.2, 0.6],
@@ -88,6 +89,28 @@ function sittingCat(fur: Fur): PropModel {
   ];
 }
 
+/** In the middle of a jump: its belly along the way, its paws and its tail stretched out. */
+function leapingCat(fur: Fur): PropModel {
+  const { coat, light } = fur;
+  return [
+    { at: [0, 0, -0.5], size: [5.4, 4.6, 10], colors: [coat] },
+    { at: [0, -0.3, 1], size: [3.4, 1, 5], colors: [light] },
+    { at: [0, -0.2, 3.4], size: [6, 5.2, 1.4], colors: [COLLAR] },
+    ...[-1.7, 1.7].flatMap((x): PropBox[] => [
+      { at: [x, -0.6, 7.4], size: [1.8, 1.8, 6], colors: [coat] },
+      { at: [x, -0.7, 10.8], size: [2, 2, 1.8], colors: [light] },
+      { at: [x, -0.2, -7.4], size: [2, 2, 5.4], colors: [coat] },
+      { at: [x, -0.3, -10.6], size: [2.2, 2.2, 1.6], colors: [light] },
+    ]),
+    { at: [0, 3, -8.4], size: [1.7, 1.7, 6.4], colors: [coat] },
+    { at: [0, 3, -12.3], size: [1.7, 1.7, 1.8], colors: [light] },
+    ...head(fur).map(({ at: [x, y, z], ...box }): PropBox => ({
+      ...box,
+      at: [x, y + 1.4, z + 6.4],
+    })),
+  ];
+}
+
 /** It turns around its root. */
 function tail({ coat, light }: Fur): PropModel {
   return [
@@ -97,13 +120,34 @@ function tail({ coat, light }: Fur): PropModel {
   ];
 }
 
-export const GREY_CAT = { body: sittingCat(GREY), tail: tail(GREY) };
-export const BLACK_CAT = { body: sittingCat(BLACK), tail: tail(BLACK) };
+export interface Cat {
+  sitting: PropModel;
+  /** Only the sitting one wags it. */
+  tail: PropModel;
+  leaping: PropModel;
+}
+
+function cat(fur: Fur): Cat {
+  return {
+    sitting: sittingCat(fur),
+    tail: tail(fur),
+    leaping: leapingCat(fur),
+  };
+}
+
+export const GREY_CAT = cat(GREY);
+export const BLACK_CAT = cat(BLACK);
 
 /** The one that lives in the cup: nobody sees the rest of it. */
 export const CREAM_HEAD: PropModel = head(CREAM);
 export const CREAM_PAWS: PropModel = [-2.6, 2.6].flatMap((x): PropBox[] => [
-  { at: [x, -1.6, 0], size: [2.2, 2.6, 1.6], colors: [CREAM.light] },
+  { at: [x, -2.4, 0], size: [2.8, 3.4, 2], colors: [CREAM.coat] },
+  // Its toes, darker than the cup
+  ...[-0.9, 0, 0.9].map((toe): PropBox => ({
+    at: [x + toe, -2.5, 0.9],
+    size: [0.6, 1.4, 0.6],
+    colors: [0xb9803f],
+  })),
 ]);
 
 const TRAY_SIZE = 15;

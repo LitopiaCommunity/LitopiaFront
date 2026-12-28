@@ -7,8 +7,11 @@ import type {
   Burst,
   ParticleKind,
 } from '../../../../characters/animation/particles';
-import { type DrawnPose, mix } from '../../../../characters/animation/pose';
-import type { PropModel } from '../../../../characters/animation/prop-model';
+import {
+  type DrawnPose,
+  mix,
+  type Pose,
+} from '../../../../characters/animation/pose';
 import type {
   CharacterStory,
   PropHolder,
@@ -17,7 +20,6 @@ import type {
 } from '../../../../characters/animation/story';
 import { turned } from '../../../../characters/animation/toolbox/gestures';
 import {
-  arc,
   pulse,
   sizeBetween,
 } from '../../../../characters/animation/toolbox/timing';
@@ -31,6 +33,7 @@ import {
 } from './gingersong-places';
 import {
   BLACK_CAT,
+  type Cat,
   CREAM_HEAD,
   CREAM_PAWS,
   CUP,
@@ -97,11 +100,14 @@ const GREY_LEAPS = 0.66;
 const GREY_LANDS = 0.95;
 const BLACK_FALLS = 1.3;
 const BLACK_LANDS = 1.5;
-const SERVES = 2.52;
-const CREAM_WAKES = 2.7;
-const PURRING = 3.05;
+const SERVES = 2.4;
+const CREAM_WAKES = 2.57;
+const PURRING = 2.88;
 const LEAVES = 3.5;
-const GONE = 3.72;
+const TRAY_GONE = 3.76;
+const CATS_GONE = 3.86;
+/** A cat gathers itself before it jumps. */
+const GATHERING = 0.1;
 const SECONDS = 4;
 
 /** Her right arm out, the tray on her fist; the other hand on her hip. */
@@ -241,7 +247,7 @@ function trayAt(seconds: number): PropPlace {
     y,
     z,
     spin: tipping(seconds),
-    size: sizeBetween(seconds, -0.08, GONE),
+    size: sizeBetween(seconds, 0.03, TRAY_GONE),
   };
 }
 
@@ -276,7 +282,7 @@ function outOfCup(seconds: number): number {
 function purr(seconds: number): number {
   return (
     progress(seconds, PURRING, PURRING + 0.1) -
-    progress(seconds, LEAVES - 0.08, LEAVES)
+    progress(seconds, LEAVES - 0.05, LEAVES)
   );
 }
 
@@ -297,6 +303,8 @@ interface Seat {
   spot: Spot;
   /** The same place, on the stage. */
   onStage: (seconds: number) => Spot;
+  /** How far it leans to the side with her. */
+  tilt: (pose: Pose) => number;
 }
 
 const SHOULDER_SPOT: Spot = [8.8, 12.2, -0.8];
@@ -304,6 +312,7 @@ const SHOULDER: Seat = {
   holder: 'chest',
   spot: SHOULDER_SPOT,
   onStage: (seconds) => fromChest(poseAt(FRAMES, seconds), SHOULDER_SPOT),
+  tilt: ({ lean }) => lean,
 };
 /** Above her hair. */
 const HEAD_TOP = 8.5;
@@ -311,12 +320,8 @@ const HEAD: Seat = {
   holder: 'head',
   spot: [0, HEAD_TOP - 8, -0.4],
   onStage: (seconds) => fromHead(poseAt(FRAMES, seconds), [0, HEAD_TOP, -0.4]),
+  tilt: ({ lean, head }) => lean + head[2],
 };
-
-interface Cat {
-  body: PropModel;
-  tail: PropModel;
-}
 
 interface Visit {
   seat: Seat;
@@ -328,38 +333,65 @@ interface Visit {
   leaves: number;
   lands: number;
   /** Above the straight line. */
-  height: number;
-  /** Which way it looks while it jumps. */
+  height: { coming: number; leaving: number };
+  /** Which way it looks while it comes, and its nose: down when positive. */
   turn: number;
+  nose: readonly [from: number, to: number];
 }
 
 /** It jumps onto her, sits there as if nothing were the matter, then jumps down behind her. */
-function visiting({ body, tail }: Cat, visit: Visit): PropTrack[] {
-  const { seat, size, from, to, shown, leaves, lands, height, turn } = visit;
-  const isSitting = (seconds: number) => seconds >= lands && seconds < LEAVES;
+function visiting(cat: Cat, visit: Visit): PropTrack[] {
+  const { seat, from, to, shown, leaves, lands, height, turn, nose } = visit;
+  const facing = (seconds: number) => poseAt(FRAMES, seconds).turn - WHOLE_TURN;
 
-  const flying = (seconds: number): PropPlace | null => {
-    if (seconds < shown || isSitting(seconds)) {
+  const waiting = (seconds: number): PropPlace | null => {
+    if (seconds < shown || seconds >= leaves) {
       return null;
     }
-    const isComing = seconds < lands;
-    const [start, end] = isComing ? [leaves, lands] : [LEAVES, GONE];
-    const part = progress(seconds, start, end, 'linear');
-    const her = seat.onStage(seconds);
-    const [a, b] = isComing ? [from, her] : [her, to];
-    const facing = poseAt(FRAMES, lands).turn - WHOLE_TURN;
+    const [x, y, z] = from;
+    const size = sizeBetween(seconds, shown - 0.06, SECONDS);
     return {
-      x: mix(a[0], b[0], part),
-      y: mix(a[1], b[1], part) + arc(seconds, start, end) * height,
-      z: mix(a[2], b[2], part),
-      turn: isComing ? mix(turn, facing, part ** 3) : 0,
-      roll: isComing && height > 0 ? mix(-0.6, 0.35, part) * arcOf(part) : 0,
-      size: size * sizeBetween(seconds, shown - 0.06, GONE),
+      x,
+      y,
+      z,
+      turn,
+      size: visit.size * size * gathered(seconds, leaves),
     };
   };
 
+  const coming = (seconds: number): PropPlace => {
+    const part = progress(seconds, leaves, lands, 'linear');
+    return {
+      ...jumping(from, seat.onStage(seconds), part, height.coming),
+      turn: mix(turn, facing(lands), part ** 3),
+      roll: mix(nose[0], nose[1], part),
+      size: visit.size,
+    };
+  };
+
+  const leaving = (seconds: number): PropPlace => {
+    const part = progress(seconds, LEAVES, CATS_GONE, 'linear');
+    const start = seat.onStage(LEAVES);
+    const turning = progress(part, 0, 0.3);
+    const away = Math.atan2(to[0] - start[0], to[2] - start[2]);
+    return {
+      ...jumping(start, to, part, height.leaving),
+      turn: mix(facing(LEAVES), away, turning),
+      roll: mix(-0.5, 0.9, part) * turning,
+      spin: seat.tilt(poseAt(FRAMES, LEAVES)) * (1 - turning),
+      size: visit.size * (1 - progress(part, 0.75, 1)),
+    };
+  };
+
+  const leaping = (seconds: number): PropPlace | null => {
+    if (seconds >= leaves && seconds < lands) {
+      return coming(seconds);
+    }
+    return seconds >= LEAVES && seconds < CATS_GONE ? leaving(seconds) : null;
+  };
+
   const sitting = (seconds: number): PropPlace | null => {
-    if (!isSitting(seconds)) {
+    if (seconds < lands || seconds >= LEAVES) {
       return null;
     }
     const [x, y, z] = seat.spot;
@@ -371,7 +403,10 @@ function visiting({ body, tail }: Cat, visit: Visit): PropTrack[] {
       y,
       z,
       spin: (late - lean) * 0.8 + Math.sin(seconds * 15) * 0.09 * purr(seconds),
-      size: size * (1 + pulse(seconds, lands + 0.06, 0.08) * 0.12),
+      size:
+        visit.size *
+        (1 + pulse(seconds, lands + 0.06, 0.08) * 0.12) *
+        gathered(seconds, LEAVES),
       shade: purr(seconds),
     };
   };
@@ -383,20 +418,32 @@ function visiting({ body, tail }: Cat, visit: Visit): PropTrack[] {
     });
   const { holder } = seat;
   return [
-    { model: body, placeAt: flying },
-    { model: tail, placeAt: (seconds) => wagging(flying(seconds), seconds) },
-    { model: body, on: holder, placeAt: sitting },
+    { model: cat.sitting, placeAt: waiting },
     {
-      model: tail,
+      model: cat.tail,
+      placeAt: (seconds) => wagging(waiting(seconds), seconds),
+    },
+    { model: cat.leaping, placeAt: leaping },
+    { model: cat.sitting, on: holder, placeAt: sitting },
+    {
+      model: cat.tail,
       on: holder,
       placeAt: (seconds) => wagging(sitting(seconds), seconds),
     },
   ];
 }
 
-/** 1 in the middle of a jump, 0 on the ground. */
-function arcOf(part: number): number {
-  return 4 * part * (1 - part);
+/** Smaller and smaller until it jumps. */
+function gathered(seconds: number, jumps: number): number {
+  return 1 - 0.14 * progress(seconds, jumps - GATHERING, jumps);
+}
+
+function jumping(a: Spot, b: Spot, part: number, height: number): PropPlace {
+  return {
+    x: mix(a[0], b[0], part),
+    y: mix(a[1], b[1], part) + 4 * part * (1 - part) * height,
+    z: mix(a[2], b[2], part),
+  };
 }
 
 function heartsAt(at: number, [x, y, z]: Spot): Burst {
@@ -454,7 +501,7 @@ export const STORY: CharacterStory = {
       {
         model: CREAM_PAWS,
         placeAt: (seconds) =>
-          on(cupAt(seconds), [0, CUP_HEIGHT, 4.6], {
+          on(cupAt(seconds), [0, CUP_HEIGHT, 5.3], {
             size:
               progress(seconds, CREAM_WAKES + 0.1, CREAM_WAKES + 0.2, 'snap') -
               progress(seconds, LEAVES, LEAVES + 0.08),
@@ -464,23 +511,25 @@ export const STORY: CharacterStory = {
         seat: SHOULDER,
         size: 0.9,
         from: [33, 0, 5],
-        to: [24, 0, -12],
+        to: [36, 0, -7],
         shown: 0.46,
         leaves: GREY_LEAPS,
         lands: GREY_LANDS,
-        height: 15,
-        turn: -1.1,
+        height: { coming: 15, leaving: 18 },
+        turn: -1.2,
+        nose: [-0.9, -0.1],
       }),
       ...visiting(BLACK_CAT, {
         seat: HEAD,
         size: 1.05,
         from: [2, 58, 0],
-        to: [-14, 0, -14],
+        to: [-24, 0, -14],
         shown: BLACK_FALLS,
         leaves: BLACK_FALLS,
         lands: BLACK_LANDS,
-        height: 0,
+        height: { coming: 0, leaving: 21 },
         turn: 0.4,
+        nose: [0.5, 0.1],
       }),
     ],
     bursts: [
@@ -489,7 +538,7 @@ export const STORY: CharacterStory = {
       heartsAt(BLACK_LANDS, HEAD.onStage(BLACK_LANDS)),
       {
         at: PURRING - 0.2,
-        until: 3.4,
+        until: 3.35,
         kind: PURRS,
         count: 26,
         from: [0, 24, -8],
