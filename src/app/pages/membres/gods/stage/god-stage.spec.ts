@@ -1,8 +1,10 @@
-import type { WebGLRenderer } from 'three';
+import { Group, Scene, type WebGLRenderer } from 'three';
+import { GOD_ACCOUNTS } from '../god-list';
 import { GodPlace, GodStage } from './god-stage';
 
 const FILES = { outfit: '/outfit.json', skin: '/skin.png', cape: '/cape.png' };
 const LOFFGUERRIER = 'c7387598366a4ad0b45a16ff8ad40fbd';
+const MR_SOLARIUS = GOD_ACCOUNTS.mrSolarius;
 const MUMIX = '99be58a87a22424dbd4e4cf691b8cc89';
 const IMAGE = 1 / 60;
 
@@ -179,6 +181,45 @@ describe('GodStage', () => {
     wait(8);
     expect(starts().length).toBeGreaterThan(1);
     expect(new Set(starts())).toEqual(new Set([0]));
+  });
+
+  it('passe le tour de ceux que cachent les barres du site', async () => {
+    const bars = { scrollPaddingTop: '124px' } as CSSStyleDeclaration;
+    vi.spyOn(window, 'getComputedStyle').mockReturnValue(bars);
+    await dressBoth();
+    stage.resize({ width: 600, height: 700 }, [
+      place(100),
+      place(300, { bottom: 500 }),
+    ]);
+    stage.playInTurn();
+    wait(8);
+    expect(new Set(starts())).toEqual(new Set([1]));
+  });
+
+  it('commence le tour par le premier de la rangée, et suit son ordre', async () => {
+    await dressBoth();
+    stage.playInTurn();
+    wait(14);
+    expect(starts().slice(0, 3)).toEqual([0, 1, 0]);
+  });
+
+  it('éloigne du bord celui qui joue, le temps de son histoire', async () => {
+    await stage.add(0, MR_SOLARIUS, FILES);
+    stage.resize({ width: 600, height: 300 }, [place(50)]);
+    stage.start();
+    wait(0.5);
+    const x = () => {
+      const [scene] = renderer.render.mock.lastCall as [Scene];
+      return scene.children.find((child) => child instanceof Group)!.position.x;
+    };
+    const home = x();
+    stage.choose(0);
+    wait(1.5);
+    // His machine is on his left, up to 19 pixels of a skin from his feet
+    expect(x()).toBeGreaterThan(19);
+    stage.choose(null);
+    wait(4);
+    expect(x()).toBeCloseTo(home, 1);
   });
 
   it('mesure les dieux sur une vraie image, pas sur un socle', async () => {

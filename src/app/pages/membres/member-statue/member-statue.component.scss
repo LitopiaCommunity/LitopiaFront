@@ -56,6 +56,8 @@ p {
 
 h3 {
   font-size: 0.95rem;
+  // Not that of the letters: the roles are aligned, even under a name written smaller
+  line-height: 1.3rem;
   font-weight: 600;
   letter-spacing: -0.02em;
 
@@ -102,6 +104,7 @@ a {
 
   h3 {
     font-size: 0.78rem;
+    line-height: 1.05rem;
 
     &.long:not(.very-long) {
       font-size: 0.72rem;

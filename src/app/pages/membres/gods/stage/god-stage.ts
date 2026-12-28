@@ -73,6 +73,8 @@ export class GodStage {
   private readonly actors = new Map<number, GodActor>();
   private places: readonly GodPlace[] = [];
   private scale = 1;
+  /** Of the canvas, in pixels of a skin. */
+  private width = 0;
 
   private seconds = 0;
   private lastImage: number | null = null;
@@ -124,10 +126,11 @@ export class GodStage {
       ({ hasPicture }) => hasPicture,
     ) ?? { height: PICTURE_HEIGHT };
     this.scale = pictureHeight / PICTURE_HEIGHT;
+    this.width = width / this.scale;
     this.renderer.setPixelRatio(ratio);
     this.renderer.setSize(width, height);
     this.particles.resize(width * ratio, height * ratio, this.scale * ratio);
-    this.look(width / this.scale, height / this.scale);
+    this.look(this.width, height / this.scale);
     for (const [rank, actor] of this.actors) {
       this.place(rank, actor);
     }
@@ -159,9 +162,9 @@ export class GodStage {
     }
   }
 
-  /** Each one in turn, for the screens without a mouse. The last one first: he is next to the button. */
+  /** Each one in turn, for the screens without a mouse: in the order of the row. */
   playInTurn() {
-    this.tour = { next: this.places.length - 1, at: this.seconds + 0.8 };
+    this.tour = { next: 0, at: this.seconds + 0.8 };
   }
 
   /** In the canvas; null: it left the window. */
@@ -259,10 +262,10 @@ export class GodStage {
   private continueTour(next: number) {
     const count = this.places.length;
     for (let step = 0; step < count; step++) {
-      const rank = (next - step + count) % count;
+      const rank = (next + step) % count;
       const actor = this.actors.get(rank);
       if (actor && this.isInWindow(rank)) {
-        this.tour = { next: (rank - 1 + count) % count, at: Infinity };
+        this.tour = { next: (rank + 1) % count, at: Infinity };
         this.play(rank, actor);
         return;
       }
@@ -273,7 +276,7 @@ export class GodStage {
   private isInWindow(rank: number): boolean {
     const { bottom, height } = this.places[rank];
     const feet = this.canvas.getBoundingClientRect().top + bottom;
-    return feet - height >= 0 && feet <= window.innerHeight;
+    return feet - height >= hiddenByBars() && feet <= window.innerHeight;
   }
 
   /** One story at a time. */
@@ -325,11 +328,12 @@ export class GodStage {
     if (place) {
       const feet = place.bottom - PICTURE_FEET * this.scale;
       const depth = depthOf(actor);
-      actor.root.position.set(
+      actor.standAt(
         place.x / this.scale,
         // Seen from above, what is closer is also lower: he stays on his pedestal
         (depth * Math.sin(DIVE) - feet / this.scale) / Math.cos(DIVE),
         depth,
+        this.width,
       );
     }
   }
@@ -356,6 +360,12 @@ export class GodStage {
     sun.position.set(-0.127, 0.4, 0.3465);
     this.scene.add(sun, new AmbientLight(0xffffff, 0.6 * Math.PI));
   }
+}
+
+/** What the bars of the site cover at the top of the window: it is where a scroll stops (styles.scss). */
+function hiddenByBars(): number {
+  const { scrollPaddingTop } = getComputedStyle(document.documentElement);
+  return parseInt(scrollPaddingTop) || 0;
 }
 
 function angles(right: number, down: number): Gaze {
