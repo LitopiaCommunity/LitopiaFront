@@ -114,6 +114,7 @@ const BLACK_LANDS = 2.28;
 const SQUASHED = BLACK_LANDS + 0.07;
 const TIPPED_RIGHT = 2.56;
 const TIPPED_LEFT = 2.82;
+const BACK_ON_BOTH_FEET = 3.03;
 const STEADY = 3.22;
 const RELIEVED = 3.36;
 const SERVED = 3.6;
@@ -255,6 +256,21 @@ const STILL: DrawnPose = {
   head: [-0.05, 0.1, 0],
   bend: 0,
 };
+/** Both feet at last, and the last bit of the swing goes through her chest. */
+const CAUGHT: DrawnPose = {
+  ...STILL,
+  lean: 0.09,
+  bend: 0.12,
+  leftArm: [-0.15, 1],
+  head: [0.08, 0.1, -0.1],
+};
+/** She had been holding her breath. */
+const BREATHING_IN: DrawnPose = {
+  ...STILL,
+  bend: -0.1,
+  leftArm: [0.1, 0.4],
+  head: [-0.18, 0.05, 0],
+};
 /** Nothing has fallen: she breathes out. */
 const PHEW: DrawnPose = {
   ...STILL,
@@ -333,14 +349,40 @@ const AFTER_THE_TURN: readonly Keyframe[] = [
   { at: TIPPED_RIGHT, pose: WOBBLE_RIGHT, ease: 'snap' },
   { at: TIPPED_RIGHT + 0.1, pose: HOP, ease: 'drop' },
   { at: TIPPED_LEFT, pose: WOBBLE_LEFT, ease: 'snap' },
+  // Off the ground first, then across
   {
-    at: 3.02,
-    pose: { ...STILL, lean: 0.1, x: 1, leftArm: [-0.1, 0.9] },
+    at: TIPPED_LEFT + 0.05,
+    pose: { ...WOBBLE_LEFT, y: 1.4, lean: -0.2 },
+    ease: 'drop',
   },
-  { at: STEADY, pose: STILL, ease: 'snap' },
+  {
+    at: TIPPED_LEFT + 0.12,
+    pose: {
+      ...HOP,
+      x: -0.3,
+      y: 1.8,
+      lean: 0,
+      rightLeg: [-0.25, -0.1],
+      leftLeg: [-0.25, 0.1],
+    },
+    ease: 'linear',
+  },
+  { at: BACK_ON_BOTH_FEET, pose: CAUGHT, ease: 'linear' },
+  { at: STEADY, pose: STILL },
+  { at: STEADY + 0.06, pose: BREATHING_IN },
   { at: RELIEVED, pose: PHEW },
   { at: RELIEVED + 0.07, pose: { ...PHEW, bend: 0.02 } },
-  { at: SERVED, pose: SERVING, ease: 'snap' },
+  { at: RELIEVED + 0.09, pose: { ...PHEW, bend: 0, y: 0.6 }, ease: 'drop' },
+  {
+    at: SERVED - 0.1,
+    pose: { ...SERVING, y: 1.2, bend: 0.08, leftArm: [-0.5, 1.1] },
+  },
+  {
+    at: SERVED - 0.04,
+    pose: { ...SERVING, bend: 0.32, head: [-0.24, 0.05, 0] },
+    ease: 'drop',
+  },
+  { at: SERVED, pose: SERVING },
   { at: NOTICED, pose: LOOKING_IN },
   { at: PUZZLED, pose: DID_YOU_SEE },
   { at: CREAM_WAKES - 0.01, pose: PEERING },
@@ -690,9 +732,9 @@ const TIMING: StoryTiming = {
     { name: 'squashed', until: SQUASHED, lasts: 0.1, hold: 0.35 },
     { name: 'tips-over', until: TIPPED_RIGHT, lasts: 0.3, hold: 0.12 },
     { name: 'tips-back', until: TIPPED_LEFT, lasts: 0.36, hold: 0.12 },
-    { name: 'steadies', until: STEADY, lasts: 0.4 },
-    { name: 'phew', until: RELIEVED, lasts: 0.3, hold: 0.25 },
-    { name: 'serves', until: SERVED, lasts: 0.28, hold: 0.12 },
+    { name: 'steadies', until: STEADY, lasts: 0.34 },
+    { name: 'phew', until: RELIEVED, lasts: 0.36, hold: 0.25 },
+    { name: 'serves', until: SERVED, lasts: 0.24, hold: 0.12 },
     { name: 'something-stirs', until: NOTICED, lasts: 0.26, hold: 0.28 },
     { name: 'did-you-see', until: PUZZLED, lasts: 0.28, hold: 0.3 },
     { name: 'peers', until: CREAM_WAKES, lasts: 0.44, hold: 0.4 },
