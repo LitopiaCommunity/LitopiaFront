@@ -1,0 +1,103 @@
+import {
+  Component,
+  computed,
+  ElementRef,
+  input,
+  output,
+  viewChild,
+} from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { AtlasPlace, Route, WorldMap } from '../../../apis/archive-api';
+import { ArchiveImageComponent } from '../../../archive/components/archive-image/archive-image.component';
+import { fichePath } from '../../../archive/fiche-path';
+import {
+  capitalized,
+  counted,
+  enumerate,
+  plainText,
+  typeset,
+} from '../../../archive/french-text';
+import { DIMENSIONS, placeType, ROUTE_KINDS } from '../../../archive/labels';
+import { PlaceIconComponent } from '../place-icon/place-icon.component';
+
+/** What the visitor has chosen on the map or in the list: a place, or else a route. */
+@Component({
+  selector: 'app-place-sheet',
+  imports: [ArchiveImageComponent, PlaceIconComponent, RouterLink],
+  templateUrl: './place-sheet.component.html',
+  styleUrl: './place-sheet.component.scss',
+})
+export class PlaceSheetComponent {
+  readonly place = input<AtlasPlace | null>(null);
+  readonly route = input<Route | null>(null);
+  /** All those of the world. */
+  readonly places = input.required<readonly AtlasPlace[]>();
+  /** The map of the world; null if it is lost. */
+  readonly map = input.required<WorldMap | null>();
+
+  /** The id of another place. */
+  readonly chosen = output<string>();
+  readonly closed = output<void>();
+
+  private readonly heading = viewChild<ElementRef<HTMLElement>>('heading');
+
+  readonly title = computed(
+    () => this.place()?.name ?? this.route()?.name ?? '',
+  );
+  readonly parent = computed(() => {
+    const id = this.place()?.parent;
+    return this.places().find((place) => place.id === id) ?? null;
+  });
+  readonly children = computed(() => {
+    const id = this.place()?.id;
+    return this.places().filter(({ parent }) => parent && parent === id);
+  });
+  readonly served = computed(() => {
+    const ids = this.route()?.places ?? [];
+    return ids.flatMap(
+      (id) => this.places().find((place) => place.id === id) ?? [],
+    );
+  });
+  /** « Overworld · x −4 525, z −915 » */
+  readonly where = computed(() => {
+    const coord = this.place()?.coord;
+    return coord
+      ? `${DIMENSIONS[coord.dimension]} · x ${coord.x}, z ${coord.z}`
+      : null;
+  });
+  /** Why the map does not show it. */
+  readonly missing = computed(() => {
+    const place = this.place();
+    const map = this.map();
+    if (!place || !map) {
+      return null;
+    }
+    if (!place.coord) {
+      return 'Personne ne sait plus où il se trouvait.';
+    }
+    // Only the spawn was built before the season
+    return map.terrainOnly && place.type !== 'spawn'
+      ? 'La carte date d’avant sa construction.'
+      : null;
+  });
+
+  protected readonly fichePath = fichePath;
+  protected readonly counted = counted;
+  protected readonly plainText = plainText;
+  protected readonly typeset = typeset;
+
+  /** For someone who has just chosen from the list. */
+  focus() {
+    this.heading()?.nativeElement.focus({ preventScroll: true });
+  }
+
+  protected typeOf({ type }: AtlasPlace): string {
+    return placeType(type).label;
+  }
+
+  protected kindsOf({ kinds }: Route): string {
+    return capitalized(
+      enumerate(kinds.map((kind) => ROUTE_KINDS[kind].toLowerCase())),
+    );
+  }
+}

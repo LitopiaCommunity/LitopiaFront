@@ -1,17 +1,154 @@
 @if (fiche(); as fiche) {
-  <app-fiche-layout
-    [title]="fiche.title"
-    kicker="Atlas"
-    tone="place"
-    [trail]="fiche.trail"
-    [lead]="fiche.lead"
-    [season]="fiche.season"
+  <div
+    class="stage"
+    [class.closed]="!isPanelOpen()"
+    [style.--hidden-left.px]="hidden().left"
+    [style.--hidden-right.px]="hidden().right"
+    [style.--hidden-bottom.px]="hidden().bottom"
   >
-    <p>
-      <a [routerLink]="fiche.placesPath">{{ fiche.placesTitle }}</a>
-    </p>
-    <p><a [routerLink]="circlesPath">Les lieux de toutes les saisons</a></p>
-  </app-fiche-layout>
+    @if (fiche.world.image?.thumb; as thumb) {
+      <!-- Under the map, and in its place when there is none -->
+      <img class="backdrop" [src]="archiveFile(thumb)" alt="" />
+    }
+
+    <div class="side">
+      <header>
+        <app-badge tone="place">Atlas</app-badge>
+        <h1>{{ typeset(fiche.title) }}</h1>
+        <p>{{ typeset(fiche.lead) }}</p>
+      </header>
+      @if (whole(); as whole) {
+        <button
+          type="button"
+          class="fold"
+          aria-controls="atlas-panel"
+          [attr.aria-expanded]="isPanelOpen()"
+          (click)="isPanelOpen.set(!isPanelOpen())"
+        >
+          {{ isPanelOpen() ? "Replier la liste" : listLabel() }}
+        </button>
+        <div id="atlas-panel" class="panel" [hidden]="!isPanelOpen()">
+          <app-atlas-panel
+            [places]="whole.places"
+            [dimensions]="dimensions()"
+            [current]="dimension()"
+            [types]="types()"
+            [routeLayers]="routeLayers()"
+            [hiddenTypes]="hiddenTypes()"
+            [hiddenRoutes]="hiddenRoutes()"
+            [chosenPlace]="place()?.id ?? null"
+            (dimensionChosen)="chooseDimension($event)"
+            (typeToggled)="toggle(hiddenTypes, $event)"
+            (routesToggled)="toggle(hiddenRoutes, $event)"
+            (placeChosen)="choosePlace($event)"
+          />
+        </div>
+      } @else if (isWholeMissing()) {
+        <p class="panel">La liste des lieux n’a pas répondu.</p>
+      }
+    </div>
+
+    <div class="map" #mapFrame>
+      @if (fiche.world.map; as map) {
+        @if (whole(); as whole) {
+          @if (dimension(); as dimension) {
+            <app-atlas-map
+              [world]="map"
+              [dimension]="dimension"
+              [places]="whole.places"
+              [pins]="pins()"
+              [routes]="routes()"
+              [place]="place()"
+              [route]="route()"
+              [roof]="roof()"
+              [hidden]="hidden()"
+              (placeChosen)="choosePlace($event)"
+              (routeChosen)="chooseRoute($event)"
+              (roofChosen)="chooseRoof($event)"
+              (overviewChosen)="close()"
+              (dimensionsKnown)="mapDimensions.set($event)"
+            />
+          }
+        }
+      } @else {
+        <div class="lost">
+          <div>
+            @if (fiche.isBeingPlayed) {
+              <p>La saison est en cours : ses joueurs sont sur la carte.</p>
+              <a [href]="liveMapUrl">Ouvrir la carte en direct ↗</a>
+            } @else {
+              <p class="sign">Carte perdue</p>
+              <p>
+                Personne n’a gardé ce monde. Ses lieux se visitent en cercles.
+              </p>
+              <a
+                [routerLink]="circlesPath"
+                [queryParams]="{ dans: fiche.world.id }"
+                >Voir les cercles</a
+              >
+            }
+          </div>
+        </div>
+      }
+    </div>
+
+    @if (place() || route()) {
+      <app-place-sheet
+        class="sheet"
+        [place]="place()"
+        [route]="route()"
+        [places]="whole()?.places ?? []"
+        [map]="fiche.world.map"
+        (chosen)="choosePlace($event)"
+        (closed)="close()"
+      />
+    }
+
+    @if (slots().length > 0) {
+      <app-world-bar
+        class="worlds"
+        [slots]="slots()"
+        [current]="fiche.world.id"
+      />
+    }
+  </div>
+
+  <div class="about">
+    @if (fiche.landmarks.length > 0) {
+      <app-fiche-section
+        plain
+        anchor="hauts-lieux"
+        [title]="fiche.landmarksTitle"
+      >
+        <ul class="cards">
+          @for (place of fiche.landmarks; track place.slug) {
+            <li appReveal [revealOrder]="$index % 4">
+              <app-picture-card
+                [fiche]="place"
+                [thumb]="place.thumb"
+                [detail]="place.detail"
+              />
+            </li>
+          }
+        </ul>
+      </app-fiche-section>
+    }
+    <app-fiche-section plain anchor="suite" title="Pour continuer" class="ways">
+      <ul>
+        <li>
+          <a [routerLink]="fiche.placesPath">{{ fiche.placesTitle }}</a>
+        </li>
+        @if (fiche.seasonPath; as path) {
+          <li>
+            <a [routerLink]="path">{{ fiche.seasonTitle }}</a>
+          </li>
+        }
+        <li><a [routerLink]="circlesPath">Tous les lieux en cercles</a></li>
+        <li><a routerLink="/archives">Télécharger les mondes</a></li>
+      </ul>
+    </app-fiche-section>
+  </div>
+  <app-footer />
 } @else {
   <app-fiche-fallback [status]="page().status" />
 }

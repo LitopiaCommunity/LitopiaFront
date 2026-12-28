@@ -1,0 +1,169 @@
+@use "src/app/archive/surfaces" as surfaces;
+
+:host {
+  display: block;
+  position: relative;
+  isolation: isolate;
+}
+
+.stage {
+  position: absolute;
+  inset: 0;
+  // The pins stay under the buttons
+  isolation: isolate;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 1s ease;
+
+  :host(.live) & {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+
+.message {
+  @include surfaces.on-picture;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  position: absolute;
+  inset: 0 var(--hidden-right, 0px) var(--hidden-bottom, 0px)
+    var(--hidden-left, 0px);
+  padding: 1rem;
+  text-align: center;
+
+  p {
+    max-width: 30rem;
+    margin: 0;
+    padding: 0.75rem 1.25rem;
+    border-radius: 4px;
+    background-color: surfaces.veil(80%);
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+
+  button,
+  a {
+    @include surfaces.pill-button;
+
+    background-color: surfaces.veil(80%);
+
+    &:hover {
+      background-color: surfaces.veil(100%);
+    }
+
+    &:focus-visible {
+      outline: 3px solid var(--litopia-primary);
+      outline-offset: 2px;
+    }
+  }
+
+  .open {
+    min-height: 56px;
+    border: 3px solid #181e24;
+    border-radius: 4px;
+    background-color: var(--litopia-primary);
+    box-shadow:
+      inset 0 -5px 0 rgb(0 0 0 / 25%),
+      inset 0 3px 0 rgb(255 255 255 / 45%);
+    color: #181e24;
+    font-size: 1.1rem;
+    font-weight: 600;
+
+    &:hover {
+      background-color: var(--litopia-primary);
+      filter: brightness(1.1);
+    }
+  }
+}
+
+.loading {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+// Three blocks that are put down one after the other
+.blocks {
+  display: inline-flex;
+  gap: 3px;
+
+  i {
+    width: 10px;
+    height: 10px;
+    background-color: var(--season-color, var(--litopia-primary));
+    animation: put-down 1.2s var(--motion-ease) infinite;
+
+    &:nth-child(2) {
+      animation-delay: 150ms;
+    }
+
+    &:nth-child(3) {
+      animation-delay: 300ms;
+    }
+  }
+}
+
+@keyframes put-down {
+  0%,
+  60%,
+  100% {
+    transform: none;
+  }
+
+  30% {
+    transform: translateY(-9px);
+  }
+}
+
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  position: absolute;
+  top: 0.75rem;
+  right: calc(0.75rem + var(--hidden-right, 0px));
+  left: calc(0.75rem + var(--hidden-left, 0px));
+  pointer-events: none;
+
+  // The finished one is lost
+  p {
+    @include surfaces.on-picture;
+
+    margin: 0;
+    padding: 0 1rem;
+    border-left: 4px solid var(--litopia-gold);
+    background-color: surfaces.veil(85%);
+    font-size: 0.9rem;
+    line-height: 44px;
+  }
+
+  button {
+    @include surfaces.pill-button;
+
+    padding: 0 1.1rem;
+    border-color: var(--litopia-divider);
+    background-color: var(--litopia-card);
+    box-shadow: 0 2px 10px rgb(0 0 0 / 30%);
+    font-size: 0.9rem;
+    pointer-events: auto;
+
+    &:hover {
+      background-color: var(--litopia-card-soft);
+    }
+
+    &[aria-pressed="true"] {
+      border-color: var(--litopia-primary);
+      box-shadow: inset 0 0 0 1px var(--litopia-primary);
+    }
+
+    &:focus-visible {
+      outline: 3px solid var(--litopia-primary);
+      outline-offset: 2px;
+    }
+  }
+}

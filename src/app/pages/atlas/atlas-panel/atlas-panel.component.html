@@ -1,0 +1,110 @@
+@if (dimensions().length > 1) {
+  <div class="dimensions" role="group" aria-label="Dimension">
+    @for (dimension of dimensions(); track dimension) {
+      <button
+        type="button"
+        [class]="dimension"
+        [attr.aria-pressed]="dimension === current()"
+        (click)="dimensionChosen.emit(dimension)"
+      >
+        {{ names[dimension] }}
+      </button>
+    }
+  </div>
+}
+
+@if (types().length + routeLayers().length > 1) {
+  <div class="layers" role="group" aria-label="Calques de la carte">
+    @for (layer of types(); track layer.type) {
+      <button
+        type="button"
+        [title]="layer.label"
+        [attr.aria-pressed]="!hiddenTypes().has(layer.type)"
+        (click)="typeToggled.emit(layer.type)"
+      >
+        <app-place-icon [type]="layer.type" />
+        <span class="name">{{ layer.label }}</span>
+        <span class="count">{{ layer.count }}</span>
+      </button>
+    }
+    @for (layer of routeLayers(); track layer.id) {
+      <button
+        type="button"
+        [title]="typeset(layer.label)"
+        [attr.aria-pressed]="!hiddenRoutes().has(layer.id)"
+        (click)="routesToggled.emit(layer.id)"
+      >
+        <span class="line" [style.background-color]="layer.color"></span>
+        <span class="name">{{ typeset(layer.label) }}</span>
+        <span class="count">{{ layer.routes.length }}</span>
+      </button>
+    }
+  </div>
+}
+
+<input
+  type="search"
+  placeholder="Chercher un lieu"
+  aria-label="Chercher un lieu de ce monde"
+  autocomplete="off"
+  [value]="search()"
+  (input)="search.set(field.value)"
+  #field
+/>
+
+<ng-template #line let-row>
+  <button
+    type="button"
+    class="row"
+    [class.inside]="row.depth > 0"
+    [style.--depth]="row.depth"
+    [attr.aria-current]="row.place.id === chosenPlace() ? 'true' : null"
+    (click)="placeChosen.emit(row.place.id)"
+  >
+    <app-place-icon [type]="row.place.type" />
+    <span>
+      {{ typeset(row.place.name) }}
+      @if (row.detail) {
+        <small>{{ row.detail }}</small>
+      }
+    </span>
+  </button>
+</ng-template>
+
+@if (found(); as found) {
+  <p class="found" role="status">
+    {{
+      found.length === 0
+        ? "Aucun lieu de ce nom"
+        : counted(found.length, "lieu", "lieux")
+    }}
+  </p>
+  <ul>
+    @for (row of found; track row.place.id) {
+      <li>
+        <ng-container
+          [ngTemplateOutlet]="line"
+          [ngTemplateOutletContext]="{ $implicit: row }"
+        />
+      </li>
+    }
+  </ul>
+} @else {
+  @for (part of parts(); track part.title) {
+    <details [open]="part.isOpen">
+      <summary>
+        {{ part.title }} <span class="count">{{ part.count }}</span>
+      </summary>
+      <ul>
+        @for (row of part.rows; track row.place.id) {
+          <li>
+            <ng-container
+              [ngTemplateOutlet]="line"
+              [ngTemplateOutletContext]="{ $implicit: row }"
+            />
+          </li>
+        }
+      </ul>
+    </details>
+  }
+}

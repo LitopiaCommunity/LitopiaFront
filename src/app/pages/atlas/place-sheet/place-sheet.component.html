@@ -1,0 +1,78 @@
+<aside [attr.aria-label]="typeset(title())">
+  <button type="button" class="close" (click)="closed.emit()">
+    <span aria-hidden="true">✕</span>
+    <span class="hidden-text">Fermer</span>
+  </button>
+  @if (place(); as place) {
+    @if (place.thumb) {
+      <app-archive-image [path]="place.thumb" [width]="16" [height]="9" />
+    }
+    <div class="text">
+      <p class="detail">
+        <app-place-icon [type]="place.type" />
+        {{ typeOf(place) }}
+        @if (place.eventCount > 0) {
+          · {{ counted(place.eventCount, "événement") }}
+        }
+      </p>
+      <h2 tabindex="-1" #heading>{{ typeset(place.name) }}</h2>
+      @if (parent(); as parent) {
+        <p>
+          Dans
+          <button type="button" class="place" (click)="chosen.emit(parent.id)">
+            {{ typeset(parent.name) }}
+          </button>
+        </p>
+      }
+      @if (where(); as text) {
+        <p class="where">{{ text }}</p>
+      }
+      @if (missing(); as text) {
+        <p class="where">{{ text }}</p>
+      }
+      <a class="fiche" [routerLink]="fichePath('place', place.id)">
+        Ouvrir sa fiche
+      </a>
+      @if (children().length > 0) {
+        <h3>{{ counted(children().length, "lieu", "lieux") }} à l’intérieur</h3>
+        <ul>
+          @for (child of children(); track child.id) {
+            <li>
+              <button type="button" class="row" (click)="chosen.emit(child.id)">
+                <app-place-icon [type]="child.type" />
+                {{ typeset(child.name) }}
+              </button>
+            </li>
+          }
+        </ul>
+      }
+    </div>
+  } @else if (route(); as route) {
+    <div class="text">
+      <p class="detail">{{ kindsOf(route) }}</p>
+      <h2 tabindex="-1" #heading>{{ typeset(route.name) }}</h2>
+      <p class="where">
+        {{ counted(route.length, "bloc") }}
+        @if (route.network; as network) {
+          · {{ typeset(network) }}
+        }
+      </p>
+      @if (route.description; as text) {
+        <p>{{ typeset(plainText(text)) }}</p>
+      }
+      @if (served().length > 0) {
+        <h3>Lieux desservis</h3>
+        <ul>
+          @for (place of served(); track place.id) {
+            <li>
+              <button type="button" class="row" (click)="chosen.emit(place.id)">
+                <app-place-icon [type]="place.type" />
+                {{ typeset(place.name) }}
+              </button>
+            </li>
+          }
+        </ul>
+      }
+    </div>
+  }
+</aside>

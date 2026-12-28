@@ -1,0 +1,239 @@
+@use "src/app/archive/surfaces" as surfaces;
+
+:host {
+  display: block;
+}
+
+button {
+  color: var(--litopia-text);
+  font: inherit;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid var(--litopia-text);
+    outline-offset: -1px;
+  }
+}
+
+.dimensions {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 0.75rem;
+
+  button {
+    --block: #7fb25a;
+
+    flex: 1;
+    min-height: 2.5rem;
+    padding: 0 0.25rem;
+    border: 2px solid var(--litopia-outline);
+    border-radius: 3px;
+    background-color: var(--litopia-card-soft);
+    font-size: 0.85rem;
+    font-weight: 500;
+
+    &:hover {
+      border-color: var(--block);
+    }
+
+    // The top of a block of this dimension
+    &[aria-pressed="true"] {
+      border-color: #181e24;
+      background-color: var(--block);
+      box-shadow:
+        inset 0 -4px 0 rgb(0 0 0 / 20%),
+        inset 0 3px 0 rgb(255 255 255 / 35%);
+      color: #181e24;
+      font-weight: 600;
+    }
+  }
+
+  .nether {
+    --block: #e08478;
+  }
+
+  .end {
+    --block: #dfe2a5;
+  }
+
+  .aether {
+    --block: #a9d5f2;
+  }
+}
+
+summary {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.5rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+
+  &::before {
+    content: "";
+    width: 0;
+    height: 0;
+    border: 5px solid transparent;
+    border-right-width: 0;
+    border-left: 7px solid currentcolor;
+    transition: transform var(--motion-fast);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--litopia-text);
+  }
+}
+
+details[open] > summary::before {
+  transform: rotate(90deg);
+}
+
+.count {
+  color: var(--litopia-text-soft);
+  font-size: 0.8rem;
+  font-weight: 400;
+}
+
+.layers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 0.75rem;
+
+  button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-height: 2rem;
+    padding: 0 0.5rem 0 0.25rem;
+    border: 1px solid var(--litopia-divider);
+    border-radius: 3px;
+    background-color: var(--litopia-card-soft);
+    font-size: 0.8rem;
+
+    &:hover {
+      border-color: var(--litopia-outline);
+    }
+
+    &[aria-pressed="false"] {
+      background: none;
+      color: var(--litopia-text-soft);
+      text-decoration: line-through;
+
+      app-place-icon,
+      .line {
+        filter: grayscale(1);
+        opacity: 0.5;
+      }
+    }
+  }
+}
+
+// In a bubble, where a mouse can show it: the icons are those of the list below
+@media (hover: hover) and (min-width: 751px) {
+  .layers .name {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
+.line {
+  width: 1.25rem;
+  height: 6px;
+  margin-left: 0.25rem;
+  border: 1px solid #181e24;
+}
+
+input {
+  @include surfaces.search-field;
+
+  width: 100%;
+  border-radius: 4px;
+}
+
+.found {
+  margin: 0.75rem 0 0.25rem;
+  color: var(--litopia-text-soft);
+  font-size: 0.85rem;
+}
+
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+li {
+  // Hundreds of lines: only those in sight are drawn
+  content-visibility: auto;
+  contain-intrinsic-size: auto 2.25rem;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 2.25rem;
+  padding: 0.2rem 0.4rem 0.2rem calc(0.4rem + var(--depth, 0) * 1.1rem);
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  font-size: 0.9rem;
+  line-height: 1.3;
+  text-align: left;
+
+  > span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  &:hover {
+    background-color: var(--litopia-step-10);
+  }
+
+  &[aria-current] {
+    background-color: color-mix(
+      in srgb,
+      var(--season-color, var(--litopia-primary)) 35%,
+      transparent
+    );
+    font-weight: 600;
+  }
+
+  // The line that hangs from the place that holds it
+  &.inside::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: calc(var(--depth) * 1.1rem);
+    width: 2px;
+    background-color: var(--litopia-divider);
+  }
+}
+
+small {
+  display: block;
+  color: var(--litopia-text-soft);
+  font-size: 0.8rem;
+}
+
+@media screen and (max-width: 750px) {
+  .row,
+  .dimensions button,
+  .layers button,
+  summary {
+    min-height: 44px;
+  }
+
+  li {
+    contain-intrinsic-size: auto 44px;
+  }
+}
