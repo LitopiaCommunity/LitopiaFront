@@ -3,18 +3,12 @@
 // The frame that Material puts around this component, only while it is open. It stays at the same
 // height of the window, whatever the number of results.
 ::ng-deep .search-panel.cdk-overlay-pane {
-  --mat-dialog-container-shape: #{surfaces.$radius};
-
   align-self: flex-start;
   margin-top: 12dvh;
-  border-radius: surfaces.$radius;
   box-shadow: surfaces.$floating-shadow;
 
   @media screen and (max-width: 750px) {
-    --mat-dialog-container-shape: 0;
-
     margin-top: 0;
-    border-radius: 0;
   }
 }
 
@@ -71,7 +65,6 @@ input {
   height: 44px;
   padding: 0;
   border: 0;
-  border-radius: 50%;
   background: transparent;
   color: inherit;
   cursor: pointer;
@@ -116,8 +109,7 @@ input {
   padding: 6px 0.5rem;
   // Under the heading that stays at the top, when the arrows go up
   scroll-margin-top: 3rem;
-  border: 1px solid transparent;
-  border-radius: surfaces.$radius;
+  border: 0;
   background: transparent;
   color: inherit;
   font: inherit;
@@ -128,8 +120,10 @@ input {
   transition: none;
 
   &[aria-selected="true"] {
-    border-color: var(--litopia-primary);
     background-color: var(--litopia-card-soft);
+    box-shadow:
+      var(--pixel-raised),
+      inset 0 0 0 4px var(--litopia-primary);
   }
 }
 
@@ -185,7 +179,6 @@ kbd {
   margin-inline: 0.5rem 0.15rem;
   padding: 0 0.3rem;
   border: 1px solid var(--litopia-outline);
-  border-radius: 5px;
   font: inherit;
   font-size: 0.75rem;
   text-align: center;
