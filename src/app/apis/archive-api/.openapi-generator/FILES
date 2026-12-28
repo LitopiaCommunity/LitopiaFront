@@ -42,6 +42,9 @@ model/factionSeason.ts
 model/factionsPage.ts
 model/ficheRef.ts
 model/ficheType.ts
+model/galleryImage.ts
+model/galleryPage.ts
+model/gallerySeason.ts
 model/group.ts
 model/groupCard.ts
 model/groupCards.ts
@@ -62,6 +65,7 @@ model/mediaKind.ts
 model/mediaTag.ts
 model/models.ts
 model/netherRoof.ts
+model/networkPage.ts
 model/place.ts
 model/placeAlignment.ts
 model/placeCoordinates.ts
@@ -88,6 +92,8 @@ model/playerMembership.ts
 model/playerPage.ts
 model/playerStats.ts
 model/playerStatsLink.ts
+model/playerTie.ts
+model/playerTieNote.ts
 model/route.ts
 model/routeCard.ts
 model/routeKind.ts
@@ -95,14 +101,19 @@ model/routeSegment.ts
 model/routeSegmentKind.ts
 model/searchEntry.ts
 model/season.ts
+model/seasonGallery.ts
 model/seasonId.ts
 model/seasonMap.ts
 model/seasonObservedDates.ts
 model/seasonPage.ts
 model/seasonStartPrecision.ts
+model/seasonTimeline.ts
 model/seasonWorld.ts
 model/sensitiveCategory.ts
 model/sensitiveLabel.ts
+model/timelineEvent.ts
+model/timelinePage.ts
+model/timelineSeason.ts
 model/worldCard.ts
 model/worldMap.ts
 model/worldPage.ts

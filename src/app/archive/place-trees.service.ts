@@ -19,8 +19,8 @@ export const PLACE_TREES = new InjectionToken<
 const PATIENCE = 4000;
 
 /**
- * Which place holds which. The views of the archive only tell it for one place at a time (`children`):
- * when WorldPage gives the parents too, this service and what feeds it in server.ts can go away.
+ * Which place holds which, for the page of a place: its view only tells what is directly inside. The
+ * page of a world does not need it, its view has the whole tree.
  */
 @Injectable({ providedIn: 'root' })
 export class PlaceTrees {
@@ -30,12 +30,7 @@ export class PlaceTrees {
   private readonly treesOfServer = inject(PLACE_TREES, { optional: true });
   private readonly transferred = injectTransferred();
 
-  /** The tree of a whole world. Never fails: without an answer, no place holds another. */
-  ofWorld(world: string): Observable<PlaceTree> {
-    return this.transferred(`place-tree/${world}`, () => this.read(world));
-  }
-
-  /** Only what the page of this place needs. */
+  /** Only what the page of this place needs. Never fails: without an answer, no place holds another. */
   around(
     place: Pick<Place, 'id' | 'parent' | 'season'>,
   ): Observable<PlaceTree> {

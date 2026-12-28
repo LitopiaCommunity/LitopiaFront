@@ -22,6 +22,14 @@ export function playerHeadFile(mcUuid: string, size: 128 | 256 = 128): string {
   return `skins/${bareUuid(mcUuid)}/head.png?size=${size}`;
 }
 
+/**
+ * The face of a player, flat, with the hat on: a square without any empty corner, to be shown with
+ * `image-rendering: pixelated`. 64 pixels are enough up to 32 pixels on the screen.
+ */
+export function playerFaceFile(mcUuid: string, size: 64 | 128 = 64): string {
+  return `skins/${bareUuid(mcUuid)}/face.png?size=${size}`;
+}
+
 /** The whole player, seen in 3D: 256 × 512 pixels. */
 export function playerBodyFile(mcUuid: string): string {
   return `skins/${bareUuid(mcUuid)}/body-3d.png?size=512`;

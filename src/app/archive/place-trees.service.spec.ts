@@ -9,6 +9,7 @@ import { PlaceTree } from './place-tree';
 import { PLACE_TREES, PlaceTrees } from './place-trees.service';
 
 const TREE: PlaceTree = { spawn: ['maison'], village: ['puits'] };
+const HOUSE = { id: 'maison', parent: 'spawn', season: 's4' } as const;
 
 describe('PlaceTrees', () => {
   const setUp = (providers: object[] = []) => {
@@ -24,24 +25,15 @@ describe('PlaceTrees', () => {
   const request = () =>
     TestBed.inject(HttpTestingController).expectOne('/arborescences/s4.json');
 
-  it('demande l’arborescence au site', async () => {
-    const tree = firstValueFrom(setUp().ofWorld('s4'));
-    request().flush(TREE);
-
-    expect(await tree).toEqual(TREE);
-  });
-
-  it('ne garde que l’entourage d’un lieu', async () => {
-    const tree = firstValueFrom(
-      setUp().around({ id: 'maison', parent: 'spawn', season: 's4' }),
-    );
+  it('demande l’arborescence au site, et ne garde que l’entourage d’un lieu', async () => {
+    const tree = firstValueFrom(setUp().around(HOUSE));
     request().flush(TREE);
 
     expect(await tree).toEqual({ spawn: ['maison'] });
   });
 
   it('montre la page sans arborescence quand elle ne vient pas', async () => {
-    const tree = firstValueFrom(setUp().ofWorld('s4'));
+    const tree = firstValueFrom(setUp().around(HOUSE));
     request().flush(null, { status: 503, statusText: 'Unavailable' });
 
     expect(await tree).toEqual({});
@@ -52,7 +44,9 @@ describe('PlaceTrees', () => {
       { provide: PLACE_TREES, useValue: () => Promise.resolve(TREE) },
     ]);
 
-    expect(await firstValueFrom(trees.ofWorld('s4'))).toEqual(TREE);
+    expect(await firstValueFrom(trees.around(HOUSE))).toEqual({
+      spawn: ['maison'],
+    });
     TestBed.inject(HttpTestingController).verify();
   });
 });

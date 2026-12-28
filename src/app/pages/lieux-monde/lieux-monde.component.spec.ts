@@ -5,31 +5,25 @@ import { RouterTestingHarness } from '@angular/router/testing';
 import { AppTestingModule } from '../../../testing/app-testing.module';
 import { WORLDS } from '../../../testing/archive/views';
 import { WorldPage } from '../../apis/archive-api';
-import { PlaceTree } from '../../archive/place-tree';
 import { ARCHIVE_ROUTES } from '../../archive/archive.routes';
 
-/** The tree is asked for once by world: a second visit already has it. */
-function flush(view: WorldPage, tree: PlaceTree = {}) {
-  const http = TestBed.inject(HttpTestingController);
-  http
-    .match(({ url }) => url.startsWith('/arborescences/'))
-    .forEach((request) => request.flush(tree));
-  http
+function flush(view: WorldPage) {
+  TestBed.inject(HttpTestingController)
     .expectOne((request) => request.url.includes('/v1/pages/worlds/'))
     .flush(view);
 }
 
-async function render(view: WorldPage, tree?: PlaceTree) {
+async function render(view: WorldPage) {
   const harness = await RouterTestingHarness.create(
     `/lieux/monde/${view.world.id}`,
   );
-  flush(view, tree);
+  flush(view);
   harness.detectChanges();
   return { harness, page: harness.routeNativeElement! };
 }
 
 /** Sixty places, one out of three being a farm, and a village. */
-function largeWorld(): WorldPage {
+function largeWorld(tree: WorldPage['tree'] = {}): WorldPage {
   const [model] = WORLDS.rich.refs;
   const refs = Array.from({ length: 60 }, (_, index) => ({
     ...model,
@@ -38,11 +32,11 @@ function largeWorld(): WorldPage {
     name: `Lieu ${index}`,
     kind: index === 1 ? 'village' : index % 3 === 0 ? 'ferme' : 'base',
   }));
-  return { ...WORLDS.rich, refs, places: refs.map(({ id }) => id) };
+  return { ...WORLDS.rich, refs, places: refs.map(({ id }) => id), tree };
 }
 
 /** A village with a district, and two bases with annexes. */
-const TREE: PlaceTree = {
+const TREE: WorldPage['tree'] = {
   'lieu-1': ['lieu-10', 'lieu-11'],
   'lieu-10': ['lieu-13'],
   'lieu-4': ['lieu-14', 'lieu-16'],
@@ -165,7 +159,7 @@ describe('les lieux d’un monde', () => {
   });
 
   it('sépare les ensembles des lieux isolés', async () => {
-    const { harness, page } = await render(largeWorld(), TREE);
+    const { harness, page } = await render(largeWorld(TREE));
     const titles = (selector: string) =>
       [...page.querySelectorAll(`${selector} app-place-set-card a`)].map(
         (link) => link.textContent,
@@ -185,7 +179,7 @@ describe('les lieux d’un monde', () => {
   });
 
   it('cherche aussi dans les ensembles, et dit lequel', async () => {
-    const { harness, page } = await render(largeWorld(), TREE);
+    const { harness, page } = await render(largeWorld(TREE));
     const search = page.querySelector('input')!;
     search.value = 'lieu 13';
     search.dispatchEvent(new Event('input'));
@@ -199,7 +193,7 @@ describe('les lieux d’un monde', () => {
   });
 
   it('range tous les noms sous leur ensemble', async () => {
-    const { page } = await render(largeWorld(), TREE);
+    const { page } = await render(largeWorld(TREE));
 
     expect(page.querySelectorAll('details li').length).toBe(60);
     const inner = [...page.querySelectorAll('details li li li a')];

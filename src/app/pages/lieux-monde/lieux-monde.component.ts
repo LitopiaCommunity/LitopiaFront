@@ -12,14 +12,12 @@ import {
   untracked,
 } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
-import { forkJoin, map } from 'rxjs';
 import {
   ArchivePubliqueService,
   Cover,
   FicheRef,
   Media,
   PlaceSeason,
-  WorldPage,
 } from '../../apis/archive-api';
 import { foundView, injectFichePage } from '../../archive/archive-page';
 import { BannerImageComponent } from '../../archive/components/banner-image/banner-image.component';
@@ -39,8 +37,6 @@ import { atlasPath, fichePath, LIST_PATHS } from '../../archive/fiche-path';
 import { worldSeo, worldTitle } from '../../archive/fiche-seo';
 import { counted, formatNumber } from '../../archive/french-text';
 import { placeType, theWorld } from '../../archive/labels';
-import { PlaceTree } from '../../archive/place-tree';
-import { PlaceTrees } from '../../archive/place-trees.service';
 import { refsOf, refTable } from '../../archive/refs';
 import { worldTrail } from '../../archive/trail';
 import { RevealDirective } from '../../motion/reveal.directive';
@@ -81,11 +77,6 @@ const FIRST_CHOICES: ListChoices = {
   allSets: false,
 };
 
-/** The view of the archive, and which place holds which. */
-interface WorldWithTree extends WorldPage {
-  tree: PlaceTree;
-}
-
 /**
  * The places of a season or of a creative server, as they stand: the spawn and the towns, the bases with
  * several buildings, each one with a glimpse of what it holds, then the places that stand alone. Where the
@@ -116,18 +107,13 @@ interface WorldWithTree extends WorldPage {
 })
 export class LieuxMondeComponent {
   private readonly archive = inject(ArchivePubliqueService);
-  private readonly placeTrees = inject(PlaceTrees);
   private readonly listChoices = inject(ListChoicesService);
   private readonly injector = inject(Injector);
   private readonly element =
     inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 
   readonly page = injectFichePage({
-    load: (slug) =>
-      forkJoin([
-        this.archive.getWorldPage(slug),
-        this.placeTrees.ofWorld(slug),
-      ]).pipe(map(([view, tree]): WorldWithTree => ({ ...view, tree }))),
+    load: (slug) => this.archive.getWorldPage(slug),
     seo: worldSeo,
   });
 
