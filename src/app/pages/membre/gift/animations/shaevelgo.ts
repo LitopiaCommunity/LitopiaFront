@@ -1,5 +1,4 @@
 import {
-  alternate,
   type Keyframe,
   progress,
 } from '../../../../characters/animation/keyframes';
@@ -32,7 +31,7 @@ import {
   TNT,
 } from './shaevelgo-props';
 
-const SECONDS = 4.5;
+const SECONDS = 4.2;
 
 // The desert: four layers of sand on the bedrock
 const ROCK = 1.5;
@@ -100,7 +99,7 @@ function comingBack(seconds: number): PropPlace {
       ),
     0,
   );
-  const joy = pulse(seconds, 3.72, 0.12) + pulse(seconds, 3.96, 0.12);
+  const joy = pulse(seconds, 3.72, 0.12);
   return {
     x: mix(-EDGE - 6, HOME, pushes / 3),
     y: 9 + Math.sin((seconds - BACK) * 6) * 0.5,
@@ -313,14 +312,6 @@ const BOUNCING: DrawnPose = {
   head: [0.3, 0, 0],
   y: ON_MACHINE + 4,
 };
-const PUZZLED: DrawnPose = {
-  ...turned({}, 1),
-  y: ON_MACHINE,
-  bend: 0.45,
-  rightArm: [0.2, -0.45],
-  leftArm: [0.2, 0.45],
-  head: [0.6, 0.35, 0],
-};
 /** At the bars of the connection. */
 const READING: DrawnPose = {
   ...turned({ turn: 0.35 }, 1),
@@ -407,13 +398,13 @@ const HAND_AWAY: DrawnPose = {
 /**
  * In April 2019, his World Eater, a flying machine of slime, pistons and TNT, eats a whole desert down to the
  * bedrock; it had to be cut in four, the server could not keep up. In 2026, he claims it: « C'est le mien »,
- * then « Le serveur tenait pas xD ». Cards c047, x-trous-43 and pirate-world-eater. The jumps, the kick and
- * the teeth are ours.
+ * then « Le serveur tenait pas xD ». Cards c047, x-trous-43 and pirate-world-eater. The jumps, the kick,
+ * the teeth and the bars of the connection are ours, and so are the four layers for the four parts.
  */
 export const STORY: CharacterStory = {
   aura: BOTH_FLAMES,
   animation: {
-    caption: 'Son World Eater avale un désert entier, 2019',
+    caption: 'Son World Eater avale un désert, le serveur cale, 2019',
     seconds: SECONDS,
     zoom: 1,
     frames: [
@@ -430,11 +421,9 @@ export const STORY: CharacterStory = {
       { at: 1.84, pose: SQUASHED, ease: 'drop' },
       { at: 1.95, pose: BOUNCING },
       { at: 2.05, pose: SQUASHED, ease: 'drop' },
-      { at: 2.14, pose: PUZZLED },
-      { at: 2.22, pose: PUZZLED },
-      { at: 2.32, pose: READING, ease: 'snap' },
-      { at: 2.42, pose: READING },
-      { at: 2.52, pose: SO_WHAT, ease: 'snap' },
+      { at: 2.16, pose: READING, ease: 'snap' },
+      { at: 2.28, pose: READING },
+      { at: 2.38, pose: SO_WHAT, ease: 'snap' },
       { at: 2.64, pose: SO_WHAT },
       { at: 2.73, pose: HEEL_UP },
       { at: 2.77, pose: HEEL_UP },
@@ -444,9 +433,10 @@ export const STORY: CharacterStory = {
       { at: FALL, pose: ON_ONE_KNEE, ease: 'drop' },
       { at: 3.32, pose: ON_ONE_KNEE },
       { at: NEXT_TO_HIM, pose: HAND_AWAY },
-      ...alternate([MINE, HAND_AWAY], { from: 3.64, step: 0.12, count: 4 }),
-      { at: 4.12, pose: MINE },
-      { at: 4.22, pose: MINE },
+      { at: 3.64, pose: MINE },
+      { at: 3.76, pose: HAND_AWAY },
+      { at: 3.88, pose: MINE },
+      { at: 3.94, pose: MINE },
       { at: SECONDS, pose: turned({}, 1) },
     ],
     props: [
@@ -477,7 +467,8 @@ export const STORY: CharacterStory = {
     bursts: [
       ...PASSES.slice(0, 3).map(({ from, to }, pass) => ({
         at: from,
-        until: to,
+        // All fallen before the server gets stuck: only what it holds stays in the air
+        until: Math.min(to, 1.25),
         kind: SAND_SPRAY,
         count: 14,
         from: [0, floorAfter(pass + 1) + 3, -5] as const,
@@ -489,7 +480,7 @@ export const STORY: CharacterStory = {
       { at: FALL, kind: 'dust', count: 14, from: [0, 2, 9], width: 22 },
       {
         at: 3.6,
-        until: 4.05,
+        until: 3.9,
         kind: CYAN_FLAME,
         count: 7,
         from: [-17, 17, 4],
@@ -497,7 +488,7 @@ export const STORY: CharacterStory = {
       },
       {
         at: 3.6,
-        until: 4.05,
+        until: 3.9,
         kind: ORANGE_FLAME,
         count: 7,
         from: [10, 16, 4],

@@ -113,7 +113,7 @@ export const SAND_SPRAY: ParticleKind = {
   shapes: ['pebble', 'smoke'],
   colors: [SAND, SANDSTONE, 0xf0e4bc],
   size: [3.5, 6.5],
-  life: [0.35, 0.65],
+  life: [0.25, 0.4],
   speed: [26, 52],
   spread: 1.1,
   gravity: 110,
