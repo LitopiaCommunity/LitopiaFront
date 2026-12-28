@@ -1,4 +1,5 @@
 import {
+  alternate,
   type Keyframe,
   progress,
 } from '../../../../characters/animation/keyframes';
@@ -10,6 +11,7 @@ import type {
   PropPlace,
   PropTrack,
 } from '../../../../characters/animation/story';
+import type { StoryTiming } from '../../../../characters/animation/story-clock';
 import { turned } from '../../../../characters/animation/toolbox/gestures';
 import { CROUCHED } from '../../../../characters/animation/toolbox/poses';
 import {
@@ -57,13 +59,42 @@ const IRON_GLINT: ParticleKind = {
   wander: 1,
 };
 
-const CLACK = 0.56;
-const OVERFLOW = 1.42;
-const SIGN_LANDS = 1.78;
-const DOUBLE_TAKE = 2.12;
-const TOSS = 2.86;
-const CAUGHT = 3.2;
-const SECONDS = 4.1;
+/** He has hopped aside: his works are there, with a red lamp. */
+const HOPPED = 0.24;
+const CALLED = 0.72;
+const LEVER_SEEN = 0.86;
+const REACHED = 1.02;
+export const CLACK = 1.14;
+const LISTENS = 1.44;
+/** The machine rumbles, and nothing comes out of it. */
+const PEEKS = 1.84;
+const LEANS_IN = 2.12;
+/** The very first ingot comes out, all alone. */
+export const FIRST = 2.26;
+const FLIGHT = 0.36;
+export const FIRST_LANDS = FIRST + FLIGHT;
+const IT_WORKS = FIRST_LANDS + 0.22;
+const DANCES = IT_WORKS + 0.12;
+const DANCE_STEP = 0.23;
+const DANCED = DANCES + 4 * DANCE_STEP;
+export const OVERFLOW = DANCES + 0.74;
+/** The last ingot has rolled down: enough! */
+const TOO_MUCH = DANCED + 0.38;
+export const SIGN_LANDS = TOO_MUCH + 0.28;
+const PRESENTED = SIGN_LANDS + 0.18;
+const PUFFED_UP = PRESENTED + 0.32;
+const GLANCED = PUFFED_UP + 0.18;
+const BACK_TO_US = GLANCED + 0.18;
+/** His smile fades: something was written there. */
+export const DOUBLE_TAKE = BACK_TO_US + 0.3;
+const READ = DOUBLE_TAKE + 0.56;
+const HEAD_IN_HANDS = READ + 0.26;
+const SHAKEN = HEAD_IN_HANDS + 0.48;
+const SHRUGGED = SHAKEN + 0.38;
+export const TOSS = SHRUGGED + 0.04;
+export const CAUGHT = TOSS + 0.52;
+const OFFERED = CAUGHT + 0.36;
+const SECONDS = OFFERED + 0.4;
 const TIDY = SECONDS - 0.12;
 
 /** He leaves the right of the stage to his works. */
@@ -75,8 +106,11 @@ const CHIMNEY: Point = [WORKS_AT.x - 6, 30, -4];
 /** Where his right hand is when he jumps for the ingot. */
 const CATCHING_HAND: Point = [HOME - 10, 36, 2];
 
-const LEAVES = [0.62, 0.84, 1.0, 1.12, 1.22, 1.31, 1.39, 1.47];
-const FLIGHT = 0.36;
+/** One alone, then more and more of them while he dances. */
+const LEAVES = [
+  FIRST,
+  ...[0.16, 0.32, 0.44, 0.54, 0.63, 0.71, 0.79].map((after) => DANCES + after),
+];
 
 const CALLING: DrawnPose = {
   x: HOME,
@@ -87,6 +121,23 @@ const CALLING: DrawnPose = {
   leftLeg: [0, 0.2],
   head: [-0.28, 0, 0.08],
   bend: -0.12,
+};
+const WAVING: DrawnPose = { ...CALLING, rightArm: [-0.1, -2.6] };
+/** « Come and see! »: the arm goes down, then up again. */
+const BECKONING: DrawnPose = {
+  ...CALLING,
+  rightArm: [-0.6, -1.75],
+  head: [-0.16, 0, -0.08],
+  bend: 0.04,
+};
+/** Everybody is there: he looks at the lever, sideways. */
+const EYEING: DrawnPose = {
+  ...CALLING,
+  turn: 0.35,
+  rightArm: [-0.2, -0.5],
+  leftArm: [-0.5, 0.35],
+  head: [0.05, 0.65, 0.12],
+  bend: 0.06,
 };
 const REACHING: DrawnPose = {
   x: HOME - 1,
@@ -107,6 +158,75 @@ const PULLING: DrawnPose = {
   rightLeg: [-0.75, 0],
   leftLeg: [0.45, 0],
   bend: 0.7,
+  head: [-0.3, 0, 0],
+};
+/** Is it working? An ear towards the machine, a hand behind it, his eyes on us. */
+const LISTENING: DrawnPose = {
+  x: HOME + 2,
+  turn: 0.8,
+  rightArm: [0.25, -0.3],
+  leftArm: [-2.5, 0.35],
+  rightLeg: [-0.3, -0.05],
+  leftLeg: [0.3, 0.05],
+  bend: 0.24,
+  head: [-0.1, -0.7, -0.2],
+};
+/** On tiptoe, to the chest: still empty. */
+const PEEKING: DrawnPose = {
+  ...LISTENING,
+  y: 1.6,
+  turn: 0.6,
+  rightArm: [0.1, -0.5],
+  leftArm: [0.1, 0.5],
+  rightLeg: [0, -0.08],
+  leftLeg: [0, 0.08],
+  bend: -0.06,
+  head: [0.12, 0.45, -0.1],
+};
+const LEANING_IN: DrawnPose = {
+  ...LISTENING,
+  rightArm: [0.55, -0.35],
+  leftArm: [0.55, 0.35],
+  bend: 0.42,
+  head: [-0.25, 0.2, 0.34],
+};
+/** It spits something out: he hops back. */
+const RECOILING: DrawnPose = {
+  x: HOME,
+  y: 3,
+  turn: 0.65,
+  rightArm: [-0.7, -0.95],
+  leftArm: [-0.7, 0.95],
+  rightLeg: [-0.4, -0.15],
+  leftLeg: [0.2, 0.15],
+  bend: -0.25,
+  head: [-0.3, 0.2, 0],
+};
+/** His eyes go with the ingot, up to the chest. */
+const FOLLOWING: DrawnPose = {
+  ...RECOILING,
+  y: 0,
+  rightArm: [-0.35, -0.6],
+  leftArm: [-0.35, 0.6],
+  rightLeg: [-0.15, -0.15],
+  leftLeg: [0.1, 0.15],
+  bend: -0.1,
+  head: [-0.35, 0.35, 0],
+};
+const LANDED_IN_CHEST: DrawnPose = {
+  ...FOLLOWING,
+  bend: 0.14,
+  head: [0.15, 0.4, 0.1],
+};
+/** « It works! » */
+const AMAZED: DrawnPose = {
+  x: HOME,
+  turn: 0.1,
+  rightArm: [-0.9, -0.8],
+  leftArm: [-0.9, 0.8],
+  rightLeg: [0, -0.18],
+  leftLeg: [0, 0.18],
+  bend: -0.16,
   head: [-0.3, 0, 0],
 };
 const PUMPING: DrawnPose = {
@@ -139,6 +259,25 @@ const LANDING: DrawnPose = {
   y: 0,
   lean: 0,
 };
+/** The chest is full, and it goes on. */
+const OVERWHELMED: DrawnPose = {
+  x: HOME,
+  turn: 0.45,
+  rightArm: [-0.5, -1.3],
+  leftArm: [-0.5, 1.2],
+  rightLeg: [0, -0.18],
+  leftLeg: [0, 0.18],
+  bend: -0.14,
+  head: [0, 0.5, 0.1],
+};
+/** Down to the floor with the ingots that roll out of it. */
+const DOWN_TO_THE_FLOOR: DrawnPose = {
+  ...OVERWHELMED,
+  rightArm: [-0.7, -0.9],
+  leftArm: [-0.7, 0.85],
+  bend: 0.12,
+  head: [0.28, 0.6, -0.12],
+};
 /** « Usine à faire terminée ! » */
 const PRESENTING: DrawnPose = {
   x: HOME,
@@ -150,12 +289,40 @@ const PRESENTING: DrawnPose = {
   head: [-0.25, -0.15, 0.08],
   bend: -0.12,
 };
-const GLANCING: DrawnPose = { ...PRESENTING, head: [-0.35, 0.95, 0] };
+/** So proud of it, eyes closed to what is written. */
+const PROUDER: DrawnPose = {
+  ...PRESENTING,
+  rightArm: [0.35, -0.95],
+  leftArm: [-0.3, 2.2],
+  head: [-0.42, -0.2, 0.16],
+  bend: -0.28,
+};
+/** To the visitor, and his arm forgets what it was showing. */
+const FADING: DrawnPose = {
+  ...PRESENTING,
+  rightArm: [0.15, -0.4],
+  leftArm: [-0.2, 1.35],
+  head: [0.05, 0, 0],
+  bend: 0.02,
+};
+const GLANCING: DrawnPose = {
+  ...PRESENTING,
+  turn: 0.3,
+  head: [-0.4, 0.95, 0.1],
+  bend: 0.06,
+};
 const READING: DrawnPose = {
   ...PRESENTING,
   head: [-0.4, 1.15, 0.12],
   lean: -0.12,
   bend: 0.12,
+};
+const READING_CLOSER: DrawnPose = {
+  ...READING,
+  leftArm: [-0.2, 1.1],
+  lean: -0.17,
+  bend: 0.2,
+  head: [-0.45, 1.2, 0.2],
 };
 /** From behind, with all his cape. */
 const DISMAYED: DrawnPose = {
@@ -182,6 +349,14 @@ const SHRUGGING: DrawnPose = turned(
   },
   1,
 );
+/** A clank above him: his arms are still wide open. */
+const HEARING: DrawnPose = {
+  ...SHRUGGING,
+  rightArm: [-0.5, -0.8],
+  leftArm: [-0.5, 0.8],
+  head: [-0.6, 0.7, 0.1],
+  bend: -0.2,
+};
 const CATCHING: DrawnPose = turned(
   {
     x: HOME,
@@ -222,9 +397,14 @@ function dance(from: number, beats: number, step: number): Keyframe[] {
   ]).flat();
 }
 
-/** How much the works shake: at each ingot. */
+/** The first ingot is alone at the bottom: one sees the heap from the second one on. */
+const PILE_FROM = DANCES + 0.16 + FLIGHT;
+
+/** How much the works shake: more and more until the first ingot, then at each of them. */
 function effort(seconds: number): number {
-  return Math.max(...LEAVES.map((at) => pulse(seconds, at, 0.09)));
+  const rumbling =
+    seconds < FIRST ? progress(seconds, CLACK, FIRST, 'drop') * 0.7 : 0;
+  return Math.max(rumbling, ...LEAVES.map((at) => pulse(seconds, at, 0.09)));
 }
 
 function worksSize(seconds: number): number {
@@ -255,11 +435,12 @@ function onWorks(
   };
 }
 
-/** Turns faster and faster, then slows down under the signboard. */
+const GEAR_STOPS = SIGN_LANDS + 0.3;
+/** It creaks, turns faster and faster until the chest is full, then slows down under the signboard. */
 function gearTurns(seconds: number): number {
+  const slowing = 1 - progress(seconds, OVERFLOW, GEAR_STOPS, 'linear');
   return (
-    progress(seconds, CLACK, OVERFLOW, 'drop') * 2.5 +
-    progress(seconds, OVERFLOW, SIGN_LANDS + 0.3, 'linear') * 0.8
+    progress(seconds, CLACK, OVERFLOW, 'drop') * 3.5 + (1 - slowing ** 2) * 1.8
   );
 }
 
@@ -327,10 +508,10 @@ function slipAt(seconds: number): PropPlace | null {
   }
   const { spin = 0, size = 1 } = sign;
   const jumping = Math.max(
-    pulse(seconds, DOUBLE_TAKE + 0.06, 0.13),
-    pulse(seconds, DOUBLE_TAKE + 0.34, 0.13),
+    pulse(seconds, DOUBLE_TAKE + 0.15, 0.13),
+    pulse(seconds, DOUBLE_TAKE + 0.41, 0.13),
   );
-  const seen = progress(seconds, DOUBLE_TAKE - 0.06, DOUBLE_TAKE + 0.06);
+  const seen = progress(seconds, DOUBLE_TAKE + 0.02, DOUBLE_TAKE + 0.14);
   const [cos, sin] = [Math.cos(spin), Math.sin(spin)];
   return {
     x: sign.x + (SLIP_PLACE.x * cos - SLIP_PLACE.y * sin) * size,
@@ -341,6 +522,37 @@ function slipAt(seconds: number): PropPlace | null {
     shade: seen * 0.999,
   };
 }
+
+/**
+ * The new gestures are drawn at their own speed; only what must be read or understood is held. Nothing is held while
+ * the gear turns or an ingot flies.
+ */
+const TIMING: StoryTiming = {
+  beats: [
+    { name: 'hops-aside', until: HOPPED, lasts: 0.3 },
+    { name: 'calls', until: CALLED, lasts: 0.62 },
+    { name: 'eyes-the-lever', until: LEVER_SEEN, lasts: 0.18, hold: 0.25 },
+    { name: 'reaches', until: REACHED, lasts: 0.26, hold: 0.1 },
+    { name: 'pulls', until: CLACK, lasts: 0.1, hold: 0.1 },
+    { name: 'does-it-work', until: FIRST, lasts: 1.35 },
+    { name: 'first-ingot', until: FIRST_LANDS, lasts: 0.45 },
+    { name: 'it-works', until: DANCES, lasts: 0.44 },
+    { name: 'dances', until: DANCED },
+    { name: 'too-much', until: TOO_MUCH },
+    { name: 'signboard', until: PRESENTED },
+    { name: 'so-proud', until: PUFFED_UP, hold: 0.25 },
+    { name: 'glances', until: GLANCED, lasts: 0.16, hold: 0.1 },
+    { name: 'back-to-us', until: BACK_TO_US, lasts: 0.16 },
+    { name: 'silence', until: DOUBLE_TAKE, hold: 0.15 },
+    { name: 'reads-it', until: READ, lasts: 0.6, hold: 0.35 },
+    { name: 'head-in-hands', until: HEAD_IN_HANDS },
+    { name: 'oh-no', until: SHAKEN, lasts: 0.72 },
+    { name: 'oh-well', until: SHRUGGED, lasts: 0.4, hold: 0.4 },
+    { name: 'clank', until: CAUGHT, lasts: 0.62 },
+    { name: 'offers', until: OFFERED, hold: 0.55 },
+    { name: 'leaves', until: SECONDS, lasts: 0.36 },
+  ],
+};
 
 /**
  * On 1 July 2019, he opens a public iron farm near the spawn: « Quelqu’un avait demandé du fer ? Usine à faire
@@ -354,38 +566,89 @@ export const STORY: CharacterStory = {
       'Il ouvre l’«\u00a0usine\u00a0à\u00a0faire\u00a0»\u00a0: du fer pour tous, 2019',
     seconds: SECONDS,
     zoom: 1,
+    timing: TIMING,
     frames: [
       { at: 0, pose: {} },
       { at: 0.13, pose: { ...CALLING, y: 3.5 }, ease: 'snap' },
-      { at: 0.24, pose: CALLING, ease: 'drop' },
-      { at: 0.3, pose: CALLING },
-      { at: 0.44, pose: REACHING },
+      { at: HOPPED, pose: CALLING, ease: 'drop' },
+      ...alternate([BECKONING, WAVING], {
+        from: HOPPED + 0.12,
+        step: 0.12,
+        count: 4,
+      }),
+      { at: LEVER_SEEN, pose: EYEING },
+      { at: REACHED, pose: REACHING },
       { at: CLACK, pose: PULLING, ease: 'drop' },
-      { at: CLACK + 0.1, pose: PULLING },
-      ...dance(CLACK + 0.12, 4, 0.23),
+      { at: CLACK + 0.06, pose: { ...PULLING, bend: 0.84 } },
+      { at: CLACK + 0.14, pose: PULLING },
+      { at: LISTENS, pose: LISTENING },
+      { at: LISTENS + 0.14, pose: LISTENING },
+      { at: PEEKS - 0.1, pose: PEEKING },
+      { at: PEEKS, pose: PEEKING },
+      { at: LEANS_IN, pose: LEANING_IN },
+      { at: FIRST, pose: LEANING_IN },
+      { at: FIRST + 0.08, pose: RECOILING, ease: 'snap' },
+      { at: FIRST + 0.18, pose: FOLLOWING, ease: 'drop' },
+      { at: FIRST_LANDS, pose: LANDED_IN_CHEST },
+      { at: FIRST_LANDS + 0.06, pose: LANDED_IN_CHEST },
+      { at: IT_WORKS - 0.08, pose: { ...AMAZED, y: 4 }, ease: 'snap' },
+      { at: IT_WORKS, pose: AMAZED, ease: 'drop' },
+      { at: DANCES, pose: LANDING },
+      ...dance(DANCES, 4, DANCE_STEP),
+      { at: DANCED + 0.08, pose: { ...OVERWHELMED, y: 2.5 }, ease: 'snap' },
+      { at: DANCED + 0.14, pose: OVERWHELMED, ease: 'drop' },
+      { at: TOO_MUCH, pose: DOWN_TO_THE_FLOOR },
       { at: SIGN_LANDS - 0.08, pose: PRESENTING, ease: 'snap' },
       { at: SIGN_LANDS, pose: PRESENTING },
       { at: SIGN_LANDS + 0.09, pose: { ...PRESENTING, y: 2.5 } },
-      { at: SIGN_LANDS + 0.18, pose: PRESENTING, ease: 'drop' },
+      { at: PRESENTED, pose: PRESENTING, ease: 'drop' },
+      { at: PUFFED_UP, pose: PROUDER },
       // A glance, back to the visitor… and then he reads it
-      { at: 1.98, pose: GLANCING },
-      { at: 2.09, pose: PRESENTING },
-      { at: DOUBLE_TAKE + 0.02, pose: PRESENTING },
+      { at: GLANCED, pose: GLANCING },
+      { at: BACK_TO_US, pose: PRESENTING },
+      { at: BACK_TO_US + 0.1, pose: PRESENTING },
+      { at: DOUBLE_TAKE, pose: FADING },
       { at: DOUBLE_TAKE + 0.1, pose: READING, ease: 'snap' },
-      { at: 2.34, pose: READING },
-      { at: 2.48, pose: { ...DISMAYED, y: 5 } },
-      { at: 2.58, pose: DISMAYED, ease: 'drop' },
-      { at: 2.7, pose: { ...DISMAYED, head: [-0.4, 0, 0.12] } },
-      { at: 2.84, pose: SHRUGGING, ease: 'snap' },
-      { at: 2.98, pose: { ...SHRUGGING, y: 0.8, head: [-0.05, 0, 0.36] } },
+      { at: DOUBLE_TAKE + 0.2, pose: READING },
+      { at: READ, pose: READING_CLOSER },
+      { at: READ + 0.16, pose: { ...DISMAYED, y: 5 } },
+      { at: HEAD_IN_HANDS, pose: DISMAYED, ease: 'drop' },
       {
-        at: 3.06,
-        pose: { ...SHRUGGING, ...CROUCHED, head: [-0.4, 0, 0] },
+        at: HEAD_IN_HANDS + 0.16,
+        pose: { ...DISMAYED, bend: 0.1, lean: 0.09, head: [-0.1, 0.4, 0.1] },
       },
-      { at: CAUGHT, pose: CATCHING },
-      { at: 3.34, pose: { ...OFFERING, bend: 0.3 }, ease: 'drop' },
-      { at: 3.46, pose: { ...OFFERING, y: 1 } },
-      { at: 3.56, pose: OFFERING },
+      {
+        at: HEAD_IN_HANDS + 0.32,
+        pose: {
+          ...DISMAYED,
+          bend: 0.1,
+          lean: -0.09,
+          head: [-0.1, -0.4, -0.1],
+        },
+      },
+      { at: SHAKEN, pose: { ...DISMAYED, bend: 0.16, head: [0.1, 0, 0] } },
+      // He turns on himself in one hop
+      {
+        at: SHAKEN + 0.12,
+        pose: { ...SHRUGGING, turn: 4.7, y: 4, bend: -0.1 },
+        ease: 'linear',
+      },
+      { at: SHAKEN + 0.24, pose: SHRUGGING, ease: 'linear' },
+      {
+        at: SHRUGGED,
+        pose: { ...SHRUGGING, y: 0.8, head: [-0.05, 0, 0.36] },
+      },
+      { at: TOSS, pose: SHRUGGING },
+      { at: TOSS + 0.12, pose: HEARING, ease: 'snap' },
+      { at: TOSS + 0.2, pose: HEARING },
+      {
+        at: TOSS + 0.36,
+        pose: { ...SHRUGGING, ...CROUCHED, head: [-0.5, 0, 0] },
+      },
+      { at: CAUGHT, pose: CATCHING, ease: 'snap' },
+      { at: CAUGHT + 0.14, pose: { ...OFFERING, bend: 0.3 }, ease: 'drop' },
+      { at: CAUGHT + 0.26, pose: { ...OFFERING, y: 1 } },
+      { at: OFFERED, pose: OFFERING },
       { at: SECONDS, pose: OFFERING },
     ],
     props: [
@@ -407,9 +670,10 @@ export const STORY: CharacterStory = {
         model: PILE,
         placeAt: (seconds) => ({
           ...CHEST_AT,
-          y: 1 + progress(seconds, 0.95, OVERFLOW + 0.1) * 5,
+          y: 1 + progress(seconds, PILE_FROM, OVERFLOW + 0.1) * 5,
           size:
-            progress(seconds, 0.9, 0.95) - progress(seconds, TIDY - 0.2, TIDY),
+            progress(seconds, PILE_FROM - 0.05, PILE_FROM) -
+            progress(seconds, TIDY - 0.2, TIDY),
         }),
       },
       ...LEAVES.map((leaves, rank) =>
@@ -463,7 +727,7 @@ export const STORY: CharacterStory = {
       { at: CLACK, kind: 'dust', count: 10, from: [HOME + 4, 1, 6], width: 14 },
       {
         at: CLACK + 0.04,
-        until: 1.6,
+        until: DANCED + 0.2,
         kind: 'smoke',
         count: 14,
         from: [CHIMNEY[0], CHIMNEY[1] + 2, CHIMNEY[2]],
@@ -483,7 +747,7 @@ export const STORY: CharacterStory = {
       { at: TOSS, kind: 'smoke', count: 5, from: CHIMNEY, width: 3 },
       { at: CAUGHT, kind: IRON, count: 12, from: CATCHING_HAND, width: 4 },
       {
-        at: 3.34,
+        at: CAUGHT + 0.14,
         kind: 'confetti',
         count: 22,
         from: [HOME, 24, -8],
