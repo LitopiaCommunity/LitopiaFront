@@ -42,6 +42,8 @@ npm run start:local-archive          # http://localhost:4200, dans un autre term
 
 `<dossier>/v1/pages/circles.json` doit y être pour `check-site` : c'est lui qui dit à la page d'un lieu ce qui l'entoure. Avec `start:local-archive`, cette page ne montre que ce que le lieu contient directement : seul le site construit (`npm run serve:ssr`) calcule `/arborescences/<monde>.json`.
 
+La frise avancée (`/chroniques/frise/avancee`) lit de même `/frise/liens.json`, que le site construit tire des fichiers `events.json`, `media.json` et `pages/players.json` de l'archive : sans lui, elle s'affiche, mais sans rangées, sans recherche de joueurs et sans filtre d'images.
+
 Avec le site construit : `API_BASE_PATH=http://localhost:4341 npm run serve:ssr`.
 
 ### Les têtes et les corps des joueurs
