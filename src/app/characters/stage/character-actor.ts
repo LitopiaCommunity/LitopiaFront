@@ -1,5 +1,4 @@
 import { CanvasTexture, Group } from 'three';
-import { BodyMotion } from '../animation/cape-motion';
 import { CharacterAnimation, CharacterStory } from '../animation/story';
 import { Gaze, gestureAt, idlePose } from '../animation/idle';
 import { poseAt } from '../animation/keyframes';
@@ -9,20 +8,12 @@ import {
   Particle,
   seededRandom,
 } from '../animation/particles';
-import {
-  blendPoses,
-  clamp,
-  mix,
-  Pose,
-  STATUE,
-  turnBetween,
-} from '../animation/pose';
-import { Cape } from './body/cape';
-import { CharacterBody } from './body/character-body';
+import { blendPoses, clamp, mix, Pose, STATUE } from '../animation/pose';
+import { DressedBody } from './body/dressed-body';
+import { GuestBody } from './body/guest-body';
 import { Prop } from './body/prop';
 import { Outfit } from './character-outfit';
 import { ParticleLayer } from './particle-layer';
-import { pixelTexture } from './pixel-texture';
 
 /** From his picture to his life: the first image is the one that the visitor was looking at. */
 const WAKING = 0.5;
@@ -65,9 +56,10 @@ export interface RowMoment {
 export class CharacterActor {
   /** On his pedestal. */
   readonly root = new Group();
-  private readonly body: CharacterBody;
-  private readonly cape: Cape | null;
-  private readonly textures: CanvasTexture[];
+  private readonly dressed: DressedBody;
+  private readonly hasCape: boolean;
+  /** Those of his story, in the same order: only there while he plays. */
+  private readonly guests: readonly GuestBody[];
   private readonly props: { prop: Prop; track: number }[] = [];
   private readonly aura: Particle[];
   private readonly random: () => number;
@@ -78,22 +70,25 @@ export class CharacterActor {
   /** Someone else plays now: he goes back to rest at once. */
   private leavingSince: number | null = null;
   private burst: Particle[] = [];
-  private last: { pose: Pose; seconds: number } | null = null;
   private gaze: Gaze = { right: -0.4, down: 0 };
   private zoom = 1;
 
   constructor(
     private readonly story: CharacterStory,
     private readonly rank: number,
-    { skin, model, cape }: Outfit,
+    outfit: Outfit,
     private readonly grain: CanvasTexture,
   ) {
-    const texture = pixelTexture(skin);
-    this.textures = [texture];
-    this.body = new CharacterBody(texture, model);
-    this.root.add(this.body.root);
+    this.dressed = new DressedBody(outfit, rank * 1.9);
+    this.hasCape = !!outfit.cape;
+    this.guests = (story.animation.guests ?? []).map(
+      ({ colors }, place) => new GuestBody(colors, rank * 1.9 + place + 1),
+    );
+    this.root.add(
+      this.dressed.body.root,
+      ...this.guests.map(({ root }) => root),
+    );
     this.random = seededRandom(rank * 97 + 5);
-    this.cape = cape && this.hang(cape);
     this.aura = cast(
       [
         {
@@ -123,6 +118,11 @@ export class CharacterActor {
 
   get animation(): CharacterAnimation {
     return this.story.animation;
+  }
+
+  /** The skin of a guest is there: he wears it as soon as nobody sees him. */
+  dressGuest(guest: number, outfit: Outfit) {
+    this.guests[guest]?.wear(outfit);
   }
 
   play(seconds: number) {
@@ -167,7 +167,8 @@ export class CharacterActor {
     }
     this.follow(gaze, elapsed);
     const played = hasEnded ? null : since;
-    this.stand(this.poseOf(moment, played), moment);
+    this.dressed.stand(this.poseOf(moment, played), seconds, elapsed);
+    this.placeGuests(moment, played);
     for (const { prop, track } of this.props) {
       const place =
         played === null
@@ -191,23 +192,15 @@ export class CharacterActor {
   }
 
   dispose() {
-    for (const texture of this.textures) {
-      texture.dispose();
+    for (const dressed of [this.dressed, ...this.guests]) {
+      dressed.dispose();
     }
-  }
-
-  private hang(picture: HTMLCanvasElement): Cape {
-    const texture = pixelTexture(picture);
-    const cape = new Cape(texture, this.rank * 1.9);
-    this.textures.push(texture);
-    this.body.chest.add(cape.root);
-    return cape;
   }
 
   private buildProps() {
     this.animation.props?.forEach(({ model, on }, track) => {
       const prop = new Prop(model, this.grain);
-      (on ? this.body.holders[on] : this.root).add(prop.root);
+      (on ? this.dressed.body.holders[on] : this.root).add(prop.root);
       this.props.push({ prop, track });
     });
   }
@@ -230,8 +223,8 @@ export class CharacterActor {
   ): Pose {
     const stance = {
       rank: this.rank,
-      facing: this.cape ? FACING_WITH_CAPE : FACING,
-      hasCape: !!this.cape,
+      facing: this.hasCape ? FACING_WITH_CAPE : FACING,
+      hasCape: this.hasCape,
     };
     const rest = idlePose(seconds, stance, this.gaze, gesture);
     const awake = clamp((seconds - (this.bornAt ?? seconds)) / WAKING, 0, 1);
@@ -257,23 +250,16 @@ export class CharacterActor {
       : clamp(1 - (seconds - this.leavingSince) / LEAVING, 0, 1);
   }
 
-  private stand(pose: Pose, { seconds, elapsed }: RowMoment) {
-    this.body.take(pose);
-    this.cape?.move(this.motionTo(pose, elapsed), seconds, elapsed);
-    this.last = { pose, seconds };
-  }
-
-  private motionTo(pose: Pose, elapsed: number): BodyMotion {
-    const from = this.last?.pose ?? pose;
-    const duration = Math.max(elapsed, 1 / 240);
-    const right = (pose.x - from.x) / duration;
-    const near = (pose.z - from.z) / duration;
-    return {
-      forward: right * Math.sin(pose.turn) + near * Math.cos(pose.turn),
-      up: (pose.y - from.y) / duration,
-      turning: turnBetween(from.turn, pose.turn) / duration,
-      legBack: Math.max(pose.rightLeg[0], pose.leftLeg[0], 0),
-    };
+  private placeGuests({ seconds, elapsed }: RowMoment, played: number | null) {
+    this.guests.forEach((guest, rank) => {
+      const pose =
+        played === null
+          ? null
+          : (this.animation.guests?.[rank].poseAt(played) ?? null);
+      const size = (pose?.size ?? 0) * this.staying(seconds);
+      const isThere = pose !== null && size > 0.01;
+      guest.stand(isThere ? { ...pose, size } : null, seconds, elapsed);
+    });
   }
 }
 

@@ -13,20 +13,25 @@ import {
   asOnePiece,
   BRAKE,
   counter,
+  CROSSINGS,
   GROUND,
   map,
   MILLION,
   road,
   roadLeft,
+  RUN_X,
+  STOP_X,
   STOPPED,
 } from './shaevelgo-journey';
 import { pilgrims, snores } from './shaevelgo-pilgrims';
+import { portal } from './shaevelgo-portal';
 import {
   BOTH_FLAMES,
   EARTH_SPRAY,
   NETHER_SPRAY,
   OBSIDIAN,
   OBSIDIAN_SIZE,
+  PORTAL_SPARKS,
   SAND_SPRAY,
   SIGN,
 } from './shaevelgo-props';
@@ -34,10 +39,7 @@ import {
 const SECONDS = 4.5;
 const GONE = SECONDS - 0.1;
 
-const STOP_X = -15.9;
 const HOME_X = -14;
-/** As soon as he brakes, the road carries him away, up to where he stops. */
-const RUN_X = STOP_X + roadLeft(BRAKE);
 const BRAKING_TIME = STOPPED - BRAKE;
 
 const FIRST_STRIDE = 0.11;
@@ -250,8 +252,9 @@ const MONUMENT: PropTrack[] = [
  * In autumn 2020, a trail of new chunks on the map of the server intrigues everybody: it is him, on his way south by
  * the roof of the Nether. In the night of 13 to 14 November 2020, he puts up a monument at Z = 1 000 003, a block of
  * obsidian and a sign, « 1 Millions de Blocks », and calls everybody to the pilgrimage. LeChatonSousCoke and Dreidro
- * are already there. Cards c150, c175 and s4-monument-du-million; the monument and the pilgrims look as on
- * the pictures of that night. The counter, the step that is missing, the nap, and the pilgrims being there before the sign, are ours.
+ * are already there. Cards c150, c175 and s4-monument-du-million; the monument looks as on
+ * the pictures of that night, and the pilgrims wear their own skins. The counter, the step that is missing, the nap, and
+ * the pilgrims being there before the sign, are ours.
  */
 export const STORY: CharacterStory = {
   aura: BOTH_FLAMES,
@@ -301,30 +304,43 @@ export const STORY: CharacterStory = {
       ...asOnePiece(
         [
           ...road(),
-          ...pilgrims({ thud: PLANTED + 0.02, up: PLANTED + 0.38 }),
+          ...CROSSINGS.flatMap(portal),
           ...snores(STOPPED, PLANTED),
           ...MONUMENT,
         ],
         GONE,
       ),
     ],
+    guests: pilgrims({
+      thud: PLANTED + 0.02,
+      up: PLANTED + 0.38,
+      gone: GONE,
+    }),
     bursts: [
       {
         at: 0.12,
-        until: 0.66,
+        until: 0.42,
         kind: EARTH_SPRAY,
-        count: 14,
+        count: 7,
         from: [-4, GROUND + 1, 4],
         width: 6,
       },
       {
-        at: 0.7,
-        until: 1.22,
+        at: 0.6,
+        until: 0.92,
         kind: NETHER_SPRAY,
-        count: 12,
+        count: 7,
         from: [-4, GROUND + 1, 4],
         width: 6,
       },
+      ...CROSSINGS.map((at) => ({
+        at,
+        until: at + 0.08,
+        kind: PORTAL_SPARKS,
+        count: 14,
+        from: [2, 18, -7] as const,
+        width: 20,
+      })),
       {
         at: BRAKE,
         until: STOPPED,
@@ -342,7 +358,8 @@ export const STORY: CharacterStory = {
         width: 7,
       },
       { at: MILLION, kind: 'gold', count: 18, from: [6, 38, -13], width: 40 },
-      { at: PLANTED, kind: 'dust', count: 14, from: [12.5, 14, 3], width: 14 },
+      // On the side of the block: the pilgrims lift their faces at that moment
+      { at: PLANTED, kind: 'dust', count: 14, from: [9, 14, 3], width: 10 },
       { at: 3.88, kind: 'confetti', count: 22, from: [10, 30, -6], width: 44 },
     ],
     shocks: [PLANTED],

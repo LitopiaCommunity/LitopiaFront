@@ -1,6 +1,8 @@
+import type { GuestColors } from '../animation/story';
 import { SkinModel } from './body/skin-regions';
 import {
   createContext,
+  drawPlainSkin,
   guessModel,
   prepareSkin,
   SKIN_SIZE,
@@ -38,6 +40,11 @@ export async function loadOutfit(files: OutfitFiles): Promise<Outfit> {
     model: told?.model ?? guessModel(skin),
     cape: told?.hasCape ? await loadCape(files.cape) : null,
   };
+}
+
+/** Until his skin is there, or when it is missing, a guest comes in plain colours. */
+export function plainOutfit(colors: GuestColors): Outfit {
+  return { skin: drawPlainSkin(colors), model: 'classic', cape: null };
 }
 
 /** Null: an archive from before the capes, or that does not answer. */

@@ -1,5 +1,6 @@
 import { Keyframe } from './keyframes';
 import { Burst, ParticleKind, ParticleKindName } from './particles';
+import { Pose } from './pose';
 import { PropModel } from './prop-model';
 
 /** What a prop moves with, instead of standing next to him. */
@@ -28,6 +29,21 @@ export interface PropTrack {
   placeAt: (seconds: number) => PropPlace | null;
 }
 
+/** Another player of the archive who takes part in a story, in his own skin and cape. */
+export interface Guest {
+  mcUuid: string;
+  /** What he is drawn with when his skin cannot be loaded. */
+  colors: GuestColors;
+  /** Around the feet of the one who plays; null: he is not there. */
+  poseAt: (seconds: number) => Pose | null;
+}
+
+export interface GuestColors {
+  skin: number;
+  hair: number;
+  clothes: number;
+}
+
 /** What a character does when the visitor points at him. */
 export interface CharacterAnimation {
   /** Shown under him: what in the archive this is about. */
@@ -35,6 +51,7 @@ export interface CharacterAnimation {
   seconds: number;
   frames: readonly Keyframe[];
   props?: readonly PropTrack[];
+  guests?: readonly Guest[];
   bursts?: readonly Burst[];
   /** When the ground shakes: his neighbours jump. */
   shocks?: readonly number[];

@@ -1,8 +1,6 @@
 import {
   AmbientLight,
   DirectionalLight,
-  Material,
-  Mesh,
   OrthographicCamera,
   Scene,
   Vector3,
@@ -10,6 +8,7 @@ import {
 } from 'three';
 import { Gaze, gestureAt } from '../animation/idle';
 import { CharacterStory } from '../animation/story';
+import { disposeMeshes } from './body/dispose-meshes';
 import { createGrain } from './body/prop';
 import { depthOf, CharacterActor, RowMoment } from './character-actor';
 import { loadOutfit, OutfitFiles } from './character-outfit';
@@ -103,8 +102,19 @@ export class CharacterStage {
     this.scene.add(this.particles.points);
   }
 
-  /** Dresses him and puts him on the stage. Fails without his skin. */
-  async add(rank: number, story: CharacterStory, files: OutfitFiles) {
+  /**
+   * Dresses him and puts him on the stage. Fails without his skin. He does not wait for the guests of his story: they
+   * are in plain colours until their skins are there.
+   */
+  async add(
+    rank: number,
+    story: CharacterStory,
+    files: OutfitFiles,
+    guestFiles: readonly OutfitFiles[] = [],
+  ) {
+    const guestOutfits = guestFiles.map((guest) =>
+      loadOutfit(guest).catch(() => null),
+    );
     const outfit = await loadOutfit(files);
     if (this.isDisposed) {
       return;
@@ -113,6 +123,13 @@ export class CharacterStage {
     this.actors.set(rank, actor);
     this.scene.add(actor.root);
     this.place(rank, actor);
+    guestOutfits.forEach((loading, guest) => {
+      void loading.then((guestOutfit) => {
+        if (guestOutfit && !this.isDisposed) {
+          actor.dressGuest(guest, guestOutfit);
+        }
+      });
+    });
   }
 
   resize({ width, height }: StageSize, places: readonly CharacterPlace[]) {
@@ -184,12 +201,7 @@ export class CharacterStage {
     this.stop();
     this.isDisposed = true;
     this.canvas.removeEventListener('webglcontextlost', this.onLost);
-    this.scene.traverse((object) => {
-      if (object instanceof Mesh) {
-        object.geometry.dispose();
-        (object.material as Material).dispose();
-      }
-    });
+    disposeMeshes(this.scene);
     for (const actor of this.actors.values()) {
       actor.dispose();
     }
