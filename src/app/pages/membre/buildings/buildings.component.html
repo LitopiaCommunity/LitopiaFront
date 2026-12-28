@@ -1,3 +1,6 @@
+@if (onMap().length > 0) {
+  <app-place-map-cards [views]="onMap()" [refs]="refs()" />
+}
 @if (isFan()) {
   <app-place-fan [places]="pictured()" />
 } @else if (pictured().length > 0) {

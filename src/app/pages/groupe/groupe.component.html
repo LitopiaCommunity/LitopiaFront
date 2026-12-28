@@ -122,19 +122,30 @@
         }
       </app-fiche-section>
     }
-    @if (fiche.mainPlaces.length > 0) {
+    @if (fiche.placeCount + fiche.onMap.length > 0) {
       <app-fiche-section
         anchor="lieux"
         title="Lieux"
-        [badge]="formatNumber(fiche.placeCount)"
+        [badge]="
+          fiche.placeCount > 0 ? formatNumber(fiche.placeCount) : undefined
+        "
       >
+        @if (fiche.onMap.length > 0) {
+          <app-place-map-cards
+            [views]="fiche.onMap"
+            [refs]="fiche.table"
+            [seen]="fiche.openingThumb"
+          />
+        }
         @if (fiche.onlyPlace; as place) {
-          <!-- Its picture opens the page: here, it is small -->
-          <app-fiche-card [fiche]="place" />
+          @if (fiche.mainPlaces.length > 0) {
+            <!-- Its picture opens the page: here, it is small -->
+            <app-fiche-card [fiche]="place" />
+          }
           @if (place.summary; as text) {
             <p class="only-place">{{ typeset(text) }}</p>
           }
-        } @else {
+        } @else if (fiche.mainPlaces.length > 0) {
           <ul class="places" [class.few]="fiche.hasFewPlaces">
             @for (place of fiche.mainPlaces; track place.id) {
               <li appReveal [revealOrder]="$index % 3">

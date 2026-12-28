@@ -4,6 +4,10 @@ ul {
   @include surfaces.picture-grid;
 }
 
+app-place-map-cards:not(:last-child) {
+  margin-bottom: 1.25rem;
+}
+
 app-picture-card {
   height: 100%;
 }
