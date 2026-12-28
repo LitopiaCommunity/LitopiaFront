@@ -89,11 +89,6 @@ app-atlas-stage app-pin-group-card {
 
     transform: translate(-50%, calc(-100% - 6px));
 
-    > i {
-      // It is put down like a block
-      animation: atlas-put-down 260ms var(--motion-settle);
-    }
-
     &::before {
       content: "";
       position: absolute;
@@ -105,6 +100,8 @@ app-atlas-stage app-pin-group-card {
       border-width: 0 2px 2px;
       box-sizing: border-box;
       background-color: var(--slot);
+      // Once the icon is above it: see pin-motion.ts
+      animation: atlas-appear 160ms 160ms backwards;
     }
   }
 
@@ -161,6 +158,7 @@ app-atlas-stage app-pin-group-card {
   --size: var(--group);
 
   > i {
+    position: relative;
     box-sizing: border-box;
     border: 2px solid #0a0e12;
     background:
@@ -169,10 +167,18 @@ app-atlas-stage app-pin-group-card {
     box-shadow:
       inset 2px 2px 0 rgb(255 255 255 / 28%),
       inset -2px 0 0 rgb(0 0 0 / 35%);
-    animation: atlas-put-down 260ms var(--motion-settle);
+
+    --stripe-time: 320ms;
+
+    // The colours glide to their new widths: see pin-stripe.ts
+    transition: var(--types-glide);
+
+    @media (prefers-reduced-motion: reduce) {
+      --stripe-time: 0s;
+    }
   }
 
-  &::after {
+  > i::after {
     @include pixel.letters(24px, 24px);
 
     content: attr(data-count);
@@ -194,11 +200,6 @@ app-atlas-stage app-pin-group-card {
         0 0 0 2px #fefefe,
         0 0 0 4px #1f1712;
     }
-
-    > i,
-    &::after {
-      animation: atlas-hop 480ms steps(6) infinite;
-    }
   }
 
   // It would name them all after one
@@ -213,9 +214,9 @@ app-atlas-stage app-pin-group-card {
   pointer-events: none;
 }
 
-@keyframes atlas-put-down {
+@keyframes atlas-appear {
   from {
-    transform: translateY(-14px) scale(0.6);
+    opacity: 0;
   }
 }
 
@@ -316,6 +317,7 @@ app-atlas-stage app-pin-group-card {
   .atlas-pin:hover > &,
   .atlas-route:hover > & {
     display: block;
+    animation: atlas-appear 160ms;
   }
 }
 
