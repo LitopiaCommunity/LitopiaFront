@@ -1,0 +1,27 @@
+@use "sass:list";
+
+// Of tools/pixel/tie-drawings.mjs, in their order
+$types: amour, famille, ami, coequipier, rival, ennemi;
+$side: 12;
+$step: 14;
+
+:host {
+  --dot: var(--tie-icon-dot, 2px);
+
+  display: block;
+  flex: none;
+  width: calc(#{$side} * var(--dot));
+  height: calc(#{$side} * var(--dot));
+  background: url("../../../../pixel/art/tie-icons.png") 0 0 /
+    calc(#{$step * list.length($types)} * var(--dot))
+    calc(#{$side} * var(--dot)) no-repeat;
+  image-rendering: pixelated;
+}
+
+@each $type in $types {
+  :host([data-type="#{$type}"]) {
+    background-position-x: calc(
+      #{-$step * (list.index($types, $type) - 1)} * var(--dot)
+    );
+  }
+}
