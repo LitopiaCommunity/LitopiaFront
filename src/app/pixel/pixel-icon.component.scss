@@ -1,0 +1,12 @@
+@use "src/pixel/pixel" as pixel;
+
+:host {
+  --dot: var(--pixel-icon-dot, 2px);
+
+  @include pixel.icon-by-rank;
+
+  display: inline-block;
+  flex: none;
+  width: calc(16 * var(--dot));
+  height: calc(16 * var(--dot));
+}

@@ -7,13 +7,9 @@
   padding: 1rem;
 }
 
-// At the top of its panel, without a picture above: the ground needs its room
+// At the top of its panel, without a picture above: the grass needs its room
 :host(:first-child) {
-  padding-top: 2.6rem;
-
-  &::before {
-    @include pixel.soil;
-  }
+  padding-top: 1.75rem;
 }
 
 // Two by two; the last one takes the whole line when it is alone

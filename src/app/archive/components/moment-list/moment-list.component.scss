@@ -27,7 +27,7 @@ li {
   position: relative;
   overflow: hidden;
 
-  // A finer grass than the one of the panels, and no earth
+  // A finer grass than the one of the panels
   &::after {
     @include pixel.grass(2px);
   }

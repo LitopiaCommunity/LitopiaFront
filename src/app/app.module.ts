@@ -27,7 +27,7 @@ import { LitopiaLogoComponent } from './layout/litopia-logo/litopia-logo.compone
 import { SectionNavComponent } from './layout/section-nav/section-nav.component';
 import { PlayerHeadComponent } from './archive/components/player-head/player-head.component';
 import { SurpriseButtonComponent } from './layout/surprise-button/surprise-button.component';
-import { ThemeChooserComponent } from './layout/navbar/theme-chooser/theme-chooser.component';
+import { PixelIconComponent } from './pixel/pixel-icon.component';
 import { NotFoundComponent } from './pages/not-found/not-found.component';
 import {
   provideHttpClient,
@@ -45,12 +45,7 @@ import { provideFrenchLocale } from './utils/french-locale';
 import { provideSearch } from './recherche/search.provider';
 
 @NgModule({
-  declarations: [
-    AppComponent,
-    NavbarComponent,
-    ThemeChooserComponent,
-    AuthPopupComponent,
-  ],
+  declarations: [AppComponent, NavbarComponent, AuthPopupComponent],
   bootstrap: [AppComponent],
   exports: [MatCheckboxModule],
   imports: [
@@ -61,6 +56,7 @@ import { provideSearch } from './recherche/search.provider';
     LitopiaLogoComponent,
     SectionNavComponent,
     SurpriseButtonComponent,
+    PixelIconComponent,
     PlayerHeadComponent,
     MatIconModule,
     MatButtonModule,

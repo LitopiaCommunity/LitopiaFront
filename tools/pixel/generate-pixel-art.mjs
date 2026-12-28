@@ -1,5 +1,6 @@
 // Draws the pictures of the pixel look into src/pixel/art/: the icons of icon-drawings.mjs side by side, the
-// ground of the panels, the book of the stories. Their order goes into src/pixel/_icon-names.scss.
+// grass of the panels, the book of the stories. The order of the icons goes into src/pixel/_icon-names.scss,
+// and into src/app/pixel/icon-names.ts for the components.
 //
 //   npm run pixel:generate
 import { mkdir, writeFile } from 'node:fs/promises';
@@ -57,91 +58,21 @@ function chance(seed) {
   };
 }
 
-// The ground on top of the panels: wide enough for the eye not to see it come back
-const GROUND_WIDTH = 96;
-const GRASS_HEIGHT = 6;
-const SOIL_HEIGHT = 10;
+// The light grass on top of the panels: only its shape, that the colour of the season fills
+const GRASS = [
+  '################################',
+  '################################',
+  '##...####...#####...###...#####.',
+  '......#......#......##......#...',
+];
 
-/** How deep the grass hangs, in dots: by tufts, never twice the same beside each other. */
-const GRASS_DEPTHS = (() => {
-  const random = chance(26);
-  const depths = [];
-  while (depths.length < GROUND_WIDTH) {
-    const depth = 2 + Math.floor(random() * 4.4);
-    if (depth !== depths.at(-1)) {
-      depths.push(...Array(1 + Math.floor(random() * 2.6)).fill(depth));
-    }
-  }
-  return depths.slice(0, GROUND_WIDTH);
-})();
-
-/** Where a flower stands: a dot, or two side by side. */
-const FLOWERS = (() => {
-  const random = chance(77);
-  const flowers = new Set();
-  for (let x = 3; x < GROUND_WIDTH - 3; x += 6 + Math.floor(random() * 9)) {
-    const y = 1 + Math.floor(random() * 2);
-    flowers.add(`${x} ${y}`);
-    if (random() < 0.5) {
-      flowers.add(`${x + 1} ${y}`);
-    }
-  }
-  return flowers;
-})();
-
-/** Its shape, that cuts what is behind it. */
 function drawGrassShape() {
-  return dots(GROUND_WIDTH, GRASS_HEIGHT, (x, y) => [
+  return dots(GRASS[0].length, GRASS.length, (x, y) => [
     0,
     0,
     0,
-    y < GRASS_DEPTHS[x] ? 255 : 0,
+    GRASS[y][x] === '#' ? 255 : 0,
   ]);
-}
-
-/** Bright on top, dark at the tips. The flowers are holes: the colour of the season shows through them. */
-function drawGrass([light, green, dark]) {
-  const random = chance(7);
-  return dots(GROUND_WIDTH, GRASS_HEIGHT, (x, y) => {
-    const shade = random();
-    if (FLOWERS.has(`${x} ${y}`)) {
-      return [0, 0, 0, 0];
-    }
-    const isTip = y === GRASS_DEPTHS[x] - 1;
-    const color =
-      y === 0
-        ? light
-        : isTip || shade < 0.12
-          ? dark
-          : shade > 0.88
-            ? light
-            : green;
-    return [...colorOf(color), 255];
-  });
-}
-
-/** Earth that crumbles at its bottom. */
-function drawSoil(colors) {
-  const random = chance(1618);
-  const depths = Array.from(
-    { length: GROUND_WIDTH / 2 },
-    () => 6 + Math.floor(random() * 3),
-  );
-  return dots(GROUND_WIDTH, SOIL_HEIGHT, (x, y) => {
-    const shade = random();
-    const depth = depths[Math.floor(x / 2)];
-    // A few crumbs fall under it
-    if (y >= depth && !(y === depth + 1 && shade < 0.1)) {
-      return [0, 0, 0, 0];
-    }
-    const color =
-      y === depth - 1 || shade < 0.1
-        ? colors[2]
-        : shade > 0.92
-          ? colors[0]
-          : colors[1];
-    return [...colorOf(color), 255];
-  });
 }
 
 // The open book: a frame for « border-image ». Each letter is a dot, from the outside to the page
@@ -294,10 +225,6 @@ function drawEngraving() {
 const PICTURES = {
   icons: drawIcons(),
   'grass-shape': drawGrassShape(),
-  'grass-day': drawGrass(['#93cf5c', '#6cb03c', '#4d8a2c']),
-  'grass-night': drawGrass(['#72ad4a', '#4f8f34', '#386b27']),
-  'soil-day': drawSoil(['#a87850', '#8a5d3b', '#6b452b']),
-  'soil-night': drawSoil(['#7a553a', '#5f402a', '#452d1d']),
   book: drawBook(),
   spine: drawSpine(),
   engraving: drawEngraving(),
@@ -313,5 +240,16 @@ await writeFile(
 $side: ${SIDE};
 $gap: ${GAP};
 $names: ${Object.keys(DRAWINGS).join(', ')};
+`,
+);
+await writeFile(
+  new URL('../../app/pixel/icon-names.ts', ART),
+  `// Written by tools/pixel/generate-pixel-art.mjs. Do not edit.
+export const PIXEL_ICONS = [
+${Object.keys(DRAWINGS)
+  .map((name) => `  '${name}',\n`)
+  .join('')}] as const;
+
+export type PixelIconName = (typeof PIXEL_ICONS)[number];
 `,
 );

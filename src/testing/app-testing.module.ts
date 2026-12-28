@@ -29,7 +29,7 @@ import { LitopiaLogoComponent } from '../app/layout/litopia-logo/litopia-logo.co
 import { SectionNavComponent } from '../app/layout/section-nav/section-nav.component';
 import { PlayerHeadComponent } from '../app/archive/components/player-head/player-head.component';
 import { SurpriseButtonComponent } from '../app/layout/surprise-button/surprise-button.component';
-import { ThemeChooserComponent } from '../app/layout/navbar/theme-chooser/theme-chooser.component';
+import { PixelIconComponent } from '../app/pixel/pixel-icon.component';
 import { NotFoundComponent } from '../app/pages/not-found/not-found.component';
 import { provideFrenchLocale } from '../app/utils/french-locale';
 import { PictureContentDeliveryComponent } from '../app/utils/picture-content-delivery/picture-content-delivery.component';
@@ -78,12 +78,7 @@ export class FakeAuthenticationService {
 }
 
 /** Les mêmes déclarations que AppModule (src/app/app.module.ts). */
-const APP_DECLARATIONS = [
-  AppComponent,
-  NavbarComponent,
-  ThemeChooserComponent,
-  AuthPopupComponent,
-];
+const APP_DECLARATIONS = [AppComponent, NavbarComponent, AuthPopupComponent];
 
 /**
  * Remplace AppModule dans les tests de composants : mêmes déclarations et mêmes modules
@@ -101,6 +96,7 @@ const APP_DECLARATIONS = [
     LitopiaLogoComponent,
     SectionNavComponent,
     SurpriseButtonComponent,
+    PixelIconComponent,
     PlayerHeadComponent,
     PictureContentDeliveryComponent,
     MatIconModule,

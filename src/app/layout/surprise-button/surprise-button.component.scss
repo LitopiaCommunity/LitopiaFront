@@ -28,7 +28,7 @@ button {
   &:hover {
     filter: brightness(1.08);
 
-    mat-icon {
+    app-pixel-icon {
       transform: rotate(18deg);
     }
   }
@@ -39,17 +39,11 @@ button {
   }
 }
 
-mat-icon {
-  @include pixel.icon-image(die, 24px);
-
-  flex: none;
-  // Its letters are the name of the icon of before
-  overflow: hidden;
-  color: transparent;
+app-pixel-icon {
   transition: transform var(--motion-fast) steps(3);
 }
 
-.rolling mat-icon {
+.rolling app-pixel-icon {
   animation: roll 500ms steps(8) infinite;
 }
 
@@ -63,20 +57,18 @@ mat-icon {
   }
 }
 
-// In the header, the die alone when there is little room
-@media screen and (max-width: 1240px) {
-  :host(.in-header) {
-    button {
-      justify-content: center;
-      padding: 0;
-    }
+// In the header, the die alone: its name stays for a screen reader
+:host(.in-header) {
+  button {
+    justify-content: center;
+    padding: 0;
+  }
 
-    span {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      overflow: hidden;
-      clip-path: inset(50%);
-    }
+  span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
 }

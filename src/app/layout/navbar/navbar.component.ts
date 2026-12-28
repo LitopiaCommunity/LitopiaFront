@@ -13,6 +13,7 @@ import { RuntimeConfigService } from '../../runtime-config.service';
 import { injectCurrentUrl } from '../../utils/current-url';
 import { NAV_TABS, placeInSite } from '../navigation';
 import { SITE_SEARCH } from '../site-search';
+import { ThemeChoices } from './theme-choices.service';
 import {
   keepProfile,
   MinecraftAccount,
@@ -38,6 +39,7 @@ export class NavbarComponent {
 
   protected readonly search = inject(SITE_SEARCH);
   protected readonly blueMapUrl = inject(RuntimeConfigService).blueMapUrl;
+  protected readonly themes = inject(ThemeChoices);
   protected readonly tabs = NAV_TABS;
   readonly currentTab = computed(() => placeInSite(this.currentUrl())?.tab);
 

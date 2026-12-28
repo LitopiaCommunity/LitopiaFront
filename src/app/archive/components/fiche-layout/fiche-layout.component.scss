@@ -225,7 +225,7 @@ article {
 
   display: flex;
   flex-direction: column;
-  padding: 2.75rem 1.5rem 1.5rem;
+  padding: 2.25rem 1.5rem 1.5rem;
 
   > :first-child {
     margin-top: 0;
@@ -244,7 +244,7 @@ article {
   position: relative;
   overflow: hidden;
 
-  // It goes over the picture. The earth is only on an infobox that starts the panel
+  // It goes over the picture
   &::after {
     @include pixel.grass;
   }
@@ -340,7 +340,7 @@ app-fiche-contents {
   }
 
   .intro {
-    padding: 2.6rem 1rem 1.25rem;
+    padding: 2rem 1rem 1.25rem;
   }
 
   // As wide as the page, and not as the filters that slide inside it

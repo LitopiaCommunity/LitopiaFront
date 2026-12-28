@@ -1,13 +1,13 @@
 @use "src/pixel/pixel" as pixel;
 
-// The bottom of the page: earth, and the grass on top of it
+// The bottom of the page, with grass on top of it
 .litopia-footer {
   @include pixel.ground;
 
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 34px 40px 10px;
+  padding: 24px 40px 10px;
   min-height: 60px;
 }
 
@@ -49,7 +49,7 @@
 @media (max-width: 599.98px) {
   .litopia-footer {
     height: auto;
-    padding: 36px 20px 12px;
+    padding: 26px 20px 12px;
   }
 
   .cc-container {

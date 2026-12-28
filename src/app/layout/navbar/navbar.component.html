@@ -12,7 +12,7 @@
             [class.current]="tab === currentTab()"
             [attr.aria-current]="tab === currentTab() ? 'true' : null"
           >
-            <mat-icon aria-hidden="true">{{ tab.icon }}</mat-icon>
+            <app-pixel-icon [name]="tab.icon" />
             <span class="label">{{ tab.label }}</span>
             <span class="short-label">{{ tab.shortLabel }}</span>
           </a>
@@ -30,23 +30,20 @@
         aria-keyshortcuts="Control+K Meta+K"
         (click)="search.open()"
       >
-        <mat-icon aria-hidden="true">search</mat-icon>
+        <app-pixel-icon name="lens" />
         <kbd aria-hidden="true">{{ shortcut() }}</kbd>
       </button>
       <app-surprise-button class="in-header" />
     }
 
     <a
-      mat-icon-button
-      class="support"
+      class="tool support"
       href="https://www.paypal.me/litopia"
       matTooltip="Soutenir Litopia"
       aria-label="Soutenir Litopia sur PayPal"
     >
-      <mat-icon>favorite_border</mat-icon>
+      <app-pixel-icon name="heart" />
     </a>
-
-    <app-theme-chooser class="themes" #themes />
 
     <!-- Its room is kept until the site knows who is there -->
     <div class="account" [class.unknown]="!isStatusKnown()">
@@ -69,42 +66,52 @@
         }
       } @else {
         <button type="button" class="login" (click)="login()">
-          <mat-icon aria-hidden="true">account_circle</mat-icon>
+          <app-pixel-icon name="player" />
           <span>Se connecter</span>
         </button>
       }
     </div>
 
     <button
-      mat-icon-button
       type="button"
-      class="more"
+      class="tool more"
       [class.logged]="currentUser().logged"
       [matMenuTriggerFor]="more"
       aria-label="Plus"
     >
-      <mat-icon>more_vert</mat-icon>
+      <app-pixel-icon name="more" />
     </button>
     <mat-menu #more="matMenu">
-      <button mat-menu-item [matMenuTriggerFor]="themes.menu() ?? null">
-        <mat-icon>light</mat-icon>
-        <span>Thème</span>
-      </button>
+      <!-- Not a second menu: under a finger, it opened over the first one, and both closed -->
+      <div class="themes" role="group" aria-label="Thème">
+        @for (theme of themes.all; track theme.id) {
+          <button
+            mat-menu-item
+            role="menuitemradio"
+            [attr.aria-checked]="theme.id === themes.current()"
+            [attr.aria-label]="theme.label"
+            [title]="theme.label"
+            (click)="themes.choose(theme.id); $event.stopPropagation()"
+          >
+            <app-pixel-icon matMenuItemIcon [name]="theme.icon" />
+          </button>
+        }
+      </div>
       <a mat-menu-item [attr.href]="blueMapUrl">
-        <mat-icon>map</mat-icon>
+        <app-pixel-icon matMenuItemIcon name="compass" />
         <span>Carte en direct</span>
       </a>
       <a mat-menu-item routerLink="/reglement">
-        <mat-icon>gavel</mat-icon>
+        <app-pixel-icon matMenuItemIcon name="scroll" />
         <span>Règlement</span>
       </a>
       <a mat-menu-item href="https://www.paypal.me/litopia">
-        <mat-icon>favorite_border</mat-icon>
+        <app-pixel-icon matMenuItemIcon name="heart" />
         <span>Soutenir Litopia</span>
       </a>
       @if (currentUser().logged) {
         <button mat-menu-item (click)="logout()">
-          <mat-icon>exit_to_app</mat-icon>
+          <app-pixel-icon matMenuItemIcon name="door" />
           <span>Déconnexion</span>
         </button>
       }
