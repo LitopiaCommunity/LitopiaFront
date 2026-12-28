@@ -22,6 +22,7 @@ const DARK = 0x241a20;
 const WHITE = 0xffffff;
 const THROAT = 0x6b1626;
 const TONGUE = 0xff6f86;
+const PAW = 0xff5c8a;
 
 /** The same box on the left and on the right. */
 function pair({ at: [x, y, z], ...box }: PropBox): PropBox[] {
@@ -200,6 +201,48 @@ export const HEN_WING: PropModel = [
   { at: [-0.5, -4.8, -1.2], size: [1, 1.2, 3], colors: [WHITE] },
 ];
 
+const GINGER = 0xf09a3e;
+const STRIPE = 0xc9661f;
+/** A regular of La Ronronnerie, sitting. */
+export const CAT: Animal = {
+  body: [
+    { at: [0, 0, -1.5], size: [6.4, 5.4, 6.4], colors: [GINGER] },
+    { at: [0, 3.4, 0], size: [5.2, 5, 4.6], colors: [GINGER] },
+    { at: [0, 3, 2.2], size: [3, 4.4, 0.8], colors: [WHITE] },
+    { at: [0, 4, -2], size: [6.7, 1.2, 4], colors: [STRIPE] },
+    ...pair({ at: [1.6, 0, 2.2], size: [1.8, 4, 2], colors: [GINGER] }),
+    ...pair({ at: [1.6, 0, 2.7], size: [2, 1.4, 2.4], colors: [WHITE] }),
+  ],
+  head: [
+    { at: [0, 0, 0], size: [8, 6.6, 6], colors: [GINGER] },
+    { at: [0, 0, 2.7], size: [4.2, 2.4, 1.4], colors: [WHITE] },
+    { at: [0, 1.7, 3.3], size: [1.4, 0.9, 0.8], colors: [PAW] },
+    { at: [0, 5, 0.2], size: [1.2, 1.9, 6.2], colors: [STRIPE] },
+    ...pair({ at: [2.7, 6.4, 0], size: [2.4, 2, 1.8], colors: [GINGER] }),
+    ...pair({ at: [2.9, 8.2, 0], size: [1.3, 1.2, 1.4], colors: [STRIPE] }),
+    ...pair({ at: [2.7, 6.4, 0.8], size: [1.2, 1.4, 0.6], colors: [MUZZLE] }),
+    ...eyes(GINGER, [2.3, 2.5, 3], 2.2),
+  ],
+  // Only its tongue: it licks its lips
+  mouth: [{ at: [0, -1.6, 0], size: [1.7, 2, 0.8], colors: [TONGUE] }],
+  neck: [0, 7.6, 0.8],
+  lips: [0, 0.8, 3.4],
+};
+
+/** It stands up and waves. */
+export const CAT_TAIL: PropModel = [
+  { at: [0, 0, 0], size: [1.7, 6, 1.7], colors: [GINGER] },
+  { at: [0.6, 5.4, 0], size: [1.7, 2.4, 1.7], colors: [STRIPE] },
+  { at: [1.2, 7.4, 0], size: [1.7, 1.8, 1.7], colors: [WHITE] },
+];
+
+const STRAW = 0xdcae3a;
+/** Under the sheep and the pig: nobody hides them. */
+export const HAY: PropModel = [
+  { at: [0, 0, 0], size: [13, 6, 11], colors: [STRAW] },
+  ...pair({ at: [3.6, -0.1, 0], size: [1.2, 6.3, 11.4], colors: [0xa8481f] }),
+];
+
 /** One line of a shout, that goes upwards. */
 export const SHOUT: PropModel = [
   {
@@ -219,7 +262,6 @@ export const FINGER: PropModel = [
 
 const SPONGE = 0xc98544;
 const ICING = 0xfff4e2;
-const PAW = 0xff5c8a;
 const CAKE_FRONT = 6;
 /** For the cats of La Ronronnerie: a paw on the front, and another one on the top. */
 export const CAKE: PropModel = [

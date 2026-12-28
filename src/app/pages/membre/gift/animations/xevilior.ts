@@ -16,12 +16,18 @@ import {
   pulse,
   sizeBetween,
 } from '../../../../characters/animation/toolbox/timing';
-import { carried } from '../../../../characters/animation/toolbox/tracks';
+import {
+  carried,
+  standing,
+} from '../../../../characters/animation/toolbox/tracks';
 import {
   type Animal,
   CAKE,
+  CAT,
+  CAT_TAIL,
   COW,
   FINGER,
+  HAY,
   HEN,
   HEN_WING,
   PIG,
@@ -51,12 +57,34 @@ const FEATHERS: ParticleKind = {
   wander: 3,
 };
 
-const HUSH = 1.45;
-const HEN_LEAPS = 2.08;
-const HEN_LANDS = 2.38;
-const SPINS = 2.72;
-const SERVES = 3.12;
-const CHOIR = 3.4;
+const HEARTS: ParticleKind = {
+  shapes: [
+    [
+      '.33..33.',
+      '34433443',
+      '34444443',
+      '34444443',
+      '.344443.',
+      '..3443..',
+      '...33...',
+      '........',
+    ],
+  ],
+  colors: [0xff5c8a],
+  size: [3.5, 4.5],
+  life: [0.5, 0.8],
+  speed: [10, 18],
+  spread: 0.5,
+  gravity: -8,
+  wander: 2,
+};
+
+const HUSH = 1.21;
+const HEN_LEAPS = 1.84;
+const HEN_LANDS = 2.14;
+const SPINS = 2.48;
+const SERVES = 2.88;
+const CHOIR = 3.42;
 const LEAVES = 3.95;
 const SECONDS = 4.15;
 
@@ -104,8 +132,8 @@ const RESIGNED: DrawnPose = {
 const SERVING: DrawnPose = turned(
   {
     turn: -0.12,
-    rightArm: [-1.2, -0.2],
-    leftArm: [-1.2, 0.2],
+    rightArm: [-1.1, 0],
+    leftArm: [-1.1, 0],
     rightLeg: [-0.4, -0.14],
     leftLeg: [0.35, 0.14],
     bend: 0.2,
@@ -116,8 +144,8 @@ const SERVING: DrawnPose = turned(
 const PRINCELY: DrawnPose = {
   ...SERVING,
   bend: -0.06,
-  rightArm: [-0.95, -0.2],
-  leftArm: [-0.95, 0.2],
+  rightArm: [-0.85, 0],
+  leftArm: [-0.85, 0],
   rightLeg: [-0.2, -0.14],
   leftLeg: [0.15, 0.14],
   head: [-0.22, 0.12, 0.06],
@@ -141,31 +169,21 @@ const FRAMES: Keyframe[] = [
       head: [0.15, 0.4, -0.12],
     },
   },
-  {
-    at: 0.92,
-    pose: {
-      ...DEAFENED,
-      turn: -0.4,
-      lean: 0.06,
-      bend: 0.38,
-      head: [0.2, -0.4, 0.12],
-    },
-  },
-  { at: 1.16, pose: HUDDLED },
-  { at: 1.27, pose: { ...HUDDLED, bend: 0.68 } },
-  { at: 1.37, pose: { ...HUSHING, y: 6, bend: -0.12 } },
+  { at: 0.92, pose: HUDDLED },
+  { at: 1.03, pose: { ...HUDDLED, bend: 0.68 } },
+  { at: 1.13, pose: { ...HUSHING, y: 6, bend: -0.12 } },
   { at: HUSH, pose: HUSHING, ease: 'drop' },
   // Nothing moves any more: only his head checks one side, then the other
-  { at: 1.6, pose: HUSHING },
-  { at: 1.76, pose: { ...HUSHING, head: [0.05, -0.75, 0] } },
-  { at: 1.86, pose: { ...HUSHING, head: [0.05, -0.75, 0] } },
-  { at: 2.06, pose: { ...HUSHING, head: [0.05, 0.3, 0] } },
+  { at: 1.36, pose: HUSHING },
+  { at: 1.52, pose: { ...HUSHING, head: [0.05, -0.75, 0] } },
+  { at: 1.62, pose: { ...HUSHING, head: [0.05, -0.75, 0] } },
+  { at: 1.82, pose: { ...HUSHING, head: [0.05, 0.3, 0] } },
   { at: HEN_LANDS, pose: { ...HUSHING, head: [0.05, 0, 0] } },
-  { at: 2.44, pose: HIT, ease: 'snap' },
-  { at: 2.56, pose: HIT },
+  { at: 2.2, pose: HIT, ease: 'snap' },
+  { at: 2.32, pose: HIT },
   { at: SPINS, pose: RESIGNED },
   {
-    at: 2.92,
+    at: 2.68,
     pose: {
       ...SERVING,
       turn: Math.PI,
@@ -176,7 +194,7 @@ const FRAMES: Keyframe[] = [
     ease: 'linear',
   },
   { at: SERVES, pose: SERVING, ease: 'linear' },
-  { at: 3.3, pose: PRINCELY },
+  { at: SERVES + 0.18, pose: PRINCELY },
   { at: CHOIR + 0.1, pose: { ...PRINCELY, y: 1 } },
   { at: CHOIR + 0.2, pose: PRINCELY, ease: 'drop' },
   { at: LEAVES - 0.12, pose: { ...PRINCELY, head: [-0.28, -0.12, -0.06] } },
@@ -290,7 +308,7 @@ function animalTracks(
 /** Next to him: it hops as it shouts, freezes, then leans towards the cake. */
 function neighbour(
   animal: Animal,
-  { x, z, turn }: { x: number; z: number; turn: number },
+  { x, y = 0, z, turn }: { x: number; y?: number; z: number; turn: number },
   voice: Voice,
   gone: number,
 ): PropTrack[] {
@@ -300,7 +318,7 @@ function neighbour(
     towards: voice.towards,
     placeAt: (seconds) => ({
       x,
-      y: 2.6 * shout(seconds),
+      y: y + 2.6 * shout(seconds),
       z,
       turn,
       size: sizeBetween(seconds, -0.06, gone),
@@ -321,7 +339,7 @@ const HEAD_TOP = { x: 0.6, y: 31.6, z: 1.4 };
 /** She cannot hold it in; `isUp`: on his head, that carries her. */
 function henTracks(isUp: boolean): PropTrack[] {
   const shout = (seconds: number) =>
-    Math.max(shoutAt(seconds, HEN_VOICE), pulse(seconds, 2.52, 0.14));
+    Math.max(shoutAt(seconds, HEN_VOICE), pulse(seconds, 2.28, 0.14));
   const flutter = (seconds: number) =>
     Math.max(
       shout(seconds) * 0.5,
@@ -337,7 +355,7 @@ function henTracks(isUp: boolean): PropTrack[] {
       return { x: 0, y: 0.5 + shout(seconds), z: 0, turn: -0.1, size };
     }
     const part = progress(seconds, HEN_LEAPS, HEN_LANDS, 'linear');
-    const itch = progress(seconds, 1.78, HEN_LEAPS, 'drop');
+    const itch = progress(seconds, 1.54, HEN_LEAPS, 'drop');
     return {
       x:
         HEN_SPOT.x +
@@ -379,6 +397,43 @@ function henTracks(isUp: boolean): PropTrack[] {
   ];
 }
 
+const CAT_COMES = SERVES + 0.05;
+const CAT_SPOT = { x: 12, y: 0, z: 10, turn: -0.45 };
+
+/** From La Ronronnerie: it cannot take its eyes off the cake, then enjoys it while the farm shouts. */
+function catTracks(): PropTrack[] {
+  const happy = (seconds: number) =>
+    progress(seconds, CHOIR - 0.12, CHOIR, 'linear');
+  const placeAt = (seconds: number): PropPlace => ({
+    ...CAT_SPOT,
+    y: arc(seconds, CAT_COMES, CAT_COMES + 0.24) * 5,
+    size: sizeBetween(seconds, CAT_COMES, LEAVES + 0.1),
+  });
+  const headAt = (seconds: number) =>
+    on(placeAt(seconds), CAT.neck, {
+      turn: -0.3 * (1 - happy(seconds)),
+      roll: -0.32 + 0.2 * happy(seconds),
+      spin: 0.16 * happy(seconds) * Math.sin((seconds - CHOIR) * 14),
+      shade: happy(seconds),
+    });
+  return [
+    { model: CAT.body, placeAt },
+    { model: CAT.head, placeAt: headAt },
+    {
+      model: CAT.mouth,
+      placeAt: (seconds) =>
+        on(headAt(seconds), CAT.lips, { size: happy(seconds) }),
+    },
+    {
+      model: CAT_TAIL,
+      placeAt: (seconds) =>
+        on(placeAt(seconds), [3, 1, -3], {
+          spin: -0.25 + 0.3 * Math.sin(seconds * 11),
+        }),
+    },
+  ];
+}
+
 /**
  * In Season 8, Xevilior runs the « Ferme Tagueule » at the spawn: hens, sheep, pigs and cows (place
  * s8-ferme-tagueule). On 4 July 2024, it supplies the pies and the cakes of La Ronronnerie, the first cat café of
@@ -394,36 +449,44 @@ export const STORY: CharacterStory = {
     props: [
       ...neighbour(
         COW,
-        { x: -16, z: 3, turn: 0.1 },
+        { x: -18, z: 4, turn: 0.15 },
         { every: 0.44, first: 0.12, towards: 1.1 },
         LEAVES,
       ),
       ...neighbour(
         PIG,
-        { x: 17, z: -4, turn: -0.1 },
+        { x: 15, y: 6, z: -11, turn: -0.1 },
         { every: 0.31, first: 0.14, towards: -1.1 },
         LEAVES + 0.03,
       ),
       ...neighbour(
         SHEEP,
-        { x: -13, z: -16, turn: 0.1 },
+        { x: -14, y: 6, z: -15, turn: 0.1 },
         { every: 0.37, first: 0.16, towards: 0.5 },
         LEAVES + 0.06,
       ),
       ...henTracks(false),
       ...henTracks(true),
-      carried(FINGER, 'right-hand', { from: 1.3, to: SPINS }),
+      ...catTracks(),
+      ...[-14, 15].map((x) =>
+        standing(
+          HAY,
+          { from: -0.06, to: LEAVES + 0.09 },
+          { x, y: 0, z: x < 0 ? -15.5 : -11.5, turn: x < 0 ? 0.1 : -0.1 },
+        ),
+      ),
+      carried(FINGER, 'right-hand', { from: 1.06, to: SPINS }),
       {
         model: CAKE,
         placeAt: (seconds) => {
-          const up = progress(seconds, SERVES, 3.3);
+          const up = progress(seconds, SERVES, SERVES + 0.18);
           return {
             x: -1.2,
-            y: 10 + 1.2 * up,
-            z: 13.2,
+            y: 17 + up,
+            z: 11.5,
             turn: -0.12,
             roll: 0.22,
-            size: 0.88 * sizeBetween(seconds, 3.02, LEAVES + 0.06),
+            size: 0.74 * sizeBetween(seconds, SERVES - 0.1, LEAVES + 0.06),
           };
         },
       },
@@ -433,13 +496,21 @@ export const STORY: CharacterStory = {
       { at: HEN_LEAPS, kind: FEATHERS, count: 4, from: [11, 5, 8], width: 6 },
       { at: HEN_LANDS, kind: FEATHERS, count: 9, from: [0, 36, 3], width: 10 },
       {
+        at: CHOIR,
+        until: 3.7,
+        kind: HEARTS,
+        count: 4,
+        from: [21, 13, 11],
+        width: 5,
+      },
+      {
         at: SERVES,
-        until: 3.6,
+        until: 3.4,
         kind: 'gold',
         count: 18,
         // Behind him: nothing hides his face
-        from: [0, 20, -8],
-        width: 34,
+        from: [0, 32, -8],
+        width: 24,
       },
     ],
     shocks: [HUSH],
