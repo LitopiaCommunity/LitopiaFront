@@ -238,7 +238,8 @@ const server = createServer((req, res) => {
   });
 });
 
-server.listen(port, "localhost", () => {
+// HOST=0.0.0.0 ouvre le serveur aux autres appareils du réseau local (essai sur téléphone)
+server.listen(port, process.env.HOST ?? "localhost", () => {
   console.log(
     `${localFiles.size} fichiers de ${folder} sur http://localhost:${port}${ARCHIVE_PREFIX}`,
   );
