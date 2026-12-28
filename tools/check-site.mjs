@@ -261,6 +261,34 @@ async function checkTimelineLinks() {
   );
 }
 
+/** Les mois sont dans la page du serveur, avant tout JavaScript. */
+async function checkGallery() {
+  const page = await (await ask(SITE + "/chroniques/galerie")).text();
+  check(
+    /<app-gallery-month[^>]*>.*?<h3[\s>]/s.test(page),
+    "/chroniques/galerie n'a aucune coupure par mois",
+  );
+}
+
+/** Chaque frise mène à l'autre, et la simple n'a plus de choix « Archives », presque vide. */
+async function checkTimelines() {
+  const simple = await (await ask(SITE + "/chroniques/frise")).text();
+  const advanced = await (await ask(SITE + UNLISTED_PAGE)).text();
+  check(
+    simple.includes(`href="${UNLISTED_PAGE}"`),
+    "/chroniques/frise ne mène pas à la frise avancée",
+  );
+  check(
+    advanced.includes('href="/chroniques/frise"'),
+    `${UNLISTED_PAGE} ne mène pas à la frise simple`,
+  );
+  const kinds = /<div[^>]*class="kinds"[^>]*>(.*?)<\/div>/s.exec(simple)?.[1];
+  check(
+    !!kinds && kinds.includes("Chroniques") && !kinds.includes("Archives"),
+    "/chroniques/frise n'a pas les bons types d'événements",
+  );
+}
+
 async function checkCache(path) {
   const response = await ask(SITE + path + "?une=autre-visite");
   const cache = response.headers.get("x-page-cache");
@@ -433,6 +461,8 @@ async function checkSite(folder, checkEverySitemapPage) {
   }
   await checkPlaceTree(WORLD_WITH_SETS);
   await checkUnlistedPage(UNLISTED_PAGE);
+  await checkTimelines();
+  await checkGallery();
   for (const [from, to] of Object.entries(REDIRECTS)) {
     await checkRedirect(from, to);
   }
