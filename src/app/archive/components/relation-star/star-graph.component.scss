@@ -171,9 +171,7 @@ path {
     box-sizing: border-box;
     width: 64px;
     height: 64px;
-    padding: 5px;
-    border: 3px solid var(--litopia-primary);
-    border-radius: surfaces.$radius;
+    border: 4px solid var(--litopia-primary);
     background-color: var(--litopia-card-soft);
     // The side of a block
     box-shadow: 0 4px 0
@@ -259,9 +257,7 @@ li a {
   position: relative;
   width: var(--narrow-size);
   height: var(--narrow-size);
-  padding: 3px;
-  border: 2px solid var(--type);
-  border-radius: 8px;
+  border: 3px solid var(--type);
   background-color: var(--litopia-card-soft);
   transition: transform var(--motion-fast) var(--motion-ease);
 
@@ -278,27 +274,18 @@ li.active .head {
 
 // Astride the corners, on the side of the line: they leave the face visible. The name is on the other side
 .icons {
+  --tie-icon-dot: 1.5px;
+
   display: flex;
   justify-content: space-between;
   position: absolute;
   top: -12px;
   left: 50%;
-  min-width: calc(100% + 24px);
+  min-width: calc(100% + 26px);
   transform: translateX(-50%);
 
-  app-tie-icon {
-    box-sizing: border-box;
-    flex: none;
-    width: 21px;
-    height: 21px;
-    padding: 4px;
-    border: 2px solid;
-    border-radius: 50%;
-    background-color: var(--litopia-card);
-
-    &:only-child {
-      margin-left: auto;
-    }
+  app-tie-icon:only-child {
+    margin-left: auto;
   }
 }
 
@@ -437,6 +424,10 @@ li.active .head {
     height: var(--wide-size);
   }
 
+  .icons {
+    --tie-icon-dot: 2px;
+  }
+
   .name {
     max-width: var(--wide-label);
   }
@@ -444,6 +435,11 @@ li.active .head {
   li:hover .name,
   li.active .name {
     max-width: none;
+  }
+
+  .centre app-player-head {
+    width: 72px;
+    height: 72px;
   }
 
   .centre strong {

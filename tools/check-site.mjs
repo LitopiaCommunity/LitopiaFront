@@ -67,6 +67,7 @@ const ARCHIVE_PAGES = [
   // Sans fiche dans l'archive : la page de sa seule candidature
   "/membre/PEWI7",
   "/membres",
+  "/reseau",
 ];
 
 /** Adresse demandée → adresse de la page, en une seule redirection. */

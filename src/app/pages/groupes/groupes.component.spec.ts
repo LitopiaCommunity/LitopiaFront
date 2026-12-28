@@ -28,8 +28,8 @@ async function render(view: GroupCards, isWithoutFactions = false) {
 
 const CHARTS = [
   'Les groupes au fil des saisons',
-  'Qui était où',
   'Jeux d’alliances',
+  'Qui était où',
 ];
 
 const titles = (page: HTMLElement) =>

@@ -17,6 +17,12 @@ summary {
   }
 }
 
+.network {
+  @include surfaces.pill-button;
+
+  margin-top: 1rem;
+}
+
 app-related-players {
   details & {
     margin-top: 1rem;

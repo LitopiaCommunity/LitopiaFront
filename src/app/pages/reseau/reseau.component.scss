@@ -1,0 +1,654 @@
+@use "src/app/archive/surfaces" as surfaces;
+@use "src/app/motion/motion" as motion;
+@use "src/pixel/pixel" as pixel;
+
+app-fiche-layout {
+  --low-height: 10rem;
+  --low-ground: 1.5rem;
+}
+
+p,
+h2,
+h3,
+ol,
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+// Behind the title, always dark: a constellation of blocks and what joins them
+.sky {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(90deg, #111921, #1c2b2b);
+
+  svg {
+    position: absolute;
+    top: 0;
+    right: 4%;
+    height: 100%;
+    max-width: 45%;
+    fill: none;
+    stroke: color-mix(in srgb, var(--litopia-primary) 45%, transparent);
+    stroke-width: 0.6;
+  }
+
+  .blocks {
+    fill: color-mix(in srgb, var(--litopia-primary) 70%, #111921);
+    stroke: #0b1016;
+  }
+}
+
+// Across the whole window: the drawing and what sorts it out, and beside them the chosen player
+.stage {
+  display: grid;
+  grid-template:
+    "tools side" auto
+    "types side" auto
+    "frame side" minmax(0, 1fr)
+    "strip side" auto / minmax(0, 1fr) clamp(20rem, 26vw, 30rem);
+  box-sizing: border-box;
+  width: 100%;
+  height: clamp(
+    44rem,
+    100vh - var(--header-height) - var(--section-nav-height),
+    72rem
+  );
+  background-color: var(--litopia-background);
+  // The bar of the community has left the window: the drawing takes its place
+  scroll-margin-top: -4.5rem;
+}
+
+.tools,
+.types {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1.5rem 0;
+}
+
+.tools {
+  grid-area: tools;
+}
+
+app-network-search {
+  flex: 0 1 17rem;
+}
+
+select {
+  @include pixel.letters;
+  @include surfaces.pushed-on-click;
+
+  max-width: 15rem;
+  min-height: 44px;
+  padding: 0 0.75rem 2px;
+  background-color: var(--litopia-card-soft);
+  color: var(--litopia-text);
+  cursor: pointer;
+
+  &:hover {
+    background-color: var(--litopia-step-10);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--litopia-text);
+    outline-offset: 2px;
+  }
+
+  &.held {
+    background-color: color-mix(
+      in srgb,
+      var(--litopia-gold) 35%,
+      var(--litopia-card-soft)
+    );
+  }
+
+  option {
+    background-color: var(--litopia-card);
+    color: var(--litopia-text);
+  }
+}
+
+.result {
+  color: var(--litopia-text-soft);
+  font-size: 0.9rem;
+
+  button {
+    min-height: 44px;
+    padding: 0 0.5rem;
+    border: 0;
+    background: none;
+    color: var(--litopia-text);
+    font: inherit;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    cursor: pointer;
+  }
+}
+
+.types {
+  grid-area: types;
+  gap: 0.6rem 0.5rem;
+  padding-bottom: 0.75rem;
+
+  button {
+    @include pixel.letters;
+    @include surfaces.pushed-on-click;
+
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 0.35rem;
+    min-height: 2.4rem;
+    padding: 0 0.45rem 2px;
+    border-bottom: 3px solid var(--type);
+    background-color: var(--litopia-card-soft);
+    color: var(--litopia-text);
+    white-space: nowrap;
+    cursor: pointer;
+
+    &:hover {
+      background-color: var(--litopia-step-10);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--litopia-text);
+      outline-offset: 2px;
+    }
+
+    &:disabled {
+      cursor: default;
+      opacity: 0.45;
+    }
+
+    &[aria-pressed="true"] {
+      @include surfaces.held-down(
+        color-mix(in srgb, var(--type) 40%, var(--litopia-card-soft))
+      );
+    }
+
+    span {
+      opacity: 0.75;
+    }
+  }
+}
+
+.doubts {
+  display: flex;
+  gap: 1rem;
+  position: absolute;
+  right: 1.25rem;
+  bottom: 0.4rem;
+  padding: 0 0.5rem;
+  // Over the heads at the bottom, on a phone
+  background-color: color-mix(
+    in srgb,
+    var(--litopia-background) 85%,
+    transparent
+  );
+  pointer-events: none;
+
+  p {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--litopia-text-soft);
+    font-size: 0.8rem;
+    white-space: nowrap;
+
+    &::before {
+      content: "";
+      width: 1.6rem;
+      border-top: 2px dashed currentColor;
+    }
+
+    &[data-confidence="approx"]::before {
+      border-top: 3px dotted currentColor;
+    }
+  }
+}
+
+// A night sky, or squared paper: small dots, and a light in the middle
+.frame {
+  grid-area: frame;
+  position: relative;
+  background:
+    radial-gradient(
+      closest-side,
+      color-mix(in srgb, var(--litopia-primary) 13%, transparent),
+      transparent
+    ),
+    linear-gradient(
+        color-mix(in srgb, var(--litopia-text) 16%, transparent) 0 0
+      )
+      0 0 / 2px 2px no-repeat,
+    conic-gradient(
+        from 270deg at 2px 2px,
+        color-mix(in srgb, var(--litopia-text) 11%, transparent) 90deg,
+        transparent 0
+      )
+      0 0 / 28px 28px;
+}
+
+app-network-graph {
+  position: absolute;
+  inset: 0;
+}
+
+.zoom {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  position: absolute;
+  bottom: 0.75rem;
+  left: 1.5rem;
+
+  button {
+    @include surfaces.pill-button;
+
+    justify-content: center;
+    width: 44px;
+    padding: 0;
+    background-color: var(--litopia-card);
+  }
+}
+
+// Four corners
+.whole {
+  $corner: linear-gradient(currentcolor 0 0);
+
+  width: 16px;
+  height: 16px;
+  background:
+    $corner 0 0 / 6px 2px,
+    $corner 0 0 / 2px 6px,
+    $corner 100% 0 / 6px 2px,
+    $corner 100% 0 / 2px 6px,
+    $corner 0 100% / 6px 2px,
+    $corner 0 100% / 2px 6px,
+    $corner 100% 100% / 6px 2px,
+    $corner 100% 100% / 2px 6px;
+  background-repeat: no-repeat;
+}
+
+.season {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  position: absolute;
+  top: 0.75rem;
+  right: 1.25rem;
+  pointer-events: none;
+
+  strong {
+    @include pixel.thick-title(32px, 40px);
+
+    @include motion.allowed {
+      animation: stamp var(--motion-base) var(--motion-settle);
+    }
+  }
+
+  span {
+    padding: 0 0.5rem;
+    background-color: var(--season-color);
+    color: #181e24;
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+}
+
+@keyframes stamp {
+  from {
+    opacity: 0;
+    transform: translateY(-14px) scale(1.25);
+  }
+}
+
+app-season-strip {
+  grid-area: strip;
+  padding: 0.5rem 1.5rem 0.75rem;
+}
+
+app-network-panel,
+.guide {
+  grid-area: side;
+  min-height: 0;
+}
+
+.guide {
+  display: flex;
+  flex-direction: column;
+  justify-content: safe center;
+  gap: 0.9rem;
+  padding: 1rem 1.5rem;
+  overflow-y: auto;
+  background-color: var(--litopia-card);
+  scrollbar-width: thin;
+
+  h2 {
+    @include pixel.letters;
+
+    margin-top: 0.4rem;
+  }
+}
+
+.figures strong {
+  @include pixel.letters(48px, 56px);
+
+  display: block;
+}
+
+.guide ol {
+  display: grid;
+  gap: 0.4rem;
+
+  button {
+    @include surfaces.soft-card;
+    @include surfaces.lifted-on-hover;
+
+    display: grid;
+    grid-template-columns: 40px minmax(0, 1fr);
+    align-items: center;
+    column-gap: 0.75rem;
+    width: 100%;
+    padding: 0;
+    color: var(--litopia-text);
+    font: inherit;
+    line-height: 20px;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  app-player-head {
+    grid-row: 1 / 3;
+    width: 40px;
+    height: 40px;
+  }
+
+  strong {
+    font-weight: 600;
+  }
+
+  // How many players he knows, beside the others
+  .bar {
+    width: calc(var(--part) * (100% - 0.75rem));
+    height: 14px;
+    margin-bottom: 4px;
+    box-sizing: border-box;
+    padding-left: 0.4rem;
+    // The same in both themes: the number is written on it
+    background-color: #f0b44c;
+    color: #181e24;
+    font-size: 0.75rem;
+    font-weight: 700;
+    line-height: 14px;
+  }
+}
+
+.tips li {
+  position: relative;
+  padding-left: 1.1rem;
+  color: var(--litopia-text-soft);
+  font-size: 0.9rem;
+
+  &::before {
+    content: "";
+    position: absolute;
+    top: 0.55em;
+    left: 0;
+    width: 7px;
+    height: 7px;
+    background-color: var(--litopia-primary);
+  }
+
+  + li {
+    margin-top: 0.35rem;
+  }
+}
+
+.for-finger {
+  display: none;
+}
+
+@media (hover: none) {
+  .for-mouse {
+    display: none;
+  }
+
+  .for-finger {
+    display: block;
+  }
+}
+
+// ---------- the same in words ----------
+.cards {
+  columns: 3 17rem;
+  column-gap: 0.9rem;
+
+  li {
+    @include surfaces.soft-card;
+
+    margin-bottom: 0.9rem;
+    padding: 0.75rem 0.9rem;
+    font-size: 0.9rem;
+    line-height: 1.5;
+    break-inside: avoid;
+  }
+
+  h3 {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-size: 1rem;
+    font-weight: 600;
+
+    a {
+      color: var(--litopia-link-player);
+      text-underline-offset: 0.2em;
+    }
+  }
+
+  app-player-head {
+    width: 32px;
+    height: 32px;
+    font-size: 1rem;
+  }
+
+  p {
+    --tie-icon-dot: 1.5px;
+
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+    overflow-wrap: anywhere;
+  }
+
+  app-tie-icon {
+    margin-top: 2px;
+  }
+
+  strong {
+    font-weight: 600;
+  }
+}
+
+.more {
+  @include surfaces.pill-button;
+}
+
+.sentence {
+  margin-bottom: 1rem;
+}
+
+.wall {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+
+  a {
+    display: block;
+    position: relative;
+    color: var(--litopia-text);
+    text-decoration: none;
+
+    &:hover,
+    &:focus-visible {
+      z-index: 1;
+
+      app-player-head {
+        transform: translateY(-5px);
+        box-shadow:
+          pixel.$block,
+          0 7px 0 var(--pixel-edge);
+      }
+
+      span {
+        opacity: 1;
+      }
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--litopia-text);
+      outline-offset: 3px;
+    }
+  }
+
+  app-player-head {
+    width: 48px;
+    height: 48px;
+    box-shadow: pixel.$block;
+    transition: transform var(--motion-fast) var(--motion-settle);
+  }
+
+  span {
+    position: absolute;
+    bottom: calc(100% + 9px);
+    left: 50%;
+    padding: 0.1rem 0.5rem;
+    background-color: #15121f;
+    color: #fefefe;
+    font-size: 0.8rem;
+    font-weight: 500;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateX(-50%);
+    transition: opacity var(--motion-fast);
+  }
+}
+
+@media (scripting: enabled) {
+  .cards .folded {
+    display: none;
+  }
+
+  @media screen and (max-width: 750px) {
+    .cards .folded-on-phone {
+      display: none;
+    }
+  }
+}
+
+// Without JavaScript, the drawing is a picture whose heads lead to the fiches
+@media (scripting: none) {
+  .tools,
+  .zoom,
+  .more,
+  app-season-strip {
+    display: none;
+  }
+
+  .types button {
+    box-shadow: none;
+    pointer-events: none;
+  }
+}
+
+@media screen and (min-width: 751px) {
+  .sky {
+    position: absolute;
+    inset: 0;
+  }
+}
+
+// One under the other; the chosen player in a sheet, that stays at the bottom of the window
+@media screen and (max-width: 1000px) {
+  .stage {
+    display: flex;
+    flex-direction: column;
+    height: auto;
+  }
+
+  .tools {
+    padding: 0.75rem 1rem 0;
+  }
+
+  // Slides under the finger
+  .types {
+    flex-wrap: nowrap;
+    padding: 0.75rem 1rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .frame {
+    scroll-margin-top: -3rem;
+    height: min(140vw, 70vh);
+    height: min(140vw, 70svh);
+  }
+
+  app-season-strip {
+    padding: 0.5rem 1rem 0.75rem;
+  }
+
+  // Above the seasons, on the drawing
+  app-network-panel {
+    position: sticky;
+    bottom: var(--bottom-nav-height);
+    z-index: 3;
+  }
+
+  .guide {
+    padding: 1.25rem 1rem;
+  }
+}
+
+@media screen and (max-width: 750px) {
+  .sky {
+    height: 4rem;
+  }
+
+  app-network-search {
+    flex: 1 0 100%;
+  }
+
+  select {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .zoom {
+    left: 0.75rem;
+    bottom: 0.5rem;
+  }
+
+  .season {
+    right: 0.75rem;
+
+    strong {
+      @include pixel.thick-title(24px, 32px);
+    }
+  }
+
+  .wall {
+    gap: 6px;
+
+    app-player-head {
+      width: 40px;
+      height: 40px;
+    }
+  }
+}

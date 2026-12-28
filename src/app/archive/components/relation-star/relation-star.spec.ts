@@ -372,6 +372,13 @@ describe('le graphe des relations', () => {
     ).toEqual(['9 événements', '1 événement']);
   });
 
+  it('mène au réseau de tous les joueurs, centré sur lui', () => {
+    render(ALL);
+    expect(element.querySelector('.network')!.getAttribute('href')).toBe(
+      '/reseau?joueur=dreidro',
+    );
+  });
+
   it('n’a rien à montrer sans lien ni événement partagé', () => {
     const nobody: PlayerPage = PLAYERS.poor;
     expect(relationsOf(nobody, refTable(nobody.refs))).toBeNull();

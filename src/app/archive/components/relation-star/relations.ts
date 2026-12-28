@@ -77,7 +77,7 @@ export interface Companion {
 
 /** All that surrounds a player. */
 export interface Relations {
-  player: { name: string; mcUuid: string | null };
+  player: { slug: string; name: string; mcUuid: string | null };
   /** By type of link, the closest first. */
   people: readonly RelatedPlayer[];
   /** Those he met the most: only for a player without any link. */
@@ -112,7 +112,11 @@ export function relationsOf(
     people.length > 0 ? [] : companionsOf(companions, refs, MAX_COMPANIONS);
   return people.length > 0 || met.length > 0
     ? {
-        player: { name: player.name, mcUuid: player.mcUuid },
+        player: {
+          slug: player.id,
+          name: player.name,
+          mcUuid: player.mcUuid,
+        },
         people,
         companions: met,
       }

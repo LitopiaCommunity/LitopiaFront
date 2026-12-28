@@ -1,0 +1,1386 @@
+{
+  "seasons": [
+    "kraftopia",
+    "s1",
+    "s2",
+    "pirate",
+    "oubliee",
+    "noel",
+    "litorona",
+    "s4",
+    "bettermc",
+    "s5",
+    "s6",
+    "s7",
+    "s8",
+    "ultime"
+  ],
+  "players": [
+    {
+      "id": "mathemathique",
+      "slug": "mathemathique",
+      "name": "mathemathique",
+      "mcUuid": "79ae3b88-bf3e-4819-84ce-f1c08ec70e30",
+      "eventCount": 178,
+      "seasons": [
+        "s2",
+        "pirate",
+        "oubliee",
+        "noel",
+        "litorona",
+        "s4",
+        "bettermc",
+        "s5",
+        "s6",
+        "s7",
+        "s8",
+        "ultime"
+      ],
+      "mainGroup": "union-litopiste",
+      "groupBySeason": {
+        "s2": "litodieux",
+        "pirate": "litodieux",
+        "oubliee": "litodieux",
+        "noel": "litodieux",
+        "litorona": "litodieux",
+        "s4": "team-tardis",
+        "bettermc": "litodieux",
+        "s5": "union-litopiste",
+        "s6": "union-litopiste",
+        "s7": "litodieux",
+        "s8": "litodieux",
+        "ultime": "litodieux"
+      }
+    },
+    {
+      "id": "mumix",
+      "slug": "mumix",
+      "name": "mumix_",
+      "mcUuid": "99be58a8-7a22-424d-bd4e-4cf691b8cc89",
+      "eventCount": 172,
+      "seasons": [
+        "s2",
+        "pirate",
+        "oubliee",
+        "noel",
+        "litorona",
+        "s4",
+        "bettermc",
+        "s5",
+        "s6",
+        "s7",
+        "s8",
+        "ultime"
+      ],
+      "mainGroup": "confrerie-des-commeres",
+      "groupBySeason": {
+        "noel": "litodieux",
+        "litorona": "litodieux",
+        "s4": "confrerie-des-commeres",
+        "bettermc": "team-tardis",
+        "s5": "litodieux",
+        "s6": "litodieux",
+        "s7": "litodieux",
+        "s8": "confrerie-des-commeres",
+        "ultime": "litodieux"
+      }
+    },
+    {
+      "id": "kardi",
+      "slug": "kardi",
+      "name": "Kardi_",
+      "mcUuid": "bac30637-fc69-46c1-a90c-3d72003fb185",
+      "eventCount": 121,
+      "seasons": [
+        "s4",
+        "bettermc",
+        "s5",
+        "s6",
+        "s7",
+        "s8",
+        "ultime"
+      ],
+      "mainGroup": "likorp",
+      "groupBySeason": {
+        "s4": "likorp",
+        "s5": "likorp",
+        "s6": "likorp",
+        "s7": "likorp",
+        "s8": "likorp",
+        "ultime": "likorp"
+      }
+    },
+    {
+      "id": "dreidro",
+      "slug": "dreidro",
+      "name": "Dreidro",
+      "mcUuid": "0d3c0aa5-cdef-42fc-8f1a-64cdd692ac7c",
+      "eventCount": 100,
+      "seasons": [
+        "s4",
+        "bettermc",
+        "s5",
+        "s6",
+        "s7",
+        "s8",
+        "ultime"
+      ],
+      "mainGroup": "likorp",
+      "groupBySeason": {
+        "s4": "dlc",
+        "bettermc": "litodieux",
+        "s5": "likorp",
+        "s6": "alliance-d-elendil",
+        "s7": "litodieux",
+        "s8": "likorp",
+        "ultime": "litodieux"
+      }
+    },
+    {
+      "id": "lechatonsouscoke",
+      "slug": "lechatonsouscoke",
+      "name": "LeChatonSousCoke",
+      "mcUuid": "ff6016e6-1ceb-4f99-b437-a55653b46c38",
+      "eventCount": 56,
+      "seasons": [
+        "oubliee",
+        "noel",
+        "litorona",
+        "s4",
+        "bettermc",
+        "s5",
+        "s6",
+        "s7",
+        "s8",
+        "ultime"
+      ],
+      "mainGroup": "union-litopiste",
+      "groupBySeason": {
+        "s4": "litopiacommunity",
+        "s5": "union-litopiste"
+      }
+    },
+    {
+      "id": "willox79",
+      "slug": "willox79",
+      "name": "Willox79",
+      "mcUuid": "8cf362b5-144d-4007-a767-67325ffe7af5",
+      "eventCount": 53,
+      "seasons": [
+        "s2",
+        "pirate",
+        "oubliee",
+        "noel",
+        "litorona",
+        "s4",
+        "bettermc",
+        "s5",
+        "s6",
+        "s7",
+        "s8"
+      ],
+      "mainGroup": null,
+      "groupBySeason": {}
+    },
+    {
+      "id": "xevilior",
+      "slug": "xevilior",
+      "name": "Xevilior",
+      "mcUuid": "0d851e3e-fff6-4c34-a9b3-ba0e22ea7552",
+      "eventCount": 35,
+      "seasons": [
+        "pirate",
+        "oubliee",
+        "s4",
+        "bettermc",
+        "s5",
+        "s7",
+        "s8"
+      ],
+      "mainGroup": "team-ronron",
+      "groupBySeason": {
+        "s4": "litodieux",
+        "s8": "team-ronron"
+      }
+    },
+    {
+      "id": "shaevelgo",
+      "slug": "shaevelgo",
+      "name": "Shaevelgo",
+      "mcUuid": "30c27f17-9574-4f0a-a877-a94e7988b3a3",
+      "eventCount": 27,
+      "seasons": [
+        "pirate",
+        "litorona",
+        "s4",
+        "s8",
+        "ultime"
+      ],
+      "mainGroup": "barba-go-industries",
+      "groupBySeason": {
+        "s4": "barba-go-industries"
+      }
+    },
+    {
+      "id": "captainalbarlock",
+      "slug": "captainalbarlock",
+      "name": "CaptainAlbarlock",
+      "mcUuid": "ae7d6804-ea1c-4b6d-80e8-5628be22a47a",
+      "eventCount": 26,
+      "seasons": [
+        "pirate",
+        "oubliee"
+      ],
+      "mainGroup": null,
+      "groupBySeason": {}
+    },
+    {
+      "id": "itsvmade",
+      "slug": "itsvmade",
+      "name": "Itsvmade",
+      "mcUuid": "b2b9659b-3e53-4653-a419-7762e56bb3cd",
+      "eventCount": 13,
+      "seasons": [
+        "s4",
+        "bettermc",
+        "s5",
+        "s6"
+      ],
+      "mainGroup": "xilidia",
+      "groupBySeason": {
+        "s4": "xilidia"
+      }
+    },
+    {
+      "id": "tukipoy",
+      "slug": "tukipoy",
+      "name": "Tukipoy",
+      "mcUuid": "011d0df9-35cf-4b2b-94c0-51d29f524603",
+      "eventCount": 11,
+      "seasons": [
+        "s8"
+      ],
+      "mainGroup": null,
+      "groupBySeason": {}
+    },
+    {
+      "id": "aarthoss",
+      "slug": "aarthoss",
+      "name": "Aarthoss",
+      "mcUuid": "26c13316-ee35-49ab-bdf8-2632c0625507",
+      "eventCount": 1,
+      "seasons": [
+        "s7"
+      ],
+      "mainGroup": null,
+      "groupBySeason": {}
+    },
+    {
+      "id": "heroicprod",
+      "slug": "heroicprod",
+      "name": "HeroicProd",
+      "mcUuid": "834038f0-5c67-469e-a4b4-7a1016b03bc1",
+      "eventCount": 10,
+      "seasons": [
+        "s2",
+        "pirate",
+        "oubliee",
+        "litorona",
+        "s4",
+        "s8"
+      ],
+      "mainGroup": "litodieux",
+      "groupBySeason": {
+        "s2": "litodieux",
+        "pirate": "litodieux",
+        "oubliee": "litodieux"
+      }
+    },
+    {
+      "id": "neburfa",
+      "slug": "neburfa",
+      "name": "NeburFa",
+      "mcUuid": "6b24f2cb-d7b8-4b5a-9cc5-c54b865035a3",
+      "eventCount": 9,
+      "seasons": [
+        "s4"
+      ],
+      "mainGroup": "burfa",
+      "groupBySeason": {
+        "s4": "burfa"
+      }
+    },
+    {
+      "id": "eoxyn",
+      "slug": "eoxyn",
+      "name": "Eoxyn",
+      "mcUuid": "1ebf7b39-3612-436a-b1d2-159e4dd4f0d2",
+      "eventCount": 4,
+      "seasons": [
+        "s8"
+      ],
+      "mainGroup": null,
+      "groupBySeason": {}
+    }
+  ],
+  "ties": [
+    {
+      "from": "aarthoss",
+      "to": "tukipoy",
+      "type": "ami",
+      "seasons": [
+        "s8"
+      ],
+      "confidence": "probable",
+      "mutual": true,
+      "notes": [
+        {
+          "text": "Un des copains de Tokaii avec qui Tuki vient jouer sur Litopia.",
+          "seasons": [
+            "s8"
+          ],
+          "toldBy": [
+            "aarthoss",
+            "tukipoy"
+          ]
+        }
+      ],
+      "events": 0
+    },
+    {
+      "from": "captainalbarlock",
+      "to": "mumix",
+      "type": "ennemi",
+      "seasons": [
+        "oubliee"
+      ],
+      "confidence": "sûr",
+      "mutual": true,
+      "notes": [
+        {
+          "text": "Dans des camps opposés lors du procès de Litopia, en juillet 2019.",
+          "seasons": [
+            "oubliee"
+          ],
+          "toldBy": [
+            "captainalbarlock",
+            "mumix"
+          ]
+        }
+      ],
+      "events": 6
+    },
+    {
+      "from": "captainalbarlock",
+      "to": "mumix",
+      "type": "rival",
+      "seasons": [
+        "noel"
+      ],
+      "confidence": "sûr",
+      "mutual": true,
+      "notes": [
+        {
+          "text": "Après le procès de juillet 2019, l'hostilité retombe en rivalité le temps d'une saison.",
+          "seasons": [
+            "noel"
+          ],
+          "toldBy": [
+            "captainalbarlock",
+            "mumix"
+          ]
+        }
+      ],
+      "events": 6
+    },
+    {
+      "from": "dreidro",
+      "to": "mumix",
+      "type": "coequipier",
+      "seasons": [
+        "s4",
+        "bettermc",
+        "s5",
+        "s6",
+        "s7"
+      ],
+      "confidence": "sûr",
+      "mutual": true,
+      "notes": [
+        {
+          "text": "Portent ensemble le circuit Litokart et le hub du Nether, puis animent les saisons côte à côte chez les Litodieux.",
+          "seasons": [
+            "s4",
+            "bettermc",
+            "s5",
+            "s6",
+            "s7"
+          ],
+          "toldBy": [
+            "dreidro",
+            "mumix"
+          ]
+        }
+      ],
+      "events": 42
+    },
+    {
+      "from": "dreidro",
+      "to": "itsvmade",
+      "type": "ami",
+      "seasons": [
+        "s4",
+        "s6"
+      ],
+      "confidence": "sûr",
+      "mutual": true,
+      "notes": [
+        {
+          "text": "Voisins de la Saison 4 qui se taquinent, s'échangent émeraudes et diamants, et se recommandent des anime.",
+          "seasons": [
+            "s4",
+            "s6"
+          ],
+          "toldBy": [
+            "dreidro",
+            "itsvmade"
+          ]
+        }
+      ],
+      "events": 8
+    },
+    {
+      "from": "dreidro",
+      "to": "itsvmade",
+      "type": "coequipier",
+      "seasons": [
+        "s4"
+      ],
+      "confidence": "sûr",
+      "mutual": true,
+      "notes": [
+        {
+          "text": "Partagent une base face à la mer, avec son temple grec et sa tour de verre.",
+          "seasons": [
+            "s4"
+          ],
+          "toldBy": [
+            "dreidro",
+            "itsvmade"
+          ]
+        }
+      ],
+      "events": 8
+    },
+    {
+      "from": "dreidro",
+      "to": "kardi",
+      "type": "coequipier",
+      "seasons": [
+        "s5",
+        "s8"
+      ],
+      "confidence": "probable",
+      "mutual": true,
+      "notes": [
+        {
+          "text": "Associés dans la LICorp ; Dreidro lui achète aussi un château du Nether non pillé.",
+          "seasons": [
+            "s5",
+            "s8"
+          ],
+          "toldBy": [
+            "dreidro",
+            "kardi"
+          ]
+        }
+      ],
+      "events": 46
+    },
+    {
+      "from": "dreidro",
+      "to": "lechatonsouscoke",
+      "type": "ami",
+      "seasons": [
+        "s4"
+      ],
+      "confidence": "probable",
+      "mutual": true,
+      "notes": [
+        {
+          "text": "Membres de la Team Chaton, ils font ensemble le pèlerinage jusqu'au monument du million.",
+          "seasons": [
+            "s4"
+          ],
+          "toldBy": [
+            "dreidro",
+            "lechatonsouscoke"
+          ]
+        }
+      ],
+      "events": 15
+    },
+    {
+      "from": "dreidro",
+      "to": "mathemathique",
+      "type": "coequipier",
+      "seasons": [
+        "s5",
+        "s6",
+        "s7"
+      ],
+      "confidence": "probable",
+      "mutual": true,
+      "notes": [
+        {
+          "text": "Litodieux ensemble pendant les Saisons 5 à 7.",
+          "seasons": [
+            "s5",
+            "s6",
+            "s7"
+          ],
+          "toldBy": [
+            "dreidro",
+            "mathemathique"
+          ]
+        }
+      ],
+      "events": 39
+    },
+    {
+      "from": "dreidro",
+      "to": "shaevelgo",
+      "type": "ami",
+      "seasons": [
+        "s4"
+      ],
+      "confidence": "probable",
+      "mutual": true,
+      "notes": [
+        {
+          "text": "Fait le pèlerinage du million de blocs et réclame avec lui le passage à Fabric.",
+          "seasons": [
+            "s4"
+          ],
+          "toldBy": [
+            "dreidro",
+            "shaevelgo"
+          ]
+        }
+      ],
+      "events": 4
+    },
+    {
+      "from": "dreidro",
+      "to": "willox79",
+      "type": "ami",
+      "seasons": [
+        "bettermc"
+      ],
+      "confidence": "probable",
+      "mutual": true,
+      "notes": [
+        {
+          "text": "Dreidro retrouve son totem perdu et le lui dépose devant la tour du spawn.",
+          "seasons": [
+            "bettermc"
+          ],
+          "toldBy": [
+            "dreidro",
+            "willox79"
+          ]
+        }
+      ],
+      "events": 10
+    },
+    {
+      "from": "kardi",
+      "to": "mumix",
+      "type": "rival",
+      "seasons": [
+        "s5"
+      ],
+      "confidence": "approx",
+      "mutual": true,
+      "notes": [
+        {
+          "text": "LiKorp contre Union Litopiste, les deux camps du débat capitalistes contre communistes.",
+          "seasons": [
+            "s5"
+          ],
+          "toldBy": [
+            "kardi",
+            "mumix"
+          ]
+        }
+      ],
+      "events": 41
+    },
+    {
+      "from": "kardi",
+      "to": "lechatonsouscoke",
+      "type": "rival",
+      "seasons": [
+        "s5"
+      ],
+      "confidence": "sûr",
+      "mutual": true,
+      "notes": [
+        {
+          "text": "Chaton réclame sa part de la production de l'usine de la LiKorp ; Kardi lui rappelle que l'XP est gratuite.",
+          "seasons": [
+            "s5"
+          ],
+          "toldBy": [
+            "kardi",
+            "lechatonsouscoke"
+          ]
+        }
+      ],
+      "events": 25
+    },
+    {
+      "from": "lechatonsouscoke",
+      "to": "mathemathique",
+      "type": "coequipier",
+      "seasons": [
+        "s4"
+      ],
+      "confidence": "sûr",
+      "mutual": true,
+      "notes": [
+        {
+          "text": "Chaton bâtit le second bâtiment de la base de mathemathique en Saison 4.",
+          "seasons": [
+            "s4"
+          ],
+          "toldBy": [
+            "lechatonsouscoke",
+            "mathemathique"
+          ]
+        }
+      ],
+      "events": 23
+    },
+    {
+      "from": "lechatonsouscoke",
+      "to": "shaevelgo",
+      "type": "coequipier",
+      "seasons": [
+        "s4"
+      ],
+      "confidence": "sûr",
+      "mutual": true,
+      "notes": [
+        {
+          "text": "Ils franchissent ensemble le million de blocs depuis le spawn en Saison 4.",
+          "seasons": [
+            "s4"
+          ],
+          "toldBy": [
+            "lechatonsouscoke",
+            "shaevelgo"
+          ]
+        }
+      ],
+      "events": 6
+    },
+    {
+      "from": "lechatonsouscoke",
+      "to": "shaevelgo",
+      "type": "ami",
+      "seasons": [
+        "s4"
+      ],
+      "confidence": "probable",
+      "mutual": true,
+      "notes": [
+        {
+          "text": "Chaton le rejoint au bout de sa route et franchit avec lui le million de blocs.",
+          "seasons": [
+            "s4"
+          ],
+          "toldBy": [
+            "lechatonsouscoke",
+            "shaevelgo"
+          ]
+        }
+      ],
+      "events": 6
+    },
+    {
+      "from": "lechatonsouscoke",
+      "to": "tukipoy",
+      "type": "coequipier",
+      "seasons": [
+        "s8"
+      ],
+      "confidence": "probable",
+      "mutual": true,
+      "notes": [
+        {
+          "text": "Cofondent le village commun de la Vallée Fleurie.",
+          "seasons": [
+            "s8"
+          ],
+          "toldBy": [
+            "lechatonsouscoke",
+            "tukipoy"
+          ]
+        }
+      ],
+      "events": 3
+    },
+    {
+      "from": "mathemathique",
+      "to": "mumix",
+      "type": "coequipier",
+      "seasons": [
+        "litorona",
+        "s4",
+        "s5",
+        "s6",
+        "s7",
+        "s8"
+      ],
+      "confidence": "probable",
+      "mutual": true,
+      "notes": [
+        {
+          "text": "Membres du staff des saisons 4 à 8 ; ils aident ensemble Alfor sur ses jardins de Babylone.",
+          "seasons": [
+            "litorona",
+            "s4",
+            "s5",
+            "s6",
+            "s7",
+            "s8"
+          ],
+          "toldBy": [
+            "mathemathique",
+            "mumix"
+          ]
+        }
+      ],
+      "events": 74
+    },
+    {
+      "from": "mumix",
+      "to": "xevilior",
+      "type": "coequipier",
+      "seasons": [
+        "s4"
+      ],
+      "confidence": "probable",
+      "mutual": true,
+      "notes": [
+        {
+          "text": "Partagent le repaire commun de la Saison 4.",
+          "seasons": [
+            "s4"
+          ],
+          "toldBy": [
+            "mumix",
+            "xevilior"
+          ]
+        }
+      ],
+      "events": 17
+    },
+    {
+      "from": "mumix",
+      "to": "willox79",
+      "type": "ami",
+      "seasons": [
+        "oubliee"
+      ],
+      "confidence": "approx",
+      "mutual": true,
+      "notes": [
+        {
+          "text": "mumix relève la coquille de sa ferme à fer et la rebaptise « usine à faire ».",
+          "seasons": [
+            "oubliee"
+          ],
+          "toldBy": [
+            "mumix",
+            "willox79"
+          ]
+        }
+      ],
+      "events": 18
+    }
+  ],
+  "refs": [
+    {
+      "type": "season",
+      "id": "kraftopia",
+      "slug": "kraftopia",
+      "name": "Kraftopia",
+      "kind": null,
+      "season": null,
+      "seasonName": null,
+      "date": "2014-01-01",
+      "datePrecision": "year",
+      "dateLabel": "2014",
+      "thumb": "vignettes/kraftopia-trailer-21.webp",
+      "mcUuid": null,
+      "summary": null
+    },
+    {
+      "type": "season",
+      "id": "s1",
+      "slug": "s1",
+      "name": "Saison 1",
+      "kind": null,
+      "season": null,
+      "seasonName": null,
+      "date": "2017-01-01",
+      "datePrecision": "month",
+      "dateLabel": "Janvier 2017",
+      "thumb": "vignettes/s1-shader-02-spawn.webp",
+      "mcUuid": null,
+      "summary": null
+    },
+    {
+      "type": "season",
+      "id": "s2",
+      "slug": "s2",
+      "name": "Saison 2",
+      "kind": null,
+      "season": null,
+      "seasonName": null,
+      "date": "2017-08-01",
+      "datePrecision": "month",
+      "dateLabel": "Août 2017",
+      "thumb": "vignettes/1487826915913105549_1487826916869275789.webp",
+      "mcUuid": null,
+      "summary": null
+    },
+    {
+      "type": "season",
+      "id": "pirate",
+      "slug": "pirate",
+      "name": "Saison Pirate",
+      "kind": null,
+      "season": null,
+      "seasonName": null,
+      "date": "2018-07-23",
+      "datePrecision": "day",
+      "dateLabel": "Juillet 2018",
+      "thumb": "vignettes/470686471838236682_470686471154696212.webp",
+      "mcUuid": null,
+      "summary": null
+    },
+    {
+      "type": "season",
+      "id": "oubliee",
+      "slug": "oubliee",
+      "name": "Saison Oubliée",
+      "kind": null,
+      "season": null,
+      "seasonName": null,
+      "date": "2019-05-04",
+      "datePrecision": "day",
+      "dateLabel": "Mai 2019",
+      "thumb": "vignettes/610023777652441089_610023777194999830.webp",
+      "mcUuid": null,
+      "summary": null
+    },
+    {
+      "type": "season",
+      "id": "noel",
+      "slug": "noel",
+      "name": "Saison Noël",
+      "kind": null,
+      "season": null,
+      "seasonName": null,
+      "date": "2019-12-25",
+      "datePrecision": "day",
+      "dateLabel": "Décembre 2019",
+      "thumb": "vignettes/660170963102728223_660170963102728222.webp",
+      "mcUuid": null,
+      "summary": null
+    },
+    {
+      "type": "season",
+      "id": "litorona",
+      "slug": "litorona",
+      "name": "LitoronaVirus",
+      "kind": null,
+      "season": null,
+      "seasonName": null,
+      "date": "2020-03-14",
+      "datePrecision": "day",
+      "dateLabel": "Mars 2020",
+      "thumb": "vignettes/688321894817988638_688321894474186796.webp",
+      "mcUuid": null,
+      "summary": null
+    },
+    {
+      "type": "season",
+      "id": "s4",
+      "slug": "s4",
+      "name": "Saison 4",
+      "kind": null,
+      "season": null,
+      "seasonName": null,
+      "date": "2020-06-28",
+      "datePrecision": "day",
+      "dateLabel": "Juin 2020",
+      "thumb": "vignettes/1498742714273890345_1498742717444919316.webp",
+      "mcUuid": null,
+      "summary": null
+    },
+    {
+      "type": "season",
+      "id": "bettermc",
+      "slug": "bettermc",
+      "name": "Better MC",
+      "kind": null,
+      "season": null,
+      "seasonName": null,
+      "date": "2021-07-11",
+      "datePrecision": "day",
+      "dateLabel": "Juillet 2021",
+      "thumb": "vignettes/913216242331033620_913216239273402438.webp",
+      "mcUuid": null,
+      "summary": null
+    },
+    {
+      "type": "season",
+      "id": "s5",
+      "slug": "s5",
+      "name": "Saison 5",
+      "kind": null,
+      "season": null,
+      "seasonName": null,
+      "date": "2021-12-04",
+      "datePrecision": "day",
+      "dateLabel": "Decembre 2021",
+      "thumb": "vignettes/930900931434934382_930900929635582012.webp",
+      "mcUuid": null,
+      "summary": null
+    },
+    {
+      "type": "season",
+      "id": "s6",
+      "slug": "s6",
+      "name": "Saison 6",
+      "kind": null,
+      "season": null,
+      "seasonName": null,
+      "date": "2022-09-17",
+      "datePrecision": "day",
+      "dateLabel": "Septembre 2022",
+      "thumb": "vignettes/1020781306864476321_1020781306537316352.webp",
+      "mcUuid": null,
+      "summary": null
+    },
+    {
+      "type": "season",
+      "id": "s7",
+      "slug": "s7",
+      "name": "Saison 7",
+      "kind": null,
+      "season": null,
+      "seasonName": null,
+      "date": "2023-06-24",
+      "datePrecision": "day",
+      "dateLabel": "Juin 2023",
+      "thumb": "vignettes/1122494465253310514_1122494464628379738.webp",
+      "mcUuid": null,
+      "summary": null
+    },
+    {
+      "type": "season",
+      "id": "s8",
+      "slug": "s8",
+      "name": "Saison 8",
+      "kind": null,
+      "season": null,
+      "seasonName": null,
+      "date": "2024-06-28",
+      "datePrecision": "day",
+      "dateLabel": "Juin 2024",
+      "thumb": "vignettes/1254066057409466428_1254066060844335136.webp",
+      "mcUuid": null,
+      "summary": null
+    },
+    {
+      "type": "season",
+      "id": "ultime",
+      "slug": "ultime",
+      "name": "Ultime Saison",
+      "kind": null,
+      "season": null,
+      "seasonName": null,
+      "date": "2026-07-25",
+      "datePrecision": "day",
+      "dateLabel": "Juillet 2026",
+      "thumb": "vignettes/1532493830656360498_1532493830291718274.webp",
+      "mcUuid": null,
+      "summary": null
+    },
+    {
+      "type": "group",
+      "id": "alliance-d-elendil",
+      "slug": "alliance-d-elendil",
+      "name": "Alliance d'Elendil",
+      "kind": "alliance",
+      "season": null,
+      "seasonName": null,
+      "date": null,
+      "datePrecision": null,
+      "dateLabel": null,
+      "thumb": null,
+      "mcUuid": null,
+      "summary": null
+    },
+    {
+      "type": "group",
+      "id": "litodieux",
+      "slug": "litodieux",
+      "name": "Litodieux",
+      "kind": "staff",
+      "season": null,
+      "seasonName": null,
+      "date": null,
+      "datePrecision": null,
+      "dateLabel": null,
+      "thumb": null,
+      "mcUuid": null,
+      "summary": null
+    },
+    {
+      "type": "group",
+      "id": "team-tardis",
+      "slug": "team-tardis",
+      "name": "Team Tardis",
+      "kind": "equipe",
+      "season": null,
+      "seasonName": null,
+      "date": null,
+      "datePrecision": null,
+      "dateLabel": null,
+      "thumb": null,
+      "mcUuid": null,
+      "summary": null
+    },
+    {
+      "type": "group",
+      "id": "union-litopiste",
+      "slug": "union-litopiste",
+      "name": "Union Litopiste",
+      "kind": "faction",
+      "season": null,
+      "seasonName": null,
+      "date": null,
+      "datePrecision": null,
+      "dateLabel": null,
+      "thumb": "vignettes/1483544732121694218_1483544732465496177.webp",
+      "mcUuid": null,
+      "summary": null
+    },
+    {
+      "type": "group",
+      "id": "confrerie-des-commeres",
+      "slug": "confrerie-des-commeres",
+      "name": "Confrérie des Commères ©",
+      "kind": "corporation",
+      "season": null,
+      "seasonName": null,
+      "date": null,
+      "datePrecision": null,
+      "dateLabel": null,
+      "thumb": null,
+      "mcUuid": null,
+      "summary": null
+    },
+    {
+      "type": "group",
+      "id": "likorp",
+      "slug": "likorp",
+      "name": "LICorp (Litopian ImproV Corporation)",
+      "kind": "corporation",
+      "season": null,
+      "seasonName": null,
+      "date": null,
+      "datePrecision": null,
+      "dateLabel": null,
+      "thumb": "vignettes/930900931434934382_930900929635582012.webp",
+      "mcUuid": null,
+      "summary": null
+    },
+    {
+      "type": "group",
+      "id": "team-ronron",
+      "slug": "team-ronron",
+      "name": "Team Ronron",
+      "kind": "equipe",
+      "season": null,
+      "seasonName": null,
+      "date": null,
+      "datePrecision": null,
+      "dateLabel": null,
+      "thumb": "vignettes/1258436072258666550_1258436078327562343.webp",
+      "mcUuid": null,
+      "summary": null
+    },
+    {
+      "type": "group",
+      "id": "xilidia",
+      "slug": "xilidia",
+      "name": "Principauté de Xilidia",
+      "kind": "nation",
+      "season": null,
+      "seasonName": null,
+      "date": null,
+      "datePrecision": null,
+      "dateLabel": null,
+      "thumb": "vignettes/1485239396956504164_1485239398919573534.webp",
+      "mcUuid": null,
+      "summary": null
+    },
+    {
+      "type": "group",
+      "id": "dlc",
+      "slug": "dlc",
+      "name": "DLC",
+      "kind": "corporation",
+      "season": null,
+      "seasonName": null,
+      "date": null,
+      "datePrecision": null,
+      "dateLabel": null,
+      "thumb": null,
+      "mcUuid": null,
+      "summary": null
+    },
+    {
+      "type": "group",
+      "id": "litopiacommunity",
+      "slug": "litopiacommunity",
+      "name": "LitopiaCommunity",
+      "kind": "equipe",
+      "season": null,
+      "seasonName": null,
+      "date": null,
+      "datePrecision": null,
+      "dateLabel": null,
+      "thumb": null,
+      "mcUuid": null,
+      "summary": null
+    },
+    {
+      "type": "group",
+      "id": "barba-go-industries",
+      "slug": "barba-go-industries",
+      "name": "Barba&Go Industries",
+      "kind": "corporation",
+      "season": null,
+      "seasonName": null,
+      "date": null,
+      "datePrecision": null,
+      "dateLabel": null,
+      "thumb": null,
+      "mcUuid": null,
+      "summary": null
+    },
+    {
+      "type": "group",
+      "id": "burfa",
+      "slug": "burfa",
+      "name": "BurFa",
+      "kind": "corporation",
+      "season": null,
+      "seasonName": null,
+      "date": null,
+      "datePrecision": null,
+      "dateLabel": null,
+      "thumb": null,
+      "mcUuid": null,
+      "summary": null
+    },
+    {
+      "type": "player",
+      "id": "aarthoss",
+      "slug": "aarthoss",
+      "name": "Aarthoss",
+      "kind": null,
+      "season": null,
+      "seasonName": null,
+      "date": null,
+      "datePrecision": null,
+      "dateLabel": null,
+      "thumb": null,
+      "mcUuid": "26c13316-ee35-49ab-bdf8-2632c0625507",
+      "summary": null
+    },
+    {
+      "type": "player",
+      "id": "tukipoy",
+      "slug": "tukipoy",
+      "name": "Tukipoy",
+      "kind": null,
+      "season": null,
+      "seasonName": null,
+      "date": null,
+      "datePrecision": null,
+      "dateLabel": null,
+      "thumb": null,
+      "mcUuid": "011d0df9-35cf-4b2b-94c0-51d29f524603",
+      "summary": null
+    },
+    {
+      "type": "player",
+      "id": "kardi",
+      "slug": "kardi",
+      "name": "Kardi_",
+      "kind": null,
+      "season": null,
+      "seasonName": null,
+      "date": null,
+      "datePrecision": null,
+      "dateLabel": null,
+      "thumb": null,
+      "mcUuid": "bac30637-fc69-46c1-a90c-3d72003fb185",
+      "summary": null
+    },
+    {
+      "type": "player",
+      "id": "mathemathique",
+      "slug": "mathemathique",
+      "name": "mathemathique",
+      "kind": null,
+      "season": null,
+      "seasonName": null,
+      "date": null,
+      "datePrecision": null,
+      "dateLabel": null,
+      "thumb": null,
+      "mcUuid": "79ae3b88-bf3e-4819-84ce-f1c08ec70e30",
+      "summary": null
+    },
+    {
+      "type": "player",
+      "id": "lechatonsouscoke",
+      "slug": "lechatonsouscoke",
+      "name": "LeChatonSousCoke",
+      "kind": null,
+      "season": null,
+      "seasonName": null,
+      "date": null,
+      "datePrecision": null,
+      "dateLabel": null,
+      "thumb": null,
+      "mcUuid": "ff6016e6-1ceb-4f99-b437-a55653b46c38",
+      "summary": null
+    },
+    {
+      "type": "player",
+      "id": "mumix",
+      "slug": "mumix",
+      "name": "mumix_",
+      "kind": null,
+      "season": null,
+      "seasonName": null,
+      "date": null,
+      "datePrecision": null,
+      "dateLabel": null,
+      "thumb": null,
+      "mcUuid": "99be58a8-7a22-424d-bd4e-4cf691b8cc89",
+      "summary": null
+    },
+    {
+      "type": "player",
+      "id": "shaevelgo",
+      "slug": "shaevelgo",
+      "name": "Shaevelgo",
+      "kind": null,
+      "season": null,
+      "seasonName": null,
+      "date": null,
+      "datePrecision": null,
+      "dateLabel": null,
+      "thumb": null,
+      "mcUuid": "30c27f17-9574-4f0a-a877-a94e7988b3a3",
+      "summary": null
+    },
+    {
+      "type": "player",
+      "id": "captainalbarlock",
+      "slug": "captainalbarlock",
+      "name": "CaptainAlbarlock",
+      "kind": null,
+      "season": null,
+      "seasonName": null,
+      "date": null,
+      "datePrecision": null,
+      "dateLabel": null,
+      "thumb": null,
+      "mcUuid": "ae7d6804-ea1c-4b6d-80e8-5628be22a47a",
+      "summary": null
+    },
+    {
+      "type": "player",
+      "id": "xevilior",
+      "slug": "xevilior",
+      "name": "Xevilior",
+      "kind": null,
+      "season": null,
+      "seasonName": null,
+      "date": null,
+      "datePrecision": null,
+      "dateLabel": null,
+      "thumb": null,
+      "mcUuid": "0d851e3e-fff6-4c34-a9b3-ba0e22ea7552",
+      "summary": null
+    },
+    {
+      "type": "player",
+      "id": "dreidro",
+      "slug": "dreidro",
+      "name": "Dreidro",
+      "kind": null,
+      "season": null,
+      "seasonName": null,
+      "date": null,
+      "datePrecision": null,
+      "dateLabel": null,
+      "thumb": null,
+      "mcUuid": "0d3c0aa5-cdef-42fc-8f1a-64cdd692ac7c",
+      "summary": null
+    },
+    {
+      "type": "player",
+      "id": "itsvmade",
+      "slug": "itsvmade",
+      "name": "Itsvmade",
+      "kind": null,
+      "season": null,
+      "seasonName": null,
+      "date": null,
+      "datePrecision": null,
+      "dateLabel": null,
+      "thumb": null,
+      "mcUuid": "b2b9659b-3e53-4653-a419-7762e56bb3cd",
+      "summary": null
+    },
+    {
+      "type": "player",
+      "id": "willox79",
+      "slug": "willox79",
+      "name": "Willox79",
+      "kind": null,
+      "season": null,
+      "seasonName": null,
+      "date": null,
+      "datePrecision": null,
+      "dateLabel": null,
+      "thumb": null,
+      "mcUuid": "8cf362b5-144d-4007-a767-67325ffe7af5",
+      "summary": null
+    }
+  ]
+}

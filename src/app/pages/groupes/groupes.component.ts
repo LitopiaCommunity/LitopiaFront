@@ -29,7 +29,7 @@ const DESCRIPTION =
   'Corporations, nations, factions et confréries : tous les groupes de joueurs de Litopia, saison après saison.';
 
 /**
- * All the groups: their life across the seasons, who was in them, their alliances, then their cards. Those that lasted come
+ * All the groups: their life across the seasons, their alliances, who was in them, then their cards. Those that lasted come
  * first, then those of each season; they can be sorted out by type.
  */
 @Component({

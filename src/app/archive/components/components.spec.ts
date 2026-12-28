@@ -278,7 +278,7 @@ describe('les images', () => {
     const { basePath } = TestBed.inject(ArchiveConfiguration);
     const image = element.querySelector('img')!;
     expect(image.getAttribute('src')).toBe(
-      `${basePath}/skins/aabb/head.png?size=128`,
+      `${basePath}/skins/aabb/face.png?size=64`,
     );
     expect(image.getAttribute('loading')).toBe('lazy');
 
@@ -286,6 +286,17 @@ describe('les images', () => {
     fixture.detectChanges();
     expect(element.querySelector('img')).toBeNull();
     expect(texts(element, '.initial')).toEqual(['D']);
+  });
+
+  it('montrent la tête en 3D là où elle est grande', () => {
+    const { element } = render(PlayerHeadComponent, {
+      name: 'Dreidro',
+      mcUuid: 'aabb',
+      solid: true,
+    });
+    expect(element.querySelector('img')!.getAttribute('src')).toContain(
+      '/skins/aabb/head.png?size=128',
+    );
   });
 
   it('ouvrent la visionneuse depuis l’image principale', async () => {

@@ -125,7 +125,7 @@ describe('NavbarComponent', () => {
 
     const avatar = element.querySelector('a.avatar')!;
     expect(avatar.getAttribute('href')).toBe('/membre/dreidro');
-    expect(avatar.querySelector('img')!.src).toContain('/skins/aabb/head.png');
+    expect(avatar.querySelector('img')!.src).toContain('/skins/aabb/face.png');
 
     // The next page does not ask for all the players again
     const next = TestBed.createComponent(NavbarComponent);

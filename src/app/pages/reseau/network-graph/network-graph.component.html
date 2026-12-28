@@ -1,0 +1,66 @@
+<div class="layer" #layer>
+  <svg aria-hidden="true" preserveAspectRatio="none" [attr.viewBox]="viewBox">
+    @for (line of lines(); track line.index) {
+      <path
+        [class.out]="!isLineShown(line.tie)"
+        [class.lit]="isLineLit(line.tie)"
+        [attr.data-type]="line.tie.type"
+        [attr.data-confidence]="line.tie.confidence"
+        [attr.stroke-width]="line.width"
+        [attr.d]="line.path"
+      />
+    }
+    @for (pulse of pulses(); track pulse.key) {
+      <path class="pulse" [attr.d]="pulse.path" />
+    }
+  </svg>
+  @for (head of heads(); track head.player.id) {
+    <a
+      [href]="head.path"
+      [attr.data-rank]="head.rank"
+      [attr.tabindex]="head.rank === tabStop() ? 0 : -1"
+      [attr.aria-label]="head.label"
+      [attr.aria-current]="head.rank === chosen() ? 'true' : null"
+      [class.out]="!isPresent(head.rank)"
+      [class.lit]="isLit(head.rank)"
+      [class.active]="head.rank === active()"
+      [class.member]="members().has(head.rank)"
+      [style.--left]="head.player.x"
+      [style.--top]="head.player.y"
+      [style.--size]="head.player.size"
+      [style.--rank]="head.rank"
+      [style.--tie]="colorOf(head.rank)"
+    >
+      <app-player-head
+        [name]="head.player.name"
+        [mcUuid]="head.player.mcUuid"
+      />
+      @if (names().get(head.rank); as place) {
+        <span [class.above]="place === 'above'">{{ head.player.name }}</span>
+      }
+    </a>
+  }
+</div>
+
+@if (tip(); as tip) {
+  <div
+    class="tip"
+    aria-hidden="true"
+    [style.left.px]="tip.left"
+    [style.top.px]="tip.top"
+    [style.bottom.px]="tip.top === null ? tip.bottom : null"
+  >
+    <strong>{{ tip.names[0] }} et {{ tip.names[1] }}</strong>
+    <p class="kinds">
+      @for (tie of tip.ties; track $index) {
+        <app-tie-icon [type]="tie.type" /> {{ tie.label }}
+      }
+    </p>
+    @if (tip.note) {
+      <p class="note">{{ typeset(tip.note) }}</p>
+    }
+    @if (tip.events > 0) {
+      <p class="events">{{ counted(tip.events, "événement") }} en commun</p>
+    }
+  </div>
+}

@@ -1,0 +1,238 @@
+@if (network(); as network) {
+  <app-fiche-layout
+    barContents
+    [title]="title"
+    [banner]="[]"
+    [trail]="trail"
+    [lead]="description"
+  >
+    <div ficheBanner class="sky">
+      <svg viewBox="0 0 100 40" aria-hidden="true">
+        <path d="M8 27 26 11 47 24 66 8 90 18M47 24 72 32 90 18M26 11 66 8" />
+        <path
+          class="blocks"
+          d="M6 25h4v4h-4zM23 8h6v6h-6zM43 20h8v8h-8zM64 6h4v4h-4zM87 15h6v6h-6zM70 30h4v4h-4z"
+        />
+      </svg>
+    </div>
+    <div
+      ficheHeadline
+      class="stage"
+      role="region"
+      [class.chosen]="chosen() !== null"
+      [attr.aria-label]="title"
+      #stage
+    >
+      <div class="tools">
+        <app-network-search [network]="network" (picked)="choose($event)" />
+        <select
+          #group
+          aria-label="Groupe"
+          [class.held]="choice().group"
+          (change)="chooseGroup(group.value)"
+        >
+          <option value="" [selected]="!choice().group">
+            Tous les groupes
+          </option>
+          @for (one of network.groups; track one.id) {
+            <option [value]="one.id" [selected]="choice().group === one.id">
+              {{ one.name }}
+            </option>
+          }
+        </select>
+        <p class="result" role="status">
+          {{ result() }}
+          @if (isFiltered()) {
+            <button type="button" (click)="showEverything()">
+              Tout montrer
+            </button>
+          }
+        </p>
+      </div>
+      <div class="types" role="group" aria-label="Type de lien">
+        @for (choice of types(); track choice.type) {
+          <button
+            type="button"
+            [style.--type]="'var(--litopia-tie-' + choice.type + ')'"
+            [disabled]="
+              choice.count === 0 && this.choice().type !== choice.type
+            "
+            [attr.aria-pressed]="this.choice().type === choice.type"
+            (click)="toggleType(choice.type)"
+          >
+            <app-tie-icon [type]="choice.type" />
+            {{ choice.label }} <span>{{ choice.count }}</span>
+          </button>
+        }
+      </div>
+
+      <div class="frame" #frame>
+        <app-network-graph
+          [network]="network"
+          [ties]="ties()"
+          [members]="members()"
+          [chosen]="chosen()"
+          [covered]="covered()"
+          (picked)="choose($event.rank, $event.isFromKeyboard)"
+          #graph
+        />
+        @if (season(); as season) {
+          <p class="season" [style.--season-color]="colors[season.id]">
+            @for (one of [season]; track one.id) {
+              <strong>{{ one.name }}</strong>
+              <span>{{ one.years }}</span>
+            }
+          </p>
+        }
+        <div class="doubts">
+          @for (doubt of doubts; track doubt.confidence) {
+            <p [attr.data-confidence]="doubt.confidence">{{ doubt.label }}</p>
+          }
+        </div>
+        <div class="zoom">
+          <button type="button" aria-label="Approcher" (click)="graph.zoomIn()">
+            +
+          </button>
+          <button type="button" aria-label="Éloigner" (click)="graph.zoomOut()">
+            −
+          </button>
+          <button
+            type="button"
+            aria-label="Voir tout le réseau"
+            (click)="graph.showAll()"
+          >
+            <span class="whole" aria-hidden="true"></span>
+          </button>
+        </div>
+      </div>
+
+      @if (seasons().length > 0) {
+        <app-season-strip
+          [seasons]="seasons()"
+          [season]="choice().season"
+          [isPlaying]="isPlaying()"
+          (seasonChange)="chooseSeason($event)"
+          (played)="play()"
+        />
+      }
+
+      @if (chosen() !== null) {
+        <app-network-panel
+          [network]="network"
+          [rank]="chosen()!"
+          [ties]="ties()"
+          (closed)="choose(null, true)"
+          (picked)="choose($event)"
+        />
+      } @else {
+        <div class="guide">
+          <p class="figures">
+            <strong>{{ counted(network.ties.length, "lien") }}</strong>
+            entre {{ counted(network.players.length, "joueur") }}
+          </p>
+          <p>
+            Deux joueurs reliés se connaissent : la couleur du trait dit
+            comment, son épaisseur dit combien d’événements ils ont en commun.
+            Plus une tête est grande, plus elle connaît de monde.
+          </p>
+          <h2>Les plus entourés</h2>
+          <ol>
+            @for (player of mostLinked(); track player.id) {
+              <li>
+                <button type="button" (click)="choose($index)">
+                  <app-player-head
+                    [name]="player.name"
+                    [mcUuid]="player.mcUuid"
+                  />
+                  <strong>{{ player.name }}</strong>
+                  <span
+                    class="bar"
+                    [style.--part]="player.known / mostLinked()[0].known"
+                    >{{ player.known }}</span
+                  >
+                </button>
+              </li>
+            }
+          </ol>
+          <ul class="tips">
+            <li>Un clic sur une tête la met au centre et raconte ses liens.</li>
+            <li class="for-mouse">
+              Survoler un trait dit ce qui lie les deux joueurs.
+            </li>
+            <li class="for-mouse">
+              La souris fait glisser le dessin, la molette l’approche.
+            </li>
+            <li class="for-finger">
+              Deux doigts font glisser le dessin et l’approchent.
+            </li>
+            <li>« Revivre » montre les liens saison après saison.</li>
+          </ul>
+        </div>
+      }
+    </div>
+
+    <app-fiche-section
+      anchor="joueurs"
+      title="Qui connaît qui"
+      [badge]="formatNumber(network.players.length)"
+    >
+      <ul class="cards">
+        @for (card of cards(); track card.rank) {
+          <li
+            [class.folded]="!expanded() && $index >= maxCards"
+            [class.folded-on-phone]="!expanded() && $index >= maxOnPhone"
+          >
+            <h3>
+              <app-player-head
+                [name]="card.player.name"
+                [mcUuid]="card.player.mcUuid"
+              />
+              <a [routerLink]="card.path">{{ card.player.name }}</a>
+            </h3>
+            @for (line of card.types; track line.type) {
+              <p>
+                <app-tie-icon [type]="line.type" />
+                <span
+                  ><strong>{{ line.label }} :</strong> {{ line.names }}.</span
+                >
+              </p>
+            }
+          </li>
+        }
+      </ul>
+      @if (!expanded() && cards().length > maxCards) {
+        <button type="button" class="more" (click)="unfold(expanded)">
+          Voir les {{ counted(cards().length, "joueur") }}
+        </button>
+      }
+    </app-fiche-section>
+
+    @if (alone().length > 0) {
+      <app-fiche-section
+        anchor="autres"
+        title="Leurs liens restent à raconter"
+        [badge]="formatNumber(alone().length)"
+      >
+        <p class="sentence">
+          Ils ont joué sur Litopia, mais l’archive ne sait pas encore avec qui.
+        </p>
+        <ul class="wall">
+          @for (one of alone(); track one.player.id) {
+            <li>
+              <a [routerLink]="one.path">
+                <app-player-head
+                  [name]="one.player.name"
+                  [mcUuid]="one.player.mcUuid"
+                />
+                <span>{{ one.player.name }}</span>
+              </a>
+            </li>
+          }
+        </ul>
+      </app-fiche-section>
+    }
+    <app-keep-exploring [current]="trail[0].path" />
+  </app-fiche-layout>
+} @else {
+  <app-fiche-fallback [status]="page().status" />
+}

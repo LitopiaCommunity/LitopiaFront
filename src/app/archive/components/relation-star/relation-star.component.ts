@@ -5,6 +5,8 @@ import {
   input,
   viewChild,
 } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { LIST_PATHS } from '../../fiche-path';
 import { counted } from '../../french-text';
 import { FicheLinkComponent } from '../fiche-link/fiche-link.component';
 import { PlayerHeadComponent } from '../player-head/player-head.component';
@@ -26,6 +28,7 @@ const STAR_FROM = 3;
     FicheLinkComponent,
     PlayerHeadComponent,
     RelatedPlayersComponent,
+    RouterLink,
     StarGraphComponent,
   ],
   templateUrl: './relation-star.component.html',
@@ -54,5 +57,6 @@ export class RelationStarComponent {
     }
   }
 
+  protected readonly networkPath = LIST_PATHS.network;
   protected readonly counted = counted;
 }

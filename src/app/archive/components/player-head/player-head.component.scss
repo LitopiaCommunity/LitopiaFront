@@ -6,7 +6,15 @@
 
 img {
   display: block;
+  width: 100%;
+  height: 100%;
   object-fit: contain;
+  // The dots of a face stay sharp at any size
+  image-rendering: pixelated;
+
+  :host(.solid) & {
+    image-rendering: auto;
+  }
 }
 
 .initial {

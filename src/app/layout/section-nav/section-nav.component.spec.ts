@@ -36,7 +36,7 @@ describe('la seconde barre', () => {
     const { element, http } = await render('/groupes/likorp');
     expect(
       [...element.querySelectorAll('a')].map((a) => a.getAttribute('href')),
-    ).toEqual(['/membres', '/groupes']);
+    ).toEqual(['/membres', '/groupes', '/reseau']);
     expect(current(element)).toEqual(['Groupes']);
     http.expectNone((request) => request.url.includes('worlds'));
   });

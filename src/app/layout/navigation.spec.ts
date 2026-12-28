@@ -15,6 +15,7 @@ describe('la place d’une adresse dans le site', () => {
     ['/membres?x=1', 'community', 'Membres'],
     ['/membre/dreidro', 'community', 'Membres'],
     ['/groupes/likorp', 'community', 'Groupes'],
+    ['/reseau?joueur=dreidro', 'community', 'Réseau'],
   ])('%s', (url, tab, view) => {
     const place = placeInSite(url);
     expect(place?.tab.id).toBe(tab);
