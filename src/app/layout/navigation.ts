@@ -135,10 +135,6 @@ export function seasonInAddress(url: string): string | null {
   return folder === 'saisons' && slug ? slug : null;
 }
 
-export function isHomePage(url: string): boolean {
-  return pathOf(url) === '/';
-}
-
 function pathOf(url: string): string {
   return url.split(/[?#]/)[0];
 }
