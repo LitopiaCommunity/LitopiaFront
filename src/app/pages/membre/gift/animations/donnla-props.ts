@@ -13,8 +13,8 @@ const CLAW = 0x2c2a30;
 const RED_EYE = 0xdb253c;
 const TONGUE = 0xe0697c;
 const STONE = 0x3b3945;
-const DARK_STONE = 0x24232b;
 const YELLOW = 0xf2c230;
+const PINK = 0xb07ab8;
 const TURQUOISE = 0x2ea39a;
 const PARCHMENT = 0xc6a46c;
 
@@ -106,28 +106,72 @@ export const PAWS: PropModel = pair({
 export const TOWER_HEIGHT = 17;
 const TOWER_WIDTH = 15;
 const WALL = 1.6;
+const EDGE_HEIGHT = 2;
 
-function warningStripes(): PropBox[] {
-  const width = TOWER_WIDTH / 5;
-  return Array.from({ length: 5 }, (_, rank) => rank - 2).flatMap((rank) => {
-    const colors = [rank % 2 === 0 ? YELLOW : DARK_STONE] as const;
-    const edge = TOWER_WIDTH / 2;
-    return [
-      { at: [rank * width, 9.5, edge], size: [width, 3.4, 0.7], colors },
-      ...pair({
-        at: [edge, 9.5, rank * width],
-        size: [0.7, 3.4, width],
-        colors,
-      }),
-    ] satisfies PropBox[];
-  });
+/** All around the tower, yellow and black in turn: a little wider than its walls. */
+function warningStripes(up: number): PropBox[] {
+  const depth = WALL + 1.4;
+  const aside = (TOWER_WIDTH + 1.4 - depth) / 2;
+  const stripes = (count: number, length: number) =>
+    Array.from({ length: count }, (_, rank) => ({
+      along: ((rank + 0.5) / count - 0.5) * length,
+      width: length / count,
+      colors: [rank % 2 === 0 ? YELLOW : STONE] as const,
+    }));
+  return [-aside, aside].flatMap((side): PropBox[] => [
+    ...stripes(7, 2 * aside + depth).map(({ along, width, colors }) => ({
+      at: [along, up, side] as const,
+      size: [width, EDGE_HEIGHT, depth] as const,
+      colors,
+    })),
+    ...stripes(5, 2 * aside - depth).map(({ along, width, colors }) => ({
+      at: [side, up, along] as const,
+      size: [depth, EDGE_HEIGHT, width] as const,
+      colors,
+    })),
+  ]);
 }
 
-/** Hollow, black and yellow as the towers of the gate of Raptor-Topia: the prophet comes out of its top. */
+/** One box for all the neighbours of the same colour, in front of `z`; the middle of the drawing is at 0. */
+function drawn(
+  lines: readonly string[],
+  inks: Readonly<Record<string, number>>,
+  { bottom, z }: { bottom: number; z: number },
+): PropBox[] {
+  return lines.flatMap((line, row) =>
+    [...line.matchAll(/([a-z])\1*/g)].map(
+      ({ 0: run, 1: ink, index }): PropBox => ({
+        at: [
+          index + run.length / 2 - line.length / 2,
+          bottom + lines.length - row - 1,
+          z,
+        ],
+        size: [run.length, 1, 0.6],
+        colors: [inks[ink]],
+      }),
+    ),
+  );
+}
+
+/** On the panel of the tower: the bust of a raptor, on its foot. It looks towards the pope. */
+const BUST = [
+  '..ddddd..',
+  '.ddwddddd',
+  '.dddddddd',
+  '.dddd....',
+  '.ddddddd.',
+  '.........',
+  '...ddd...',
+  '..ddddd..',
+  '.ddddddd.',
+];
+const PANEL_UP = 3;
+
+/** Hollow, as the towers of the gate of Raptor-Topia: black, with their pink panel. The prophet comes out of its top. */
 export const TOWER: PropModel = [
   ...[1, -1].flatMap((side): PropBox[] => {
     const aside = side * (TOWER_WIDTH / 2 - WALL / 2);
-    const size = TOWER_HEIGHT - 2;
+    const size = TOWER_HEIGHT - EDGE_HEIGHT;
     return [
       { at: [0, 0, aside], size: [TOWER_WIDTH, size, WALL], colors: [STONE] },
       {
@@ -135,35 +179,21 @@ export const TOWER: PropModel = [
         size: [WALL, size, TOWER_WIDTH - 2 * WALL],
         colors: [STONE],
       },
-      {
-        at: [0, size, aside],
-        size: [TOWER_WIDTH + 1.4, 2, WALL + 1.4],
-        colors: [YELLOW],
-      },
-      {
-        at: [aside, size, 0],
-        size: [WALL + 1.4, 2, TOWER_WIDTH - 2 * WALL - 1.4],
-        colors: [YELLOW],
-      },
     ];
   }),
+  ...warningStripes(0),
+  ...warningStripes(TOWER_HEIGHT - EDGE_HEIGHT),
   {
-    at: [0, 0, 0],
-    size: [TOWER_WIDTH + 1.6, 2.4, TOWER_WIDTH + 1.6],
-    colors: [DARK_STONE],
-  },
-  ...warningStripes(),
-  {
-    at: [0, 3.6, TOWER_WIDTH / 2],
-    size: [5, 4.6, 0.8],
-    colors: [TURQUOISE],
+    at: [0, PANEL_UP, TOWER_WIDTH / 2],
+    size: [11, 11, 0.6],
+    colors: [PINK],
     isLit: true,
   },
-  {
-    at: [0, 3.6, TOWER_WIDTH / 2 + 0.2],
-    size: [1.2, 4.6, 0.8],
-    colors: [DARK_STONE],
-  },
+  ...drawn(
+    BUST,
+    { d: CLAW, w: PINK },
+    { bottom: PANEL_UP + 1, z: TOWER_WIDTH / 2 + 0.3 },
+  ),
 ];
 
 // --- The card of the prophet: a profile of our own
@@ -201,20 +231,7 @@ export const CARD: PropModel = [
     colors: [TURQUOISE],
     isLit: true,
   },
-  ...CARD_DRAWING.flatMap((line, row) =>
-    // One box for all the neighbours of the same colour
-    [...line.matchAll(/([a-z])\1*/g)].map(
-      ({ 0: run, 1: ink, index }): PropBox => ({
-        at: [
-          index + run.length / 2 - CARD_SIDE / 2,
-          CARD_SIDE / 2 - row - 1,
-          0.3,
-        ],
-        size: [run.length, 1, 0.6],
-        colors: [INKS[ink]],
-      }),
-    ),
-  ),
+  ...drawn(CARD_DRAWING, INKS, { bottom: -CARD_SIDE / 2, z: 0.3 }),
 ];
 
 // --- What he hides under his jacket

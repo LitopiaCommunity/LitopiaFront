@@ -21,6 +21,7 @@ import {
   type Point,
   standing,
 } from '../../../../characters/animation/toolbox/tracks';
+import { leftHandOf } from './donnla-hand';
 import {
   CARD,
   HALO,
@@ -50,8 +51,8 @@ const CAUGHT = 3.32;
 const LEAVING = 3.85;
 const SECONDS = 4.2;
 
-const PULPIT = 13.5;
-const TOWER_X = -18;
+const PULPIT = 11.5;
+const TOWER_X = -18.5;
 const TOWER_Z = -3;
 
 // --- The pope: his human side towards the visitor while he preaches, his green one afterwards
@@ -366,21 +367,7 @@ const PROPHET: readonly PropTrack[] = [
 
 // --- The card, always turned towards the visitor
 
-/** Where his left hand is. */
-function leftHandAt(seconds: number): Point {
-  const { leftArm, bend, turn, x, y, z } = poseAt(FRAMES, seconds);
-  const [forward, sideways] = leftArm;
-  const aside = 5 + Math.cos(sideways) + 9 * Math.sin(sideways);
-  const down = Math.sin(sideways) - 9 * Math.cos(sideways);
-  const up = 10 + down * Math.cos(forward);
-  const front = down * Math.sin(forward);
-  const ahead = up * Math.sin(bend) + front * Math.cos(bend);
-  return [
-    x + aside * Math.cos(turn) + ahead * Math.sin(turn),
-    y + 12 + up * Math.cos(bend) - front * Math.sin(bend),
-    z - aside * Math.sin(turn) + ahead * Math.cos(turn),
-  ];
-}
+const leftHandAt = (seconds: number) => leftHandOf(poseAt(FRAMES, seconds));
 
 const THROWN = CHANGE + 0.02;
 const GONE = THROWN + 0.42;
@@ -388,6 +375,8 @@ const BACK = CAUGHT - 0.3;
 /** Over the green half of his face, and only that one. */
 const MASK: Point = [PULPIT + 6.3, 31, 9.5];
 const ABOVE = 52;
+/** Lower: on a phone, the plaque is just above. */
+const BACK_FROM = 39;
 /** From his fist to the middle of the card. */
 const CARD_UP = 4.5;
 const CARD_FRONT = 5;
@@ -415,12 +404,15 @@ function cardAt(seconds: number): PropPlace | null {
     };
   }
   const part = progress(seconds, BACK, CAUGHT, 'drop');
+  // At the end, it goes down with his hand
+  const held = leftHandAt(LEAVING);
+  const hand = leftHandAt(Math.max(seconds, LEAVING));
   return {
-    x: MASK[0],
-    y: mix(ABOVE, MASK[1], part),
-    z: MASK[2],
+    x: MASK[0] + hand[0] - held[0],
+    y: mix(BACK_FROM, MASK[1], part) + hand[1] - held[1],
+    z: MASK[2] + hand[2] - held[2],
     turn: (1 - part) * 7,
-    size: sizeBetween(seconds, BACK, LEAVING + 0.2) * 0.96,
+    size: sizeBetween(seconds, BACK, SECONDS - 0.04) * 0.96,
   };
 }
 
@@ -523,8 +515,9 @@ export const STORY: CharacterStory = {
         at: BITE,
         kind: 'gold',
         count: 12,
-        from: [TOWER_X + 10, 31, TOWER_Z + 10],
-        width: 5,
+        // From behind his head: nothing hides his jaws
+        from: [TOWER_X, 34, TOWER_Z - 10],
+        width: 12,
       },
       {
         at: (CHANGE + REPTILE) / 2,
@@ -544,7 +537,7 @@ export const STORY: CharacterStory = {
         at: SNAP,
         kind: CLACK,
         count: 8,
-        from: [0, 27, 5],
+        from: [TOWER_X + 18, 27, 5],
         width: 4,
       },
       {
