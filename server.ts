@@ -7,8 +7,6 @@ import { dirname, join, resolve } from 'node:path';
 import AppServerModule from './src/main.server';
 import { environment } from './src/environments/environment';
 import { isMap3dOn } from './src/app/runtime-config.service';
-import { atlasPath, FIRST_ATLAS_WORLD } from './src/app/archive/fiche-path';
-import { HIDDEN_PATHS } from './src/app/layout/navigation';
 import { SITE_URL } from './src/app/utils/seo.service';
 import { NO_TREE } from './src/app/archive/place-tree';
 import {
@@ -63,8 +61,6 @@ const FINGERPRINTED = /-[A-Z0-9]{8}\.(js|css)$/;
 
 /** In seconds: when a robot may come back after an API failure. */
 const RETRY_AFTER = '120';
-
-const isAtlasHidden = HIDDEN_PATHS.includes(atlasPath(FIRST_ATLAS_WORLD));
 
 const SERVER_FOLDER = dirname(fileURLToPath(import.meta.url));
 const BROWSER_FOLDER = resolve(SERVER_FOLDER, '../browser');
@@ -155,8 +151,7 @@ export function app(): express.Express {
         return;
       }
       const name = req.params['name'];
-      // As long as the menu hides the Atlas, the search engines do not hear of it
-      const worlds = isAtlasHidden ? [] : (atlasWorlds.value ?? []);
+      const worlds = atlasWorlds.value ?? [];
       const sitemap = name
         ? sitemapFile(name, directory, worlds)
         : sitemapIndex(worlds);

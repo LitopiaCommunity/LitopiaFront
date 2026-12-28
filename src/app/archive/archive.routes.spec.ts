@@ -4,6 +4,7 @@ import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { AppTestingModule } from '../../testing/app-testing.module';
 import {
+  ATLASES,
   EVENTS,
   GROUPS,
   LISTS,
@@ -61,9 +62,9 @@ const PAGES: [string, string, object, string][] = [
     LISTS.circles,
     'Les lieux de Litopia, en cercles',
   ],
-  ['/carte/s1', 'worlds/s1', WORLDS.poor, 'L’Atlas de la saison 1'],
+  ['/carte/kraftopia', 'atlas/kraftopia', ATLASES.poor, 'L’Atlas de Kraftopia'],
   // Without a world, the one that has the most places
-  ['/carte', 'worlds/s4', WORLDS.rich, 'L’Atlas de Kraftopia'],
+  ['/carte', 'atlas/s4', ATLASES.rich, 'L’Atlas de la saison 4'],
   ['/groupes', 'groups', LISTS.groups, 'Les groupes de Litopia'],
   [
     '/chroniques/recit',

@@ -16,7 +16,7 @@ import { FicheSectionComponent } from '../../archive/components/fiche-section/fi
 import { KeepExploringComponent } from '../../archive/components/keep-exploring/keep-exploring.component';
 import { OpeningBannerComponent } from '../../archive/components/opening-banner/opening-banner.component';
 import { seasonYears } from '../../archive/dates';
-import { fichePath, worldPath } from '../../archive/fiche-path';
+import { atlasPath, fichePath, worldPath } from '../../archive/fiche-path';
 import { capitalized, counted, typeset } from '../../archive/french-text';
 import { ofWorldOfLitopia } from '../../archive/labels';
 import { SEASON_COLORS } from '../../archive/season-colors';
@@ -36,6 +36,8 @@ interface WorldFile extends Download {
   places: string;
   /** Its fiche, or the list of what was built on a creative server. */
   path: string;
+  /** Null: its map cannot be visited. */
+  atlas: string | null;
 }
 
 /**
@@ -157,6 +159,7 @@ function fileOf(download: Download, world: WorldCard | undefined): WorldFile {
       ? `${counted(world.placeCount, 'lieu', 'lieux')} à retrouver`
       : '',
     path: isCreative(download) ? worldPath(id) : fichePath('season', id),
+    atlas: world?.map ? atlasPath(id) : null,
   };
 }
 

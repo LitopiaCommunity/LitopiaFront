@@ -1,0 +1,49 @@
+<div class="stage"><ng-container #stage /></div>
+
+@if (state() !== "live") {
+  <div class="message" role="status">
+    @switch (state()) {
+      @case ("loading") {
+        <p class="loading">
+          <span class="blocks" aria-hidden="true"><i></i><i></i><i></i></span>
+          La carte se construit…
+        </p>
+      }
+      @case ("failed") {
+        <p>La carte 3D ne répond pas. La liste des lieux, elle, reste là.</p>
+        <button type="button" (click)="open()">Réessayer</button>
+      }
+      @case ("unsupported") {
+        <p>
+          La carte 3D ne peut pas s’ouvrir ici. Les lieux restent dans la liste,
+          et se visitent aussi en cercles.
+        </p>
+        <a [routerLink]="circlesPath">Voir les cercles</a>
+      }
+      @case ("waiting") {
+        <button type="button" class="open" (click)="open()">
+          Ouvrir la carte 3D
+        </button>
+      }
+    }
+  </div>
+}
+
+@if (state() === "live") {
+  <div class="tools" role="group" aria-label="Vue de la carte">
+    @if (world().terrainOnly) {
+      <p>Le monde d’avant les constructions</p>
+    }
+    <button type="button" (click)="showAll()">Vue d’ensemble</button>
+    @if (hasRoof()) {
+      <button
+        type="button"
+        [attr.aria-pressed]="isRoofShown()"
+        title="Les blocs du plafond, où passent beaucoup de chemins et de bases"
+        (click)="roofChosen.emit(isRoofShown() ? 'masque' : 'plein')"
+      >
+        Toit du Nether
+      </button>
+    }
+  </div>
+}

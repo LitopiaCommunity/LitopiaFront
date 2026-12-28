@@ -1,0 +1,119 @@
+// Not scoped: the pins are made by the engine. All the names start with « atlas- ».
+app-atlas-stage {
+  display: block;
+  height: 100%;
+
+  &:focus-visible {
+    outline: 3px solid var(--litopia-primary);
+    outline-offset: -3px;
+  }
+}
+
+.atlas-pin,
+.atlas-route {
+  position: relative;
+  width: max-content;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+// A tag held by a small foot, whose tip is on the place
+.atlas-pin {
+  --size: 12px;
+
+  box-sizing: border-box;
+  width: var(--size);
+  height: var(--size);
+  border: 2px solid #181e24;
+  border-radius: 2px;
+  background-color: var(--pin);
+  transform: translate(-50%, -50%);
+
+  svg {
+    display: none;
+    width: 100%;
+    height: 100%;
+    fill: #181e24;
+    shape-rendering: crispEdges;
+  }
+
+  &.large {
+    --size: 26px;
+
+    padding: 2px;
+    transform: translate(-50%, calc(-100% - 5px));
+
+    svg {
+      display: block;
+    }
+
+    &::after {
+      content: "";
+      position: absolute;
+      top: 100%;
+      left: 50%;
+      width: 6px;
+      height: 6px;
+      background: linear-gradient(#181e24, #181e24) center / 100% 100%;
+      transform: translateX(-50%);
+    }
+  }
+
+  &.chosen {
+    outline: 3px solid #fefefe;
+  }
+}
+
+.atlas-route {
+  width: 12px;
+  height: 6px;
+  border: 1px solid #181e24;
+  background-color: var(--pin);
+  transform: translate(-50%, -50%);
+}
+
+.atlas-name {
+  display: none;
+  overflow: hidden;
+  position: absolute;
+  bottom: calc(100% + 3px);
+  left: 50%;
+  box-sizing: border-box;
+  max-width: 230px;
+  padding: 0 8px;
+  border-radius: 3px;
+  background-color: rgb(16 20 26 / 85%);
+  color: #fefefe;
+  font:
+    600 12px/20px "Poppins",
+    sans-serif;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transform: translateX(-50%);
+
+  .atlas-route & {
+    border: 1px solid var(--pin);
+  }
+
+  .named > &,
+  .chosen > &,
+  .atlas-pin:hover > &,
+  .atlas-route:hover > & {
+    display: block;
+  }
+}
+
+// The engine puts the closest marker first: a name comes above the dots around it
+app-atlas-stage {
+  .bluemap-marker:has(.named) {
+    z-index: 1000 !important;
+  }
+
+  .bluemap-marker:has(.chosen) {
+    z-index: 1001 !important;
+  }
+
+  .bluemap-marker:has([data-marker]:hover) {
+    z-index: 1002 !important;
+  }
+}

@@ -5,7 +5,6 @@ import {
   LIST_PATHS,
   worldPath,
 } from '../app/archive/fiche-path';
-import { HIDDEN_PATHS } from '../app/layout/navigation';
 import { SITE_URL } from '../app/utils/seo.service';
 import { ArchiveDirectory } from './archive-directory';
 
@@ -14,7 +13,7 @@ const PAGES = [
   ...Object.values(LIST_PATHS),
   '/archives',
   '/reglement',
-].filter((path) => !HIDDEN_PATHS.includes(path));
+];
 
 /** One file per kind of page: the Search Console then tells how each of them is indexed. */
 const SITEMAPS = new Map<string, (directory: ArchiveDirectory) => string[]>([

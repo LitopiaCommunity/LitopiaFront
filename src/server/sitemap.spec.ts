@@ -1,5 +1,3 @@
-import { HIDDEN_PATHS } from '../app/layout/navigation';
-import { SITE_URL } from '../app/utils/seo.service';
 import { testDirectory } from '../testing/archive/directory';
 import { LISTS } from '../testing/archive/views';
 import { ArchiveDirectory } from './archive-directory';
@@ -45,12 +43,10 @@ describe('sitemap', () => {
     );
   });
 
-  it('ne dit rien d’une page que le menu cache encore', () => {
+  it('nomme les pages qui listent les lieux', () => {
     const pages = addressesOf('pages');
     expect(pages).toContain('https://litopia.fr/lieux');
-    for (const path of HIDDEN_PATHS) {
-      expect(pages).not.toContain(SITE_URL + path);
-    }
+    expect(pages).toContain('https://litopia.fr/lieux/cercles');
   });
 
   it('ne liste un monde qu’une fois, créatifs compris', () => {

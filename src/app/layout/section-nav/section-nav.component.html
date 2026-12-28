@@ -5,21 +5,19 @@
         @for (view of tab.views; track view.label) {
           @let isCurrent =
             view === place()?.view && (!hasRibbon() || isOnStory());
-          @if (!view.isHidden) {
-            <li>
-              @if (view.path; as path) {
-                <a
-                  [routerLink]="path"
-                  [attr.aria-current]="isCurrent ? 'true' : null"
-                  >{{ view.label }}</a
-                >
-              } @else {
-                <a [href]="blueMapUrl"
-                  >{{ view.label }} <span aria-hidden="true">↗</span></a
-                >
-              }
-            </li>
-          }
+          <li>
+            @if (view.path; as path) {
+              <a
+                [routerLink]="path"
+                [attr.aria-current]="isCurrent ? 'true' : null"
+                >{{ view.label }}</a
+              >
+            } @else {
+              <a [href]="blueMapUrl"
+                >{{ view.label }} <span aria-hidden="true">↗</span></a
+              >
+            }
+          </li>
         }
       </ul>
     </nav>

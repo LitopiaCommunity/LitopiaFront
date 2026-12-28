@@ -1,0 +1,49 @@
+import { beside, poseOver, withoutExpeditions } from './overview';
+
+const ROOM = { width: 1280, height: 640, left: 0, right: 0, bottom: 0 };
+const at = (x: number, z: number, y: number | null = 64) => ({ x, y, z });
+
+describe('la vue d’ensemble d’un monde', () => {
+  it('écarte les expéditions au bout du monde', () => {
+    const town = [at(0, 0), at(300, 100), at(-200, 400), at(80, -90)];
+    expect(withoutExpeditions([...town, at(-8972, 1_000_003)])).toEqual(town);
+    expect(withoutExpeditions([])).toEqual([]);
+  });
+
+  it('recule assez pour tout montrer, sans se coller à un lieu seul', () => {
+    const small = poseOver([at(100, 200)], ROOM)!;
+    expect(small).toMatchObject({ x: 100, y: 64, z: 200, distance: 220 });
+
+    const large = poseOver([at(-2000, 0), at(2000, 1000)], ROOM)!;
+    expect(large.distance).toBeGreaterThan(1200);
+    expect(large.x).toBe(0);
+    // Half of the width is hidden: twice as far
+    const narrow = poseOver([at(-2000, 0), at(2000, 1000)], {
+      ...ROOM,
+      left: 320,
+      right: 320,
+    })!;
+    expect(narrow.distance).toBeCloseTo(large.distance * 2);
+  });
+
+  it('se passe de la hauteur, et n’existe pas sans lieu', () => {
+    expect(poseOver([at(0, 0, null)], ROOM)?.y).toBe(70);
+    expect(poseOver([], ROOM)).toBeNull();
+  });
+
+  it('se décale à l’opposé du panneau, quel que soit le sens de la caméra', () => {
+    const pose = { ...poseOver([at(0, 0)], ROOM)!, distance: 100 };
+    const fromSouth = beside(pose, { ...ROOM, left: 300 });
+    // The place goes to the right of the screen: the camera, to the west
+    expect(fromSouth.x).toBeLessThan(0);
+    expect(fromSouth.z).toBeCloseTo(0);
+
+    const fromEast = beside(
+      { ...pose, rotation: -Math.PI / 2 },
+      { ...ROOM, left: 300 },
+    );
+    expect(fromEast.x).toBeCloseTo(0);
+    expect(fromEast.z).toBeGreaterThan(0);
+    expect(beside(pose, { ...ROOM, left: 300, right: 300 }).x).toBe(0);
+  });
+});

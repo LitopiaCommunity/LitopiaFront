@@ -1,0 +1,112 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+ul {
+  display: flex;
+  position: relative;
+  box-sizing: border-box;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 auto;
+  padding: 6px;
+  overflow-x: auto;
+  border: 2px solid #0b0e12;
+  border-radius: 4px;
+  background-color: rgb(24 30 36 / 88%);
+  list-style: none;
+  pointer-events: auto;
+  scrollbar-width: none;
+}
+
+li {
+  flex: 0 1 3.5rem;
+  min-width: 3rem;
+}
+
+a {
+  display: block;
+  padding: 3px 2px 0;
+  border: 2px solid transparent;
+  border-radius: 3px;
+  color: #fefefe;
+  text-align: center;
+  text-decoration: none;
+
+  &:hover {
+    background-color: rgb(254 254 254 / 14%);
+  }
+
+  &:focus-visible {
+    outline: 3px solid var(--litopia-primary);
+    outline-offset: -2px;
+  }
+}
+
+// The slot that is held, framed in white as in the game
+.current a {
+  border-color: #fefefe;
+  background-color: rgb(254 254 254 / 18%);
+}
+
+.picture {
+  --image-radius: 0;
+
+  display: block;
+  position: relative;
+  width: 2.5rem;
+  height: 2.5rem;
+  margin: 0 auto;
+  overflow: hidden;
+  border-bottom: 3px solid var(--season-color);
+}
+
+.label {
+  display: block;
+  font-size: 0.65rem;
+  line-height: 1.5;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+}
+
+.lost {
+  .picture {
+    border-bottom-color: #6b7480;
+    filter: grayscale(1) brightness(0.55);
+  }
+
+  .label {
+    color: rgb(254 254 254 / 72%);
+  }
+
+  // Lost, as the slot of an item that nobody has found
+  a {
+    position: relative;
+
+    &::after {
+      content: "?";
+      position: absolute;
+      inset: 0.6rem 0 auto;
+      color: #fefefe;
+      font-size: 1.1rem;
+      font-weight: 700;
+      line-height: 1.5rem;
+    }
+  }
+}
+
+.live a {
+  position: relative;
+
+  &::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 9px;
+    height: 9px;
+    border: 2px solid #181e24;
+    background-color: #30f230;
+  }
+}

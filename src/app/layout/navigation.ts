@@ -12,8 +12,6 @@ export interface NavView {
   path: string | null;
   /** How the addresses that belong to it start: « membre » for /membre/dreidro. The longest one wins. */
   folders: readonly string[];
-  /** Its page exists, but does not show what its name says yet: no link leads there. */
-  isHidden?: boolean;
 }
 
 export interface NavTab {
@@ -57,7 +55,6 @@ const ALL_TABS: readonly NavTab[] = [
         label: 'Atlas',
         path: atlasPath(FIRST_ATLAS_WORLD),
         folders: [ATLAS_FOLDER],
-        isHidden: true,
       },
       {
         label: 'Cercles',
@@ -69,7 +66,7 @@ const ALL_TABS: readonly NavTab[] = [
         path: '/archives',
         folders: ['archives'],
       },
-      { label: 'Carte 3D', path: null, folders: [] },
+      { label: 'Carte en direct', path: null, folders: [] },
     ],
   },
   {
@@ -100,13 +97,6 @@ const ALL_TABS: readonly NavTab[] = [
 
 export const [CHRONICLES_TAB] = ALL_TABS;
 export const NAV_TABS = ALL_TABS.filter(({ isHidden }) => !isHidden);
-
-/** The pages that no link leads to yet. The sitemap does not list them either. */
-export const HIDDEN_PATHS: readonly (string | null)[] = ALL_TABS.flatMap(
-  (tab) => [tab, ...tab.views],
-)
-  .filter(({ isHidden }) => isHidden)
-  .map(({ path }) => path);
 
 /** The tab and the view of an address. Null for the home page, the rules, a missing page. */
 export function placeInSite(

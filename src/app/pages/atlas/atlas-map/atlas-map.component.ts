@@ -1,0 +1,410 @@
+import {
+  afterNextRender,
+  Component,
+  ComponentRef,
+  computed,
+  DestroyRef,
+  effect,
+  ElementRef,
+  inject,
+  input,
+  inputBinding,
+  output,
+  outputBinding,
+  signal,
+  untracked,
+  viewChild,
+  ViewContainerRef,
+} from '@angular/core';
+import { RouterLink } from '@angular/router';
+import {
+  AtlasPlace,
+  Dimension,
+  NetherRoof,
+  PlaceView,
+  Route,
+  WorldMap,
+} from '../../../apis/archive-api';
+import { canLoadMuch } from '../../../archive/components/banner-image/wants-original';
+import { LIST_PATHS } from '../../../archive/fiche-path';
+import { FreezableMap, LiveMap } from '../../../map/live-map';
+import {
+  ArchiveMap,
+  findMap,
+  MapCatalogue,
+  mapIdAt,
+} from '../../../map/map-catalogue';
+import { LoadedMapEngine, MapEngine } from '../../../map/map-engine';
+import { VisitorGesture } from '../../../map/visitor-gesture';
+// Only their types: their code comes with the engine
+import type { AtlasStageComponent, AtlasView } from './atlas-stage.component';
+import { DrawnRoute, PlacePin } from './markers';
+import {
+  beside,
+  HiddenRoom,
+  MapRoom,
+  poseOver,
+  withoutExpeditions,
+} from './overview';
+
+/**
+ * `waiting`: a button opens the map, or the first gesture of the visitor on a computer.
+ * `unsupported`: this browser cannot draw it, or the maps are turned off.
+ */
+type AtlasMapState = 'waiting' | 'loading' | 'live' | 'failed' | 'unsupported';
+
+/** The code that a map needs, and the maps that exist. */
+interface Atlas {
+  engine: LoadedMapEngine;
+  parts: typeof import('./index');
+  maps: readonly ArchiveMap[];
+}
+
+/** What the visitor has chosen: a place, or else a route, and what he wants to see of the roof. */
+interface Wanted {
+  place: AtlasPlace | null;
+  route: Route | null;
+  roof: NetherRoof | null;
+}
+
+/** A place that is on the map of this dimension. */
+type PlacedPlace = AtlasPlace & { coord: NonNullable<AtlasPlace['coord']> };
+
+const DIMENSIONS_IN_ORDER: readonly Dimension[] = [
+  'overworld',
+  'nether',
+  'end',
+  'aether',
+];
+
+/**
+ * The frame of the map of a world: what is asked of it comes from the address of the page. The engine is only
+ * downloaded once someone is there to look at it.
+ */
+@Component({
+  selector: 'app-atlas-map',
+  imports: [RouterLink],
+  templateUrl: './atlas-map.component.html',
+  styleUrl: './atlas-map.component.scss',
+  host: { '[class]': 'state()' },
+})
+export class AtlasMapComponent implements FreezableMap {
+  readonly world = input.required<WorldMap>();
+  readonly dimension = input.required<Dimension>();
+  /** All those of the world: the view of the whole does not change with the layers. */
+  readonly places = input.required<readonly AtlasPlace[]>();
+  /** Those whose layer is on. */
+  readonly pins = input.required<readonly Omit<PlacePin, 'position'>[]>();
+  readonly routes = input.required<readonly DrawnRoute[]>();
+  readonly place = input<AtlasPlace | null>(null);
+  readonly route = input<Route | null>(null);
+  /** The choice of the visitor. Null: the roof only shows for a place that is in it. */
+  readonly roof = input<NetherRoof | null>(null);
+  /** In pixels, what the panels hide on each side. */
+  readonly hidden = input<HiddenRoom>({ left: 0, right: 0, bottom: 0 });
+
+  readonly placeChosen = output<string>();
+  readonly routeChosen = output<string>();
+  readonly roofChosen = output<NetherRoof>();
+  /** The visitor wants the whole world: nothing is chosen any more. */
+  readonly overviewChosen = output<void>();
+  /** Once the archive of the maps has said which ones exist. */
+  readonly dimensionsKnown = output<Dimension[]>();
+
+  private readonly engine = inject(MapEngine);
+  private readonly catalogue = inject(MapCatalogue);
+  private readonly liveMap = inject(LiveMap);
+  private readonly gesture = inject(VisitorGesture);
+  private readonly element =
+    inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  private readonly container = viewChild.required('stage', {
+    read: ViewContainerRef,
+  });
+
+  private readonly currentState = signal<AtlasMapState | null>(null);
+  /** Null on the server, and until the browser has said what it can do. */
+  readonly state = this.currentState.asReadonly();
+  private readonly opensByItself = signal(false);
+  private readonly atlas = signal<Atlas | null>(null);
+  private readonly view = signal<AtlasView | null>(null);
+  private readonly heights = signal<ReadonlyMap<string, number>>(new Map());
+
+  private readonly map = computed(() => {
+    const atlas = this.atlas();
+    return (
+      (atlas && findMap(atlas.maps, this.world().season, this.dimension())) ??
+      null
+    );
+  });
+  protected readonly hasRoof = computed(() => !!this.map()?.roof);
+  protected readonly isRoofShown = computed(() => {
+    const map = this.map();
+    return !!map?.roof && this.view()?.mapId === map.roof.full;
+  });
+
+  private readonly placed = computed(() =>
+    this.places().filter(
+      (place): place is PlacedPlace =>
+        place.coord?.dimension === this.dimension(),
+    ),
+  );
+  private readonly placedPins = computed(() =>
+    this.pins().flatMap((pin) => {
+      const { id, coord } = pin.place;
+      if (coord?.dimension !== this.dimension()) {
+        return [];
+      }
+      const y = coord.y ?? this.heights().get(id) ?? USUAL_HEIGHT;
+      return [
+        { ...pin, position: { x: coord.x + 0.5, y: y + 1, z: coord.z + 0.5 } },
+      ];
+    }),
+  );
+  private readonly drawnRoutes = computed(() =>
+    this.routes().filter(({ route }) => route.dimension === this.dimension()),
+  );
+
+  protected readonly circlesPath = LIST_PATHS.circles;
+
+  private stage?: ComponentRef<AtlasStageComponent>;
+  /** Counts the openings and closings: what an old one was waiting for no longer matters. */
+  private run = 0;
+  /** Counts the wishes: the last one wins. */
+  private wish = 0;
+  /** What the map shows: the same world and dimension keep the camera. */
+  private shownWorld = '';
+
+  constructor() {
+    afterNextRender(() => this.prepare());
+    effect(() => {
+      if (this.opensByItself() && this.gesture.hasHappened()) {
+        untracked(() => void this.open());
+      }
+    });
+    effect(() => {
+      const atlas = this.atlas();
+      if (atlas) {
+        const { season } = this.world();
+        const known = atlas.maps.filter((map) => map.season === season);
+        this.dimensionsKnown.emit(
+          DIMENSIONS_IN_ORDER.filter((dimension) =>
+            known.some((map) => map.dimension === dimension),
+          ),
+        );
+      }
+    });
+    effect(() => {
+      const atlas = this.atlas();
+      const map = this.map();
+      const wanted = {
+        place: this.place(),
+        route: this.route(),
+        roof: this.roof(),
+      };
+      if (atlas && map) {
+        untracked(() => void this.show(atlas, map, wanted));
+      }
+    });
+    inject(DestroyRef).onDestroy(() => this.remove());
+  }
+
+  async open(): Promise<void> {
+    if (this.stage || this.currentState() === 'loading') {
+      return;
+    }
+    const run = ++this.run;
+    this.opensByItself.set(false);
+    this.currentState.set('loading');
+    try {
+      await this.liveMap.take(this);
+      const [engine, parts, maps] = await Promise.all([
+        this.engine.load(),
+        import('./index'),
+        this.catalogue.load(),
+      ]);
+      if (run === this.run) {
+        this.atlas.set({ engine, parts, maps });
+      }
+    } catch (error) {
+      if (run === this.run) {
+        console.warn('Atlas not opened:', error);
+        this.fail();
+      }
+    }
+  }
+
+  /** Another map opens. The page goes away soon: no still picture is kept. */
+  async freeze(): Promise<void> {
+    this.remove();
+    this.currentState.set('waiting');
+  }
+
+  /** The whole world again. */
+  protected showAll() {
+    const atlas = this.atlas();
+    const map = this.map();
+    if (atlas && map) {
+      this.shownWorld = '';
+      this.overviewChosen.emit();
+      void this.show(atlas, map, {
+        place: null,
+        route: null,
+        roof: this.roof(),
+      });
+    }
+  }
+
+  private prepare() {
+    if (!this.engine.isSupported()) {
+      this.currentState.set('unsupported');
+      return;
+    }
+    this.currentState.set('waiting');
+    if (canLoadMuch()) {
+      this.gesture.watch();
+      this.opensByItself.set(true);
+    }
+  }
+
+  private async show(atlas: Atlas, map: ArchiveMap, wanted: Wanted) {
+    const wish = ++this.wish;
+    const view = await this.findView(atlas, map, wanted);
+    if (wish !== this.wish) {
+      return;
+    }
+    this.shownWorld = map.name;
+    this.view.set(view);
+    this.stage ??= this.createStage(atlas);
+    void this.readHeights(atlas, map);
+  }
+
+  private async findView(
+    { engine, maps, parts }: Atlas,
+    map: ArchiveMap,
+    { place, route, roof }: Wanted,
+  ): Promise<AtlasView> {
+    const followsGround = map.dimension !== 'nether';
+    const room = this.room();
+    if (!place && !route) {
+      // The sheet is closing
+      room.right = 0;
+    }
+    const forced = roof && mapIdAt(map, null, roof);
+
+    if (place?.coord && place.coord.dimension === map.dimension) {
+      const scene = await engine.findScene(viewOf(place, this.world()), maps, {
+        mapFolder: this.catalogue.folder,
+        type: place.type,
+        isStill: true,
+      });
+      if (scene) {
+        const { mapId, start } = scene;
+        const camera =
+          start.mode === 'free'
+            ? start
+            : parts.toEngineCamera(
+                beside(
+                  {
+                    ...start.position,
+                    distance: start.distance,
+                    angle: start.angle,
+                    rotation: start.rotation,
+                  },
+                  room,
+                ),
+              );
+        return { mapId: forced ?? mapId, camera, followsGround };
+      }
+    }
+
+    const isStaying = this.shownWorld === map.name;
+    const pose = route
+      ? poseOver(
+          route.segments.flatMap(({ points }) =>
+            points.map(([x, y, z]) => ({ x, y, z })),
+          ),
+          room,
+        )
+      : isStaying
+        ? null
+        : poseOver(
+            withoutExpeditions(this.placed().map(({ coord }) => coord)),
+            room,
+          );
+    return {
+      mapId: forced ?? map.id,
+      camera: pose && parts.toEngineCamera(pose),
+      followsGround,
+    };
+  }
+
+  /** The pins of the places whose height nobody knows go on the ground. */
+  private async readHeights({ parts }: Atlas, map: ArchiveMap) {
+    const lost = this.placed().filter(
+      ({ id, coord }) => coord.y === null && !this.heights().has(id),
+    );
+    if (lost.length === 0 || map.dimension !== 'overworld') {
+      return;
+    }
+    const groundAt = parts.groundOf(this.catalogue.folder, map.id);
+    const found = await Promise.all(
+      lost.map(
+        async ({ id, coord }) =>
+          [id, (await groundAt(coord.x, coord.z)) ?? USUAL_HEIGHT] as const,
+      ),
+    );
+    this.heights.update((heights) => new Map([...heights, ...found]));
+  }
+
+  private room(): MapRoom {
+    const { width, height } = this.element.getBoundingClientRect();
+    return { width, height, ...this.hidden() };
+  }
+
+  private createStage({ engine, parts }: Atlas) {
+    return this.container().createComponent(parts.AtlasStageComponent, {
+      environmentInjector: engine.injector,
+      bindings: [
+        inputBinding('view', this.view),
+        inputBinding('pins', this.placedPins),
+        inputBinding('routes', this.drawnRoutes),
+        inputBinding('chosenPlace', () => this.place()?.id ?? null),
+        inputBinding('chosenRoute', () => this.route()?.id ?? null),
+        inputBinding('hidden', this.hidden),
+        outputBinding<string>('placeChosen', (id) => this.placeChosen.emit(id)),
+        outputBinding<string>('routeChosen', (id) => this.routeChosen.emit(id)),
+        outputBinding('shown', () => this.currentState.set('live')),
+        outputBinding('failed', () => this.fail()),
+      ],
+    });
+  }
+
+  private fail() {
+    this.remove();
+    this.currentState.set('failed');
+  }
+
+  private remove() {
+    this.run++;
+    this.wish++;
+    this.stage?.destroy();
+    this.stage = undefined;
+    this.atlas.set(null);
+    this.view.set(null);
+    this.shownWorld = '';
+    this.liveMap.release(this);
+  }
+}
+
+/** When neither the archive nor the map knows it. */
+const USUAL_HEIGHT = 70;
+
+/** The place as the scenes of the fiches want it. The Atlas only has its still view. */
+function viewOf({ id, coord, view }: AtlasPlace, map: WorldMap): PlaceView {
+  return {
+    place: id,
+    coord: coord!,
+    camera: view && { ...view, depuis: 'S', orbite: true, plans: [] },
+    map,
+  };
+}

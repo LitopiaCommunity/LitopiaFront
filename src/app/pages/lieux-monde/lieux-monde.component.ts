@@ -35,12 +35,7 @@ import {
 import { PictureCardComponent } from '../../archive/components/picture-card/picture-card.component';
 import { PlaceSetCardComponent } from '../../archive/components/place-set-card/place-set-card.component';
 import { worldSentence } from '../../archive/fact-sentence';
-import {
-  atlasPath,
-  fichePath,
-  FIRST_ATLAS_WORLD,
-  LIST_PATHS,
-} from '../../archive/fiche-path';
+import { atlasPath, fichePath, LIST_PATHS } from '../../archive/fiche-path';
 import { worldSeo, worldTitle } from '../../archive/fiche-seo';
 import { counted, formatNumber } from '../../archive/french-text';
 import { placeType, theWorld } from '../../archive/labels';
@@ -48,7 +43,6 @@ import { PlaceTree } from '../../archive/place-tree';
 import { PlaceTrees } from '../../archive/place-trees.service';
 import { refsOf, refTable } from '../../archive/refs';
 import { worldTrail } from '../../archive/trail';
-import { HIDDEN_PATHS } from '../../layout/navigation';
 import { RevealDirective } from '../../motion/reveal.directive';
 import { ListChoices, ListChoicesService } from './list-choices.service';
 import {
@@ -79,9 +73,6 @@ const FILTER_FROM = 12;
 const MOSAIC_FROM = 18;
 /** Under this number of places, figures say nothing more than the title. */
 const FIGURES_FROM = 4;
-
-/** No link leads to the Atlas as long as the menu hides it. */
-const IS_ATLAS_OPEN = !HIDDEN_PATHS.includes(atlasPath(FIRST_ATLAS_WORLD));
 
 const FIRST_CHOICES: ListChoices = {
   type: null,
@@ -185,7 +176,7 @@ export class LieuxMondeComponent {
       // A creative server has no fiche of its own
       seasonPath: isSeason ? fichePath('season', world.id) : null,
       seasonName: theWorld(world.id, world.shortName),
-      atlasPath: IS_ATLAS_OPEN && world.map ? atlasPath(world.id) : null,
+      atlasPath: world.map ? atlasPath(world.id) : null,
     };
   });
 

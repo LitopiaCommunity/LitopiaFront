@@ -1,0 +1,51 @@
+<nav aria-label="Choisir un monde">
+  <ul #band>
+    @for (slot of slots(); track slot.id) {
+      <li
+        [class]="slot.state"
+        [class.current]="slot.id === current()"
+        [style.--season-color]="colors[slot.id]"
+      >
+        <ng-template #inside>
+          <span class="picture">
+            <app-archive-image [path]="slot.thumb" [width]="1" [height]="1" />
+          </span>
+          <span class="label">{{ slot.label }}</span>
+        </ng-template>
+        @switch (slot.state) {
+          @case ("mapped") {
+            <a
+              [routerLink]="atlasPath(slot.id)"
+              [title]="slot.name"
+              [attr.aria-label]="slot.name"
+              [attr.aria-current]="slot.id === current() ? 'page' : null"
+            >
+              <ng-container [ngTemplateOutlet]="inside" />
+            </a>
+          }
+          @case ("lost") {
+            <a
+              [routerLink]="circlesPath"
+              [queryParams]="{ dans: slot.id }"
+              [title]="slot.name + ' : carte perdue, voir ses lieux en cercles'"
+              [attr.aria-label]="
+                slot.name + ', carte perdue : voir ses lieux en cercles'
+              "
+            >
+              <ng-container [ngTemplateOutlet]="inside" />
+            </a>
+          }
+          @case ("live") {
+            <a
+              [href]="liveMapUrl"
+              [title]="slot.name + ' : carte en direct ↗'"
+              [attr.aria-label]="slot.name + ' : carte en direct'"
+            >
+              <ng-container [ngTemplateOutlet]="inside" />
+            </a>
+          }
+        }
+      </li>
+    }
+  </ul>
+</nav>
