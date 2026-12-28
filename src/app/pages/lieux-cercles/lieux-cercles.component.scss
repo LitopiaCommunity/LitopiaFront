@@ -406,6 +406,17 @@ details {
   }
 }
 
+// Beside the panel, the way back needs the whole line: the choices go under it
+@media screen and (min-width: 1001px) and (max-width: 1700px) {
+  .stage.chosen .tools {
+    flex-wrap: wrap;
+
+    nav {
+      flex: 1 0 100%;
+    }
+  }
+}
+
 // The title takes two lines
 @media screen and (max-width: 1150px) {
   app-fiche-layout {

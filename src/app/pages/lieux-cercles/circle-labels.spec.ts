@@ -75,8 +75,8 @@ describe('les noms sur les cercles', () => {
 
     expect(
       picturedCircles(circles, viewOf(byId.get('s4')!), {
-        width: 200,
-        height: 200,
+        width: 100,
+        height: 100,
       }),
     ).toEqual([]);
     expect(picturedCircles(circles, kraftopia, frame).length).toBeGreaterThan(

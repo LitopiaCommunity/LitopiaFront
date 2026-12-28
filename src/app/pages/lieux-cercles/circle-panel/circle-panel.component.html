@@ -1,5 +1,7 @@
 <ng-template #name let-shown>
-  <app-badge [tone]="shown.tone">{{ shown.kicker }}</app-badge>
+  <app-badge [tone]="shown.tone" [placeType]="shown.placeType">{{
+    shown.kicker
+  }}</app-badge>
   <h2 tabindex="-1" [class.long]="shown.title.length > 34">
     {{ typeset(shown.title) }}
   </h2>

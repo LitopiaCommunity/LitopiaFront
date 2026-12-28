@@ -1,4 +1,5 @@
 import { Params } from '@angular/router';
+import { PlaceType } from '../../../apis/archive-api';
 import { BadgeTone } from '../../../archive/components/badge/badge.component';
 import { seasonYears } from '../../../archive/dates';
 import { atlasPath, fichePath, worldPath } from '../../../archive/fiche-path';
@@ -23,6 +24,8 @@ export interface PanelFact {
 export interface PanelTexts {
   kicker: string;
   tone: BadgeTone;
+  /** Of a place: its badge has its icon. */
+  placeType: PlaceType | null;
   title: string;
   /** « 39 lieux à l’intérieur », « 24 événements » */
   facts: PanelFact[];
@@ -37,6 +40,7 @@ export function panelTexts(circle: Circle): PanelTexts {
     return {
       kicker: placeType(type).label,
       tone: 'place',
+      placeType: type ?? 'autre',
       title: name,
       facts: facts(
         placeCount > 0 && {
@@ -71,6 +75,7 @@ export function panelTexts(circle: Circle): PanelTexts {
     return {
       kicker: 'Lieux',
       tone: 'place',
+      placeType: null,
       title: name,
       facts: [count],
       links: [listed],
@@ -81,6 +86,7 @@ export function panelTexts(circle: Circle): PanelTexts {
   return {
     kicker: isSeason ? 'Saison' : 'Serveur créatif',
     tone: 'neutral',
+    placeType: null,
     title: world.name,
     facts: facts(
       !!start &&

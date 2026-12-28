@@ -39,7 +39,7 @@ const MAX_LINES = 4;
 const MAX_LABELS = 70;
 
 /** In pixels: from this radius, the picture of a place can be recognised. */
-const MIN_PICTURE_RADIUS = 24;
+const MIN_PICTURE_RADIUS = 14;
 const MAX_PICTURES = 48;
 
 interface Box {
