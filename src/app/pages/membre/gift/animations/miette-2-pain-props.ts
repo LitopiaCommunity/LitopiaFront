@@ -3,197 +3,290 @@ import type {
   PropBox,
   PropModel,
 } from '../../../../characters/animation/prop-model';
-import { COLORS } from '../../../../characters/animation/toolbox/models';
+import { mix } from '../../../../characters/animation/pose';
 
-const SAND = 0xe8d49a;
-const SHADED_SAND = 0xd4bc7b;
-const DEEP_SAND = 0xbfa060;
-const DARK = 0x4a3520;
-const ABYSS = 0x0d0906;
+type Point = readonly [x: number, y: number, z: number];
 
-/**
- * The piece of desert that he digs. Nothing can be drawn under the feet of a character: he stands on top of it,
- * and really goes down into it.
- */
-export const GROUND = 11;
-/** The middle of each hole, to the left and to the right of him. */
-export const HOLE = 12.5;
-export const HOLE_DEPTH_MIDDLE = -2.25;
-const HOLE_WIDTH = 17;
-const EDGE = 26;
-const BACK = -13.5;
-const HOLE_BACK = -10;
-const HOLE_FRONT = 5.5;
-const FRONT = 8;
+/** A metal, as « 1 » (shadow), « 2 » and « 3 » (light) in a drawing. */
+type Metal = readonly [shadow: number, base: number, light: number];
 
-type Span = readonly [from: number, to: number];
+/** From the first armour to the last one. */
+export const METALS = {
+  iron: [0x9aa0a8, 0xcfd4da, 0xf6f9fc],
+  diamond: [0x1f9f9b, 0x3fd6cd, 0xb4fff6],
+  netherite: [0x2b272d, 0x4a434c, 0x786d78],
+} satisfies Record<string, Metal>;
 
-function box(
-  [left, right]: Span,
-  [bottom, top]: Span,
-  [back, front]: Span,
-  color: number,
-): PropBox {
-  return {
-    at: [(left + right) / 2, bottom, (back + front) / 2],
-    size: [right - left, top - bottom, front - back],
-    colors: [color],
+/** How violet each box is while the glint of the enchantment goes over it. */
+const GLINT = [0, 0, 0, 0, 0, 0, 0.2, 0.75, 0.35];
+const GLINTS: Record<keyof typeof METALS, number> = {
+  iron: 0xb566ff,
+  diamond: 0xa04dff,
+  netherite: 0x9a4cff,
+};
+/** How many colours a box goes through: a `shade` that rises makes the glint slide. */
+export const GLINT_STEPS = GLINT.length;
+
+function blended(from: number, to: number, part: number): number {
+  return [16, 8, 0].reduce((color, shift) => {
+    const channel = mix((from >> shift) & 255, (to >> shift) & 255, part);
+    return color | (Math.round(channel) << shift);
+  }, 0);
+}
+
+type Enchant = (tone: string, phase: number) => PropBox['colors'];
+
+/** The veil is made of the boxes themselves: each one is a little late on the one before, in a slanted line. */
+function enchanted(metal: keyof typeof METALS): Enchant {
+  return (tone, phase) => {
+    const color = METALS[metal][Number(tone) - 1];
+    const [first, ...others] = GLINT.map((_, step) => {
+      const part = GLINT[(step + GLINT_STEPS * 4 - phase) % GLINT_STEPS];
+      return blended(color, GLINTS[metal], part);
+    });
+    return [first, ...others];
   };
 }
 
-/** All around the two holes. */
-function layer(height: Span, color: number): PropModel {
-  const near = HOLE - HOLE_WIDTH / 2;
-  const far = HOLE + HOLE_WIDTH / 2;
-  const middle: Span = [HOLE_BACK, HOLE_FRONT];
-  return [
-    box([-EDGE, EDGE], height, [BACK, HOLE_BACK], color),
-    box([-EDGE, EDGE], height, [HOLE_FRONT, FRONT], color),
-    box([-EDGE, -far], height, middle, color),
-    box([-near, near], height, middle, color),
-    box([far, EDGE], height, middle, color),
-  ];
+/** Which way a plate looks: its drawing is seen from the front, from a side, or from above. */
+type Side = 'front' | 'side' | 'top';
+
+/** A plate cut into boxes, as it is drawn: its first line is the highest one, or the farthest one. */
+function plate(
+  drawing: readonly string[],
+  middle: Point,
+  size: Point,
+  colorsOf: Enchant,
+  { side = 'front' as Side, late = 0 } = {},
+): PropModel {
+  const [width, height, depth] = size;
+  const [x, bottom, z] = middle;
+  const rows = drawing.length;
+  const columns = drawing[0].length;
+  return drawing.flatMap((line, row) =>
+    [...line].flatMap((tone, column): PropBox[] => {
+      if (tone === '.') {
+        return [];
+      }
+      const across = (column + 0.5) / columns - 0.5;
+      const down = (row + 0.5) / rows - 0.5;
+      const colors = colorsOf(tone, row + column + late);
+      if (side === 'top') {
+        return [
+          {
+            at: [x + across * width, bottom, z + down * depth],
+            size: [width / columns, height, depth / rows],
+            colors,
+          },
+        ];
+      }
+      const up = bottom + height * (1 - (row + 1) / rows);
+      return side === 'front'
+        ? [
+            {
+              at: [x + across * width, up, z],
+              size: [width / columns, height / rows, depth],
+              colors,
+            },
+          ]
+        : [
+            {
+              at: [x, up, z - across * depth],
+              size: [width, height / rows, depth / columns],
+              colors,
+            },
+          ];
+    }),
+  );
 }
 
-/** The back of a hole, darker and darker: it seems to have no bottom. */
-function abyss(middle: number): PropModel {
-  const width: Span = [
-    middle - HOLE_WIDTH / 2 + 0.05,
-    middle + HOLE_WIDTH / 2 - 0.05,
-  ];
-  const wall: Span = [HOLE_BACK - 0.5, HOLE_BACK + 0.2];
-  return [
-    box(width, [10.2, GROUND - 0.3], wall, DEEP_SAND),
-    { ...box(width, [9, 10.2], wall, DARK), isLit: true },
-    { ...box(width, [0, 9], wall, ABYSS), isLit: true },
-  ];
+/** Around what shines on the chest: the experience feeds the armour. */
+const CORE = 0x9dff3c;
+
+export interface ArmourModels {
+  leg: PropModel;
+  torso: PropModel;
+  arm: PropModel;
+  helmet: PropModel;
 }
 
-const CACTUS: PropModel = [
-  { at: [-23.6, GROUND, -11], size: [3.6, 13, 3.6], colors: [0x4f9a3d] },
-  { at: [-23.6, GROUND + 13, -11], size: [2.6, 0.6, 2.6], colors: [0x8fce5e] },
-  { at: [-20.4, GROUND + 5, -11], size: [3, 2.4, 2.4], colors: [0x468a37] },
-  { at: [-19.6, GROUND + 7.4, -11], size: [2.4, 3.6, 2.4], colors: [0x4f9a3d] },
+/**
+ * A whole armour, a little larger than his limbs. Each piece is drawn from the joint of its limb (hip, shoulder,
+ * neck), so that it turns with it. His hands stay bare, and the helmet is open: he is made of bread.
+ */
+function armour(metal: keyof typeof METALS): ArmourModels {
+  const colors = enchanted(metal);
+  const [shadow, , light] = METALS[metal];
+  return {
+    leg: [
+      ...plate(['33', '22', '12'], [0, -7.4, 0], [4.7, 6.6, 4.8], colors),
+      ...plate(['33', '21'], [0, -12.3, 0], [5.3, 4.4, 5.6], colors, {
+        late: 4,
+      }),
+    ],
+    torso: [
+      ...plate(
+        ['2332', '3223', '2222', '1221', '1331'],
+        [0, 0.6, 0.1],
+        [9.3, 11.8, 5.4],
+        colors,
+      ),
+      { at: [0, 6.6, 2.9], size: [3.4, 3.4, 0.6], colors: [shadow] },
+      { at: [0, 7.2, 3.2], size: [2.2, 2.2, 0.6], colors: [CORE], isLit: true },
+    ],
+    arm: [
+      ...plate(['33', '21'], [0, -2.8, 0], [5.8, 5.6, 5.8], colors),
+      { at: [0, 2.8, 0], size: [3.8, 0.8, 4.2], colors: [light] },
+      ...plate(['33', '22'], [0, -8.4, 0], [5, 4.4, 5], colors, { late: 4 }),
+    ],
+    helmet: [
+      ...plate(['2222', '2332', '3333'], [0, 8.5, 0], [10.8, 1, 10.8], colors, {
+        side: 'top',
+      }),
+      ...plate(['3333'], [0, 6.4, 5], [10.8, 2.1, 0.8], colors, { late: 3 }),
+      ...[-1, 1].flatMap((side) => [
+        ...plate(['2', '2', '1'], [side * 4.6, 0.4, 5], [1.6, 6, 0.8], colors, {
+          late: 4 + side,
+        }),
+        ...plate(
+          ['222', '221'],
+          [side * 5, 0.4, -0.4],
+          [0.8, 8.1, 10],
+          colors,
+          { side: 'side', late: 5 },
+        ),
+      ]),
+      { at: [0, 0.4, -5], size: [9.2, 8.1, 0.8], colors: [shadow] },
+    ],
+  };
+}
+
+export const ARMOURS = [
+  armour('iron'),
+  armour('diamond'),
+  armour('netherite'),
+] as const;
+
+/** Of experience: green, then yellow, then green again. */
+export const ORB: PropModel = [
   {
-    at: [-23.6, GROUND + 13.6, -11],
-    size: [1.6, 1.4, 1.6],
-    colors: [0xff7fae],
+    at: [0, 0.5, 0],
+    size: [3, 2, 2],
+    colors: [0x58d91e, 0xb6f52e],
+    isLit: true,
+  },
+  {
+    at: [0, 0, 0],
+    size: [2, 3, 2],
+    colors: [0x58d91e, 0xb6f52e],
+    isLit: true,
+  },
+  {
+    at: [0, 0.9, 0.9],
+    size: [1.2, 1.2, 0.8],
+    colors: [0xf4ffb0, 0xffffff],
+    isLit: true,
   },
 ];
 
-/** Dry twigs and stones, on the half where nothing happens yet. */
-const DRY_BUSH: PropModel = [
-  { at: [11, GROUND, -12], size: [0.9, 4.4, 0.9], colors: [0x8a5a2b] },
-  { at: [9.4, GROUND + 1.6, -12], size: [2.4, 0.8, 0.8], colors: [0x7a4e24] },
-  { at: [8.4, GROUND + 2.2, -12], size: [0.8, 3, 0.8], colors: [0x9c6b36] },
-  { at: [12.5, GROUND + 2.6, -12], size: [2.4, 0.8, 0.8], colors: [0x7a4e24] },
-  { at: [13.6, GROUND + 3.2, -12], size: [0.8, 2.8, 0.8], colors: [0x9c6b36] },
-];
-const STONES: PropModel = [
-  { at: [23.4, GROUND, -4], size: [3, 1.8, 2.6], colors: [0xb08d57] },
-  { at: [24.4, GROUND, -0.6], size: [1.6, 1, 1.6], colors: [0x9a7a4a] },
-  { at: [15.5, 4.6, FRONT], size: [4, 1.8, 0.5], colors: [0xb08d57] },
-  { at: [6, 1.4, FRONT], size: [2.6, 1.4, 0.5], colors: [0x9a7a4a] },
-  { at: [-17, 5.4, FRONT], size: [2.8, 1.5, 0.5], colors: [0xb08d57] },
-];
+const LETTERS: Record<string, readonly string[]> = {
+  L: ['#..', '#..', '#..', '#..', '###'],
+  V: ['#.#', '#.#', '#.#', '#.#', '.#.'],
+  '0': ['###', '#.#', '#.#', '#.#', '###'],
+  '1': ['.#.', '##.', '.#.', '.#.', '###'],
+  '2': ['###', '..#', '###', '#..', '###'],
+  '3': ['###', '..#', '.##', '..#', '###'],
+  '4': ['#.#', '#.#', '###', '..#', '..#'],
+  '5': ['###', '#..', '###', '..#', '###'],
+  '6': ['###', '#..', '###', '#.#', '###'],
+  '7': ['###', '..#', '.#.', '.#.', '.#.'],
+  '>': ['.#..', '..#.', '####', '..#.', '.#..'],
+};
+const OUTLINE = 0x16260c;
 
-export const DESERT: PropModel = [
-  ...layer([0, 3.5], DEEP_SAND),
-  ...layer([3.5, 8], SHADED_SAND),
-  ...layer([8, GROUND], SAND),
-  ...abyss(-HOLE),
-  ...abyss(HOLE),
-  ...CACTUS,
-  ...DRY_BUSH,
-  ...STONES,
-];
-
-/** What closes a hole before he opens it: three by two pieces, that fly away. */
-export const CLODS = [0, 1, 2, 3, 4, 5].map((rank) => {
-  const width = HOLE_WIDTH / 3;
-  const depth = (HOLE_FRONT - HOLE_BACK) / 2;
-  const column = (rank % 3) - 1;
-  const row = rank < 3 ? -1 : 1;
-  const model: PropModel = [
-    {
-      at: [0, -3, 0],
-      size: [width, 3, depth],
-      colors: [SAND],
-    },
-  ];
-  return {
-    model,
-    column,
-    row,
-    x: column * width,
-    z: HOLE_DEPTH_MIDDLE + (row * depth) / 2,
-  };
-});
-
-/** The sand thrown out, on the edge of a hole; lower in front, to let the hole be seen. */
-export const RIM: PropModel = [
-  { at: [-6, 0, -8.9], size: [6, 2.4, 3], colors: [SHADED_SAND] },
-  { at: [0.5, 0, -9.2], size: [7, 3.4, 3], colors: [SAND] },
-  { at: [6.4, 0, -8.9], size: [4.6, 1.8, 3], colors: [DEEP_SAND] },
-  { at: [-5.5, 0, 8.6], size: [5, 1.2, 2.2], colors: [SAND] },
-  { at: [1.2, 0, 8.8], size: [3.4, 0.8, 2], colors: [SHADED_SAND] },
-  { at: [6.2, 0, 8.6], size: [4, 1.4, 2.2], colors: [SAND] },
-];
-
-/** From the middle of its handle, the blade towards +z. */
-export const SHOVEL: PropModel = [
-  { at: [0, -0.7, 1.5], size: [1.4, 1.4, 14], colors: [COLORS.wood] },
-  { at: [0, -0.8, -6], size: [4.6, 1.6, 1.6], colors: [COLORS.darkWood] },
-  { at: [0, -0.9, 9], size: [2.6, 1.8, 2], colors: [COLORS.darkStone] },
-  { at: [0, -0.6, 12.6], size: [6.4, 1.2, 6], colors: [COLORS.iron] },
-  { at: [0, -0.6, 16.2], size: [4, 1.2, 1.6], colors: [0xf4f7fa] },
-];
-
-/** A cube of jelly, more or less squashed, with a heart that shows through: what the hole was dug for. */
-function jelly(width: number, height: number): PropModel {
-  const front = width / 2;
-  const eyes = [-1, 1].flatMap((side): PropBox[] => [
-    {
-      at: [side * width * 0.27, height * 0.42, front],
-      size: [2.5, height * 0.36, 0.6],
-      colors: [0xffffff],
-    },
-    {
-      at: [side * width * 0.2, height * 0.44, front + 0.2],
-      size: [1.2, height * 0.24, 0.7],
-      colors: [0x1d3b2a],
-    },
-  ]);
-  return [
-    { at: [0, 0, 0], size: [width, height * 0.8, width], colors: [0x5fd38a] },
-    {
-      at: [0, height * 0.8, 0],
-      size: [width - 1.6, height * 0.2, width - 1.6],
-      colors: [0xa9f5c0],
-    },
-    {
-      at: [0, height * 0.14, front],
-      size: [3.4, height * 0.13, 0.7],
-      colors: [0x1d7a4c],
-    },
-    ...eyes,
-  ];
+/** Letters of light with a dark edge, readable on a dark page as on a light one. Middle of its bottom at zero. */
+export function written(
+  text: string,
+  cell: number,
+  colors: PropBox['colors'],
+): PropModel {
+  const letters = [...text].map((letter) => LETTERS[letter]);
+  const lines = [0, 1, 2, 3, 4].map((row) =>
+    letters.map((letter) => letter[row]).join('.'),
+  );
+  return lines.flatMap((line, row) =>
+    [...line.matchAll(/#+/g)].flatMap(({ index, 0: { length } }): PropBox[] => {
+      const x = (index + length / 2 - line.length / 2) * cell;
+      const y = (4 - row) * cell;
+      const edge = cell * 0.45;
+      return [
+        {
+          at: [x, y - edge, -0.7],
+          size: [length * cell + edge * 2, cell + edge * 2, 0.6],
+          colors: [OUTLINE],
+          isLit: true,
+        },
+        {
+          at: [x, y, 0],
+          size: [length * cell, cell, 0.8],
+          colors,
+          isLit: true,
+        },
+      ];
+    }),
+  );
 }
 
-export const JELLY = jelly(9, 7);
-export const FLAT_JELLY = jelly(11.4, 4.2);
-export const TALL_JELLY = jelly(7.4, 9);
+export const LEVEL_GREEN = 0x7dfb2a;
+export const BAR_STEPS = 12;
+const BAR_WIDTH = 28.8;
 
-const GRAIN = [
-  '........',
-  '..333...',
-  '.34443..',
-  '.344432.',
-  '.334322.',
-  '..3222..',
-  '........',
-  '........',
+/** The bar of experience: at a `shade` of 3, its first three pieces are lit. */
+export const BAR: PropModel = [
+  {
+    at: [0, -0.6, -0.7],
+    size: [BAR_WIDTH + 1.2, 3.3, 0.6],
+    colors: [OUTLINE],
+    isLit: true,
+  },
+  ...Array.from({ length: BAR_STEPS }, (_, rank): PropBox => {
+    const [first, ...others] = Array.from(
+      { length: BAR_STEPS + 1 },
+      (_unused, lit) => (lit > rank ? LEVEL_GREEN : 0x35502a),
+    );
+    const width = BAR_WIDTH / BAR_STEPS;
+    return {
+      at: [(rank + 0.5) * width - BAR_WIDTH / 2, 0, 0],
+      size: [width - 0.4, 2.1, 0.8],
+      colors: [first, ...others],
+      isLit: true,
+    };
+  }),
 ];
+
+/** Metal against metal. */
+export function sparks(metal: keyof typeof METALS): ParticleKind {
+  return {
+    shapes: ['spark'],
+    colors: [0xffffff, METALS[metal][2], GLINTS[metal]],
+    size: [4, 7],
+    life: [0.18, 0.34],
+    speed: [28, 60],
+    spread: Math.PI,
+    gravity: 40,
+  };
+}
+
+export const EXPERIENCE: ParticleKind = {
+  shapes: ['bulb'],
+  colors: [0x7dfb2a, 0xd8ff4a, 0x4fd01c],
+  size: [4, 6],
+  life: [0.5, 0.9],
+  speed: [34, 62],
+  spread: 1.3,
+  gravity: 70,
+};
+
 const CRUMB = [
   '........',
   '.2333...',
@@ -205,53 +298,14 @@ const CRUMB = [
   '........',
 ];
 
-export const SAND_GRAINS: ParticleKind = {
-  shapes: ['pebble', GRAIN],
-  colors: [SAND, SHADED_SAND, DEEP_SAND],
-  size: [4, 7],
-  life: [0.4, 0.75],
-  speed: [40, 72],
-  spread: 0.9,
-  gravity: 170,
-};
-
-/** Thick enough to hide him while he disappears. */
-export const SAND_SPLASH: ParticleKind = {
-  ...SAND_GRAINS,
-  size: [7, 10],
-  life: [0.18, 0.32],
-  speed: [42, 80],
-  spread: 0.6,
-  gravity: 230,
-};
-
-export const BREADCRUMBS: ParticleKind = {
-  shapes: [CRUMB],
-  colors: [0xc98a3a, 0xe8b66a, 0xa8692a],
-  size: [4, 6],
-  life: [0.6, 1],
-  speed: [22, 46],
-  spread: 1.3,
-  gravity: 90,
-};
-
 /** Around him at rest: they fall slowly. */
 export const FALLING_CRUMBS: ParticleKind = {
-  ...BREADCRUMBS,
+  shapes: [CRUMB],
+  colors: [0xc98a3a, 0xe8b66a, 0xa8692a],
   size: [4, 5],
   life: [1.4, 1.8],
   speed: [-24, -16],
   spread: 0.15,
   gravity: 0,
   wander: 2,
-};
-
-export const JELLY_DROPS: ParticleKind = {
-  shapes: ['drop'],
-  colors: [0x5fd38a, 0xa9f5c0],
-  size: [4, 5],
-  life: [0.3, 0.5],
-  speed: [24, 40],
-  spread: 1.3,
-  gravity: 130,
 };
