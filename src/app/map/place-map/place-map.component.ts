@@ -136,6 +136,8 @@ export class PlaceMapComponent implements FreezableMap {
 
   private readonly toggleButton =
     viewChild<ElementRef<HTMLButtonElement>>('toggleButton');
+  private readonly closeButton =
+    viewChild<ElementRef<HTMLButtonElement>>('closeButton');
 
   private readonly currentState = signal<PlaceMapState>('picture');
   readonly state = this.currentState.asReadonly();
@@ -208,9 +210,10 @@ export class PlaceMapComponent implements FreezableMap {
     await this.show(view, run);
   }
 
-  /** For a page whose own button has just opened the map, and is gone. */
+  /** For a page whose own button has just opened the map, and is gone. An `immersed` one: on its cross. */
   focus() {
-    this.toggleButton()?.nativeElement.focus({ preventScroll: true });
+    const button = this.closeButton() ?? this.toggleButton();
+    button?.nativeElement.focus({ preventScroll: true });
   }
 
   /** Back to the picture. The engine lets its memory go. */

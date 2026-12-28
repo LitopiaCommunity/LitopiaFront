@@ -432,6 +432,9 @@ describe('la page des cercles', () => {
         page.querySelector('.in-3d app-place-map.immersed'),
       ).not.toBeNull();
       expect(page.querySelector('.circles')!.hasAttribute('inert')).toBe(true);
+      expect(document.activeElement?.getAttribute('aria-label')).toBe(
+        'Fermer la vue 3D',
+      );
 
       page
         .querySelector<HTMLElement>('.in-3d [aria-label="Fermer la vue 3D"]')!

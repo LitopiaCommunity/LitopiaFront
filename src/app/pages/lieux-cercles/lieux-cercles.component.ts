@@ -1,4 +1,4 @@
-import { Location, NgTemplateOutlet } from '@angular/common';
+import { NgTemplateOutlet } from '@angular/common';
 import {
   afterNextRender,
   Component,
@@ -169,6 +169,7 @@ export class LieuxCerclesComponent {
   private readonly stage = viewChild<ElementRef<HTMLElement>>('stage');
   private readonly way = viewChild<ElementRef<HTMLElement>>('way');
   private readonly card = viewChild(CircleCardComponent);
+  private readonly placeMap = viewChild(PlaceMapComponent);
   protected readonly around = signal<Circle | null>(null);
   /** Down to what the visitor looks at, even when he has moved by himself. */
   protected readonly crumbs = computed(() => {
@@ -269,10 +270,6 @@ export class LieuxCerclesComponent {
     }),
   );
 
-  private readonly location = inject(Location);
-  /** Its step in the history is ours. */
-  private was3dAsked = false;
-
   protected readonly title = TITLE;
   protected readonly description = DESCRIPTION;
   protected readonly trail = [WORLDS, CIRCLES];
@@ -310,14 +307,16 @@ export class LieuxCerclesComponent {
         }
       });
     }
+    // The button that was pressed is out of reach under the 3D view, and what is in that view goes with it
     let was3dOpen = false;
     effect(() => {
       const isOpen = this.isIn3d();
-      if (was3dOpen && !isOpen) {
-        this.was3dAsked = false;
-        afterNextRender(() => this.card()?.focus(), {
-          injector: this.injector,
-        });
+      const isAsked = untracked(this.start3d) !== 'click';
+      if (isOpen ? !was3dOpen && isAsked : was3dOpen) {
+        afterNextRender(
+          () => (isOpen ? this.placeMap() : this.card())?.focus(),
+          { injector: this.injector },
+        );
       }
       was3dOpen = isOpen;
     });
@@ -394,7 +393,6 @@ export class LieuxCerclesComponent {
   /** A step of its own in the history: « Précédent » comes back to the circles. */
   protected open3d() {
     this.start3d.set('now');
-    this.was3dAsked = true;
     // From the page too, whose card has the same button
     this.wholeWindow.navigate(
       { ...this.wholeWindow.whole, ...IN_3D },
@@ -403,11 +401,7 @@ export class LieuxCerclesComponent {
   }
 
   protected close3d() {
-    if (this.was3dAsked) {
-      this.location.back();
-    } else {
-      this.wholeWindow.navigate({ vue: null });
-    }
+    this.wholeWindow.closeStep({ vue: null });
   }
 
   protected toggleCreative() {
