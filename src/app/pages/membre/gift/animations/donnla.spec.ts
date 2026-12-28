@@ -8,7 +8,7 @@ import {
 import { CARD_LANDS, CARD_LEAVES, STORY } from './donnla';
 import { type BeatName, during } from './donnla-beats';
 import { chasedAt, SEARCHER_X, TOWER_X } from './donnla-chase';
-import { CARD, HEAD, TOWER_HEIGHT } from './donnla-props';
+import { CARD, HEAD, RAPTOR_LEG, TOWER_HEIGHT } from './donnla-props';
 import { FLASH, SHIP } from './donnla-ship';
 
 describe('Donnla cherche le raptor', () => {
@@ -22,6 +22,7 @@ describe('Donnla cherche le raptor', () => {
     'reads-with-him',
     'over-one-shoulder',
     'sees-him',
+    'eye-to-eye',
     'card-1',
     'raptor-1',
     'understands',
@@ -85,8 +86,45 @@ describe('Donnla cherche le raptor', () => {
 
   it('tombe nez à nez avec lui', () => {
     expect(awayFromHisEyes(during('sees-him'))).toBeLessThan(0.25);
-    const { holdsFrom, end } = beatOf('sees-him');
-    expect(end - holdsFrom).toBeGreaterThanOrEqual(0.7);
+    expect(awayFromHisEyes(during('eye-to-eye'))).toBeLessThan(0.25);
+    // Two silences: both freeze, then only the head of the raptor turns to him
+    const held = (['sees-him', 'eye-to-eye'] as const).map((name) => {
+      const { holdsFrom, end } = beatOf(name);
+      return end - holdsFrom;
+    });
+    expect(held[0] + held[1]).toBeGreaterThanOrEqual(0.8);
+    const [caught, looking] = (['sees-him', 'eye-to-eye'] as const).map(
+      (name) => chasedAt(during(name)).pose,
+    );
+    expect(looking.turn).toBe(caught.turn);
+    expect(looking.turn + looking.look).toBeGreaterThan(0.6);
+  });
+
+  it('pose ses deux pattes au sol dès que le raptor s’arrête', () => {
+    const legs = placesOf(RAPTOR_LEG);
+    const swings = (seconds: number) =>
+      legs.map((legAt) => Math.abs(legAt(seconds)!.roll ?? 0));
+    const holds = clock.beats.filter(({ end, holdsFrom }) => end > holdsFrom);
+    for (const { until } of holds) {
+      if (chasedAt(until).pose.stride === 0) {
+        expect(Math.max(...swings(until))).toBeLessThan(0.09);
+      }
+    }
+    // But he does run
+    expect(Math.max(...swings(during('reads-again', 0.6)))).toBeGreaterThan(
+      0.3,
+    );
+    // And he is caught with one foot in the air
+    expect(Math.max(...swings(during('eye-to-eye')))).toBeGreaterThan(0.5);
+  });
+
+  it('cache le corps du raptor derrière Donnla quand il lit par-dessus son épaule', () => {
+    for (const name of ['reads-with-him', 'over-one-shoulder'] as const) {
+      const { x, y, z } = chasedAt(during(name)).pose;
+      expect(Math.abs(x - poseAt(frames, during(name)).x)).toBeLessThan(5);
+      expect(y).toBeGreaterThanOrEqual(12);
+      expect(z).toBeLessThan(-5);
+    }
   });
 
   it('compare six fois, de plus en plus vite', () => {

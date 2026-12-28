@@ -14,6 +14,8 @@ const RED_EYE = 0xdb253c;
 const TONGUE = 0xe0697c;
 const STONE = 0x3b3945;
 const YELLOW = 0xf2c230;
+/** Of the edges that are behind the raptor: his halo is the only thing that shines there. */
+const YELLOW_IN_THE_SHADE = 0x6e5a26;
 const PINK = 0xb07ab8;
 const TURQUOISE = 0x2ea39a;
 const DARKNESS = 0x0d0c12;
@@ -123,23 +125,29 @@ const EDGE_HEIGHT = 2;
 function warningStripes(up: number): PropBox[] {
   const depth = WALL + 1.4;
   const aside = (TOWER_WIDTH + 1.4 - depth) / 2;
-  const stripes = (count: number, length: number) =>
+  const stripes = (count: number, length: number, yellow: number) =>
     Array.from({ length: count }, (_, rank) => ({
       along: ((rank + 0.5) / count - 0.5) * length,
       width: length / count,
-      colors: [rank % 2 === 0 ? YELLOW : STONE] as const,
+      colors: [rank % 2 === 0 ? yellow : STONE] as const,
     }));
   return [-aside, aside].flatMap((side): PropBox[] => [
-    ...stripes(7, 2 * aside + depth).map(({ along, width, colors }) => ({
+    ...stripes(
+      7,
+      2 * aside + depth,
+      side > 0 ? YELLOW : YELLOW_IN_THE_SHADE,
+    ).map(({ along, width, colors }) => ({
       at: [along, up, side] as const,
       size: [width, EDGE_HEIGHT, depth] as const,
       colors,
     })),
-    ...stripes(5, 2 * aside - depth).map(({ along, width, colors }) => ({
-      at: [side, up, along] as const,
-      size: [depth, EDGE_HEIGHT, width] as const,
-      colors,
-    })),
+    ...stripes(5, 2 * aside - depth, YELLOW_IN_THE_SHADE).map(
+      ({ along, width, colors }) => ({
+        at: [side, up, along] as const,
+        size: [depth, EDGE_HEIGHT, width] as const,
+        colors,
+      }),
+    ),
   ]);
 }
 

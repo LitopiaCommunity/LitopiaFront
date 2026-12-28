@@ -198,11 +198,22 @@ const TAPPING: DrawnPose = {
 };
 /** Without a thought, he raises his eyes: all of him stops. */
 const FACE_TO_FACE: DrawnPose = {
-  turn: -0.5,
+  turn: -0.35,
   leftArm: [-0.85, 0.1],
   rightArm: [-0.45, -0.4],
   bend: -0.06,
-  head: [0.02, -0.55, 0],
+  head: [0.02, -0.5, 0],
+};
+/** It lifts him off the ground. */
+const STARTLED: DrawnPose = {
+  ...FACE_TO_FACE,
+  y: 1.8,
+  leftArm: [-1.05, 0.4],
+  rightArm: [-0.7, -0.95],
+  rightLeg: [-0.1, -0.14],
+  leftLeg: [-0.1, 0.14],
+  bend: -0.2,
+  head: [-0.12, -0.5, 0.06],
 };
 const ON_THE_CARD: DrawnPose = {
   ...FACE_TO_FACE,
@@ -297,10 +308,17 @@ const OTHER_CLAW: DrawnPose = {
   bend: 0.05,
   head: [0.1, -0.55, -0.12],
 };
-const NODDING: DrawnPose = {
+/** Turned a little more to the visitor: there is room for the prophet beside his muzzle. */
+const WATCHING_HIM: DrawnPose = {
   ...RAPTOR,
-  bend: 0.52,
-  head: [-0.4, 0.05, 0],
+  turn: -0.62,
+  bend: 0.18,
+  head: [-0.2, 0, 0],
+};
+const NODDING: DrawnPose = {
+  ...WATCHING_HIM,
+  bend: 0.4,
+  head: [0.05, 0, 0],
 };
 const SO_PROUD: DrawnPose = {
   ...RAPTOR,
@@ -365,7 +383,10 @@ const MOVES: readonly Move[] = [
   { beat: 'tiptoes-away', pose: TAPPING, from: 0.45, to: 0.62 },
   { beat: 'tiptoes-away', pose: GIVING_UP, from: 0.8 },
 
-  { beat: 'sees-him', pose: FACE_TO_FACE },
+  { beat: 'sees-him', pose: FACE_TO_FACE, to: 0.55 },
+  { beat: 'sees-him', pose: STARTLED, to: 0.78, ease: 'snap' },
+  { beat: 'sees-him', pose: { ...FACE_TO_FACE, y: 0 }, ease: 'drop' },
+  { beat: 'eye-to-eye', pose: { ...FACE_TO_FACE, bend: 0.02 } },
   { beat: 'card-1', pose: ON_THE_CARD },
   { beat: 'raptor-1', pose: ON_THE_RAPTOR },
   { beat: 'card-2', pose: ON_THE_CARD },
@@ -385,18 +406,22 @@ const MOVES: readonly Move[] = [
   { beat: 'the-card-falls', pose: LIFTED_HIGHER },
   {
     beat: 'changes',
-    pose: { ...CURLED, x: SEARCHER_X + 3, y: 0 },
+    pose: { ...CURLED, x: SEARCHER_X + 5, y: 0 },
     to: 0.4,
     ease: 'drop',
   },
   { beat: 'is-a-raptor', pose: ROARING, ease: 'snap' },
   { beat: 'looks-at-his-claws', pose: ONE_CLAW, to: 0.35 },
   { beat: 'looks-at-his-claws', pose: OTHER_CLAW, from: 0.6 },
-  { beat: 'they-nod', pose: RAPTOR, to: 0.2 },
-  { beat: 'they-nod', pose: NODDING, to: 0.35, ease: 'snap' },
-  { beat: 'they-nod', pose: RAPTOR, to: 0.65 },
-  { beat: 'they-nod', pose: NODDING, to: 0.8, ease: 'snap' },
-  { beat: 'they-nod', pose: { ...NODDING, bend: 0.6 } },
+  { beat: 'they-nod', pose: WATCHING_HIM, to: 0.3 },
+  {
+    beat: 'they-nod',
+    pose: { ...WATCHING_HIM, bend: 0.02 },
+    from: 0.36,
+    to: 0.5,
+  },
+  { beat: 'they-nod', pose: NODDING, to: 0.64, ease: 'snap' },
+  { beat: 'they-nod', pose: WATCHING_HIM, from: 0.72, to: 0.88 },
   { beat: 'roar-together', pose: SO_PROUD, ease: 'snap' },
 
   { beat: 'leaves', pose: { turn: -0.2, bend: 0.25, y: 0 }, to: 0.25 },
@@ -709,6 +734,21 @@ export const STORY: CharacterStory = {
         count: 12,
         from: [SEARCHER_X - 8, 34, -6],
         width: 24,
+      },
+      // A man again: his scales fall off all at once
+      {
+        at: BECOMES.to - 0.1,
+        kind: LIGHT,
+        count: 8,
+        from: [SEARCHER_X, 26, 8],
+        width: 10,
+      },
+      {
+        at: BECOMES.to - 0.08,
+        kind: SCALE,
+        count: 10,
+        from: [SEARCHER_X, 26, 8],
+        width: 12,
       },
     ],
     shocks: [FLASH.full],

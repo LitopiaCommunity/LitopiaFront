@@ -2,7 +2,7 @@ import {
   type Ease,
   progress,
 } from '../../../../characters/animation/keyframes';
-import { mix } from '../../../../characters/animation/pose';
+import { clamp, mix } from '../../../../characters/animation/pose';
 import type {
   PropPlace,
   PropTrack,
@@ -92,12 +92,19 @@ interface RaptorFrame {
   ease?: Ease;
   /** How far he has run since the start: his legs follow. */
   run: number;
+  /** He has moved to come here. */
+  isRunning: boolean;
 }
 
 export interface RaptorMoment {
   pose: RaptorPose;
   run: number;
+  /** From 0, on both his feet, to 1, in the middle of a run. */
+  gait?: number;
 }
+
+/** In seconds: how long he takes to bring his feet together, or to set off. */
+const FEET_TOGETHER = 0.08;
 
 export function raptorFrames(steps: readonly RaptorStep[]): RaptorFrame[] {
   const frames: RaptorFrame[] = [];
@@ -105,8 +112,14 @@ export function raptorFrames(steps: readonly RaptorStep[]): RaptorFrame[] {
     const before = frames.at(-1);
     const pose = { ...(before?.pose ?? STANDING), ...changes };
     const { x, z } = before?.pose ?? pose;
-    const run = (before?.run ?? 0) + Math.hypot(pose.x - x, pose.z - z);
-    frames.push({ at, pose, ease, run });
+    const distance = Math.hypot(pose.x - x, pose.z - z);
+    frames.push({
+      at,
+      pose,
+      ease,
+      run: (before?.run ?? 0) + distance,
+      isRunning: distance > 0,
+    });
   }
   return frames;
 }
@@ -125,7 +138,13 @@ export function raptorAt(
   for (const key of Object.keys(pose) as (keyof RaptorPose)[]) {
     pose[key] = mix(from.pose[key], to.pose[key], part);
   }
-  return { pose, run: mix(from.run, to.run, part) };
+  const isStopping = !frames[next + 1]?.isRunning;
+  const sinceHeLeft = from.isRunning ? Infinity : seconds - from.at;
+  const untilHeStops = isStopping ? to.at - seconds : Infinity;
+  const gait = to.isRunning
+    ? clamp(Math.min(sinceHeLeft, untilHeStops) / FEET_TOGETHER, 0, 1)
+    : 0;
+  return { pose, run: mix(from.run, to.run, part), gait };
 }
 
 // --- From the pose to the boxes
@@ -193,10 +212,10 @@ function onHead(pose: RaptorPose, spot: Spot, angles: Partial<PropPlace> = {}) {
   };
 }
 
-function leg({ pose, run }: RaptorMoment, side: number): PropPlace {
+function leg({ pose, run, gait = 0 }: RaptorMoment, side: number): PropPlace {
   const ran = Math.sin((run / RUN_LENGTH) * 2 * Math.PI) * 0.8;
-  const isRunning = 1 - Math.min(1, Math.abs(pose.stride));
-  const swing = side * (ran * isRunning + pose.stride * 0.6);
+  const isMidStep = 1 - Math.min(1, Math.abs(pose.stride));
+  const swing = side * (ran * gait * isMidStep + pose.stride * 0.6);
   return placed(pose, [HIPS * Math.cos(swing), -0.6], {
     aside: 2.1 * side,
     roll: -swing,
@@ -244,11 +263,11 @@ export function raptorTracks(
   ): PropTrack => ({
     model,
     placeAt: (seconds, onScreen = seconds) => {
-      const { pose, run } = momentAt(seconds);
+      const { pose, ...legs } = momentAt(seconds);
       // He breathes, always
       const breath = Math.sin(onScreen * 4.5) * 0.05;
       return place(
-        { pose: { ...pose, crouch: pose.crouch + breath }, run },
+        { pose: { ...pose, crouch: pose.crouch + breath }, ...legs },
         onScreen,
       );
     },

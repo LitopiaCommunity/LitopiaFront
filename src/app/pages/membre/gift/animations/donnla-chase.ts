@@ -35,11 +35,18 @@ const AT_REST = { paw: 0, nose: 0.05, neck: 0.35, jaw: 0.05 };
 const BEHIND = -13;
 const BACK_LEFT = { x: SEARCHER_X - 12, z: -6, turn: 1.15, tail: 1.25 };
 const BACK_RIGHT = { x: SEARCHER_X + 14, z: -6, turn: -1.15, tail: 0.9 };
-/** Hanging on to his shoulders. */
-const OVER_LEFT = { x: SEARCHER_X - 10, y: 10, z: -12, turn: 0 };
-const OVER_RIGHT = { ...OVER_LEFT, x: SEARCHER_X + 10 };
+/** Hanging on to his back, which hides him: only his head leans out, over a shoulder. */
+const OVER_LEFT = {
+  x: SEARCHER_X - 4,
+  y: 13,
+  z: -8,
+  turn: -0.6,
+  look: 0.85,
+  neck: 1,
+};
+const OVER_RIGHT = { ...OVER_LEFT, x: SEARCHER_X + 5, turn: 0.6, look: -0.75 };
 /** Between the tower and him, in front of everything. */
-export const CAUGHT_AT = { x: -12, z: 7.5 };
+export const CAUGHT_AT = { x: -8, z: 8.5 };
 
 const STEPS: readonly RaptorStep[] = [
   [0, { ...IN_THE_TOWER, ...HIDDEN, tail: 1.2, size: 0 }],
@@ -131,6 +138,7 @@ const STEPS: readonly RaptorStep[] = [
   [during('whirls-to-the-right', 1), { ...BACK_LEFT, neck: 0.35 }],
 
   // 4. Up on his back: what is he reading?
+  [during('reads-with-him', 0.03), {}],
   [during('reads-with-him', 0.12), { x: SEARCHER_X - 8, z: BEHIND, turn: 0.6 }],
   [during('reads-with-him', 0.2), { crouch: 0.6 }],
   [
@@ -138,42 +146,82 @@ const STEPS: readonly RaptorStep[] = [
     { ...OVER_LEFT, crouch: 0, tail: -0.5, nose: 0.1 },
     'snap',
   ],
-  [during('reads-with-him', 0.5), { nose: 0.35, look: 0.35 }],
+  [during('reads-with-him', 0.5), { nose: 0.35 }],
   [during('reads-with-him', 0.62), {}],
   // Their heads go to the same side together
-  [during('reads-with-him', 0.76), { tilt: -0.35, nose: 0.3 }],
+  [
+    during('reads-with-him', 0.76),
+    { turn: -0.95, look: 1.2, tilt: -0.3, nose: 0.3 },
+  ],
   [during('reads-with-him', 1), {}],
   // From one shoulder to the other, always the wrong one
-  [during('over-one-shoulder', 0.12), { tilt: 0, nose: 0.1 }],
+  // His muzzle down and away: he goes round behind the head of Donnla, not through it
+  [
+    during('over-one-shoulder', 0.12),
+    { x: SEARCHER_X - 5, z: -14, look: 0.6, tilt: 0, nose: 1 },
+  ],
   [
     during('over-one-shoulder', 0.36),
-    { x: SEARCHER_X, y: 4, crouch: 0.4, look: 0 },
+    {
+      x: SEARCHER_X,
+      y: 5,
+      z: -15,
+      crouch: 0.4,
+      turn: 0,
+      look: 0,
+      neck: 0.4,
+      nose: 1.3,
+    },
     'linear',
   ],
-  [during('over-one-shoulder', 0.65), { ...OVER_RIGHT, crouch: 0 }, 'snap'],
-  [during('over-one-shoulder', 1), { look: -0.4, tilt: 0.2 }],
-  [during('over-the-other', 0.1), { look: 0, tilt: 0 }],
+  [
+    during('over-one-shoulder', 0.55),
+    { x: SEARCHER_X + 6, z: -13, turn: 0.6, nose: 0.9 },
+    'linear',
+  ],
+  [
+    during('over-one-shoulder', 0.75),
+    { ...OVER_RIGHT, crouch: 0, nose: 0.1 },
+    'snap',
+  ],
+  [during('over-one-shoulder', 1), { tilt: 0.2 }],
+  [
+    during('over-the-other', 0.12),
+    { x: SEARCHER_X + 6, z: -17, neck: 0.4, tilt: 0, nose: 1 },
+  ],
   [
     during('over-the-other', 0.36),
-    { x: SEARCHER_X - 9, y: 0, z: -14, crouch: 0.3 },
+    {
+      x: SEARCHER_X - 9,
+      y: 0,
+      z: -14,
+      crouch: 0.3,
+      turn: 0,
+      look: 0,
+      neck: 0.35,
+    },
     'drop',
   ],
-  [during('over-the-other', 1), { crouch: 0, tail: 0.4, tilt: 0.25 }],
+  [
+    during('over-the-other', 1),
+    { crouch: 0, nose: 0.05, tail: 0.4, tilt: 0.25 },
+  ],
 
   // He has won. On tiptoe, he goes home
   [during('gives-up', 0.5), { wag: 0.1 }],
   [
     during('gives-up', 1),
-    { x: -5, z: -9, turn: -1, tilt: 0, neck: 0.1, nose: -0.05 },
+    { x: -1, z: -10, turn: -0.15, tilt: 0, neck: 0.1, nose: -0.05 },
   ],
+  [during('tiptoes-away', 0.05), {}],
   [
     during('tiptoes-away', 0.3),
-    { x: -5.5, z: 0, turn: -0.1, crouch: 0.15 },
+    { x: -4, z: 0, turn: -0.1, crouch: 0.15 },
     'linear',
   ],
   [
     during('tiptoes-away', 0.55),
-    { x: -5.5, z: CAUGHT_AT.z, turn: -0.3 },
+    { x: -2, z: CAUGHT_AT.z, turn: -0.3 },
     'linear',
   ],
   [during('tiptoes-away', 0.72), { turn: -1.25, crouch: 0 }],
@@ -183,12 +231,15 @@ const STEPS: readonly RaptorStep[] = [
     'linear',
   ],
   // Too late: one foot in the air, he does not move any more
-  [during('sees-him', 0.4), { wag: 0, nose: -0.1 }],
-  [during('sees-him', 1), { neck: 0, haloUp: 2.5, jaw: 0.2 }, 'snap'],
+  [during('sees-him', 0.55), { wag: 0, nose: -0.1 }],
+  [during('sees-him', 0.85), { neck: 0, haloUp: 3, jaw: 0.2 }, 'snap'],
+  [during('sees-him', 1), {}],
+  // Only his head turns, towards the one who has caught him
+  [during('eye-to-eye', 1), { look: 2.1, nose: -0.2, haloUp: 1 }],
 
-  // He turns his head, puts his foot down, then does as on the card
+  // He puts his foot down, then does as on the card
   [during('card-1', 0.3), { haloUp: 0 }, 'drop'],
-  [during('card-1', 1), { look: 1.5, turn: -0.95, jaw: 0.05 }],
+  [during('card-1', 1), { look: 1.5, turn: -0.95, jaw: 0.05, nose: -0.1 }],
   [during('raptor-1', 1), { tilt: 0.2 }],
   [
     during('card-2', 0.9),
@@ -203,7 +254,7 @@ const STEPS: readonly RaptorStep[] = [
   [during('the-ship-comes', 0.35), { ...AT_REST, turn: 0.9, look: 0.2 }],
   [
     during('the-ship-comes', 0.7),
-    { x: -16, z: 8.5, tail: 1.45, nose: -0.75, neck: 0.1, jaw: 0.3 },
+    { x: -14, turn: 0.6, tail: 1.45, nose: -0.75, neck: 0.1, jaw: 0.3 },
   ],
   [during('the-ray-comes-down', 0.5), { wag: 0.25 }],
   [during('the-card-falls', 0.1), { crouch: 0.3 }],
@@ -212,15 +263,16 @@ const STEPS: readonly RaptorStep[] = [
   [during('the-card-falls', 0.5), { crouch: 0, y: 4 }],
   [during('the-card-falls', 0.62), { y: 0, crouch: 0.3 }, 'drop'],
   [during('the-card-falls', 0.8), { crouch: 0, nose: -0.3 }],
-  [during('changes', 0.6), { crouch: 0.5, nose: 0.1, turn: 0.9, look: 0.4 }],
+  [during('changes', 0.6), { crouch: 0.5, nose: 0.1, turn: 0.35, look: 0.6 }],
   [during('is-a-raptor', 1), { crouch: 0, nose: 0, jaw: 0.4 }, 'snap'],
   [during('looks-at-his-claws', 1), { tilt: 0.25, jaw: 0.1, look: 0.2 }],
-  // They nod to each other, as raptors do
-  [during('they-nod', 0.2), { tilt: 0, neck: 0.1, nose: -0.2 }],
-  [during('they-nod', 0.35), { neck: 0.9, nose: 0.4 }, 'snap'],
-  [during('they-nod', 0.65), { neck: 0.1, nose: -0.2 }],
-  [during('they-nod', 0.8), { neck: 0.9, nose: 0.4 }, 'snap'],
-  [during('they-nod', 1), { neck: 0.7, nose: 0.3, crouch: 0.3 }],
+  // He nods, as raptors do; the new one answers, and he likes it
+  [during('they-nod', 0.12), { tilt: 0, neck: 0, nose: -0.25, look: 0.5 }],
+  [during('they-nod', 0.27), { neck: 1, nose: 0.45, crouch: 0.2 }, 'snap'],
+  [during('they-nod', 0.45), { neck: 0.1, nose: -0.3, crouch: 0 }],
+  [during('they-nod', 0.7), {}],
+  [during('they-nod', 0.85), { tilt: 0.3, jaw: 0.4 }, 'snap'],
+  [during('they-nod', 1), { tilt: 0, crouch: 0.3 }],
   [
     during('roar-together', 1),
     { neck: 0, nose: -0.5, jaw: 0.75, paw: 1, crouch: 0, turn: 0.45, look: 0 },

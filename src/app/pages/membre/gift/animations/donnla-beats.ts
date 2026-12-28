@@ -36,8 +36,9 @@ const CUES = {
   'over-the-other': { lasts: 0.4, hold: 0.3 },
   'gives-up': { lasts: 0.55, hold: 0.25 },
   'tiptoes-away': { lasts: 1.3 },
-  // The meeting, and its silence
-  'sees-him': { lasts: 0.32, hold: 0.9 },
+  // The meeting: both of them freeze. Then only his head turns, and they look at each other, in silence
+  'sees-him': { lasts: 0.42, hold: 0.45 },
+  'eye-to-eye': { lasts: 0.3, hold: 0.45 },
   // The card, the raptor: faster and faster
   'card-1': { lasts: 0.32, hold: 0.38 },
   'raptor-1': { lasts: 0.3, hold: 0.38 },
@@ -53,7 +54,7 @@ const CUES = {
   changes: { lasts: 0.3 },
   'is-a-raptor': { lasts: 0.4, hold: 0.45 },
   'looks-at-his-claws': { lasts: 0.6, hold: 0.25 },
-  'they-nod': { lasts: 0.8 },
+  'they-nod': { lasts: 1.05 },
   'roar-together': { lasts: 0.4, hold: 0.75 },
   leaves: { lasts: 0.6 },
 } satisfies Record<string, Cue>;
