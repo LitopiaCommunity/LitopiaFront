@@ -2,7 +2,11 @@ import {
   type Keyframe,
   progress,
 } from '../../../../characters/animation/keyframes';
-import type { Burst } from '../../../../characters/animation/particles';
+import {
+  type Burst,
+  PARTICLE_KINDS,
+  type ParticleKind,
+} from '../../../../characters/animation/particles';
 import { type DrawnPose, mix } from '../../../../characters/animation/pose';
 import type {
   CharacterStory,
@@ -29,7 +33,7 @@ const SLAMMED = 0.44;
 const OPENED = 0.7;
 const SHOP_OUT = 0.74;
 /** Faster and faster. */
-const STOREYS_OUT = [1.08, 1.36, 1.6, 1.8];
+const STOREYS_OUT = [1.06, 1.3, 1.5, 1.67, 1.82];
 const ROOF_OUT = 1.98;
 const ROOF_ON = 2.3;
 const VOILA = 2.68;
@@ -51,7 +55,7 @@ function boing(seconds: number, at: number): number {
 
 /** 1 until the building folds away: the top goes first. */
 function unfolded(seconds: number, rank: number): number {
-  const from = FOLDS + (STOREYS_OUT.length - rank) * 0.045;
+  const from = FOLDS + (STOREYS_OUT.length - rank) * 0.036;
   return 1 - progress(seconds, from, from + 0.12, 'drop');
 }
 
@@ -114,19 +118,23 @@ function storeyAt(seconds: number, rank: number): PropPlace {
   };
 }
 
+/** Always on the top floor, never through it: it grows there, and is gone before the floor goes down. */
 function roofAt(seconds: number): PropPlace {
   const shop = shopSize(seconds);
   const last = STOREYS_OUT.length - 1;
-  const out =
-    progress(seconds, ROOF_OUT, ROOF_OUT + 0.12) * unfolded(seconds, last + 1);
-  const height =
+  const top =
     floorOf(seconds, last) +
-    mix(0.3, STOREY_HEIGHT, out) * squash(seconds) +
-    arc(seconds, ROOF_OUT, ROOF_ON) * 8;
+    STOREY_HEIGHT * storeyOut(seconds, last) * squash(seconds);
   return {
-    ...onBuilding([0, height * shop, 0], seconds),
-    size: shop * mix(0.6, 1, out),
-    shade: progress(seconds, ROOF_ON + 0.34, ROOF_ON + 0.4),
+    ...onBuilding(
+      [0, (top + arc(seconds, ROOF_OUT, ROOF_ON) * 8) * shop, 0],
+      seconds,
+    ),
+    size:
+      shop *
+      (progress(seconds, ROOF_OUT, ROOF_OUT + 0.1) -
+        progress(seconds, FOLDS - 0.06, FOLDS + 0.03, 'drop')),
+    shade: progress(seconds, ROOF_ON + 0.36, ROOF_ON + 0.42),
   };
 }
 
@@ -136,7 +144,7 @@ function signAt(seconds: number): PropPlace {
   return {
     ...place,
     spin: 0.7 * Math.exp(-5 * since) * Math.sin(26 * since),
-    size: boing(seconds, SIGN_OUT) * unfolded(seconds, 4),
+    size: boing(seconds, SIGN_OUT) * unfolded(seconds, STOREYS_OUT.length),
   };
 }
 
@@ -209,7 +217,8 @@ const PLEASED: DrawnPose = {
 const STARTLED: readonly { turn: number; up: number; x: number }[] = [
   { turn: 0.55, up: 0.1, x: -11.5 },
   { turn: 0.85, up: 0.3, x: -12.5 },
-  { turn: 1.2, up: 0.5, x: -13.5 },
+  { turn: 1.2, up: 0.45, x: -13.5 },
+  { turn: 1.8, up: 0.58, x: -14 },
   { turn: 2.35, up: 0.7, x: -14 },
 ];
 
@@ -268,23 +277,23 @@ const PRESENTING: DrawnPose = {
   bend: -0.1,
   lean: 0.07,
 };
-/** An elbow on the building, one leg in front of the other. */
+/** All his weight on one hand against the building, one leg in front of the other. */
 const LEANING: DrawnPose = {
-  x: -5,
+  x: -9,
   turn: -0.12,
-  lean: -0.2,
-  leftArm: [-0.2, 1.75],
+  lean: -0.34,
+  leftArm: [-0.1, 2.35],
   rightArm: [0.25, -0.8],
-  leftLeg: [0, -0.12],
-  rightLeg: [-0.3, 0.4],
-  head: [-0.12, -0.1, 0.24],
+  leftLeg: [0, 0.1],
+  rightLeg: [-0.3, 0.45],
+  head: [-0.12, -0.1, 0.3],
 };
 /** There is nothing left to lean on. */
 const STUMBLING: DrawnPose = {
-  x: -1,
+  x: -4,
   y: 1,
   turn: 0.35,
-  lean: -0.42,
+  lean: -0.55,
   bend: 0.25,
   rightArm: [-0.3, -2.1],
   leftArm: [-0.5, 1.9],
@@ -306,6 +315,14 @@ const COMPOSED: DrawnPose = {
 
 const FOOT: Point = [BOOK[0] - 1, 3, 9];
 
+/** They fall around the roof: the ready ones leave through the top of the banner. */
+const SPARKS: ParticleKind = {
+  ...PARTICLE_KINDS.gold,
+  life: [0.55, 0.95],
+  speed: [14, 34],
+};
+const CORNICE = HINGE + SHOP_HEIGHT + STOREYS_OUT.length * STOREY_HEIGHT;
+
 /** Each storey throws pages out, a little higher every time. */
 const flyingPages: Burst[] = STOREYS_OUT.flatMap((at, rank) => [
   {
@@ -319,7 +336,7 @@ const flyingPages: Burst[] = STOREYS_OUT.flatMap((at, rank) => [
   {
     at,
     kind: PAGES,
-    count: 6,
+    count: 5,
     from: [BOOK[0], SHOP_HEIGHT + rank * STOREY_HEIGHT, -12] as const,
     width: 26,
   },
@@ -333,7 +350,8 @@ const flyingPages: Burst[] = STOREYS_OUT.flatMap((at, rank) => [
 export const STORY: CharacterStory = {
   aura: 'rune',
   animation: {
-    caption: 'Sa « petite » librairie : cent blocs de haut, 2023',
+    caption:
+      'Sa librairie de cent blocs\u00a0: «\u00a0un grate-ciel\u00a0», 2023',
     seconds: SECONDS,
     zoom: 1,
     frames: [
@@ -356,7 +374,10 @@ export const STORY: CharacterStory = {
       { at: 2.94, pose: PRESENTING },
       { at: LEANS, pose: LEANING },
       // It moves: one look, then nothing happened
-      { at: LEANS + 0.12, pose: { ...LEANING, x: -4, head: [-0.3, 0.7, 0] } },
+      {
+        at: LEANS + 0.12,
+        pose: { ...LEANING, lean: -0.38, head: [-0.3, 0.7, 0] },
+      },
       { at: LEANS + 0.28, pose: LEANING },
       { at: FOLDS + 0.1, pose: LEANING },
       { at: FOLDS + 0.26, pose: STUMBLING, ease: 'drop' },
@@ -402,7 +423,20 @@ export const STORY: CharacterStory = {
         width: 26,
       },
       ...flyingPages,
-      { at: ROOF_ON, kind: 'gold', count: 20, from: [17, 45, -9], width: 20 },
+      {
+        at: ROOF_ON,
+        kind: SPARKS,
+        count: 14,
+        from: [BOOK[0], CORNICE, -9],
+        width: 28,
+      },
+      {
+        at: ROOF_ON,
+        kind: SPARKS,
+        count: 6,
+        from: [BOOK[0], CORNICE, 8],
+        width: 28,
+      },
       { at: SHUT, kind: PAGES, count: 8, from: [12, 4, 6], width: 14 },
       { at: SHUT, kind: 'dust', count: 6, from: [10, 1, 9], width: 18 },
     ],

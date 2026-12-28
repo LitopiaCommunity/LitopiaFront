@@ -53,7 +53,8 @@ export const FRONT_COVER: PropModel = [
 ];
 
 export const SHOP_HEIGHT = 9;
-export const STOREY_HEIGHT = 7;
+/** Low, so that the roof stays under the plaque of a phone. */
+export const STOREY_HEIGHT = 4.6;
 
 const SPINES = [0x8a4fd6, 0xd8413a, 0x3f8fd6, 0x3fae5a];
 
@@ -91,18 +92,18 @@ export const SHOP: PropModel = [
 /** Its balcony, three windows in front and two on the side that is seen. */
 export const STOREY: PropModel = [
   { at: [0, -1.5, 0], size: [14.6, 2, 10.6], colors: [STONE] },
-  { at: [0, 0, 0], size: [15, 6.2, 11], colors: [STONE] },
-  { at: [0, 6, 0], size: [16.6, 1, 12.6], colors: [PALE_STONE] },
-  { at: [0, 0.1, 0], size: [16, 1.2, 12], colors: [IRON] },
+  { at: [0, 0, 0], size: [15, 4, 11], colors: [STONE] },
+  { at: [0, 3.9, 0], size: [16.6, 0.7, 12.6], colors: [PALE_STONE] },
+  { at: [0, 0.1, 0], size: [16, 0.9, 12], colors: [IRON] },
   ...[-4.8, 0, 4.8].map((x): PropBox => ({
-    at: [x, 1.3, 5.5],
-    size: [2.4, 4, 0.4],
+    at: [x, 1, 5.5],
+    size: [2.4, 2.7, 0.4],
     colors: [...WINDOW],
     isLit: true,
   })),
   ...[-2.7, 2.7].map((z): PropBox => ({
-    at: [7.5, 1.3, z],
-    size: [0.4, 4, 2.4],
+    at: [7.5, 1, z],
+    size: [0.4, 2.7, 2.4],
     colors: [...WINDOW],
     isLit: true,
   })),
