@@ -40,10 +40,13 @@ const START = 2.01;
 const REARED = 2.17;
 /** The front of Léon falls back on the ground: he goes on at his own speed. */
 export const FLAT = 2.29;
+/** At that speed, he must have left everybody behind: he checks. */
+const LOOKS_BEHIND = FLAT + 0.9;
+const NOBODY = LOOKS_BEHIND + 0.7;
 /** The rider gallops, Léon has all his time: he looks at the visitor, then at the line again. */
-const BORED = FLAT + 1;
-const BACK_TO_IT = FLAT + 1.85;
-export const STOP = FLAT + 2.55;
+const BORED = NOBODY + 0.15;
+const BACK_TO_IT = BORED + 1.35;
+export const STOP = BACK_TO_IT + 0.8;
 const LOOKED_DOWN = STOP + 0.2;
 const GLANCE = STOP + 0.36;
 const FACING = GLANCE + 0.26;
@@ -226,7 +229,7 @@ function lookAt(seconds: number, side: Side): number {
 /** When his eyelids are down, and for how long: a wink of an eye, or the sigh of somebody who has seen worse. */
 const BLINKS = [
   { at: 0.87, shut: 0.03 },
-  { at: BORED + 0.5, shut: 0.13 },
+  { at: BORED + 0.85, shut: 0.17 },
   { at: FACING + 0.12, shut: 0.05 },
   { at: VICTORY + 0.4, shut: 0.05 },
 ];
@@ -360,6 +363,17 @@ const RACING_ON: DrawnPose = {
   ...SPURRING,
   ...holding(0.52, [-0.5, -0.7, 0.1]),
 };
+/** Over his shoulder, one hand still on an antenna. */
+const LOOKING_BEHIND: DrawnPose = {
+  ...holding(0.12, [-0.05, -1.5, 0]),
+  turn: 0.4,
+  rightArm: [0.35, -0.8],
+};
+const LOOKING_BEHIND_ON: DrawnPose = {
+  ...LOOKING_BEHIND,
+  ...SPURRING,
+  bend: 0.22,
+};
 /** Even lower: it must be a matter of drag. */
 const FASTER = holding(0.6, [-0.6, -0.6, 0]);
 const FASTER_ON: DrawnPose = {
@@ -412,13 +426,23 @@ function windLine({ y, z, from }: (typeof WIND)[number]): PropTrack {
 }
 
 const GALLOP_STEP = 0.085;
+
+/** The two poses between which he goes up and down, by then. */
+function gallopAt(seconds: number): [low: DrawnPose, high: DrawnPose] {
+  if (seconds > LOOKS_BEHIND && seconds < NOBODY) {
+    return [LOOKING_BEHIND, LOOKING_BEHIND_ON];
+  }
+  return seconds < BACK_TO_IT ? [RACING, RACING_ON] : [FASTER, FASTER_ON];
+}
+
 /** Up and down, much faster than anything around him. */
-const GALLOP: Keyframe[] = Array.from({ length: 29 }, (_, rank) => {
-  const at = FLAT + GALLOP_STEP * (rank + 1);
-  const [low, high] =
-    at < BACK_TO_IT ? [RACING, RACING_ON] : [FASTER, FASTER_ON];
-  return riding(at, rank % 2 ? low : high);
-});
+const GALLOP: Keyframe[] = Array.from(
+  { length: Math.floor((STOP - FLAT) / GALLOP_STEP - 0.5) },
+  (_, rank) => {
+    const at = FLAT + GALLOP_STEP * (rank + 1);
+    return riding(at, gallopAt(at)[rank % 2 ? 0 : 1]);
+  },
+);
 
 /** What moves is quick, what is looked at is held; only the race takes its time, since it is one of a snail. */
 const TIMING: StoryTiming = {
@@ -434,10 +458,11 @@ const TIMING: StoryTiming = {
     { name: 'revs-again', until: HUSH, lasts: 0.4, hold: 0.25 },
     { name: 'rears-up', until: REARED, lasts: 0.26, hold: 0.22 },
     { name: 'falls-flat', until: FLAT, lasts: 0.13 },
-    { name: 'flat-out', until: BORED },
+    { name: 'flat-out', until: LOOKS_BEHIND },
+    { name: 'nobody-behind', until: BORED },
     { name: 'bored', until: BACK_TO_IT },
     { name: 'even-faster', until: STOP },
-    { name: 'looks-down', until: LOOKED_DOWN, hold: 0.2 },
+    { name: 'looks-down', until: LOOKED_DOWN, hold: 0.3 },
     { name: 'face-to-face', until: FACING, hold: 0.3 },
     { name: 'blinks', until: BLINKED },
     { name: 'did-we-win', until: VICTORY },

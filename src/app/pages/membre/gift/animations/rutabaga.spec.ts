@@ -58,7 +58,30 @@ describe('Léon, l’escargot de Rutabaga', () => {
       { length: Math.round((until - from) * 60) },
       (_unused, image) => eyeAt(from + image / 60).shade,
     ).filter((shade) => shade === 2);
-    expect(shut.length / 60).toBeGreaterThan(0.2);
+    expect(shut.length / 60).toBeGreaterThan(0.3);
+  });
+
+  it('Léon regarde d’abord le visiteur, assez longtemps pour qu’on le remarque', () => {
+    const { from, until } = beatOf('bored');
+    const facing = Array.from(
+      { length: Math.round((until - from) * 60) },
+      (_unused, image) => eyeAt(from + image / 60),
+    );
+    const closing = facing.findIndex(({ shade }) => shade !== 0);
+    const seen = facing
+      .slice(0, closing)
+      .filter(({ turn }) => Math.abs(turn ?? 0) < 0.05);
+    expect(seen.length / 60).toBeGreaterThan(0.3);
+  });
+
+  it('le cavalier se retourne pendant la course, et regarde derrière lui', () => {
+    const facingAt = (seconds: number) => {
+      const { turn, head } = poseAt(frames, seconds);
+      return turn + head[1];
+    };
+    const { from } = beatOf('nobody-behind');
+    expect(facingAt(FLAT + 0.4)).toBeGreaterThan(0.3);
+    expect(facingAt(from + 0.4)).toBeLessThan(-0.9);
   });
 
   it('le vent tombe avant l’arrivée, et souffle même pendant une tenue', () => {
