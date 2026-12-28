@@ -25,17 +25,35 @@ app-place-map {
   border-radius: 0;
 }
 
-// Without a picture, a night sky, as at the top of the pages
+// Without a picture, a night sky over a few hills, as at the top of the pages
 .before {
+  position: relative;
   height: 100%;
   background-color: color-mix(in srgb, var(--season-color) 30%, #0e141b);
   --image-height: 100%;
   --image-radius: 0;
 }
 
+.before:has(.moon)::after {
+  $hill: color-mix(in srgb, var(--season-color) 55%, #0e141b);
+
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 40%;
+  background:
+    linear-gradient($hill, $hill) 0 100% / 100% 30%,
+    linear-gradient($hill, $hill) 0 100% / 22% 45%,
+    linear-gradient($hill, $hill) 45% 100% / 30% 50%,
+    linear-gradient($hill, $hill) 47% 100% / 16% 70%,
+    linear-gradient($hill, $hill) 100% 100% / 24% 60%,
+    linear-gradient($hill, $hill) 100% 100% / 12% 85%;
+  background-repeat: no-repeat;
+}
+
 .moon {
   position: absolute;
-  top: 38%;
+  top: 18%;
   left: 18%;
   width: 3rem;
   height: 3rem;
