@@ -1,0 +1,102 @@
+import { poseAt } from '../../../../characters/animation/keyframes';
+import type { Pose } from '../../../../characters/animation/pose';
+import { StoryClock } from '../../../../characters/animation/story-clock';
+import { itHoldsItsKeyPoses } from '../../../../../testing/story-rules';
+import { STORY } from './lechatonsouscoke';
+import { FIRST_MISS, ON_HEAD, spotAt } from './lechatonsouscoke-chase';
+
+const { frames, seconds, timing } = STORY.animation;
+const clock = new StoryClock(seconds, timing);
+const beatOf = (name: string) => clock.beats.find((one) => one.name === name)!;
+const movingIn = (name: string) => beatOf(name).holdsFrom - beatOf(name).start;
+const poseOn = (onScreen: number) => poseAt(frames, clock.at(onScreen).drawn);
+
+/** Every image of a beat until it holds, at 60 Hz. */
+const posesIn = (name: string) => {
+  const { start, holdsFrom } = beatOf(name);
+  return Array.from(
+    { length: Math.floor((holdsFrom - start) * 60) },
+    (_unused, image) => poseOn(start + image / 60),
+  );
+};
+
+const LEG = 12;
+/** Where a foot is, along the way that he looks. */
+const footOf = ({ x, z, turn, ...pose }: Pose, leg: 'rightLeg' | 'leftLeg') =>
+  x * Math.sin(turn) + z * Math.cos(turn) - Math.sin(pose[leg][0]) * LEG;
+
+describe('Le phare de Lechatonsouscoke', () => {
+  itHoldsItsKeyPoses(STORY, [
+    'ta-da',
+    'spots-it',
+    'comes-near',
+    'got-it',
+    'nothing',
+    'not-there',
+    'nor-there',
+    'silence',
+    'pats-it',
+    'proud-again',
+  ]);
+
+  it('prend le temps de s’approcher à pas de loup, et de se dandiner', () => {
+    expect(movingIn('one-step')).toBeGreaterThan(0.3);
+    expect(movingIn('two-steps')).toBeGreaterThan(0.3);
+    expect(movingIn('wiggles')).toBeGreaterThan(0.55);
+  });
+
+  it.each([
+    ['one-step', 'rightLeg'],
+    ['two-steps', 'leftLeg'],
+  ] as const)('garde au sol le pied qui le porte : %s', (name, leg) => {
+    const steps = posesIn(name);
+    const feet = steps.map((pose) => footOf(pose, leg));
+    expect(Math.max(...feet) - Math.min(...feet)).toBeLessThan(0.3);
+    expect(steps[0].x - steps[steps.length - 1].x).toBeGreaterThan(1.5);
+  });
+
+  it('garde ses gestes vifs : la tape, les bonds, la tête qui se retourne', () => {
+    for (const [name, longest] of [
+      ['slaps-it', 0.13],
+      ['spots-it', 0.16],
+      ['first-leap', 0.28],
+      ['second-leap', 0.33],
+      ['behind-him', 0.18],
+    ] as const) {
+      expect(movingIn(name)).toBeLessThanOrEqual(longest);
+    }
+  });
+
+  it.each(['first-leap', 'second-leap'])(
+    'se ramasse, puis décolle dès la première image : %s',
+    (name) => {
+      const { start } = beatOf(name);
+      expect(poseOn(start).bend).toBeGreaterThan(1.3);
+      const climbs = posesIn(name).map(({ y }) => y);
+      expect(climbs[1] - climbs[0]).toBeGreaterThan(1.5);
+    },
+  );
+
+  it('croit la tenir : la lumière est déjà derrière lui', () => {
+    const { holdsFrom } = beatOf('got-it');
+    const { x } = poseOn(holdsFrom);
+    expect(spotAt(FIRST_MISS - 0.03)[0]).toBeLessThan(x);
+    expect(spotAt(clock.at(holdsFrom).drawn)[0]).toBeGreaterThan(x + 10);
+  });
+
+  it('la cherche partout, avec la lumière sur la tête', () => {
+    const [left, right] = ['not-there', 'nor-there'].map(
+      (name) => poseOn(beatOf(name).holdsFrom).head[1],
+    );
+    expect(clock.screenAt(ON_HEAD)).toBeLessThan(beatOf('not-there').start);
+    expect(left * right).toBeLessThan(-0.5);
+  });
+
+  it('laisse un silence avant de lever les yeux', () => {
+    const { holdsFrom, end } = beatOf('silence');
+    expect(end - holdsFrom).toBeGreaterThanOrEqual(0.3);
+    expect(end - holdsFrom).toBeLessThanOrEqual(0.5);
+    expect(poseOn(holdsFrom).head[0]).toBeGreaterThan(-0.1);
+    expect(poseOn(beatOf('looks-up').holdsFrom).head[0]).toBeLessThan(-0.4);
+  });
+});
