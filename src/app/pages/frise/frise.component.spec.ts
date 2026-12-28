@@ -86,6 +86,19 @@ describe('la frise chronologique', () => {
     );
   });
 
+  it('mène à la frise avancée, en haut et après le dernier événement', async () => {
+    const { page } = await render();
+    const links = page.querySelectorAll('a[href="/chroniques/frise/avancee"]');
+    expect(links.length).toBe(2);
+    const further = page.querySelector('.further')!;
+    expect(further.contains(links[1])).toBe(true);
+    expect(texts(further, 'h2')).toEqual(['Pour aller plus loin']);
+    const last = [...page.querySelectorAll('app-frise-season')].at(-1)!;
+    expect(
+      last.compareDocumentPosition(further) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  });
+
   it('ajoute les autres événements d’une saison quand on les demande', async () => {
     const { harness, page } = await render();
     const season = page.querySelector('#s2')!;

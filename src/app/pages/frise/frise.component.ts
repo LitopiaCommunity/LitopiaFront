@@ -22,7 +22,7 @@ import {
 import { TimeMapComponent } from '../../archive/components/time-map/time-map.component';
 import { listSeo } from '../../archive/fiche-seo';
 import { ADVANCED_TIMELINE_PATH } from '../../archive/fiche-path';
-import { capitalized, counted } from '../../archive/french-text';
+import { capitalized, counted, typeset } from '../../archive/french-text';
 import { theWorld } from '../../archive/labels';
 import { CHRONICLES, TIMELINE } from '../../archive/trail';
 import { PixelIconComponent } from '../../pixel/pixel-icon.component';
@@ -44,6 +44,9 @@ const DESCRIPTION =
   'Toute l’histoire du serveur Minecraft Litopia sur une frise : ses saisons, ses grands moments et ses petites histoires, de Kraftopia à l’Ultime Saison.';
 const LEAD =
   'Plus de dix ans d’histoire, du premier serveur à l’Ultime Saison. En descendant, la lanterne éclaire les événements un par un.';
+const FURTHER_TITLE = 'Pour aller plus loin';
+const FURTHER =
+  'La frise avancée pose toute l’histoire sur une seule ligne du temps : elle se zoome des années jusqu’aux jours, et retrouve les événements d’un joueur, d’un groupe ou d’un lieu.';
 
 /** What the visitor chooses in the address. Null: what the page opens on. */
 interface Choice extends Params {
@@ -184,6 +187,8 @@ export class FriseComponent {
 
   protected readonly title = TITLE;
   protected readonly lead = LEAD;
+  protected readonly furtherTitle = typeset(FURTHER_TITLE);
+  protected readonly further = typeset(FURTHER);
   protected readonly trail = [CHRONICLES, TIMELINE];
   protected readonly advancedPath = ADVANCED_TIMELINE_PATH;
   protected readonly kinds = KINDS;
