@@ -1,0 +1,90 @@
+@use "src/app/archive/surfaces" as surfaces;
+@use "src/pixel/pixel" as pixel;
+
+// The plaque and the button stand in the frame of the banner, that also says where the player is:
+// --gift-middle from the right, --gift-feet from the bottom, --gift-height (member-banner.component.scss)
+:host {
+  display: contents;
+}
+
+// Wide enough for what he throws around him. Nothing in it can be clicked
+.stage {
+  position: absolute;
+  inset-block: 0;
+  right: calc(var(--gift-middle) - 1.4 * var(--gift-height));
+  width: calc(2.8 * var(--gift-height));
+  pointer-events: none;
+  // The same hard shadow as in the row of the gods: it also falls behind each particle
+  filter: drop-shadow(2px 2px 0 rgb(0 0 0 / 35%));
+}
+
+button {
+  border: 0;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+// Not positioned: the body finds its place in the banner
+.player {
+  padding: 0;
+  background: none;
+  font: inherit;
+
+  &:focus-visible {
+    outline: none;
+
+    .body {
+      outline: 2px solid var(--litopia-text);
+      outline-offset: 4px;
+    }
+
+    // A frame around him would cross his story: the plaque, that tells it, has the focus meanwhile
+    &.playing {
+      .body {
+        outline: none;
+      }
+
+      app-gift-plaque {
+        outline: 2px solid var(--litopia-text);
+        outline-offset: 2px;
+      }
+    }
+  }
+}
+
+.body {
+  position: absolute;
+  right: calc(var(--gift-middle) - 0.25 * var(--gift-height));
+  bottom: var(--gift-feet);
+  width: calc(0.5 * var(--gift-height));
+  height: var(--gift-height);
+}
+
+// Before the plaque, that does not move when it comes
+.freeze {
+  @include pixel.letters;
+
+  position: relative;
+  z-index: 1;
+  order: -1;
+  min-height: 1.9rem;
+  padding: 0 0.6rem 2px;
+  background-color: surfaces.veil(80%);
+  color: var(--litopia-text);
+
+  &:hover {
+    background-color: surfaces.veil(100%);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--litopia-text);
+    outline-offset: 2px;
+  }
+}
+
+@media screen and (max-width: 750px) {
+  .freeze {
+    order: 1;
+    min-height: 44px;
+  }
+}

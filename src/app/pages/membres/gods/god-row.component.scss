@@ -1,0 +1,125 @@
+@use "src/app/archive/surfaces" as surfaces;
+
+:host {
+  display: block;
+  position: relative;
+}
+
+// Room for their jumps, under the title
+.row {
+  position: relative;
+  margin-top: 1.75rem;
+}
+
+.gods {
+  // Two lines of the same length, or one where they all fit; an odd one is in the middle of the second line
+  --per-line: var(--half);
+  --gap: 1rem;
+
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  max-width: calc(var(--per-line) * (9.5rem + var(--gap)));
+  // Between two lines, the story of the first one fits above the heads of the second one
+  gap: 4.25rem var(--gap);
+  margin: 0 auto;
+  padding: 0;
+  list-style: none;
+
+  li {
+    flex: 0 0 calc(100% / var(--per-line) - var(--gap));
+    position: relative;
+  }
+}
+
+// Larger than the row, so that they can jump. Nothing in it can be clicked: the links stay below
+.stage {
+  position: absolute;
+  inset: -7.5rem -0.75rem -1rem;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+  // The hard shadow of the pictures (member-statue), shorter: it also falls behind each particle
+  filter: drop-shadow(2px 2px 0 rgb(0 0 0 / 25%));
+}
+
+// Under the pedestal (god-row.component.ts says where), over what follows: nothing in the page moves
+.tale {
+  position: absolute;
+  z-index: 2;
+  box-sizing: border-box;
+  margin: 0.5rem 0 0;
+  padding: 0.45rem 0.7rem;
+  border: 2px solid var(--litopia-gold);
+  background-color: var(--litopia-card);
+  color: var(--litopia-text);
+  font-size: 0.8rem;
+  line-height: 1.35;
+  text-align: center;
+  pointer-events: none;
+  animation: tale var(--motion-fast) var(--motion-settle);
+
+  &::before {
+    content: "";
+    position: absolute;
+    bottom: 100%;
+    left: calc(var(--arrow) - 6px);
+    width: 8px;
+    height: 6px;
+    background-color: var(--litopia-gold);
+  }
+}
+
+@keyframes tale {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+
+// At the end of the line of the title, behind the one who jumps: the stage lets the clicks through
+.wake {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 2.35rem);
+}
+
+button {
+  @include surfaces.pill-button;
+
+  &[aria-disabled] {
+    cursor: progress;
+  }
+}
+
+@media screen and (min-width: 1200px) {
+  .gods {
+    --per-line: var(--count);
+  }
+}
+
+@media screen and (max-width: 750px) {
+  // Four in a line need all the width of the screen
+  .row {
+    margin-inline: -0.6rem;
+  }
+
+  .gods {
+    --gap: 0.25rem;
+
+    row-gap: 4.75rem;
+  }
+
+  .stage {
+    inset-inline: -0.4rem;
+  }
+
+  // Its place is kept: the button only comes once the gods are seen
+  .wake {
+    position: static;
+    min-height: 44px;
+    // Room for the story of the last god
+    margin-top: 4rem;
+    text-align: center;
+  }
+}

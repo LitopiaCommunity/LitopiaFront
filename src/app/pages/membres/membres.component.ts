@@ -16,12 +16,12 @@ import { TypeFilterComponent } from '../../archive/components/type-filter/type-f
 import { capitalized, counted, formatNumber } from '../../archive/french-text';
 import { theWorld } from '../../archive/labels';
 import { MEMBERS } from '../../archive/trail';
-import { RevealDirective } from '../../motion/reveal.directive';
 import { SeoService } from '../../utils/seo.service';
 import { injectPageStatus } from '../../utils/ssr-response';
 import { MemberBannerComponent } from '../membre/member-banner/member-banner.component';
+import { godsAmong } from './gods/god-list';
+import { GodRowComponent } from './gods/god-row.component';
 import {
-  MemberCard,
   matching,
   roleChoices,
   SEASONS,
@@ -29,7 +29,6 @@ import {
   SortType,
 } from './member-cards';
 import { MemberCardsService } from './member-cards.service';
-import { MemberStatueComponent } from './member-statue/member-statue.component';
 import { ProfilCardComponent } from './profil-card/profil-card.component';
 
 const SAVED_SEARCH = 'membersSearch';
@@ -48,12 +47,11 @@ const SORTS: readonly { type: SortType; label: string }[] = [
   imports: [
     FicheLayoutComponent,
     FicheSectionComponent,
+    GodRowComponent,
     KeepExploringComponent,
     MemberBannerComponent,
-    MemberStatueComponent,
     ProfilCardComponent,
     ReactiveFormsModule,
-    RevealDirective,
     TypeFilterComponent,
   ],
   templateUrl: './membres.component.html',
@@ -90,10 +88,11 @@ export class MembresComponent {
   );
   private readonly cards = computed(() => this.list()?.cards ?? []);
 
-  readonly gods = computed(() =>
-    sorted(this.cards().filter(isGod), 'playerRole'),
-  );
-  readonly others = computed(() => this.cards().filter((card) => !isGod(card)));
+  readonly gods = computed(() => godsAmong(this.cards()));
+  readonly others = computed(() => {
+    const gods = new Set(this.gods());
+    return this.cards().filter((card) => !gods.has(card));
+  });
   readonly roles = computed(() => roleChoices(this.others()));
   /** The members shown: filtered, then sorted. */
   readonly members = computed(() => {
@@ -149,8 +148,4 @@ export class MembresComponent {
   protected seasonName(id: PlaceSeason): string {
     return capitalized(theWorld(id, id).replace(/^la /, ''));
   }
-}
-
-function isGod({ role }: MemberCard): boolean {
-  return role === 'unique-god' || role === 'litogod';
 }

@@ -30,6 +30,21 @@ export function playerFaceFile(mcUuid: string, size: 64 | 128 = 64): string {
   return `skins/${bareUuid(mcUuid)}/face.png?size=${size}`;
 }
 
+/** The skin itself, as Mojang gave it: 64 × 64 pixels, or 64 × 32 for an old one. */
+export function playerSkinFile(mcUuid: string): string {
+  return `skins/${bareUuid(mcUuid)}/skin.png`;
+}
+
+/** Only for those who wear one: see playerOutfitFile. */
+export function playerCapeFile(mcUuid: string): string {
+  return `skins/${bareUuid(mcUuid)}/cape.png`;
+}
+
+/** What a character in 3D must know: `{ model: 'classic' | 'slim', isDefault, hasCape }`. */
+export function playerOutfitFile(mcUuid: string): string {
+  return `skins/${bareUuid(mcUuid)}/outfit.json`;
+}
+
 /** The whole player, seen in 3D: 256 × 512 pixels. */
 export function playerBodyFile(mcUuid: string): string {
   return `skins/${bareUuid(mcUuid)}/body-3d.png?size=512`;

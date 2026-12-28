@@ -6,17 +6,6 @@ ul {
   list-style: none;
 }
 
-.gods {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 1.5rem 1rem;
-
-  li {
-    flex: 0 1 9.5rem;
-  }
-}
-
 .tools {
   display: flex;
   flex-wrap: wrap;
@@ -62,15 +51,6 @@ app-profil-card {
 
 // Two by two
 @media screen and (max-width: 750px) {
-  .gods {
-    gap: 1rem 0.5rem;
-
-    // Three by three
-    li {
-      flex-basis: calc((100% - 1rem) / 3);
-    }
-  }
-
   .tools {
     label {
       flex: 1;

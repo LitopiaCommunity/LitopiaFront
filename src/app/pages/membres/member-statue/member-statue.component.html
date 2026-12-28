@@ -2,6 +2,7 @@
   <app-player-head [name]="member().name" [mcUuid]="null" />
 } @else {
   <img
+    class="statue"
     [src]="skin()"
     alt=""
     width="256"
@@ -9,16 +10,21 @@
     loading="lazy"
     decoding="async"
     referrerpolicy="no-referrer"
+    [class.alive]="isAlive()"
     (appImageError)="failed.set(true)"
   />
 }
 <div class="pedestal">
-  <h3 class="user-name" [class.long]="member().name.length > longName">
+  <h3
+    class="user-name"
+    [class.long]="member().name.length > longName"
+    [class.very-long]="member().name.length >= veryLongName"
+  >
     @if (member().path; as path) {
       <a [routerLink]="path">{{ member().name }}</a>
     } @else {
       {{ member().name }}
     }
   </h3>
-  <p>{{ roleLabel(member().role) }}</p>
+  <p>{{ title() }}</p>
 </div>

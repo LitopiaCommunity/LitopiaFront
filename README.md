@@ -77,6 +77,19 @@ En développement, les tailles viennent d'une archive locale, comme les têtes :
 - `MAP_3D=off` (ou `false`, `0`, `no`) éteint toutes les cartes 3D : les images restent.
 - Une page cachée du menu (`isHidden`, dans `navigation.ts`) n'est pas dans le plan du site non plus.
 
+### Les personnages en 3D : dieux et cadeaux
+
+`src/app/characters/` fait vivre un joueur par-dessus son image, avec son skin et sa cape. Il sert deux fois : la rangée des dieux de `/membres` (`src/app/pages/membres/gods/`) et la fiche des trente joueurs les plus présents dans l'archive (`src/app/pages/membre/gift/`).
+
+- La page n'a que des images. three.js n'arrive qu'après : sur ordinateur, dès que le visiteur regarde et bouge ; ailleurs, quand il touche le bouton ou le joueur. `character-show.ts` tient cette règle, pour les deux.
+- `animation/` n'a que des nombres (poses, images clés, cape, particules) ; `animation/toolbox/` a les gestes et les accessoires courants ; `stage/` est le seul dossier qui importe three.
+- **Une histoire par fichier**, téléchargée seule. Elle raconte un fait vrai de l'archive : dire lequel, avec sa fiche. Ses accessoires et ses particules sont à côté d'elle.
+- **Ajouter un dieu** : une animation dans `gods/animations/`, son compte dans `god-list.ts`, puis une ligne dans `god-stories.ts`. Sans cela, il salue.
+- **Ajouter un cadeau** : un fichier dans `gift/animations/`, son compte dans `gifted-players.ts`, puis une ligne dans `gifts.ts`.
+- `src/testing/story-rules.ts` vérifie les règles communes à toutes les histoires : durée, cadre, étiquette, particules.
+- `god-list.ts` dit aussi l'ordre de la rangée, et qui y reste comme ancien dieu quel que soit son rôle sur le site. Un nouveau dieu se place avant les anciens.
+- Le skin, la carrure et la cape viennent de l'archive (`skin.png`, `outfit.json`, `cape.png`). Une archive d'avant les capes les montre sans cape.
+
 ### Les pages de l'archive
 
 `src/app/archive/` contient ce que toutes les fiches partagent ; `src/app/pages/` a un dossier par page.

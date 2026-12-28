@@ -67,7 +67,12 @@ export class RevealDirective {
     );
     animation.pause();
 
-    const stop = this.onScreen.once(element, () => animation.play());
+    const stop = this.onScreen.once(element, () => {
+      // Another part of the page may have put it down before
+      if (animation.playState !== 'finished') {
+        animation.play();
+      }
+    });
     const finish = () => animation.cancel();
     // A printed page shows everything
     window.addEventListener('beforeprint', finish, { once: true });

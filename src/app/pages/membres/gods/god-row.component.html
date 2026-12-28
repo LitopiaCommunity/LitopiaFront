@@ -1,0 +1,44 @@
+<div class="row" #row>
+  <ul class="gods" [style.--count]="gods().length" [style.--half]="half()">
+    @for (member of gods(); track member.name) {
+      <li
+        appReveal
+        [revealOrder]="$index"
+        [class.playing]="tale()?.rank === $index"
+        (pointerenter)="onPointer($event, $index)"
+        (pointerleave)="onPointer($event, $index)"
+        (focusin)="show.choose($index)"
+        (focusout)="show.leave($index)"
+      >
+        <app-member-statue
+          [member]="member"
+          [isAlive]="show.alive().has($index)"
+        />
+      </li>
+    }
+  </ul>
+  <div class="stage" #stage aria-hidden="true"></div>
+  @if (tale(); as shown) {
+    <p
+      class="tale"
+      aria-hidden="true"
+      [style.left.px]="shown.left"
+      [style.top.px]="shown.top"
+      [style.width.px]="taleWidth"
+      [style.--arrow.px]="shown.arrow"
+    >
+      {{ shown.caption }}
+    </p>
+  }
+</div>
+<div class="wake">
+  @if (show.canLive()) {
+    <button
+      type="button"
+      [attr.aria-disabled]="show.state() === 'waking' || null"
+      (click)="toggle()"
+    >
+      {{ labels[show.state()] }}
+    </button>
+  }
+</div>

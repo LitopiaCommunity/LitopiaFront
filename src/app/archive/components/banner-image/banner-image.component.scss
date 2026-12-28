@@ -38,6 +38,18 @@ a {
   background-color: surfaces.veil(80%);
   text-align: center;
   text-decoration: none;
+  // Hidden for a moment by what plays in front of it, it still answers to the mouse and the keyboard
+  opacity: var(--banner-button-opacity, 1);
+  // The two others are those of surfaces.pushed-on-click
+  transition:
+    opacity 0.2s,
+    transform 60ms steps(2),
+    box-shadow 60ms steps(2);
+
+  &:hover,
+  &:focus-visible {
+    opacity: 1;
+  }
 
   &:hover {
     background-color: surfaces.veil(100%);

@@ -10,13 +10,33 @@
 @if (skin(); as src) {
   @if (!failed()) {
     <img
+      #body
       class="skin"
       width="256"
       height="512"
+      [class.alive]="isAlive()"
       [src]="src"
       [alt]="'Skin de ' + name()"
       referrerpolicy="no-referrer"
       (appImageError)="failed.set(true)"
     />
+    @if (hasGift()) {
+      <div class="gift">
+        <!-- Only downloaded by the pages of those who have one -->
+        @defer (on immediate) {
+          <app-gift
+            [name]="name()"
+            [mcUuid]="mcUuid()!"
+            [picture]="body"
+            (aliveChange)="isAlive.set($event)"
+            (playingChange)="isPlaying.set($event)"
+          />
+        } @placeholder {
+          <app-gift-plaque />
+        } @error {
+          <app-gift-plaque />
+        }
+      </div>
+    }
   }
 }

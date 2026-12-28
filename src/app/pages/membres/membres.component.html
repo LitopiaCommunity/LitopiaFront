@@ -15,13 +15,7 @@
 
   @if (gods().length > 0) {
     <app-fiche-section plain anchor="dieux" title="Les dieux du serveur">
-      <ul class="gods">
-        @for (member of gods(); track member.name) {
-          <li appReveal [revealOrder]="$index">
-            <app-member-statue [member]="member" />
-          </li>
-        }
-      </ul>
+      <app-god-row [gods]="gods()" />
     </app-fiche-section>
   }
 
