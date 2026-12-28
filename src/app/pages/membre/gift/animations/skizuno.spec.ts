@@ -27,6 +27,21 @@ const beatOf = (name: string) =>
 const glasses = props.filter(({ model, on }) => model === GLASS && !on);
 
 const HALF_A_GLASS = 2;
+/** In pixels of a skin from one image to the next: less than that looks still. */
+const SEEN = 0.06;
+const LONGEST_FREEZE = 0.4;
+
+/** The top of his head and his two hands, on the stage. */
+function headAndHandsAt(moment: number, body: CharacterBody): Vector3[] {
+  body.take(poseAt(frames, moment));
+  body.root.updateMatrixWorld(true);
+  const { head, 'right-hand': right, 'left-hand': left } = body.holders;
+  return [
+    head.localToWorld(new Vector3(0, 8, 0)),
+    right.localToWorld(new Vector3()),
+    left.localToWorld(new Vector3()),
+  ];
+}
 
 /** Where the three glasses really are on the stage, always in the same order: the one in his hand follows his body. */
 function glassesAt(moment: number, body: CharacterBody): PropPlace[] {
@@ -52,14 +67,43 @@ const distance = (from: PropPlace, to: PropPlace) =>
   Math.hypot(to.x - from.x, to.y - from.y, to.z - from.z);
 
 describe('L’apéro de Pierrick et Daniel', () => {
-  itHoldsItsKeyPoses(STORY, ['presents', 'caught', 'the-proof', 'asks-them']);
+  itHoldsItsKeyPoses(STORY, ['presents', 'caught', 'has-an-idea']);
 
   it('le surprend d’un coup, puis le laisse chercher une issue', () => {
     const { start, holdsFrom } = beatOf('caught');
     expect(holdsFrom - start).toBeLessThan(0.2);
     const thinking = beatOf('gets-rid-of-it').start - holdsFrom;
-    expect(thinking).toBeGreaterThan(1.4);
-    expect(thinking).toBeLessThan(2.4);
+    expect(thinking).toBeGreaterThan(1.8);
+    expect(thinking).toBeLessThan(3.4);
+  });
+
+  it('demande deux fois du menton à ses invités', () => {
+    const { from, until } = beatOf('asks-them');
+    const isChinUp = Array.from(
+      { length: Math.round((until - from) * 60) },
+      (_, image) => poseAt(frames, from + image / 60).head[0] < -0.1,
+    );
+    const nods = isChinUp.filter((up, rank) => up && !isChinUp[rank - 1]);
+    expect(nods).toHaveLength(2);
+  });
+
+  it('ne se fige jamais hors d’une tenue voulue', () => {
+    const body = new CharacterBody(new CanvasTexture(), 'classic');
+    let still = 0;
+    let before: Vector3[] | null = null;
+    for (let image = 0; image < clock.seconds * 60; image++) {
+      const { drawn, beat } = clock.at(image / 60);
+      const now = headAndHandsAt(drawn, body);
+      const moved = Math.max(
+        ...now.map((point, rank) => point.distanceTo(before?.[rank] ?? point)),
+      );
+      const isHeld = image / 60 >= beat.holdsFrom && beat.end > beat.holdsFrom;
+      still = isHeld || moved >= SEEN ? 0 : still + 1;
+      expect(still / 60, `${beat.name}, ${drawn.toFixed(2)} s`).toBeLessThan(
+        LONGEST_FREEZE,
+      );
+      before = now;
+    }
   });
 
   it('les laisse trinquer dans son dos avant qu’il se retourne, puis se tait avant de hausser les épaules', () => {
@@ -68,7 +112,7 @@ describe('L’apéro de Pierrick et Daniel', () => {
     );
     const { start, end } = beatOf('silence');
     expect(end - start).toBeGreaterThanOrEqual(0.3);
-    expect(end - start).toBeLessThanOrEqual(0.6);
+    expect(end - start).toBeLessThanOrEqual(0.7);
   });
 
   it('lance son verre d’une seule courbe : il monte, puis il tombe', () => {

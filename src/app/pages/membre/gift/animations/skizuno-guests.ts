@@ -28,11 +28,15 @@ export const CLINK = 3.12;
 export const TIPS = 3.28;
 export const DRINK = 3.5;
 export const CAUGHT = 4.38;
-export const HIDES = 5.14;
-export const CATCH = 5.89;
-export const TOAST = 6.26;
-export const BOAT_GOES = 7.92;
-export const BOAT_GONE = 8.96;
+/** He has asked them with his chin; they ask each other, and have no idea either. */
+export const ASKS = CAUGHT + 0.84;
+const WONDER = ASKS + 0.3;
+export const NO_HELP = WONDER + 0.66;
+export const HIDES = NO_HELP + 0.72;
+export const CATCH = HIDES + 0.75;
+export const TOAST = HIDES + 1.12;
+export const BOAT_GOES = HIDES + 2.88;
+export const BOAT_GONE = BOAT_GOES + 1.04;
 
 /** Small enough to stay whole beside the host, where the window of a small computer ends. */
 const BOAT_SIZE = 0.82;
@@ -301,6 +305,12 @@ function headAt(guest: Guest, seconds: number): PropPlace {
       // Then to their host: what now?
       [CAUGHT + 0.27, 0.3],
       [CAUGHT + 0.36, -0.5, 'snap'],
+      [WONDER, -0.5],
+      // Each one hopes that the other knows
+      [WONDER + 0.12, guest === DANIEL ? -1 : 1, 'snap'],
+      [WONDER + 0.42, guest === DANIEL ? -0.9 : 0.9],
+      [WONDER + 0.54, -0.5, 'snap'],
+      [TOAST, -0.5],
       [TOAST + 0.4, -0.75],
     ],
     own,

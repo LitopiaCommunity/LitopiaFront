@@ -26,7 +26,7 @@ import {
 } from '../../../../characters/animation/toolbox/timing';
 import {
   afloat,
-  BOAT_GONE,
+  ASKS,
   CATCH,
   CAUGHT,
   CLINK,
@@ -37,6 +37,7 @@ import {
   GUESTS_ON_BOARD,
   heldBy,
   HIDES,
+  NO_HELP,
   PIERRICK,
   SERVED,
   TIPS,
@@ -50,20 +51,27 @@ const TRAY_COMES = 1.66;
 export const PRESENTS = 1.9;
 const CHEERS = CLINK + 0.02;
 const STARES = CAUGHT + 0.14;
-const GLANCES = STARES + 0.12;
-/** And these two, who look at him: they will not help. */
-const ASKS = GLANCES + 0.16;
-const LOOKS_UP = ASKS + 0.12;
-export const DENIED = 6.48;
+const GLANCES = STARES + 0.14;
+const WEIGHED = ASKS - 0.16;
+/** Two small moves of the chin. */
+const NOD = 0.13;
+const ASKED = ASKS + 4 * NOD;
+/** These two will not help: back to the visitor, who is still there. Then he has it. */
+const LOOKS_UP = NO_HELP + 0.14;
+const STILL_THERE = LOOKS_UP + 0.18;
+const HAS_IT = STILL_THERE + 0.14;
+export const DENIED = HIDES + 1.34;
 const PEEPS = DENIED + 0.4;
 const FACES = PEEPS + 0.58;
-const SHRUGS = FACES + 0.34;
-export const STROLLS = SHRUGS + 0.75;
+const SHRUGS = FACES + 0.44;
+export const STROLLS = SHRUGS + 0.62;
 /** He has all his time: one step is slow enough for one to follow the foot. */
 export const STEP = 0.46;
 export const WALKS = STROLLS + 0.32;
 export const ARRIVES = WALKS + 3 * STEP;
-const SECONDS = ARRIVES + 0.32;
+const FACES_AGAIN = ARRIVES + 0.32;
+/** The stage blends the end of a story into his rest: he has turned round before that. */
+const SECONDS = FACES_AGAIN + 0.28;
 
 /** The host is on the left, his guests on the right. */
 const X = -9;
@@ -158,35 +166,65 @@ const GLANCING: DrawnPose = {
   bend: 0.12,
   head: [0.42, -0.05, 0.08],
 };
+/** He lifts it a little: how does one get rid of that? */
+const WEIGHING: DrawnPose = {
+  ...GLANCING,
+  rightArm: [-1.68, 0.1],
+  bend: 0.04,
+  head: [0.3, -0.2, -0.1],
+};
 /** All of him turns to his two accomplices. */
 const ASKING: DrawnPose = {
   ...FROZEN,
-  turn: 0.8,
+  turn: 0.72,
   rightArm: [-1.4, 0.1],
   lean: 0.06,
   bend: 0.06,
-  head: [0.12, 0.15, 0.14],
+  head: [0.12, 0, 0.14],
+};
+/** The chin goes up: well, what do we do? */
+const NODDING: DrawnPose = {
+  ...ASKING,
+  bend: 0,
+  head: [-0.16, 0, 0.14],
+};
+/** He hangs on their lips. */
+const WAITING: DrawnPose = {
+  ...ASKING,
+  rightArm: [-1.3, 0.1],
+  lean: -0.04,
+  bend: 0.2,
+  head: [-0.06, 0.04, -0.08],
 };
 /** They are still there, and they drink to his health. */
 const PEEPING: DrawnPose = {
   ...DENYING,
-  turn: 0.1,
+  turn: 0.35,
+  lean: -0.06,
   bend: 0.1,
-  head: [0.05, 0.85, 0.06],
+  head: [0.05, 0.42, 0.06],
 };
 /** Nothing in his face: let us hope that nobody has seen them. */
 const BLANK: DrawnPose = {
   ...DENYING,
-  rightArm: [-0.45, -0.9],
-  leftArm: [-0.45, 0.9],
+  rightArm: [-0.2, -0.4],
+  leftArm: [-0.2, 0.4],
   head: [0.04, 0, 0],
 };
 const SHRUGGING: DrawnPose = {
   ...DENYING,
-  rightArm: [-0.75, -1.35],
-  leftArm: [-0.75, 1.35],
+  rightArm: [-0.75, -1.15],
+  leftArm: [-0.75, 1.15],
   bend: -0.06,
   head: [-0.08, 0, 0.3],
+};
+/** Everything falls back: the matter is closed. */
+const CLOSED: DrawnPose = {
+  ...DENYING,
+  rightArm: [-0.2, -0.35],
+  leftArm: [-0.2, 0.35],
+  bend: 0,
+  head: [-0.1, 0, 0.05],
 };
 
 /** Off he goes, as if nothing had happened, his nose in the air. */
@@ -201,7 +239,7 @@ const AWAY = -0.35;
 /** Did they believe him? */
 const AT_THE_VISITOR = -1;
 
-const TURNS_AWAY = pivot({ ...SHRUGGING, x: FAR }, strolling(1, AWAY), {
+const TURNS_AWAY = pivot({ ...CLOSED, x: FAR }, strolling(1, AWAY), {
   from: STROLLS,
   to: WALKS,
 });
@@ -274,8 +312,13 @@ const FRAMES: readonly Keyframe[] = [
   { at: CAUGHT + 0.07, pose: { ...FROZEN, y: 1.8, bend: 0.1 }, ease: 'snap' },
   { at: STARES, pose: FROZEN, ease: 'drop' },
   { at: GLANCES, pose: GLANCING, ease: 'snap' },
+  { at: WEIGHED, pose: WEIGHING },
   { at: ASKS, pose: ASKING, ease: 'snap' },
+  ...alternate([NODDING, ASKING], { from: ASKS + NOD, step: NOD, count: 4 }),
+  { at: NO_HELP, pose: WAITING },
   { at: LOOKS_UP, pose: FROZEN, ease: 'snap' },
+  { at: STILL_THERE, pose: { ...FROZEN, bend: -0.05 } },
+  { at: HAS_IT, pose: GLANCING, ease: 'snap' },
   { at: HIDES - 0.08, pose: { ...FROZEN, rightArm: [-0.95, 0.1], bend: 0.16 } },
   { at: HIDES, pose: { ...FROZEN, rightArm: [-2.1, 0.1] } },
   { at: HIDES + 0.12, pose: HIDING, ease: 'snap' },
@@ -290,17 +333,21 @@ const FRAMES: readonly Keyframe[] = [
   // He has heard them
   { at: DENIED + 0.18, pose: { ...DENYING, bend: 0.02 } },
   { at: PEEPS, pose: PEEPING },
-  { at: PEEPS + 0.38, pose: { ...PEEPING, bend: 0.14, head: [0.05, 0.9, 0] } },
+  {
+    at: PEEPS + 0.38,
+    pose: { ...PEEPING, lean: -0.1, bend: 0.24, head: [-0.08, 0.47, 0] },
+  },
   { at: FACES, pose: BLANK },
   { at: SHRUGS, pose: { ...BLANK, bend: 0.1 } },
   { at: SHRUGS + 0.1, pose: { ...SHRUGGING, y: 1.5 }, ease: 'snap' },
   { at: SHRUGS + 0.2, pose: SHRUGGING, ease: 'drop' },
-  { at: STROLLS, pose: SHRUGGING },
+  { at: SHRUGS + 0.36, pose: { ...SHRUGGING, head: [-0.08, 0, 0.22] } },
+  { at: STROLLS, pose: CLOSED },
   ...TURNS_AWAY,
   ...plantedWalk(STROLL, { from: WALKS, step: STEP }),
   ...pivot({ ...ARRIVED, x: COMES_TO }, AT_REST, {
     from: ARRIVES,
-    to: SECONDS,
+    to: FACES_AGAIN,
   }),
 ];
 
@@ -436,10 +483,11 @@ const TIMING: StoryTiming = {
     { name: 'serves', until: SERVED },
     { name: 'cheers', until: CHEERS, hold: 0.2 },
     { name: 'drinks', until: CAUGHT },
-    { name: 'caught', until: STARES, hold: 0.55 },
-    { name: 'the-proof', until: GLANCES, hold: 0.28 },
-    { name: 'asks-them', until: ASKS, hold: 0.4 },
-    { name: 'thinks-fast', until: LOOKS_UP, hold: 0.2 },
+    { name: 'caught', until: STARES, hold: 0.45 },
+    { name: 'the-proof', until: WEIGHED },
+    { name: 'asks-them', until: ASKED },
+    { name: 'no-help', until: NO_HELP },
+    { name: 'has-an-idea', until: HAS_IT, hold: 0.3 },
     { name: 'gets-rid-of-it', until: HIDES + 0.36 },
     { name: 'denies', until: DENIED },
     { name: 'peeps', until: PEEPS + 0.38 },
@@ -483,7 +531,8 @@ export const STORY: CharacterStory = {
           x: X,
           y: 37,
           z: 0,
-          size: sizeBetween(seconds, CAUGHT, HIDES + 0.1),
+          // Once he is looking for a way out, the surprise is over
+          size: sizeBetween(seconds, CAUGHT, ASKS),
         }),
       },
     ],
@@ -507,9 +556,10 @@ export const STORY: CharacterStory = {
       },
       {
         at: TOAST,
-        until: BOAT_GONE - 0.4,
+        // No music on his silence
+        until: PEEPS,
         kind: 'note',
-        count: 9,
+        count: 5,
         from: [18, 24, -6],
         width: 18,
       },
