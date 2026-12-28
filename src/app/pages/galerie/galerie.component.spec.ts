@@ -5,7 +5,7 @@ import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { AppTestingModule } from '../../../testing/app-testing.module';
 import { LISTS, SEASON_PARTS } from '../../../testing/archive/views';
-import { isFromScreen } from '../../archive/screen-pictures';
+import { sizeOf } from '../../archive/screen-pictures';
 import type { GalleryViewerData } from '../../archive/components/gallery/gallery-viewer/gallery-viewer.component';
 import { ARCHIVE_ROUTES } from '../../archive/archive.routes';
 import { Motion } from '../../motion/motion.service';
@@ -120,7 +120,7 @@ describe('la galerie', () => {
     harness.detectChanges();
     seasonGallery()[0].flush(noel);
     await settle(harness);
-    const small = noel.images.filter((image) => isFromScreen(image));
+    const small = noel.images.filter((image) => sizeOf(image) === 'small');
     expect(small.length).toBeGreaterThan(0);
     const shelved = [
       ...season.querySelectorAll('app-screen-shelf .picture'),

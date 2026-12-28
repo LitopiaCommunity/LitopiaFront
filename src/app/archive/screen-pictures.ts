@@ -8,7 +8,7 @@ const ON_SCREEN: readonly MediaTag[] = [
   MediaTag.Autre,
 ];
 
-/** Minecraft or real life: such a picture stays large, even if a logo or a chat is seen on it. */
+/** Minecraft or real life: such a picture is never small, even if a logo or a chat is seen on it. */
 const IN_A_WORLD: readonly MediaTag[] = [
   MediaTag.Screenshot,
   MediaTag.Gameplay,
@@ -20,7 +20,7 @@ const IN_A_WORLD: readonly MediaTag[] = [
   MediaTag.End,
 ];
 
-/** So long, it is only a strip cut out of a screen: a line of the chat, a row of an inventory… */
+/** So long, it is only a strip cut out of the game or of a screen: a line of the chat, a row of an inventory… */
 const STRIP_FROM = 4;
 /** …unless it shows one of these: several views side by side. */
 const LANDSCAPES: readonly MediaTag[] = [MediaTag.Batiment, MediaTag.Paysage];
@@ -30,21 +30,31 @@ type Picture = Pick<Media, 'kind' | 'tags' | 'w' | 'h'> & {
   ratio?: number | null;
 };
 
-/** A picture of a screen, that the galleries show small. One that nobody has tagged yet stays large. */
-export function isFromScreen({ kind, tags, w, h, ratio }: Picture): boolean {
+/**
+ * How large a gallery shows a picture. Large: a view of the game or of real life, and what nobody has tagged
+ * yet. Medium: a strip cut out of the game. Small: what comes from a screen.
+ */
+export type PictureSize = 'large' | 'medium' | 'small';
+
+export function sizeOf({ kind, tags, w, h, ratio }: Picture): PictureSize {
   const has = (group: readonly MediaTag[]) =>
     tags.some((tag) => group.includes(tag));
+  if (kind !== 'image') {
+    return 'large';
+  }
   const isStrip =
     (ratio ?? (w && h ? w / h : 0)) > STRIP_FROM && !has(LANDSCAPES);
-  return kind === 'image' && (isStrip || (has(ON_SCREEN) && !has(IN_A_WORLD)));
+  if (has(IN_A_WORLD)) {
+    return isStrip ? 'medium' : 'large';
+  }
+  return isStrip || has(ON_SCREEN) ? 'small' : 'large';
 }
 
-/** The same ones, in the same order, but the pictures of a screen come after the others. */
-export function screensLast<Item extends Media>(
+/** The same ones, in the same order, but the large ones first and the small ones last. */
+export function largestFirst<Item extends Media>(
   media: readonly Item[],
 ): Item[] {
-  return [
-    ...media.filter((item) => !isFromScreen(item)),
-    ...media.filter((item) => isFromScreen(item)),
-  ];
+  const ofSize = (size: PictureSize) =>
+    media.filter((item) => sizeOf(item) === size);
+  return [...ofSize('large'), ...ofSize('medium'), ...ofSize('small')];
 }

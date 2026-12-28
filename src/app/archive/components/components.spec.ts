@@ -2,7 +2,7 @@ import { Component, Type } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MatDialog } from '@angular/material/dialog';
 import { Router } from '@angular/router';
-import { ArchiveConfiguration } from '../../apis/archive-api';
+import { ArchiveConfiguration, MediaTag } from '../../apis/archive-api';
 import { AppTestingModule } from '../../../testing/app-testing.module';
 import { PLAYERS, SEASONS } from '../../../testing/archive/views';
 import { VisitedPages } from '../../utils/visited-pages.service';
@@ -17,6 +17,7 @@ import { FicheChipsComponent } from './fiche-chips/fiche-chips.component';
 import { FicheLayoutComponent } from './fiche-layout/fiche-layout.component';
 import { FicheSectionComponent } from './fiche-section/fiche-section.component';
 import { GalleryComponent } from './gallery/gallery.component';
+import type { GalleryViewerData } from './gallery/gallery-viewer/gallery-viewer.component';
 import { InfoboxComponent } from './infobox/infobox.component';
 import { MomentListComponent } from './moment-list/moment-list.component';
 import { PlayerHeadComponent } from './player-head/player-head.component';
@@ -344,6 +345,42 @@ describe('les images', () => {
     expect(element.querySelector('button')).toBeNull();
     expect(document.activeElement).toBe(element.querySelectorAll('a')[8]);
     element.remove();
+  });
+
+  it('montrent une bande du jeu à sa taille, et ouvrent la bonne', async () => {
+    const [model] = SEASONS.rich.media;
+    const of = (id: string, tags: MediaTag[], w: number, h: number) => ({
+      ...model,
+      id,
+      src: `medias/${id}.png`,
+      kind: 'image' as const,
+      tags,
+      w,
+      h,
+    });
+    const media = [
+      of('site', ['site-web'], 800, 600),
+      of('chat', ['gameplay'], 431, 56),
+      of('vue', ['screenshot'], 1920, 1080),
+    ];
+    const { fixture, element } = render(GalleryComponent, { media });
+    const strip = element.querySelector<HTMLElement>('app-strip-list li')!;
+    expect(strip.style.getPropertyValue('--own-width')).toBe('431px');
+    // The archive may be wrong, or not know
+    const image = strip.querySelector('img')!;
+    vi.spyOn(image, 'naturalWidth', 'get').mockReturnValue(300);
+    image.dispatchEvent(new Event('load'));
+    fixture.detectChanges();
+    expect(strip.style.getPropertyValue('--own-width')).toBe('300px');
+    expect(strip.classList).toContain('tiny');
+
+    const open = vi.spyOn(TestBed.inject(MatDialog), 'open');
+    strip.querySelector('a')!.click();
+    await vi.waitFor(() => expect(open).toHaveBeenCalledOnce());
+    const { media: viewed, index } = open.mock.calls[0][1]!
+      .data as GalleryViewerData;
+    expect(viewed.map(({ id }) => id)).toEqual(['vue', 'chat', 'site']);
+    expect(viewed[index].id).toBe('chat');
   });
 
   it('disent quand la galerie n’en montre qu’une partie', () => {

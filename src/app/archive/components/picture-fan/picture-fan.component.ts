@@ -2,7 +2,7 @@ import { Component, computed, input } from '@angular/core';
 import { Media } from '../../../apis/archive-api';
 import { injectArchiveFile } from '../../archive-file';
 import { typeset } from '../../french-text';
-import { isFromScreen } from '../../screen-pictures';
+import { sizeOf } from '../../screen-pictures';
 import { galleryMedia } from '../gallery/gallery.component';
 import { injectGalleryOpener } from '../gallery/open-gallery';
 
@@ -16,10 +16,10 @@ export function fanSizeOf(imageCount: number): number {
   return imageCount < MIN_FAN ? 0 : Math.min(MAX_FAN, imageCount);
 }
 
-/** The same for a gallery, whose pictures of a screen stay small. */
+/** The same for a gallery, whose strips and pictures of a screen stay out of it. */
 export function galleryFanSize(media: readonly Media[]): number {
   return fanSizeOf(
-    galleryMedia(media).filter((item) => !isFromScreen(item)).length,
+    galleryMedia(media).filter((item) => sizeOf(item) === 'large').length,
   );
 }
 

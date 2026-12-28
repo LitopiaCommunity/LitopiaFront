@@ -265,5 +265,9 @@ export class GalleryChapterComponent {
 
 /** As they stand on the wall. */
 function inOrder(months: readonly WallMonth[]): WallPicture[] {
-  return months.flatMap(({ pictures, screens }) => [...pictures, ...screens]);
+  return months.flatMap(({ pictures, strips, screens }) => [
+    ...pictures,
+    ...strips,
+    ...screens,
+  ]);
 }

@@ -1,0 +1,83 @@
+@use "src/app/archive/surfaces" as surfaces;
+@use "src/pixel/pixel" as pixel;
+
+// Less than two thirds of the page. months.ts knows it too
+$widest: 40rem;
+
+:host {
+  display: block;
+  container-type: inline-size;
+}
+
+ul {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+// No larger than the picture: enlarged, its text would be blurred
+li {
+  width: min(100%, #{$widest}, var(--own-width, #{$widest}));
+}
+
+// The dots of the game stay sharp when each one takes exactly four
+@container (width >= #{$widest}) {
+  .tiny {
+    width: calc(2 * var(--own-width));
+    image-rendering: pixelated;
+  }
+}
+
+app-archive-image {
+  --image-height: 100%;
+
+  height: 100%;
+}
+
+.picture {
+  display: block;
+  overflow: hidden;
+  background-color: surfaces.$no-picture;
+  box-shadow: pixel.$block;
+  // Given by a page whose titles hold above it
+  scroll-margin-top: var(--names, 0);
+
+  &:focus-visible {
+    outline: 4px solid var(--litopia-primary);
+    outline-offset: 2px;
+  }
+}
+
+// Under the strip: over it, it would hide the text
+.source {
+  display: block;
+  margin-top: 0.35rem;
+  overflow: hidden;
+  color: var(--litopia-text-soft);
+  font-size: 0.8rem;
+  line-height: 1.5;
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  &:hover {
+    text-decoration: underline;
+  }
+
+  &:focus-visible {
+    outline: 2px solid currentcolor;
+    outline-offset: -2px;
+  }
+}
+
+@media (hover: hover) {
+  .picture:hover {
+    box-shadow:
+      pixel.$block,
+      0 0 0 5px var(--season-color, var(--litopia-primary));
+  }
+}

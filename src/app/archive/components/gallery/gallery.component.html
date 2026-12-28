@@ -29,12 +29,24 @@
     }
   </ul>
 }
+@if (strips().length > 0) {
+  <app-strip-list
+    [strips]="strips()"
+    (opened)="
+      open($event.event, shown(), skip() + listed().length + $event.index)
+    "
+  />
+}
 @if (screens().length > 0) {
   <app-screen-shelf
     [pictures]="screens()"
     [maxShown]="maxScreensShown()"
     (opened)="
-      open($event.event, shown(), skip() + listed().length + $event.index)
+      open(
+        $event.event,
+        shown(),
+        skip() + listed().length + strips().length + $event.index
+      )
     "
   />
 }

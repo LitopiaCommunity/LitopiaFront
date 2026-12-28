@@ -1,5 +1,6 @@
 import { formatDate } from '../../archive/dates';
 import { capitalized } from '../../archive/french-text';
+import { PictureSize } from '../../archive/screen-pictures';
 import { WallPicture } from './pictures';
 
 /** The month of the pictures without a date, in its address too: « s4-sans-date ». */
@@ -20,6 +21,8 @@ export interface WallMonth {
   label: string;
   /** Minecraft and real life, on the wall. */
   pictures: MonthPicture[];
+  /** The strips of the game, of a middle size, under the wall. */
+  strips: WallPicture[];
   /** Those of a screen, small, after the others. */
   screens: WallPicture[];
   /** The rank of its first picture in the season. */
@@ -40,6 +43,8 @@ const ONE_ROW = 5;
 /** In pixels, on a computer, as in the styles: the page, and the space between two pictures or two months. */
 const PAGE = 1022;
 const GAP = 12;
+/** The widest strip of the game. */
+const STRIP = 640;
 
 /** What a row of the wall looks for. */
 const ROW_HEIGHT = 230;
@@ -94,10 +99,12 @@ export function firstOf(
     .map((month) => {
       const room = limit - month.first;
       const pictures = month.pictures.slice(0, room);
+      const strips = month.strips.slice(0, room - pictures.length);
       return {
         ...month,
         pictures,
-        screens: month.screens.slice(0, room - pictures.length),
+        strips,
+        screens: month.screens.slice(0, room - pictures.length - strips.length),
       };
     });
 }
@@ -106,7 +113,9 @@ function monthOf(id: string, all: WallPicture[], first: number): WallMonth {
   const byDate = [...all].sort((a, b) =>
     (a.image.date ?? '').localeCompare(b.image.date ?? ''),
   );
-  const onWall = byDate.filter(({ isFromScreen }) => !isFromScreen);
+  const ofSize = (wanted: PictureSize) =>
+    byDate.filter(({ size }) => size === wanted);
+  const onWall = ofSize('large');
   const wallRatio = sumOfRatios(onWall);
   const isShort = wallRatio <= ONE_ROW;
   const pictures = (isShort ? [onWall] : fullRows(onWall)).flatMap((row) => {
@@ -117,7 +126,7 @@ function monthOf(id: string, all: WallPicture[], first: number): WallMonth {
       mates: row.length - 1,
     }));
   });
-  const screens = byDate.filter(({ isFromScreen }) => isFromScreen);
+  const screens = ofSize('small');
   const isUndated = id === UNDATED;
   return {
     id,
@@ -125,6 +134,7 @@ function monthOf(id: string, all: WallPicture[], first: number): WallMonth {
       ? 'Date inconnue'
       : capitalized(formatDate(`${id}-01`, 'month')),
     pictures,
+    strips: ofSize('medium'),
     screens,
     first,
     count: all.length,
@@ -154,10 +164,12 @@ function withNeighbours(months: readonly WallMonth[]): WallMonth[] {
 }
 
 /** The one that gallery-month.component.scss gives to a short month. */
-function wantedWidth({ wallRatio, shelfRatio, pictures }: WallMonth): number {
+function wantedWidth(month: WallMonth): number {
+  const { wallRatio, shelfRatio, pictures, strips } = month;
   return Math.max(
     wallRatio * 165 + (pictures.length - 1) * GAP,
     Math.min(shelfRatio * 92 + 40, 416),
+    strips.length > 0 ? STRIP : 0,
     240,
   );
 }

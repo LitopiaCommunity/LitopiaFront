@@ -17,7 +17,9 @@ ul {
   list-style: none;
 }
 
-ul + app-screen-shelf {
+ul + app-strip-list,
+ul + app-screen-shelf,
+app-strip-list + app-screen-shelf {
   margin-top: 1rem;
 }
 

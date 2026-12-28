@@ -15,6 +15,7 @@ import {
   ScreenShelfComponent,
   ShelfClick,
 } from '../../../archive/components/screen-shelf/screen-shelf.component';
+import { StripListComponent } from '../../../archive/components/strip-list/strip-list.component';
 import { fichePath } from '../../../archive/fiche-path';
 import { counted, typeset } from '../../../archive/french-text';
 import { RevealDirective } from '../../../motion/reveal.directive';
@@ -22,7 +23,7 @@ import { WallMonth } from '../months';
 
 /**
  * A month of a season: its name, that holds under the one of the season as long as its pictures pass, then
- * the wall, and the pictures of a screen on their shelf.
+ * the wall, the strips of the game, and the pictures of a screen on their shelf.
  */
 @Component({
   selector: 'app-gallery-month',
@@ -31,11 +32,13 @@ import { WallMonth } from '../months';
     RevealDirective,
     RouterLink,
     ScreenShelfComponent,
+    StripListComponent,
   ],
   templateUrl: './gallery-month.component.html',
   styleUrl: './gallery-month.component.scss',
   host: {
     '[class.short]': 'month().isShort',
+    '[class.with-strips]': 'month().strips.length > 0',
     '[class.framed]': 'isFramed()',
     '[style.--wall]': 'month().wallRatio',
     '[style.--shelf]': 'month().shelfRatio',

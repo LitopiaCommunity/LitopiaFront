@@ -72,6 +72,26 @@ describe('wallMonths', () => {
     expect(month.count).toBe(2);
   });
 
+  it('met les bandes du jeu entre le mur et les images d’écran', () => {
+    const strip = { ...model, tags: ['gameplay' as const], ratio: 12 };
+    const [chat] = wallPictures([strip], new Map(), null);
+    const [small] = monthsOf(['2020-07-01'], ['discord'])[0].screens;
+    const [large] = monthsOf(['2020-07-02'])[0].pictures;
+    const date = '2020-07-03';
+    const all = [chat, small, large].map((one) => ({
+      ...one,
+      image: { ...one.image, date },
+    }));
+    const [month] = wallMonths(all);
+    expect(month.strips.map(({ ratio }) => ratio)).toEqual([12]);
+    // Out of the wall, that keeps its measures
+    expect(month.pictures.map(({ share }) => share)).toEqual([1]);
+    const shown = firstOf([month], 2)[0];
+    expect(
+      [shown.pictures, shown.strips, shown.screens].map((part) => part.length),
+    ).toEqual([1, 1, 0]);
+  });
+
   it('remplit toutes les rangées, sans image seule à la fin', () => {
     for (let count = 3; count <= 40; count++) {
       const [{ pictures }] = monthsOf(days('2020-07', count));

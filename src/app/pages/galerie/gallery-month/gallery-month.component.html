@@ -51,9 +51,20 @@
     }
   </ul>
 }
+@if (month().strips.length > 0) {
+  <app-strip-list
+    [strips]="month().strips"
+    (opened)="open($event.event, month().pictures.length + $event.index)"
+  />
+}
 @if (month().screens.length > 0) {
   <app-screen-shelf
     [pictures]="month().screens"
-    (opened)="open($event.event, month().pictures.length + $event.index)"
+    (opened)="
+      open(
+        $event.event,
+        month().pictures.length + month().strips.length + $event.index
+      )
+    "
   />
 }

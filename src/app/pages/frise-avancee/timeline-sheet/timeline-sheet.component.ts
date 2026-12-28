@@ -29,7 +29,7 @@ import { ficheDate } from '../../../archive/dates';
 import { fichePath } from '../../../archive/fiche-path';
 import { counted, typeset } from '../../../archive/french-text';
 import { RecentViews } from '../../../archive/recent-views.service';
-import { isFromScreen } from '../../../archive/screen-pictures';
+import { sizeOf } from '../../../archive/screen-pictures';
 import { SEASON_COLORS } from '../../../archive/season-colors';
 import { SeasonPages } from '../../../archive/season-pages.service';
 import { SeasonMapComponent } from '../../saison/season-map/season-map.component';
@@ -186,18 +186,21 @@ export class TimelineSheetComponent {
   protected readonly summary = computed(
     () => this.details()?.summary ?? this.head().summary,
   );
-  /** The large picture at the top. One of a screen stays small, among those of the gallery. */
+  /** The large picture at the top. A strip or one of a screen stays in the gallery. */
   protected readonly opening = computed(() => {
     const media = this.details()?.media ?? [];
     const known = this.head().thumb;
     if (known) {
-      return media.some((item) => item.thumb === known && isFromScreen(item))
+      return media.some(
+        (item) => item.thumb === known && sizeOf(item) !== 'large',
+      )
         ? null
         : known;
     }
     // A photo of real life stays in the gallery
     const best = media.find(
-      (item) => item.kind === 'image' && !item.sensitive && !isFromScreen(item),
+      (item) =>
+        item.kind === 'image' && !item.sensitive && sizeOf(item) === 'large',
     );
     return best?.thumb ?? null;
   });

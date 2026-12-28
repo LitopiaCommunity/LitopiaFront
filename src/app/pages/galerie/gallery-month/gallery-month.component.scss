@@ -5,12 +5,14 @@
   // The height of a row
   --row: 165px;
   --gap: 0.75rem;
+  --strip: 0rem;
   // For the keyboard: what takes the focus does not stop under the two names
   --names: calc(var(--head) + 44px);
   // The width that its only row would like
   --width: max(
     calc(var(--wall) * var(--row) + var(--gaps) * var(--gap)),
     min(calc(var(--shelf) * 92px + 2.5rem), 26rem),
+    var(--strip),
     15rem
   );
 
@@ -19,6 +21,11 @@
   position: relative;
   box-sizing: border-box;
   min-width: 0;
+}
+
+// The widest strip of the game
+:host(.with-strips) {
+  --strip: 40rem;
 }
 
 // Side by side with the next one, when there is room for both
@@ -82,7 +89,9 @@ h3 {
   text-overflow: ellipsis;
 }
 
-ul + app-screen-shelf {
+ul + app-strip-list,
+ul + app-screen-shelf,
+app-strip-list + app-screen-shelf {
   margin-top: var(--gap);
 }
 
