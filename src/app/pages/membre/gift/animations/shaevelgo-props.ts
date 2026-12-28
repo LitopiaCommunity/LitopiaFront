@@ -60,21 +60,25 @@ const GRASS_SLAB = slab(COLORS.grass, COLORS.earth);
 const NETHER_SLAB = slab(BEDROCK, NETHERRACK);
 const SAND_SLAB = slab(SAND, SANDSTONE);
 
-/** All the way: the meadow of the spawn, the roof of the Nether, then nine slabs of desert, where he stops. */
-export const ROAD: readonly PropModel[] = [
-  ...Array.from({ length: 13 }, (_, rank) => [
-    ...GRASS_SLAB,
-    ...(rank === 8 || rank === 11 ? TREE : rank % 3 === 1 ? FLOWER : []),
-  ]),
-  ...Array.from({ length: 10 }, (_, rank) => [
-    ...NETHER_SLAB,
-    ...(rank % 3 === 1 ? MUSHROOM : []),
-  ]),
-  ...Array.from({ length: 9 }, (_, rank) => [
-    ...SAND_SLAB,
-    ...(rank === 0 ? CACTUS_PLANT : []),
-  ]),
-];
+type GrowsAt = (rank: number) => PropModel;
+
+const land =
+  (ground: PropModel, growsAt: GrowsAt) =>
+  (rank: number | null): PropModel => [
+    ...ground,
+    ...(rank === null ? [] : growsAt(rank)),
+  ];
+
+/** The three lands of the road; the ranks go from the last slab, where he stops, to the first one. */
+export const MEADOW = land(GRASS_SLAB, (rank) =>
+  rank % 3 === 2 ? TREE : rank % 3 === 0 ? FLOWER : [],
+);
+export const NETHER_ROOF = land(NETHER_SLAB, (rank) =>
+  rank % 2 === 0 ? MUSHROOM : [],
+);
+export const DESERT = land(SAND_SLAB, (rank) =>
+  rank === 8 ? CACTUS_PLANT : [],
+);
 
 // --- The counter of blocks, above him
 
@@ -254,6 +258,18 @@ function pebbles(...colors: number[]): ParticleKind {
 export const EARTH_SPRAY = pebbles(0x8a5f3c, 0x74b552);
 export const NETHER_SPRAY = pebbles(0x8b8b93, 0xa83a34);
 export const SAND_SPRAY = pebbles(SAND, 0xf5ebc8);
+
+/** What comes out of a portal with him. */
+export const PORTAL_SPARKS: ParticleKind = {
+  shapes: ['swirl', 'spark', 'pebble'],
+  colors: [0xb24bff, 0x8a2be8, 0xe3a6ff],
+  size: [3.5, 6],
+  life: [0.3, 0.5],
+  speed: [34, 66],
+  spread: 1.6,
+  gravity: -10,
+  wander: 2,
+};
 
 /** The two flames of his skin. */
 export const BOTH_FLAMES: ParticleKind = {

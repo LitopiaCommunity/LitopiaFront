@@ -1,14 +1,20 @@
 import { progress } from '../../../../characters/animation/keyframes';
 import { clamp } from '../../../../characters/animation/pose';
+import type { PropModel } from '../../../../characters/animation/prop-model';
 import type { PropTrack } from '../../../../characters/animation/story';
-import { sizeBetween } from '../../../../characters/animation/toolbox/timing';
+import {
+  arc,
+  sizeBetween,
+} from '../../../../characters/animation/toolbox/timing';
 import {
   CHUNK,
   COUNTER_CASE,
   DIGIT,
   MAP,
   MARKER,
-  ROAD,
+  DESERT,
+  MEADOW,
+  NETHER_ROOF,
   SLAB,
   STROKES,
 } from './shaevelgo-props';
@@ -23,7 +29,18 @@ export const MILLION = 2.24;
 /** The height of the ground. */
 export const GROUND = SLAB.height;
 
+/** Where he stops: from the feet of the character at rest. */
+export const STOP_X = -15.9;
+
+/** He goes through a first portal to the roof of the Nether, and through a second one to the desert. */
+export const INTO_NETHER = 0.54;
+export const OUT_OF_NETHER = 1.04;
+export const CROSSINGS = [INTO_NETHER, OUT_OF_NETHER] as const;
+
 const SPEED = 130;
+/** The veil of a portal holds him back for a moment, so that the visitor sees him go through. */
+const HOLD_TIME = 0.26;
+const HELD_BACK = 16;
 
 /** How much of the road has gone by: it is the road that moves, he stays in front of the visitor. */
 function roadGoneBy(seconds: number): number {
@@ -31,18 +48,32 @@ function roadGoneBy(seconds: number): number {
   const started = clamp(seconds - START, 0, starting);
   const running = clamp(seconds - FULL_SPEED, 0, BRAKE - FULL_SPEED);
   const braking = clamp(seconds - BRAKE, 0, STOPPED - BRAKE);
+  const heldBack = CROSSINGS.reduce(
+    (sum, at) =>
+      sum + progress(seconds, at - HOLD_TIME / 2, at + HOLD_TIME / 2),
+    0,
+  );
   return (
     SPEED *
-    (started ** 2 / (2 * starting) +
-      running +
-      braking -
-      braking ** 2 / (2 * (STOPPED - BRAKE)))
+      (started ** 2 / (2 * starting) +
+        running +
+        braking -
+        braking ** 2 / (2 * (STOPPED - BRAKE))) -
+    HELD_BACK * heldBack
   );
 }
 
 /** How far to the right of its last place what stands on the road still is. */
 export function roadLeft(seconds: number): number {
   return roadGoneBy(STOPPED) - roadGoneBy(seconds);
+}
+
+/** As soon as he brakes, the road carries him away, up to where he stops. */
+export const RUN_X = STOP_X + roadLeft(BRAKE);
+
+/** What stands on the road where he is at that moment. */
+export function passingAt(at: number, seconds: number): number {
+  return RUN_X + roadLeft(seconds) - roadLeft(at);
 }
 
 const FIRST_SLAB = -24;
@@ -57,39 +88,73 @@ export function onRoad(x: number): number {
   );
 }
 
+/** On each side of a portal: nothing else grows there. */
+const CLEARING = 14;
+/** From the portal, the new land spreads under him faster than the eye. */
+const SPREADING = 700;
+
+const LANDS: readonly {
+  /** Null: nothing grows on it. */
+  slabAt: (rank: number | null) => PropModel;
+  from: number;
+  to: number;
+}[] = [
+  { slabAt: MEADOW, from: -1, to: INTO_NETHER },
+  { slabAt: NETHER_ROOF, from: INTO_NETHER, to: OUT_OF_NETHER },
+  { slabAt: DESERT, from: OUT_OF_NETHER, to: Infinity },
+];
+
+/**
+ * One slab after the other; `rank` 0 is the last one, on the right. Nothing of the next land can be seen before he
+ * is through the portal: then all of the ground changes at once.
+ */
 export function road(): PropTrack[] {
-  return ROAD.map((model, rank) => {
-    const last = LAST_SLAB - (ROAD.length - 1 - rank) * SLAB.width;
-    return {
-      model,
+  const count =
+    Math.ceil((LAST_SLAB - FIRST_SLAB + roadLeft(START)) / SLAB.width) + 1;
+  return Array.from({ length: count }, (_, rank) => {
+    const last = LAST_SLAB - rank * SLAB.width;
+    const isBare = CROSSINGS.some(
+      (at) => Math.abs(last + roadLeft(at) - RUN_X) < CLEARING,
+    );
+    return LANDS.map(({ slabAt, from, to }): PropTrack => ({
+      model: slabAt(isBare ? null : rank),
       placeAt: (seconds) => {
         const x = last + roadLeft(seconds);
+        const reached = seconds - Math.abs(x - RUN_X) / SPREADING;
         const size = onRoad(x) * progress(seconds, -0.08, 0.12, 'snap');
-        return size > 0 ? { x, y: 0, z: 0, size } : null;
+        return size > 0 && reached >= from && reached < to
+          ? { x, y: arc(reached, from, from + 0.12) * 1.2, z: 0, size }
+          : null;
       },
-    };
-  });
+    }));
+  }).flat();
 }
 
 /** Behind his feet: where all of the scene goes away to. */
 const VANISHING_Z = -8;
 
 /** At the end, what is left of the scene shrinks as one piece instead of falling apart. */
+export function scenePlace<
+  Place extends { x: number; y: number; z: number; size?: number },
+>(place: Place, seconds: number, gone: number): Place | null {
+  const left = 1 - progress(seconds, gone - 0.24, gone);
+  return left > 0
+    ? {
+        ...place,
+        x: place.x * left,
+        y: place.y * left,
+        z: VANISHING_Z + (place.z - VANISHING_Z) * left,
+        size: (place.size ?? 1) * left,
+      }
+    : null;
+}
+
 export function asOnePiece(tracks: PropTrack[], gone: number): PropTrack[] {
   return tracks.map(({ model, placeAt }) => ({
     model,
     placeAt: (seconds) => {
       const place = placeAt(seconds);
-      const left = 1 - progress(seconds, gone - 0.24, gone);
-      return place && left > 0
-        ? {
-            ...place,
-            x: place.x * left,
-            y: place.y * left,
-            z: VANISHING_Z + (place.z - VANISHING_Z) * left,
-            size: (place.size ?? 1) * left,
-          }
-        : null;
+      return place && scenePlace(place, seconds, gone);
     },
   }));
 }
