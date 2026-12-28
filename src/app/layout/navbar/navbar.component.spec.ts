@@ -94,7 +94,8 @@ describe('NavbarComponent', () => {
       return found.getAttribute('aria-label') ?? found.textContent?.trim();
     };
     expect(name('app-surprise-button button')).toBe('Surprends-moi');
-    expect(name('.support')).toBe('Soutenir Litopia sur PayPal');
+    // « Soutenir Litopia » is only in the menu « Plus »
+    expect(element.querySelector('.support')).toBeNull();
     expect(name('.more')).toBe('Plus');
     expect(element.querySelector('mat-icon')).toBeNull();
   });

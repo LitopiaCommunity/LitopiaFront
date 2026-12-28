@@ -36,15 +36,6 @@
       <app-surprise-button class="in-header" />
     }
 
-    <a
-      class="tool support"
-      href="https://www.paypal.me/litopia"
-      matTooltip="Soutenir Litopia"
-      aria-label="Soutenir Litopia sur PayPal"
-    >
-      <app-pixel-icon name="heart" />
-    </a>
-
     <!-- Its room is kept until the site knows who is there -->
     <div class="account" [class.unknown]="!isStatusKnown()">
       @if (currentUser().logged) {

@@ -169,16 +169,6 @@ app-surprise-button {
   }
 }
 
-.support:hover app-pixel-icon {
-  animation: beat 600ms steps(2, jump-none) infinite;
-}
-
-@keyframes beat {
-  50% {
-    transform: scale(1.125);
-  }
-}
-
 .search {
   display: flex;
   align-items: center;
@@ -303,11 +293,6 @@ a.avatar:hover app-player-head {
 }
 
 @media screen and (max-width: 1000px) {
-  // The menu « Plus » has it too
-  .support {
-    display: none;
-  }
-
   .login {
     width: 44px;
     padding: 0;
