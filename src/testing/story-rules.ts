@@ -2,6 +2,7 @@ import { Euler, Vector3 } from 'three';
 import { poseAt } from '../app/characters/animation/keyframes';
 import { cast, seededRandom } from '../app/characters/animation/particles';
 import { AT_REST, Pose } from '../app/characters/animation/pose';
+import { StoryClock } from '../app/characters/animation/story-clock';
 import type {
   CharacterStory,
   PropPlace,
@@ -13,10 +14,27 @@ const ROOM_ABOVE = 19;
 /** What the banner of a player always has on his right (member-banner.component.scss). */
 const ROOM_ON_THE_RIGHT = 45;
 
+/** The eye first finds a text, then reads it: 20 signs per second, without hurrying. */
+const FINDING = 0.4;
+const SIGNS_PER_SECOND = 20;
+/** 5 images at 60 Hz: what is not longer is not seen. */
+const SHORTEST = 5 / 60;
+/** Less than that, a pose goes by instead of being held. */
+const SHORTEST_KEY_POSE = 0.25;
+/** The visitor points at him: something must happen before he wonders. */
+const LATEST_ANSWER = 0.3;
+
+const readingTime = (text: string) => FINDING + text.length / SIGNS_PER_SECOND;
+
+const clockOf = ({ animation: { seconds, timing } }: CharacterStory) =>
+  new StoryClock(seconds, timing);
+
 const numbersOf = (pose: Pose) => Object.values(pose).flat() as number[];
 
 /** What every animation must respect, whoever plays it. */
-export function itFollowsTheRules({ animation, aura }: CharacterStory) {
+export function itFollowsTheRules(story: CharacterStory) {
+  const { animation, aura } = story;
+  const clock = clockOf(story);
   const {
     caption,
     frames,
@@ -41,10 +59,26 @@ export function itFollowsTheRules({ animation, aura }: CharacterStory) {
     expect(frames[frames.length - 1].at).toBeLessThanOrEqual(seconds);
   });
 
-  it('est vive, sans traîner', () => {
-    expect(frames[1].at).toBeLessThanOrEqual(0.3);
-    expect(seconds).toBeGreaterThan(2.5);
-    expect(seconds).toBeLessThan(4.6);
+  it('répond tout de suite au visiteur', () => {
+    expect(clock.screenAt(frames[1].at)).toBeLessThanOrEqual(LATEST_ANSWER);
+  });
+
+  it('laisse le temps de lire son étiquette', () => {
+    expect(clock.seconds).toBeGreaterThanOrEqual(readingTime(caption));
+  });
+
+  it('a des temps forts qui se suivent, et que l’œil peut voir', () => {
+    const { beats = [], tempo = 1 } = animation.timing ?? {};
+    expect(tempo).toBeGreaterThan(0);
+    expect(new Set(beats.map(({ name }) => name)).size).toBe(beats.length);
+    for (const { from, until, start, holdsFrom } of clock.beats) {
+      expect(until).toBeGreaterThan(from);
+      expect(until).toBeLessThanOrEqual(seconds);
+      expect(holdsFrom - start).toBeGreaterThan(SHORTEST);
+    }
+    for (const { hold } of beats.filter((beat) => beat.hold !== undefined)) {
+      expect(hold! * tempo).toBeGreaterThan(SHORTEST);
+    }
   });
 
   it('reste au-dessus du socle et dans le cadre', () => {
@@ -92,6 +126,33 @@ export function itFollowsTheRules({ animation, aura }: CharacterStory) {
     for (const drawing of drawings) {
       expect(drawing.join('\n')).toMatch(/^([.1-4]{8}\n){7}[.1-4]{8}$/);
     }
+  });
+}
+
+/** Something is written in the scene between two seconds of the drawing: on the screen, one has the time to read it. */
+export function itLeavesTimeToRead(
+  story: CharacterStory,
+  { text, from, until }: { text: string; from: number; until: number },
+) {
+  it(`laisse le temps de lire « ${text} »`, () => {
+    const clock = clockOf(story);
+    expect(clock.screenAt(until) - clock.screenAt(from)).toBeGreaterThanOrEqual(
+      readingTime(text),
+    );
+  });
+}
+
+/** The poses that make the story: each one is the end of a beat, and stays there. */
+export function itHoldsItsKeyPoses(
+  story: CharacterStory,
+  names: readonly string[],
+) {
+  it.each(names)('tient la pose : %s', (name) => {
+    const beat = clockOf(story).beats.find((one) => one.name === name);
+    expect(beat).toBeDefined();
+    expect(beat!.end - beat!.holdsFrom).toBeGreaterThanOrEqual(
+      SHORTEST_KEY_POSE,
+    );
   });
 }
 
