@@ -15,7 +15,8 @@ const PUPIL = 0x1a1410;
 const PARCHMENT = 0xecdcae;
 const SAND = 0xe6cf8a;
 const FLAG_RED = 0xe5352b;
-const VISITOR_GREY = 0xe4e7ea;
+const VISITOR_SKIN = 0xf1d9bd;
+const VISITOR_TOP = 0xff8a14;
 
 /** From the fist to the middle of the glass. */
 const LENS = 8.5;
@@ -134,20 +135,26 @@ export const FLAG_ON_MAP: PropModel = [
   ...moved(ball(3, COLORS.gold), [0, 13.4, 0]),
 ];
 
+/** A frog's: round at the tip. It goes on from the arm, along -y, so that one sees where he points. */
+export const FOREFINGER: PropModel = [
+  { at: [0, -5.6, 0], size: [1.7, 4.6, 1.7], colors: [FROG_GREEN] },
+  { at: [0, -7.4, 0], size: [2.7, 2.3, 2.7], colors: [0x7ccb47] },
+];
+
 /** The visitor, on the map: nobody's face. */
 export const LITTLE_VISITOR: PropModel = [
   ...SIDES.map((side): PropBox => ({
     at: [side * 0.85, 0, 0],
     size: [1.5, 2.6, 1.6],
-    colors: [0x8a929b],
+    colors: [0x2f3f63],
   })),
-  { at: [0, 2.6, 0], size: [3.4, 3, 1.8], colors: [0xb4bbc3] },
+  { at: [0, 2.6, 0], size: [3.4, 3, 1.8], colors: [VISITOR_TOP] },
   ...SIDES.map((side): PropBox => ({
     at: [side * 2.4, 3.6, 0],
     size: [1.3, 3.4, 1.5],
-    colors: [VISITOR_GREY],
+    colors: [VISITOR_TOP],
   })),
-  { at: [0, 5.6, 0], size: [3.6, 3.4, 3.2], colors: [VISITOR_GREY] },
+  { at: [0, 5.6, 0], size: [3.6, 3.4, 3.2], colors: [VISITOR_SKIN] },
 ];
 
 export const FOOTPRINT: PropModel = [
@@ -177,7 +184,7 @@ export const QUESTIONS: ParticleKind = {
   shapes: [QUESTION_MARK],
   colors: [0xffc21f],
   size: [9, 10],
-  life: [0.55, 0.65],
+  life: [0.38, 0.44],
   speed: [20, 24],
   spread: 0.25,
   gravity: 10,
@@ -197,7 +204,7 @@ export const PARCHMENT_BITS: ParticleKind = {
   shapes: ['pebble', 'shard'],
   colors: [PARCHMENT, 0xfff3d0, 0xcdb77c],
   size: [4, 6.5],
-  life: [0.3, 0.55],
+  life: [0.25, 0.42],
   speed: [40, 72],
   spread: 1.3,
   gravity: 95,
@@ -208,7 +215,7 @@ export const EMBERS: ParticleKind = {
   shapes: ['bulb', 'spark'],
   colors: [0xff7a1f, 0xffb52e, 0xff4b1f],
   size: [4, 6],
-  life: [0.5, 0.8],
+  life: [0.3, 0.5],
   speed: [46, 66],
   spread: 0.5,
   gravity: 90,
