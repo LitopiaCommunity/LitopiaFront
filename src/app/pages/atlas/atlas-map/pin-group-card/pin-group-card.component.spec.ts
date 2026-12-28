@@ -48,9 +48,22 @@ describe('PinGroupCardComponent', () => {
     expect(chosen).toEqual(['f2']);
   });
 
-  it('nomme tout de suite les lieux d’un petit groupe', () => {
-    open(MANY.slice(0, 3));
-    expect(textsOf('.place')).toEqual(['Lieu b1', 'Lieu b2', 'Lieu v']);
+  it('s’ouvre toujours repliée, même pour un petit groupe ou un seul type', () => {
+    for (const places of [MANY.slice(0, 3), MANY.slice(1, 5)]) {
+      open(places);
+      expect(textsOf('.place')).toEqual([]);
+      expect(element.querySelector('[aria-expanded="true"]')).toBeNull();
+    }
+  });
+
+  it('se replie quand un autre groupe prend sa place', () => {
+    open(MANY);
+    element.querySelector<HTMLElement>('.type')!.click();
+    fixture.detectChanges();
+    expect(textsOf('.place')).toHaveLength(4);
+    fixture.componentRef.setInput('places', MANY.slice(0, 3));
+    fixture.detectChanges();
+    expect(textsOf('.place')).toEqual([]);
   });
 
   it('n’offre le zoom que s’il montre mieux', () => {
