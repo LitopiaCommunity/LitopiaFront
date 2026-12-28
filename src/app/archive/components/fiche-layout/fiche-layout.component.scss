@@ -85,6 +85,13 @@ h1 {
 // Pixel letters are wide: a title that is a sentence would take the whole page
 h1.short {
   @include pixel.letters(32px, 40px);
+
+  // Smaller, rather than its last letter alone on a line
+  @media screen and (max-width: 480px) {
+    &.long-word {
+      @include pixel.letters(24px, 32px);
+    }
+  }
 }
 
 .subtitle {

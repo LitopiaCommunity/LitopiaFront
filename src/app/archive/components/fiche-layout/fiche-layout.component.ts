@@ -28,6 +28,8 @@ import { TerrainComponent } from '../terrain/terrain.component';
 
 /** In characters: what holds on two lines in pixel letters, that are wide. Longer, a title is a sentence. */
 const SHORT_TITLE = 44;
+/** In characters too: a longer word does not hold on a line of a phone, « TheRedstoneMaker ». */
+const LONG_WORD = 13;
 
 /**
  * The frame of every page of the archive. It takes, between its tags:
@@ -84,9 +86,16 @@ export class FicheLayoutComponent {
   /** Gives its colour to the page. */
   readonly season = input<PlaceSeason | null>(null);
 
-  protected readonly isShort = computed(
-    () => this.title().length <= SHORT_TITLE,
-  );
+  protected readonly titleSize = computed(() => {
+    const title = this.title();
+    if (title.length > SHORT_TITLE) {
+      return '';
+    }
+    const words = title.split(/[\s-]/);
+    return words.some((word) => word.length > LONG_WORD)
+      ? 'short long-word'
+      : 'short';
+  });
   protected readonly change = inject(FicheChange);
   /** Decided once: the page fades in when it takes the place of another one. */
   protected readonly isArriving = untracked(this.change.isReplacing);
