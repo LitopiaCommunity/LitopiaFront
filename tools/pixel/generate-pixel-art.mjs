@@ -50,15 +50,6 @@ function drawIcons() {
   });
 }
 
-/** Numbers between 0 and 1, the same ones at every run. */
-function chance(seed) {
-  let state = seed;
-  return () => {
-    state = (state * 48271) % 2147483647;
-    return state / 2147483647;
-  };
-}
-
 // The light grass on top of the panels: only its shape, that the colour of the season fills
 const GRASS = [
   "################################",
@@ -87,19 +78,34 @@ async function dots(width, height, colorAt) {
     .toBuffer();
 }
 
-/** A story without a picture has this one: an old engraving, a house under the sun. */
-const ENGRAVING_WIDTH = 72;
-const ENGRAVING_HEIGHT = 56;
+/**
+ * A story without a picture has this one: an old engraving, a house under the sun. Its dots are those of the
+ * book, never stretched: it is wider than all the pages, that show its middle, from the bottom.
+ */
+const ENGRAVING_WIDTH = 280;
+const ENGRAVING_HEIGHT = 72;
 const INKS = ["#f3e3bb", "#e6d09c", "#cfb077", "#a9854f", "#7a5a33", "#4b3520"];
+/** From the left: where the clouds are, and how far each of their rows goes. */
+const CLOUDS = [
+  [-44, 12],
+  [12, 5],
+  [66, 14],
+  [-98, 8],
+];
+const CLOUD_ROWS = [
+  [5, 10],
+  [2, 17],
+  [0, 20],
+];
 
 function drawEngraving() {
-  const random = chance(41);
-  const hill = (x, base, height, length, shift) =>
+  const hill = (x, base, height, length) =>
     Math.round(
       base -
-        height * Math.sin((x + shift) / length) -
-        (height / 3) * Math.sin((x + shift) / (length / 2.7)),
+        height * Math.sin(x / length) -
+        (height / 3) * Math.sin((x * 2.7) / length),
     );
+  const near = (x) => hill(x + 40, 59, 3, 17);
   const house = drawIcon(DRAWINGS.place);
   const flag = drawIcon(DRAWINGS.event);
   const inkOf = (color) => {
@@ -108,46 +114,33 @@ function drawEngraving() {
     return INKS[Math.min(5, Math.max(0, Math.round((1 - light) * 5.6)))];
   };
   // Their feet are in the grass
-  const HOUSE = hill(22, 42, 3, 13, 20) - 12;
-  const FLAG = hill(52, 42, 3, 13, 20) - 14;
-  const stamp = (drawing, x, y, left, top) => drawing(x - left, y - top);
-  return dots(ENGRAVING_WIDTH, ENGRAVING_HEIGHT, (x, y) => {
-    const shade = random();
-    const far = hill(x, 32, 6, 9, 4);
-    const near = hill(x, 42, 3, 13, 20);
-    const object = stamp(house, x, y, 14, HOUSE) ?? stamp(flag, x, y, 45, FLAG);
-    const sun = Math.hypot(x - 50.5, y - 13.5);
-    let ink = 0;
-    if (
-      y < 13 &&
-      y > 7 &&
-      x > 8 &&
-      x < 26 &&
-      Math.abs(y - 10) < 3 - Math.abs(x - 17) / 4
-    ) {
-      ink = 1;
-    }
-    if (sun < 6.5) {
-      ink = 2;
-    } else if (sun < 7.5 || (sun > 10 && sun < 12 && (x + y) % 4 === 0)) {
-      ink = 3;
+  const stamp = (drawing, x, y, left) =>
+    drawing(x - left, y - near(left + 8) + 13);
+  const inkAt = (x, y) => {
+    const far = hill(x + 12, 46, 7, 12);
+    if (y >= near(x)) {
+      const depth = y - near(x);
+      // Tufts, in rows
+      const isTuft = depth % 4 === 3 && (x + depth * 5 + 280) % 9 < 4;
+      return depth === 0 ? 5 : depth === 1 || isTuft ? 4 : 3;
     }
     if (y >= far) {
-      ink = y === far ? 4 : (x + y) % 3 === 0 ? 3 : 2;
+      return y === far ? 4 : (x + y + 280) % 6 < 2 ? 3 : 2;
     }
-    if (y >= near) {
-      ink =
-        y === near
-          ? 5
-          : y === near + 1
-            ? 4
-            : shade < 0.12
-              ? 5
-              : shade < 0.4
-                ? 4
-                : 3;
+    const sun = Math.hypot(x - 28.5, y - 19.5);
+    if (sun < 8.5) {
+      return sun < 7.3 ? 2 : 3;
     }
-    return [...colorOf(object ? inkOf(object) : INKS[ink]), 255];
+    const isCloud = CLOUDS.some(([left, top]) => {
+      const row = CLOUD_ROWS[y - top];
+      return row && x >= left + row[0] && x < left + row[1];
+    });
+    return isCloud ? 1 : 0;
+  };
+  return dots(ENGRAVING_WIDTH, ENGRAVING_HEIGHT, (left, y) => {
+    const x = left - ENGRAVING_WIDTH / 2;
+    const object = stamp(house, x, y, -30) ?? stamp(flag, x, y, 14);
+    return [...colorOf(object ? inkOf(object) : INKS[inkAt(x, y)]), 255];
   });
 }
 

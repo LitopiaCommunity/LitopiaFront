@@ -3,7 +3,7 @@ import { AppTestingModule } from '../../../../testing/app-testing.module';
 import { EventCard } from '../../../apis/archive-api';
 import { Motion } from '../../../motion/motion.service';
 import { AnecdoteCardComponent } from './anecdote-card.component';
-import { leaningStrips, shadowsOf, STRIPS } from './page-turn';
+import { leaningStrips, shadowsOf, slicesAt, STRIPS } from './page-turn';
 
 const WIDTH = 40;
 const PAGE = WIDTH * STRIPS;
@@ -35,6 +35,42 @@ describe('la page qui tourne', () => {
     expect(at(0.5).height).toBeGreaterThan(0.3);
     expect(at(1).left).toBeCloseTo(1);
     expect(at(1).right).toBeCloseTo(0);
+  });
+
+  it('avance de pixel en pixel, sans trou ni bande plus large que son papier', () => {
+    for (const [page, count] of [
+      [123, STRIPS],
+      [102, 9],
+    ]) {
+      for (let time = 0; time <= 1; time += 1 / 18) {
+        const slices = slicesAt(time, page, count);
+        for (const [index, slice] of slices.entries()) {
+          expect(
+            [slice.left, slice.right, slice.rise].every(Number.isInteger),
+          ).toBe(true);
+          const paper =
+            Math.round(((index + 1) * page) / count) -
+            Math.round((index * page) / count);
+          expect(slice.right - slice.left).toBeLessThanOrEqual(paper + 1);
+          const next = slices[index + 1] ?? slice;
+          expect(next.left).toBeLessThanOrEqual(slice.right);
+          expect(next.right).toBeGreaterThanOrEqual(slice.left);
+        }
+      }
+    }
+  });
+
+  it('commence et finit à plat, sans ombre', () => {
+    const start = slicesAt(0, 123);
+    expect(start.at(0)!.left).toBe(0);
+    expect(start.at(-1)!.right).toBe(123);
+    const end = slicesAt(1, 123);
+    expect(end.at(-1)!.left).toBe(-123);
+    expect(end.every(({ isBack }) => isBack)).toBe(true);
+    for (const { rise, shade } of [...start, ...end]) {
+      expect(rise).toBe(0);
+      expect(shade).toBe(0);
+    }
   });
 });
 

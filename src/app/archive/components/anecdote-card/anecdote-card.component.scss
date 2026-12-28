@@ -1,14 +1,23 @@
 @use "src/pixel/pixel" as pixel;
 
-// An open book, drawn dot by dot by tools/pixel/book-drawings.mjs, that also has these numbers of dots. The
-// page that turns copies the whole book: see page-turn.ts
-$book: 2px;
+// An open book, drawn dot by dot by tools/pixel/book-drawings.mjs, that also has these numbers of dots. Its
+// dots are as large as those of the icons around it, and everything here falls on them: the sizes
+// are even numbers of dots, a line of text too, for the middle of the book to be between two of them. The page that turns copies the
+// whole book: see page-turn.ts
+
+/// A length, in dots.
+@function dots($count) {
+  @return calc(#{$count} * var(--dot));
+}
+
 // The leather, then the edges of the sheets
-$leather: 8 * $book;
-$border: 14 * $book;
+$leather: 5;
+$border: 8;
 // The part of the drawing that does not come back along the sides
-$corner: 22;
-$spine: 22 * $book;
+$corner: 12;
+$spine: 14;
+// What hangs of the bookmark
+$hanging: 7;
 
 :host {
   // Brown ink on old paper, in both themes
@@ -16,34 +25,41 @@ $spine: 22 * $book;
   --litopia-text-soft: #5d4522;
   --litopia-gold: #714700;
   --litopia-link-event: #5b3391;
+  // As the icons around: smaller on a phone
+  --dot: 3px;
 
   display: block;
   position: relative;
   max-width: 780px;
+  width: round(down, 100%, #{dots(2)});
   // The bookmark hangs under the book
-  padding-bottom: 20px;
+  padding-bottom: dots($hanging);
   container-type: inline-size;
+
+  @media screen and (max-width: 750px) {
+    --dot: 2px;
+  }
 
   // What the book casts on the page of the site
   &::before {
     content: "";
     position: absolute;
-    inset: 12px 4px 12px;
+    inset: dots(4) dots(1) dots($hanging - 2);
     background: var(--pixel-cast);
   }
 }
 
 section {
-  @include pixel.letters(16px, 20px);
+  @include pixel.letters(16px, 24px);
 
   display: grid;
   grid-template-columns: 1fr 1fr;
   box-sizing: border-box;
   position: relative;
   // The same for all the stories, or the page would move under the finger that turns them
-  min-height: 19.5rem;
-  border: $border solid transparent;
-  border-image: var(--pixel-book) $corner fill / #{$corner * $book} repeat;
+  min-height: 342px;
+  border: dots($border) solid transparent;
+  border-image: var(--pixel-book) $corner fill / #{dots($corner)} repeat;
   image-rendering: pixelated;
   color: var(--litopia-text);
 
@@ -52,25 +68,24 @@ section {
     content: "";
     box-sizing: border-box;
     position: absolute;
-    inset: (-$border) auto (-$border) calc(50% - #{$spine * 0.5});
-    width: $spine;
+    inset: dots(-$border) auto dots(-$border) calc(50% - #{dots($spine * 0.5)});
+    width: dots($spine);
     border: solid transparent;
-    border-width: $border 0;
-    border-image: var(--pixel-spine) 14 0 fill repeat;
+    border-width: dots($border) dots($spine * 0.5);
+    border-image: var(--pixel-spine) $border ($spine * 0.5) repeat;
     image-rendering: pixelated;
     pointer-events: none;
   }
 
-  // The bookmark
+  // The bookmark: at rest, then the ways the wind bends it
   &::after {
     content: "";
     position: absolute;
-    top: calc(100% - 2 * #{$book});
-    left: calc(50% + 24px);
-    width: 10 * $book;
-    height: 27 * $book;
-    background: var(--pixel-ribbon) 0 0 / 100% 100%;
-    transform-origin: top;
+    top: calc(100% - var(--dot));
+    left: calc(50% + #{dots(5)});
+    width: dots(13);
+    height: dots(16);
+    background: var(--pixel-ribbon) 0 0 / 500% 100%;
     image-rendering: pixelated;
     pointer-events: none;
   }
@@ -81,15 +96,16 @@ section {
 
   // It fills the page, whose height the text gives
   contain: size;
-  margin: 0.5rem 1.6rem 0.6rem 0.5rem;
+  margin: dots(4) dots(9) dots(4) dots(4);
   box-shadow:
-    0 0 0 $book #fffaf0,
-    0 0 0 (2 * $book) #a98a55,
-    (2 * $book) (2 * $book) 0 (2 * $book) #e3cf9f;
+    0 0 0 dots(1) #fffaf0,
+    0 0 0 dots(2) #a98a55,
+    dots(1) dots(1) 0 dots(2) #e3cf9f;
 
   // An old engraving, for a story without a picture
   &:empty {
-    background: var(--pixel-engraving) bottom / cover;
+    background: #f3e3bb var(--pixel-engraving) 50% 100% / #{dots(280)}
+      #{dots(72)} no-repeat;
     image-rendering: pixelated;
   }
 }
@@ -103,7 +119,7 @@ app-archive-image {
   flex-direction: column;
   min-width: 0;
   // The button is under it
-  padding: 0.25rem 0.7rem 2.2rem 1.6rem;
+  padding: dots(2) dots(4) 36px dots(9);
 }
 
 p {
@@ -122,13 +138,13 @@ p {
 }
 
 a {
-  margin: 0.4rem 0;
+  margin: dots(2) 0;
   color: var(--litopia-link-event);
   text-decoration: none;
 
   &:hover {
-    text-decoration: underline;
-    text-underline-offset: 0.2em;
+    text-decoration: underline 2px;
+    text-underline-offset: 4px;
   }
 }
 
@@ -136,13 +152,13 @@ a {
 button {
   @include pixel.letters(16px, 36px);
 
-  $fold: 16 * $book;
+  $fold: 10;
 
   position: absolute;
   right: 0;
   bottom: 0;
   min-height: 44px;
-  padding: 0 ($fold + 6px) 0 0;
+  padding: 0 dots($fold + 2) 0 0;
   border: 0;
   background: none;
   color: #8c2130;
@@ -155,16 +171,16 @@ button {
     position: absolute;
     right: 0;
     bottom: 0;
-    width: $fold;
-    height: $fold;
+    width: dots($fold);
+    height: dots($fold);
     background: var(--pixel-fold) 0 0 / 300% 100%;
     image-rendering: pixelated;
   }
 
   &:hover,
   .held & {
-    text-decoration: underline;
-    text-underline-offset: 0.25em;
+    text-decoration: underline 2px;
+    text-underline-offset: 4px;
   }
 
   .held &::after,
@@ -191,12 +207,12 @@ button {
 }
 
 // ---------- the page that turns ----------
+// It moves from dot to dot: page-turn.ts
 .stage {
   position: absolute;
   // Without the room of the bookmark
-  inset: 0 0 20px;
+  inset: 0 0 dots($hanging);
   z-index: 2;
-  perspective: 1500px;
   pointer-events: none;
 }
 
@@ -209,68 +225,48 @@ button {
 
 .ground {
   position: absolute;
-  top: $leather;
-  bottom: $border - 2 * $book;
+  top: dots($leather);
+  bottom: dots($border - 1);
   overflow: hidden;
 
   &.left {
-    left: $border - 2 * $book;
+    left: dots($border - 1);
     right: 50%;
   }
 
   &.right {
     left: 50%;
-    right: $border - 2 * $book;
+    right: dots($border - 1);
   }
 }
 
-// In steps, like everything here
+// Its edge is in steps, like everything here
 .shadow {
   $ink: #33230f;
 
   position: absolute;
   inset: 0;
   background: linear-gradient(
-    to right,
-    rgba($ink, 0.42) 70%,
-    rgba($ink, 0.3) 70% 80%,
-    rgba($ink, 0.2) 80% 90%,
-    rgba($ink, 0.1) 90%
+    var(--to, to left),
+    rgba($ink, 0.1) dots(3),
+    rgba($ink, 0.2) dots(3) dots(6),
+    rgba($ink, 0.32) dots(6)
   );
-  transform-origin: left;
 
   .left > & {
-    background: linear-gradient(
-      to left,
-      rgba($ink, 0.42) 70%,
-      rgba($ink, 0.3) 70% 80%,
-      rgba($ink, 0.2) 80% 90%,
-      rgba($ink, 0.1) 90%
-    );
-    transform-origin: right;
+    --to: to right;
   }
-}
-
-.strip {
-  position: absolute;
-  transform-origin: left;
-  transform-style: preserve-3d;
-  will-change: transform;
 }
 
 .face {
   position: absolute;
-  inset: 0;
   overflow: hidden;
-  backface-visibility: hidden;
+  visibility: hidden;
+  will-change: transform;
 
   // The bookmark stays with the book
   section::after {
     display: none;
-  }
-
-  &.back {
-    transform: rotateY(180deg);
   }
 }
 
@@ -284,22 +280,24 @@ button {
 // One page, bound on its left, where two would be too narrow
 @container (max-width: 600px) {
   section {
-    grid-template: 9rem 1fr / 1fr;
-    min-height: 30.5rem;
+    grid-template: 144px 1fr / 1fr;
+    min-height: 516px;
 
     // The binding is over the edge of the cover: only its right half shows
     &::before {
-      left: calc(#{$leather - $border} - #{$spine * 0.5});
-      clip-path: inset(0 0 0 50%);
+      left: dots($leather - $border);
+      width: dots($spine * 0.5);
+      border-left-width: 0;
+      border-image-slice: $border ($spine * 0.5) $border 0;
     }
   }
 
   .picture {
-    margin: 0.4rem 0.4rem 0.75rem 0.75rem;
+    margin: dots(4) dots(4) dots(4) dots(6);
   }
 
   .text {
-    padding: 0 0.4rem 2.2rem 0.6rem;
+    padding: dots(2) dots(3) 36px dots(5);
   }
 
   .stage {
@@ -312,7 +310,7 @@ button {
     }
 
     &.right {
-      left: $leather;
+      left: dots($leather);
     }
   }
 }
@@ -320,7 +318,7 @@ button {
 // The smallest phones: the words of the button take two lines
 @container (max-width: 290px) {
   .text {
-    padding-bottom: 3.25rem;
+    padding-bottom: 48px;
   }
 
   button {
