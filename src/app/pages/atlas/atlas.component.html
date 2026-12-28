@@ -143,7 +143,11 @@
             <a [routerLink]="path">{{ fiche.seasonTitle }}</a>
           </li>
         }
-        <li><a [routerLink]="circlesPath">Tous les lieux en cercles</a></li>
+        <li>
+          <a [routerLink]="circlesPath" [queryParams]="{ dans: fiche.world.id }"
+            >Voir ses lieux en cercles</a
+          >
+        </li>
         <li><a routerLink="/archives">Télécharger les mondes</a></li>
       </ul>
     </app-fiche-section>

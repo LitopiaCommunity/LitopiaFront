@@ -38,7 +38,9 @@
   }
   <div class="links">
     @for (link of shown.links; track link.path) {
-      <a [routerLink]="link.path">{{ link.label }}</a>
+      <a [routerLink]="link.path" [queryParams]="link.query">{{
+        link.label
+      }}</a>
     }
   </div>
 </div>

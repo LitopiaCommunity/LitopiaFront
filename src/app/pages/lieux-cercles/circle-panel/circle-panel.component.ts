@@ -9,7 +9,7 @@ import {
   PLATFORM_ID,
 } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
-import { RouterLink } from '@angular/router';
+import { Params, RouterLink } from '@angular/router';
 import { catchError, map, Observable, of, switchMap } from 'rxjs';
 import {
   ArchivePubliqueService,
@@ -25,7 +25,7 @@ import {
 } from '../../../archive/components/badge/badge.component';
 import { FicheLinkComponent } from '../../../archive/components/fiche-link/fiche-link.component';
 import { seasonYears } from '../../../archive/dates';
-import { fichePath, worldPath } from '../../../archive/fiche-path';
+import { atlasPath, fichePath, worldPath } from '../../../archive/fiche-path';
 import {
   capitalized,
   counted,
@@ -164,13 +164,19 @@ function detailsIn(
   };
 }
 
+interface PanelLink {
+  label: string;
+  path: string;
+  query?: Params;
+}
+
 interface PanelTexts {
   kicker: string;
   tone: BadgeTone;
   title: string;
   /** « Saison 4 · 39 lieux à l’intérieur » */
   detail: string;
-  links: { label: string; path: string }[];
+  links: PanelLink[];
 }
 
 function textsOf(circle: Circle): PanelTexts {
@@ -186,11 +192,14 @@ function textsOf(circle: Circle): PanelTexts {
           `${counted(placeCount, 'lieu', 'lieux')} à l’intérieur`,
         !!place?.eventCount && counted(place.eventCount, 'événement'),
       ),
-      links: [{ label: 'Ouvrir sa fiche', path: fichePath('place', id) }],
+      links: [
+        { label: 'Ouvrir sa fiche', path: fichePath('place', id) },
+        ...atlasLinks(circle),
+      ],
     };
   }
   const listed = {
-    label: 'Voir ses lieux en liste',
+    label: 'Voir en liste',
     path: worldPath(world?.id ?? id),
   };
   if (kind === 'shelf' || !world) {
@@ -220,8 +229,25 @@ function textsOf(circle: Circle): PanelTexts {
       ...(isSeason
         ? [{ label: 'Lire la saison', path: fichePath('season', id) }]
         : []),
+      ...atlasLinks(circle),
     ],
   };
+}
+
+/** None for a world whose map is lost, nor for a place that nobody can find on it any more. */
+function atlasLinks({ id, world, place }: Circle): PanelLink[] {
+  const isThere = place
+    ? place.hasCoord && !world?.map?.terrainOnly
+    : world?.id === id;
+  return world?.map && isThere
+    ? [
+        {
+          label: 'Voir dans l’Atlas',
+          path: atlasPath(world.id),
+          ...(place && { query: { lieu: id } }),
+        },
+      ]
+    : [];
 }
 
 function joined(...parts: (string | false | null | undefined)[]): string {

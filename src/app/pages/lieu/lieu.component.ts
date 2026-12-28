@@ -40,7 +40,7 @@ import { PlayerListComponent } from '../../archive/components/player-list/player
 import { RichTextComponent } from '../../archive/components/rich-text/rich-text.component';
 import { placeSentence } from '../../archive/fact-sentence';
 import { galleryOf } from '../../archive/gallery-order';
-import { fichePath, worldPath } from '../../archive/fiche-path';
+import { fichePath, LIST_PATHS, worldPath } from '../../archive/fiche-path';
 import { placeSeo } from '../../archive/fiche-seo';
 import { counted, formatNumber } from '../../archive/french-text';
 import {
@@ -200,6 +200,7 @@ export class LieuComponent {
   protected readonly formatNumber = formatNumber;
   protected readonly fichePath = fichePath;
   protected readonly worldPath = worldPath;
+  protected readonly circlesPath = LIST_PATHS.circles;
 
   /** A place on its own needs no tree: nothing more is asked for it. */
   private withTree(view: PlacePage): Observable<PlaceWithTree> {

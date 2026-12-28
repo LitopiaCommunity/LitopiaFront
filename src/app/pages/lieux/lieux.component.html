@@ -6,9 +6,10 @@
     [trail]="trail"
     [lead]="description"
   >
-    <a ficheIntro class="circles" [routerLink]="circlesPath">
-      Voir les lieux en cercles
-    </a>
+    <div ficheIntro class="ways">
+      <a [routerLink]="atlasPath">Ouvrir l’Atlas en 3D</a>
+      <a [routerLink]="circlesPath">Voir les lieux en cercles</a>
+    </div>
 
     @for (part of view.parts; track part.title) {
       <section>

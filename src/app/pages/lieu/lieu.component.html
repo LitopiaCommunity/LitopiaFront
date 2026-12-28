@@ -61,7 +61,7 @@
     }
     <app-infobox ficheInfobox [facts]="fiche.facts">
       @if (fiche.mapUrl; as url) {
-        <a class="on-a-map" [href]="url">Voir sur la carte 3D</a>
+        <a class="on-a-map" [href]="url">Voir sur la carte en direct</a>
       }
       @if (fiche.atlas; as atlas) {
         <a
@@ -72,6 +72,13 @@
           Voir dans l’Atlas
         </a>
       }
+      <a
+        class="on-a-map"
+        [routerLink]="circlesPath"
+        [queryParams]="{ dans: fiche.place.id }"
+      >
+        Voir dans les cercles
+      </a>
     </app-infobox>
 
     @if (fiche.childRefs.length > 0) {

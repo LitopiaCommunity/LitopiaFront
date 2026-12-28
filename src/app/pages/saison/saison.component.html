@@ -141,12 +141,23 @@
             </li>
           }
         </ul>
-        @if (fiche.placeCount > fiche.placeRefs.length) {
-          <a class="all-places" [routerLink]="worldPath(fiche.season.id)">
-            Voir les {{ fiche.placeCount }} lieux
-            {{ ofWorld(fiche.season.id, fiche.season.shortName) }}
+        <div class="all-places">
+          @if (fiche.placeCount > fiche.placeRefs.length) {
+            <a [routerLink]="worldPath(fiche.season.id)">
+              Voir les {{ fiche.placeCount }} lieux
+              {{ ofWorld(fiche.season.id, fiche.season.shortName) }}
+            </a>
+          }
+          @if (atlas(); as path) {
+            <a [routerLink]="path">Voir dans l’Atlas</a>
+          }
+          <a
+            [routerLink]="circlesPath"
+            [queryParams]="{ dans: fiche.season.id }"
+          >
+            Voir en cercles
           </a>
-        }
+        </div>
       </app-fiche-section>
     }
     @if (fiche.media.length > 0) {

@@ -36,7 +36,8 @@ import { figure } from '../../archive/components/infobox/figure';
 import { TerrainComponent } from '../../archive/components/terrain/terrain.component';
 import { seasonPeriod, seasonYears } from '../../archive/dates';
 import { seasonSentence } from '../../archive/fact-sentence';
-import { worldPath } from '../../archive/fiche-path';
+import { atlasPath, LIST_PATHS, worldPath } from '../../archive/fiche-path';
+import { SeasonCards } from '../../archive/season-cards.service';
 import { seasonSeo } from '../../archive/fiche-seo';
 import { openingFirst, unseenFirst } from '../../archive/gallery-order';
 import {
@@ -111,6 +112,7 @@ export class SaisonComponent {
   private readonly seasons = inject(SeasonPages);
   private readonly router = inject(Router);
   private readonly mapEngine = inject(MapEngine);
+  private readonly cards = inject(SeasonCards).all;
 
   readonly page = injectFichePage({
     load: (slug) => this.seasons.load(slug),
@@ -168,6 +170,14 @@ export class SaisonComponent {
     };
   });
 
+  /** The menu asks for the cards of the seasons on this page. Null: its map is lost, or not known yet. */
+  protected readonly atlas = computed(() => {
+    const id = this.fiche()?.season.id;
+    return this.cards().some((card) => card.id === id && card.hasMap)
+      ? atlasPath(id!)
+      : null;
+  });
+
   /** At most one: a list, so that the page of another season is a new one. */
   readonly fiches = computed(() => {
     const fiche = this.fiche();
@@ -200,6 +210,7 @@ export class SaisonComponent {
   protected readonly refDetail = refDetail;
   protected readonly ofWorld = ofWorld;
   protected readonly worldPath = worldPath;
+  protected readonly circlesPath = LIST_PATHS.circles;
 
   /** From a hill of the ground to its month, in the timeline. */
   protected showMonth(month: string) {

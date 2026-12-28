@@ -74,9 +74,14 @@ app-season-spawn:has(+ .places li) {
 }
 
 .all-places {
-  @include surfaces.pill-button;
-
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
   margin-top: 1rem;
+
+  a {
+    @include surfaces.pill-button;
+  }
 }
 
 @media screen and (max-width: 1000px) {

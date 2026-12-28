@@ -3,10 +3,11 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { AppTestingModule } from '../../../testing/app-testing.module';
-import { SEASONS } from '../../../testing/archive/views';
+import { LISTS, SEASONS } from '../../../testing/archive/views';
 import { SeasonPage } from '../../apis/archive-api';
 import { ARCHIVE_ROUTES } from '../../archive/archive.routes';
 import { typeset } from '../../archive/french-text';
+import { SeasonCards } from '../../archive/season-cards.service';
 
 /** The page of a season, once its view has arrived. */
 async function render(view: SeasonPage) {
@@ -24,6 +25,9 @@ const texts = (page: HTMLElement, selector: string) =>
   [...page.querySelectorAll(selector)].map((found) =>
     found.textContent?.replace(/\s+/g, ' ').trim(),
   );
+
+const hrefs = (page: HTMLElement, selector: string) =>
+  [...page.querySelectorAll(selector)].map((link) => link.getAttribute('href'));
 
 /** A text of the archive, as `texts` reads it. */
 const printed = (text: string) => typeset(text).replace(/\s+/g, ' ').trim();
@@ -72,14 +76,25 @@ describe('la fiche d’une saison', () => {
     expect(page.querySelectorAll('#moments li').length).toBe(9);
     expect(page.querySelectorAll('app-fiche-chips li').length).toBe(32);
     expect(page.querySelectorAll('.places li').length).toBe(6);
-    expect(page.querySelector('.all-places')!.getAttribute('href')).toBe(
+    expect(hrefs(page, '.all-places a')).toEqual([
       '/lieux/monde/s4',
-    );
+      '/lieux/cercles?dans=s4',
+    ]);
     expect(texts(page, 'app-next-chapter a')).toEqual([
       'LitoronaVirus',
       'Better MC',
     ]);
     expect(page.querySelectorAll('app-copy-button').length).toBe(1);
+  });
+
+  it('mène à l’Atlas quand sa carte existe encore', async () => {
+    const { harness, page } = await render(SEASONS.rich);
+    TestBed.inject(SeasonCards).load();
+    TestBed.inject(HttpTestingController)
+      .expectOne((request) => request.url.endsWith('/pages/worlds.json'))
+      .flush(LISTS.worlds);
+    harness.detectChanges();
+    expect(hrefs(page, '.all-places a')).toContain('/carte/s4');
   });
 
   it('ouvre la chronologie sur Détaillé, et garde tous les événements dans la page', async () => {
@@ -117,12 +132,12 @@ describe('la fiche d’une saison', () => {
 
   it('mène d’une colline du relief au mois de la chronologie', async () => {
     const { harness, page } = await render(SEASONS.rich);
-    page
-      .querySelectorAll<HTMLButtonElement>('app-terrain button')[1]
-      .click();
+    page.querySelectorAll<HTMLButtonElement>('app-terrain button')[1].click();
     await harness.fixture.whenStable();
     harness.detectChanges();
-    expect(texts(page, 'app-activity-chart [aria-pressed=true]').length).toBe(1);
+    expect(texts(page, 'app-activity-chart [aria-pressed=true]').length).toBe(
+      1,
+    );
     expect(page.querySelectorAll('.timeline li').length).toBe(41);
     expect(TestBed.inject(Router).url).toBe('/saisons/s4#chronologie');
   });

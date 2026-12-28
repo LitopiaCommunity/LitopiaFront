@@ -1,12 +1,16 @@
 @use "src/app/archive/surfaces" as surfaces;
 @use "src/pixel/pixel" as pixel;
 
-// Another way to look at the same places
-.circles {
-  @include surfaces.pill-button;
-
-  align-self: start;
+// The other ways to look at the same places
+.ways {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
   margin-top: 1rem;
+
+  a {
+    @include surfaces.pill-button;
+  }
 }
 
 section {

@@ -101,6 +101,20 @@ describe('la page des cercles', () => {
     ).toBe(`/lieux/${SET}`);
   });
 
+  it('mène à l’Atlas, au même endroit', async () => {
+    const { page, enter } = await render();
+    const links = () =>
+      [...page.querySelectorAll('app-circle-panel .links a')].map((link) =>
+        link.getAttribute('href'),
+      );
+    await enter('s4');
+    expect(links()).toContain('/carte/s4');
+    await enter(SET);
+    expect(links()).toContain(`/carte/s4?lieu=${SET}`);
+    await enter('kraftopia');
+    expect(links()).not.toContain('/carte/kraftopia');
+  });
+
   it('remonte d’un cercle avec Échap', async () => {
     const { circle, settle, address } = await render(
       `/lieux/cercles?dans=${SET}`,

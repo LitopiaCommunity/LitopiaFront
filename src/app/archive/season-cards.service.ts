@@ -21,6 +21,8 @@ export interface SeasonCard {
   thumb: string | null;
   eventCount: number;
   placeCount: number;
+  /** Whether the Atlas has a map of it. */
+  hasMap: boolean;
 }
 
 /** The 14 seasons, in their order. They are on every page of the chronicles: asked for once. */
@@ -73,6 +75,7 @@ export function seasonCards(worlds: readonly WorldCard[]): SeasonCard[] {
       thumb: world.image?.thumb ?? null,
       eventCount: world.eventCount,
       placeCount: world.placeCount,
+      hasMap: world.map !== null,
     }));
 }
 

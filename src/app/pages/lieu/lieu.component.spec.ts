@@ -182,10 +182,11 @@ describe('la fiche d’un lieu', () => {
     expect(
       page.querySelector('app-copy-button button')!.getAttribute('aria-label'),
     ).toBe('Copier /tp 120 ~ -340');
-    expect(page.querySelector('.on-a-map')).toBeNull();
+    // Neither the live map nor the Atlas: only the circles have it
+    expect(texts(page, '.on-a-map')).toEqual(['Voir dans les cercles']);
   });
 
-  it('mène à la carte 3D pour un lieu du monde ouvert', async () => {
+  it('mène à la carte en direct pour un lieu du monde ouvert', async () => {
     const { page } = await render(
       unknownWith({
         season: 'ultime',
@@ -193,9 +194,11 @@ describe('la fiche d’un lieu', () => {
       }),
     );
 
-    expect(page.querySelector('.on-a-map')!.getAttribute('href')).toContain(
-      '#litopias9:1:2:3:',
+    const [live, circles] = [...page.querySelectorAll('.on-a-map')].map(
+      (link) => link.getAttribute('href'),
     );
+    expect(live).toContain('#litopias9:1:2:3:');
+    expect(circles).toBe(`/lieux/cercles?dans=${UNKNOWN.place.id}`);
   });
 
   it('range les sous-lieux : une rangée d’images, puis les autres, repliés', async () => {

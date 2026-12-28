@@ -6,7 +6,12 @@ import { ArchiveImageComponent } from '../../archive/components/archive-image/ar
 import { FicheFallbackComponent } from '../../archive/components/fiche-fallback/fiche-fallback.component';
 import { FicheLayoutComponent } from '../../archive/components/fiche-layout/fiche-layout.component';
 import { seasonYears } from '../../archive/dates';
-import { LIST_PATHS, worldPath } from '../../archive/fiche-path';
+import {
+  atlasPath,
+  FIRST_ATLAS_WORLD,
+  LIST_PATHS,
+  worldPath,
+} from '../../archive/fiche-path';
 import { listSeo } from '../../archive/fiche-seo';
 import { capitalized, counted } from '../../archive/french-text';
 import { SEASON_COLORS } from '../../archive/season-colors';
@@ -56,6 +61,7 @@ export class LieuxComponent {
     );
   });
 
+  protected readonly atlasPath = atlasPath(FIRST_ATLAS_WORLD);
   protected readonly circlesPath = LIST_PATHS.circles;
   protected readonly worldPath = worldPath;
   protected readonly counted = counted;
