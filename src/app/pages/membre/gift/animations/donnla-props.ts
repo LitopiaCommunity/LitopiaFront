@@ -14,9 +14,14 @@ const RED_EYE = 0xdb253c;
 const TONGUE = 0xe0697c;
 const STONE = 0x3b3945;
 const YELLOW = 0xf2c230;
+/** Of the edges that are behind the raptor: his halo is the only thing that shines there. */
+const YELLOW_IN_THE_SHADE = 0x6e5a26;
 const PINK = 0xb07ab8;
 const TURQUOISE = 0x2ea39a;
+const DARKNESS = 0x0d0c12;
 const PARCHMENT = 0xc6a46c;
+const HAIR_GREY = 0x9a9a9a;
+const HAIR_LIGHT = 0xb4b4b4;
 
 /** The same boxes on both sides. */
 function pair({ at: [x, y, z], ...box }: PropBox): PropBox[] {
@@ -74,34 +79,42 @@ export const HALO: PropModel = Array.from(
   },
 );
 
-/** One of the vertebrae of the neck, narrower and narrower towards the head. */
-export function neckPart(rank: number): PropModel {
-  const width = 8.6 - rank * 0.5;
+// --- The rest of the little raptor. Each part turns around its joint, which is its origin.
+
+export const RAPTOR_BODY: PropModel = [
+  { at: [0, -2.4, 0.4], size: [6, 6, 9], colors: [GREEN] },
+  { at: [0, -2.7, 1.4], size: [4.4, 5.4, 7.6], colors: [BELLY] },
+  { at: [0, 3.5, -2], size: [1.4, 1.2, 2.2], colors: [DARK] },
+  { at: [0, 3.5, 1.6], size: [1.4, 1.2, 2.2], colors: [DARK] },
+];
+export const RAPTOR_NECK: PropModel = [
+  { at: [0, -1.4, 0], size: [4.6, 8, 4.6], colors: [LIGHT] },
+  { at: [0, -1, 0.5], size: [3, 7.2, 4.6], colors: [BELLY] },
+  { at: [0, 2, -2.6], size: [1.2, 2.6, 1.2], colors: [DARK] },
+];
+export const RAPTOR_LEG_LENGTH = 6.6;
+export const RAPTOR_LEG: PropModel = [
+  { at: [0, -3.4, 0], size: [2.8, 4.6, 3.6], colors: [GREEN] },
+  { at: [0, -6.6, -0.4], size: [1.8, 4, 1.8], colors: [DARK] },
+  { at: [0, -6.6, 1], size: [2.8, 1.4, 4], colors: [LIGHT] },
+  ...pair({ at: [0.8, -6.6, 3.3], size: [0.8, 1, 1], colors: [CLAW] }),
+];
+export const RAPTOR_ARM: PropModel = [
+  { at: [0, -0.7, 1.4], size: [1.5, 1.5, 4], colors: [LIGHT] },
+  ...pair({ at: [0.4, -1.6, 3.4], size: [0.6, 1.8, 0.8], colors: [CLAW] }),
+];
+export const RAPTOR_TAIL_LENGTH = 3.6;
+/** It goes backwards, thinner and thinner. */
+export function raptorTail(rank: number): PropModel {
+  const width = 3.8 - rank * 0.8;
   return [
     {
-      at: [0, 0, 0],
-      size: [width, 6.8, width],
-      colors: [rank % 2 === 0 ? GREEN : LIGHT],
+      at: [0, -width / 2, -RAPTOR_TAIL_LENGTH / 2],
+      size: [width, width, RAPTOR_TAIL_LENGTH + 0.6],
+      colors: [SCALES[rank % SCALES.length]],
     },
-    {
-      at: [0, 0.4, 0.5],
-      size: [width - 2.4, 5.6, width],
-      colors: [BELLY],
-    },
-    { at: [0, 1.6, -width / 2 - 0.6], size: [1.8, 3, 2], colors: [DARK] },
   ];
 }
-
-/** His two small hands, that hold on to the edge of the tower. */
-export const PAWS: PropModel = pair({
-  at: [3.6, -1, 0],
-  size: [2.8, 2.6, 4],
-  colors: [LIGHT],
-}).concat(
-  [2.6, 3.6, 4.6].flatMap((x) =>
-    pair({ at: [x, -2, 2], size: [0.7, 2.6, 0.9], colors: [CLAW] }),
-  ),
-);
 
 export const TOWER_HEIGHT = 17;
 const TOWER_WIDTH = 15;
@@ -112,23 +125,29 @@ const EDGE_HEIGHT = 2;
 function warningStripes(up: number): PropBox[] {
   const depth = WALL + 1.4;
   const aside = (TOWER_WIDTH + 1.4 - depth) / 2;
-  const stripes = (count: number, length: number) =>
+  const stripes = (count: number, length: number, yellow: number) =>
     Array.from({ length: count }, (_, rank) => ({
       along: ((rank + 0.5) / count - 0.5) * length,
       width: length / count,
-      colors: [rank % 2 === 0 ? YELLOW : STONE] as const,
+      colors: [rank % 2 === 0 ? yellow : STONE] as const,
     }));
   return [-aside, aside].flatMap((side): PropBox[] => [
-    ...stripes(7, 2 * aside + depth).map(({ along, width, colors }) => ({
+    ...stripes(
+      7,
+      2 * aside + depth,
+      side > 0 ? YELLOW : YELLOW_IN_THE_SHADE,
+    ).map(({ along, width, colors }) => ({
       at: [along, up, side] as const,
       size: [width, EDGE_HEIGHT, depth] as const,
       colors,
     })),
-    ...stripes(5, 2 * aside - depth).map(({ along, width, colors }) => ({
-      at: [side, up, along] as const,
-      size: [depth, EDGE_HEIGHT, width] as const,
-      colors,
-    })),
+    ...stripes(5, 2 * aside - depth, YELLOW_IN_THE_SHADE).map(
+      ({ along, width, colors }) => ({
+        at: [side, up, along] as const,
+        size: [depth, EDGE_HEIGHT, width] as const,
+        colors,
+      }),
+    ),
   ]);
 }
 
@@ -153,7 +172,7 @@ function drawn(
   );
 }
 
-/** On the panel of the tower: the bust of a raptor, on its foot. It looks towards the pope. */
+/** On the panel of the tower: the bust of a raptor, on its foot. It looks towards Donnla. */
 const BUST = [
   '..ddddd..',
   '.ddwddddd',
@@ -167,7 +186,7 @@ const BUST = [
 ];
 const PANEL_UP = 3;
 
-/** Hollow, as the towers of the gate of Raptor-Topia: black, with their pink panel. The prophet comes out of its top. */
+/** Hollow, as the towers of the gate of Raptor-Topia: black, with their pink panel. The raptor hides in it. */
 export const TOWER: PropModel = [
   ...[1, -1].flatMap((side): PropBox[] => {
     const aside = side * (TOWER_WIDTH / 2 - WALL / 2);
@@ -181,6 +200,13 @@ export const TOWER: PropModel = [
       },
     ];
   }),
+  // Its inside is dark: nobody sees who hides there
+  {
+    at: [0, TOWER_HEIGHT - 6, 0],
+    size: [TOWER_WIDTH - 2 * WALL, 0.4, TOWER_WIDTH - 2 * WALL],
+    colors: [DARKNESS],
+    isLit: true,
+  },
   ...warningStripes(0),
   ...warningStripes(TOWER_HEIGHT - EDGE_HEIGHT),
   {
@@ -218,7 +244,10 @@ const INKS: Readonly<Record<string, number>> = {
 };
 const CARD_SIDE = CARD_DRAWING.length;
 
-/** Its middle is its origin, and it faces the visitor. */
+/**
+ * Its middle is its origin. It is printed on both sides (made up for the scene): Donnla reads it, and the visitor still
+ * sees who he is looking for.
+ */
 export const CARD: PropModel = [
   {
     at: [0, -(CARD_SIDE + 2) / 2, -0.3],
@@ -232,9 +261,16 @@ export const CARD: PropModel = [
     isLit: true,
   },
   ...drawn(CARD_DRAWING, INKS, { bottom: -CARD_SIDE / 2, z: 0.3 }),
+  {
+    at: [0, -CARD_SIDE / 2, -0.6],
+    size: [CARD_SIDE, CARD_SIDE, 0.6],
+    colors: [TURQUOISE],
+    isLit: true,
+  },
+  ...drawn(CARD_DRAWING, INKS, { bottom: -CARD_SIDE / 2, z: -0.9 }),
 ];
 
-// --- What he hides under his jacket
+// --- The raptor that he becomes: the head of the prophet over his own, with his grey hair on it
 
 export const TAIL_PART_LENGTH = 5;
 /** Its origin is where it holds on to the one before; it goes backwards. */
@@ -262,4 +298,11 @@ export const REPTILE_HAND: PropModel = [
     size: [0.9, 2.6, 1.2],
     colors: [CLAW],
   })),
+];
+
+/** Under the prophet's own scales, one still knows him by his hair. */
+export const HAIR: PropModel = [
+  { at: [0, 0, -2], size: [8.4, 1.6, 7.6], colors: [HAIR_GREY] },
+  { at: [0, 1.4, -2.6], size: [6, 1.1, 5], colors: [HAIR_LIGHT] },
+  { at: [0, -4.4, -5.2], size: [8.6, 5.6, 1.6], colors: [HAIR_GREY] },
 ];
