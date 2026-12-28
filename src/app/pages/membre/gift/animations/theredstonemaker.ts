@@ -4,10 +4,13 @@ import {
 } from '../../../../characters/animation/keyframes';
 import {
   clamp,
+  complete,
   type DrawnPose,
   mix,
+  mixPoses,
 } from '../../../../characters/animation/pose';
 import type { PropModel } from '../../../../characters/animation/prop-model';
+import type { StoryTiming } from '../../../../characters/animation/story-clock';
 import type {
   CharacterStory,
   PropPlace,
@@ -38,22 +41,45 @@ import {
   STOREY_HEIGHTS,
 } from './theredstonemaker-props';
 
-const PULLED = 0.28;
-const TA = 0.45;
-const DA = 0.8;
-const DAM = 1.15;
-const LANDED = 1.46;
-const CART_COMES = 1.5;
+// --- The seconds of the drawing: his gestures at their own speed. What must be read is held by the timing below.
+const EYED = 0.34;
+const PULLED = 0.58;
+const TA = 1.12;
+const DA = 1.54;
+const WAITED = 2.14;
+const DAM = 2.2;
+const LANDED = 2.44;
+const PROUD_OF_IT = 2.72;
+/** At the end of the track, behind his back. */
+const CART_COMES = 2.74;
+const CART_SEEN = 3.12;
+const WORRIED = 3.32;
+/** It draws back, then charges. */
+const CHARGES = 3.46;
 /** Its front is in his legs. */
-const KNOCKED = 1.68;
-const SEATED = 1.86;
-const PAKO_COMES = 2.46;
-const SPEEDS_UP = 2.36;
-const STOPPED = 3.24;
-const ON_HIS_FEET = 3.5;
-/** The lever goes up again by itself: everything goes back into the ground. */
-const RELEASED = 3.76;
-const SECONDS = 4.44;
+const KNOCKED = 3.58;
+const SEATED = 3.7;
+const RECLINES = 4.16;
+const SPEEDS_UP = 5;
+const HIDES = 5.5;
+/** Behind the temple, nobody moves: then the roof does. */
+const PAKO_PEEKS = 5.68;
+const PAKO_LOOKED = 6.2;
+const PAKO_RISES = 6.24;
+const COMES_OUT = 6.42;
+const STOPPED = 6.86;
+const ON_HIS_FEET = 7.12;
+const PRESENTED = 7.36;
+/** The lever goes up again by itself: the current is cut… */
+const RELEASED = 7.48;
+const DARK = 7.56;
+const UNDERSTOOD = 7.74;
+/** … and everything goes back into the ground. */
+const COLLAPSES = 7.8;
+const PAKO_DOWN = 8.16;
+const FACE_TO_FACE = 8.4;
+const BOTH_LOOK = 8.6;
+const SECONDS = 8.9;
 
 // --- The track: straight along the front, then a circle around the temple
 const RADIUS = 15.5;
@@ -83,38 +109,73 @@ function onTrack(distance: number): OnTrack {
   };
 }
 
-/** Where the temple starts to hide him, and where he comes out on the other side. */
-const HIDDEN = FRONT + 0.36 * CIRCLE;
-const OUT_AGAIN = FRONT + 0.62 * CIRCLE;
-const HIDES = 2.66;
-const COMES_OUT = 2.8;
+/** Where the temple hides all of him. */
+const HIDDEN = FRONT + 0.475 * CIRCLE;
+const OUT_AGAIN = FRONT + 0.525 * CIRCLE;
+const PARKED = 3;
 
-/** Slowly in front of the visitor, who sees him lounge, then fast, above all behind the temple. */
+/**
+ * When it is where. Slowly in front of the visitor, who sees him lounge, fast around the temple, and it takes its time
+ * behind, where only Pako is to be looked at.
+ */
+const CART_PATH: readonly (readonly [seconds: number, distance: number])[] = [
+  [WORRIED, PARKED],
+  [CHARGES, PARKED - 2.5],
+  [KNOCKED, 9.5],
+  [SEATED, PICKS_HIM_UP],
+  [SEATED + 0.14, PICKS_HIM_UP + 3.5],
+  [SPEEDS_UP, SPED_UP],
+  [SPEEDS_UP + 0.16, SPED_UP + 7],
+  [HIDES, HIDDEN],
+  [COMES_OUT, OUT_AGAIN],
+  [STOPPED, TRACK],
+];
 const cartAt = (seconds: number) =>
   onTrack(
-    PICKS_HIM_UP * progress(seconds, CART_COMES, SEATED, 'linear') +
-      (SPED_UP - PICKS_HIM_UP) *
-        progress(seconds, SEATED, SPEEDS_UP, 'linear') +
-      (HIDDEN - SPED_UP) * progress(seconds, SPEEDS_UP, HIDES, 'linear') +
-      (OUT_AGAIN - HIDDEN) * progress(seconds, HIDES, COMES_OUT, 'linear') +
-      (TRACK - OUT_AGAIN) * progress(seconds, COMES_OUT, STOPPED, 'linear'),
+    CART_PATH.slice(1).reduce((distance, [at, reached], rank) => {
+      const [left, start] = CART_PATH[rank];
+      return (
+        distance + (reached - start) * progress(seconds, left, at, 'linear')
+      );
+    }, PARKED),
   );
+/** The temple is narrower than a minecart with its rider: behind it, both are smaller, and nobody sees it. */
+const sizeOnTrack = (seconds: number) =>
+  1 -
+  0.5 *
+    (progress(seconds, HIDES - 0.08, HIDES + 0.02) -
+      progress(seconds, COMES_OUT - 0.02, COMES_OUT + 0.08));
 /** The joints of the rails. */
 const jolt = (seconds: number) =>
-  seconds < STOPPED ? Math.abs(Math.sin(seconds * 19)) * 0.8 : 0;
+  seconds > CHARGES && seconds < STOPPED
+    ? Math.abs(Math.sin(seconds * 19)) * 0.8
+    : 0;
 
 // --- What he does
 const LOOKING_AT_LEVER = 1.1;
 const READY: DrawnPose = {
   turn: LOOKING_AT_LEVER,
   x: 1,
-  y: 2,
-  bend: -0.3,
-  rightArm: [-0.4, -2.65],
+  bend: -0.2,
+  rightArm: [-0.4, -2.3],
   leftArm: [0.5, 0.7],
   rightLeg: [0.35, -0.1],
   leftLeg: [-0.45, 0.1],
-  head: [-0.1, -0.7, 0.1],
+  head: [0.1, -0.1, 0],
+};
+/** « Watch this »: over his shoulder, to the visitor. */
+const WATCH_THIS: DrawnPose = {
+  ...READY,
+  bend: -0.28,
+  rightArm: [-0.4, -2.65],
+  head: [-0.12, -1.05, 0.22],
+};
+const WINDING_UP: DrawnPose = {
+  ...READY,
+  x: 0,
+  bend: -0.42,
+  rightArm: [-0.2, -2.85],
+  head: [0.15, -0.1, 0],
 };
 const PULLING: DrawnPose = {
   turn: LOOKING_AT_LEVER,
@@ -125,6 +186,16 @@ const PULLING: DrawnPose = {
   rightLeg: [-0.8, -0.1],
   leftLeg: [0.6, 0.1],
   head: [0.1, -0.3, 0],
+};
+/** His eyes run after the current. */
+const FOLLOWING: DrawnPose = {
+  ...PULLING,
+  bend: 0.25,
+  rightArm: [-0.9, 0],
+  leftArm: [0.5, 0.4],
+  rightLeg: [-0.55, -0.1],
+  leftLeg: [0.4, 0.1],
+  head: [0.05, 0.55, 0],
 };
 /** One arm towards the cherry tree, without a look at it. */
 const TOWARDS_TREE: DrawnPose = {
@@ -138,6 +209,17 @@ const TOWARDS_TREE: DrawnPose = {
   bend: -0.1,
   head: [-0.12, -0.15, 0.12],
 };
+/** The arm is folded, ready to be flung out. */
+const BEFORE_TREE: DrawnPose = {
+  turn: 0.6,
+  x: 5,
+  rightArm: [0.3, -0.4],
+  leftArm: [-1.5, -0.7],
+  rightLeg: [-0.55, -0.15],
+  leftLeg: [-0.35, 0.2],
+  bend: 0.35,
+  head: [-0.25, -0.5, 0],
+};
 /** Then both arms, and he makes room for the temple. */
 const TOWARDS_TEMPLE: DrawnPose = {
   ...TOWARDS_TREE,
@@ -148,6 +230,16 @@ const TOWARDS_TEMPLE: DrawnPose = {
   leftLeg: [0, 0.2],
   lean: 0.12,
   head: [-0.12, 0.15, -0.12],
+};
+const BEFORE_TEMPLE: DrawnPose = {
+  ...TOWARDS_TREE,
+  turn: 0,
+  rightArm: [-1.5, 0.7],
+  rightLeg: [-0.45, -0.2],
+  leftLeg: [-0.45, 0.3],
+  lean: -0.04,
+  bend: 0.28,
+  head: [-0.25, 0, 0],
 };
 const STAR: DrawnPose = {
   x: -13,
@@ -164,7 +256,40 @@ const TADADAM: DrawnPose = {
   rightLeg: [0, -0.32],
   leftLeg: [0, 0.32],
 };
-const crouched = (x: number): DrawnPose => ({ ...CROUCHED, x });
+/** Down where the last hop left him, and his eyes do not leave the visitor. */
+const WAITING_FOR_IT: DrawnPose = {
+  ...CROUCHED,
+  x: -10,
+  head: [-0.5, 0.2, -0.12],
+};
+const ALMOST_THERE: DrawnPose = {
+  ...WAITING_FOR_IT,
+  bend: 0.66,
+  rightArm: [1.15, -0.35],
+  leftArm: [1.15, 0.35],
+  rightLeg: [-0.85, -0.32],
+  leftLeg: [-0.85, 0.32],
+  head: [-0.62, -0.2, 0.14],
+};
+/** What is that behind him? */
+const SEES_CART: DrawnPose = {
+  ...TADADAM,
+  rightArm: [0, -1.9],
+  leftArm: [0, 2.15],
+  lean: -0.08,
+  bend: 0.08,
+  turn: -0.35,
+  head: [0.22, -0.95, 0],
+};
+/** The visitor has seen it too. */
+const OH_OH: DrawnPose = {
+  ...TADADAM,
+  rightArm: [0, -1.15],
+  leftArm: [0, 1.15],
+  lean: -0.05,
+  bend: 0.02,
+  head: [0, 0.1, 0.24],
+};
 
 /** The island works for him: hands behind his head, feet on the edge. */
 const LOUNGING: DrawnPose = {
@@ -209,6 +334,7 @@ const towardsVisitor = (turn: number) =>
 /** Sitting in the minecart, wherever it is; `up` is what the shock throws him to. */
 function sitting(at: number, pose: DrawnPose = LOUNGING, up = 0): Keyframe {
   const { x, z, turn } = cartAt(at);
+  const size = sizeOnTrack(at);
   return {
     at,
     ease: 'linear',
@@ -216,18 +342,39 @@ function sitting(at: number, pose: DrawnPose = LOUNGING, up = 0): Keyframe {
       ...pose,
       turn,
       head: [0.1, towardsVisitor(turn), 0],
-      x: x - Math.sin(turn) * 3,
-      z: z - Math.cos(turn) * 3,
-      y: 10.5 + up + jolt(at),
+      x: x - Math.sin(turn) * 3 * size,
+      z: z - Math.cos(turn) * 3 * size,
+      y: 10.5 * size + up + jolt(at),
+      size,
     },
   };
 }
 
-const RIDE_STEPS = 28;
-const RIDE_FROM = SEATED + 0.24;
-const ride = Array.from({ length: RIDE_STEPS }, (_, step) =>
-  sitting(mix(RIDE_FROM, STOPPED, step / (RIDE_STEPS - 1))),
-);
+/** He gets over it, then settles down: hands behind his head, one foot beating time. */
+function rider(seconds: number): DrawnPose {
+  const { rightArm, leftArm, rightLeg, leftLeg, bend } = mixPoses(
+    complete(FEET_UP),
+    complete(LOUNGING),
+    progress(seconds, RECLINES, RECLINES + 0.26),
+  );
+  const beating =
+    Math.max(0, Math.sin((seconds - RECLINES) * 15)) *
+    progress(seconds, RECLINES + 0.2, RECLINES + 0.3);
+  return {
+    rightArm,
+    leftArm,
+    rightLeg,
+    leftLeg: [leftLeg[0] - 0.22 * beating, leftLeg[1]],
+    bend,
+  };
+}
+
+const RIDE_FROM = SEATED + 0.28;
+const RIDE_STEPS = 72;
+const ride = Array.from({ length: RIDE_STEPS }, (_, step) => {
+  const at = mix(RIDE_FROM, STOPPED, step / (RIDE_STEPS - 1));
+  return sitting(at, rider(at));
+});
 
 /** « Et voilà » : towards the island. */
 const PRESENTING: DrawnPose = turned(
@@ -253,6 +400,21 @@ const WATCHING_PAKO: DrawnPose = {
   bend: -0.05,
   head: [0.05, 0.75, -0.1],
 };
+/** Who touched the lever? */
+const LEVER_UP: DrawnPose = {
+  ...PRESENTING,
+  leftArm: [-0.15, 1.45],
+  lean: 0.02,
+  bend: 0.05,
+  head: [0.12, 0.8, 0],
+};
+/** That is all that is left. */
+const TO_THE_VISITOR: DrawnPose = {
+  ...WATCHING_PAKO,
+  rightArm: [0.1, -0.45],
+  leftArm: [0.1, 0.45],
+  head: [0.02, 0.1, -0.2],
+};
 const FLUNG: DrawnPose = {
   ...PRESENTING,
   x: -13,
@@ -268,34 +430,48 @@ const FLUNG: DrawnPose = {
 
 const frames: Keyframe[] = [
   { at: 0, pose: {} },
-  { at: 0.11, pose: READY, ease: 'snap' },
-  { at: 0.17, pose: { ...READY, y: 2.5, bend: -0.36 } },
-  { at: PULLED, pose: PULLING, ease: 'drop' },
-  { at: PULLED + 0.07, pose: PULLING },
-  { at: TA + 0.03, pose: { ...TOWARDS_TREE, y: 3 }, ease: 'snap' },
-  { at: TA + 0.13, pose: TOWARDS_TREE, ease: 'drop' },
-  { at: DA - 0.1, pose: { ...TOWARDS_TREE, bend: 0.12 } },
-  { at: DA + 0.03, pose: { ...TOWARDS_TEMPLE, y: 3 }, ease: 'snap' },
-  { at: DA + 0.13, pose: TOWARDS_TEMPLE, ease: 'drop' },
-  { at: DAM - 0.08, pose: crouched(-11) },
-  { at: DAM + 0.12, pose: { ...STAR, y: 11 } },
+  { at: 0.14, pose: READY, ease: 'snap' },
+  { at: EYED, pose: WATCH_THIS },
+  { at: PULLED - 0.1, pose: WINDING_UP },
+  { at: PULLED, pose: { ...PULLING, bend: 0.72 }, ease: 'drop' },
+  { at: PULLED + 0.1, pose: PULLING },
+  { at: PULLED + 0.3, pose: FOLLOWING },
+  { at: TA - 0.08, pose: BEFORE_TREE },
+  { at: TA + 0.02, pose: { ...TOWARDS_TREE, x: 0, y: 4 }, ease: 'snap' },
+  { at: TA + 0.12, pose: { ...TOWARDS_TREE, bend: 0.06 }, ease: 'drop' },
+  { at: TA + 0.22, pose: TOWARDS_TREE },
+  { at: DA - 0.08, pose: BEFORE_TEMPLE },
+  { at: DA + 0.02, pose: { ...TOWARDS_TEMPLE, x: -7.5, y: 4 }, ease: 'snap' },
+  { at: DA + 0.12, pose: { ...TOWARDS_TEMPLE, bend: 0.06 }, ease: 'drop' },
+  { at: DA + 0.22, pose: TOWARDS_TEMPLE },
+  { at: DA + 0.38, pose: WAITING_FOR_IT },
+  { at: WAITED, pose: ALMOST_THERE },
+  { at: DAM + 0.1, pose: { ...STAR, x: -12, y: 12 }, ease: 'snap' },
   { at: LANDED, pose: TADADAM, ease: 'drop' },
-  { at: LANDED + 0.06, pose: { ...TADADAM, bend: 0.05, y: 0 } },
-  // Something comes… he looks at it, then at the visitor
-  { at: LANDED + 0.14, pose: { ...TADADAM, head: [0.1, -1, 0] } },
-  { at: KNOCKED, pose: { ...TADADAM, head: [-0.05, 0.1, 0.2] } },
+  { at: LANDED + 0.08, pose: { ...TADADAM, bend: 0.16, head: [0, 0, 0] } },
+  { at: LANDED + 0.2, pose: { ...TADADAM, bend: -0.17 } },
+  { at: PROUD_OF_IT, pose: TADADAM },
+  { at: CART_SEEN - 0.16, pose: { ...TADADAM, bend: -0.16 } },
+  { at: CART_SEEN, pose: SEES_CART },
+  { at: WORRIED, pose: OH_OH },
+  { at: KNOCKED, pose: { ...OH_OH, head: [-0.05, -0.05, 0.3] } },
   { at: KNOCKED + 0.1, pose: SCOOPED },
-  sitting(SEATED + 0.05, FEET_UP, 5),
-  sitting(SEATED + 0.13, FEET_UP, 0),
+  sitting(SEATED + 0.08, FEET_UP, 5),
+  sitting(SEATED + 0.18, FEET_UP, 0),
+  sitting(SEATED + 0.23, FEET_UP, 1.4),
   ...ride,
   { at: STOPPED + 0.12, pose: FLUNG },
   { at: ON_HIS_FEET, pose: { ...PRESENTING, bend: 0.3 }, ease: 'drop' },
   { at: ON_HIS_FEET + 0.14, pose: { ...PRESENTING, y: 1 }, ease: 'snap' },
-  { at: ON_HIS_FEET + 0.24, pose: PRESENTING },
-  { at: RELEASED, pose: PRESENTING },
+  { at: PRESENTED, pose: PRESENTING },
+  { at: DARK, pose: { ...PRESENTING, bend: -0.06 } },
+  { at: UNDERSTOOD, pose: LEVER_UP },
   // The arm goes down: Pako must be seen
-  { at: RELEASED + 0.16, pose: WATCHING_PAKO },
-  { at: SECONDS, pose: WATCHING_PAKO },
+  { at: COLLAPSES + 0.16, pose: { ...WATCHING_PAKO, head: [-0.2, 0.7, 0] } },
+  { at: PAKO_DOWN, pose: { ...WATCHING_PAKO, head: [0.15, 0.7, 0] } },
+  { at: FACE_TO_FACE, pose: { ...WATCHING_PAKO, bend: 0.08 } },
+  { at: BOTH_LOOK, pose: TO_THE_VISITOR },
+  { at: SECONDS, pose: TO_THE_VISITOR },
 ];
 
 // --- What the lever brings out of the ground
@@ -327,7 +503,7 @@ const dust = (x: number, rank: number) =>
     {
       from: 0,
       to: DAM + 0.16,
-      lights: PULLED + (rank * (TA - PULLED)) / DUST_PLACES.length,
+      lights: PULLED + (rank * (TA - 0.04 - PULLED)) / DUST_PLACES.length,
     },
     { x, y: 0, z: 3 },
   );
@@ -339,7 +515,7 @@ const circleRails = Array.from({ length: PIECES }, (_, rank) => {
   const from = DAM + 0.05 + part * 0.3;
   return powered(
     BEND_RAIL,
-    { from, to: RELEASED + 0.3, lights: from + 0.1 },
+    { from, to: COLLAPSES + 0.3, lights: from + 0.1 },
     { ...onTrack(FRONT + part * CIRCLE), y: 0 },
   );
 });
@@ -347,7 +523,7 @@ const circleRails = Array.from({ length: PIECES }, (_, rank) => {
 const TEMPLE = { x: 0, z: -17, turn: -0.14 };
 /** One floor out of the other. */
 const STOREYS_COME = [DA, DAM, DAM + 0.09] as const;
-const SHRINKS = [RELEASED + 0.02, RELEASED + 0.28] as const;
+const SHRINKS = [COLLAPSES, PAKO_DOWN - 0.06] as const;
 const bottomOf = (rank: number) =>
   STOREY_HEIGHTS.slice(0, rank).reduce((sum, height) => sum + height, 0);
 const BEDROOM = bottomOf(STOREYS_COME.length);
@@ -381,26 +557,46 @@ function storey(rank: number): PropTrack {
 
 const TOP_COMES = DAM + 0.16;
 /** Down to the ground on what is left of the temple, he goes away last, his roof still on his head. */
-const PAKO_LEAVES = SECONDS - 0.02;
-/** From his bedroom down to nothing, then up again. */
+const PAKO_LEAVES = SECONDS - 0.06;
+/** His eyes under the roof, then all of his head. */
 const pakoUp = (seconds: number) =>
-  progress(seconds, PAKO_COMES, PAKO_COMES + 0.24, 'snap');
+  0.4 * progress(seconds, PAKO_PEEKS, PAKO_PEEKS + 0.14, 'snap') +
+  0.6 * progress(seconds, PAKO_RISES, PAKO_RISES + 0.18, 'snap');
 
-function pakoAt(seconds: number): PropPlace {
-  // Where the minecart went, then the visitor
-  const following =
-    progress(seconds, 2.84, 3.02) - progress(seconds, 3.56, 3.72);
+/** Where he looks, one after the other: 0 at the visitor. */
+const PAKO_LOOKS: readonly (readonly [seconds: number, turn: number])[] = [
+  // Is it over? He looks for the noise, on both sides
+  [PAKO_PEEKS + 0.16, -0.55],
+  [PAKO_PEEKS + 0.32, 0.5],
+  [PAKO_LOOKED - 0.12, 0],
+  // There is the minecart
+  [COMES_OUT - 0.04, -0.75],
+  [ON_HIS_FEET + 0.08, 0],
+  // The one who stands next to him
+  [PAKO_DOWN + 0.08, -0.95],
+  [FACE_TO_FACE + 0.04, 0],
+];
+const pakoTurn = (seconds: number) =>
+  PAKO_LOOKS.reduce(
+    (turn, [from, looks]) =>
+      mix(turn, looks, progress(seconds, from, from + 0.12)),
+    0,
+  );
+
+function pakoAt(seconds: number, onScreen = seconds): PropPlace {
+  const chewing = 0.035 * Math.sin(onScreen * 9);
+  const landing = pulse(seconds, PAKO_DOWN, 0.16) * Math.sin(seconds * 40);
   return {
     ...templeAt(seconds),
     y: BEDROOM * templeSize(seconds) - PAKO_HEIGHT * (1 - pakoUp(seconds)),
-    turn: -0.15 - following * 0.75,
-    spin: Math.sin(progress(seconds, 2.6, 2.84, 'linear') * 2 * Math.PI) * 0.12,
-    size: seconds < PAKO_COMES ? 0 : sizeBetween(seconds, 0, PAKO_LEAVES),
+    turn: -0.15 + pakoTurn(seconds),
+    spin: chewing * pakoUp(seconds) + 0.1 * landing,
+    size: seconds < PAKO_PEEKS ? 0 : sizeBetween(seconds, 0, PAKO_LEAVES),
   };
 }
 
-function topAt(seconds: number): PropPlace {
-  const pako = pakoAt(seconds);
+function topAt(seconds: number, onScreen = seconds): PropPlace {
+  const pako = pakoAt(seconds, onScreen);
   const up = pakoUp(seconds);
   const lands = mix(
     bottomOf(1),
@@ -418,6 +614,36 @@ function topAt(seconds: number): PropPlace {
   };
 }
 
+/** « Ta », « da », a silence, « DAM »: then each gag waits for the visitor to see it coming. */
+const TIMING: StoryTiming = {
+  beats: [
+    { name: 'watch-this', until: EYED, hold: 0.3 },
+    { name: 'pulls', until: PULLED, hold: 0.1 },
+    { name: 'current-runs', until: TA - 0.08 },
+    { name: 'ta', until: TA + 0.22, hold: 0.2 },
+    { name: 'da', until: DA + 0.22, hold: 0.2 },
+    { name: 'wait-for-it', until: WAITED, hold: 0.25 },
+    { name: 'dam', until: LANDED },
+    { name: 'tadadam', until: PROUD_OF_IT, hold: 0.55 },
+    { name: 'what-is-that', until: CART_SEEN, hold: 0.25 },
+    { name: 'oh-oh', until: WORRIED, hold: 0.4 },
+    { name: 'charges', until: KNOCKED },
+    { name: 'picked-up', until: RECLINES },
+    { name: 'lounges', until: SPEEDS_UP },
+    { name: 'around', until: HIDES },
+    { name: 'who-is-there', until: PAKO_LOOKED, hold: 0.25 },
+    { name: 'pako-rises', until: COMES_OUT },
+    { name: 'comes-out', until: STOPPED },
+    { name: 'flung', until: ON_HIS_FEET },
+    { name: 'et-voila', until: PRESENTED, hold: 0.6 },
+    { name: 'click', until: DARK, hold: 0.3 },
+    { name: 'who-did-that', until: UNDERSTOOD, hold: 0.12 },
+    { name: 'collapses', until: PAKO_DOWN },
+    { name: 'face-to-face', until: FACE_TO_FACE, hold: 0.3 },
+    { name: 'both-look', until: BOTH_LOOK, hold: 0.45 },
+  ],
+};
+
 /**
  * In Season 4, he wants his island Chômagetopia to be almost self-sufficient, « car je suis...
  * TheRedstoneMaker (tadadam) !!! »: factories, cherry trees made by hand out of wool, a temple « pour frimer »
@@ -432,6 +658,7 @@ export const STORY: CharacterStory = {
       '«\u00a0(tadadam)\u00a0!!!\u00a0»\u00a0: son île quasi autonome, Saison\u00a04',
     seconds: SECONDS,
     zoom: 1,
+    timing: TIMING,
     frames,
     props: [
       standing(LEVER_STONE, { from: -0.08, to: SECONDS - 0.08 }, LEVER),
@@ -458,7 +685,7 @@ export const STORY: CharacterStory = {
           turn: 0.3,
           // The shocks of the temple shake it
           spin: Math.sin(seconds * 45) * 0.06 * pulse(seconds, DAM + 0.1, 0.25),
-          size: sizeBetween(seconds, TA, RELEASED + 0.36),
+          size: sizeBetween(seconds, TA, COLLAPSES + 0.34),
         }),
       },
       ...STOREYS_COME.map((_, rank) => storey(rank)),
@@ -466,18 +693,24 @@ export const STORY: CharacterStory = {
       { model: PAGODA_TOP, placeAt: topAt },
       powered(
         RAILS,
-        { from: DAM, to: RELEASED + 0.3, lights: DAM + 0.1 },
+        { from: DAM, to: COLLAPSES + 0.3, lights: DAM + 0.1 },
         { x: -15, y: 0, z: 0 },
       ),
       ...circleRails,
       {
         model: MINECART,
-        placeAt: (seconds) => ({
+        placeAt: (seconds, onScreen = seconds) => ({
           ...cartAt(seconds),
-          y: 0.6 + jolt(seconds),
+          // It cannot wait
+          y:
+            0.6 +
+            jolt(seconds) +
+            (seconds < CHARGES ? Math.abs(Math.sin(onScreen * 34)) * 0.45 : 0),
           // It rears up when it stops
           roll: arc(seconds, STOPPED, STOPPED + 0.2) * 0.3,
-          size: sizeBetween(seconds, CART_COMES - 0.06, RELEASED + 0.24),
+          size:
+            sizeOnTrack(seconds) *
+            sizeBetween(seconds, CART_COMES, COLLAPSES + 0.24),
         }),
       },
     ],
@@ -491,7 +724,7 @@ export const STORY: CharacterStory = {
       },
       {
         at: PULLED + 0.04,
-        until: TA,
+        until: TA - 0.08,
         kind: REDSTONE_SPARKS,
         count: 8,
         from: [6, 1, 4],
@@ -500,7 +733,7 @@ export const STORY: CharacterStory = {
       { at: TA, kind: 'dust', count: 8, from: [29, 1, 0], width: 10 },
       {
         at: TA + 0.1,
-        until: 3.3,
+        until: STOPPED,
         kind: PETALS,
         count: 22,
         from: [29, 19, 2],
@@ -515,10 +748,17 @@ export const STORY: CharacterStory = {
         width: 14,
       },
       { at: LANDED, kind: 'dust', count: 8, from: [-13, 1, 5], width: 14 },
+      {
+        at: CART_COMES + 0.06,
+        kind: 'dust',
+        count: 4,
+        from: [-28, 1, 4],
+        width: 8,
+      },
       { at: KNOCKED, kind: 'dust', count: 6, from: [-14, 5, 5], width: 6 },
       { at: STOPPED, kind: 'gold', count: 6, from: [-7, 1, -4], width: 6 },
       {
-        at: RELEASED + 0.2,
+        at: COLLAPSES + 0.18,
         kind: 'dust',
         count: 10,
         from: [0, 1, -5],
