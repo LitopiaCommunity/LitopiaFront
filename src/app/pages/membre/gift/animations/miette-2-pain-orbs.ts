@@ -4,18 +4,26 @@ import {
   progress,
 } from '../../../../characters/animation/keyframes';
 import type { Burst } from '../../../../characters/animation/particles';
-import { mix } from '../../../../characters/animation/pose';
-import type { PropTrack } from '../../../../characters/animation/story';
+import { clamp, mix } from '../../../../characters/animation/pose';
+import type {
+  PropPlace,
+  PropTrack,
+} from '../../../../characters/animation/story';
 import type { StoryClock } from '../../../../characters/animation/story-clock';
+import { arc } from '../../../../characters/animation/toolbox/timing';
 import { BURST_OF_LIGHT, ORB, orbsFor } from './miette-2-pain-props';
 
-/** When it is driven away and is back around him, when it hides him, when it rushes into him, and when nothing is left of it. */
+/**
+ * When it is driven away and is back around him, when it hides him, when it rushes into him, when nothing is left of
+ * it, and when the last orbs that he missed are on the ground.
+ */
 export interface Swarm {
   scattered: number;
   back: number;
   thickest: number;
   absorbed: number;
   gone: number;
+  settled: number;
 }
 
 /** How high it turns (a part of his height), how wide, and how fast: one ring goes one way, the next the other. */
@@ -57,12 +65,51 @@ function joinsAt(rank: number, { thickest }: Swarm): number {
   return part ** 0.45 * (thickest - ARRIVAL) - (rank < FIRST_ONES ? 0.3 : 0);
 }
 
+/**
+ * Those that he missed: thrown up, they float down on each side of him while he is on his knee, never in front of his
+ * face nor of his level. In the seconds of the screen: they go on when everything else is held.
+ */
+const MISSED = [
+  { x: -19, z: 6, top: 30, falls: 1.05 },
+  { x: 21, z: 2, top: 34, falls: 1.35 },
+  { x: -24, z: -4, top: 35, falls: 1.5 },
+  { x: 16, z: 9, top: 25, falls: 0.85 },
+  { x: -15, z: 11, top: 20, falls: 0.7 },
+  { x: 28, z: -6, top: 23, falls: 1.1 },
+] as const;
+const RISE = 0.32;
+const BOUNCE = 0.24;
+const GOES_OUT = 0.18;
+const ON_THE_GROUND = 1.8;
+
+function missedOrb(rank: number, since: number): PropPlace | null {
+  const { x, z, top, falls } = MISSED[rank];
+  const landed = since - RISE - falls;
+  if (since < 0 || landed >= BOUNCE + GOES_OUT) {
+    return null;
+  }
+  const thrown = 1 - (1 - clamp(since / RISE, 0, 1)) ** 2;
+  const fallen = clamp((since - RISE) / falls, 0, 1);
+  const start = KNEELING / 2;
+  const bounce = 3 * arc(landed, 0, BOUNCE);
+  return {
+    x: x * thrown + Math.sin(fallen * 7 + rank * 2) * 1.6 * arc(fallen, 0, 1),
+    y: mix(mix(start, top, thrown), ON_THE_GROUND, fallen ** 1.4) + bounce,
+    z: z * thrown,
+    roll: FACING,
+    size: 0.95 * (1 - progress(landed, BOUNCE, BOUNCE + GOES_OUT, 'linear')),
+    shade: 0.5 + 0.49 * Math.sin(since * 9 + rank),
+  };
+}
+
 /** They come from everywhere, then turn around him in rings that close in, until he takes them all at once. */
 export function orbitingOrbs(
   frames: readonly Keyframe[],
   swarm: Swarm,
+  clock: StoryClock,
 ): PropTrack[] {
-  const { scattered, back, thickest, absorbed, gone } = swarm;
+  const { scattered, back, thickest, absorbed, gone, settled } = swarm;
+  const thrownAt = clock.screenAt(gone);
   // At each image they all ask for the same pose
   let last = { seconds: 0, pose: poseAt(frames, 0) };
   const poseOf = (seconds: number) => {
@@ -78,6 +125,9 @@ export function orbitingOrbs(
     return {
       model: ORB,
       placeAt: (seconds, onScreen = seconds) => {
+        if (seconds >= gone && seconds <= settled && rank < MISSED.length) {
+          return missedOrb(rank, onScreen - thrownAt);
+        }
         const since = seconds - joins;
         if (since < 0 || seconds >= gone) {
           return null;
