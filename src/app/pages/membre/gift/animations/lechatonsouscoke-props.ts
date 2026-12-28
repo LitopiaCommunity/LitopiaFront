@@ -14,7 +14,7 @@ const CORE = 0xfffbe0;
 const RIM = 0xf08a1d;
 
 const ROCK_HEIGHT = 3;
-const FLOOR_HEIGHT = 6;
+const FLOOR_HEIGHT = 5;
 /** From the bottom to the top, as on his picture. */
 const FLOORS = [
   { width: 10.5, color: WHITE },
@@ -23,13 +23,17 @@ const FLOORS = [
   { width: 8.4, color: RED },
   { width: 7.7, color: WHITE },
 ] as const;
-const GALLERY = ROCK_HEIGHT + FLOORS.length * FLOOR_HEIGHT;
+const floorAt = (rank: number) => ROCK_HEIGHT + rank * FLOOR_HEIGHT;
+/** Where the floors end, under the crown. */
+export const CROWN = floorAt(FLOORS.length);
+const CROWN_HEIGHT = 4.2;
+const LAMP_SIZE = 5.4;
 
-/** Where the lamp stands in the lighthouse, and the middle of its light. */
-export const LAMP_HEIGHT = GALLERY + 4.4;
+/** The middle of its light: the lamp stands on the crown. */
+export const LAMP_HEIGHT = CROWN + CROWN_HEIGHT + LAMP_SIZE / 2;
 
 const floors: PropBox[] = FLOORS.map(({ width, color }, rank) => ({
-  at: [0, ROCK_HEIGHT + rank * FLOOR_HEIGHT, 0],
+  at: [0, floorAt(rank), 0],
   size: [width, FLOOR_HEIGHT, width],
   colors: [color],
 }));
@@ -41,43 +45,58 @@ export const LIGHTHOUSE: PropModel = [
   { at: [-6, 1.8, 7], size: [4, 0.7, 2], colors: [FOAM] },
   { at: [6.5, 1.4, 6.5], size: [4, 0.7, 2], colors: [FOAM] },
   ...floors,
-  // The door, then a window on each white floor
-  { at: [0, ROCK_HEIGHT, 5], size: [3, 4.6, 1], colors: [0x5c3a1e] },
-  { at: [0, 17, 4.2], size: [2, 2.6, 1], colors: [0x2a3340] },
-  { at: [0, 29, 3.5], size: [2, 2.6, 1], colors: [0x2a3340] },
-  { at: [0, GALLERY, 0], size: [11, 1.8, 11], colors: [WHITE] },
-  // Four posts hold the roof: the lamp shines between them
-  ...[-1, 1].flatMap((right) =>
-    [-1, 1].map((front): PropBox => ({
-      at: [right * 3.6, GALLERY + 1.8, front * 3.6],
-      size: [0.9, 5.2, 0.9],
+  // The door, then a window on each of the other white floors
+  { at: [0, ROCK_HEIGHT, 5], size: [3, 4, 1], colors: [0x5c3a1e] },
+  { at: [0, floorAt(2) + 1.2, 4.2], size: [2, 2.6, 1], colors: [0x2a3340] },
+  { at: [0, floorAt(4) + 1.2, 3.5], size: [2, 2.6, 1], colors: [0x2a3340] },
+  // The wide white crown of his picture, and its edge around the lamp
+  { at: [0, CROWN, 0], size: [13, 1.2, 13], colors: [WHITE] },
+  { at: [0, CROWN + 1.2, 0], size: [12, 3, 12], colors: [WHITE] },
+  ...[-1, 1].flatMap((side): PropBox[] => [
+    {
+      at: [side * 5.5, CROWN + CROWN_HEIGHT, 0],
+      size: [1.2, 1.2, 12.2],
       colors: [WHITE],
-    })),
-  ),
-  { at: [0, GALLERY + 7, 0], size: [9.6, 1.8, 9.6], colors: [RED] },
-  { at: [0, GALLERY + 8.8, 0], size: [5.4, 1.6, 5.4], colors: [RED] },
+    },
+    {
+      at: [0, CROWN + CROWN_HEIGHT, side * 5.5],
+      size: [9.8, 1.2, 1.2],
+      colors: [WHITE],
+    },
+  ]),
 ];
 
 /** Its middle is on the origin. Shade 0: off, 1: on. */
 export const LAMP: PropModel = [
   {
-    at: [0, -2.4, 0],
-    size: [4.8, 4.8, 4.8],
-    colors: [0x4a4d52, LIGHT],
+    at: [0, -LAMP_SIZE / 2, 0],
+    size: [LAMP_SIZE, LAMP_SIZE, LAMP_SIZE],
+    colors: [0x7d93a3, LIGHT],
     isLit: true,
   },
+  { at: [0, LAMP_SIZE / 2, 0], size: [6.8, 1.1, 6.8], colors: [WHITE] },
 ];
 
-/** Leaves the lamp along +z, wider and wider: only its start, so that it never hides him. */
-export const BEAM: PropModel = [0, 1, 2].map((rank): PropBox => {
-  const width = 1.3 + rank * 0.6;
-  return {
-    at: [0, -width / 2, 7 + rank * 4.6],
-    size: [width, width, 2.8],
-    colors: [rank < 2 ? CORE : LIGHT],
-    isLit: true,
-  };
-});
+/** Along +z from the lamp, wider and wider. Each part is on its own, and says how far it goes. */
+export const BEAM: readonly { model: PropModel; to: number }[] = Array.from(
+  { length: 7 },
+  (_, rank) => {
+    const width = 1 + rank * 0.35;
+    const length = 2.9;
+    const from = 4.5 + rank * 3.3;
+    return {
+      model: [
+        {
+          at: [0, -width / 2, from + length / 2],
+          size: [width, width, length],
+          colors: [LIGHT],
+          isLit: true,
+        },
+      ],
+      to: from + length,
+    };
+  },
+);
 
 /** As round as boxes can be. */
 function disc(width: number, bottom: number, color: number): PropBox[] {
@@ -114,6 +133,17 @@ export const SPRAY: ParticleKind = {
   speed: [34, 62],
   spread: 0.9,
   gravity: 130,
+};
+
+/** The lamp lights up. All around it, and not high: on a phone, the plaque is just above. */
+export const SPARKLES: ParticleKind = {
+  shapes: ['spark', 'shard'],
+  colors: [0xffd34d, 0xffef9f, 0xf5a623],
+  size: [4, 7],
+  life: [0.4, 0.75],
+  speed: [30, 56],
+  spread: 2.4,
+  gravity: 110,
 };
 
 /** What his claws tear from the ground: no smoke near his face. */
