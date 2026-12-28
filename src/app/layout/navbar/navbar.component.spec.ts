@@ -48,7 +48,16 @@ describe('NavbarComponent', () => {
     expect(
       [...element.querySelectorAll('nav a')].map((a) => a.getAttribute('href')),
     ).toEqual(['/chroniques/recit', '/lieux', '/membres']);
-    expect(element.querySelector('.logo')!.getAttribute('href')).toBe('/');
+  });
+
+  it('dessine le logo dans un lien vers l’accueil, qui dit son nom', async () => {
+    await render();
+    const link = element.querySelector('.logo')!;
+    expect(link.getAttribute('href')).toBe('/');
+    expect(link.getAttribute('aria-label')).toBe('Litopia, accueil');
+    const logo = link.querySelector('app-litopia-logo')!;
+    expect(logo.getAttribute('aria-hidden')).toBe('true');
+    expect(logo.querySelectorAll('.sun, .moon').length).toBe(2);
   });
 
   it('allume l’onglet de la page', async () => {

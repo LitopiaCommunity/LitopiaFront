@@ -25,6 +25,7 @@ import { User } from '../app/auth/services/auth-user';
 import { AuthenticationService } from '../app/auth/services/authentication.service';
 import { FooterComponent } from '../app/layout/footer/footer.component';
 import { NavbarComponent } from '../app/layout/navbar/navbar.component';
+import { LitopiaLogoComponent } from '../app/layout/litopia-logo/litopia-logo.component';
 import { SectionNavComponent } from '../app/layout/section-nav/section-nav.component';
 import { PlayerHeadComponent } from '../app/archive/components/player-head/player-head.component';
 import { SurpriseButtonComponent } from '../app/layout/surprise-button/surprise-button.component';
@@ -97,6 +98,7 @@ const APP_DECLARATIONS = [
     NoopAnimationsModule,
     RouterModule,
     FooterComponent,
+    LitopiaLogoComponent,
     SectionNavComponent,
     SurpriseButtonComponent,
     PlayerHeadComponent,

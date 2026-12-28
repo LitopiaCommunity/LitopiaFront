@@ -1,0 +1,178 @@
+@use "src/app/motion/motion" as motion;
+
+// A dot of the drawing takes two pixels: any other size would blur it
+:host {
+  display: flex;
+  gap: 8px;
+}
+
+svg {
+  display: block;
+  flex: none;
+  height: 32px;
+}
+
+.icon {
+  width: 32px;
+  overflow: hidden;
+}
+
+.word {
+  width: 128px;
+}
+
+// The theme is a class of the page, set before the first image: the logo never starts in the wrong one
+.themed {
+  fill: var(--night);
+}
+
+.torch {
+  opacity: 0;
+}
+
+:host-context(.light-theme) {
+  .themed {
+    fill: var(--day);
+  }
+
+  .stars {
+    opacity: 0;
+  }
+}
+
+// A browser that does not know round() keeps a fixed logo
+@supports not (width: round(1px, 1px)) {
+  .sun,
+  :host-context(.light-theme) .moon {
+    display: none;
+  }
+
+  :host-context(.light-theme) .sun {
+    display: inline;
+  }
+}
+
+// ---------- the sky that moves ----------
+// How far under the ground the star is, and how much it rises under the mouse, in dots of the drawing. A
+// browser that does not know @property goes from one to the other at once.
+@property --depth {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --rise {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@supports (width: round(1px, 1px)) {
+  .star {
+    --rise: 0px;
+
+    transform: translateY(
+      calc(round(var(--depth), 2px) - round(var(--rise), 1px))
+    );
+  }
+
+  .moon {
+    --depth: 0px;
+  }
+
+  .sun {
+    --depth: 16px;
+  }
+
+  :host-context(.light-theme) {
+    .moon {
+      --depth: 16px;
+    }
+
+    .sun {
+      --depth: 0px;
+    }
+  }
+
+  // One goes down, then the other one comes up
+  @include motion.allowed {
+    .star {
+      transition:
+        --depth 300ms linear 300ms,
+        --rise 250ms linear;
+    }
+
+    .star.sun,
+    :host-context(.light-theme) .moon {
+      transition-delay: 0s;
+    }
+
+    :host-context(.light-theme) .sun {
+      transition-delay: 300ms, 0s;
+    }
+
+    .themed {
+      transition: fill 600ms steps(4);
+    }
+
+    .stars {
+      transition: opacity 600ms steps(2);
+    }
+
+    .door {
+      transition: fill 200ms steps(2);
+    }
+
+    :host-context(a:is(:hover, :focus-visible)) {
+      .star {
+        --rise: 1px;
+      }
+
+      .door {
+        fill: #ffb347;
+        animation: door 800ms step-end;
+      }
+
+      .torch {
+        opacity: 1;
+      }
+
+      .flame {
+        animation: flame 800ms step-end;
+      }
+    }
+  }
+}
+
+@keyframes door {
+  0%,
+  40% {
+    fill: #f2913a;
+  }
+
+  15%,
+  60% {
+    fill: #ffb347;
+  }
+}
+
+@keyframes flame {
+  0%,
+  40% {
+    opacity: 0;
+  }
+
+  15% {
+    opacity: 1;
+    transform: none;
+  }
+
+  60% {
+    opacity: 1;
+    transform: translateY(-1px);
+  }
+
+  80% {
+    transform: none;
+  }
+}
