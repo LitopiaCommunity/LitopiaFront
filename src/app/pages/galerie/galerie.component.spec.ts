@@ -8,6 +8,7 @@ import { LISTS, SEASON_PARTS } from '../../../testing/archive/views';
 import { isFromScreen } from '../../archive/screen-pictures';
 import type { GalleryViewerData } from '../../archive/components/gallery/gallery-viewer/gallery-viewer.component';
 import { ARCHIVE_ROUTES } from '../../archive/archive.routes';
+import { Motion } from '../../motion/motion.service';
 import { wallPictures } from './pictures';
 
 const { gallery } = LISTS;
@@ -79,6 +80,10 @@ describe('la galerie', () => {
 
     more.click();
     harness.detectChanges();
+    harness.detectChanges();
+    // Neither the focus nor the counts before they are there
+    expect(season.contains(document.activeElement)).toBe(false);
+    expect(season.querySelector('.count')).toBeNull();
     seasonGallery()[0].flush(noel);
     await settle(harness);
     const files = [...season.querySelectorAll('.picture')].map((link) =>
@@ -138,6 +143,20 @@ describe('la galerie', () => {
         link.getAttribute('href')!.replace(/^.*\/(?=medias\/)/, ''),
       ),
     );
+  });
+
+  it('va d’un coup au mois qui vient de se déplier, puis en glissant', async () => {
+    vi.spyOn(TestBed.inject(Motion), 'isAllowed').mockReturnValue(true);
+    const scroll = vi.mocked(Element.prototype.scrollIntoView);
+    const { harness } = await render('#noel-2020-01');
+    seasonGallery()[0].flush(noel);
+    await settle(harness);
+    // The browser would move the end of a slow scroll by the height of what has just come
+    expect(scroll.mock.calls).toEqual([[{ behavior: 'instant' }]]);
+
+    await harness.navigateByUrl('/chroniques/galerie#noel-2019-12');
+    await settle(harness);
+    expect(scroll.mock.calls.slice(1)).toEqual([[{ behavior: 'smooth' }]]);
   });
 
   it('déplie la saison jusqu’au mois de l’adresse', async () => {

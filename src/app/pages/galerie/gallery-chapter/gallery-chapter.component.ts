@@ -68,6 +68,8 @@ export class GalleryChapterComponent {
   private readonly isUnfolded = signal(false);
   private readonly portions = signal(1);
   private readonly wantsStart = signal(false);
+  /** Pictures have just come on the wall, on the way to the month of the address. */
+  private hasGrown = false;
 
   private readonly fragment = toSignal(inject(ActivatedRoute).fragment);
   /** The month of the address, until the visitor is there. */
@@ -81,9 +83,11 @@ export class GalleryChapterComponent {
     params: () => (this.isUnfolded() ? this.season().id : undefined),
     stream: ({ params: id }) => this.loadWhole(id),
   });
-  /** Without it, reading the value of a failed request would throw. */
+  /** Not while the others are on their way: the start of the season and its counts wait for them. */
   readonly isWhole = computed(
-    () => (this.isUnfolded() && this.whole.hasValue()) || this.missing() === 0,
+    () =>
+      (this.isUnfolded() && this.whole.hasValue()) ||
+      this.season().imageCount <= this.season().images.length,
   );
 
   private readonly end = computed(
@@ -140,9 +144,11 @@ export class GalleryChapterComponent {
     afterRenderEffect(() => {
       if (this.wantsStart() && this.isUnfolded() && this.isWhole()) {
         this.wantsStart.set(false);
-        this.goTo(this.section().nativeElement);
-        this.element
-          .querySelector<HTMLElement>('.picture')
+        this.jumpTo(this.section().nativeElement);
+        // Asked to the first month, not to the page: one that leaves is still there for a moment
+        this.monthViews()
+          .at(0)
+          ?.element.querySelector<HTMLElement>('.picture')
           ?.focus({ preventScroll: true });
       }
     });
@@ -153,12 +159,16 @@ export class GalleryChapterComponent {
       if (!wanted || this.whole.error()) {
         return;
       }
-      this.isUnfolded.set(true);
+      if (!untracked(this.isUnfolded)) {
+        this.hasGrown = true;
+        this.isUnfolded.set(true);
+      }
       if (!this.whole.hasValue()) {
         return;
       }
       const month = this.allMonths().find(({ id }) => id === wanted);
       if (month && month.first + 1 > this.limit()) {
+        this.hasGrown = true;
         this.portions.set(Math.ceil((month.first + 1) / PORTION));
         return;
       }
@@ -167,7 +177,13 @@ export class GalleryChapterComponent {
           (shown) => shown.month().id === month?.id,
         );
         this.wantedMonth.set(null);
-        this.goTo(view?.start() ?? this.section().nativeElement);
+        const target = view?.start() ?? this.section().nativeElement;
+        if (this.hasGrown) {
+          this.jumpTo(target);
+        } else {
+          this.goTo(target);
+        }
+        this.hasGrown = false;
       });
     });
 
@@ -219,6 +235,14 @@ export class GalleryChapterComponent {
     element.scrollIntoView({
       behavior: this.motion.isAllowed() ? 'smooth' : 'instant',
     });
+  }
+
+  /**
+   * Without the slow scroll: when pictures have just come above what the visitor sees, the browser moves the
+   * end of its scroll by their height too, and the page would stop seasons further.
+   */
+  private jumpTo(element: HTMLElement) {
+    element.scrollIntoView({ behavior: 'instant' });
   }
 
   /**

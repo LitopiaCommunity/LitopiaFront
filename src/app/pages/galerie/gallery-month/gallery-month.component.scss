@@ -203,6 +203,13 @@ app-archive-image {
   }
 }
 
+// Without a mouse the legend stays: only what leads to the fiche, not to hide the picture. The viewer has the words
+@media (hover: none) {
+  :host(:not(.framed)) .legend p {
+    display: none;
+  }
+}
+
 @media screen and (max-width: 750px) {
   :host {
     --row: 88px;
