@@ -22,8 +22,11 @@ const TEST_FOLDER = join(ROOT, "src/testing/archive");
 const ARCHIVE = "http://localhost:4351";
 const SITE = "http://localhost:4352";
 const SITE_WITHOUT_API = "http://localhost:4353";
-/** Personne n'écoute à cette adresse. */
+/** Personne n'écoute à ces adresses. */
 const NO_API = "http://localhost:4354";
+const NO_MAPS = "http://localhost:4354/bluemap-archive";
+/** Avec MAP_3D=off. */
+const SITE_WITHOUT_MAPS = "http://localhost:4355";
 
 /** L'adresse publique, celle des liens canoniques et des sitemaps. */
 const PUBLIC_SITE = "https://litopia.fr";
@@ -32,6 +35,14 @@ const START_TIMEOUT = 20_000;
 const MAX_PAGE_SIZE = 100 * 1024;
 
 const PAGES = ["/", "/archives", "/membres", "/reglement"];
+
+/** Celles où une carte 3D peut s'ouvrir. */
+const PAGES_WITH_MAPS = [
+  "/carte/s4",
+  "/lieux/s4-base-de-dreidro-et-itsvmade",
+  "/membre/dreidro",
+  "/saisons/s4",
+];
 
 /** Une fiche riche et une pauvre de chaque type, et les listes. */
 const ARCHIVE_PAGES = [
@@ -304,6 +315,21 @@ async function checkWithoutApi() {
   check(home.status === 200, `API coupée : / répond ${home.status}`);
 }
 
+/** Les cartes 3D éteintes, les pages restent là, et plus légères. */
+async function checkWithoutMaps() {
+  for (const path of PAGES_WITH_MAPS) {
+    const [on, off] = await Promise.all(
+      [SITE, SITE_WITHOUT_MAPS].map((site) => ask(site + path)),
+    );
+    check(off.status === 200, `MAP_3D=off : ${path} répond ${off.status}`);
+    const [pageOn, pageOff] = [await on.text(), await off.text()];
+    check(
+      pageOff.length <= pageOn.length,
+      `MAP_3D=off : ${path} est plus lourde qu'avec les cartes`,
+    );
+  }
+}
+
 // ---------- les serveurs ----------
 
 const servers = [];
@@ -339,6 +365,13 @@ async function startServers(folder) {
   start(SITE_SCRIPT, [], {
     PORT: portOf(SITE),
     API_BASE_PATH: ARCHIVE,
+    // Comme en production : les pages y sont plus lourdes. Le serveur ne lit jamais les cartes
+    MAP_3D: "on",
+    MAP_ARCHIVE_URL: NO_MAPS,
+  });
+  start(SITE_SCRIPT, [], {
+    PORT: portOf(SITE_WITHOUT_MAPS),
+    API_BASE_PATH: ARCHIVE,
     MAP_3D: "off",
   });
   start(SITE_SCRIPT, [], {
@@ -347,6 +380,7 @@ async function startServers(folder) {
   });
   await waitFor(SITE + "/robots.txt");
   await waitFor(SITE_WITHOUT_API + "/robots.txt");
+  await waitFor(SITE_WITHOUT_MAPS + "/robots.txt");
 }
 
 // ---------- le déroulé ----------
@@ -387,6 +421,7 @@ async function checkSite(folder, checkEverySitemapPage) {
   }
   console.log(`${sitemapPaths.length} adresses dans les sitemaps.`);
 
+  await checkWithoutMaps();
   await checkWithoutApi();
 }
 
