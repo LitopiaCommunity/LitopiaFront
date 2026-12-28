@@ -1,5 +1,5 @@
 import type { BluemapCamera } from '@litopiacommunity/bluemap-angular';
-import type { PlaceType, PlaceView } from '../../apis/archive-api';
+import type { NetherRoof, PlaceType, PlaceView } from '../../apis/archive-api';
 import { type ArchiveMap, findMap, mapIdAt } from '../map-catalogue';
 import {
   type CameraPath,
@@ -29,13 +29,15 @@ export interface SceneOptions {
   type: PlaceType;
   /** The still view, for a place that has one. */
   isStill: boolean;
+  /** What the visitor wants to see of the roof of the Nether: it goes before the choice made for the place. */
+  roof?: NetherRoof | null;
 }
 
 /** Null when the place cannot be seen on any map. */
 export async function findScene(
   { coord, camera, map }: PlaceView,
   maps: readonly ArchiveMap[],
-  { mapFolder, type, isStill }: SceneOptions,
+  { mapFolder, type, isStill, roof }: SceneOptions,
 ): Promise<PlaceScene | null> {
   const archiveMap = findMap(maps, map.season, coord.dimension);
   if (!archiveMap) {
@@ -43,7 +45,7 @@ export async function findScene(
   }
   // A camera set in another dimension shows something else
   const framing = camera?.dimension === coord.dimension ? camera : null;
-  const mapId = mapIdAt(archiveMap, coord.y, framing?.toit);
+  const mapId = mapIdAt(archiveMap, coord.y, roof ?? framing?.toit);
 
   const followsGround =
     coord.dimension !== 'nether' && framing?.orbite !== false;

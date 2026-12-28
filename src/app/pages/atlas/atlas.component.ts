@@ -368,7 +368,14 @@ export class AtlasComponent {
 
   protected choosePlace(id: string) {
     this.rememberOpener();
-    this.go({ lieu: id, chemin: null, dimension: null, toit: null });
+    const isSamePlace = id === this.place()?.id;
+    this.go({
+      lieu: id,
+      chemin: null,
+      dimension: null,
+      // Another place starts with the roof that shows it best
+      ...(isSamePlace ? {} : { toit: null }),
+    });
   }
 
   protected chooseRoute(id: string) {
@@ -407,7 +414,7 @@ export class AtlasComponent {
     }
   }
 
-  /** The map stays where it is. */
+  /** The camera stays where it is. A roof that was only shown for this place goes. */
   protected close() {
     const dimension = this.dimension();
     if (!this.place() && !this.route()) {

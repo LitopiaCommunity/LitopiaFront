@@ -135,8 +135,25 @@
     gap: 0.3rem;
   }
 
+  // Empty until it has something to say: screen readers only hear what changes in it
+  .hint {
+    flex-basis: 100%;
+    margin: 0;
+    text-align: right;
+
+    span {
+      @include surfaces.on-picture;
+
+      display: inline-block;
+      padding: 0.35rem 0.75rem;
+      background-color: surfaces.veil(85%);
+      font-size: 0.9rem;
+      line-height: 1.4;
+    }
+  }
+
   // The finished one is lost
-  p {
+  .terrain {
     @include surfaces.on-picture;
 
     margin: 0;
@@ -178,6 +195,11 @@
 
     button {
       padding: 0 0.5rem 2px;
+      font-size: 0.8rem;
+    }
+
+    .hint span {
+      text-wrap: balance;
       font-size: 0.8rem;
     }
 

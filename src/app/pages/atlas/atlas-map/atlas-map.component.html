@@ -44,7 +44,7 @@
 @if (state() === "live") {
   <div class="tools" role="group" aria-label="Vue de la carte">
     @if (world().terrainOnly) {
-      <p>Le monde d’avant les constructions</p>
+      <p class="terrain">Le monde d’avant les constructions</p>
     }
     <button type="button" (click)="showAll()">Vue d’ensemble</button>
     @if (roofButtons().length > 0) {
@@ -61,5 +61,10 @@
         }
       </div>
     }
+    <p class="hint" role="status">
+      @if (hidesBuiltRoof()) {
+        <span>Approchez-vous pour voir les constructions du toit</span>
+      }
+    </p>
   </div>
 }

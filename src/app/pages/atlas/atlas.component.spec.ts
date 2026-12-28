@@ -84,6 +84,12 @@ describe('l’Atlas', () => {
       (found) => found.textContent?.includes(text),
     )!;
 
+  const roofButtons = (selector = '') =>
+    [...page.querySelectorAll(`.roof button${selector}`)].map(
+      ({ textContent }) => textContent?.trim(),
+    );
+  const pressed = () => roofButtons('[aria-pressed="true"]');
+
   async function openMap() {
     button('Ouvrir la carte 3D').click();
     return vi.waitFor(() => {
@@ -174,6 +180,13 @@ describe('l’Atlas', () => {
     expect((await openMap()).mapId).toBe('litopia_s4_nether_complet');
   });
 
+  it('se passe des constructions du toit que l’adresse demande, sans leur carte', async () => {
+    await render('/carte/s4?dimension=nether&toit=bati');
+    expect((await openMap()).mapId).toBe('litopia_s4_nether');
+    expect(roofButtons()).toEqual(['Toit entier', 'Sans le toit']);
+    expect(pressed()).toEqual(['Sans le toit']);
+  });
+
   describe('avec les constructions du toit', () => {
     beforeEach(() => {
       vi.mocked(TestBed.inject(MapCatalogue).load).mockResolvedValue(
@@ -188,20 +201,15 @@ describe('l’Atlas', () => {
       );
     });
 
-    const pressed = () =>
-      [...page.querySelectorAll('.roof button')]
-        .filter((found) => found.getAttribute('aria-pressed') === 'true')
-        .map(({ textContent }) => textContent?.trim());
-
     it('les montre d’abord, et laisse trois choix', async () => {
       await render('/carte/s4?dimension=nether');
       const embed = await openMap();
       expect(embed.mapId).toBe('litopia_s4_nether_bati');
-      expect(
-        [...page.querySelectorAll('.roof button')].map(({ textContent }) =>
-          textContent?.trim(),
-        ),
-      ).toEqual(['Constructions du toit', 'Toit entier', 'Sans le toit']);
+      expect(roofButtons()).toEqual([
+        'Constructions du toit',
+        'Toit entier',
+        'Sans le toit',
+      ]);
       expect(pressed()).toEqual(['Constructions du toit']);
 
       for (const [label, roof, mapId] of [
@@ -241,6 +249,80 @@ describe('l’Atlas', () => {
       expect(embed.setMap.mock.lastCall).toContainEqual(
         expect.objectContaining({ camera }),
       );
+    });
+
+    it('garde l’image de la carte jusqu’à ce que l’autre toit soit là', async () => {
+      await render('/carte/s4?dimension=nether');
+      const embed = await openMap();
+      const still = () => page.querySelector('.atlas-still');
+      expect(still()).toBeNull();
+
+      button('Toit entier').click();
+      await vi.waitFor(() => {
+        harness.detectChanges();
+        expect(embed.mapId).toBe('litopia_s4_nether_complet');
+      });
+      expect(still()).not.toBeNull();
+      embed.emit('idle', { loaded: 12, failed: 0, pending: 0 });
+      harness.detectChanges();
+      expect(still()).toBeNull();
+    });
+
+    it('ouvre un lieu dans la roche quand l’adresse demande le toit entier', async () => {
+      await render('/carte/s4?lieu=s4-porte-sud&toit=plein');
+      const embed = await openMap();
+      expect(embed.mapId).toBe('litopia_s4_nether_complet');
+      expect(embed.getLiveCamera().distance).toBeLessThan(10);
+    });
+
+    it('suit le toit réglé pour un lieu, puis le choix du visiteur', async () => {
+      const places = ATLASES.rich.places.map((place) =>
+        place.id === 's4-hub-du-nether'
+          ? { ...place, view: { ...place.view!, toit: 'plein' as const } }
+          : place,
+      );
+      await render('/carte/s4?lieu=s4-hub-du-nether', {
+        ...ATLASES.rich,
+        places,
+      });
+      const embed = await openMap();
+      expect(embed.mapId).toBe('litopia_s4_nether_complet');
+      expect(pressed()).toEqual(['Toit entier']);
+
+      button('Sans le toit').click();
+      await vi.waitFor(() => {
+        harness.detectChanges();
+        expect(embed.mapId).toBe('litopia_s4_nether');
+      });
+      expect(pressed()).toEqual(['Sans le toit']);
+
+      // Without it, the map would still be waiting for its tiles
+      embed.emit('idle', { loaded: 12, failed: 0, pending: 0 });
+      line('Hub du Nether').click();
+      await settle();
+      expect(address()).toBe('/carte/s4?lieu=s4-hub-du-nether&toit=masque');
+    });
+
+    it('invite à s’approcher quand la carte est trop loin pour les montrer', async () => {
+      await render('/carte/s4?dimension=nether');
+      const embed = await openMap();
+      const hint = () => page.querySelector('.hint')!.textContent!.trim();
+      const standAt = async (distance: number) => {
+        await embed.flyTo({ distance });
+        embed.emit('camera', { camera: embed.getLiveCamera() });
+        harness.detectChanges();
+      };
+      await standAt(1_200);
+      expect(hint()).toBe('Approchez-vous pour voir les constructions du toit');
+      await standAt(400);
+      expect(hint()).toBe('');
+
+      await standAt(1_200);
+      button('Sans le toit').click();
+      await vi.waitFor(() => {
+        harness.detectChanges();
+        expect(hint()).toBe('');
+      });
     });
   });
 

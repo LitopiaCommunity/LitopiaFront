@@ -1,4 +1,4 @@
-import { Camera, PlaceView } from '../../apis/archive-api';
+import { Camera, NetherRoof, PlaceView } from '../../apis/archive-api';
 import { ArchiveMap } from '../map-catalogue';
 import { eyeOf } from './camera-path';
 import { defaultPose } from './default-pose';
@@ -94,6 +94,27 @@ describe('ce que la carte montre d’un lieu', () => {
     const coord = { x: 0, y: 109, z: 0, dimension: 'nether' } as const;
     const camera: Camera = { ...CAMERA, dimension: 'nether', toit: 'masque' };
     expect((await sceneOf({ coord, camera }))?.mapId).toBe('litopia_s4_nether');
+    const scene = await sceneOf({ coord, camera }, { roof: 'plein' });
+    expect(scene?.mapId).toBe('complet');
+    expect(scene?.start.distance).toBe(50);
+  });
+
+  it('se place selon le toit que le visiteur demande', async () => {
+    const nether = MAPS[1];
+    const roof = { ...nether.roof!, built: 'bati', isBuiltReady: true };
+    const coord = { x: 0, y: 109, z: 0, dimension: 'nether' } as const;
+    const wanting = (roofWanted: NetherRoof) =>
+      findScene({ ...VIEW, coord }, [{ ...nether, roof }], {
+        ...OPTIONS,
+        roof: roofWanted,
+      });
+    const inside = await wanting('plein');
+    expect(inside?.mapId).toBe('complet');
+    expect(inside?.start.distance).toBeLessThan(10);
+
+    const outside = await wanting('masque');
+    expect(outside?.mapId).toBe('litopia_s4_nether');
+    expect(outside?.start.distance).toBeGreaterThan(50);
   });
 });
 
