@@ -78,12 +78,14 @@ export const FIRST = LEANS_IN + 0.42;
 const FLIGHT = 0.36;
 export const FIRST_LANDS = FIRST + FLIGHT;
 const IT_WORKS = FIRST_LANDS + 0.22;
-const DANCES = IT_WORKS + 0.12;
+/** It works, really: he shows it to us with both fists before he dances. */
+export const DANCES = IT_WORKS + 0.44;
 const DANCE_STEP = 0.23;
 const DANCED = DANCES + 4 * DANCE_STEP;
 export const OVERFLOW = DANCES + 0.74;
-/** The last ingot has rolled down: enough! */
-const TOO_MUCH = DANCED + 0.38;
+const ALL_DOWN = DANCED + 0.38;
+/** The last ingot has rolled down, and he asks us: is it not a bit too much? */
+const TOO_MUCH = ALL_DOWN + 0.24;
 export const SIGN_LANDS = TOO_MUCH + 0.28;
 const PRESENTED = SIGN_LANDS + 0.18;
 const PUFFED_UP = PRESENTED + 0.32;
@@ -93,7 +95,9 @@ const BACK_TO_US = GLANCED + 0.18;
 export const DOUBLE_TAKE = BACK_TO_US + 0.3;
 const READ = DOUBLE_TAKE + 0.56;
 const HEAD_IN_HANDS = READ + 0.26;
-const SHAKEN = HEAD_IN_HANDS + 0.48;
+/** « No, no, no. » */
+const REFUSAL = 0.2;
+const SHAKEN = HEAD_IN_HANDS + 3 * REFUSAL + 0.16;
 const SHRUGGED = SHAKEN + 0.38;
 export const TOSS = SHRUGGED + 0.04;
 export const CAUGHT = TOSS + 0.52;
@@ -250,6 +254,25 @@ const AMAZED: DrawnPose = {
   bend: -0.16,
   head: [-0.3, 0, 0],
 };
+/** « Yes! »: both fists down, his eyes on the chest… */
+const CLENCHING: DrawnPose = {
+  x: HOME,
+  turn: 0.3,
+  rightArm: [-1.5, -0.25],
+  leftArm: [-1.5, 0.25],
+  rightLeg: [-0.15, -0.18],
+  leftLeg: [-0.15, 0.18],
+  bend: 0.24,
+  head: [0.05, 0.5, 0.1],
+};
+/** … then up to us: « have you seen that? » */
+const REJOICING: DrawnPose = {
+  ...AMAZED,
+  rightArm: [-0.5, -2.3],
+  leftArm: [-0.5, 2.3],
+  bend: -0.2,
+  head: [-0.25, -0.1, -0.12],
+};
 const PUMPING: DrawnPose = {
   x: HOME,
   turn: 0.15,
@@ -298,6 +321,14 @@ const DOWN_TO_THE_FLOOR: DrawnPose = {
   leftArm: [-0.7, 0.85],
   bend: 0.12,
   head: [0.28, 0.6, -0.12],
+};
+const A_BIT_MUCH: DrawnPose = {
+  ...DOWN_TO_THE_FLOOR,
+  turn: 0.2,
+  rightArm: [-0.45, -0.75],
+  leftArm: [-0.45, 0.75],
+  bend: 0.04,
+  head: [0.02, -0.2, 0.22],
 };
 /** « Usine à faire terminée ! » */
 const PRESENTING: DrawnPose = {
@@ -355,6 +386,20 @@ const DISMAYED: DrawnPose = {
   leftLeg: [0, 0.15],
   head: [-0.4, 0, 0],
   bend: -0.12,
+};
+/** The whole of him says no: seen from behind, the head alone would not be enough. */
+const REFUSING: DrawnPose = {
+  ...DISMAYED,
+  turn: 2.8,
+  bend: 0.08,
+  lean: 0.18,
+  head: [-0.1, 0.7, 0.12],
+};
+const REFUSING_BACK: DrawnPose = {
+  ...REFUSING,
+  turn: 2.3,
+  lean: -0.18,
+  head: [-0.1, -0.7, -0.12],
 };
 /** « Bah ! »: from here on, he has made a whole turn. */
 const SHRUGGING: DrawnPose = turned(
@@ -461,7 +506,7 @@ const GEAR_STOPS = SIGN_LANDS + 0.3;
 function gearTurns(seconds: number): number {
   const slowing = 1 - progress(seconds, OVERFLOW, GEAR_STOPS, 'linear');
   return (
-    progress(seconds, CLACK, OVERFLOW, 'drop') * 5.7 + (1 - slowing ** 2) * 1.8
+    progress(seconds, CLACK, OVERFLOW, 'drop') * 6.1 + (1 - slowing ** 2) * 1.8
   );
 }
 
@@ -559,7 +604,8 @@ const TIMING: StoryTiming = {
     { name: 'looks-for-it', until: PEEKED },
     { name: 'leans-in', until: FIRST },
     { name: 'first-ingot', until: FIRST_LANDS, lasts: 0.45 },
-    { name: 'it-works', until: DANCES, lasts: 0.44 },
+    { name: 'it-works', until: IT_WORKS, lasts: 0.3 },
+    { name: 'rejoices', until: DANCES },
     { name: 'dances', until: DANCED },
     { name: 'too-much', until: TOO_MUCH },
     { name: 'signboard', until: PRESENTED },
@@ -569,7 +615,7 @@ const TIMING: StoryTiming = {
     { name: 'silence', until: DOUBLE_TAKE, hold: 0.15 },
     { name: 'reads-it', until: READ, lasts: 0.6, hold: 0.35 },
     { name: 'head-in-hands', until: HEAD_IN_HANDS },
-    { name: 'oh-no', until: SHAKEN, lasts: 0.72 },
+    { name: 'oh-no', until: SHAKEN },
     { name: 'oh-well', until: SHRUGGED, lasts: 0.4, hold: 0.4 },
     { name: 'clank', until: CAUGHT, lasts: 0.62 },
     { name: 'offers', until: OFFERED, hold: 0.55 },
@@ -626,11 +672,17 @@ export const STORY: CharacterStory = {
       { at: FIRST_LANDS + 0.06, pose: LANDED_IN_CHEST },
       { at: IT_WORKS - 0.08, pose: { ...AMAZED, y: 4 }, ease: 'snap' },
       { at: IT_WORKS, pose: AMAZED, ease: 'drop' },
+      { at: IT_WORKS + 0.1, pose: CLENCHING },
+      { at: IT_WORKS + 0.16, pose: CLENCHING },
+      { at: IT_WORKS + 0.27, pose: REJOICING, ease: 'snap' },
+      { at: DANCES - 0.08, pose: { ...REJOICING, bend: -0.24 } },
       { at: DANCES, pose: LANDING },
       ...dance(DANCES, 4, DANCE_STEP),
       { at: DANCED + 0.08, pose: { ...OVERWHELMED, y: 2.5 }, ease: 'snap' },
       { at: DANCED + 0.14, pose: OVERWHELMED, ease: 'drop' },
-      { at: TOO_MUCH, pose: DOWN_TO_THE_FLOOR },
+      { at: ALL_DOWN, pose: DOWN_TO_THE_FLOOR },
+      { at: ALL_DOWN + 0.14, pose: A_BIT_MUCH },
+      { at: TOO_MUCH, pose: A_BIT_MUCH },
       { at: SIGN_LANDS - 0.08, pose: PRESENTING, ease: 'snap' },
       { at: SIGN_LANDS, pose: PRESENTING },
       { at: SIGN_LANDS + 0.09, pose: { ...PRESENTING, y: 2.5 } },
@@ -645,21 +697,17 @@ export const STORY: CharacterStory = {
       { at: DOUBLE_TAKE + 0.2, pose: READING },
       { at: READ, pose: READING_CLOSER },
       { at: READ + 0.16, pose: { ...DISMAYED, y: 5 } },
-      { at: HEAD_IN_HANDS, pose: DISMAYED, ease: 'drop' },
       {
-        at: HEAD_IN_HANDS + 0.16,
-        pose: { ...DISMAYED, bend: 0.1, lean: 0.09, head: [-0.1, 0.4, 0.1] },
+        at: HEAD_IN_HANDS,
+        pose: REFUSING_BACK,
+        ease: 'drop',
       },
-      {
-        at: HEAD_IN_HANDS + 0.32,
-        pose: {
-          ...DISMAYED,
-          bend: 0.1,
-          lean: -0.09,
-          head: [-0.1, -0.4, -0.1],
-        },
-      },
-      { at: SHAKEN, pose: { ...DISMAYED, bend: 0.16, head: [0.1, 0, 0] } },
+      ...alternate([REFUSING, REFUSING_BACK], {
+        from: HEAD_IN_HANDS + REFUSAL,
+        step: REFUSAL,
+        count: 3,
+      }),
+      { at: SHAKEN, pose: { ...DISMAYED, bend: 0.2, head: [0.3, 0, 0] } },
       // He turns on himself in one hop
       {
         at: SHAKEN + 0.12,

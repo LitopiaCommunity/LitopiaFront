@@ -8,6 +8,7 @@ import {
 import {
   CAUGHT,
   CLACK,
+  DANCES,
   DOUBLE_TAKE,
   FIRST,
   FIRST_LANDS,
@@ -93,6 +94,47 @@ describe('L’usine à faire de willox79', () => {
     expect(ingotsAt(FIRST_LANDS + 0.02)).toBe(0);
     expect(beatOf('dances').from).toBeGreaterThan(FIRST_LANDS);
     expect(ingotsAt(OVERFLOW)).toBeGreaterThan(2);
+  });
+
+  it('montre sa joie, les pieds au sol et les poings en l’air, avant de danser', () => {
+    const { start, end } = beatOf('rejoices');
+    expect(end - start).toBeGreaterThanOrEqual(0.4);
+    expect(beatOf('rejoices').until).toBe(DANCES);
+    expect(Math.max(...valuesOf(start, end, ({ y }) => y))).toBeCloseTo(0);
+    // His fists go down before they go up, and stay there long enough to be seen
+    const bends = valuesOf(start, end, ({ bend }) => bend);
+    expect(Math.max(...bends)).toBeGreaterThan(0.2);
+    const cheering = valuesOf(start, end, ({ bend, rightArm }) =>
+      bend < 0 && rightArm[1] < -2 ? 1 : 0,
+    );
+    expect(
+      cheering.reduce((sum, value) => sum + value, 0) / 60,
+    ).toBeGreaterThanOrEqual(0.15);
+  });
+
+  it('laisse voir le débordement avant que l’enseigne ne tombe', () => {
+    const { from, until } = beatOf('too-much');
+    const sign = props.find(({ model }) => model === SIGNBOARD)!;
+    expect(sign.placeAt(until)).toBeNull();
+    // He looks down at the ingots, then at us, and all of them have landed
+    expect(poseAt(frames, from + 0.38).head[1]).toBeGreaterThan(0.5);
+    expect(poseAt(frames, until).head[1]).toBeLessThan(0);
+    expect(OVERFLOW + 0.58).toBeLessThan(until - 0.15);
+  });
+
+  it('dit non de tout son corps, trois fois', () => {
+    const { start, end } = beatOf('oh-no');
+    const leans = valuesOf(start, end, ({ lean }) => lean);
+    const sides = leans
+      .filter((lean) => Math.abs(lean) > 0.15)
+      .map(Math.sign)
+      .filter((side, rank, all) => side !== all[rank - 1]);
+    expect(sides).toEqual([-1, 1, -1, 1]);
+    // From one side to the other in a fifth of a second: a refusal, not a sway
+    const steps = leans
+      .slice(1)
+      .map((lean, rank) => Math.abs(lean - leans[rank]));
+    expect(Math.max(...steps)).toBeGreaterThan(0.035);
   });
 
   it('danse et fait voler les lingots à leur vitesse naturelle', () => {
