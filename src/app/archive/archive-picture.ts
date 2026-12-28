@@ -15,7 +15,7 @@ export interface ArchiveSizes {
   /** The size of the original. */
   readonly w: number;
   readonly h: number;
-  /** The widths that exist, in ascending order: none is larger than the original. */
+  /** The widths that exist, in ascending order: up to 2560, and none is larger than the original. */
   readonly widths: readonly number[];
 }
 

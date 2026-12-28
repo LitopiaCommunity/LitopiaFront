@@ -44,6 +44,21 @@ describe('archivePicture', () => {
     });
   });
 
+  it('va jusqu’à 2560 pour les plus grands écrans', () => {
+    const widths = [256, 512, 1024, 1600, 1920, 2048, 2560];
+    const large = { ...PICTURE, w: 3840, h: 2160, widths };
+
+    for (const format of ['avif', 'webp', 'jpeg'] as const) {
+      expect(
+        describeImage({ ...IMAGE, picture: large })!.srcsets![format],
+      ).toBe(
+        widths
+          .map((width) => `/api/archive/images/m1/${width}.${format} ${width}w`)
+          .join(', '),
+      );
+    }
+  });
+
   it('n’agrandit jamais une petite image', () => {
     const small = { ...PICTURE, w: 200, h: 100 };
     expect(
