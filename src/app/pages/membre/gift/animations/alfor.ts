@@ -18,7 +18,10 @@ import {
   standing,
 } from '../../../../characters/animation/toolbox/tracks';
 import {
+  BASE_APPEARS,
+  BASE_FALLS_FROM,
   BASE_LANDS,
+  CAGE_FALLS_FROM,
   CAGE_LANDS,
   FACTORY_LEAVES,
   FIRST_VRM,
@@ -32,6 +35,7 @@ import {
   SECOND_VRM,
   standingAtTheBar,
   throttle,
+  TOP_FALLS_FROM,
   TOP_LANDS,
 } from './alfor-factory';
 import {
@@ -246,10 +250,16 @@ export const STORY: CharacterStory = {
       { at: SECONDS, pose: { turn: RIDER_TURN * -0.2 } },
     ],
     props: [
-      { model: FACTORY_BASE, placeAt: partOfFactory(BASE_LANDS) },
-      { model: FACTORY_CAGE, placeAt: partOfFactory(CAGE_LANDS) },
-      { model: FACTORY_TOP, placeAt: partOfFactory(TOP_LANDS) },
-      { model: EXHAUST, placeAt: partOfFactory(TOP_LANDS) },
+      {
+        model: FACTORY_BASE,
+        placeAt: partOfFactory(BASE_LANDS, BASE_FALLS_FROM, BASE_APPEARS),
+      },
+      {
+        model: FACTORY_CAGE,
+        placeAt: partOfFactory(CAGE_LANDS, CAGE_FALLS_FROM),
+      },
+      { model: FACTORY_TOP, placeAt: partOfFactory(TOP_LANDS, TOP_FALLS_FROM) },
+      { model: EXHAUST, placeAt: partOfFactory(TOP_LANDS, TOP_FALLS_FROM) },
       { model: HANDLEBAR, placeAt: handlebarAt },
       { model: RESIDENT, placeAt: residentAt },
       standing(CHEST, { from: 0.44, to: FACTORY_LEAVES }, CHEST_PLACE),
@@ -268,21 +278,22 @@ export const STORY: CharacterStory = {
         model: VRM,
         placeAt: shouted(
           { at: FIRST_VRM, gone: FIRST_VRM + 0.4 },
-          { size: 1.05, right: 22, up: 36 },
+          { size: 0.95, right: 21, up: 36 },
         ),
       },
       {
         model: VRM,
         placeAt: shouted(
           { at: SECOND_VRM, gone: SECOND_VRM + 0.44 },
-          { size: 1.35, right: 23.5, up: 36.5 },
+          { size: 1.1, right: 21.5, up: 36.5 },
         ),
       },
       {
         model: VRRM,
         placeAt: shouted(
-          { at: FULL_THROTTLE + 0.02, gone: LETS_GO + 0.1 },
-          { size: 1.05, right: 27.5, up: 38 },
+          // Soon gone: it hides the pearls
+          { at: FULL_THROTTLE + 0.02, gone: FULL_THROTTLE + 0.45 },
+          { size: 0.8, right: 23.5, up: 36 },
         ),
       },
       {

@@ -21,6 +21,10 @@ export const FULL_THROTTLE = 1.72;
 export const LETS_GO = 2.5;
 export const FACTORY_LEAVES = 3.78;
 
+/** The first part is there at once; the others only grow once they fall, clear of the one below. */
+export const BASE_APPEARS = 0.04;
+const FALL = 0.14;
+
 const CORNER: Point = [23, 0, -3];
 const FACTORY_TURN = -0.18;
 /** The middle of the handlebar, from the corner of the factory. */
@@ -91,31 +95,40 @@ export function onFactory(
   };
 }
 
+/** How high the parts come from: each one above the one before, and none of them above the frame. */
+export const BASE_FALLS_FROM = 29;
+export const CAGE_FALLS_FROM = 32;
+export const TOP_FALLS_FROM = 33;
+
 /** One of its parts: it falls from the sky, bounces, and shrinks away with the others. */
-export function partOfFactory(lands: number) {
+export function partOfFactory(
+  lands: number,
+  fallsFrom: number,
+  appears = lands - FALL,
+) {
   return (seconds: number): PropPlace => {
-    const falling = 1 - progress(seconds, lands - 0.14, lands, 'drop');
+    const falling = 1 - progress(seconds, lands - FALL, lands, 'drop');
     const bounce =
       Math.sin(progress(seconds, lands, lands + 0.12, 'linear') * Math.PI) *
       1.6;
     return {
-      ...onFactory([0, falling * 29 + bounce, 0], seconds),
+      ...onFactory([0, falling * fallsFrom + bounce, 0], seconds),
       shade: Math.min(0.98, throttle(seconds) * 1.3),
-      size: sizeBetween(seconds, lands - 0.2, FACTORY_LEAVES),
+      size: sizeBetween(seconds, appears, FACTORY_LEAVES),
     };
   };
 }
 
 export function handlebarAt(seconds: number): PropPlace {
   const { x, y, z } = onFactory(GRIP, seconds);
-  const falling = 1 - progress(seconds, TOP_LANDS - 0.14, TOP_LANDS, 'drop');
+  const falling = 1 - progress(seconds, TOP_LANDS - FALL, TOP_LANDS, 'drop');
   return {
     x,
-    y: y + falling * 29,
+    y: y + falling * TOP_FALLS_FROM,
     z,
     turn: RIDER_TURN,
     roll: throttle(seconds) * 0.9,
-    size: sizeBetween(seconds, TOP_LANDS - 0.2, FACTORY_LEAVES),
+    size: sizeBetween(seconds, TOP_LANDS - FALL, FACTORY_LEAVES),
   };
 }
 

@@ -1,4 +1,5 @@
 import {
+  CAGE_FALLS_FROM,
   CAGE_LANDS,
   FACTORY_LEAVES,
   FIRST_VRM,
@@ -28,7 +29,7 @@ describe('L’usine d’Alfor', () => {
   });
 
   it('tombe du ciel morceau par morceau, et s’en va', () => {
-    const cage = partOfFactory(CAGE_LANDS);
+    const cage = partOfFactory(CAGE_LANDS, CAGE_FALLS_FROM);
     expect(cage(CAGE_LANDS - 0.1).y).toBeGreaterThan(10);
     expect(cage(CAGE_LANDS).y).toBeCloseTo(0);
     expect(cage(FACTORY_LEAVES).size).toBeCloseTo(0);
