@@ -1,5 +1,6 @@
 import {
   alternate,
+  type Ease,
   progress,
 } from '../../../../characters/animation/keyframes';
 import { type DrawnPose, mix } from '../../../../characters/animation/pose';
@@ -51,10 +52,10 @@ const FIRST_CREEPER = 0.9;
 const HEARD = 1.36;
 const FRIGHT = 1.62;
 const FIRST_BOOM = 1.8;
-const LANDED = 2.24;
+const LANDED = 2.18;
 /** The last piece of the roof is on the ground. */
 const FALLEN = 0.8;
-/** What is left on one side, then on the other. */
+/** What is left on one side, then on the other: he bends to see better, then lets his head drop. */
 const LOOKED_LEFT = 2.74;
 const LOOKED = 2.92;
 const VEXED_AT = 3.08;
@@ -65,6 +66,7 @@ const SECOND_CREEPER = 3.84;
 const SEEN_AGAIN = 4.14;
 const SIGHED = 4.5;
 /** A glance at the fuse, then back to the visitor. */
+const WATCHED = 4.74;
 const GLANCED = 4.86;
 const SECOND_BOOM = 5.0;
 const COUGHED = 5.88;
@@ -72,6 +74,8 @@ const READY = 6.22;
 const LAST_STRIKE = 6.32;
 const CAUGHT = 6.96;
 const BRANDISHED = 7.18;
+/** One foot in front of the other: the first step is half as long. */
+const STEPPED = 7.38;
 const OFFERED = 7.66;
 const GIVEN_AT = 7.82;
 const GONE = 8.12;
@@ -158,16 +162,16 @@ const LEFT_RUINS: DrawnPose = {
   turn: -0.55,
   rightArm: [0.25, -0.35],
   leftArm: [-0.2, 0.3],
-  bend: 0.3,
-  head: [0.15, -0.5, 0],
+  bend: 0.2,
+  head: [0.05, -0.3, 0],
 };
 const RIGHT_RUINS: DrawnPose = {
   ...DAZED,
   turn: 0.4,
   rightArm: [-0.2, -0.3],
   leftArm: [-0.35, 0.75],
-  bend: 0.28,
-  head: [0.15, 0.55, 0],
+  bend: 0.22,
+  head: [0, 0.3, 0],
 };
 const VEXED: DrawnPose = {
   x: 2,
@@ -261,8 +265,13 @@ const GIVEN: DrawnPose = {
   head: [-0.18, 0, 0.12],
 };
 
-/** Still close to the visitor. */
-const SHAKING: DrawnPose = { z: GIVING.z, size: CLOSER };
+/** Still close to the visitor, his feet where the last step has put them. */
+const SHAKING: DrawnPose = {
+  z: GIVING.z,
+  size: CLOSER,
+  leftLeg: GIVING.leftLeg,
+  rightLeg: GIVING.rightLeg,
+};
 
 /** A little askew, once it is put back in a hurry. */
 const ASKEW = 0.09;
@@ -363,6 +372,7 @@ function fireball([x, , z]: Point, boom: number): PropTrack {
 interface SwordMoment {
   at: number;
   place: Required<Pick<PropPlace, 'x' | 'y' | 'z' | 'turn' | 'roll'>>;
+  ease?: Ease;
 }
 
 const UPRIGHT = -Math.PI / 2;
@@ -379,6 +389,12 @@ const SWORD_MOMENTS: readonly SwordMoment[] = [
   { at: CAUGHT, place: IN_HAND },
   { at: CAUGHT + 0.08, place: { ...IN_HAND, y: 37.5 } },
   { at: BRANDISHED, place: { ...IN_HAND, y: 41 } },
+  // Still in his right hand, on its way down
+  {
+    at: STEPPED,
+    place: { ...IN_HAND, x: 1, y: 35, z: 13, roll: UPRIGHT * 8.5 },
+    ease: 'linear',
+  },
   { at: OFFERED, place: { ...ON_BOTH_HANDS, y: 22, z: 21 } },
   { at: GIVEN_AT, place: ON_BOTH_HANDS },
   { at: GONE - 0.18, place: { ...ON_BOTH_HANDS, z: 18 } },
@@ -416,7 +432,7 @@ function swordPlace(seconds: number): PropPlace | null {
   const next = SWORD_MOMENTS.findIndex(({ at }) => at > seconds);
   const to = SWORD_MOMENTS[next];
   const from = SWORD_MOMENTS[next - 1];
-  const part = progress(seconds, from.at, to.at);
+  const part = progress(seconds, from.at, to.at, to.ease);
   const between = (key: keyof SwordMoment['place']) =>
     mix(from.place[key], to.place[key], part);
   return {
@@ -439,16 +455,17 @@ const TIMING: StoryTiming = {
     { name: 'takes-fright', until: FRIGHT, hold: 0.25 },
     { name: 'about-to-blow', until: FIRST_BOOM },
     { name: 'first-boom', until: LANDED },
-    { name: 'it-rains-planks', until: FIRST_BOOM + FALLEN },
-    { name: 'looks-left', until: LOOKED_LEFT, lasts: 0.2, hold: 0.25 },
-    { name: 'looks-right', until: LOOKED, lasts: 0.26, hold: 0.3 },
-    { name: 'vexed', until: VEXED_AT, hold: 0.35 },
+    { name: 'it-rains-planks', until: FIRST_BOOM + FALLEN, hold: 0.35 },
+    { name: 'looks-left', until: LOOKED_LEFT, lasts: 0.48, hold: 0.2 },
+    { name: 'looks-right', until: LOOKED, lasts: 0.6, hold: 0.3 },
+    { name: 'vexed', until: VEXED_AT, hold: 0.15 },
     { name: 'stamps', until: STAMP },
     { name: 'puts-it-back', until: REBUILT },
     { name: 'good-as-new', until: GOOD_AS_NEW, hold: 0.45 },
-    { name: 'back-to-work', until: SEEN_AGAIN, hold: 0.3 },
-    { name: 'not-again', until: SIGHED, hold: 0.25 },
-    { name: 'glances', until: GLANCED, lasts: 0.42, hold: 0.35 },
+    { name: 'back-to-work', until: SEEN_AGAIN, hold: 0.28 },
+    { name: 'not-again', until: SIGHED, hold: 0.12 },
+    { name: 'glances', until: WATCHED, lasts: 0.42, hold: 0.35 },
+    { name: 'looks-at-us', until: GLANCED, lasts: 0.22, hold: 0.4 },
     { name: 'last-blink', until: SECOND_BOOM },
     { name: 'second-boom', until: SECOND_BOOM + FALLEN, hold: 0.3 },
     { name: 'coughs', until: COUGHED + 0.14, hold: 0.2 },
@@ -456,8 +473,9 @@ const TIMING: StoryTiming = {
     { name: 'last-strike', until: LAST_STRIKE + 0.06 },
     { name: 'tossed', until: CAUGHT },
     { name: 'brandishes', until: BRANDISHED, hold: 0.35 },
-    { name: 'steps-forward', until: OFFERED, lasts: 0.6 },
-    { name: 'for-you', until: GIVEN_AT, hold: 0.45 },
+    { name: 'first-step', until: STEPPED, lasts: 0.38 },
+    { name: 'second-step', until: OFFERED, lasts: 0.56 },
+    { name: 'for-you', until: GIVEN_AT, hold: 0.35 },
     { name: 'gives', until: GONE },
     { name: 'shakes', until: HOPS },
     { name: 'hops-back', until: SECONDS },
@@ -498,15 +516,16 @@ export const STORY: CharacterStory = {
       { at: 1.74, pose: { ...STARTLED, lean: 0.23 } },
       { at: FIRST_BOOM, pose: { ...STARTLED, lean: 0.29, x: -1.6 } },
       { at: 1.94, pose: BLOWN_UP, ease: 'snap' },
-      { at: 2.02, pose: { ...BLOWN_UP, y: 9, lean: 0.12 }, ease: 'linear' },
       { at: LANDED, pose: { ...VEXED, bend: 0.6 }, ease: 'drop' },
       { at: 2.34, pose: { ...VEXED, bend: 0.42 } },
-      { at: 2.58, pose: DAZED },
+      { at: FIRST_BOOM + FALLEN, pose: DAZED },
+      { at: 2.68, pose: LEFT_RUINS },
+      { at: LOOKED_LEFT, pose: { ...LEFT_RUINS, bend: 0.36 } },
+      { at: 2.85, pose: RIGHT_RUINS },
       {
-        at: LOOKED_LEFT,
-        pose: LEFT_RUINS,
+        at: LOOKED,
+        pose: { ...RIGHT_RUINS, bend: 0.26, head: [0.2, 0.2, 0] },
       },
-      { at: LOOKED, pose: RIGHT_RUINS },
       { at: VEXED_AT, pose: VEXED, ease: 'snap' },
       { at: 3.15, pose: { ...VEXED, bend: 0.45 } },
       {
@@ -530,7 +549,11 @@ export const STORY: CharacterStory = {
       { at: 4.22, pose: NOT_AGAIN },
       { at: SIGHED, pose: WEARY },
       { at: 4.62, pose: GLANCING },
-      { at: 4.74, pose: GLANCING },
+      // The fuse still burns: he bends a little to make sure
+      {
+        at: WATCHED,
+        pose: { ...GLANCING, bend: 0.22, head: [0, -0.62, -0.1] },
+      },
       { at: GLANCED, pose: WEARY },
       { at: SECOND_BOOM, pose: { ...WEARY, head: [0.06, 0.12, 0.2] } },
       { at: SECOND_BOOM + 0.08, pose: UNMOVED, ease: 'snap' },
@@ -552,13 +575,15 @@ export const STORY: CharacterStory = {
       },
       { at: BRANDISHED, pose: CATCHING, ease: 'snap' },
       {
-        at: BRANDISHED + 0.24,
+        at: STEPPED,
         pose: {
           ...GIVING,
           x: 1,
           // The foot that carries him stays where it is
           z: 2.5,
           size: 1.07,
+          rightArm: [-2.1, -0.05],
+          leftArm: [-0.8, 0.2],
           rightLeg: [-0.25, -0.08],
           leftLeg: [0.22, 0.08],
           bend: 0.1,

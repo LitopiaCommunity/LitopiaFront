@@ -28,12 +28,12 @@ describe('La forge deux fois soufflée de tanyuom', () => {
   itHoldsItsKeyPoses(STORY, [
     'behind-him',
     'takes-fright',
-    'looks-left',
+    'it-rains-planks',
     'looks-right',
-    'vexed',
     'good-as-new',
     'back-to-work',
     'glances',
+    'looks-at-us',
     'second-boom',
     'brandishes',
     'for-you',
@@ -48,6 +48,43 @@ describe('La forge deux fois soufflée de tanyuom', () => {
     ] as const) {
       const { start, holdsFrom } = beatOf(name);
       expect(holdsFrom - start).toBeLessThanOrEqual(longest);
+    }
+  });
+
+  it('retombe aussitôt soufflé : il ne flotte pas', () => {
+    const { start, holdsFrom } = beatOf('first-boom');
+    const heights = valuesOf('first-boom', ({ y }) => y);
+    const high = heights.filter((y) => y > 8.5).length / 60;
+    expect(high).toBeLessThan(0.2);
+    expect(holdsFrom - start).toBeLessThan(0.5);
+  });
+
+  it('regarde brûler la mèche avant de se tourner vers nous', () => {
+    const { start } = beatOf('glances');
+    const { end } = beatOf('looks-at-us');
+    const images = Array.from(
+      { length: Math.floor((end - start) * 60) },
+      (_unused, image) => poseOn(start + image / 60).head[1],
+    );
+    const watching = images.filter((turned) => turned < -0.5).length / 60;
+    expect(watching).toBeGreaterThan(0.5);
+  });
+
+  it('marche pour apporter son cadeau, il ne court pas', () => {
+    const { start } = beatOf('first-step');
+    const { holdsFrom } = beatOf('second-step');
+    expect(holdsFrom - start).toBeGreaterThan(0.8);
+  });
+
+  it('se secoue sans que ses pieds glissent', () => {
+    const { drawn } = clock.at(beatOf('shakes').holdsFrom);
+    const { from } = beatOf('shakes');
+    for (let moment = from; moment <= drawn; moment += 1 / 60) {
+      const { leftLeg, rightLeg, z } = poseAt(frames, moment);
+      const { leftLeg: left, rightLeg: right, z: at } = poseAt(frames, from);
+      expect(leftLeg[0]).toBeCloseTo(left[0]);
+      expect(rightLeg[0]).toBeCloseTo(right[0]);
+      expect(z).toBeCloseTo(at);
     }
   });
 
@@ -119,12 +156,12 @@ describe('La forge deux fois soufflée de tanyuom', () => {
   });
 
   it('s’avance en deux pas, sans glisser sur le pied qui porte', () => {
-    const { start, holdsFrom } = beatOf('steps-forward');
+    const { start } = beatOf('first-step');
+    const { start: middle, holdsFrom } = beatOf('second-step');
     const footOf = (onScreen: number, leg: 'rightLeg' | 'leftLeg') => {
       const pose = poseOn(onScreen);
       return pose.z - 12 * pose.size * Math.sin(pose[leg][0]);
     };
-    const middle = (start + holdsFrom) / 2;
     expect(footOf(middle, 'leftLeg')).toBeCloseTo(footOf(start, 'leftLeg'), 0);
     expect(
       Math.abs(footOf(holdsFrom, 'rightLeg') - footOf(middle, 'rightLeg')),
