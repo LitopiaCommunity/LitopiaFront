@@ -15,9 +15,6 @@ import { PixelIconComponent } from '../../../../pixel/pixel-icon.component';
 import { PlaceIconComponent } from '../../place-icon/place-icon.component';
 import { knownType } from '../../place-icon/place-icons';
 
-/** Up to this many places, their names show at once. */
-const FEW = 6;
-
 /** What a number of the map stands for: how many places of each type, then their names. */
 @Component({
   selector: 'app-pin-group-card',
@@ -68,14 +65,11 @@ export class PinGroupCardComponent {
       }))
       .sort((a, b) => b.places.length - a.places.length);
   });
-  private readonly open = linkedSignal<ReadonlySet<PlaceType>>(
-    () =>
-      new Set(
-        this.places().length <= FEW || this.types().length === 1
-          ? this.types().map(({ type }) => type)
-          : [],
-      ),
-  );
+  /** The types whose names show: none, until the visitor asks for them. */
+  private readonly open = linkedSignal<
+    readonly AtlasPlace[],
+    ReadonlySet<PlaceType>
+  >({ source: this.places, computation: () => new Set() });
 
   protected readonly typeset = typeset;
 
