@@ -21,6 +21,11 @@ import {
   CROUCHED,
 } from '../../../../characters/animation/toolbox/poses';
 import {
+  type Footfall,
+  pivot,
+  plantedWalk,
+} from '../../../../characters/animation/toolbox/steps';
+import {
   arc,
   pulse,
   sizeBetween,
@@ -35,22 +40,34 @@ import {
   LINE_DASHES,
   MISSING_CUBES,
   PENCIL,
+  QUESTION_MARK,
   RAYS,
   WORD_MIDDLE,
 } from './megastunt-props';
 
 export const WORD_LANDS = 0.13;
 const SEEN = 0.24;
-const SCRATCHED = 0.78;
-const STEP = 0.12;
-const TO_THE_LEFT = SCRATCHED + 3 * STEP;
-/** A finger on his chin, three times: a dot each time. */
-const TAPS = [0.14, 0.29, 0.44].map((after) => TO_THE_LEFT + after);
-const TURNS_BACK = TAPS[2] + 0.18;
-const TO_THE_RIGHT = TURNS_BACK + 3 * STEP;
-const TILTED = TO_THE_RIGHT + 0.14;
-const TILTED_BACK = TILTED + 0.24;
-const STILL = TILTED_BACK + 0.2;
+const SCRATCHED = 1.14;
+/** He thinks while he walks: one step is slow enough for one to follow the foot. */
+const STEP = 0.46;
+const SETS_OFF = SCRATCHED + 0.28;
+const TO_THE_LEFT = SETS_OFF + 3 * STEP;
+/** What is written there? The L, then the I, then both of them again, faster. */
+const LOOKS_AT = {
+  l: [TO_THE_LEFT + 0.24, TO_THE_LEFT + 1.06],
+  i: [TO_THE_LEFT + 0.7, TO_THE_LEFT + 1.3],
+} as const;
+const COMPARED = LOOKS_AT.i[1] + 0.12;
+/** His arm comes down: these two tell him nothing. */
+const NOTHING_THERE = COMPARED + 0.3;
+const TURNED_BACK = NOTHING_THERE + 0.7;
+const TO_THE_RIGHT = TURNED_BACK + 4 * STEP;
+const LOOKS_UP = TO_THE_RIGHT + 0.5;
+const TILTED = LOOKS_UP + 0.22;
+/** He has it… no. */
+const ALMOST = TILTED + 0.24;
+const RENOUNCES = ALMOST + 0.42;
+const STILL = RENOUNCES + 0.22;
 /** The bulb is there, but it is still off. */
 const BULB_COMES = STILL;
 export const IDEA = BULB_COMES + 0.16;
@@ -112,32 +129,61 @@ const PUZZLED: DrawnPose = {
   bend: -0.08,
   head: [-0.38, -0.2, 0.36],
 };
-const ON_THE_LEFT: DrawnPose = {
-  ...PUZZLED,
-  x: -9,
-  turn: 0.2,
-  head: [-0.42, 0.25, -0.38],
-};
 const ON_THE_RIGHT: DrawnPose = {
   ...PUZZLED,
   x: 8,
   turn: -0.45,
   head: [-0.42, -0.3, 0.42],
 };
-/** The finger leaves his chin, before it comes back. */
-const FINGER_OFF: DrawnPose = {
-  ...ON_THE_LEFT,
-  rightArm: [-1.3, 0.25],
-  leftLeg: [-0.35, 0.14],
-  head: [-0.5, 0.25, -0.44],
+/** The same hand on his chin, but his eyes on the ground: he walks without looking where. */
+const PONDERING: DrawnPose = {
+  ...PUZZLED,
+  turn: -1.1,
+  leftLeg: [0, 0],
+  bend: 0.1,
+  head: [0.16, 0.4, 0.06],
 };
-/** All his weight on the far foot, before he goes the other way. */
-const LEANING_LEFT: DrawnPose = {
-  ...ON_THE_LEFT,
-  x: -10,
-  turn: 0.05,
+/** At each step, his head goes down a little more, or comes back. */
+const DEEP_IN_THOUGHT: DrawnPose = {
+  ...PONDERING,
+  rightArm: [-1.8, 0.62],
+  bend: 0.16,
+  head: [0.3, 0.45, -0.06],
+};
+/** On his way back, one look at the word: is it still the same? */
+const GLANCING: DrawnPose = {
+  ...PONDERING,
+  turn: 1.1,
+  bend: -0.04,
+  head: [-0.4, -0.75, 0.1],
+};
+const FAR_LEFT = -11;
+/** A finger towards the letter, all of him behind it. */
+const POINTING_AT_THE_L: DrawnPose = {
+  x: FAR_LEFT,
+  turn: -0.75,
+  rightArm: [-2.35, -0.45],
+  leftArm: [-0.5, -0.35],
+  lean: 0.06,
+  bend: -0.12,
+  head: [-0.5, -0.3, 0.12],
+};
+const POINTING_AT_THE_I: DrawnPose = {
+  ...POINTING_AT_THE_L,
+  turn: -0.4,
+  rightArm: [-2.75, -0.1],
+  lean: -0.05,
   bend: -0.16,
-  head: [-0.3, 0.4, -0.2],
+  head: [-0.56, 0.05, -0.2],
+};
+const SHRUGGING: DrawnPose = {
+  ...PONDERING,
+  x: FAR_LEFT,
+  turn: -0.5,
+  rightArm: [-0.9, -0.35],
+  leftArm: [-0.75, 0.3],
+  bend: 0.12,
+  head: [0.12, 0.2, 0.25],
 };
 /** And with the head on the other side? All of him goes with it, on one foot. */
 const HEAD_TILTED: DrawnPose = {
@@ -147,12 +193,24 @@ const HEAD_TILTED: DrawnPose = {
   bend: -0.16,
   head: [-0.5, -0.1, -0.5],
 };
-const HEAD_TILTED_BACK: DrawnPose = {
-  ...ON_THE_RIGHT,
-  lean: 0.14,
-  leftLeg: [-0.1, 0.36],
-  bend: 0.05,
-  head: [-0.45, -0.3, 0.55],
+/** A finger up, on his toes: this time, he is about to say it. */
+const ABOUT_TO_SAY: DrawnPose = {
+  x: 8,
+  y: 0.5,
+  turn: -0.2,
+  rightArm: [-2.5, -0.25],
+  leftArm: [-0.3, 0.5],
+  bend: -0.14,
+  head: [-0.2, 0, -0.1],
+};
+/** The finger folds, and the idea goes with it. */
+const NOT_THAT: DrawnPose = {
+  ...ABOUT_TO_SAY,
+  y: 0,
+  rightArm: [-1.5, -0.1],
+  leftArm: [-0.2, 0.15],
+  bend: 0.12,
+  head: [0.1, -0.35, 0.22],
 };
 /** His arms fall: he will never know. Nothing moves any more, just before. */
 const GIVING_UP: DrawnPose = {
@@ -280,24 +338,48 @@ const FISTS_LOW: DrawnPose = {
   bend: 0.15,
 };
 
-/** Two steps to somewhere else, without letting go of his chin. */
-function pace(from: number, start: number, to: DrawnPose): Keyframe[] {
-  const end = to.x ?? 0;
-  const between = (part: number, side: number): DrawnPose => ({
-    ...to,
-    x: start + (end - start) * part,
-    y: 0.8,
-    turn: end > start ? 0.5 : -0.6,
-    head: [-0.2, 0, 0],
-    rightLeg: [0.6 * side, 0],
-    leftLeg: [-0.6 * side, 0],
-  });
-  return [
-    { at: from + STEP, pose: between(0.35, 1) },
-    { at: from + 2 * STEP, pose: between(0.8, -1) },
-    { at: from + 3 * STEP, pose: to, ease: 'snap' },
-  ];
-}
+/** To the L, his eyes on his feet; both of them stop there. */
+const WALK_TO_THE_LEFT: readonly Footfall[] = [
+  { x: 0, pose: PONDERING },
+  { x: -5.5, pose: DEEP_IN_THOUGHT },
+  { x: FAR_LEFT, pose: PONDERING },
+  { x: FAR_LEFT, pose: { ...PONDERING, head: [0, 0.3, 0] } },
+];
+/** The other way, his face still on the side of the visitor. */
+const HEADING_BACK: DrawnPose = {
+  ...PONDERING,
+  turn: 1.1,
+  head: [0.16, -0.45, -0.06],
+};
+const HEADING_BACK_IN_THOUGHT: DrawnPose = {
+  ...HEADING_BACK,
+  rightArm: [-1.8, 0.62],
+  bend: 0.16,
+  head: [0.3, -0.5, 0.06],
+};
+const TURNING_BACK = pivot(SHRUGGING, HEADING_BACK, {
+  from: NOTHING_THERE,
+  to: TURNED_BACK,
+});
+const COMES_FROM = TURNING_BACK[TURNING_BACK.length - 1].pose.x ?? 0;
+/** He turns round at the end, and that brings him back a little: to 8. */
+const FAR_RIGHT = 9.2;
+const WALK_TO_THE_RIGHT: readonly Footfall[] = [
+  HEADING_BACK,
+  HEADING_BACK_IN_THOUGHT,
+  GLANCING,
+  HEADING_BACK,
+  HEADING_BACK_IN_THOUGHT,
+].map((pose, rank) => ({
+  x: mix(COMES_FROM, FAR_RIGHT, Math.min(rank / 3, 1)),
+  pose,
+}));
+
+/** From one foot to the other, his nose up at the word: he stays alive while he reads. */
+const READING: DrawnPose = {
+  ...FACING_THE_WORD,
+  head: [-0.55, -0.12, -0.1],
+};
 
 /** Off the ground, as what is thrown into the air: fast, slower at the top, and fast again. */
 function airborne(
@@ -348,21 +430,31 @@ const frames: Keyframe[] = [
   { at: 0.13, pose: { ...DISCOVERING, y: 2.2 }, ease: 'snap' },
   { at: SEEN, pose: DISCOVERING, ease: 'drop' },
   { at: 0.44, pose: FACING_THE_WORD, ease: 'snap' },
-  { at: 0.52, pose: SCRATCHING },
-  { at: 0.61, pose: FACING_THE_WORD },
-  { at: 0.7, pose: SCRATCHING },
-  { at: SCRATCHED, pose: SCRATCHING },
-  ...pace(SCRATCHED, 0, ON_THE_LEFT),
-  ...TAPS.flatMap((tap): Keyframe[] => [
-    { at: tap - 0.07, pose: FINGER_OFF },
-    { at: tap, pose: ON_THE_LEFT, ease: 'drop' },
-  ]),
-  { at: TAPS[2] + 0.06, pose: ON_THE_LEFT },
-  { at: TURNS_BACK, pose: LEANING_LEFT },
-  ...pace(TURNS_BACK, -10, ON_THE_RIGHT),
+  { at: 0.62, pose: READING },
+  { at: 0.74, pose: SCRATCHING },
+  { at: 0.86, pose: FACING_THE_WORD },
+  { at: 0.98, pose: SCRATCHING },
+  { at: SCRATCHED, pose: FACING_THE_WORD },
+  { at: SETS_OFF, pose: PONDERING },
+  ...plantedWalk(WALK_TO_THE_LEFT, { from: SETS_OFF, step: STEP }),
+  { at: LOOKS_AT.l[0], pose: POINTING_AT_THE_L, ease: 'snap' },
+  { at: LOOKS_AT.i[0] - 0.16, pose: POINTING_AT_THE_L },
+  { at: LOOKS_AT.i[0], pose: POINTING_AT_THE_I, ease: 'snap' },
+  { at: LOOKS_AT.l[1] - 0.14, pose: POINTING_AT_THE_I },
+  { at: LOOKS_AT.l[1], pose: POINTING_AT_THE_L, ease: 'snap' },
+  { at: LOOKS_AT.i[1] - 0.12, pose: POINTING_AT_THE_L },
+  { at: LOOKS_AT.i[1], pose: POINTING_AT_THE_I, ease: 'snap' },
+  { at: COMPARED, pose: POINTING_AT_THE_I },
+  { at: NOTHING_THERE, pose: SHRUGGING },
+  ...TURNING_BACK,
+  ...plantedWalk(WALK_TO_THE_RIGHT, { from: TURNED_BACK, step: STEP }),
+  ...pivot({ ...HEADING_BACK_IN_THOUGHT, x: FAR_RIGHT }, ON_THE_RIGHT, {
+    from: TO_THE_RIGHT,
+    to: LOOKS_UP,
+  }),
   { at: TILTED, pose: HEAD_TILTED, ease: 'snap' },
-  { at: TILTED + 0.1, pose: HEAD_TILTED },
-  { at: TILTED_BACK, pose: HEAD_TILTED_BACK, ease: 'snap' },
+  { at: ALMOST, pose: ABOUT_TO_SAY, ease: 'snap' },
+  { at: RENOUNCES, pose: NOT_THAT },
   { at: STILL, pose: GIVING_UP, ease: 'snap' },
   { at: IDEA, pose: { ...GIVING_UP, bend: 0.3, head: [-0.35, 0, 0] } },
   { at: IDEA + 0.1, pose: { ...FOUND, y: 4 }, ease: 'snap' },
@@ -427,11 +519,19 @@ function wordAt(seconds: number, x: number, lights: number): PropPlace {
   };
 }
 
+/** The L, then the I: each one gives a start when he points at it. */
+const LOOKED_AT: readonly (readonly number[])[] = [LOOKS_AT.l, LOOKS_AT.i];
+
 const letters = LETTERS.map(({ model, x }, rank): PropTrack => {
   const lights = lightsAt(rank);
+  const looks = LOOKED_AT[rank] ?? [];
   return {
     model,
-    placeAt: (seconds) => wordAt(seconds, x, lights),
+    placeAt: (seconds) => {
+      const place = wordAt(seconds, x, lights);
+      const hops = looks.map((at) => pulse(seconds, at, 0.12));
+      return { ...place, y: place.y + Math.max(0, ...hops) * 1.5 };
+    },
   };
 });
 
@@ -472,6 +572,21 @@ function threeDots(comes: readonly number[], gone: number): PropTrack[] {
   }));
 }
 
+/** Over his head, which leans with all of him. */
+const questionMark: PropTrack = {
+  model: QUESTION_MARK,
+  placeAt: (seconds, onScreen = seconds) => {
+    const { x, lean } = poseAt(frames, seconds);
+    return {
+      x: x - Math.sin(lean) * ABOVE_HEAD,
+      y: ABOVE_HEAD + 0.6 + arc(seconds, LOOKS_UP, LOOKS_UP + 0.2) * 2,
+      z: 2,
+      spin: lean * 0.6 + Math.sin(onScreen * 5) * 0.06,
+      size: sizeBetween(seconds, LOOKS_UP, ALMOST),
+    };
+  },
+};
+
 /** They start to go away when he starts to run. */
 const BULB_GONE = FOUND_IT + 0.22;
 
@@ -505,16 +620,24 @@ const rays: PropTrack = {
   },
 };
 
-/** What he does is quick; between two actions, one has the time to see him think, find, then read. */
+/**
+ * What he does is quick; between two actions, one has the time to see him think, find, then read.
+ * His walk and his thoughts are what one looks at: they are slow in the drawing itself.
+ */
 const TIMING: StoryTiming = {
   beats: [
     { name: 'word-falls', until: SEEN, hold: 0.2 },
     { name: 'scratches-his-head', until: SCRATCHED },
-    { name: 'goes-left', until: TO_THE_LEFT },
-    { name: 'taps-his-chin', until: TURNS_BACK },
-    { name: 'goes-right', until: TO_THE_RIGHT },
-    { name: 'tilts-his-head', until: TILTED_BACK, hold: 0.1 },
-    { name: 'gives-up', until: STILL, hold: 0.32 },
+    { name: 'paces-left', until: TO_THE_LEFT },
+    { name: 'compares-l-and-i', until: COMPARED },
+    { name: 'nothing-there', until: NOTHING_THERE, hold: 0.15 },
+    { name: 'turns-back', until: TURNED_BACK },
+    { name: 'paces-right', until: TO_THE_RIGHT },
+    { name: 'looks-up', until: LOOKS_UP },
+    { name: 'tilts-his-head', until: TILTED, hold: 0.5 },
+    { name: 'almost-has-it', until: ALMOST, hold: 0.35 },
+    { name: 'renounces', until: RENOUNCES },
+    { name: 'gives-up', until: STILL, hold: 0.45 },
     { name: 'bulb-is-off', until: IDEA, hold: 0.2 },
     { name: 'idea', until: FOUND_IT, hold: 0.4 },
     { name: 'runs', until: IS_READY, hold: 0.1 },
@@ -546,11 +669,15 @@ export const STORY: CharacterStory = {
       ...letters,
       missingCubes,
       ...line,
-      ...threeDots(TAPS, TURNS_BACK + 2 * STEP),
       ...threeDots(
-        [0, 0.08, 0.16].map((after) => TO_THE_RIGHT + after),
-        STILL,
+        [0.5, 1.2, 1.9].map((steps) => SETS_OFF + steps * STEP),
+        TO_THE_LEFT + 0.1,
       ),
+      ...threeDots(
+        [0.5, 1.5, 2.5].map((steps) => TURNED_BACK + steps * STEP),
+        TO_THE_RIGHT + 0.2,
+      ),
+      questionMark,
       lightBulb,
       rays,
       carried(PENCIL, 'right-hand', { from: RUNS, to: MERGES }),
