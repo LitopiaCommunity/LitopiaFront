@@ -1,13 +1,18 @@
 import {
-  alternate,
   type Keyframe,
   progress,
 } from '../../../../characters/animation/keyframes';
-import { type DrawnPose, mix } from '../../../../characters/animation/pose';
+import {
+  complete,
+  type DrawnPose,
+  mix,
+  mixPoses,
+} from '../../../../characters/animation/pose';
 import type {
   CharacterStory,
   PropPlace,
 } from '../../../../characters/animation/story';
+import type { StoryTiming } from '../../../../characters/animation/story-clock';
 import { turned } from '../../../../characters/animation/toolbox/gestures';
 import { CHEERING } from '../../../../characters/animation/toolbox/poses';
 import {
@@ -15,6 +20,24 @@ import {
   sizeBetween,
 } from '../../../../characters/animation/toolbox/timing';
 import type { Point } from '../../../../characters/animation/toolbox/tracks';
+import {
+  CHASE,
+  chasePlace,
+  chaseTurn,
+  DIZZY,
+  FIRST_MISS,
+  LIT,
+  ON_HEAD,
+  SECOND_MISS,
+  SECOND_PLACE,
+  SPOTTED,
+  spotAt,
+  TEASES,
+  TEMPTS,
+  TIRED,
+  TO_THE_RIGHT,
+  TURNS,
+} from './lechatonsouscoke-chase';
 import {
   BEAM,
   CROWN,
@@ -27,31 +50,35 @@ import {
   SPRAY,
 } from './lechatonsouscoke-props';
 
+const LANDED = 0.28;
+const RAISED = 0.34;
 const SLAP = 0.4;
-const LIT = 0.43;
-const SPOTTED = 0.62;
-const STALKING = 0.9;
-const TEASES = 1.03;
-const TEMPTS = 1.21;
-const FIRST_LEAP = 1.38;
-const FIRST_MISS = 1.62;
-const SECOND_LEAP = 1.86;
-const SECOND_MISS = 2.14;
-const CHASE = 2.22;
-const DIZZY = 2.9;
-const ON_HEAD = 2.98;
-const LOOKS_UP = 3.32;
-const DIGNIFIED = 3.68;
+const CROUCHED = 0.71;
+const FIRST_STEP = 0.755;
+const WIGGLES_FROM = 1;
+const WIGGLED = 1.2;
+const FIRST_LEAP = 1.26;
+const PRESSED = 1.52;
+const PEEKED = 1.68;
+const BEHIND = 1.78;
+const SECOND_LEAP = 1.88;
+const SWAYED = 3.16;
+const LEFT_SEEN = 3.22;
+const RIGHT_SEEN = 3.29;
+const UNDER_SEEN = 3.33;
+const WOBBLED = 3.36;
+const AT_A_LOSS = 3.38;
+const LOOKS_UP = 3.46;
+const FOUND = 3.62;
+const DIGNIFIED = 3.76;
+const PROUD_AGAIN = 4.08;
 const LIGHTHOUSE_GOES = 4.32;
 const SECONDS = 4.4;
 
 const TOWER: Point = [24, 0, -9];
-const TURNS = 2;
-const FULL_TURN = 2 * Math.PI;
 
 /** From three quarters: his paws and his tail end can both be seen. */
 const TO_THE_LEFT = -0.85;
-const TO_THE_RIGHT = 0.85;
 
 const SHOWING: DrawnPose = {
   ...CHEERING,
@@ -59,6 +86,18 @@ const SHOWING: DrawnPose = {
   rightArm: [0, -2.2],
   leftArm: [-0.2, 1.9],
   head: [-0.3, 0.45, 0],
+};
+/** His paw goes up, his eyes too: the lamp is off. */
+const RAISING: DrawnPose = {
+  turn: 0.2,
+  x: 2.5,
+  z: -1,
+  rightArm: [0.2, -0.9],
+  leftArm: [-0.3, 2.6],
+  rightLeg: [0, -0.1],
+  leftLeg: [0, 0.15],
+  head: [-0.42, 0.7, 0],
+  lean: 0.1,
 };
 const LEANING: DrawnPose = {
   turn: 0.1,
@@ -71,38 +110,98 @@ const LEANING: DrawnPose = {
   head: [-0.15, 0.3, 0.1],
   lean: -0.08,
 };
+/** It works: he looks up at it, and forgets the rest. */
+const ADMIRING: DrawnPose = {
+  ...LEANING,
+  leftArm: [-0.25, 1.25],
+  head: [-0.45, 0.75, 0.05],
+  bend: -0.1,
+  lean: -0.02,
+};
 /** Only his head has moved: the builder is gone, there is a cat left. */
-const SPOTTING: DrawnPose = { ...LEANING, head: [0.32, -1.05, 0] };
+const SPOTTING: DrawnPose = { ...ADMIRING, head: [0.32, -1.05, 0] };
 
 /** Nearly on all fours, his eyes on the light. */
 const ON_THE_WATCH: DrawnPose = {
   turn: TO_THE_LEFT,
-  x: 3,
-  z: -5,
+  x: 0.7,
+  z: -2.7,
   bend: 1.2,
-  rightArm: [-1.75, -0.15],
-  leftArm: [-1.45, 0.15],
+  rightArm: [-1.45, -0.15],
+  leftArm: [-1.75, 0.15],
   rightLeg: [-0.75, -0.2],
-  leftLeg: [-0.35, 0.2],
+  leftLeg: [-0.49, 0.2],
   head: [-0.95, 0, 0],
 };
-const WIGGLES: DrawnPose[] = [1, -1].map((side) => ({
+/**
+ * Two slow steps to it, his head level. The foot on the ground stays where it is: the leg goes back by as much as
+ * the hips go forward, 2.5 pixels.
+ */
+const STALKING: DrawnPose = {
   ...ON_THE_WATCH,
-  lean: side * 0.13,
-  turn: TO_THE_LEFT + side * 0.16,
-  // His head does not follow: it stays on its prey
-  head: [-0.95, side * -0.16, side * -0.13],
-}));
+  x: 4.5,
+  z: -6,
+  bend: 1.12,
+  leftLeg: [-0.35, 0.2],
+  head: [-0.87, 0, 0],
+};
+const ONE_STEP: DrawnPose = {
+  ...ON_THE_WATCH,
+  x: 2.6,
+  z: -4.35,
+  bend: 1.26,
+  rightArm: [-1.85, -0.15],
+  leftArm: [-1.4, 0.15],
+  rightLeg: [-0.49, -0.2],
+  leftLeg: [-0.75, 0.2],
+  head: [-1.01, 0, 0],
+};
+/** Without a noise, he turns to it while he goes down. */
+const CREEPING: DrawnPose = {
+  ...ON_THE_WATCH,
+  turn: -0.4,
+  x: 4.2,
+  z: -4,
+  y: 0.8,
+  bend: 0.55,
+  rightArm: [-0.9, -0.4],
+  leftArm: [-0.5, 0.6],
+  rightLeg: [-0.7, -0.2],
+  leftLeg: [0, 0.15],
+  head: [-0.3, -0.6, 0],
+};
 /** The light comes to tease him, then jumps away: he freezes, only his eyes follow. */
 const TEASED: DrawnPose = {
   ...ON_THE_WATCH,
   bend: 1.27,
-  head: [-0.6, 0.3, 0.12],
+  head: [-0.5, 0.35, 0.2],
 };
 const TEMPTED: DrawnPose = {
   ...ON_THE_WATCH,
   bend: 1.1,
   head: [-1.1, -0.25, -0.1],
+};
+
+/** From side to side, more and more: any cat about to leap. */
+const WIGGLES: DrawnPose[] = [0.1, -0.13, 0.17, -0.2].map((sway) => ({
+  ...TEMPTED,
+  bend: 1.25,
+  lean: sway,
+  turn: TO_THE_LEFT + sway * 1.3,
+  // His head does not follow: it stays on its prey
+  head: [-1, -sway * 1.3, -sway],
+}));
+/** All his weight on his back legs, his chest on the ground. */
+const GATHERED: DrawnPose = {
+  ...ON_THE_WATCH,
+  x: 3.4,
+  z: -4.8,
+  bend: 1.42,
+  rightArm: [-2, -0.15],
+  leftArm: [-2, 0.15],
+  rightLeg: [-1, -0.2],
+  leftLeg: [-0.8, 0.2],
+  head: [-1.15, 0, 0],
 };
 
 const LEAPING: DrawnPose = {
@@ -137,21 +236,34 @@ const EMPTY_PAWS: DrawnPose = {
   leftLeg: [-0.2, 0.2],
   head: [0.45, 0, 0.12],
 };
-/** From there, he runs in circles. */
-const SECOND_PLACE = { x: 1.5, z: -4 };
+/** He has it: he presses on it with both paws, and his whole weight. */
+const PRESSING: DrawnPose = {
+  ...FIRST_LANDING,
+  bend: 1.5,
+  rightArm: [-1.6, 0.15],
+  leftArm: [-1.6, -0.15],
+  head: [-0.75, 0.15, 0.15],
+};
+/** It is behind him: only his head has turned. */
+const GLANCING_BACK: DrawnPose = {
+  ...EMPTY_PAWS,
+  turn: -0.6,
+  head: [0.1, 1.35, 0],
+};
+const SECOND_GATHERED: DrawnPose = {
+  ...GATHERED,
+  turn: 0.5,
+  x: -10,
+  z: -4.5,
+  head: [-0.95, 0.35, 0],
+};
 const SECOND_LANDING: DrawnPose = {
   ...LANDING,
   turn: TO_THE_RIGHT,
   x: SECOND_PLACE.x,
   z: SECOND_PLACE.z,
 };
-const CHASING: DrawnPose = {
-  bend: 0.55,
-  rightArm: [-1.75, 0.05],
-  leftArm: [-1.75, -0.05],
-  head: [-0.1, 0.35, 0],
-  lean: 0.12,
-};
+const CHASING: DrawnPose = { bend: 0.6, head: [-0.25, 0.35, 0] };
 const GIDDY: DrawnPose = turned(
   {
     rightArm: [0.1, -0.75],
@@ -162,13 +274,72 @@ const GIDDY: DrawnPose = turned(
   },
   TURNS,
 );
+/** Where he stops, thrown back by his own speed. */
+const BRAKING: DrawnPose = {
+  ...GIDDY,
+  bend: -0.15,
+  rightArm: [-0.4, -1.3],
+  leftArm: [-0.4, 1.3],
+  head: [-0.1, 0.3, 0],
+};
+const swaying = (side: number): DrawnPose => ({
+  ...GIDDY,
+  lean: side * 0.14,
+  head: [0.1, side * -0.3, side * 0.22],
+});
+/** He looks for it on the ground, on one side, then on the other. */
+const searching = (side: number): DrawnPose => ({
+  ...GIDDY,
+  turn: (GIDDY.turn ?? 0) + side * 0.35,
+  bend: 0.3,
+  lean: side * -0.05,
+  rightArm: [-0.25, side < 0 ? -0.9 : -0.35],
+  leftArm: [-0.25, side > 0 ? 0.9 : 0.35],
+  head: [0.12, side * 0.85, 0],
+});
+/** Under his own foot, then: his weight on the other leg, his nose down. */
+const LOOKING_UNDER: DrawnPose = {
+  ...GIDDY,
+  turn: (GIDDY.turn ?? 0) - 0.75,
+  bend: 0.4,
+  lean: -0.06,
+  rightArm: [0.5, -0.9],
+  leftArm: [0.1, 1.2],
+  rightLeg: [-1.35, -0.1],
+  leftLeg: [0, 0.06],
+  head: [0.3, -0.1, -0.15],
+};
+/** On one leg, he looks on each side of his foot, and nearly falls. */
+const wobbling = (side: number): DrawnPose => ({
+  ...LOOKING_UNDER,
+  lean: -0.06 + side * 0.13,
+  rightArm: [0.3, -1.1 - side * 0.45],
+  leftArm: [0.1, 1.2 - side * 0.45],
+  head: [0.3, -0.1 + side * 0.4, -0.15 - side * 0.1],
+});
+/** Nothing left to look at, but the visitor. */
+const SHRUGGING: DrawnPose = {
+  ...GIDDY,
+  bend: 0,
+  rightArm: [-0.35, -0.85],
+  leftArm: [-0.35, 0.85],
+  head: [0.02, 0, 0.16],
+};
+/** Only his eyes: he does not dare to move. */
+const GLANCING_UP: DrawnPose = {
+  ...SHRUGGING,
+  rightArm: [-0.1, -0.35],
+  leftArm: [-0.1, 0.35],
+  head: [-0.5, 0, 0],
+};
 const PATTING: DrawnPose = {
   ...GIDDY,
   rightArm: [-0.2, -2.75],
   leftArm: [0.2, 0.35],
   bend: -0.05,
-  head: [-0.6, 0.1, 0.12],
+  head: [-0.4, 0.1, 0.12],
 };
+const PAW_UP: DrawnPose = { ...PATTING, rightArm: [-0.2, -2.25] };
 /** Chin up, one paw on his hip, the other one towards his lighthouse, as if nothing had happened. */
 const AS_IF_NOTHING: DrawnPose = turned(
   {
@@ -183,72 +354,104 @@ const AS_IF_NOTHING: DrawnPose = turned(
   TURNS,
 );
 
-const CHASE_STEPS = 10;
+const PROUDER: DrawnPose = {
+  ...AS_IF_NOTHING,
+  bend: -0.22,
+  head: [-0.36, -0.4, 0],
+};
 
-/** Where he looks during the chase. */
-function chaseTurn(seconds: number): number {
-  const part = progress(seconds, CHASE, DIZZY, 'linear');
-  return mix(TO_THE_RIGHT, TURNS * FULL_TURN, part);
+const LEAP_IMAGES = 6;
+
+/** Thrown like a ball: as fast as it gets on the first image, and never still in the air. */
+function leap(
+  { from, to, height }: { from: number; to: number; height: number },
+  start: DrawnPose,
+  stretched: DrawnPose,
+  end: DrawnPose,
+): Keyframe[] {
+  const [first, middle, last] = [start, stretched, end].map(complete);
+  return Array.from({ length: LEAP_IMAGES }, (_unused, rank) => {
+    const part = (rank + 1) / LEAP_IMAGES;
+    const limbs =
+      part < 0.7
+        ? mixPoses(first, middle, progress(part, 0, 0.3, 'linear'))
+        : mixPoses(middle, last, progress(part, 0.6, 1, 'linear'));
+    return {
+      at: mix(from, to, part),
+      ease: 'linear',
+      pose: {
+        ...limbs,
+        x: mix(first.x, last.x, part),
+        y: 4 * part * (1 - part) * height,
+        z: mix(first.z, last.z, part),
+        turn: mix(first.turn, last.turn, part),
+      },
+    };
+  });
 }
 
-/** After the light, that is always a quarter of a turn ahead. */
+const CHASE_STEPS = 12;
+
+/** After the light, that is always a little ahead. His claws slip: he takes more steps than he goes forward. */
 function chase(_: unknown, step: number): Keyframe {
-  const part = (step + 1) / CHASE_STEPS;
-  const at = mix(CHASE, DIZZY, part);
+  const at = mix(CHASE, DIZZY, (step + 1) / CHASE_STEPS);
   const side = step % 2 === 0 ? 1 : -1;
+  const turn = chaseTurn(at);
   return {
     at,
     ease: 'linear',
     pose: {
       ...CHASING,
-      turn: chaseTurn(at),
-      x: mix(SECOND_PLACE.x, 0, part),
-      z: mix(SECOND_PLACE.z, 0, part),
-      y: step % 2 === 0 ? 1.8 : 0,
-      rightLeg: [0.75 * side, 0],
-      leftLeg: [-0.75 * side, 0],
+      ...chasePlace(at),
+      turn,
+      y: step % 2 === 0 ? 1.4 : 0,
+      // Into the curve
+      lean: -0.14 * Math.cos(turn),
+      rightArm: [-1.6 - 0.4 * side, 0.05],
+      leftArm: [-1.6 + 0.4 * side, -0.05],
+      rightLeg: [0.55 * side, 0],
+      leftLeg: [-0.55 * side, 0],
     },
   };
 }
 
-/** The light slides from one of these places to the next, all at once. */
-const SPOT_PATH: readonly { from: number; to: number; place: Point }[] = [
-  { from: 0, to: 0.01, place: [14, 0, 1] },
-  { from: LIT, to: SPOTTED - 0.06, place: [-17.5, 0, 0] },
-  // As a prey would: nearer, then away
-  { from: TEASES, to: TEASES + 0.06, place: [-14.5, 0, -1.5] },
-  { from: TEMPTS, to: TEMPTS + 0.06, place: [-18.5, 0, 0.5] },
-  { from: FIRST_MISS - 0.02, to: FIRST_MISS + 0.14, place: [11, 0, 0.5] },
-];
-/** Flat: in front of him, the plaque would hide the light. */
-const RADIUS = { x: 11, z: 5.5 };
-
-function spotAt(seconds: number): Point {
-  let place = SPOT_PATH[0].place;
-  for (const { from, to, place: next } of SPOT_PATH) {
-    const part = progress(seconds, from, to);
-    place = between(place, next, part);
-  }
-  const ahead = progress(seconds, SECOND_MISS - 0.02, CHASE + 0.1);
-  const angle = chaseTurn(seconds) + ahead * 1.5;
-  const middle = progress(seconds, CHASE, DIZZY, 'linear');
-  const around: Point = [
-    mix(SECOND_PLACE.x, 0, middle) + Math.sin(angle) * RADIUS.x,
-    0,
-    mix(SECOND_PLACE.z, -1, middle) + Math.cos(angle) * RADIUS.z,
-  ];
-  const onHead: Point = [0, 31, 4];
-  const jumping = progress(seconds, ON_HEAD - 0.12, ON_HEAD);
-  return between(between(place, around, ahead), onHead, jumping);
-}
-
-function between(from: Point, to: Point, part: number): Point {
-  return [
-    mix(from[0], to[0], part),
-    mix(from[1], to[1], part),
-    mix(from[2], to[2], part),
-  ];
-}
+const TIMING: StoryTiming = {
+  beats: [
+    { name: 'ta-da', until: LANDED, hold: 0.3 },
+    { name: 'is-off', until: RAISED, lasts: 0.22, hold: 0.16 },
+    { name: 'slaps-it', until: SLAP, lasts: 0.11 },
+    { name: 'lights-up', until: SPOTTED - 0.07, lasts: 0.45 },
+    { name: 'spots-it', until: SPOTTED, lasts: 0.14, hold: 0.42 },
+    { name: 'crouches', until: CROUCHED, lasts: 0.42 },
+    { name: 'one-step', until: FIRST_STEP, lasts: 0.34, hold: 0.22 },
+    { name: 'two-steps', until: TEASES, lasts: 0.34, hold: 0.1 },
+    { name: 'comes-near', until: TEMPTS, lasts: 0.18, hold: 0.25 },
+    { name: 'goes-away', until: WIGGLES_FROM, lasts: 0.18, hold: 0.12 },
+    { name: 'wiggles', until: WIGGLED, lasts: 0.64 },
+    { name: 'gathers', until: FIRST_LEAP, lasts: 0.12, hold: 0.1 },
+    { name: 'first-leap', until: FIRST_MISS, lasts: 0.25 },
+    { name: 'got-it', until: PRESSED, lasts: 0.12, hold: 0.3 },
+    { name: 'nothing', until: PEEKED, lasts: 0.3, hold: 0.32 },
+    { name: 'behind-him', until: BEHIND, lasts: 0.16, hold: 0.18 },
+    { name: 'gathers-again', until: SECOND_LEAP, lasts: 0.2, hold: 0.09 },
+    { name: 'second-leap', until: SECOND_MISS, lasts: 0.3, hold: 0.1 },
+    { name: 'missed-again', until: CHASE, lasts: 0.16 },
+    { name: 'chase', until: TIRED, lasts: 0.85 },
+    { name: 'tires', until: DIZZY, lasts: 0.55 },
+    { name: 'on-his-head', until: ON_HEAD, lasts: 0.18 },
+    { name: 'dizzy', until: SWAYED, lasts: 0.95 },
+    { name: 'not-there', until: LEFT_SEEN, lasts: 0.28, hold: 0.36 },
+    { name: 'nor-there', until: RIGHT_SEEN, lasts: 0.36, hold: 0.25 },
+    { name: 'under-his-foot', until: UNDER_SEEN, lasts: 0.3, hold: 0.25 },
+    { name: 'wobbles', until: WOBBLED, lasts: 0.36 },
+    { name: 'silence', until: AT_A_LOSS, lasts: 0.2, hold: 0.35 },
+    { name: 'looks-up', until: LOOKS_UP, lasts: 0.22, hold: 0.18 },
+    { name: 'pats-it', until: FOUND, lasts: 0.55, hold: 0.3 },
+    { name: 'as-if-nothing', until: DIGNIFIED, lasts: 0.28 },
+    { name: 'proud-again', until: PROUD_AGAIN, lasts: 0.16, hold: 0.35 },
+    { name: 'leaves', until: SECONDS, lasts: 0.35 },
+  ],
+};
 
 /** The slap shakes it, a little less each time. */
 function towerTilt(seconds: number): number {
@@ -318,59 +521,86 @@ function beamAt(
 export const STORY: CharacterStory = {
   aura: 'glint',
   animation: {
-    caption: '« Suivez le phare ! », juin\u00a02023',
+    caption: '«\u00a0Suivez le phare\u00a0!\u00a0», juin\u00a02023',
     seconds: SECONDS,
     zoom: 1,
+    timing: TIMING,
     frames: [
       { at: 0, pose: {} },
       { at: 0.13, pose: { ...SHOWING, y: 5 }, ease: 'snap' },
-      { at: 0.28, pose: SHOWING, ease: 'drop' },
-      { at: 0.34, pose: { ...LEANING, leftArm: [-0.3, 2.5] } },
+      { at: LANDED, pose: SHOWING, ease: 'drop' },
+      { at: RAISED, pose: RAISING },
       { at: SLAP, pose: LEANING, ease: 'drop' },
-      { at: SPOTTED - 0.07, pose: LEANING },
+      { at: LIT, pose: LEANING },
+      { at: 0.48, pose: ADMIRING, ease: 'snap' },
+      { at: SPOTTED - 0.07, pose: ADMIRING },
       { at: SPOTTED, pose: SPOTTING, ease: 'snap' },
-      { at: SPOTTED + 0.18, pose: SPOTTING },
-      { at: STALKING, pose: ON_THE_WATCH },
-      ...alternate(WIGGLES, { from: STALKING + 0.06, step: 0.06, count: 2 }),
-      { at: TEASES + 0.07, pose: TEASED, ease: 'snap' },
-      ...alternate(WIGGLES, { from: TEASES + 0.13, step: 0.05, count: 2 }),
-      { at: TEMPTS + 0.07, pose: TEMPTED, ease: 'snap' },
-      // The first leap
+      { at: SPOTTED + 0.045, pose: CREEPING },
+      { at: CROUCHED, pose: STALKING },
+      { at: FIRST_STEP, pose: ONE_STEP },
+      { at: TEASES, pose: ON_THE_WATCH },
+      { at: TEASES + 0.05, pose: TEASED, ease: 'snap' },
+      { at: TEMPTS, pose: TEASED },
+      { at: TEMPTS + 0.05, pose: TEMPTED, ease: 'snap' },
+      { at: WIGGLES_FROM, pose: TEMPTED },
+      ...WIGGLES.map((pose, rank) => ({
+        at: mix(WIGGLES_FROM, WIGGLED, (rank + 1) / WIGGLES.length),
+        pose,
+      })),
+      { at: FIRST_LEAP, pose: GATHERED },
+      ...leap(
+        { from: FIRST_LEAP, to: FIRST_MISS, height: 10 },
+        GATHERED,
+        LEAPING,
+        FIRST_LANDING,
+      ),
+      { at: PRESSED, pose: PRESSING, ease: 'snap' },
+      { at: PEEKED, pose: EMPTY_PAWS },
+      { at: BEHIND, pose: GLANCING_BACK, ease: 'snap' },
+      { at: SECOND_LEAP, pose: SECOND_GATHERED },
+      // Higher
+      ...leap(
+        { from: SECOND_LEAP, to: SECOND_MISS, height: 14 },
+        SECOND_GATHERED,
+        LEAPING,
+        SECOND_LANDING,
+      ),
       {
-        at: FIRST_LEAP,
-        pose: { ...ON_THE_WATCH, x: 4, bend: 1, rightLeg: [-0.9, -0.2] },
+        at: CHASE,
+        pose: {
+          ...CHASING,
+          ...SECOND_PLACE,
+          turn: TO_THE_RIGHT,
+          rightArm: [-1.2, 0.05],
+          leftArm: [-2, -0.05],
+          rightLeg: [-0.55, 0],
+          leftLeg: [0.55, 0],
+        },
       },
-      {
-        at: FIRST_LEAP + 0.13,
-        pose: { ...LEAPING, turn: TO_THE_LEFT, x: -2, y: 9, z: -5 },
-      },
-      { at: FIRST_MISS, pose: FIRST_LANDING, ease: 'drop' },
-      { at: FIRST_MISS + 0.13, pose: EMPTY_PAWS },
-      { at: FIRST_MISS + 0.2, pose: EMPTY_PAWS },
-      // The second one, higher
-      {
-        at: SECOND_LEAP,
-        pose: { ...LANDING, turn: 0.4, x: -8, z: -4.5, head: [-0.9, 0.4, 0] },
-      },
-      {
-        at: SECOND_LEAP + 0.15,
-        pose: { ...LEAPING, turn: TO_THE_RIGHT, x: -3, y: 13, z: -4 },
-      },
-      { at: SECOND_MISS, pose: SECOND_LANDING, ease: 'drop' },
-      { at: CHASE, pose: { ...CHASING, ...SECOND_PLACE, turn: TO_THE_RIGHT } },
       ...Array.from({ length: CHASE_STEPS }, chase),
       // Where has it gone?
-      { at: DIZZY + 0.1, pose: { ...GIDDY, lean: 0.14, head: [0.4, -0.7, 0] } },
-      { at: DIZZY + 0.24, pose: { ...GIDDY, lean: -0.1, head: [0.4, 0.7, 0] } },
+      { at: ON_HEAD, pose: BRAKING, ease: 'snap' },
+      { at: 3.03, pose: swaying(1) },
+      { at: 3.08, pose: swaying(-1) },
+      { at: 3.125, pose: swaying(0.5) },
+      { at: SWAYED, pose: GIDDY },
+      { at: LEFT_SEEN, pose: searching(-1) },
+      { at: RIGHT_SEEN, pose: searching(1) },
+      { at: UNDER_SEEN, pose: LOOKING_UNDER },
+      { at: 3.345, pose: wobbling(1) },
+      { at: WOBBLED, pose: wobbling(-1) },
+      { at: AT_A_LOSS, pose: SHRUGGING },
+      { at: LOOKS_UP, pose: GLANCING_UP },
       // His paw finds what his eyes were looking for
-      { at: LOOKS_UP - 0.1, pose: { ...GIDDY, head: [0.1, 0, 0] } },
-      { at: LOOKS_UP, pose: PATTING, ease: 'snap' },
-      { at: LOOKS_UP + 0.08, pose: { ...PATTING, rightArm: [-0.2, -2.35] } },
-      { at: LOOKS_UP + 0.15, pose: PATTING },
-      { at: LOOKS_UP + 0.24, pose: PATTING },
-      { at: DIGNIFIED - 0.08, pose: { ...AS_IF_NOTHING, y: 2 } },
+      { at: 3.5, pose: PATTING, ease: 'snap' },
+      { at: 3.53, pose: PAW_UP },
+      { at: 3.56, pose: PATTING, ease: 'drop' },
+      { at: 3.59, pose: PAW_UP },
+      { at: FOUND, pose: PATTING, ease: 'drop' },
+      { at: 3.69, pose: { ...AS_IF_NOTHING, y: 3 }, ease: 'snap' },
       { at: DIGNIFIED, pose: AS_IF_NOTHING, ease: 'drop' },
-      { at: SECONDS, pose: AS_IF_NOTHING },
+      { at: PROUD_AGAIN, pose: PROUDER, ease: 'snap' },
+      { at: SECONDS, pose: PROUDER },
     ],
     props: [
       { model: LIGHTHOUSE, placeAt: towerAt },
@@ -423,7 +653,7 @@ export const STORY: CharacterStory = {
         from: [2, 1, -4],
         width: 16,
       },
-      { at: LOOKS_UP, kind: 'glint', count: 5, from: [0, 36, 0], width: 14 },
+      { at: 3.5, kind: 'glint', count: 5, from: [0, 36, 0], width: 14 },
     ],
     shocks: [FIRST_MISS, SECOND_MISS],
   },
