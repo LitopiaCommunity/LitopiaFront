@@ -23,7 +23,7 @@ import {
 import { BadgeComponent } from '../../../archive/components/badge/badge.component';
 import { injectGalleryOpener } from '../../../archive/components/gallery/open-gallery';
 import { fichePath } from '../../../archive/fiche-path';
-import { counted, formatNumber, typeset } from '../../../archive/french-text';
+import { formatNumber, typeset } from '../../../archive/french-text';
 import { ofWorld } from '../../../archive/labels';
 import { RecentViews } from '../../../archive/recent-views.service';
 import { RefTable, refTable } from '../../../archive/refs';
@@ -128,7 +128,6 @@ export class GalleryChapterComponent {
   );
   readonly path = computed(() => fichePath('season', this.season().id));
 
-  protected readonly counted = counted;
   protected readonly formatNumber = formatNumber;
   protected readonly ofWorld = ofWorld;
   protected readonly typeset = typeset;

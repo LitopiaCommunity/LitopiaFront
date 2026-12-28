@@ -105,14 +105,27 @@ h2 {
   header {
     gap: 0.6rem;
     margin-inline: -1rem;
-    padding: 0 1rem;
+    padding: 0 0.75rem;
   }
 
+  h2 {
+    white-space: nowrap;
+  }
+
+  // The number alone: the name of the season holds on one line. Each month says what is counted
+  .unit,
   .open {
     display: none;
   }
 
   header a::first-letter {
     text-transform: uppercase;
+  }
+}
+
+// For the longest names
+@media screen and (max-width: 400px) {
+  h2 {
+    @include pixel.letters(20px, 28px);
   }
 }

@@ -7,7 +7,12 @@
 >
   <header>
     <h2>{{ typeset(season().shortName) }}</h2>
-    <app-badge>{{ counted(season().imageCount, "image") }}</app-badge>
+    <app-badge
+      >{{ formatNumber(season().imageCount)
+      }}<span class="unit"
+        >&nbsp;{{ season().imageCount > 1 ? "images" : "image" }}</span
+      ></app-badge
+    >
     <a [routerLink]="path()"
       ><span class="open">Ouvrir la </span>fiche<span
         class="cdk-visually-hidden"
