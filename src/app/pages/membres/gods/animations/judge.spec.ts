@@ -9,7 +9,7 @@ const IMAGE = 1 / 60;
 
 describe('Le juge de Litopia', () => {
   itHoldsItsKeyPoses(STORY, [
-    'glares-left',
+    'strains-his-ear',
     'glares-right',
     'very-well',
     'peeks',
@@ -34,8 +34,28 @@ describe('Le juge de Litopia', () => {
 
   it('prend le temps d’écouter la salle avant le grand coup', () => {
     const listening = beatOf('very-well').end - beatOf('glares-left').start;
-    expect(listening).toBeGreaterThan(2);
-    expect(listening).toBeLessThan(3);
+    expect(listening).toBeGreaterThan(3);
+    expect(listening).toBeLessThan(5);
+  });
+
+  it('tend l’oreille sans jamais se figer longtemps', () => {
+    const { start } = beatOf('glares-left');
+    const { holdsFrom } = beatOf('very-well');
+    for (const { end, holdsFrom: from } of clock.beats) {
+      if (end > start && end < holdsFrom) {
+        expect(end - from).toBeLessThanOrEqual(0.4);
+      }
+    }
+  });
+
+  it('se redresse d’un bond : ses pieds ne glissent pas', () => {
+    const { from, until } = beatOf('order-reigns');
+    const heights = Array.from(
+      { length: 9 },
+      (_unused, part) =>
+        poseAt(frames, from + ((part + 1) / 10) * (until - from)).y,
+    );
+    expect(Math.min(...heights)).toBeGreaterThan(0.2);
   });
 
   it('se tait avant de s’élancer, ni trop peu ni trop longtemps', () => {
