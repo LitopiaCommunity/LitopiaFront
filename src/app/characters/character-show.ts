@@ -22,6 +22,7 @@ import type { CharacterStory } from './animation/story';
 import { CharacterStageLoader } from './character-stage-loader';
 import { Life } from './life';
 import type { CharacterPlace, CharacterStage, OutfitFiles } from './stage';
+import { tempoIn } from './tempo';
 
 /** One of those who can come to life. */
 export interface CastMember {
@@ -205,6 +206,7 @@ export class CharacterShow {
     const canvas = document.createElement('canvas');
     const stage = new Stage(canvas, {
       isSparing,
+      tempo: tempoIn(window.location.search),
       onPlay: (rank, caption) =>
         this.zone.run(() => this.onPlay(rank, caption)),
       onLost: () => this.zone.run(() => this.sleep()),

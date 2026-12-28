@@ -73,6 +73,9 @@ describe('CharacterStage', () => {
         naturalWidth = 64;
         naturalHeight = 64;
         set src(address: string) {
+          if (address === FILES.cape) {
+            this.naturalHeight = 32;
+          }
           if (address === GUEST_FILES.skin) {
             answerGuest = (isThere) =>
               isThere ? this.onload?.() : this.onerror?.();
@@ -364,6 +367,112 @@ describe('CharacterStage', () => {
       await guestSkin(true);
       expect(texture()).toBe(plain);
     });
+  });
+
+  describe('à toutes les cadences d’écran', () => {
+    const RATES = [30, 60, 144, 240, 360];
+    const FIRST = 1;
+
+    /** Every joint of his body and of his cape, six times per second of his story. */
+    async function film(rate: number, story: CharacterStory) {
+      const own = createStage();
+      const show = (images: number) => {
+        for (let image = 0; image < images; image++) {
+          now += 1000 / rate;
+          const callbacks = [...asked.values()];
+          asked.clear();
+          callbacks.forEach((callback) => callback(now));
+        }
+      };
+      await own.add(0, story, FILES);
+      own.start();
+      // The first image takes no time; he starts to play after one second, whatever the rate is
+      show(FIRST * rate);
+      own.perform(0);
+      show(1);
+      const states: number[][] = [];
+      while (played.length === 1 && states.length < 60) {
+        show(rate / 6);
+        states.push(stateOf());
+      }
+      own.dispose();
+      played = [];
+      return states;
+    }
+
+    function stateOf(): number[] {
+      const [scene] = renderer.render.mock.lastCall as unknown as [Scene];
+      const numbers: number[] = [];
+      scene.children
+        .find(({ type }) => type === 'Group')!
+        .traverse(({ position, rotation, scale }) =>
+          numbers.push(
+            ...position.toArray(),
+            rotation.x,
+            rotation.y,
+            rotation.z,
+            scale.x,
+          ),
+        );
+      return numbers;
+    }
+
+    const farthest = (one: number[], other: number[]) =>
+      Math.max(...one.map((value, rank) => Math.abs(value - other[rank])));
+
+    beforeEach(() => {
+      vi.stubGlobal(
+        'fetch',
+        vi.fn().mockResolvedValue({
+          ok: true,
+          json: () => Promise.resolve({ model: 'classic', hasCape: true }),
+        }),
+      );
+    });
+
+    it.each([
+      ['à la vitesse du dessin', undefined],
+      [
+        'avec des temps forts',
+        { beats: [{ name: 'hello', until: 1.1, lasts: 2, hold: 0.5 }] },
+      ],
+    ])('joue la même histoire, %s', async (_, timing) => {
+      const story = { ...STORY, animation: { ...STORY.animation, timing } };
+      const expected = await film(240, story);
+      expect(expected.length).toBeGreaterThan(4);
+      for (const rate of RATES) {
+        const states = await film(rate, story);
+        expect(states).toHaveLength(expected.length);
+        states.forEach((state, rank) => {
+          expect(farthest(state, expected[rank])).toBeLessThan(0.06);
+        });
+      }
+    });
+  });
+
+  it('étire l’histoire selon le tempo demandé, pas le repos', async () => {
+    const slow = new CharacterStage(
+      document.createElement('canvas'),
+      {
+        isSparing: false,
+        tempo: 2,
+        onPlay: (rank, caption) => played.push([rank, caption]),
+        onLost,
+      },
+      renderer as unknown as WebGLRenderer,
+    );
+    slow.resize({ width: 600, height: 300 }, [place(100)]);
+    await slow.add(0, STORY, FILES);
+    slow.start();
+    slow.choose(0);
+    // The mouse does not wait longer
+    wait(0.2);
+    expect(played).toHaveLength(1);
+    wait(STORY.animation.seconds * 2 - 0.4);
+    expect(played).toHaveLength(1);
+    wait(0.5);
+    expect(played).toHaveLength(2);
+    slow.dispose();
   });
 
   it('prévient quand le navigateur reprend la 3D', async () => {

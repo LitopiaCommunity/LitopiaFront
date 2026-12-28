@@ -32,6 +32,8 @@ export interface StageSize {
 export interface StageSettings {
   /** On a phone: fewer images, and fewer pixels. */
   isSparing: boolean;
+  /** While one of them plays, time goes that many times slower. By default, 1. */
+  tempo?: number;
   /** He starts (with what it is about) or stops playing. */
   onPlay: (rank: number, caption: string | null) => void;
   /** The browser took the graphics back: the pictures must come back too. */
@@ -230,9 +232,14 @@ export class CharacterStage {
       return;
     }
     this.lastImage = now;
-    this.move(Math.min(elapsed / 1000, LONGEST_IMAGE));
+    this.move(Math.min(elapsed / 1000, LONGEST_IMAGE) / this.tempo());
     this.renderer.render(this.scene, this.camera);
   };
+
+  /** Rest keeps its own pace: slowed down, it would only look sleepy. */
+  private tempo(): number {
+    return this.performer() === null ? 1 : (this.settings.tempo ?? 1);
+  }
 
   private move(elapsed: number) {
     this.seconds += elapsed;

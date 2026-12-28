@@ -43,14 +43,16 @@ export class DressedBody {
   }
 }
 
+/** Per second, whatever the screen is: some show 360 images in that time. */
 function motionTo(pose: Pose, from: Pose, elapsed: number): BodyMotion {
-  const duration = Math.max(elapsed, 1 / 240);
-  const right = (pose.x - from.x) / duration;
-  const near = (pose.z - from.z) / duration;
+  // At the first image, no time has gone by
+  const perSecond = elapsed > 0 ? 1 / elapsed : 0;
+  const right = (pose.x - from.x) * perSecond;
+  const near = (pose.z - from.z) * perSecond;
   return {
     forward: right * Math.sin(pose.turn) + near * Math.cos(pose.turn),
-    up: (pose.y - from.y) / duration,
-    turning: turnBetween(from.turn, pose.turn) / duration,
+    up: (pose.y - from.y) * perSecond,
+    turning: turnBetween(from.turn, pose.turn) * perSecond,
     legBack: Math.max(pose.rightLeg[0], pose.leftLeg[0], 0),
   };
 }

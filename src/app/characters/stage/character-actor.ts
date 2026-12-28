@@ -9,6 +9,7 @@ import {
   seededRandom,
 } from '../animation/particles';
 import { blendPoses, clamp, mix, Pose, STATUE } from '../animation/pose';
+import { StoryClock, StoryMoment } from '../animation/story-clock';
 import { DressedBody } from './body/dressed-body';
 import { GuestBody } from './body/guest-body';
 import { Prop } from './body/prop';
@@ -23,6 +24,9 @@ const FADE_OUT = 0.28;
 const LEAVING = 0.25;
 /** How fast his head and his size follow what they are asked, per second. */
 const RESPONSIVENESS = 8;
+/** While his drawing is held, his chest and his head still move: otherwise, he would be a photograph. */
+const BREATH_SPEED = 4;
+const BREATH = 0.03;
 const ZOOM = 1.14;
 /** In front of his neighbours while he plays. */
 const FORWARD = 26;
@@ -62,6 +66,9 @@ export class CharacterActor {
   private readonly guests: readonly GuestBody[];
   private readonly props: { prop: Prop; track: number }[] = [];
   private readonly aura: Particle[];
+  private readonly clock: StoryClock;
+  /** On the screen, from the start of his story. */
+  private readonly shocks: readonly number[];
   private readonly random: () => number;
 
   private bornAt: number | null = null;
@@ -81,6 +88,9 @@ export class CharacterActor {
   ) {
     this.dressed = new DressedBody(outfit, rank * 1.9);
     this.hasCape = !!outfit.cape;
+    const { seconds, timing, shocks = [] } = story.animation;
+    this.clock = new StoryClock(seconds, timing);
+    this.shocks = shocks.map((at) => this.clock.screenAt(at));
     this.guests = (story.animation.guests ?? []).map(
       ({ colors }, place) => new GuestBody(colors, rank * 1.9 + place + 1),
     );
@@ -128,7 +138,13 @@ export class CharacterActor {
   play(seconds: number) {
     this.playingSince = seconds;
     this.leavingSince = null;
-    this.burst = cast(this.animation.bursts ?? [], this.random);
+    // They leave with the drawing, then fly on their own: a drop falls at its speed, whatever the timing is
+    this.burst = cast(this.animation.bursts ?? [], this.random).map(
+      (particle) => ({
+        ...particle,
+        start: this.clock.screenAt(particle.start),
+      }),
+    );
     if (this.props.length === 0) {
       this.buildProps();
     }
@@ -147,9 +163,7 @@ export class CharacterActor {
       return false;
     }
     const since = seconds - (this.playingSince ?? Infinity);
-    return (this.animation.shocks ?? []).some(
-      (at) => at <= since && at > since - elapsed,
-    );
+    return this.shocks.some((at) => at <= since && at > since - elapsed);
   }
 
   /** Returns true when his animation has just ended. */
@@ -160,20 +174,21 @@ export class CharacterActor {
       this.playingSince === null ? null : seconds - this.playingSince;
     const staying = this.staying(seconds);
     const hasEnded =
-      since !== null && (since >= this.animation.seconds || staying === 0);
+      since !== null && (since >= this.clock.seconds || staying === 0);
     if (hasEnded) {
       this.playingSince = null;
       this.leavingSince = null;
     }
     this.follow(gaze, elapsed);
     const played = hasEnded ? null : since;
-    this.dressed.stand(this.poseOf(moment, played), seconds, elapsed);
-    this.placeGuests(moment, played);
+    const told = played === null ? null : this.clock.at(played);
+    this.dressed.stand(this.poseOf(moment, played, told), seconds, elapsed);
+    this.placeGuests(moment, played, told);
     for (const { prop, track } of this.props) {
       const place =
-        played === null
+        played === null || told === null
           ? null
-          : (this.animation.props?.[track].placeAt(played) ?? null);
+          : (this.animation.props?.[track].placeAt(told.drawn, played) ?? null);
       prop.put(place && { ...place, size: (place.size ?? 1) * staying });
     }
     return hasEnded;
@@ -183,7 +198,7 @@ export class CharacterActor {
     const { position } = this.root;
     if (this.playingSince !== null) {
       const since = seconds - this.playingSince;
-      const end = clamp((this.animation.seconds - since) / FADE_OUT, 0, 1);
+      const end = clamp((this.clock.seconds - since) / FADE_OUT, 0, 1);
       layer.add(this.burst, since, position, end * this.staying(seconds));
     } else {
       const since = seconds + this.rank * 1.3;
@@ -220,6 +235,7 @@ export class CharacterActor {
   private poseOf(
     { seconds, gesture, shockAt }: RowMoment,
     played: number | null,
+    told: StoryMoment | null,
   ): Pose {
     const stance = {
       rank: this.rank,
@@ -229,7 +245,7 @@ export class CharacterActor {
     const rest = idlePose(seconds, stance, this.gaze, gesture);
     const awake = clamp((seconds - (this.bornAt ?? seconds)) / WAKING, 0, 1);
     const idle = blendPoses(STATUE, rest, awake);
-    if (played === null) {
+    if (played === null || told === null) {
       const since = seconds - shockAt - (this.rank % 3) * 0.03;
       const hop = clamp(since / HOP_SECONDS, 0, 1);
       return { ...idle, y: idle.y + Math.sin(hop * Math.PI) * HOP_HEIGHT };
@@ -237,10 +253,11 @@ export class CharacterActor {
     const weight = Math.min(
       1,
       played / FADE_IN,
-      (this.animation.seconds - played) / FADE_OUT,
+      (this.clock.seconds - played) / FADE_OUT,
       this.staying(seconds),
     );
-    return blendPoses(idle, poseAt(this.animation.frames, played), weight);
+    const pose = poseAt(this.animation.frames, told.drawn);
+    return blendPoses(idle, breathing(pose, played, told), weight);
   }
 
   /** From 1, he is all in his animation, to 0, he has left it. */
@@ -250,17 +267,39 @@ export class CharacterActor {
       : clamp(1 - (seconds - this.leavingSince) / LEAVING, 0, 1);
   }
 
-  private placeGuests({ seconds, elapsed }: RowMoment, played: number | null) {
+  private placeGuests(
+    { seconds, elapsed }: RowMoment,
+    played: number | null,
+    told: StoryMoment | null,
+  ) {
     this.guests.forEach((guest, rank) => {
       const pose =
-        played === null
+        played === null || told === null
           ? null
-          : (this.animation.guests?.[rank].poseAt(played) ?? null);
+          : (this.animation.guests?.[rank].poseAt(told.drawn, played) ?? null);
       const size = (pose?.size ?? 0) * this.staying(seconds);
       const isThere = pose !== null && size > 0.01;
       guest.stand(isThere ? { ...pose, size } : null, seconds, elapsed);
     });
   }
+}
+
+/** Only while the drawing is held: the rest of the time, it says everything. */
+function breathing(
+  pose: Pose,
+  seconds: number,
+  { stillness }: StoryMoment,
+): Pose {
+  if (stillness === 0) {
+    return pose;
+  }
+  const breath = Math.sin(seconds * BREATH_SPEED) * BREATH * stillness;
+  const [down, left, tilt] = pose.head;
+  return {
+    ...pose,
+    bend: pose.bend + breath,
+    head: [down - breath, left, tilt],
+  };
 }
 
 /** How far in front of the others he is placed: zero at rest. */
