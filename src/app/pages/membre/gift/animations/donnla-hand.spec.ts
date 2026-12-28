@@ -10,7 +10,7 @@ describe('La main de Donnla', () => {
     'classic',
   );
 
-  it.each([0, 0.12, 0.34, 0.78, 1.38, 1.87, 2.06, 2.18, 3.98, 4.41, 4.6])(
+  it.each([0, 0.2, 1, 2.1, 3.7, 6.2, 7.2, 9.6, 10.9, 13.8, 15.2])(
     'est là où son corps la met, à %s s',
     (seconds) => {
       const pose = poseAt(STORY.animation.frames, seconds);
