@@ -17,11 +17,16 @@ export interface Footfall {
 
 /**
  * A slow walk that one has the time to watch: the foot on the ground never slides, the legs follow from the distance.
- * Both feet start together on the first footfall; two footfalls at the same place bring them together again.
+ * Both feet start together on the first footfall; two footfalls at the same place bring them together again. The right
+ * foot goes first, unless it says otherwise.
  */
 export function plantedWalk(
   footfalls: readonly Footfall[],
-  { from, step }: { from: number; step: number },
+  {
+    from,
+    step,
+    first = 'right',
+  }: { from: number; step: number; first?: 'left' | 'right' },
 ): Keyframe[] {
   const placeOf = (rank: number) => footfalls[Math.max(0, rank)].x;
   return footfalls.slice(1).flatMap(({ pose }, before) => {
@@ -45,7 +50,8 @@ export function plantedWalk(
         legTowards(planted - x, held.turn),
         legTowards(moving - x, held.turn),
       ];
-      const [leftLeg, rightLeg] = before % 2 === 0 ? legs : legs.reverse();
+      const [leftLeg, rightLeg] =
+        (before % 2 === 0) === (first === 'right') ? legs : legs.reverse();
       return {
         at: from + (before + part) * step,
         pose: { ...held, x, leftLeg, rightLeg },

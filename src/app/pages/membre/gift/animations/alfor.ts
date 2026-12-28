@@ -1,4 +1,5 @@
 import {
+  alternate,
   type Keyframe,
   progress,
 } from '../../../../characters/animation/keyframes';
@@ -75,18 +76,26 @@ const ADMIRED = TOP_LANDS + 0.16;
 const SETS_OFF = ADMIRED + 1.16;
 /** He is in a hurry, but one can follow his feet. */
 const STEP = 0.4;
-const ARRIVES = SETS_OFF + 4 * STEP;
-const GRABS = ARRIVES + 0.1;
+/** Feet together in front of the machine: he rubs his hands, then steps up to it. */
+const STOPS = SETS_OFF + 3 * STEP;
+const RUB = 0.1;
+const STEPS_UP = STOPS + 5 * RUB;
+const ARRIVES = STEPS_UP + STEP;
+const GRABS = ARRIVES + 0.12;
 /** He looks at the visitor before he starts, then again before he gives everything. */
 const WATCH_THIS = GRABS + 0.1;
 const NODDED = TEN_TIMES + 0.74;
 const LANDS = LETS_GO + 0.42;
-const PEARL_FALLS = LATE_PEARL + 0.74;
+/** It goes up, then comes down much faster. */
+const PEARL_TURNS = LATE_PEARL + 0.5;
+const PEARL_FALLS = PEARL_TURNS + 0.16;
 /** The pearl has reached the ground. */
 const STUNNED = PEARL_FALLS + 0.44;
 /** Nothing up there: it did not come from the sky. */
 const SEARCHED = CAUGHT - 0.14;
-const PROUD_AGAIN = CAUGHT + 0.34;
+/** The other one had time to hide before he looks. */
+const LOOKS_ROUND = CAUGHT + 0.12;
+const PROUD_AGAIN = CAUGHT + 0.52;
 const LEAVES = PROUD_AGAIN + 0.06;
 const SECONDS = LEAVES + 0.36;
 const HEAP_X = -7;
@@ -105,7 +114,7 @@ const SUMMONING: DrawnPose = {
 const AMAZED: DrawnPose = {
   turn: 0.6,
   x: -10,
-  z: -3,
+  z: -4,
   bend: -0.15,
   rightArm: [-0.4, -1.1],
   leftArm: [-0.4, 1.1],
@@ -114,13 +123,13 @@ const AMAZED: DrawnPose = {
   head: [-0.25, 0, 0],
 };
 
-const FURTHER_BACK: DrawnPose = { ...AMAZED, x: -13.8, z: -6 };
+const FURTHER_BACK: DrawnPose = { ...AMAZED, x: -13, z: -8 };
 
 /** Fists on his hips: look at that! Each part that lands makes him hop further back. */
 const ADMIRING: DrawnPose = {
   turn: 0.55,
-  x: -17.5,
-  z: -9,
+  x: -15.5,
+  z: -12,
   bend: -0.14,
   rightArm: [0.1, -0.75],
   leftArm: [0.1, 0.75],
@@ -132,6 +141,7 @@ const ADMIRING: DrawnPose = {
 const ADMIRING_ITS_FEET: DrawnPose = {
   ...ADMIRING,
   bend: 0.3,
+  rightArm: [0.1, -0.6],
   head: [0.18, 0.5, 0],
 };
 const ADMIRING_ITS_TOP: DrawnPose = {
@@ -143,7 +153,8 @@ const ADMIRING_ITS_TOP: DrawnPose = {
 /** His left arm goes with his right foot. */
 const RIGHT_FOOT_FIRST: DrawnPose = {
   turn: 1,
-  z: -10,
+  // Turning brings his left foot back: it stays where it is
+  z: -11.36,
   bend: 0.06,
   rightArm: [0.4, -0.12],
   leftArm: [-0.5, 0.12],
@@ -151,35 +162,49 @@ const RIGHT_FOOT_FIRST: DrawnPose = {
 };
 const THEN_THE_LEFT_ONE: DrawnPose = {
   ...RIGHT_FOOT_FIRST,
-  z: -11,
+  z: -11.9,
   rightArm: [-0.5, -0.12],
   leftArm: [0.4, 0.12],
   head: [-0.08, -0.1, -0.05],
 };
-/** In front of the handlebar, he rubs his hands. */
+/** In front of the machine, he rubs his hands: one goes up, the other one down. */
 const RUBBING_HIS_HANDS: DrawnPose = {
+  x: -9,
   turn: 0.95,
-  z: -12,
+  z: -12.5,
   bend: 0.12,
-  rightArm: [-1.35, 0.4],
-  leftArm: [-1.35, -0.4],
+  rightArm: [-1.6, 0.42],
+  leftArm: [-1.1, -0.42],
   head: [0.1, -0.3, 0.08],
 };
+const THE_OTHER_WAY: DrawnPose = {
+  ...RUBBING_HIS_HANDS,
+  bend: 0.18,
+  rightArm: [-1.1, 0.42],
+  leftArm: [-1.6, -0.42],
+  head: [0.14, -0.34, 0],
+};
+/** His legs are apart: he is a little lower, and his feet stay on the ground. */
+const BAR_STANCE = -0.9;
 const REACHING: DrawnPose = {
   turn: 0.95,
+  y: BAR_STANCE,
   z: -13,
   bend: 0.32,
   rightArm: [-2.05, 0.04],
   leftArm: [-2.05, -0.04],
   head: [-0.25, -0.1, 0],
 };
-/** The last two are where his feet stay while he holds the handlebar. */
-const WALK_TO_THE_BAR: readonly Footfall[] = [
-  { x: -17.5, pose: ADMIRING_ITS_TOP },
-  { x: -14, pose: RIGHT_FOOT_FIRST },
-  { x: -10.5, pose: THEN_THE_LEFT_ONE },
-  { x: -10.5, pose: RUBBING_HIS_HANDS },
-  { x: 1.9, pose: REACHING },
+const WALK_TO_THE_MACHINE: readonly Footfall[] = [
+  { x: -15.5, pose: ADMIRING_ITS_TOP },
+  { x: -12.5, pose: RIGHT_FOOT_FIRST },
+  { x: -9, pose: THEN_THE_LEFT_ONE },
+  { x: -9, pose: THE_OTHER_WAY },
+];
+/** That is where his feet stay while he holds the handlebar. */
+const LAST_STEP: readonly Footfall[] = [
+  { x: -9, pose: RUBBING_HIS_HANDS },
+  { x: 0.5, pose: REACHING },
 ];
 
 /** The visitor is on his right. */
@@ -211,9 +236,9 @@ function atTheBar(seconds: number): Pose {
   return standingAtTheBar(
     {
       bend: mix(0.42, -0.12, gas) + windUp(seconds) * 0.34 + nod * 0.2,
-      y: gas > 0.4 ? (gas - 0.4) * 4 : 0,
-      rightLeg: [mix(0.62, 0.25, gas), -0.14],
-      leftLeg: [mix(-0.4, -0.3, gas), 0.14],
+      y: mix(BAR_STANCE, 0, gas) + Math.max(0, gas - 0.4) * 4,
+      rightLeg: [mix(0.44, 0.25, gas), -0.14],
+      leftLeg: [mix(-0.36, -0.3, gas), 0.14],
       head: [
         mix(-0.3, -0.35, gas) + glance * 0.15 + nod * 0.4,
         glance * TO_VISITOR - 0.2,
@@ -229,7 +254,7 @@ function carriedAway(seconds: number): Pose {
   const flutter = Math.sin(seconds * 34);
   return hangingFromTheBar(
     {
-      lean: -1 + Math.sin(seconds * 13) * 0.05,
+      lean: -0.97 + Math.sin(seconds * 13) * 0.05,
       bend: 0.05,
       rightLeg: [0.25 + flutter * 0.4, -0.22],
       leftLeg: [0.25 - flutter * 0.4, 0.22],
@@ -351,19 +376,22 @@ function shouted(
 }
 
 const PEARL_LEAVES = { x: 15, y: 22 } as const;
+const PEARL_TOP = 54;
 /** From the funnel to the top of his skull, over everyone, then off to the left. */
 function latePearlAt(seconds: number): PropPlace | null {
   if (seconds < LATE_PEARL) {
     return null;
   }
   const flown = progress(seconds, LATE_PEARL, PEARL_FALLS, 'linear');
+  const slowing = 1 - progress(seconds, LATE_PEARL, PEARL_TURNS, 'linear');
+  const falling = progress(seconds, PEARL_TURNS, PEARL_FALLS, 'drop');
   const off = progress(seconds, PEARL_FALLS, PEARL_FALLS + 0.42, 'linear');
   const top = HEAP_HEIGHT + 34.5;
   return {
     x: mix(PEARL_LEAVES.x, HEAP_X, flown) - off * 17,
     y:
-      mix(PEARL_LEAVES.y, top, flown) +
-      arc(seconds, LATE_PEARL, PEARL_FALLS) * 21 -
+      mix(PEARL_TOP, PEARL_LEAVES.y, slowing * slowing) -
+      (PEARL_TOP - top) * falling -
       off * off * top +
       arc(seconds, PEARL_FALLS, PEARL_FALLS + 0.42) * 9,
     z: mix(-3, -4, flown) + off * 8,
@@ -380,7 +408,9 @@ const TIMING: StoryTiming = {
     { name: 'cage-lands', until: CAGE_LANDS },
     { name: 'top-lands', until: TOP_LANDS },
     { name: 'admires-it', until: SETS_OFF, hold: 0.12 },
-    { name: 'walks-to-it', until: ARRIVES },
+    { name: 'walks-to-it', until: STOPS },
+    { name: 'rubs-his-hands', until: STEPS_UP },
+    { name: 'steps-up', until: ARRIVES },
     { name: 'grabs-it', until: GRABS },
     { name: 'watch-this', until: WATCH_THIS, hold: 0.25 },
     { name: 'first-vrm', until: SECOND_VRM - 0.24 },
@@ -392,9 +422,9 @@ const TIMING: StoryTiming = {
     { name: 'proud', until: LANDS + 0.28, hold: 0.32 },
     { name: 'late-pearl', until: PEARL_FALLS },
     { name: 'bonk', until: STUNNED },
-    { name: 'searches-the-sky', until: SEARCHED, hold: 0.12 },
-    { name: 'who-threw-that', until: CAUGHT + 0.16, hold: 0.3 },
-    { name: 'as-if-nothing', until: PROUD_AGAIN, hold: 0.4 },
+    { name: 'searches-the-sky', until: SEARCHED },
+    { name: 'who-threw-that', until: CAUGHT + 0.22, hold: 0.3 },
+    { name: 'as-if-nothing', until: PROUD_AGAIN, hold: 0.25 },
     { name: 'leaves', until: SECONDS },
   ],
 };
@@ -421,21 +451,21 @@ export const STORY: CharacterStory = {
       },
       {
         at: BASE_LANDS + 0.1,
-        pose: { ...AMAZED, x: -8.5, y: 3, z: -1.5 },
+        pose: { ...AMAZED, x: -8.5, y: 3, z: -2 },
         ease: 'snap',
       },
       { at: BASE_LANDS + 0.2, pose: AMAZED, ease: 'drop' },
       { at: CAGE_LANDS, pose: AMAZED },
       {
         at: CAGE_LANDS + 0.08,
-        pose: { ...FURTHER_BACK, x: -12, y: 2, z: -4.5 },
+        pose: { ...FURTHER_BACK, x: -11.7, y: 2, z: -6 },
         ease: 'snap',
       },
       { at: CAGE_LANDS + 0.17, pose: FURTHER_BACK, ease: 'drop' },
       { at: TOP_LANDS, pose: FURTHER_BACK },
       {
         at: TOP_LANDS + 0.08,
-        pose: { ...ADMIRING, x: -15.8, y: 2, z: -7.5 },
+        pose: { ...ADMIRING, x: -14.5, y: 2, z: -10 },
         ease: 'snap',
       },
       { at: ADMIRED, pose: ADMIRING, ease: 'drop' },
@@ -444,7 +474,13 @@ export const STORY: CharacterStory = {
       { at: ADMIRED + 0.68, pose: ADMIRING_ITS_FEET },
       { at: ADMIRED + 1, pose: ADMIRING_ITS_TOP },
       { at: SETS_OFF, pose: { ...ADMIRING_ITS_TOP, bend: -0.16 } },
-      ...plantedWalk(WALK_TO_THE_BAR, { from: SETS_OFF, step: STEP }),
+      ...plantedWalk(WALK_TO_THE_MACHINE, { from: SETS_OFF, step: STEP }),
+      ...alternate([RUBBING_HIS_HANDS, THE_OTHER_WAY], {
+        from: STOPS + RUB,
+        step: RUB,
+        count: 5,
+      }),
+      ...plantedWalk(LAST_STEP, { from: STEPS_UP, step: STEP, first: 'left' }),
       ...ride,
       { at: LETS_GO + 0.13, pose: STAR },
       { at: LETS_GO + 0.24, pose: { ...STAR, y: 17, lean: -0.1 } },
@@ -460,10 +496,13 @@ export const STORY: CharacterStory = {
       { at: STUNNED + 0.42, pose: SEARCHING_THE_SKY },
       { at: STUNNED + 0.62, pose: SEARCHING_FURTHER },
       { at: SEARCHED, pose: { ...SEARCHING_FURTHER, bend: -0.16 } },
-      { at: CAUGHT - 0.02, pose: LOOKING_FOR_IT, ease: 'snap' },
-      { at: CAUGHT + 0.16, pose: { ...LOOKING_FOR_IT, bend: 0.1 } },
-      { at: PROUD_AGAIN, pose: PROUD, ease: 'snap' },
-      { at: LEAVES, pose: PROUD },
+      { at: CAUGHT - 0.02, pose: { ...SEARCHING_FURTHER, bend: -0.16 } },
+      { at: LOOKS_ROUND, pose: LOOKING_FOR_IT, ease: 'snap' },
+      { at: CAUGHT + 0.22, pose: { ...LOOKING_FOR_IT, bend: 0.1 } },
+      // Nothing happened: his chin goes up again
+      { at: CAUGHT + 0.36, pose: PROUD, ease: 'snap' },
+      { at: PROUD_AGAIN, pose: PUFFED_UP },
+      { at: LEAVES, pose: PUFFED_UP },
       { at: LEAVES + 0.2, pose: { ...PROUD, y: 0 }, ease: 'drop' },
       { at: SECONDS, pose: { turn: RIDER_TURN * -0.2 } },
     ],

@@ -66,32 +66,53 @@ describe('Le cadeau d’Alfor', () => {
     clock.beats.find((one) => one.name === name)!;
   const onScreen = (seconds: number) => poseAt(frames, clock.at(seconds).drawn);
 
-  it('marche jusqu’au guidon à une allure qu’on peut suivre, sans glisser', () => {
-    const { start, end } = beatOf('walks-to-it');
-    const step = (end - start) / 4;
-    expect(step).toBeGreaterThanOrEqual(0.36);
-    /** Where a foot is, to the right of the screen: 12 for the leg, 2 from the middle of the body. */
-    const footAt = (seconds: number, side: 'left' | 'right') => {
-      const { x, turn, leftLeg, rightLeg } = onScreen(seconds);
-      const [forward, sideways] = side === 'left' ? leftLeg : rightLeg;
-      return (
-        x +
-        (side === 'left' ? 2 : -2) * Math.cos(turn) +
-        12 * Math.sin(sideways) * Math.cos(turn) -
-        12 * Math.sin(forward) * Math.cos(sideways) * Math.sin(turn)
-      );
+  /** Where a sole is, seen from above: 12 for the leg, 2 from the middle of the body. */
+  const soleAt = (seconds: number, side: 'left' | 'right') => {
+    const { x, z, turn, leftLeg, rightLeg } = onScreen(seconds);
+    const [forward, sideways] = side === 'left' ? leftLeg : rightLeg;
+    const across = (side === 'left' ? 2 : -2) + 12 * Math.sin(sideways);
+    const ahead = -12 * Math.sin(forward) * Math.cos(sideways);
+    return {
+      x: x + across * Math.cos(turn) + ahead * Math.sin(turn),
+      z: z - across * Math.sin(turn) + ahead * Math.cos(turn),
     };
+  };
+
+  it('marche jusqu’au guidon à une allure qu’on peut suivre, sans glisser', () => {
+    const walk = beatOf('walks-to-it');
+    const step = (walk.end - walk.start) / 3;
+    expect(step).toBeGreaterThanOrEqual(0.36);
     // The right foot goes first: the other one stays, then the other way round
-    for (const [rank, planted] of (
-      ['left', 'right', 'left', 'right'] as const
-    ).entries()) {
-      const from = start + rank * step + 0.01;
-      for (let seconds = from; seconds < from + step - 0.02; seconds += 0.02) {
-        expect(
-          Math.abs(footAt(seconds, planted) - footAt(from, planted)),
-        ).toBeLessThan(1);
+    const steps = [
+      { from: walk.start, planted: 'left' },
+      { from: walk.start + step, planted: 'right' },
+      { from: walk.start + 2 * step, planted: 'left' },
+      { from: beatOf('steps-up').start, planted: 'right' },
+    ] as const;
+    for (const { from, planted } of steps) {
+      const laid = soleAt(from + 0.01, planted);
+      for (let part = 0.05; part < 0.98; part += 0.05) {
+        const { x, z } = soleAt(from + part * step, planted);
+        expect(Math.hypot(x - laid.x, z - laid.z)).toBeLessThan(1);
       }
     }
+  });
+
+  it('se frotte les mains sur place, l’une montant quand l’autre descend', () => {
+    const { start, end } = beatOf('rubs-his-hands');
+    const gaps = Array.from({ length: 60 }, (_, image) => {
+      const seconds = start + ((end - start) * image) / 60;
+      const { rightArm, leftArm } = onScreen(seconds);
+      return rightArm[0] - leftArm[0];
+    });
+    const crossings = gaps.filter(
+      (gap, rank) => rank > 0 && gap > 0 !== gaps[rank - 1] > 0,
+    );
+    expect(crossings.length).toBeGreaterThanOrEqual(4);
+    expect(Math.max(...gaps) - Math.min(...gaps)).toBeGreaterThan(0.8);
+    expect(soleAt(end - 0.01, 'left').x).toBeCloseTo(
+      soleAt(start + 0.01, 'left').x,
+    );
   });
 
   it('cherche dans le ciel assez longtemps, pendant que l’habitant le regarde', () => {
@@ -125,9 +146,29 @@ describe('Le cadeau d’Alfor', () => {
     }
   });
 
+  it('fait tomber la dernière perle plus vite qu’elle ne monte', () => {
+    const { placeAt } = props
+      .filter(({ model }) => model === PEARL_BALL)
+      .at(-1)!;
+    const lands = clock.screenAt(beatOf('late-pearl').until);
+    const fall =
+      placeAt(clock.at(lands - 1 / 30).drawn)!.y! -
+      placeAt(clock.at(lands - 1 / 60).drawn)!.y!;
+    expect(fall).toBeGreaterThan(1.8);
+  });
+
   it('ne trouve plus personne dans l’entonnoir quand il se retourne', () => {
     const { placeAt } = props.find(({ model }) => model === RESIDENT)!;
-    expect(placeAt(CAUGHT)!.y).toBeLessThan(placeAt(CAUGHT - 0.12)!.y! - 5);
-    expect(poseAt(frames, CAUGHT).head[1]).toBeGreaterThan(0.8);
+    const hidden = placeAt(CAUGHT)!.y!;
+    expect(hidden).toBeLessThan(placeAt(CAUGHT - 0.12)!.y! - 5);
+    const { start, holdsFrom } = beatOf('who-threw-that');
+    const looks = Array.from(
+      { length: Math.floor((holdsFrom - start) * 60) },
+      (_, image) => start + image / 60,
+    ).filter((seconds) => onScreen(seconds).head[1] > 0.6);
+    expect(looks.length).toBeGreaterThan(5);
+    for (const seconds of looks) {
+      expect(placeAt(clock.at(seconds).drawn)!.y).toBeCloseTo(hidden);
+    }
   });
 });
