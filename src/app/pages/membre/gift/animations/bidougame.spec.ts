@@ -15,6 +15,7 @@ import {
   FIRST_POP,
   FOUNTAIN,
   HEAP_TOP,
+  LAST_DOT,
   STORY,
 } from './bidougame';
 import { PANEL } from './bidougame-props';
@@ -30,6 +31,24 @@ const clock = new StoryClock(drawnSeconds, timing);
 const beatOf = (name: string) => clock.beats.find((one) => one.name === name)!;
 /** From the feet to the hips. */
 const LEGS = 12;
+const HIP = 2;
+
+/** How far to the right of the screen a foot is, in pixels of a skin. */
+function footAt(leg: 'rightLeg' | 'leftLeg', drawn: number): number {
+  const { x, turn, [leg]: angles } = poseAt(frames, drawn);
+  const [forward, sideways] = angles;
+  const aside = (leg === 'leftLeg' ? HIP : -HIP) + LEGS * Math.sin(sideways);
+  const ahead = -LEGS * Math.cos(sideways) * Math.sin(forward);
+  return x + aside * Math.cos(turn) + ahead * Math.sin(turn);
+}
+
+/** How far it goes between two moments of the drawing. */
+function slideOf(leg: 'rightLeg' | 'leftLeg', from: number, until: number) {
+  const places = Array.from({ length: 61 }, (_unused, rank) =>
+    footAt(leg, from + ((until - from) * rank) / 60),
+  );
+  return Math.max(...places) - Math.min(...places);
+}
 const START = CRASH + 0.01;
 const END = ANSWERS_AGAIN - 0.01;
 
@@ -71,7 +90,7 @@ describe('Le plantage de Bidougame_', () => {
 
   itLeavesTimeToRead(STORY, {
     text: '...',
-    from: CRASH + 0.22,
+    from: LAST_DOT,
     until: ANSWERS_AGAIN,
   });
   itHoldsItsKeyPoses(STORY, [
@@ -97,20 +116,51 @@ describe('Le plantage de Bidougame_', () => {
     }
   });
 
-  it('va voir d’un vrai pas : sans se presser, et sans glisser ensuite', () => {
-    const { start, holdsFrom } = beatOf('goes-to-see');
-    expect(holdsFrom - start).toBeGreaterThanOrEqual(0.8);
-    const from = poseAt(frames, clock.at(start).drawn).x;
-    const to = poseAt(frames, clock.at(holdsFrom).drawn).x;
-    expect(from - to).toBeGreaterThan(4);
+  it('va voir d’un vrai pas, puis hésite avant le second', () => {
+    const first = beatOf('goes-to-see');
+    const second = beatOf('one-more-step');
+    for (const { start, holdsFrom } of [first, second]) {
+      expect(holdsFrom - start).toBeGreaterThanOrEqual(0.45);
+    }
+    expect(first.end - first.holdsFrom).toBeGreaterThanOrEqual(0.1);
+    const from = poseAt(frames, first.from).x;
+    const to = poseAt(frames, second.until).x;
+    expect(from - to).toBeGreaterThan(6);
     expect(poseAt(frames, FOUNTAIN - 0.02).x).toBeCloseTo(to);
+  });
+
+  it('ne fait pas glisser un pied posé, du demi-tour au second pas', () => {
+    const { from } = beatOf('turns-to-it');
+    const firstStep = beatOf('goes-to-see');
+    const secondStep = beatOf('one-more-step');
+    // The left foot carries her until the first step is done, then the right one
+    expect(slideOf('leftLeg', from, firstStep.until)).toBeLessThan(0.3);
+    expect(slideOf('rightLeg', from, firstStep.from)).toBeLessThan(0.3);
+    expect(slideOf('rightLeg', secondStep.from, secondStep.until)).toBeLessThan(
+      0.3,
+    );
+  });
+
+  it('rit vite : une fête ne se ralentit pas', () => {
+    const { start, holdsFrom, from, until } = beatOf('laughs');
+    const swings = frames.filter(({ at }) => at > from && at <= until).length;
+    expect((holdsFrom - start) / swings).toBeLessThanOrEqual(0.12);
   });
 
   it('a le temps de chercher d’où vient le rail, avant que le wagonnet recommence', () => {
     const wondering = beatOf('was-it-you').end - beatOf('what-was-that').start;
     expect(wondering).toBeGreaterThan(1.5);
-    const { head } = poseAt(frames, beatOf('from-the-sky').until);
-    expect(head[0]).toBeLessThan(-0.5);
+    // Two looks at the sky, one on each side, that are laid there
+    const { start, end } = beatOf('from-the-sky');
+    const looks = Array.from(
+      { length: Math.floor((end - start) * 60) },
+      (_unused, image) => clock.at(start + image / 60).drawn,
+    ).map((drawn) => poseAt(frames, drawn).head);
+    const lookingUp = looks.filter(([nod]) => nod < -0.45);
+    for (const side of [1, -1]) {
+      const images = lookingUp.filter(([, turn]) => turn * side > 0.3).length;
+      expect(images / 60).toBeGreaterThanOrEqual(0.28);
+    }
   });
 
   it('se tait avant de jaillir, puis la jette en arrière d’un coup', () => {

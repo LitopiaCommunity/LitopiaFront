@@ -45,22 +45,28 @@ const PUT = 0.62;
 /** She has stepped back from it. */
 const DUSTS = PUT + 0.42;
 const SATISFIED_AT = DUSTS + 0.4;
-export const FIRST_POP = SATISFIED_AT + 0.32;
+/** The minecart shakes for a while: the visitor sees it, she does not. */
+const SHAKES = SATISFIED_AT + 0.08;
+export const FIRST_POP = SHAKES + 0.42;
 const FIRST_LANDS = FIRST_POP + 0.6;
 /** It did not come from the sky: she suspects the minecart, and that is when it does it again. */
 const SEARCHES = FIRST_LANDS + 0.42;
-const SUSPECTS = SEARCHES + 0.62;
-const STARES = SUSPECTS + 0.3;
+const SEARCHES_ELSEWHERE = SEARCHES + 0.45;
+const SEARCHED = SEARCHES_ELSEWHERE + 0.3;
+const SUSPECTS = SEARCHED + 0.22;
+const STARES = SUSPECTS + 0.38;
 const SECOND_POP = STARES + 0.12;
 const SECOND_LANDS = SECOND_POP + 0.56;
 const SETS_OFF = SECOND_LANDS + 0.46;
-const STEP = 0.42;
+const STEP = 0.48;
 /** She bends over the minecart, that has gone quiet. */
 const PEERS = SETS_OFF + 2 * STEP + 0.3;
 const LOOKS_CLOSER = PEERS + 1;
 export const FOUNTAIN = LOOKS_CLOSER + 0.02;
 const CAUGHT = FOUNTAIN + 0.56;
 const TOSSED = FOUNTAIN + 1.55;
+/** The rails go up with her arms. */
+const LEAVE_HER_HANDS = TOSSED - 0.1;
 
 // --- The game stops answering: everything reads the same clock, that stands still for a moment
 
@@ -77,8 +83,9 @@ const SEATED = CRASH + 0.2;
 const RELIEVED_AT = CRASH + 1.46;
 const LAST_RAIL = RELIEVED_AT + 0.28;
 const LAUGHS = LAST_RAIL + 0.42;
-const LAUGH = 0.14;
-const LAUGH_COUNT = 6;
+/** In time with the laughs of the other animations. An even count: it ends as it began, before the fist. */
+const LAUGH = 0.11;
+const LAUGH_COUNT = 8;
 const TRIUMPHS = LAUGHS + LAUGH_COUNT * LAUGH;
 /** In real time: the heap goes away. */
 const LEAVING = TRIUMPHS + STILL + 0.04;
@@ -179,11 +186,22 @@ const SEARCHING: DrawnPose = {
   leftArm: [0.3, 0.5],
   head: [-0.6, 0.35, 0.05],
 };
+/** Her eyes go on along the clouds, while she looks that way. */
+const SEARCHING_FURTHER: DrawnPose = {
+  ...SEARCHING,
+  turn: 0.29,
+  head: [-0.68, 0.44, 0.08],
+};
 const SEARCHING_ELSEWHERE: DrawnPose = {
   ...SEARCHING,
   turn: 0,
   lean: 0.04,
   head: [-0.6, -0.35, -0.08],
+};
+const SEARCHING_ELSEWHERE_STILL: DrawnPose = {
+  ...SEARCHING_ELSEWHERE,
+  turn: -0.04,
+  head: [-0.5, -0.43, -0.12],
 };
 /** « Was that you? », to the minecart, out of the corner of her eye. */
 const SUSPICIOUS: DrawnPose = {
@@ -194,6 +212,13 @@ const SUSPICIOUS: DrawnPose = {
   rightArm: [0.3, -0.55],
   leftArm: [0.3, 0.55],
   head: [0.12, -0.55, 0.22],
+};
+/** Closer, her head on one side: it does not answer. */
+const MORE_SUSPICIOUS: DrawnPose = {
+  ...SUSPICIOUS,
+  bend: 0.2,
+  lean: -0.09,
+  head: [0.16, -0.6, 0.34],
 };
 const RAIL_ON_THE_LEFT: DrawnPose = {
   ...STANDING,
@@ -209,26 +234,38 @@ const LOOKING_LEFT: DrawnPose = {
   bend: 0.1,
   head: [0.1, -0.5, -0.1],
 };
-/** Two steps towards the minecart, ready to run away. */
+/** Ready to run away: her feet stay where they are, apart, until she takes a step. */
 const WARY: DrawnPose = {
-  x: STANDING.x,
-  turn: -0.7,
-  bend: 0.12,
+  turn: -0.5,
+  bend: 0.16,
   rightArm: [-0.35, -0.45],
   leftArm: [-0.35, 0.45],
-  head: [0.1, -0.15, 0.1],
+  head: [0.1, -0.25, 0.1],
 };
+/** One foot, the chest held back, then the other. The first three footfalls are only how she stands. */
 const WARY_STEPS = plantedWalk(
   [
-    { x: 8, pose: WARY },
+    { x: 9.47, pose: WARY },
+    { x: 6.53, pose: WARY },
+    { x: 9.47, pose: WARY },
     {
-      x: 3,
-      pose: { ...WARY, turn: -0.8, bend: 0.24, head: [0.05, -0.1, -0.1] },
+      x: -0.6,
+      // Her legs are far apart: she is a little lower
+      pose: {
+        ...WARY,
+        y: -0.5,
+        turn: -0.65,
+        bend: 0.04,
+        head: [0.2, -0.1, -0.12],
+      },
     },
-    { x: -1, pose: { ...WARY, turn: -0.85, bend: 0.3 } },
+    {
+      x: 2.7,
+      pose: { ...WARY, turn: -0.8, bend: 0.3, head: [0.1, -0.15, 0.1] },
+    },
   ],
-  { from: SETS_OFF, step: STEP },
-);
+  { from: SETS_OFF - 2 * STEP, step: STEP },
+).filter(({ at }) => at > SETS_OFF - 0.01);
 /** Then she looks into it, without moving her feet. */
 const PEERING: DrawnPose = {
   ...WARY_STEPS[WARY_STEPS.length - 1].pose,
@@ -466,18 +503,20 @@ const IN_THE_GAME: readonly Keyframe[] = [
   { at: PUT + 0.26, pose: STEPPING_BACK },
   ...alternate([DUSTING, DUSTING_BACK], { from: DUSTS, step: 0.09, count: 4 }),
   { at: SATISFIED_AT, pose: SATISFIED, ease: 'snap' },
+  // The eye goes to the minecart first: only then does she move
+  { at: SHAKES + 0.15, pose: SATISFIED },
   { at: FIRST_POP, pose: SO_SATISFIED },
   { at: FIRST_POP + 0.09, pose: JOLTED, ease: 'snap' },
   { at: FIRST_POP + 0.32, pose: RAIL_ABOVE },
   { at: FIRST_LANDS + 0.03, pose: LOOKING_RIGHT },
   { at: FIRST_LANDS + 0.12, pose: { ...LOOKING_RIGHT, bend: 0.2 } },
   { at: SEARCHES - 0.08, pose: SEARCHING },
-  { at: SEARCHES + 0.08, pose: SEARCHING },
-  { at: SEARCHES + 0.3, pose: SEARCHING_ELSEWHERE },
-  { at: SEARCHES + 0.4, pose: SEARCHING_ELSEWHERE },
+  { at: SEARCHES + 0.23, pose: SEARCHING_FURTHER },
+  { at: SEARCHES_ELSEWHERE, pose: SEARCHING_ELSEWHERE },
+  { at: SEARCHED, pose: SEARCHING_ELSEWHERE_STILL },
   { at: SUSPECTS, pose: SUSPICIOUS },
-  { at: STARES, pose: { ...SUSPICIOUS, bend: 0.2, lean: -0.09 } },
-  { at: SECOND_POP, pose: { ...SUSPICIOUS, bend: 0.24, lean: -0.1 } },
+  { at: STARES, pose: MORE_SUSPICIOUS },
+  { at: SECOND_POP, pose: { ...MORE_SUSPICIOUS, bend: 0.24, lean: -0.1 } },
   {
     at: SECOND_POP + 0.1,
     pose: { ...JOLTED, rightArm: [-0.4, -1.2], leftArm: [-0.4, 1.2] },
@@ -486,8 +525,7 @@ const IN_THE_GAME: readonly Keyframe[] = [
   { at: SECOND_POP + 0.28, pose: RAIL_ON_THE_LEFT },
   { at: SECOND_LANDS + 0.03, pose: LOOKING_LEFT },
   { at: SECOND_LANDS + 0.14, pose: { ...LOOKING_LEFT, bend: 0.14 } },
-  { at: SETS_OFF - 0.14, pose: WARY },
-  { at: SETS_OFF, pose: { ...WARY, bend: 0.16 } },
+  { at: SETS_OFF - 0.14, pose: { ...WARY_STEPS[0].pose, bend: 0.12 } },
   ...WARY_STEPS,
   { at: PEERS, pose: PEERING },
   { at: PEERS + 0.28, pose: PEERING_LEFT },
@@ -537,17 +575,18 @@ const TIMING: StoryTiming = {
     { name: 'one-minecart', until: 0.42, lasts: 0.55 },
     { name: 'puts-it-down', until: PUT },
     { name: 'dusts-her-hands', until: DUSTS + 0.27 },
-    { name: 'job-well-done', until: SATISFIED_AT, hold: 0.2 },
+    { name: 'job-well-done', until: SATISFIED_AT, hold: 0.15 },
     // She does not see that it shakes
     { name: 'it-shakes', until: FIRST_POP },
     { name: 'a-rail', until: FIRST_LANDS + 0.03 },
     { name: 'what-was-that', until: FIRST_LANDS + 0.12, hold: 0.25 },
-    { name: 'from-the-sky', until: SEARCHES + 0.4 },
-    { name: 'was-it-you', until: STARES, hold: 0.35 },
+    { name: 'from-the-sky', until: SEARCHED },
+    { name: 'was-it-you', until: STARES, hold: 0.25 },
     { name: 'another-one', until: SECOND_LANDS + 0.03 },
     { name: 'again', until: SECOND_LANDS + 0.14 },
     { name: 'turns-to-it', until: SETS_OFF },
-    { name: 'goes-to-see', until: PEERS - 0.3 },
+    { name: 'goes-to-see', until: SETS_OFF + STEP, hold: 0.14 },
+    { name: 'one-more-step', until: SETS_OFF + 2 * STEP },
     { name: 'looks-inside', until: PEERS + 0.76 },
     { name: 'looks-closer', until: LOOKS_CLOSER, hold: 0.3 },
     { name: 'fountain', until: CAUGHT },
@@ -594,7 +633,7 @@ function cartAt(time: number): Point {
 
 /** Before each rail, then without end. It goes quiet when she bends over it. */
 const isShaking = (time: number) =>
-  (time > FIRST_POP - 0.28 && time < FIRST_POP + 0.2) ||
+  (time > SHAKES && time < FIRST_POP + 0.2) ||
   (time > SECOND_POP - 0.1 && time < SECOND_POP + 0.2) ||
   (time > FOUNTAIN && time < CRASH);
 
@@ -630,7 +669,7 @@ const minecart = inGame(MINECART, (time) => {
   const landing = pulse(time, SEATED + 0.03, 0.08);
   return {
     x,
-    y: y + Math.abs(shaking) * 0.7 - landing * 1.5,
+    y: y + Math.abs(shaking) * 1.2 - landing * 1.5,
     z,
     turn: mix(-0.25, -0.2, progress(time, CRASH, SEATED)),
     spin: shaking * 0.05,
@@ -766,7 +805,7 @@ const caught = [0, 1].map((rank) =>
       return null;
     }
     const height = 16 + rank * 2.2;
-    if (time < TOSSED - 0.04) {
+    if (time < LEAVE_HER_HANDS) {
       const part = progress(time, leaves, arrives, 'linear');
       const [x, y, z] = between(mouthAt(leaves), inHerArms(time, height), part);
       return {
@@ -778,12 +817,16 @@ const caught = [0, 1].map((rank) =>
         size: sizeBetween(time, leaves, gone),
       };
     }
-    const part = progress(time, TOSSED - 0.04, gone, 'linear');
-    const from = inHerArms(TOSSED - 0.04, height);
+    const part = progress(time, LEAVE_HER_HANDS, gone, 'linear');
+    const from = inHerArms(LEAVE_HER_HANDS, height);
     const [x, y, z] = between(from, [26 + rank * 8, 10, -20], part);
     return {
       x,
-      y: y + arc(time, TOSSED - 0.04, gone) * 24,
+      // Pushed up by her hands, then on their own
+      y:
+        y +
+        progress(time, LEAVE_HER_HANDS, LEAVE_HER_HANDS + 0.06, 'snap') * 9 +
+        arc(time, LEAVE_HER_HANDS, gone) * 17,
       // Behind her at once: her face stays in sight
       z: Math.max(-20, z - part * 60),
       turn: -0.45,
@@ -951,6 +994,10 @@ const lastRail: PropTrack = {
 const PANEL_AT: Point = [0, 46, 10];
 /** First, nothing moves: only then does one know why. */
 const PANEL_FROM = CRASH + 0.22;
+const DOTS_FROM = PANEL_FROM + 0.12;
+const DOT_STEP = 0.2;
+/** « ... » can be read from here on. */
+export const LAST_DOT = DOTS_FROM + 2 * DOT_STEP;
 const isStuck = (seconds: number, from: number) =>
   seconds >= from && seconds < ANSWERS_AGAIN;
 const panel: PropTrack = {
@@ -963,7 +1010,7 @@ const panel: PropTrack = {
 const dots = [0, 1, 2].map((rank): PropTrack => ({
   model: DOT,
   placeAt: (seconds) =>
-    isStuck(seconds, PANEL_FROM + 0.12 + rank * 0.24)
+    isStuck(seconds, DOTS_FROM + rank * DOT_STEP)
       ? {
           x: PANEL_AT[0] + (rank - 1) * 5,
           y: PANEL_AT[1] + 2.7,
