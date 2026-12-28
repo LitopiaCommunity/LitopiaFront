@@ -204,4 +204,12 @@ describe('les lieux d’un monde', () => {
 
     expect(page.querySelector('.season')).toBeNull();
   });
+
+  it('mène à ses cercles', async () => {
+    const { page } = await render(WORLDS.poor);
+
+    expect(
+      page.querySelector('a[href="/lieux/cercles?dans=s1"]'),
+    ).not.toBeNull();
+  });
 });

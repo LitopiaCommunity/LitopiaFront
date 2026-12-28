@@ -1,0 +1,38 @@
+<svg [attr.viewBox]="'0 0 ' + side + ' ' + side">
+  <defs>
+    <clipPath id="circle-picture" clipPathUnits="objectBoundingBox">
+      <circle cx="0.5" cy="0.5" r="0.5" />
+    </clipPath>
+  </defs>
+  <g #group>
+    @for (node of nodes(); track node.circle.id) {
+      <a
+        [attr.href]="node.path"
+        [attr.aria-label]="node.label"
+        [attr.aria-current]="node.circle === chosen() ? 'true' : null"
+        [attr.tabindex]="active() ? (node.circle === active() ? 0 : -1) : null"
+        [attr.data-id]="node.circle.id"
+        [attr.data-family]="node.family"
+        [class]="node.kind"
+        [style.--season-color]="node.color"
+      >
+        <circle
+          [attr.cx]="node.circle.x.toFixed(2)"
+          [attr.cy]="node.circle.y.toFixed(2)"
+          [attr.r]="node.circle.r.toFixed(2)"
+        />
+      </a>
+    }
+    @for (circle of pictured(); track circle.id) {
+      <image
+        [attr.href]="archiveFile(circle.place!.thumb!)"
+        [attr.x]="circle.x - circle.r * 0.94"
+        [attr.y]="circle.y - circle.r * 0.94"
+        [attr.width]="circle.r * 1.88"
+        [attr.height]="circle.r * 1.88"
+        preserveAspectRatio="xMidYMid slice"
+        clip-path="url(#circle-picture)"
+      />
+    }
+  </g>
+</svg>

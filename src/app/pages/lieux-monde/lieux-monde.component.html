@@ -14,11 +14,19 @@
     } @else {
       <app-banner-image ficheBanner [media]="fiche.banner" />
     }
-    @if (fiche.seasonPath; as path) {
-      <a ficheIntro class="season" [routerLink]="path">
-        Découvrir {{ fiche.seasonName }}
+    <div ficheIntro class="ways">
+      @if (fiche.seasonPath; as path) {
+        <a class="season" [routerLink]="path">
+          Découvrir {{ fiche.seasonName }}
+        </a>
+      }
+      <a [routerLink]="circlesPath" [queryParams]="{ dans: fiche.world.id }">
+        Voir ses lieux en cercles
       </a>
-    }
+      @if (fiche.atlasPath; as path) {
+        <a [routerLink]="path">Voir dans l’Atlas</a>
+      }
+    </div>
     @if (fiche.figures.length > 0) {
       <app-infobox ficheInfobox [figures]="fiche.figures" [facts]="[]" />
     }

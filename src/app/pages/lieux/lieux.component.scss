@@ -1,5 +1,13 @@
 @use "src/app/archive/surfaces" as surfaces;
 
+// Another way to look at the same places
+.circles {
+  @include surfaces.pill-button;
+
+  align-self: start;
+  margin-top: 1rem;
+}
+
 section {
   padding-top: 2rem;
 }

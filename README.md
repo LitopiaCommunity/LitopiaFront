@@ -40,7 +40,7 @@ npm run start:local-archive          # http://localhost:4200, dans un autre term
 
 `<dossier>` est celui qu'écrit `npm run vues` dans LitopiaArchive. `<dossier>/v1/…` est servi sous `/api/archive/v1/…`. Ce qui n'est pas dans le dossier est lu sur litopia.fr, en lecture seule. Relancer `local-archive` après avoir ajouté des fichiers.
 
-`<dossier>/v1/places.json` doit y être pour `check-site` : c'est lui qui dit quel lieu en contient un autre. Avec `start:local-archive`, les lieux restent à plat, sans ensembles : seul le site construit (`npm run serve:ssr`) calcule `/arborescences/<monde>.json`.
+`<dossier>/v1/pages/circles.json` doit y être pour `check-site` : c'est lui qui dit quel lieu en contient un autre. Avec `start:local-archive`, les lieux restent à plat, sans ensembles : seul le site construit (`npm run serve:ssr`) calcule `/arborescences/<monde>.json`.
 
 Avec le site construit : `API_BASE_PATH=http://localhost:4341 npm run serve:ssr`.
 

@@ -46,6 +46,12 @@ describe('les mondes et leurs lieux', () => {
     expect(texts(page, '.count')).toContain('1 lieu');
   });
 
+  it('mène aux mêmes lieux, en cercles', async () => {
+    const page = await render(LISTS.worlds);
+
+    expect(page.querySelector('a[href="/lieux/cercles"]')).not.toBeNull();
+  });
+
   it('n’a pas de partie vide', async () => {
     const page = await render(
       LISTS.worlds.filter(({ type }) => type === 'season'),

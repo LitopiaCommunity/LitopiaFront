@@ -14,11 +14,11 @@ const ref = (id: string, thumb: string | null = null) =>
 describe('l’arborescence des lieux', () => {
   it('range les lieux de chaque monde sous celui qui les contient', () => {
     const trees = placeTrees([
-      { id: 'spawn', season: 's4', parent: null },
-      { id: 'maison', season: 's4', parent: 'spawn' },
-      { id: 'phare', season: 's4', parent: 'spawn' },
-      { id: 'cabane', season: 's8', parent: 'village' },
-      { id: 'seul', season: 's1', parent: null },
+      { id: 'spawn', world: 's4', parent: null },
+      { id: 'maison', world: 's4', parent: 'spawn' },
+      { id: 'phare', world: 's4', parent: 'spawn' },
+      { id: 'cabane', world: 's8', parent: 'village' },
+      { id: 'seul', world: 's1', parent: null },
     ]);
 
     expect(trees.get('s4')).toEqual({ spawn: ['maison', 'phare'] });

@@ -1,0 +1,176 @@
+import { HttpTestingController } from '@angular/common/http/testing';
+import { TestBed } from '@angular/core/testing';
+import { provideRouter, Router } from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
+import { AppTestingModule } from '../../../testing/app-testing.module';
+import { ATLASES, LISTS, PLACES } from '../../../testing/archive/views';
+import { ARCHIVE_ROUTES } from '../../archive/archive.routes';
+
+/** In the views of the tests, a place that holds others, and one of them. */
+const SET = LISTS.circles.places.find(({ parent }) => parent)!.parent!;
+
+async function render(address = '/lieux/cercles') {
+  const harness = await RouterTestingHarness.create(address);
+  const http = TestBed.inject(HttpTestingController);
+  http
+    .expectOne(({ url }) => url.endsWith('/v1/pages/circles.json'))
+    .flush(LISTS.circles);
+  const settle = async () => {
+    harness.detectChanges();
+    await harness.fixture.whenStable();
+    // The fiche of the chosen place
+    http
+      .match(({ url }) => url.includes('/v1/pages/places/'))
+      .forEach((request) => request.flush(PLACES.rich));
+    harness.detectChanges();
+  };
+  await settle();
+  const page = harness.routeNativeElement!;
+  return {
+    http,
+    page,
+    settle,
+    circle: (id: string) =>
+      page.querySelector<SVGElement>(`[data-id="${id}"]`)!,
+    /** As the keyboard does: no coordinates to aim with. */
+    enter: async (id: string) => {
+      page
+        .querySelector(`[data-id="${id}"]`)!
+        .dispatchEvent(
+          new MouseEvent('click', { bubbles: true, cancelable: true }),
+        );
+      await settle();
+    },
+    button: (text: string) =>
+      [...page.querySelectorAll('button')].find(
+        (found) => found.textContent?.trim() === text,
+      )!,
+    title: () => page.querySelector('app-circle-panel h2')?.textContent,
+    address: () => TestBed.inject(Router).url,
+  };
+}
+
+beforeEach(() => {
+  TestBed.configureTestingModule({
+    imports: [AppTestingModule],
+    providers: [provideRouter(ARCHIVE_ROUTES)],
+  });
+});
+
+describe('la page des cercles', () => {
+  it('a un vrai lien par saison et par lieu', async () => {
+    const { page, circle } = await render();
+
+    expect(circle('s4').getAttribute('href')).toBe('/lieux/monde/s4');
+    expect(circle(SET).getAttribute('href')).toBe(`/lieux/${SET}`);
+    expect(page.querySelectorAll('[data-id^="s4-"]').length).toBe(
+      LISTS.circles.places.filter(({ world }) => world === 's4').length,
+    );
+    // Only one of them stops Tab
+    expect(page.querySelectorAll('[data-id][tabindex="0"]').length).toBe(1);
+  });
+
+  it('mène aux listes, et les nomme toutes', async () => {
+    const { page } = await render();
+
+    expect(page.querySelector('.actions a')!.getAttribute('href')).toBe(
+      '/lieux',
+    );
+    const lists = [...page.querySelectorAll('.index h3 a')];
+    expect(lists.map((link) => link.getAttribute('href'))).toContain(
+      '/lieux/monde/s4',
+    );
+    expect(page.querySelector(`.index a[href="/lieux/${SET}"]`)).not.toBeNull();
+  });
+
+  it('entre dans une saison puis dans un lieu, et l’écrit dans l’adresse', async () => {
+    const { enter, page, title, address } = await render();
+    expect(title()).toBeUndefined();
+
+    await enter('s4');
+    expect(address()).toBe('/lieux/cercles?dans=s4');
+    expect(title()).toBe('Litopia Saison 4');
+    expect(page.querySelector('.actions a')!.getAttribute('href')).toBe(
+      '/lieux/monde/s4',
+    );
+
+    await enter(SET);
+    expect(address()).toBe(`/lieux/cercles?dans=${SET}`);
+    expect(
+      page.querySelector('app-circle-panel .links a')!.getAttribute('href'),
+    ).toBe(`/lieux/${SET}`);
+  });
+
+  it('remonte d’un cercle avec Échap', async () => {
+    const { circle, settle, address } = await render(
+      `/lieux/cercles?dans=${SET}`,
+    );
+    circle(SET).dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }),
+    );
+    await settle();
+
+    expect(address()).toBe('/lieux/cercles?dans=s4');
+  });
+
+  it('ouvre directement la fiche d’un lieu perdu', async () => {
+    const { enter, address } = await render('/lieux/cercles?dans=kraftopia');
+    await enter('kraftopia-cite-medievale');
+
+    expect(address()).toBe('/lieux/kraftopia-cite-medievale');
+  });
+
+  it('montre toutes les saisons quand l’adresse ne nomme rien de connu', async () => {
+    const { page, title } = await render('/lieux/cercles?dans=nulle-part');
+
+    expect(title()).toBeUndefined();
+    expect(page.querySelector('.guide')).not.toBeNull();
+  });
+
+  it('n’a les serveurs créatifs que si on les demande', async () => {
+    const { page, button, http, settle, address } = await render();
+    http.expectNone(({ url }) => url.endsWith('/worlds.json'));
+    expect(button('Créatif').getAttribute('aria-pressed')).toBe('false');
+
+    button('Créatif').click();
+    await settle();
+    http
+      .expectOne(({ url }) => url.endsWith('/v1/pages/worlds.json'))
+      .flush(LISTS.worlds);
+    const creative = LISTS.worlds.filter(({ type }) => type === 'world');
+    for (const world of creative) {
+      http
+        .expectOne(({ url }) => url.endsWith(`/atlas/${world.id}.json`))
+        .flush({
+          world,
+          routes: [],
+          places: ATLASES.rich.places.slice(0, 2).map((place) => ({
+            ...place,
+            id: `${world.id}-${place.id}`,
+            parent: null,
+          })),
+        });
+    }
+    await settle();
+
+    expect(address()).toBe('/lieux/cercles?creatif=1');
+    expect(button('Créatif').getAttribute('aria-pressed')).toBe('true');
+    expect(page.querySelectorAll('[data-id^="crea-"]').length).toBe(
+      creative.length * 3,
+    );
+  });
+
+  it('le dit quand les serveurs créatifs ne répondent pas', async () => {
+    const { page, button, http, settle } = await render();
+    button('Créatif').click();
+    await settle();
+    http
+      .expectOne(({ url }) => url.endsWith('/v1/pages/worlds.json'))
+      .flush(null, { status: 502, statusText: 'Bad Gateway' });
+    await settle();
+
+    expect(page.querySelector('.status')!.textContent).toContain(
+      'ne répondent pas',
+    );
+  });
+});

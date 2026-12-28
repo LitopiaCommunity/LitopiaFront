@@ -1,8 +1,8 @@
 import { PlaceTreesLoader } from './place-trees-loader';
 
 const PLACES = [
-  { id: 'spawn', season: 's4', parent: null },
-  { id: 'maison', season: 's4', parent: 'spawn' },
+  { id: 'spawn', world: 's4', parent: null },
+  { id: 'maison', world: 's4', parent: 'spawn' },
 ];
 
 describe('PlaceTreesLoader', () => {
@@ -10,7 +10,9 @@ describe('PlaceTreesLoader', () => {
   let loader: PlaceTreesLoader;
 
   beforeEach(() => {
-    fetchFile = vi.fn(async () => new Response(JSON.stringify(PLACES)));
+    fetchFile = vi.fn(
+      async () => new Response(JSON.stringify({ places: PLACES })),
+    );
     vi.stubGlobal('fetch', fetchFile);
     vi.spyOn(console, 'warn').mockReturnValue();
     loader = new PlaceTreesLoader('https://archive.test/v1', () => undefined);
@@ -26,7 +28,7 @@ describe('PlaceTreesLoader', () => {
     expect(await loader.treeOf('crea-2019-2021')).toEqual({});
     expect(fetchFile).toHaveBeenCalledTimes(1);
     expect(fetchFile.mock.calls[0][0]).toBe(
-      'https://archive.test/v1/places.json',
+      'https://archive.test/v1/pages/circles.json',
     );
   });
 

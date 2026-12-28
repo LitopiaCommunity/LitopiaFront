@@ -63,7 +63,6 @@ const ALL_TABS: readonly NavTab[] = [
         label: 'Cercles',
         path: LIST_PATHS.circles,
         folders: ['lieux/cercles'],
-        isHidden: true,
       },
       {
         label: 'Télécharger les mondes',

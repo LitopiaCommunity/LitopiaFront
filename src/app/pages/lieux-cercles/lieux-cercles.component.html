@@ -1,19 +1,163 @@
-@if (seasons(); as seasons) {
+@if (tree(); as tree) {
   <app-fiche-layout
     [title]="title"
-    kicker="Lieux"
+    [banner]="[]"
     tone="place"
     [trail]="trail"
     [lead]="description"
   >
-    <ul>
-      @for (season of seasons; track season.id) {
-        <li>
-          <a [routerLink]="worldPath(season.id)">{{ season.shortName }}</a>
-          : {{ counted(season.placeCount, "lieu", "lieux") }}
-        </li>
+    <div ficheBanner class="sky"></div>
+    <div
+      ficheHeadline
+      class="stage"
+      [class.chosen]="chosen()"
+      role="region"
+      [attr.aria-label]="title"
+      #stage
+    >
+      <div class="tools">
+        <nav aria-label="Cercles qui contiennent celui-ci">
+          <ol>
+            <li>
+              <button
+                type="button"
+                [attr.aria-current]="crumbs().length === 0 ? 'true' : null"
+                (click)="goTo(null)"
+              >
+                Saisons
+              </button>
+            </li>
+            @for (crumb of crumbs(); track crumb.id) {
+              <li>
+                <button
+                  type="button"
+                  [attr.aria-current]="$last ? 'true' : null"
+                  (click)="goTo(crumb)"
+                >
+                  {{ typeset(crumb.name) }}
+                </button>
+              </li>
+            }
+          </ol>
+        </nav>
+        <div class="actions">
+          <button
+            type="button"
+            class="toggle"
+            [attr.aria-pressed]="isCreativeOn()"
+            (click)="toggleCreative()"
+          >
+            Créatif
+          </button>
+          <a [routerLink]="listPath()">Voir en liste</a>
+        </div>
+      </div>
+
+      <div class="circles">
+        <app-circle-map
+          [tree]="tree"
+          [focus]="focus()!"
+          [chosen]="chosen()"
+          [family]="family()"
+          [oneLevel]="isNarrow()"
+          (picked)="choose($event)"
+          (aroundChange)="around.set($event)"
+          #map
+        />
+        <div class="zoom">
+          <button type="button" aria-label="Approcher" (click)="map.zoomIn()">
+            +
+          </button>
+          <button type="button" aria-label="Éloigner" (click)="map.zoomOut()">
+            −
+          </button>
+        </div>
+        <p class="status" role="status">
+          @switch (creativeStatus()) {
+            @case ("loading") {
+              Chargement des serveurs créatifs…
+            }
+            @case ("failed") {
+              Les serveurs créatifs ne répondent pas pour le moment.
+            }
+          }
+        </p>
+      </div>
+
+      <div class="legend" role="group" aria-label="Montrer un type de lieu">
+        @for (entry of families; track entry.family) {
+          <button
+            type="button"
+            [attr.data-family]="entry.family"
+            [attr.aria-pressed]="family() === entry.family"
+            (click)="toggleFamily(entry.family)"
+          >
+            {{ entry.label }}
+          </button>
+        }
+      </div>
+
+      @if (chosen(); as circle) {
+        <app-circle-panel
+          [circle]="circle"
+          [start]="start()"
+          (closed)="close()"
+        />
+      } @else {
+        <div class="guide">
+          <p class="figures">
+            <strong>{{ figures().places }}</strong>
+            dans {{ figures().seasons }}
+          </p>
+          <p>
+            Chaque grand cercle est une saison. Dedans, ses villes et ses bases
+            ; dans celles-ci, leurs maisons, leurs boutiques et leurs fermes.
+            Plus un cercle est grand, plus il s’y est passé d’événements.
+          </p>
+          <ul>
+            <li>Un clic entre dans un cercle, un clic à côté en ressort.</li>
+            <li>
+              En pointillé, son emplacement ou sa carte sont perdus : un clic
+              ouvre sa fiche.
+            </li>
+            <li class="for-mouse">
+              La souris fait glisser les cercles, la molette les approche.
+            </li>
+            <li class="for-mouse">
+              Au clavier, les flèches passent d’un cercle à l’autre, Entrée y
+              entre et Échap en ressort.
+            </li>
+          </ul>
+          <a [routerLink]="listsPath">Parcourir les lieux en listes</a>
+        </div>
       }
-    </ul>
+    </div>
+
+    <section aria-labelledby="listes">
+      <h2 id="listes">Les mêmes lieux, en listes</h2>
+      <ul class="index">
+        @for (season of index(); track season.world.id) {
+          <li [style.--season-color]="season.color">
+            <h3>
+              <a [routerLink]="season.path">{{ season.world.shortName }}</a>
+              <span>{{ season.count }}</span>
+            </h3>
+            @if (season.sets.length > 0) {
+              <details>
+                <summary>{{ season.summary }}</summary>
+                <ul>
+                  @for (set of season.sets; track set.id) {
+                    <li>
+                      <a [routerLink]="set.path">{{ set.name }}</a>
+                    </li>
+                  }
+                </ul>
+              </details>
+            }
+          </li>
+        }
+      </ul>
+    </section>
   </app-fiche-layout>
 } @else {
   <app-fiche-fallback [status]="page().status" />

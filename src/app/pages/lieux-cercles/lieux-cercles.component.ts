@@ -1,39 +1,300 @@
-import { Component, computed, inject } from '@angular/core';
-import { RouterLink } from '@angular/router';
-import { ArchivePubliqueService } from '../../apis/archive-api';
+import {
+  afterNextRender,
+  Component,
+  computed,
+  DestroyRef,
+  effect,
+  ElementRef,
+  inject,
+  signal,
+  untracked,
+  viewChild,
+} from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { forkJoin, switchMap } from 'rxjs';
+import { ArchivePubliqueService, WorldCard } from '../../apis/archive-api';
 import { foundView, injectListPage } from '../../archive/archive-page';
+import { canLoadMuch } from '../../archive/components/banner-image/wants-original';
 import { FicheFallbackComponent } from '../../archive/components/fiche-fallback/fiche-fallback.component';
 import { FicheLayoutComponent } from '../../archive/components/fiche-layout/fiche-layout.component';
-import { LIST_PATHS, worldPath } from '../../archive/fiche-path';
+import { fichePath, LIST_PATHS, worldPath } from '../../archive/fiche-path';
 import { listSeo } from '../../archive/fiche-seo';
-import { counted } from '../../archive/french-text';
+import { counted, typeset } from '../../archive/french-text';
+import { SEASON_COLORS } from '../../archive/season-colors';
 import { WORLDS } from '../../archive/trail';
+import { PlaceMapStart } from '../../map/place-map/place-map.component';
+import { Motion } from '../../motion/motion.service';
+import { FAMILIES, Family } from './circle-family';
+import { CircleMapComponent } from './circle-map/circle-map.component';
+import { CirclePanelComponent } from './circle-panel/circle-panel.component';
+import {
+  Circle,
+  CircledWorld,
+  circleTree,
+  creativeWorld,
+  findCircle,
+  isLost,
+  openedBy,
+  pagePath,
+  pathTo,
+  seasonsOf,
+} from './circle-tree';
 
 const TITLE = 'Les lieux de Litopia, en cercles';
 const DESCRIPTION =
   'Chaque saison de Litopia, les villes et les bases qu’elle contient, et ce que l’on trouve dans chacune.';
 const CIRCLES = { name: 'Cercles', path: LIST_PATHS.circles };
+/** Under this width, one level at a time, and the chosen place in a sheet: see also the styles. */
+const NARROW = '(max-width: 1000px)';
+/** How the identifiers of the creative servers and of their places start. */
+const CREATIVE = 'crea-';
 
-/** The places inside each other. For now, their seasons only. */
+/**
+ * The places inside each other, as circles: season, place, places inside. The address names the chosen one
+ * (?dans=), so that « Previous » goes back up. The server always draws the seasons and the places that hold
+ * others: it keeps one page for every address.
+ */
 @Component({
   selector: 'app-lieux-cercles',
-  imports: [FicheFallbackComponent, FicheLayoutComponent, RouterLink],
+  imports: [
+    CircleMapComponent,
+    CirclePanelComponent,
+    FicheFallbackComponent,
+    FicheLayoutComponent,
+    RouterLink,
+  ],
   templateUrl: './lieux-cercles.component.html',
+  styleUrl: './lieux-cercles.component.scss',
 })
 export class LieuxCerclesComponent {
   private readonly archive = inject(ArchivePubliqueService);
+  private readonly router = inject(Router);
+  private readonly motion = inject(Motion);
 
   readonly page = injectListPage({
-    load: () => this.archive.getWorldCards(),
+    load: () => this.archive.getCirclesPage(),
     seo: () => listSeo(CIRCLES, TITLE, DESCRIPTION),
   });
-  readonly seasons = computed(() =>
-    foundView(this.page())?.filter(({ type }) => type === 'season'),
+
+  private readonly params = toSignal(inject(ActivatedRoute).queryParamMap, {
+    requireSync: true,
+  });
+  /** The first page is the one of the server, whatever the address asks for. */
+  private readonly isReady = signal(false);
+  protected readonly isNarrow = signal(false);
+
+  private readonly chosenId = computed(() =>
+    this.isReady() ? this.params().get('dans') : null,
+  );
+  /** Off at first: hundreds of circles that hold nothing. */
+  readonly isCreativeOn = computed(
+    () =>
+      this.isReady() &&
+      (this.params().has('creatif') || !!this.chosenId()?.startsWith(CREATIVE)),
+  );
+  private readonly creativeWorlds = signal<readonly CircledWorld[]>([]);
+  readonly creativeStatus = signal<'idle' | 'loading' | 'failed'>('idle');
+
+  private readonly seasons = computed(() => {
+    const view = foundView(this.page());
+    return view && seasonsOf(view);
+  });
+  readonly tree = computed(() => {
+    const seasons = this.seasons();
+    return (
+      seasons &&
+      circleTree(
+        this.isCreativeOn() ? [...seasons, ...this.creativeWorlds()] : seasons,
+        { withShelves: this.isNarrow() },
+      )
+    );
+  });
+  readonly chosen = computed(() => {
+    const tree = this.tree();
+    return tree && findCircle(tree, this.chosenId());
+  });
+  readonly focus = computed(() => {
+    const chosen = this.chosen();
+    return chosen ? openedBy(chosen) : (this.tree()?.root ?? null);
+  });
+
+  private readonly map = viewChild(CircleMapComponent);
+  private readonly stage = viewChild<ElementRef<HTMLElement>>('stage');
+  protected readonly around = signal<Circle | null>(null);
+  /** Down to what the visitor looks at, even when he has moved by himself. */
+  protected readonly crumbs = computed(() => {
+    const around = this.around();
+    return around ? pathTo(around) : [];
+  });
+  /** The list that shows the same places as the circles in sight. */
+  protected readonly listPath = computed(() => {
+    const [world] = this.crumbs();
+    return world ? worldPath(world.id) : LIST_PATHS.worlds;
+  });
+
+  protected readonly family = signal<Family | null>(null);
+  /** The map of a place opens by itself once the visitor has chosen one, on a computer. */
+  protected readonly start = signal<PlaceMapStart>('click');
+
+  protected readonly figures = computed(() => {
+    const seasons = this.seasons() ?? [];
+    return {
+      seasons: counted(seasons.length, 'saison'),
+      places: counted(
+        seasons.reduce((sum, { places }) => sum + places.length, 0),
+        'lieu',
+        'lieux',
+      ),
+    };
+  });
+  /** The same in words, for those who do not see the circles. */
+  protected readonly index = computed(() =>
+    (this.seasons() ?? []).map(({ world, places }) => {
+      const parents = new Set(places.map(({ parent }) => parent));
+      const sets = places.filter(({ id }) => parents.has(id));
+      return {
+        world,
+        // « 34 en contiennent d’autres »
+        summary:
+          sets.length > 1
+            ? `${sets.length} en contiennent d’autres`
+            : '1 en contient d’autres',
+        color: colorOf(world),
+        path: worldPath(world.id),
+        count: counted(places.length, 'lieu', 'lieux'),
+        sets: sets.map(({ id, name }) => ({
+          id,
+          name: typeset(name),
+          path: fichePath('place', id),
+        })),
+      };
+    }),
   );
 
   protected readonly title = TITLE;
   protected readonly description = DESCRIPTION;
   protected readonly trail = [WORLDS, CIRCLES];
-  protected readonly worldPath = worldPath;
-  protected readonly counted = counted;
+  protected readonly families = FAMILIES;
+  protected readonly listsPath = LIST_PATHS.worlds;
+  protected readonly typeset = typeset;
+
+  constructor() {
+    const destroyRef = inject(DestroyRef);
+    afterNextRender(() => {
+      const narrow = window.matchMedia(NARROW);
+      const follow = () => this.isNarrow.set(narrow.matches);
+      follow();
+      narrow.addEventListener('change', follow);
+      destroyRef.onDestroy(() => narrow.removeEventListener('change', follow));
+      this.isReady.set(true);
+    });
+    effect(() => {
+      if (this.isCreativeOn()) {
+        untracked(() => this.loadCreative());
+      }
+    });
+  }
+
+  protected choose(circle: Circle) {
+    // Nothing more to show of it here
+    if (circle.children.length === 0 && isLost(circle)) {
+      void this.router.navigateByUrl(pagePath(circle));
+      return;
+    }
+    if (canLoadMuch() && this.motion.isAllowed()) {
+      this.start.set('now');
+    }
+    this.goTo(circle);
+    this.bringIntoView();
+  }
+
+  /** The panel closes; the circles stay where they are. */
+  protected close() {
+    const parent = this.focus();
+    // From a place that holds nothing to what holds it, from a set to the whole
+    const chosen = this.chosen();
+    this.goTo(chosen === parent ? (parent?.parent ?? null) : parent);
+  }
+
+  /** Null, or the circle that holds them all: the seasons. */
+  protected goTo(circle: Circle | null) {
+    const target = circle ?? this.tree()?.root;
+    if (!target) {
+      return;
+    }
+    if (target.id === (this.chosen()?.id ?? '')) {
+      // Already there, but the visitor may have moved by himself
+      this.map()?.show(openedBy(target));
+      return;
+    }
+    this.change({ dans: target.id || null });
+  }
+
+  protected toggleCreative() {
+    const isOn = this.isCreativeOn();
+    this.creativeStatus.update((status) =>
+      status === 'failed' ? 'idle' : status,
+    );
+    this.change({
+      creatif: isOn ? null : '1',
+      // A creative place cannot stay chosen without its server
+      ...(isOn && this.chosenId()?.startsWith(CREATIVE) ? { dans: null } : {}),
+    });
+  }
+
+  protected toggleFamily(family: Family) {
+    this.family.update((current) => (current === family ? null : family));
+  }
+
+  /** The circles and what is beside or under them fill the window. */
+  private bringIntoView() {
+    const stage = this.stage()?.nativeElement;
+    if (stage && stage.getBoundingClientRect().bottom > window.innerHeight) {
+      stage.scrollIntoView();
+    }
+  }
+
+  /** In the address, so that « Previous » undoes it. The page does not move. */
+  private change(queryParams: Record<string, string | null>) {
+    void this.router.navigate([], {
+      queryParams,
+      queryParamsHandling: 'merge',
+      scroll: 'manual',
+    });
+  }
+
+  private loadCreative() {
+    if (
+      this.creativeWorlds().length > 0 ||
+      this.creativeStatus() === 'loading'
+    ) {
+      return;
+    }
+    this.creativeStatus.set('loading');
+    this.archive
+      .getWorldCards()
+      .pipe(
+        switchMap((worlds) =>
+          forkJoin(
+            worlds
+              .filter(({ type }) => type === 'world')
+              .map(({ id }) => this.archive.getAtlasPage(id)),
+          ),
+        ),
+      )
+      .subscribe({
+        next: (pages) => {
+          this.creativeWorlds.set(
+            pages.map(creativeWorld).filter(({ places }) => places.length > 0),
+          );
+          this.creativeStatus.set('idle');
+        },
+        error: () => this.creativeStatus.set('failed'),
+      });
+  }
+}
+
+function colorOf({ id }: WorldCard): string | null {
+  return (SEASON_COLORS as Record<string, string>)[id] ?? null;
 }

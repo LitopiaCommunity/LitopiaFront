@@ -1,6 +1,6 @@
 @use "src/app/archive/surfaces" as surfaces;
 
-.season,
+.ways a,
 .next,
 summary {
   @include surfaces.pill-button;
@@ -14,8 +14,10 @@ summary {
   }
 }
 
-.season {
-  align-self: start;
+.ways {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
   margin-top: 1rem;
 }
 

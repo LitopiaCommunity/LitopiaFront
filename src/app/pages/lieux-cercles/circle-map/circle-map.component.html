@@ -1,0 +1,37 @@
+<app-circle-nodes
+  [circles]="drawn()"
+  [pictured]="pictured()"
+  [view]="view()"
+  [chosen]="chosen()"
+  [active]="active()"
+  [family]="family()"
+/>
+
+<!-- The links already say them -->
+<div class="labels" aria-hidden="true">
+  @for (label of labels(); track label.id) {
+    <span
+      [class]="label.kind"
+      [style.left.%]="label.left"
+      [style.top.%]="label.top"
+      [style.font-size.px]="label.fontSize"
+      >{{ label.text }}</span
+    >
+  }
+</div>
+
+@if (tip(); as tip) {
+  <div
+    class="tip"
+    aria-hidden="true"
+    [class.above]="tip.isAbove"
+    [style.left.px]="tip.left"
+    [style.top.px]="tip.top"
+  >
+    @if (tip.thumb; as thumb) {
+      <app-archive-image [path]="thumb" />
+    }
+    <strong>{{ typeset(tip.name) }}</strong>
+    <span>{{ tip.detail }}</span>
+  </div>
+}

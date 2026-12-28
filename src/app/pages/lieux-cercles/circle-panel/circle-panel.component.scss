@@ -1,0 +1,164 @@
+@use "src/app/archive/surfaces" as surfaces;
+@use "src/app/motion/motion" as motion;
+
+:host {
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  min-height: 0;
+}
+
+.picture {
+  --image-height: 100%;
+  --image-radius: 0;
+
+  flex: 1 1 0;
+  min-height: 12rem;
+  aspect-ratio: auto;
+  border-radius: 0;
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  position: relative;
+  padding: 0 1.5rem 1.5rem;
+}
+
+h2 {
+  margin: 0.5rem 0 0;
+  font-size: 1.5rem;
+  line-height: 1.25;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+p {
+  margin: 0.4rem 0 0;
+}
+
+.detail,
+.lost {
+  color: var(--litopia-text-soft);
+  font-size: 0.9rem;
+}
+
+.owners,
+.summary {
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 1rem;
+
+  a {
+    @include surfaces.pill-button;
+
+    &:first-child {
+      border-color: var(--litopia-primary);
+      background-color: color-mix(
+        in srgb,
+        var(--litopia-primary) 18%,
+        transparent
+      );
+    }
+  }
+}
+
+.close {
+  @include surfaces.pill-button;
+
+  position: absolute;
+  top: 0.75rem;
+  left: 0.75rem;
+  justify-content: center;
+  width: 44px;
+  padding: 0;
+  background-color: var(--litopia-card);
+}
+
+// The picture melts into the page: on the left, where the circles are, and above its name
+@media screen and (min-width: 1001px) {
+  .close {
+    display: none;
+  }
+
+  .picture:not(.exploring, .loading, .failed) {
+    mask-image:
+      linear-gradient(90deg, transparent, #000 28%),
+      linear-gradient(0deg, transparent, #000 22%);
+    mask-composite: intersect;
+  }
+
+  .text {
+    margin-top: 0.75rem;
+  }
+}
+
+// A sheet at the bottom of the window
+@media screen and (max-width: 1000px) {
+  :host {
+    overflow: hidden;
+    border: 1px solid var(--litopia-divider);
+    border-top: 3px solid var(--season-color, var(--litopia-primary));
+    border-radius: 16px 16px 0 0;
+    background-color: var(--litopia-card);
+    box-shadow: 0 -10px 30px rgb(0 0 0 / 30%);
+
+    @include motion.allowed {
+      animation: rise var(--motion-base) var(--motion-ease);
+    }
+  }
+
+  .picture {
+    flex: none;
+    height: 7rem;
+    min-height: 0;
+    transition: height var(--motion-base) var(--motion-ease);
+
+    // Its map needs more room than its picture
+    &.loading,
+    &.live {
+      height: min(16rem, 40vh);
+    }
+  }
+
+  .text {
+    padding: 0.6rem 1rem 0.9rem;
+  }
+
+  // Without a picture, the button is beside the name
+  :host(:not(:has(.picture))) .text {
+    padding-left: 4.25rem;
+  }
+
+  h2 {
+    margin-top: 0.3rem;
+    font-size: 1.2rem;
+  }
+
+  .summary {
+    display: none;
+  }
+
+  .links {
+    margin-top: 0.6rem;
+
+    a {
+      padding: 0.4rem 1rem;
+      font-size: 0.85rem;
+    }
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(40%);
+  }
+}

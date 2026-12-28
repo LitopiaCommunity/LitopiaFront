@@ -1,0 +1,106 @@
+@use "src/app/archive/surfaces" as surfaces;
+
+:host {
+  display: block;
+  position: relative;
+  // Not « hidden »: the browser would scroll it to a circle that takes the focus
+  overflow: clip;
+  container-type: size;
+  cursor: grab;
+  user-select: none;
+  // One finger scrolls the page, two fingers come closer
+  touch-action: pan-y;
+
+  &:active {
+    cursor: grabbing;
+  }
+}
+
+// A square, in the middle
+app-circle-nodes,
+.labels {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(100cqw, 100cqh);
+  height: min(100cqw, 100cqh);
+  transform: translate(-50%, -50%);
+}
+
+.labels {
+  pointer-events: none;
+  transition: opacity var(--motion-fast);
+
+  :host(.flying) & {
+    opacity: 0;
+    transition: none;
+  }
+
+  span {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    font-weight: 500;
+    line-height: 1.25;
+    text-align: center;
+    white-space: pre;
+  }
+}
+
+.world,
+.edge {
+  padding: 4px 9px;
+  border-radius: 4px;
+  background-color: var(--litopia-card);
+  box-shadow: 0 0 0 1px var(--litopia-outline);
+}
+
+.world {
+  font-weight: 600;
+}
+
+.picture {
+  color: #fefefe;
+  text-shadow:
+    0 0 3px #000,
+    0 1px 6px #000,
+    0 0 12px #000;
+}
+
+.tip {
+  display: flex;
+  flex-direction: column;
+  position: absolute;
+  z-index: 1;
+  box-sizing: border-box;
+  width: 200px;
+  padding: 0.5rem;
+  border: 1px solid var(--litopia-outline);
+  border-radius: surfaces.$radius;
+  background-color: var(--litopia-card);
+  box-shadow: surfaces.$floating-shadow;
+  font-size: 0.8rem;
+  line-height: 1.35;
+  pointer-events: none;
+  transform: translateX(-50%);
+
+  &.above {
+    transform: translate(-50%, -100%);
+  }
+
+  app-archive-image {
+    --image-height: 100%;
+    --image-radius: 6px;
+
+    height: 6.25rem;
+    margin-bottom: 0.4rem;
+  }
+
+  strong {
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
+
+  span {
+    color: var(--litopia-text-soft);
+  }
+}
