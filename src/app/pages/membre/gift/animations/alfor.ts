@@ -8,7 +8,11 @@ import {
   mixPoses,
   type Pose,
 } from '../../../../characters/animation/pose';
-import type { CharacterStory } from '../../../../characters/animation/story';
+import type {
+  CharacterStory,
+  PropPlace,
+} from '../../../../characters/animation/story';
+import type { StoryTiming } from '../../../../characters/animation/story-clock';
 import {
   arc,
   sizeBetween,
@@ -23,20 +27,24 @@ import {
   BASE_LANDS,
   CAGE_FALLS_FROM,
   CAGE_LANDS,
+  CAUGHT,
   FACTORY_LEAVES,
   FIRST_VRM,
   FULL_THROTTLE,
   handlebarAt,
   hangingFromTheBar,
+  LATE_PEARL,
   LETS_GO,
   partOfFactory,
   residentAt,
   RIDER_TURN,
   SECOND_VRM,
   standingAtTheBar,
+  TEN_TIMES,
   throttle,
   TOP_FALLS_FROM,
   TOP_LANDS,
+  windUp,
 } from './alfor-factory';
 import {
   CHEST,
@@ -58,10 +66,20 @@ import {
   VRRM,
 } from './alfor-props';
 
-const GRABS = 0.58;
-const LANDS = 2.88;
-const PEARL_FALLS = 3.2;
-const SECONDS = 4;
+/** He looks at it from top to bottom, then walks to the handlebar. */
+const ADMIRED = TOP_LANDS + 0.16;
+const SETS_OFF = ADMIRED + 0.46;
+const GRABS = SETS_OFF + 0.54;
+/** He looks at the visitor before he starts, then again before he gives everything. */
+const WATCH_THIS = GRABS + 0.1;
+const NODDED = TEN_TIMES + 0.54;
+const LANDS = LETS_GO + 0.42;
+const PEARL_FALLS = LATE_PEARL + 0.74;
+/** The pearl has reached the ground. */
+const STUNNED = PEARL_FALLS + 0.44;
+const PROUD_AGAIN = CAUGHT + 0.34;
+const LEAVES = PROUD_AGAIN + 0.06;
+const SECONDS = LEAVES + 0.36;
 const HEAP_X = -7;
 
 /** Both hands on the ground: let there be a factory. */
@@ -77,13 +95,53 @@ const SUMMONING: DrawnPose = {
 };
 const AMAZED: DrawnPose = {
   turn: 0.6,
-  x: -8,
+  x: -8.5,
+  z: -3,
   bend: -0.15,
   rightArm: [-0.4, -1.1],
   leftArm: [-0.4, 1.1],
   rightLeg: [0.1, -0.2],
   leftLeg: [-0.1, 0.2],
   head: [-0.25, 0, 0],
+};
+
+const FURTHER_BACK: DrawnPose = { ...AMAZED, x: -11.5, z: -6 };
+
+/** Fists on his hips: look at that! Each part that lands makes him hop further back. */
+const ADMIRING: DrawnPose = {
+  turn: 0.55,
+  x: -14,
+  z: -9,
+  bend: -0.14,
+  rightArm: [0.1, -0.75],
+  leftArm: [0.1, 0.75],
+  rightLeg: [0.05, -0.16],
+  leftLeg: [-0.05, 0.16],
+  head: [-0.25, 0.35, 0.1],
+};
+/** Two steps to the handlebar: the foot on the ground stays where it is. */
+const FIRST_STEP: DrawnPose = {
+  turn: 1,
+  x: -11.8,
+  z: -9.9,
+  bend: 0.08,
+  rightArm: [0.3, -0.12],
+  leftArm: [-0.35, 0.12],
+  rightLeg: [-0.18, -0.05],
+  leftLeg: [0.21, 0.05],
+  head: [0.05, 0, 0],
+};
+const SECOND_STEP: DrawnPose = {
+  turn: 1.1,
+  x: -8.8,
+  y: 0.9,
+  z: -11.2,
+  bend: 0.16,
+  rightArm: [-0.9, -0.1],
+  leftArm: [-0.7, 0.1],
+  rightLeg: [0.12, -0.05],
+  leftLeg: [-0.5, 0.05],
+  head: [-0.05, 0, 0],
 };
 
 /** The visitor is on his right. */
@@ -101,19 +159,25 @@ function riding(seconds: number): Pose {
 function atTheBar(seconds: number): Pose {
   const gas = Math.min(1, throttle(seconds) * 1.3);
   const glance =
-    progress(seconds, 0.5, 0.58) -
-    progress(seconds, 0.64, 0.7) +
-    progress(seconds, 1.44, 1.52) -
-    progress(seconds, FULL_THROTTLE - 0.08, FULL_THROTTLE);
+    progress(seconds, GRABS, WATCH_THIS) -
+    progress(seconds, WATCH_THIS, WATCH_THIS + 0.1) +
+    progress(seconds, TEN_TIMES, TEN_TIMES + 0.12) -
+    progress(seconds, NODDED, NODDED + 0.12);
+  // Not bad… then: you will see
+  const nod =
+    0.7 * arc(seconds, FIRST_VRM + 0.36, FIRST_VRM + 0.62) +
+    // Yes, yes: ten times faster
+    arc(seconds, TEN_TIMES + 0.12, TEN_TIMES + 0.32) +
+    arc(seconds, TEN_TIMES + 0.32, NODDED - 0.02);
   const rattle = Math.sin(seconds * 75) * gas * 0.07;
   return standingAtTheBar(
     {
-      bend: mix(0.42, -0.12, gas),
+      bend: mix(0.42, -0.12, gas) + windUp(seconds) * 0.34 + nod * 0.2,
       y: gas > 0.4 ? (gas - 0.4) * 4 : 0,
       rightLeg: [mix(0.62, 0.25, gas), -0.14],
       leftLeg: [mix(-0.4, -0.3, gas), 0.14],
       head: [
-        mix(-0.3, -0.35, gas) + glance * 0.15,
+        mix(-0.3, -0.35, gas) + glance * 0.15 + nod * 0.4,
         glance * TO_VISITOR - 0.2,
         rattle - glance * 0.22,
       ],
@@ -138,7 +202,8 @@ function carriedAway(seconds: number): Pose {
   );
 }
 
-const RIDE_STEP = 0.035;
+/** The engine shakes 14 times per second: fewer images, and his fists would slip off. */
+const RIDE_STEP = 1 / 60;
 const RIDE_IMAGES = Math.floor((LETS_GO - GRABS) / RIDE_STEP);
 const ride = Array.from({ length: RIDE_IMAGES + 1 }, (_, rank): Keyframe => {
   const at = GRABS + rank * RIDE_STEP;
@@ -184,6 +249,21 @@ const BONK: DrawnPose = {
   head: [0.35, 0.1, 0.12],
 };
 
+/** Who threw that? */
+const LOOKING_FOR_IT: DrawnPose = {
+  ...PROUD,
+  bend: 0.02,
+  leftArm: [-1.1, 0.75],
+  head: [-0.12, 0.9, 0.08],
+};
+/** Nothing can happen to him any more. */
+const PUFFED_UP: DrawnPose = {
+  ...PROUD,
+  bend: -0.24,
+  leftArm: [-1.75, 0.75],
+  head: [-0.42, 0.1, -0.06],
+};
+
 const CHEST_PLACE = { x: 17, y: 0, z: 7.6, turn: -0.12 } as const;
 
 /** How full the chest is: a few pearls, some more, then far too many. */
@@ -191,7 +271,7 @@ function harvest(seconds: number): number {
   return (
     0.25 * progress(seconds, FIRST_VRM + 0.3, FIRST_VRM + 0.5) +
     0.3 * progress(seconds, SECOND_VRM + 0.3, SECOND_VRM + 0.5) +
-    0.45 * progress(seconds, FULL_THROTTLE + 0.2, LETS_GO)
+    0.45 * progress(seconds, FULL_THROTTLE + 0.2, FULL_THROTTLE + 1)
   );
 }
 
@@ -218,6 +298,53 @@ function shouted(
   };
 }
 
+const PEARL_LEAVES = { x: 15, y: 22 } as const;
+/** From the funnel to the top of his skull, over everyone, then off to the left. */
+function latePearlAt(seconds: number): PropPlace | null {
+  if (seconds < LATE_PEARL) {
+    return null;
+  }
+  const flown = progress(seconds, LATE_PEARL, PEARL_FALLS, 'linear');
+  const off = progress(seconds, PEARL_FALLS, PEARL_FALLS + 0.42, 'linear');
+  const top = HEAP_HEIGHT + 34.5;
+  return {
+    x: mix(PEARL_LEAVES.x, HEAP_X, flown) - off * 17,
+    y:
+      mix(PEARL_LEAVES.y, top, flown) +
+      arc(seconds, LATE_PEARL, PEARL_FALLS) * 21 -
+      off * off * top +
+      arc(seconds, PEARL_FALLS, PEARL_FALLS + 0.42) * 9,
+    z: mix(-3, -4, flown) + off * 8,
+    spin: flown * 4 + off * 5,
+    size: sizeBetween(seconds, LATE_PEARL - 0.06, PROUD_AGAIN) * 0.9,
+  };
+}
+
+/** Time follows his moves; the engine and what flies keep their own speed. */
+const TIMING: StoryTiming = {
+  beats: [
+    { name: 'summons', until: 0.12 },
+    { name: 'base-lands', until: BASE_LANDS },
+    { name: 'cage-lands', until: CAGE_LANDS },
+    { name: 'top-lands', until: TOP_LANDS },
+    { name: 'admires-it', until: SETS_OFF, hold: 0.12 },
+    { name: 'walks-to-it', until: GRABS },
+    { name: 'watch-this', until: WATCH_THIS, hold: 0.25 },
+    { name: 'first-vrm', until: SECOND_VRM - 0.24 },
+    { name: 'second-vrm', until: TEN_TIMES },
+    { name: 'ten-times-faster', until: NODDED, hold: 0.32 },
+    { name: 'winds-up', until: FULL_THROTTLE - 0.07, hold: 0.12 },
+    { name: 'full-throttle', until: LETS_GO },
+    { name: 'thrown-off', until: LANDS },
+    { name: 'proud', until: LANDS + 0.28, hold: 0.32 },
+    { name: 'late-pearl', until: PEARL_FALLS },
+    { name: 'bonk', until: STUNNED },
+    { name: 'who-threw-that', until: CAUGHT + 0.16, hold: 0.3 },
+    { name: 'as-if-nothing', until: PROUD_AGAIN, hold: 0.4 },
+    { name: 'leaves', until: SECONDS },
+  ],
+};
+
 /**
  * On 8 April 2020, he shows everyone his enderman farm, so quickly built that Solarius cannot believe it:
  * « VRM VRM très performant », and « sinon elle pourrait aller 10x plus vite ». Event c096. The handlebar and
@@ -229,24 +356,62 @@ export const STORY: CharacterStory = {
     caption: 'Son usine à endermen fait « VRM VRM », 2020',
     seconds: SECONDS,
     zoom: 1,
+    timing: TIMING,
     frames: [
       { at: 0, pose: {} },
-      { at: 0.11, pose: SUMMONING, ease: 'snap' },
-      { at: BASE_LANDS, pose: SUMMONING },
-      { at: CAGE_LANDS, pose: { ...AMAZED, y: 3 } },
-      { at: TOP_LANDS, pose: AMAZED, ease: 'drop' },
+      { at: 0.12, pose: SUMMONING, ease: 'snap' },
+      // He pushes, and looks down as it falls
+      {
+        at: BASE_LANDS,
+        pose: { ...SUMMONING, bend: 0.76, head: [-0.45, 0.2, 0] },
+      },
+      {
+        at: BASE_LANDS + 0.1,
+        pose: { ...AMAZED, x: -7.5, y: 3, z: -1.5 },
+        ease: 'snap',
+      },
+      { at: BASE_LANDS + 0.2, pose: AMAZED, ease: 'drop' },
+      { at: CAGE_LANDS, pose: AMAZED },
+      {
+        at: CAGE_LANDS + 0.08,
+        pose: { ...FURTHER_BACK, x: -10, y: 2, z: -4.5 },
+        ease: 'snap',
+      },
+      { at: CAGE_LANDS + 0.17, pose: FURTHER_BACK, ease: 'drop' },
+      { at: TOP_LANDS, pose: FURTHER_BACK },
+      {
+        at: TOP_LANDS + 0.08,
+        pose: { ...ADMIRING, x: -12.7, y: 2, z: -7.5 },
+        ease: 'snap',
+      },
+      { at: ADMIRED, pose: ADMIRING, ease: 'drop' },
+      // From top to bottom, and back
+      {
+        at: ADMIRED + 0.24,
+        pose: { ...ADMIRING, bend: 0.06, head: [0.28, 0.5, 0] },
+      },
+      {
+        at: SETS_OFF,
+        pose: { ...ADMIRING, bend: -0.2, head: [-0.28, 0.3, 0.16] },
+      },
+      { at: SETS_OFF + 0.2, pose: FIRST_STEP },
+      { at: SETS_OFF + 0.36, pose: SECOND_STEP, ease: 'linear' },
       ...ride,
-      { at: 2.66, pose: STAR },
-      { at: 2.72, pose: { ...STAR, lean: -0.1 } },
+      { at: LETS_GO + 0.13, pose: STAR },
+      { at: LETS_GO + 0.24, pose: { ...STAR, y: 17, lean: -0.1 } },
       { at: LANDS, pose: SQUASHED, ease: 'drop' },
-      { at: LANDS + 0.14, pose: { ...PROUD, y: HEAP_HEIGHT + 2.5 } },
-      { at: LANDS + 0.24, pose: PROUD, ease: 'drop' },
-      { at: PEARL_FALLS, pose: PROUD },
-      { at: PEARL_FALLS + 0.06, pose: BONK, ease: 'drop' },
-      { at: PEARL_FALLS + 0.2, pose: BONK },
-      { at: PEARL_FALLS + 0.36, pose: PROUD, ease: 'snap' },
-      { at: 3.72, pose: PROUD },
-      { at: 3.88, pose: { ...PROUD, y: 0 }, ease: 'drop' },
+      { at: LANDS + 0.07, pose: SQUASHED },
+      { at: LANDS + 0.18, pose: { ...PROUD, y: HEAP_HEIGHT + 2.5 } },
+      { at: LANDS + 0.28, pose: PROUD, ease: 'drop' },
+      { at: LATE_PEARL, pose: PROUD },
+      { at: PEARL_FALLS, pose: PUFFED_UP },
+      { at: PEARL_FALLS + 0.05, pose: BONK, ease: 'drop' },
+      { at: STUNNED, pose: { ...BONK, bend: 0.1 } },
+      { at: CAUGHT - 0.02, pose: LOOKING_FOR_IT, ease: 'snap' },
+      { at: CAUGHT + 0.16, pose: { ...LOOKING_FOR_IT, bend: 0.1 } },
+      { at: PROUD_AGAIN, pose: PROUD, ease: 'snap' },
+      { at: LEAVES, pose: PROUD },
+      { at: LEAVES + 0.2, pose: { ...PROUD, y: 0 }, ease: 'drop' },
       { at: SECONDS, pose: { turn: RIDER_TURN * -0.2 } },
     ],
     props: [
@@ -262,7 +427,7 @@ export const STORY: CharacterStory = {
       { model: EXHAUST, placeAt: partOfFactory(TOP_LANDS, TOP_FALLS_FROM) },
       { model: HANDLEBAR, placeAt: handlebarAt },
       { model: RESIDENT, placeAt: residentAt },
-      standing(CHEST, { from: 0.44, to: FACTORY_LEAVES }, CHEST_PLACE),
+      standing(CHEST, { from: TOP_LANDS, to: FACTORY_LEAVES }, CHEST_PLACE),
       {
         model: HARVEST,
         placeAt: (seconds) => ({
@@ -277,14 +442,14 @@ export const STORY: CharacterStory = {
       {
         model: VRM,
         placeAt: shouted(
-          { at: FIRST_VRM, gone: FIRST_VRM + 0.4 },
+          { at: FIRST_VRM, gone: FIRST_VRM + 0.84 },
           { size: 0.95, right: 21, up: 36 },
         ),
       },
       {
         model: VRM,
         placeAt: shouted(
-          { at: SECOND_VRM, gone: SECOND_VRM + 0.44 },
+          { at: SECOND_VRM, gone: SECOND_VRM + 0.84 },
           { size: 1.1, right: 21.5, up: 36.5 },
         ),
       },
@@ -292,7 +457,7 @@ export const STORY: CharacterStory = {
         model: VRRM,
         placeAt: shouted(
           // Soon gone: it hides the pearls
-          { at: FULL_THROTTLE + 0.02, gone: FULL_THROTTLE + 0.45 },
+          { at: FULL_THROTTLE + 0.02, gone: FULL_THROTTLE + 0.9 },
           { size: 0.8, right: 23.5, up: 36 },
         ),
       },
@@ -302,43 +467,22 @@ export const STORY: CharacterStory = {
           x: HEAP_X,
           y: 0,
           z: 0,
-          size: sizeBetween(seconds, 2.6, 3.9),
+          // It grows under him while it rains pearls
+          size:
+            mix(0.3, 1, progress(seconds, FULL_THROTTLE + 0.6, LETS_GO)) *
+            sizeBetween(seconds, FULL_THROTTLE + 0.5, LEAVES + 0.2),
         }),
       },
       carried(
         PEARL_BALL,
         'left-hand',
-        { from: LANDS + 0.04, to: 3.85 },
+        { from: LANDS + 0.1, to: LEAVES + 0.16 },
         { x: 0, y: -2.5, z: 3.4, size: 1.25 },
       ),
       {
         // The last one was late
         model: PEARL_BALL,
-        placeAt: (seconds) => {
-          const falling = progress(
-            seconds,
-            PEARL_FALLS - 0.22,
-            PEARL_FALLS,
-            'drop',
-          );
-          const off = progress(
-            seconds,
-            PEARL_FALLS,
-            PEARL_FALLS + 0.42,
-            'linear',
-          );
-          const top = HEAP_HEIGHT + 32;
-          return {
-            x: HEAP_X - off * 17,
-            y:
-              mix(51, top, falling) -
-              off * off * top +
-              arc(seconds, PEARL_FALLS, PEARL_FALLS + 0.42) * 9,
-            z: 2 + off * 4,
-            spin: off * 5,
-            size: sizeBetween(seconds, PEARL_FALLS - 0.24, 3.85) * 0.9,
-          };
-        },
+        placeAt: latePearlAt,
       },
     ],
     bursts: [
@@ -370,7 +514,7 @@ export const STORY: CharacterStory = {
         at: FULL_THROTTLE + 0.05,
         until: LETS_GO,
         kind: PEARL_FOUNTAIN,
-        count: 34,
+        count: 46,
         from: [21, 21, -8],
         width: 5,
       },
@@ -383,6 +527,6 @@ export const STORY: CharacterStory = {
       },
       { at: LANDS, kind: PEARLS, count: 12, from: [HEAP_X, 5, 6], width: 18 },
     ],
-    shocks: [BASE_LANDS, LETS_GO + 0.08, LANDS],
+    shocks: [BASE_LANDS, CAGE_LANDS, TOP_LANDS, LETS_GO + 0.08, LANDS],
   },
 };
