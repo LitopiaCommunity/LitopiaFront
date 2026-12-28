@@ -193,6 +193,42 @@ export function flightOver(
   };
 }
 
+/** In blocks: from the top of a flight, the map is seen as from this far. */
+const FLIGHT_REACH = 800;
+
+/**
+ * The same flight, for a map with pins: the engine hides those that are more than 2 000 blocks away from a free
+ * camera. This one looks at a point in front of it, and sees as far as its distance to that point allows.
+ */
+export function flightInSight(
+  from: BluemapCamera,
+  to: BluemapCamera,
+  duration: number,
+): CameraPath {
+  const path = flightOver(from, to, duration);
+  return (elapsed) => {
+    const camera = path(elapsed);
+    const { position, angle, rotation } = camera;
+    if (angle > HORIZON) {
+      return camera;
+    }
+    const time = clamp(elapsed / duration, 0, 1);
+    const distance = Math.max(
+      1,
+      from.distance +
+        (to.distance - from.distance) * time +
+        FLIGHT_REACH * Math.sin(Math.PI * time),
+    );
+    return {
+      mode: 'perspective',
+      position: targetOf(position, distance, angle, rotation),
+      distance,
+      angle,
+      rotation,
+    };
+  };
+}
+
 /** x, y, z of the eye, distance, angle, rotation. */
 type Key = readonly number[];
 const ROTATION = 5;
