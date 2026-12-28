@@ -70,6 +70,36 @@ describe('RuntimeConfigService', () => {
         });
     });
 
+    describe('Litopia Elytra', () => {
+        it('n’a pas d’adresse tant que personne n’en donne', async () => {
+            processGlobal.process = { env: {} };
+            const service = createService('server');
+            await service.load();
+
+            expect(service.elytraUrl).toBe('');
+            expect(service.elytraApiUrl).toBe('');
+        });
+
+        it('prend celles du serveur, puis de la page', async () => {
+            processGlobal.process = {
+                env: { ELYTRA_URL: 'https://game.example.test/' },
+            };
+            const server = createService('server');
+            await server.load();
+            expect(server.elytraUrl).toBe('https://game.example.test/');
+
+            TestBed.resetTestingModule();
+            configWindow.__LITOPIA_RUNTIME_CONFIG__ = {
+                elytraUrl: 'https://game.example.test/',
+                elytraApiUrl: 'https://api.example.test',
+            };
+            const browser = createService();
+            await browser.load();
+            expect(browser.elytraUrl).toBe('https://game.example.test/');
+            expect(browser.elytraApiUrl).toBe('https://api.example.test');
+        });
+    });
+
     describe('les cartes 3D', () => {
     it.each([
       ['off', false],

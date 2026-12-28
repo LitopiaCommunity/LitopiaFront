@@ -1,0 +1,23 @@
+@use "src/app/archive/surfaces" as surfaces;
+@use "src/app/elytra/elytra" as elytra;
+
+:host {
+  @include elytra.icon-sheet;
+
+  display: contents;
+}
+
+a {
+  @include surfaces.pill-button;
+
+  gap: 0.5rem;
+
+  &:focus-visible {
+    outline: 3px solid var(--litopia-text);
+    outline-offset: 2px;
+  }
+}
+
+i {
+  @include elytra.icon(wings, 24px);
+}

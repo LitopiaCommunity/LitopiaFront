@@ -10,6 +10,10 @@ export interface RuntimeConfig {
   blueMapUrl: string;
   /** The maps of the past seasons, shown inside the pages. */
   mapArchiveUrl: string;
+  /** Litopia Elytra, the game: « https://litopia.fr/elytra/ ». Empty: it is not published. */
+  elytraUrl: string;
+  /** The server of the game: « https://litopia.fr/api/elytra ». Empty: no leaderboard on the site. */
+  elytraApiUrl: string;
   /** False: no 3D map at all, the pictures stay. */
   isMap3dOn: boolean;
 }
@@ -31,6 +35,8 @@ export class RuntimeConfigService {
     apiBasePath: environment.apiBasePath,
     blueMapUrl: environment.blueMapUrl,
     mapArchiveUrl: environment.mapArchiveUrl,
+    elytraUrl: environment.elytraUrl,
+    elytraApiUrl: environment.elytraApiUrl,
     isMap3dOn: true,
   };
 
@@ -49,6 +55,9 @@ export class RuntimeConfigService {
       this.config.blueMapUrl = env?.['BLUE_MAP_URL'] || environment.blueMapUrl;
       this.config.mapArchiveUrl =
         env?.['MAP_ARCHIVE_URL'] || environment.mapArchiveUrl;
+      this.config.elytraUrl = env?.['ELYTRA_URL'] || environment.elytraUrl;
+      this.config.elytraApiUrl =
+        env?.['ELYTRA_API_URL'] || environment.elytraApiUrl;
       this.config.isMap3dOn = isMap3dOn(env?.['MAP_3D']);
       return Promise.resolve();
     }
@@ -92,6 +101,14 @@ export class RuntimeConfigService {
       this.config.mapArchiveUrl = cfg.mapArchiveUrl;
     }
 
+    if (cfg?.elytraUrl) {
+      this.config.elytraUrl = cfg.elytraUrl;
+    }
+
+    if (cfg?.elytraApiUrl) {
+      this.config.elytraApiUrl = cfg.elytraApiUrl;
+    }
+
     if (cfg?.isMap3dOn !== undefined) {
       this.config.isMap3dOn = cfg.isMap3dOn;
     }
@@ -107,6 +124,16 @@ export class RuntimeConfigService {
 
   get mapArchiveUrl(): string {
     return this.config.mapArchiveUrl;
+  }
+
+  /** Empty as long as the game is not published. */
+  get elytraUrl(): string {
+    return this.config.elytraUrl;
+  }
+
+  /** Of the server of the game, for its leaderboard. Empty: the site shows none. */
+  get elytraApiUrl(): string {
+    return this.config.elytraApiUrl;
   }
 
   get isMap3dOn(): boolean {

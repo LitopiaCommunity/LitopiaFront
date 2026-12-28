@@ -1,0 +1,28 @@
+<section appReveal aria-labelledby="elytra">
+  <div class="sky" aria-hidden="true">
+    <img [src]="picture" alt="" width="1280" height="720" loading="lazy" />
+    <video
+      #film
+      [class.flying]="isFlying()"
+      [attr.src]="source()"
+      [muted]="true"
+      autoplay
+      loop
+      playsinline
+      preload="none"
+      tabindex="-1"
+      (playing)="isFlying.set(true)"
+    ></video>
+  </div>
+  <div class="text">
+    <p class="kicker">Le jeu de Litopia</p>
+    <h2 id="elytra"><a [routerLink]="path">Litopia Elytra</a></h2>
+    <p class="promise">
+      Déployer ses ailes au-dessus des vrais mondes de Litopia, porte après
+      porte.
+    </p>
+    <span class="invitation" aria-hidden="true"
+      ><i class="wings"></i>{{ invitation() }}</span
+    >
+  </div>
+</section>

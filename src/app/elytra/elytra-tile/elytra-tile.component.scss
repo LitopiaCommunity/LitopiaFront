@@ -1,0 +1,144 @@
+@use "src/app/archive/surfaces" as surfaces;
+@use "src/app/elytra/elytra" as elytra;
+@use "src/pixel/pixel" as pixel;
+
+:host {
+  @include elytra.icon-sheet;
+
+  display: block;
+  margin-top: 1.25rem;
+}
+
+section {
+  @include surfaces.on-picture;
+  @include surfaces.lifted-on-hover;
+
+  --season-color: #{elytra.$gold};
+
+  display: flex;
+  align-items: flex-end;
+  position: relative;
+  isolation: isolate;
+  min-height: 20rem;
+  overflow: hidden;
+  background-color: #17212b;
+  box-shadow: pixel.$block;
+
+  &::after {
+    @include pixel.grass(2px);
+  }
+}
+
+.sky {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+
+  img,
+  video {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 40%;
+  }
+
+  video {
+    opacity: 0;
+
+    &.flying {
+      opacity: 1;
+    }
+  }
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      90deg,
+      surfaces.veil(90%) 15%,
+      surfaces.veil(55%) 45%,
+      surfaces.veil(0%) 75%
+    );
+  }
+}
+
+.text {
+  max-width: 27rem;
+  padding: 2.5rem 1.5rem 1.6rem;
+}
+
+.kicker {
+  @include pixel.letters;
+
+  margin: 0;
+  color: var(--litopia-gold);
+}
+
+h2 {
+  @include pixel.thick-title(40px, 56px);
+
+  margin: 0.25rem 0 0;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+
+  // The whole tile leads there
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+  }
+
+  &:focus-visible {
+    outline: none;
+
+    &::after {
+      outline: 3px solid elytra.$gold;
+      outline-offset: -3px;
+    }
+  }
+}
+
+.promise {
+  margin: 0.75rem 0 1.1rem;
+  font-size: 1.05rem;
+}
+
+.invitation {
+  @include elytra.gold-button;
+  @include pixel.letters;
+
+  min-height: 44px;
+  padding: 0.3rem 1rem 0.45rem;
+
+  .wings {
+    @include elytra.icon(wings, 24px);
+  }
+}
+
+@media screen and (max-width: 750px) {
+  section {
+    min-height: 25rem;
+  }
+
+  .sky::after {
+    background: linear-gradient(
+      0deg,
+      surfaces.veil(92%) 35%,
+      surfaces.veil(0%) 80%
+    );
+  }
+
+  h2 {
+    @include pixel.thick-title(32px, 48px);
+  }
+
+  .text {
+    padding: 2rem 1.1rem 1.4rem;
+  }
+}

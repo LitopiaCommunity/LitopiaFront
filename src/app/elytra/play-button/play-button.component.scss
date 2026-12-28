@@ -1,0 +1,77 @@
+@use "src/app/elytra/elytra" as elytra;
+@use "src/pixel/pixel" as pixel;
+
+:host {
+  @include elytra.icon-sheet;
+
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 1.25rem;
+}
+
+.play {
+  @include elytra.gold-button;
+
+  .wings {
+    @include elytra.icon(wings, 32px);
+  }
+
+  &:not(.off) {
+    &:hover {
+      background-color: #ffd15c;
+
+      .wings {
+        animation: flap 420ms steps(2) infinite;
+      }
+    }
+
+    &:active {
+      box-shadow:
+        inset 3px 3px 0 #b8791a,
+        0 -3px 0 #1f1712,
+        0 3px 0 #1f1712,
+        -3px 0 0 #1f1712,
+        3px 0 0 #1f1712;
+      transform: translateY(6px);
+    }
+  }
+
+  // The same block, in stone: it waits
+  &.off {
+    background-color: #8d91a0;
+    box-shadow:
+      inset 3px 3px 0 #c9ccd6,
+      inset -3px -3px 0 #5a5e6c,
+      0 -3px 0 #1f1712,
+      0 3px 0 #1f1712,
+      -3px 0 0 #1f1712,
+      3px 0 0 #1f1712,
+      0 9px 0 #1f1712;
+    cursor: not-allowed;
+
+    &:active .wings {
+      animation: flap 210ms steps(2) 2;
+    }
+  }
+}
+
+.note {
+  max-width: 17rem;
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.4;
+
+  strong {
+    @include pixel.letters;
+
+    display: block;
+    color: var(--litopia-gold);
+  }
+}
+
+@keyframes flap {
+  50% {
+    transform: translateY(-3px) scaleX(0.8);
+  }
+}
