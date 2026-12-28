@@ -268,6 +268,26 @@ describe('la fiche d’un joueur', () => {
     expect(text.querySelector('script')).toBeNull();
   });
 
+  it('n’appelle aucun autre site depuis une candidature, ni aucun script', async () => {
+    const { page } = await render('dreidro', PLAYERS.rich, {
+      ...DREIDRO,
+      candidature:
+        '![Ma base](https://ailleurs.fr/a.png) <img src="https://ailleurs.fr/b.png" onerror="alert(1)">\n\n' +
+        '<video src="https://ailleurs.fr/c.mp4"></video>\n\n' +
+        '[piège](javascript:alert(1)) et [ma chaîne](https://ailleurs.fr/d)',
+    });
+    const text = page.querySelector('app-candidature blockquote')!;
+
+    expect(text.textContent).toContain('Ma base');
+    expect(text.querySelector('img, video, [onerror]')).toBeNull();
+    const links = [...text.querySelectorAll('a')];
+    expect(links.map((link) => link.getAttribute('href'))).toEqual([
+      expect.stringMatching(/^unsafe:/),
+      'https://ailleurs.fr/d',
+    ]);
+    expect(links[1].getAttribute('rel')).toBe('nofollow ugc noopener');
+  });
+
   it('montre à tous la candidature, sans le moyen de joindre son auteur', async () => {
     const candidature = 'Je veux bâtir, écris à Bob#1234 ou à bob@exemple.fr';
     const user = { ...DREIDRO, candidature };

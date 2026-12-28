@@ -18,12 +18,21 @@ const markdown = new Marked({
     if (token.type === 'heading') {
       token['depth'] = Math.min(token['depth'] + HEADING_SHIFT, 6);
     }
+    // An image, even written in HTML, would tell its site who reads the page: only its words are left
+    if (token.type === 'image' || token.type === 'html') {
+      Object.assign(token, { type: 'text', tokens: undefined });
+    }
   },
 });
 
 /** The HTML of a candidature, still to be sanitized. */
 export function candidatureHtml(candidature: string): string {
-  return markdown.parse(candidature, { async: false });
+  return (
+    markdown
+      .parse(candidature, { async: false })
+      // The only tags are those of the Markdown: the others have become text
+      .replaceAll('<a href=', '<a rel="nofollow ugc noopener" href=')
+  );
 }
 
 /** The means to reach its author are hidden. */

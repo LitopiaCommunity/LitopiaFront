@@ -105,7 +105,8 @@ export function relationsOf(
   const links = [
     ...player.links.map((link) => ({ link, isReceived: false })),
     ...receivedLinks.map((link) => ({ link, isReceived: true })),
-  ];
+    // The archive may know a new type before the site: it has neither words nor place for it
+  ].filter(({ link }) => TIE_TYPES.includes(link.type));
   const people = peopleOf(links, refs, events);
   const met =
     people.length > 0 ? [] : companionsOf(companions, refs, MAX_COMPANIONS);

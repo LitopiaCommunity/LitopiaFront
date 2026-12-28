@@ -80,6 +80,15 @@ describe('les relations d’un joueur', () => {
     expect(names(reversed)).toEqual(names(ALL));
   });
 
+  it('laissent de côté un type de lien que le site ne connaît pas encore', () => {
+    const [first, ...others] = DREIDRO.player.links;
+    const unknown = { ...first, type: 'voisin' as PlayerLink['type'] };
+    expect(names(dreidro([unknown, ...others])!)).toEqual(
+      names(dreidro(others)!),
+    );
+    expect(dreidro([unknown])).toBeNull();
+  });
+
   it('mesurent la proximité aux événements partagés, sinon aux saisons', () => {
     const [first] = ALL.people;
     expect(first.sharedEvents).toBeNull();
