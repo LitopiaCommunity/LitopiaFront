@@ -47,6 +47,11 @@ describe('la seconde barre', () => {
     expect(element.children.length).toBe(0);
   });
 
+  it('disparaît quand l’onglet n’a qu’une page', async () => {
+    const { element } = await render('/jouer');
+    expect(element.classList).toContain('empty');
+  });
+
   it('montre les dix ans sur l’accueil, sans saison choisie', async () => {
     const { fixture, element, http } = await render('/');
     http

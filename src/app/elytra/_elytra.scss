@@ -1,0 +1,100 @@
+// The drawings of Litopia Elytra, brought from the game by tools/elytra/import-game.mjs.
+//
+//   @use "src/app/elytra/elytra" as elytra;
+
+@use "sass:list";
+@use "src/pixel/pixel" as pixel;
+@use "art/names" as names;
+
+$step: names.$side + names.$gap;
+
+/// The gold of the game, and the letters that can be read on it, in both themes.
+$gold: #f5b82e;
+$on-gold: #1f1712;
+
+/// The picture itself, once for each stylesheet that shows some of its icons: the others then name it.
+@mixin icon-sheet {
+  --elytra-icons: url("./art/icons.png");
+}
+
+/// One of the icons of the game, whose dots take `$size / 16`. Inside an element that has `icon-sheet`.
+@mixin icon-image($name, $size) {
+  $index: list.index(names.$icons, $name);
+
+  @if not $index {
+    @error "No icon « #{$name} »";
+  }
+
+  $dot: $size * 0.0625;
+
+  background: var(--elytra-icons) no-repeat;
+  background-position: calc(#{$dot} * #{-$step * ($index - 1)}) 0;
+  background-size: calc(#{$dot} * #{$step * list.length(names.$icons)}) auto;
+  image-rendering: pixelated;
+}
+
+/// The same, as a small square: for an <i> or a ::before.
+@mixin icon($name, $size: 16px) {
+  @include icon-image($name, $size);
+
+  display: inline-block;
+  flex: none;
+  width: $size;
+  height: $size;
+}
+
+/// The bird of a rank, that goes through its poses in `$duration`.
+@mixin bird($rank, $size, $duration) {
+  $index: list.index(names.$ranks, $rank);
+  $dot: $size * 0.0625;
+
+  width: $size;
+  height: $size;
+  background: url("./art/ranks.png") no-repeat;
+  background-position: 0 calc(#{$dot} * #{-$step * ($index - 1)});
+  background-size: calc(#{$dot} * #{$step * names.$poses}) auto;
+  image-rendering: pixelated;
+  animation: elytra-poses $duration steps(names.$poses) infinite;
+  --poses-width: calc(#{$dot} * #{-$step * names.$poses});
+}
+
+@mixin bird-poses {
+  @keyframes elytra-poses {
+    to {
+      background-position-x: var(--poses-width);
+    }
+  }
+}
+
+/// The large golden button of the game.
+@mixin gold-button {
+  @include pixel.letters(24px, 32px);
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  box-sizing: border-box;
+  min-height: 60px;
+  padding: 0.5rem 1.75rem 0.7rem;
+  border: 0;
+  background-color: $gold;
+  box-shadow:
+    inset 3px 3px 0 #ffe08a,
+    inset -3px -3px 0 #b8791a,
+    0 -3px 0 #1f1712,
+    0 3px 0 #1f1712,
+    -3px 0 0 #1f1712,
+    3px 0 0 #1f1712,
+    0 9px 0 #1f1712;
+  color: $on-gold;
+  text-decoration: none;
+  transition:
+    transform 60ms steps(2),
+    box-shadow 60ms steps(2);
+
+  &:focus-visible {
+    outline: 3px solid #fefefe;
+    outline-offset: 5px;
+  }
+}

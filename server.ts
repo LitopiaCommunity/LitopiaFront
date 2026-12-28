@@ -35,6 +35,8 @@ function getRuntimeConfigPayload(): string {
     apiBasePath: getApiBasePath(),
     blueMapUrl: process.env['BLUE_MAP_URL'] || environment.blueMapUrl,
     mapArchiveUrl: process.env['MAP_ARCHIVE_URL'] || environment.mapArchiveUrl,
+    elytraUrl: process.env['ELYTRA_URL'] || environment.elytraUrl,
+    elytraApiUrl: process.env['ELYTRA_API_URL'] || environment.elytraApiUrl,
     isMap3dOn: isMap3dOn(process.env['MAP_3D']),
   }).replace(/</g, '\\u003c');
 }

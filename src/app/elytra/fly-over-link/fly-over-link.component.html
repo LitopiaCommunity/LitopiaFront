@@ -1,0 +1,12 @@
+@if (isFlyable()) {
+  @if (address(); as address) {
+    <a [href]="address"
+      ><i aria-hidden="true"></i>Survoler ce monde
+      <span aria-hidden="true">↗</span></a
+    >
+  } @else {
+    <a [routerLink]="path" [queryParams]="{ monde: world() }" fragment="mondes"
+      ><i aria-hidden="true"></i>Survoler ce monde</a
+    >
+  }
+}

@@ -1,0 +1,22 @@
+<section aria-labelledby="au-dela">
+  <h2 id="au-dela">Au-delà des parcours</h2>
+  <ul>
+    @for (card of cards; track card.name) {
+      <li appReveal [revealOrder]="$index">
+        <div class="picture">
+          <img
+            [src]="card.picture"
+            [alt]="card.alt"
+            width="960"
+            [attr.height]="card.height"
+            loading="lazy"
+          />
+        </div>
+        <h3>
+          <i [attr.data-icon]="card.icon" aria-hidden="true"></i>{{ card.name }}
+        </h3>
+        <p>{{ card.text }}</p>
+      </li>
+    }
+  </ul>
+</section>

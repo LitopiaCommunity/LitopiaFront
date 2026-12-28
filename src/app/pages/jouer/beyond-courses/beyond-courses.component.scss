@@ -1,0 +1,68 @@
+@use "src/app/archive/surfaces" as surfaces;
+@use "src/app/elytra/elytra" as elytra;
+@use "src/pixel/pixel" as pixel;
+@use "../section" as page;
+
+@include page.section;
+
+:host {
+  @include elytra.icon-sheet;
+}
+
+ul {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.25rem;
+  margin: 1.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+li {
+  @include surfaces.panel;
+
+  padding-bottom: 1.25rem;
+
+  &:hover img {
+    transform: scale(1.06);
+  }
+}
+
+.picture {
+  overflow: hidden;
+  box-shadow: 0 var(--pixel-dot) 0 var(--pixel-edge);
+}
+
+img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  transition: transform var(--motion-base) var(--motion-ease);
+}
+
+h3 {
+  @include pixel.letters(16px, 24px);
+
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 1rem 1.25rem 0;
+}
+
+p {
+  margin: 0.4rem 1.25rem 0;
+}
+
+@each $icon in (overworld, pencil, save) {
+  [data-icon="#{$icon}"] {
+    @include elytra.icon($icon, 32px);
+  }
+}
+
+@media screen and (max-width: 750px) {
+  ul {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

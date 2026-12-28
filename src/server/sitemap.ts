@@ -12,6 +12,7 @@ const PAGES = [
   '/',
   ...Object.values(LIST_PATHS),
   '/archives',
+  '/jouer',
   '/reglement',
 ];
 

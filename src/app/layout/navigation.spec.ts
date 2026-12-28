@@ -18,22 +18,24 @@ describe('la place d’une adresse dans le site', () => {
     ['/membre/dreidro', 'community', 'Membres'],
     ['/groupes/likorp', 'community', 'Groupes'],
     ['/reseau?joueur=dreidro', 'community', 'Réseau'],
+    ['/jouer?monde=s4#mondes', 'play', 'Litopia Elytra'],
   ])('%s', (url, tab, view) => {
     const place = placeInSite(url);
     expect(place?.tab.id).toBe(tab);
     expect(place?.view.label).toBe(view);
   });
 
-  it.each(['/', '/reglement', '/membresque', '/lieuxdits', '/jouer'])(
+  it.each(['/', '/reglement', '/membresque', '/lieuxdits', '/jouerie'])(
     'n’allume rien pour %s',
     (url) => expect(placeInSite(url)).toBeNull(),
   );
 
-  it('n’a que trois onglets tant que « Jouer » n’a pas de page', () => {
+  it('a quatre onglets', () => {
     expect(NAV_TABS.map(({ label }) => label)).toEqual([
       'Chroniques',
       'Carte & Lieux',
       'Communauté',
+      'Jouer',
     ]);
   });
 

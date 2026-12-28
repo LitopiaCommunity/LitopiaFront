@@ -1,0 +1,146 @@
+<section aria-labelledby="mondes" [style.--season-color]="colorOf(world())">
+  <h2 id="mondes">Les mondes survolés</h2>
+  <p class="lead">
+    Le terrain n’est pas un décor&nbsp;: ce sont les mondes du serveur, bloc
+    pour bloc, avec leurs villes, leurs bases et leurs ruines.
+  </p>
+
+  <ul #worldList class="worlds" aria-label="Choisir un monde">
+    @for (item of worlds; track item.id) {
+      <li>
+        <button
+          type="button"
+          [style.--season-color]="colorOf(item)"
+          [attr.aria-pressed]="item === world()"
+          (click)="openWorld(item.id)"
+        >
+          <span class="name">{{ item.name }}</span>
+          <span class="count">{{ item.courses.length }} parcours</span>
+        </button>
+      </li>
+    }
+  </ul>
+
+  @let shown = sheet();
+  <article aria-live="polite" [attr.aria-label]="shown.name">
+    <div class="view">
+      <!-- A new picture, and not another address: it comes in again -->
+      @for (id of [shown.id]; track id) {
+        <img
+          class="picture"
+          [src]="coursePicture(id)"
+          [alt]="'Le parcours « ' + shown.name + ' », dessiné par le jeu'"
+          width="160"
+          height="90"
+          loading="lazy"
+        />
+        <div class="map" aria-hidden="true">
+          <svg viewBox="-9 -9 118 118">
+            <path class="route" [attr.d]="shown.path" />
+            @for (gate of shown.gatePoints; track $index) {
+              <rect [attr.x]="gate.x - 2.5" [attr.y]="gate.y - 2.5" />
+            }
+            <g
+              class="glider"
+              [style.offset-path]="shown.flightPath"
+              [style.animation-duration]="shown.flightTime"
+            >
+              <path d="M7 0L-5 -8L-2 0L-5 8Z" />
+            </g>
+          </svg>
+        </div>
+      }
+    </div>
+
+    <div class="sheet">
+      <p class="where">
+        <i [attr.data-icon]="shown.dimension" aria-hidden="true"></i>
+        {{ world().name }} · {{ shown.dimensionName }}
+      </p>
+      <h3>{{ typeset(shown.name) }}</h3>
+      <ul class="facts">
+        @for (fact of shown.facts; track fact.icon) {
+          <li>
+            <i [attr.data-icon]="fact.icon" aria-hidden="true"></i
+            >{{ fact.text }}
+          </li>
+        }
+      </ul>
+
+      <table>
+        <caption>
+          À battre
+        </caption>
+        <thead>
+          <tr>
+            <td></td>
+            @for (medal of medals; track medal.icon) {
+              <th scope="col">
+                <i [attr.data-icon]="medal.icon" aria-hidden="true"></i
+                ><span class="hidden">{{ medal.name }}</span>
+              </th>
+            }
+          </tr>
+        </thead>
+        <tbody>
+          @for (record of shown.records; track record.name) {
+            <tr>
+              <th scope="row">
+                <i [attr.data-icon]="record.icon" aria-hidden="true"></i
+                >{{ record.name }}
+              </th>
+              @for (goal of record.goals; track $index) {
+                <td>{{ goal }}</td>
+              }
+            </tr>
+          }
+        </tbody>
+      </table>
+
+      @if (shown.steps.length > 0) {
+        <p class="steps">
+          <i data-icon="place" aria-hidden="true"></i>
+          <span>
+            Sur la route&nbsp;:
+            @for (step of shown.steps; track step.path) {
+              <a [routerLink]="step.path">{{ typeset(step.name) }}</a>{{
+                $last ? "" : ", "
+              }}
+            }
+          </span>
+        </p>
+      }
+      @if (shown.address; as address) {
+        <a class="fly" [href]="address"
+          ><i data-icon="wings" aria-hidden="true"></i>Voler ce parcours</a
+        >
+      }
+    </div>
+  </article>
+
+  <ul class="courses" aria-label="Choisir un parcours">
+    @for (item of world().courses; track item.id) {
+      <li>
+        <button
+          type="button"
+          [attr.aria-pressed]="item === course()"
+          (click)="openCourse(item.id)"
+        >
+          <img
+            [src]="coursePicture(item.id)"
+            alt=""
+            width="160"
+            height="90"
+            loading="lazy"
+          />
+          <span>{{ typeset(item.name) }}</span>
+        </button>
+      </li>
+    }
+  </ul>
+
+  <p class="ways">
+    <a [routerLink]="storyPath()">Lire l’histoire de ce monde</a>
+    <a [routerLink]="mapPath()">Le voir sur l’Atlas</a>
+  </p>
+</section>

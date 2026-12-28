@@ -1,0 +1,242 @@
+@use "src/app/archive/surfaces" as surfaces;
+@use "src/app/elytra/elytra" as elytra;
+@use "src/pixel/pixel" as pixel;
+@use "../section" as page;
+
+@include page.section;
+
+:host {
+  @include elytra.icon-sheet;
+}
+
+.modes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+li {
+  @include surfaces.panel;
+
+  overflow: hidden;
+  padding-bottom: 1.25rem;
+
+  // Under the mouse, the scene plays faster
+  &:hover {
+    --pace: 0.5;
+  }
+}
+
+h3 {
+  @include pixel.letters(24px, 32px);
+
+  margin: 1.1rem 1.25rem 0;
+}
+
+p {
+  margin: 0.35rem 1.25rem 0;
+}
+
+.lead {
+  margin-inline: 0;
+}
+
+// ---------- the scenes: a piece of sky each ----------
+.scene {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  position: relative;
+  box-sizing: border-box;
+  height: 8.5rem;
+  padding: 0 1.25rem;
+  overflow: hidden;
+  box-shadow: 0 var(--pixel-dot) 0 var(--pixel-edge);
+
+  .time & {
+    // The day, by flat bands
+    background: linear-gradient(
+      #4f9be0 38%,
+      #74b6ee 0 62%,
+      #a4d3f5 0 84%,
+      #6cc24a 0 90%,
+      #3d7d2c 0
+    );
+  }
+
+  .rockets & {
+    // The evening
+    background: linear-gradient(
+      #3a2a5c 34%,
+      #6d3f74 0 58%,
+      #b8586a 0 78%,
+      #ef9a4a 0 90%,
+      #5c3519 0
+    );
+  }
+
+  .balance & {
+    // The night
+    background: linear-gradient(
+      #131a33 40%,
+      #1d2850 0 72%,
+      #2b3c70 0 90%,
+      #2c4a34 0
+    );
+  }
+}
+
+.clock {
+  @include elytra.icon(clock, 48px);
+
+  animation: tick calc(1s * var(--pace, 1)) steps(2) infinite;
+}
+
+.track {
+  display: flex;
+  flex: 1;
+  justify-content: space-between;
+  position: relative;
+  height: 48px;
+
+  .gate {
+    @include elytra.icon(gate, 48px);
+  }
+
+  .glider {
+    @include elytra.icon(wings, 32px);
+
+    position: absolute;
+    top: 8px;
+    left: 0;
+    animation: cross calc(2.4s * var(--pace, 1)) steps(30) infinite;
+  }
+}
+
+.rocket {
+  @include elytra.icon(rocket, 32px);
+
+  // From the last one to the first one, as in the game when they are fired
+  animation: fire calc(5.6s * var(--pace, 1)) steps(8) infinite;
+  animation-delay: calc((6 - var(--order)) * 0.55s * var(--pace, 1));
+}
+
+.scales {
+  @include elytra.icon(balance, 64px);
+
+  animation: weigh calc(2.8s * var(--pace, 1)) steps(6) infinite;
+}
+
+.prices {
+  display: flex;
+  flex: 1;
+  align-items: flex-end;
+  gap: 6px;
+  height: 5.25rem;
+
+  i {
+    flex: 1;
+    background-color: elytra.$gold;
+    box-shadow:
+      inset 3px 3px 0 #ffe08a,
+      inset -3px -3px 0 #b8791a;
+    transform-origin: bottom;
+    animation: raise calc(4.2s * var(--pace, 1)) steps(8) infinite;
+    animation-delay: calc(var(--order) * 0.22s * var(--pace, 1));
+
+    &:last-child {
+      background-color: #e5484d;
+      box-shadow:
+        inset 3px 3px 0 #ffa9a0,
+        inset -3px -3px 0 #9c2530;
+    }
+  }
+}
+
+@keyframes tick {
+  50% {
+    transform: rotate(8deg);
+  }
+}
+
+@keyframes cross {
+  from {
+    left: -20%;
+    transform: translateY(8px) rotate(4deg);
+  }
+
+  50% {
+    transform: translateY(-8px) rotate(-6deg);
+  }
+
+  to {
+    left: 112%;
+    transform: translateY(6px) rotate(4deg);
+  }
+}
+
+@keyframes fire {
+  0%,
+  12% {
+    opacity: 1;
+    transform: none;
+  }
+
+  24% {
+    opacity: 1;
+    transform: translateY(-5rem);
+  }
+
+  25%,
+  54% {
+    opacity: 0;
+    transform: translateY(-5rem);
+  }
+
+  55% {
+    opacity: 0;
+    transform: none;
+  }
+
+  62%,
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes weigh {
+  0%,
+  100% {
+    transform: rotate(-9deg);
+  }
+
+  50% {
+    transform: rotate(9deg);
+  }
+}
+
+@keyframes raise {
+  0% {
+    transform: scaleY(0.05);
+  }
+
+  14%,
+  80% {
+    transform: none;
+  }
+
+  100% {
+    transform: scaleY(0.05);
+  }
+}
+
+@media screen and (max-width: 750px) {
+  .modes {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -8,6 +8,9 @@ export const environment = {
   blueMapUrl: 'https://bluemap.litopia.fr',
   // Relayed by `ng serve` (proxy.conf.json): the server of the maps only answers litopia.fr
   mapArchiveUrl: '/bluemap-archive',
+  // Empty: the game is not published
+  elytraUrl: '',
+  elytraApiUrl: '',
 };
 
 /*

@@ -12,6 +12,7 @@ import {
   LIST_PATHS,
 } from '../../archive/fiche-path';
 import { formatNumber } from '../../archive/french-text';
+import { ElytraTileComponent } from '../../elytra/elytra-tile/elytra-tile.component';
 import { FooterComponent } from '../../layout/footer/footer.component';
 import { CountUpDirective } from '../../motion/count-up.directive';
 import { RevealDirective } from '../../motion/reveal.directive';
@@ -32,6 +33,7 @@ import { SeasonCardComponent } from './season-card/season-card.component';
     AnecdoteCardComponent,
     BannerImageComponent,
     CountUpDirective,
+    ElytraTileComponent,
     FooterComponent,
     HomeWaysComponent,
     KeepExploringComponent,

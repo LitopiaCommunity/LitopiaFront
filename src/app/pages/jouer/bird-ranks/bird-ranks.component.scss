@@ -1,0 +1,128 @@
+@use "src/app/archive/surfaces" as surfaces;
+@use "src/app/elytra/elytra" as elytra;
+@use "src/pixel/pixel" as pixel;
+@use "../section" as page;
+
+@include page.section;
+@include elytra.bird-poses;
+
+:host {
+  @include elytra.icon-sheet;
+}
+
+ol {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.9rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.frame {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 1;
+  background-color: var(--rank);
+  box-shadow:
+    inset 4px 4px 0 var(--rank-light),
+    inset -4px -4px 0 rgb(0 0 0 / 30%),
+    var(--pixel-outline);
+  transition: transform var(--motion-fast) steps(3);
+
+  li:hover & {
+    transform: translateY(-6px);
+  }
+}
+
+// The frames and the pace of the game (apps/client/styles/achievements.css)
+@each $rank, $color, $light,
+  $duration
+    in (
+      (oeuf, #6b6f7d, #a9adba, 4.4s),
+      (oisillon, #8f5a2e, #c98f52, 2.6s),
+      (planeur, #b8642e, #f0a878, 1.2s),
+      (voltigeur, #7f8698, #c3c9d6, 0.72s),
+      (as, #d99a22, #ffe08a, 1.2s),
+      (maitre, #2a9aa8, #8fe8e0, 6.5s),
+      (legende, #4a2a7a, #b98ae6, 1.2s)
+    )
+{
+  [data-rank="#{$rank}"] {
+    --rank: #{$color};
+    --rank-light: #{$light};
+
+    .frame i {
+      @include elytra.bird($rank, 96px, $duration);
+    }
+  }
+}
+
+// The rays of the last one turn behind it
+[data-rank="legende"] .frame {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: -50%;
+    z-index: -1;
+    background: repeating-conic-gradient(
+      rgb(255 224 138 / 28%) 0 15deg,
+      transparent 15deg 30deg
+    );
+    animation: turn 9s steps(60) infinite;
+  }
+}
+
+strong {
+  @include pixel.letters(16px, 20px);
+
+  margin-top: 0.7rem;
+}
+
+.share {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  color: var(--litopia-text-soft);
+  font-size: 0.85rem;
+}
+
+.feather {
+  @include elytra.icon(feather, 16px);
+}
+
+.hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+@keyframes turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media screen and (max-width: 1000px) {
+  ol {
+    margin-inline: -1rem;
+    padding: 8px 1rem;
+    grid-template-columns: repeat(7, 7.5rem);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+}

@@ -1,0 +1,47 @@
+<section aria-labelledby="modes">
+  <h2 id="modes">Trois façons de gagner</h2>
+  <p class="lead">
+    Le même parcours se vole de trois manières. Chacune a son classement et ses
+    médailles.
+  </p>
+  <ul class="modes">
+    <li class="time" appReveal>
+      <div class="scene" aria-hidden="true">
+        <i class="clock"></i>
+        <div class="track">
+          <i class="gate"></i><i class="gate"></i><i class="gate"></i>
+          <i class="glider"></i>
+        </div>
+      </div>
+      <h3>Contre la montre</h3>
+      <p>Le plus vite possible, un point c’est tout. Seul le temps compte.</p>
+    </li>
+    <li class="rockets" appReveal [revealOrder]="1">
+      <div class="scene" aria-hidden="true">
+        @for (rocket of rockets; track rocket) {
+          <i class="rocket" [style.--order]="rocket"></i>
+        }
+      </div>
+      <h3>Économie de fusées</h3>
+      <p>
+        Planer, piquer, ruser&nbsp;: le moins de fusées gagne. Le temps ne sert
+        qu’à départager.
+      </p>
+    </li>
+    <li class="balance" appReveal [revealOrder]="2">
+      <div class="scene" aria-hidden="true">
+        <i class="scales"></i>
+        <div class="prices">
+          @for (price of prices; track price) {
+            <i [style.height.%]="price" [style.--order]="$index"></i>
+          }
+        </div>
+      </div>
+      <h3>L’Équilibre</h3>
+      <p>
+        Vite, et avec peu de fusées&nbsp;: chacune coûte plus cher que la
+        précédente, jusqu’à 6&nbsp;secondes pour la dernière.
+      </p>
+    </li>
+  </ul>
+</section>

@@ -1,0 +1,31 @@
+<section aria-labelledby="voler">
+  <h2 id="voler">Comment voler</h2>
+  <p class="lead">
+    Les élytres volent comme dans Minecraft&nbsp;1.16&nbsp;: piquer donne de la
+    vitesse, se redresser la rend en hauteur.
+  </p>
+  <div class="devices" role="group" aria-label="Choisir son appareil">
+    @for (item of devices; track item.id) {
+      <button
+        type="button"
+        [attr.aria-pressed]="item.id === device()"
+        (click)="device.set(item.id)"
+      >
+        {{ item.name }}
+      </button>
+    }
+  </div>
+  <ul>
+    @for (control of controls[device()]; track control.icon) {
+      <li>
+        <i [attr.data-icon]="control.icon" aria-hidden="true"></i>
+        <span class="keys">
+          @for (key of control.keys; track key) {
+            <kbd>{{ key }}</kbd>
+          }
+        </span>
+        <span>{{ control.text }}</span>
+      </li>
+    }
+  </ul>
+</section>

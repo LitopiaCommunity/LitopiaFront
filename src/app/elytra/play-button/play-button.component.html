@@ -1,0 +1,18 @@
+@if (address) {
+  <a class="play" [href]="address"
+    ><i class="wings" aria-hidden="true"></i>{{ label() }}</a
+  >
+} @else {
+  <button
+    type="button"
+    class="play off"
+    aria-disabled="true"
+    [attr.aria-describedby]="noteId"
+  >
+    <i class="wings" aria-hidden="true"></i>{{ label() }}
+  </button>
+  <p class="note" [id]="noteId">
+    <strong>Pas encore en ligne.</strong> Ce bouton s’allumera le jour du
+    décollage.
+  </p>
+}

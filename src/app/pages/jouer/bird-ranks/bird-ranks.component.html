@@ -1,0 +1,19 @@
+<section aria-labelledby="grades">
+  <h2 id="grades">De l’œuf à la légende</h2>
+  <p class="lead">
+    Chaque succès rapporte des plumes, et les plumes font changer d’oiseau. Il
+    faut les avoir toutes pour devenir une légende.
+  </p>
+  <ol>
+    @for (rank of ranks; track rank.key) {
+      <li appReveal [revealOrder]="$index" [attr.data-rank]="rank.key">
+        <span class="frame" aria-hidden="true"><i></i></span>
+        <strong>{{ rank.name }}</strong>
+        <span class="share"
+          ><i class="feather" aria-hidden="true"></i
+          >{{ rank.share }}&nbsp;%<span class="hidden"> des plumes</span></span
+        >
+      </li>
+    }
+  </ol>
+</section>
