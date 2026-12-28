@@ -13,6 +13,16 @@
   </div>
 }
 
+<input
+  type="search"
+  placeholder="Chercher un lieu"
+  aria-label="Chercher un lieu de ce monde"
+  autocomplete="off"
+  [value]="search()"
+  (input)="search.set(field.value)"
+  #field
+/>
+
 @if (types().length + routeLayers().length > 1) {
   <div class="layers" role="group" aria-label="Calques de la carte">
     @for (layer of types(); track layer.type) {
@@ -42,69 +52,46 @@
   </div>
 }
 
-<input
-  type="search"
-  placeholder="Chercher un lieu"
-  aria-label="Chercher un lieu de ce monde"
-  autocomplete="off"
-  [value]="search()"
-  (input)="search.set(field.value)"
-  #field
-/>
-
-<ng-template #line let-row>
-  <button
-    type="button"
-    class="row"
-    [class.inside]="row.depth > 0"
-    [style.--depth]="row.depth"
-    [attr.aria-current]="row.place.id === chosenPlace() ? 'true' : null"
-    (click)="placeChosen.emit(row.place.id)"
-  >
-    <app-place-icon [type]="row.place.type" />
-    <span>
-      {{ typeset(row.place.name) }}
-      @if (row.detail) {
-        <small>{{ row.detail }}</small>
-      }
-    </span>
-  </button>
-</ng-template>
-
 @if (found(); as found) {
   <p class="found" role="status">
     {{
-      found.length === 0
+      foundCount() === 0
         ? "Aucun lieu de ce nom"
-        : counted(found.length, "lieu", "lieux")
+        : counted(foundCount(), "lieu", "lieux")
     }}
   </p>
-  <ul>
-    @for (row of found; track row.place.id) {
-      <li>
-        <ng-container
-          [ngTemplateOutlet]="line"
-          [ngTemplateOutletContext]="{ $implicit: row }"
-        />
-      </li>
-    }
-  </ul>
+  @if (found.length > 0) {
+    <app-atlas-tree
+      label="Lieux trouvés"
+      [nodes]="found"
+      [isOpen]="isOpen()"
+      [chosen]="chosenPlace()"
+      [search]="search()"
+      (toggled)="toggle($event)"
+      (placeChosen)="placeChosen.emit($event)"
+      (pointed)="placePointed.emit($event)"
+    />
+  }
 } @else {
   @for (part of parts(); track part.title) {
     <details [open]="part.isOpen">
       <summary>
         {{ part.title }} <span class="count">{{ part.count }}</span>
       </summary>
-      <ul>
-        @for (row of part.rows; track row.place.id) {
-          <li>
-            <ng-container
-              [ngTemplateOutlet]="line"
-              [ngTemplateOutletContext]="{ $implicit: row }"
-            />
-          </li>
-        }
-      </ul>
+      @if ($first && hasBranches()) {
+        <button type="button" class="all" (click)="toggleAll()">
+          {{ areAllOpen() ? "Tout replier" : "Tout déplier" }}
+        </button>
+      }
+      <app-atlas-tree
+        [label]="part.title"
+        [nodes]="part.nodes"
+        [isOpen]="isOpen()"
+        [chosen]="chosenPlace()"
+        (toggled)="toggle($event)"
+        (placeChosen)="placeChosen.emit($event)"
+        (pointed)="placePointed.emit($event)"
+      />
     </details>
   }
 }

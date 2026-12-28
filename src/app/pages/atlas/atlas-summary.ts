@@ -57,7 +57,7 @@ export function atlasLead(summary: AtlasSummary): string {
   const { world, placedCount, routeCount, routeLength } = summary;
   const name = ofWorldOfLitopia(world.id, world.shortName);
   if (isBeingPlayed(world)) {
-    return `Le monde ${name} est encore habité : sa carte se visite en direct.`;
+    return `Le monde ${name} est encore habité : voici sa carte, en direct, avec ses joueurs.`;
   }
   if (!world.map) {
     return `La carte ${name} est perdue. Ses lieux, eux, ont gardé leur histoire.`;

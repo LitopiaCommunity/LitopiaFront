@@ -17,49 +17,143 @@ app-atlas-stage {
   pointer-events: auto;
 }
 
-// A tag held by a small foot, whose tip is on the place
+// The icon of a place, that stands on a small foot whose tip is on the place. Without room for it, a third of
+// its size.
 .atlas-pin {
-  --size: 12px;
+  --size: 16px;
 
   box-sizing: border-box;
   width: var(--size);
   height: var(--size);
-  border: 2px solid #181e24;
-  background-color: var(--pin);
   transform: translate(-50%, -50%);
 
-  svg {
-    display: none;
+  > i {
+    display: block;
     width: 100%;
     height: 100%;
-    fill: #181e24;
-    shape-rendering: crispEdges;
+    background: var(--icon) center / 100% 100%;
+    image-rendering: pixelated;
   }
 
   &.large {
-    --size: 26px;
+    --size: 32px;
 
-    padding: 2px;
-    transform: translate(-50%, calc(-100% - 5px));
+    transform: translate(-50%, calc(-100% - 6px));
 
-    svg {
-      display: block;
+    > i {
+      // It is put down like a block
+      animation: atlas-put-down 260ms var(--motion-settle);
     }
 
-    &::after {
+    &::before {
       content: "";
       position: absolute;
-      top: 100%;
-      left: 50%;
+      top: calc(100% - 1px);
+      left: calc(50% - 3px);
       width: 6px;
-      height: 6px;
-      background: linear-gradient(#181e24, #181e24) center / 100% 100%;
-      transform: translateX(-50%);
+      height: 7px;
+      border: solid #1f1712;
+      border-width: 0 2px 2px;
+      box-sizing: border-box;
+      background-color: #fff6e3;
     }
   }
 
-  &.chosen {
-    outline: 3px solid #fefefe;
+  &.major {
+    --size: 48px;
+  }
+
+  &:hover > i,
+  &.pointed > i {
+    animation: atlas-hop 480ms steps(6) infinite;
+  }
+
+  // Four white corners, as a target
+  &.chosen::after {
+    $line: linear-gradient(#fefefe, #fefefe);
+
+    content: "";
+    position: absolute;
+    inset: -8px;
+    background:
+      $line 0 0 / 12px 3px,
+      $line 0 0 / 3px 12px,
+      $line 100% 0 / 12px 3px,
+      $line 100% 0 / 3px 12px,
+      $line 0 100% / 12px 3px,
+      $line 0 100% / 3px 12px,
+      $line 100% 100% / 12px 3px,
+      $line 100% 100% / 3px 12px;
+    background-repeat: no-repeat;
+    filter: drop-shadow(0 0 1px #181e24);
+    animation: atlas-aim 900ms steps(4) infinite alternate;
+  }
+}
+
+@keyframes atlas-put-down {
+  from {
+    transform: translateY(-14px) scale(0.6);
+  }
+}
+
+@keyframes atlas-hop {
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+@keyframes atlas-aim {
+  to {
+    transform: scale(1.12);
+  }
+}
+
+// The face of a player over his head, and his name
+.atlas-player {
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+  position: relative;
+  width: max-content;
+  cursor: pointer;
+  pointer-events: auto;
+  transform: translate(-50%, calc(-100% - 6px));
+
+  img {
+    display: block;
+    order: 1;
+    box-sizing: content-box;
+    width: 32px;
+    height: 32px;
+    border: 2px solid #1f1712;
+    border-radius: 0;
+    outline: 2px solid #fefefe;
+    background-color: #12171c;
+    image-rendering: pixelated;
+  }
+
+  span {
+    padding: 0 8px;
+    background-color: rgb(16 20 26 / 85%);
+    color: #9dff9d;
+    font:
+      600 12px/20px "Poppins",
+      sans-serif;
+    white-space: nowrap;
+  }
+
+  &::after {
+    content: "";
+    position: absolute;
+    top: calc(100% + 2px);
+    left: calc(50% - 3px);
+    width: 6px;
+    height: 6px;
+    background-color: #fefefe;
+  }
+
+  &:hover img {
+    animation: atlas-hop 480ms steps(6) infinite;
   }
 }
 
@@ -89,12 +183,17 @@ app-atlas-stage {
   white-space: nowrap;
   transform: translateX(-50%);
 
+  .atlas-pin.chosen > & {
+    bottom: calc(100% + 11px);
+  }
+
   .atlas-route & {
     border: 1px solid var(--pin);
   }
 
   .named > &,
   .chosen > &,
+  .pointed > &,
   .atlas-pin:hover > &,
   .atlas-route:hover > & {
     display: block;
@@ -111,7 +210,13 @@ app-atlas-stage {
     z-index: 1001 !important;
   }
 
-  .bluemap-marker:has([data-marker]:hover) {
+  .bluemap-marker:has(.atlas-player) {
     z-index: 1002 !important;
+  }
+
+  .bluemap-marker:has(.pointed),
+  .bluemap-marker:has(.atlas-player:hover),
+  .bluemap-marker:has([data-marker]:hover) {
+    z-index: 1003 !important;
   }
 }

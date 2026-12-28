@@ -21,19 +21,27 @@ export interface ArchiveMap {
   roof: { full: string; minY: number; maxY: number } | null;
 }
 
+/** Where maps come from: the archive of the past seasons, or the server that is open now. */
+export interface MapSource {
+  /** The folder that holds one folder per map. */
+  readonly folder: string;
+  /** After a failure, the next call tries again. */
+  load(): Promise<readonly ArchiveMap[]>;
+  /** For a list without the map that was looked for: the next call asks for it again. */
+  forget(): void;
+}
+
 /** The maps that can be opened. Their list is read once, when the first map is asked for. */
 @Injectable({ providedIn: 'root' })
-export class MapCatalogue {
+export class MapCatalogue implements MapSource {
   private readonly http = inject(HttpClient);
   private readonly config = inject(RuntimeConfigService);
   private maps?: Promise<readonly ArchiveMap[]>;
 
-  /** The folder that holds one folder per map. */
   get folder(): string {
     return `${this.config.mapArchiveUrl}/maps`;
   }
 
-  /** After a failure, the next call tries again. */
   load(): Promise<readonly ArchiveMap[]> {
     this.maps ??= firstValueFrom(
       this.http
@@ -49,7 +57,6 @@ export class MapCatalogue {
     return this.maps;
   }
 
-  /** For a list without the map that was looked for: the next call asks for it again. */
   forget() {
     this.maps = undefined;
   }

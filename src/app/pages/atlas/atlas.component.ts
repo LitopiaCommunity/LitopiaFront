@@ -37,12 +37,13 @@ import { ofWorld, placeType, placeTypePlural } from '../../archive/labels';
 import { RecentViews } from '../../archive/recent-views.service';
 import { SEASON_COLORS } from '../../archive/season-colors';
 import { FooterComponent } from '../../layout/footer/footer.component';
+import { LIVE_WORLD, OnlinePlayer } from '../../map/live-world';
 import { RevealDirective } from '../../motion/reveal.directive';
-import { RuntimeConfigService } from '../../runtime-config.service';
 import { freshRequest } from '../../utils/fresh-request';
 import { injectDoNotKeepPage } from '../../utils/ssr-response';
 import { injectTransferred } from '../../utils/transferred';
 import { AtlasMapComponent } from './atlas-map/atlas-map.component';
+import type { Pursuit } from './atlas-map/player-markers';
 import { AtlasPanelComponent } from './atlas-panel/atlas-panel.component';
 import { childrenOf, importanceOf } from './atlas-places';
 import { routeLayers } from './atlas-routes';
@@ -57,6 +58,7 @@ import {
   summaryOf,
   Whole,
 } from './atlas-summary';
+import { OnlinePlayersComponent } from './online-players/online-players.component';
 import { PlaceSheetComponent } from './place-sheet/place-sheet.component';
 import { WorldBarComponent } from './world-bar/world-bar.component';
 import { WorldSlot, worldSlots } from './world-bar/world-slots';
@@ -66,6 +68,8 @@ const NARROW = '(max-width: 1000px)';
 const PANEL_ROOM = 376;
 const SHEET_ROOM = 344;
 const BAR_ROOM = 104;
+/** On a phone, the sheet is over the bottom of the map. */
+const LOW_SHEET_ROOM = 240;
 
 const ROOFS: readonly (string | null)[] = ['plein', 'masque'];
 
@@ -82,6 +86,7 @@ const ROOFS: readonly (string | null)[] = ['plein', 'masque'];
     FicheFallbackComponent,
     FicheSectionComponent,
     FooterComponent,
+    OnlinePlayersComponent,
     PictureCardComponent,
     PlaceSheetComponent,
     RevealDirective,
@@ -126,11 +131,14 @@ export class AtlasComponent {
     }
     const { world } = view;
     const isSeason = world.type === 'season';
+    const isLive = isBeingPlayed(world);
     return {
       world,
+      // The archive has none yet for the world that is open: its server draws it
+      map: isLive ? LIVE_WORLD : world.map,
       title: atlasTitle(world),
       lead: atlasLead(view),
-      isBeingPlayed: isBeingPlayed(world),
+      isLive,
       landmarksTitle: landmarksTitle(world),
       landmarks: view.landmarks.map(({ id, name, type, thumb }) => ({
         type: 'place' as const,
@@ -204,7 +212,7 @@ export class AtlasComponent {
     },
   );
   readonly dimensions = computed<Dimension[]>(() => {
-    if (!this.fiche()?.world.map) {
+    if (!this.fiche()?.map) {
       return [];
     }
     const known = new Set(
@@ -275,11 +283,20 @@ export class AtlasComponent {
       ),
   );
 
+  /** Under the mouse in the list: its pin answers on the map. */
+  readonly pointedPlace = signal<string | null>(null);
+  /** The player that the visitor wants to see. Not in the address: he will have moved. */
+  readonly pursuit = signal<Pursuit | null>(null);
+
   readonly isPanelOpen = signal(true);
   private readonly isNarrow = signal(false);
   readonly hidden = computed(() =>
     this.isNarrow()
-      ? { left: 0, right: 0, bottom: 0 }
+      ? {
+          left: 0,
+          right: 0,
+          bottom: this.place() || this.route() ? LOW_SHEET_ROOM : 0,
+        }
       : {
           left: PANEL_ROOM,
           right: this.place() || this.route() ? SHEET_ROOM : 0,
@@ -296,9 +313,9 @@ export class AtlasComponent {
   protected readonly archiveFile = injectArchiveFile();
   protected readonly typeset = typeset;
   protected readonly circlesPath = LIST_PATHS.circles;
-  protected readonly liveMapUrl = inject(RuntimeConfigService).blueMapUrl;
 
   private readonly sheet = viewChild(PlaceSheetComponent);
+  private readonly map = viewChild(AtlasMapComponent);
   private readonly mapFrame = viewChild<ElementRef<HTMLElement>>('mapFrame');
   /** What had the focus before the sheet took it. */
   private opener: HTMLElement | null = null;
@@ -351,6 +368,17 @@ export class AtlasComponent {
   protected chooseRoute(id: string) {
     this.rememberOpener();
     this.go({ chemin: id, lieu: null, dimension: null });
+  }
+
+  protected choosePlayer({ uuid, dimension }: OnlinePlayer) {
+    this.pursuit.set({ uuid });
+    void this.map()?.open();
+    this.go({
+      dimension: dimension === this.dimensions()[0] ? null : dimension,
+      lieu: null,
+      chemin: null,
+    });
+    this.mapFrame()?.nativeElement.scrollIntoView({ block: 'nearest' });
   }
 
   protected chooseDimension(dimension: Dimension) {

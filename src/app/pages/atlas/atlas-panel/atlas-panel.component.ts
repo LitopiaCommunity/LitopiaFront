@@ -1,30 +1,45 @@
-import { NgTemplateOutlet } from '@angular/common';
-import { Component, computed, input, output, signal } from '@angular/core';
+import {
+  afterRenderEffect,
+  Component,
+  computed,
+  ElementRef,
+  inject,
+  input,
+  linkedSignal,
+  output,
+  signal,
+} from '@angular/core';
 import { AtlasPlace, Dimension, PlaceType } from '../../../apis/archive-api';
 import { TypeChoice } from '../../../archive/components/type-filter/type-filter.component';
 import { counted, typeset } from '../../../archive/french-text';
 import { DIMENSIONS } from '../../../archive/labels';
-import { PlaceRow, placeRows, searchPlaces } from '../atlas-places';
 import { RouteLayer } from '../atlas-routes';
+import { AtlasTreeComponent } from '../atlas-tree/atlas-tree.component';
+import {
+  countPlaces,
+  holdersIn,
+  placeForest,
+  PlaceNode,
+  searchForest,
+  wayUp,
+} from '../atlas-tree/place-nodes';
 import { PlaceIconComponent } from '../place-icon/place-icon.component';
-
-interface Line extends PlaceRow {
-  /** Where it is, for a place that a search has found. */
-  detail?: string;
-}
 
 interface Part {
   title: string;
-  rows: readonly Line[];
+  nodes: readonly PlaceNode[];
   /** Without what they hold. */
   count: number;
   isOpen: boolean;
 }
 
-/** What is on the map: the dimension, the layers, and the places as a list, that leads to each of them. */
+/** What the visitor has opened and closed himself, by the id of the place. */
+type Openings = ReadonlyMap<string, boolean>;
+
+/** What is on the map: the dimension, the layers, and the places as a tree, that leads to each of them. */
 @Component({
   selector: 'app-atlas-panel',
-  imports: [NgTemplateOutlet, PlaceIconComponent],
+  imports: [AtlasTreeComponent, PlaceIconComponent],
   templateUrl: './atlas-panel.component.html',
   styleUrl: './atlas-panel.component.scss',
 })
@@ -46,62 +61,127 @@ export class AtlasPanelComponent {
   readonly typeToggled = output<PlaceType>();
   readonly routesToggled = output<string>();
   readonly placeChosen = output<string>();
+  /** The place that the visitor points at in the list; null when he leaves it. */
+  readonly placePointed = output<string | null>();
+
+  private readonly element =
+    inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 
   protected readonly search = signal('');
+  protected readonly isSearching = computed(() => this.search().trim() !== '');
 
   protected readonly parts = computed((): Part[] => {
-    const dimension = this.current();
-    const places = this.places();
-    const here = dimension
-      ? places.filter(({ coord }) => coord?.dimension === dimension)
-      : places;
-    const { main, others } = placeRows(
-      here.filter(({ type }) => !this.hiddenTypes().has(type)),
-    );
-    const lost = dimension ? places.filter(({ coord }) => !coord) : [];
+    const { main, others, lost } = placeForest(this.places(), {
+      dimension: this.current(),
+      hiddenTypes: this.hiddenTypes(),
+    });
     return [
-      { title: 'Grands lieux', rows: main, isOpen: true },
+      { title: 'Grands lieux', nodes: main, isOpen: true },
       {
         title: main.length > 0 ? 'Autres lieux' : 'Lieux',
-        rows: others,
+        nodes: others,
         isOpen: true,
       },
-      {
-        title: 'Position inconnue',
-        rows: lost.map((place) => ({ place, depth: 0 })),
-        isOpen: false,
-      },
+      { title: 'Position inconnue', nodes: lost, isOpen: false },
     ]
-      .filter(({ rows }) => rows.length > 0)
-      .map((part) => ({
-        ...part,
-        count: part.rows.filter(({ depth }) => depth === 0).length,
-      }));
+      .filter(({ nodes }) => nodes.length > 0)
+      .map((part) => ({ ...part, count: part.nodes.length }));
   });
 
   /** In the whole world, whatever the dimension and the layers. Null: nothing is searched for. */
-  protected readonly found = computed<Line[] | null>(() => {
-    const search = this.search();
-    if (!search.trim()) {
-      return null;
-    }
-    return searchPlaces(this.places(), search).map((place) => ({
-      place,
-      depth: 0,
-      detail: this.detailOf(place),
-    }));
+  protected readonly found = computed(() =>
+    this.isSearching()
+      ? searchForest(this.places(), this.search(), this.current())
+      : null,
+  );
+  protected readonly foundCount = computed(() =>
+    countPlaces(this.found() ?? []),
+  );
+
+  private readonly firstPlace = computed(
+    () => this.parts().at(0)?.nodes.at(0)?.place.id,
+  );
+  /**
+   * At first, the largest place is open: the visitor sees that the others hold something too. Then, wherever
+   * a place was chosen, the list shows where it is, and what it holds.
+   */
+  private readonly openings = linkedSignal<readonly string[], Openings>({
+    source: () => [
+      this.firstPlace() ?? '',
+      ...wayUp(this.chosenPlace(), this.places()).map(({ id }) => id),
+    ],
+    computation: ([first, ...way], previous) =>
+      new Map([
+        [first, true],
+        ...(previous?.value ?? []),
+        ...way.map((id) => [id, true] as const),
+      ]),
   });
+  /** A search opens everything that it finds. */
+  private readonly closedInSearch = linkedSignal<string, ReadonlySet<string>>({
+    source: this.search,
+    computation: () => new Set(),
+  });
+  protected readonly isOpen = computed(() => {
+    const openings = this.openings();
+    const closed = this.closedInSearch();
+    return this.isSearching()
+      ? (id: string) => !closed.has(id)
+      : (id: string) => openings.get(id) ?? false;
+  });
+  private readonly holders = computed(() =>
+    this.parts().flatMap(({ nodes }) => holdersIn(nodes)),
+  );
+  protected readonly hasBranches = computed(() => this.holders().length > 1);
+  protected readonly areAllOpen = computed(() =>
+    this.holders().every((id) => this.openings().get(id)),
+  );
 
   protected readonly names = DIMENSIONS;
   protected readonly counted = counted;
   protected readonly typeset = typeset;
 
-  /** Only when it is not where the map is. */
-  private detailOf({ coord }: AtlasPlace): string {
-    const dimension = this.current();
-    if (!dimension || coord?.dimension === dimension) {
-      return '';
+  constructor() {
+    afterRenderEffect(() => {
+      const id = this.chosenPlace();
+      if (id) {
+        this.bringToSight(id);
+      }
+    });
+  }
+
+  protected toggle({ id, isOpen }: { id: string; isOpen: boolean }) {
+    if (this.isSearching()) {
+      this.closedInSearch.update(
+        (closed) =>
+          new Set(
+            isOpen
+              ? [...closed].filter((other) => other !== id)
+              : [...closed, id],
+          ),
+      );
+    } else {
+      this.openings.update((openings) => new Map([...openings, [id, isOpen]]));
     }
-    return coord ? DIMENSIONS[coord.dimension] : 'Position inconnue';
+  }
+
+  protected toggleAll() {
+    const isOpen = !this.areAllOpen();
+    this.openings.set(new Map(this.holders().map((id) => [id, isOpen])));
+  }
+
+  /** Only the list moves, when it has its own scroll: scrollIntoView() would move the page too. */
+  private bringToSight(id: string) {
+    const line = this.element.querySelector(`[data-place="${CSS.escape(id)}"]`);
+    const frame = this.element.closest('.side');
+    if (!line || !frame || frame.scrollHeight <= frame.clientHeight) {
+      return;
+    }
+    const { top, bottom } = line.getBoundingClientRect();
+    const room = frame.getBoundingClientRect();
+    // With room for the first places that it holds
+    if (top < room.top || bottom > room.bottom - room.height / 4) {
+      frame.scrollTop += top - room.top - room.height / 3;
+    }
   }
 }

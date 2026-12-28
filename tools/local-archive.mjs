@@ -7,6 +7,8 @@
  *
  * /bluemap-archive/ relaie de même les cartes 3D des saisons passées : leur serveur n'accepte que
  * litopia.fr. Site construit : MAP_ARCHIVE_URL=http://localhost:4341/bluemap-archive.
+ * /bluemap-live/ relaie la carte du serveur ouvert et les joueurs en ligne, qui n'ont pas d'en-tête CORS :
+ * BLUE_MAP_URL=http://localhost:4341/bluemap-live.
  *
  *   node tools/local-archive.mjs <dossier>             http://localhost:4341 (ou PORT)
  *   node tools/local-archive.mjs <dossier> --offline   sans réseau : une archive réduite au dossier,
@@ -27,8 +29,11 @@ import { parseArgs } from "node:util";
 const PRODUCTION = "https://litopia.fr";
 const ARCHIVE_PREFIX = "/api/archive/";
 const SKINS_PREFIX = ARCHIVE_PREFIX + "skins/";
-const MAPS = "https://bluemap.litopia.fr/archive/";
-const MAPS_PREFIX = "/bluemap-archive/";
+/** Les serveurs de cartes, selon le début de l'adresse demandée ici. */
+const MAP_SERVERS = {
+  "/bluemap-archive/": "https://bluemap.litopia.fr/archive/",
+  "/bluemap-live/": "https://bluemap.litopia.fr/",
+};
 const RELAYED_REQUEST_HEADERS = ["accept", "range"];
 const RELAYED_RESPONSE_HEADERS = [
   "accept-ranges",
@@ -165,15 +170,22 @@ async function relay(req, address, res, responseHeaders) {
   }
 }
 
+/** L'adresse d'un fichier de carte en production ; null pour les autres adresses. */
+function mapFileOf(pathname) {
+  const prefix = Object.keys(MAP_SERVERS).find((start) =>
+    pathname.startsWith(start),
+  );
+  return prefix ? MAP_SERVERS[prefix] + pathname.slice(prefix.length) : null;
+}
+
 /** Les tuiles passent telles quelles, compressées : leur poids est celui de la production. */
-function relayMap(req, url, res) {
+function relayMap(req, file, res) {
   return new Promise((done, fail) => {
     const options = {
       headers: { "accept-encoding": req.headers["accept-encoding"] ?? "" },
       method: req.method,
     };
-    const file = url.pathname.slice(MAPS_PREFIX.length);
-    get(MAPS + file, options, (map) => {
+    get(file, options, (map) => {
       for (const name of RELAYED_MAP_HEADERS) {
         if (map.headers[name]) {
           res.setHeader(name, map.headers[name]);
@@ -196,8 +208,9 @@ async function answer(req, res) {
   }
 
   const url = new URL(req.url, `http://localhost:${port}`);
-  if (url.pathname.startsWith(MAPS_PREFIX) && !offline) {
-    await relayMap(req, url, res);
+  const mapFile = mapFileOf(url.pathname);
+  if (mapFile && !offline) {
+    await relayMap(req, mapFile, res);
     return;
   }
   if (!url.pathname.startsWith("/api/")) {

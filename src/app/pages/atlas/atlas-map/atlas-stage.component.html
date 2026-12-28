@@ -1,4 +1,5 @@
 <bluemap-map
+  [mapDataRoot]="view().folder"
   [mapId]="opening().mapId"
   [camera]="opening().camera"
   [flyDurationMs]="0"
@@ -9,6 +10,10 @@
   [rendering]="rendering"
   [voidColor]="voidColor()"
   [markers]="markers()"
+  [liveData]="isLive()"
+  [refreshPlayersMs]="stepOfPlayers"
+  [visibleMarkerSets]="engineSets()"
+  [refreshMarkersMs]="0"
   [cameraEventIntervalMs]="labelInterval"
   (cameraChange)="placeLabels()"
   (mapLoaded)="onMapLoaded($event)"

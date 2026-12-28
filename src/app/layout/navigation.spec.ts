@@ -10,6 +10,7 @@ describe('la place d’une adresse dans le site', () => {
     ['/lieux/s4-spawn', 'places', 'Lieux'],
     ['/lieux/cercles?dans=s4-spawn', 'places', 'Cercles'],
     ['/carte/s4?dimension=nether', 'places', 'Atlas'],
+    ['/carte/ultime', 'places', 'Carte en direct'],
     ['/archives', 'places', 'Télécharger les mondes'],
     ['/membres?x=1', 'community', 'Membres'],
     ['/membre/dreidro', 'community', 'Membres'],

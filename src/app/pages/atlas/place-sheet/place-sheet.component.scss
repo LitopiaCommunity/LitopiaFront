@@ -1,4 +1,5 @@
 @use "src/app/archive/surfaces" as surfaces;
+@use "src/pixel/pixel" as pixel;
 
 :host {
   display: block;
@@ -113,6 +114,29 @@ ul {
   list-style: none;
 }
 
+// « Spawn › Zone de jeux › Litokart »: the way back up
+.holders {
+  margin-top: 0.4rem;
+  font-size: 0.85rem;
+  line-height: 1.6;
+
+  ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    display: inline;
+
+    &:not(:last-child)::after {
+      content: "›" / "";
+      margin: 0 0.35rem;
+      color: var(--litopia-text-soft);
+    }
+  }
+}
+
 .row,
 .place {
   border: 0;
@@ -138,9 +162,35 @@ ul {
   padding: 0.25rem 0.4rem;
   line-height: 1.35;
 
+  > span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  app-place-icon {
+    transition: transform var(--motion-fast) steps(3);
+  }
+
   &:hover {
     background-color: var(--litopia-step-10);
+
+    app-place-icon {
+      transform: translateY(-3px);
+    }
   }
+}
+
+.inside {
+  @include pixel.letters;
+
+  flex: none;
+  min-width: 1.25rem;
+  margin-left: auto;
+  padding: 0 0.35rem;
+  background-color: var(--pixel-slot);
+  box-shadow: var(--pixel-sunk);
+  line-height: 22px;
+  text-align: center;
 }
 
 button:focus-visible,
@@ -154,10 +204,36 @@ button:focus-visible,
     min-height: 44px;
   }
 
-  // The place stays in sight above. What it holds is in the list
+  // The place stays in sight above: what it holds goes by on one line
   app-archive-image,
-  h3,
-  ul {
+  h3 {
     display: none;
+  }
+
+  ul {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+    padding: 2px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  li {
+    flex: none;
+  }
+
+  ul .row {
+    max-width: 15rem;
+
+    background-color: var(--litopia-card-soft);
+    box-shadow: pixel.$block;
+    font-size: 0.85rem;
+
+    > span:not(.inside) {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
   }
 }

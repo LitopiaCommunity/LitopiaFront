@@ -13,16 +13,6 @@
           <span class="label">{{ slot.label }}</span>
         </ng-template>
         @switch (slot.state) {
-          @case ("mapped") {
-            <a
-              [routerLink]="atlasPath(slot.id)"
-              [title]="slot.name"
-              [attr.aria-label]="slot.name"
-              [attr.aria-current]="slot.id === current() ? 'page' : null"
-            >
-              <ng-container [ngTemplateOutlet]="inside" />
-            </a>
-          }
           @case ("lost") {
             <a
               [routerLink]="circlesPath"
@@ -35,11 +25,12 @@
               <ng-container [ngTemplateOutlet]="inside" />
             </a>
           }
-          @case ("live") {
+          @default {
             <a
-              [href]="liveMapUrl"
-              [title]="slot.name + ' : carte en direct ↗'"
-              [attr.aria-label]="slot.name + ' : carte en direct'"
+              [routerLink]="atlasPath(slot.id)"
+              [title]="nameOf(slot)"
+              [attr.aria-label]="nameOf(slot)"
+              [attr.aria-current]="slot.id === current() ? 'page' : null"
             >
               <ng-container [ngTemplateOutlet]="inside" />
             </a>

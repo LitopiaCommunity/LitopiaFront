@@ -18,6 +18,8 @@ import {
   typeset,
 } from '../../../archive/french-text';
 import { DIMENSIONS, placeType, ROUTE_KINDS } from '../../../archive/labels';
+import { childrenOf } from '../atlas-places';
+import { wayUp } from '../atlas-tree/place-nodes';
 import { PlaceIconComponent } from '../place-icon/place-icon.component';
 
 /** What the visitor has chosen on the map or in the list: a place, or else a route. */
@@ -44,13 +46,22 @@ export class PlaceSheetComponent {
   readonly title = computed(
     () => this.place()?.name ?? this.route()?.name ?? '',
   );
-  readonly parent = computed(() => {
-    const id = this.place()?.parent;
-    return this.places().find((place) => place.id === id) ?? null;
-  });
+  /** What holds it, the largest one first. */
+  readonly holders = computed(() =>
+    wayUp(this.place()?.parent ?? null, this.places()).reverse(),
+  );
+  /** What it holds, with what these hold: those that hold the most first. */
   readonly children = computed(() => {
-    const id = this.place()?.id;
-    return this.places().filter(({ parent }) => parent && parent === id);
+    const places = this.places();
+    const children = childrenOf(places);
+    const insideOf = (id: string): number =>
+      (children.get(id) ?? []).reduce(
+        (sum, child) => sum + 1 + insideOf(child.id),
+        0,
+      );
+    return (children.get(this.place()?.id ?? '') ?? [])
+      .map((place) => ({ place, inside: insideOf(place.id) }))
+      .sort((a, b) => b.inside - a.inside);
   });
   readonly served = computed(() => {
     const ids = this.route()?.places ?? [];
