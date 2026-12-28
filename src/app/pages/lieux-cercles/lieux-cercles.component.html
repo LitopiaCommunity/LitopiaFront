@@ -11,6 +11,7 @@
       ficheHeadline
       class="stage"
       [class.chosen]="chosen()"
+      [class.large]="isLarge()"
       role="region"
       [attr.aria-label]="title"
       #stage
@@ -101,6 +102,9 @@
         <app-circle-panel
           [circle]="circle"
           [start]="start()"
+          [isSheet]="isNarrow()"
+          [(isLarge)]="wantsLarge"
+          (picked)="choose($event)"
           (closed)="close()"
         />
       } @else {
@@ -115,10 +119,12 @@
             Plus un cercle est grand, plus il s’y est passé d’événements.
           </p>
           <ul>
-            <li>Un clic entre dans un cercle, un clic à côté en ressort.</li>
             <li>
-              En pointillé, son emplacement ou sa carte sont perdus : un clic
-              ouvre sa fiche.
+              Un clic entre dans un cercle et le montre ici, un clic à côté en
+              ressort.
+            </li>
+            <li>
+              En pointillé, l’emplacement ou la carte du lieu sont perdus.
             </li>
             <li class="for-mouse">
               La souris fait glisser les cercles, la molette les approche.
@@ -133,6 +139,23 @@
       }
     </div>
 
+    <ng-template #sets let-inside>
+      <ul>
+        @for (set of inside; track set.id) {
+          <li>
+            <a [routerLink]="set.path">{{ set.name }}</a>
+            <span>{{ set.count }}</span>
+            @if (set.sets.length > 0) {
+              <ng-container
+                [ngTemplateOutlet]="sets"
+                [ngTemplateOutletContext]="{ $implicit: set.sets }"
+              />
+            }
+          </li>
+        }
+      </ul>
+    </ng-template>
+
     <section aria-labelledby="listes">
       <h2 id="listes">Les mêmes lieux, en listes</h2>
       <ul class="index">
@@ -145,13 +168,10 @@
             @if (season.sets.length > 0) {
               <details>
                 <summary>{{ season.summary }}</summary>
-                <ul>
-                  @for (set of season.sets; track set.id) {
-                    <li>
-                      <a [routerLink]="set.path">{{ set.name }}</a>
-                    </li>
-                  }
-                </ul>
+                <ng-container
+                  [ngTemplateOutlet]="sets"
+                  [ngTemplateOutletContext]="{ $implicit: season.sets }"
+                />
               </details>
             }
           </li>

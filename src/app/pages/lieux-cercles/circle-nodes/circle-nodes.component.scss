@@ -1,13 +1,8 @@
+@use "sass:map";
 @use "src/app/motion/motion" as motion;
+@use "../families" as families;
 
-// Told apart by everybody, colour-blind people included, on both themes
 :host {
-  --homes: #d28e05;
-  --trade: #e24d8b;
-  --works: #0b8f5a;
-  --landmarks: #338ced;
-  --other: #8a929c;
-
   display: block;
 }
 
@@ -33,11 +28,9 @@ circle {
   transition: fill var(--motion-fast);
 }
 
-@each $family in homes, trade, works, landmarks, other {
-  [data-family="#{$family}"] {
-    --family: var(--#{$family});
-  }
+@include families.colors;
 
+@each $family in map.keys(families.$colors) {
   // Only one family is asked for
   :host([data-only="#{$family}"])
     :is(.leaf, .decor):not([data-family="#{$family}"]) {

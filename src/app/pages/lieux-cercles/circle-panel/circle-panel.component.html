@@ -1,52 +1,182 @@
-@let shown = content();
-@if (scene(); as scene) {
-  <!-- A place that nobody has a picture nor a map of has nothing to show here -->
-  @if (scene.poster || scene.views.length > 0) {
-    <app-place-map
-      class="picture"
-      still
-      unnamed
-      [views]="scene.views"
-      [name]="scene.name"
-      [poster]="scene.poster"
-      [type]="scene.type"
-      [start]="start()"
-    />
-  }
-} @else if (shown.picture) {
-  <app-archive-image class="picture" [path]="shown.picture" />
+<ng-template #name let-shown>
+  <app-badge [tone]="shown.tone">{{ shown.kicker }}</app-badge>
+  <h2 tabindex="-1" [class.long]="shown.title.length > 34">
+    {{ typeset(shown.title) }}
+  </h2>
+</ng-template>
+
+@if (isSheet()) {
+  <button
+    type="button"
+    class="handle"
+    [attr.aria-expanded]="isUnfolded()"
+    (pointerdown)="onHandleDown($event)"
+    (pointerup)="onHandleUp($event)"
+    (click)="onHandleClick($event)"
+  >
+    <span class="cdk-visually-hidden">La fiche en entier</span>
+  </button>
 }
 
-<div class="text">
-  <app-badge [tone]="shown.tone">{{ shown.kicker }}</app-badge>
-  <h2>{{ typeset(shown.title) }}</h2>
-  <p class="detail">{{ typeset(shown.detail) }}</p>
-  @if (shown.details; as details) {
-    @if (details.owners.length > 0) {
-      <p class="owners">
-        Bâti par
-        @for (owner of details.owners; track owner.id) {
-          <app-fiche-link [fiche]="owner" />{{ $last ? "" : ", " }}
-        }
-      </p>
+@if (!isSheet() || isUnfolded()) {
+  <div
+    class="scene"
+    [class.bare]="isBare()"
+    [class.tall-title]="content().title.length > 24"
+  >
+    <app-place-map
+      still
+      unnamed
+      [views]="scene().views"
+      [name]="scene().name"
+      [poster]="scene().poster"
+      [type]="scene().type"
+      [start]="start()"
+    >
+      @if (showsSpawn()) {
+        <p mapNote>Son spawn, en 3D</p>
+      }
+    </app-place-map>
+    @if (!isSheet()) {
+      <div class="buttons">
+        <button type="button" class="close" (click)="closed.emit()">
+          <span class="cdk-visually-hidden">Fermer</span>
+        </button>
+        <button
+          type="button"
+          class="resize"
+          [attr.aria-pressed]="isLarge()"
+          (click)="toggleLarge()"
+        >
+          Plein cadre
+        </button>
+      </div>
+      @for (shown of contents(); track shown.id) {
+        <div class="title">
+          <ng-container
+            [ngTemplateOutlet]="name"
+            [ngTemplateOutletContext]="{ $implicit: shown }"
+          />
+        </div>
+      }
     }
-    @if (details.summary) {
-      <p class="summary">{{ typeset(details.summary) }}</p>
-    }
-  }
-  @if (shown.isPlace && shown.isLost) {
-    <p class="lost">Son emplacement ou sa carte sont perdus.</p>
-  }
-  <div class="links">
-    @for (link of shown.links; track link.path) {
-      <a [routerLink]="link.path" [queryParams]="link.query">{{
-        link.label
-      }}</a>
-    }
+    <app-terrain [seed]="content().id" />
   </div>
+}
+
+<div class="body" #body>
+  @for (shown of contents(); track shown.id) {
+    <div class="text">
+      <div class="words">
+        @if (isSheet()) {
+          <div class="head">
+            @if (!isUnfolded()) {
+              <app-archive-image [path]="shown.thumb" icon="place" />
+            }
+            <div>
+              <ng-container
+                [ngTemplateOutlet]="name"
+                [ngTemplateOutletContext]="{ $implicit: shown }"
+              />
+            </div>
+            <button type="button" class="close" (click)="closed.emit()">
+              <span class="cdk-visually-hidden">Fermer</span>
+            </button>
+          </div>
+        }
+        <ul class="facts">
+          @if (shown.parent; as parent) {
+            <li>
+              <a
+                class="up"
+                [attr.href]="pagePath(parent)"
+                (click)="pick($event, parent)"
+                ><span class="cdk-visually-hidden">Remonter à </span
+                >{{ typeset(parent.name) }}</a
+              >
+            </li>
+          }
+          @for (fact of shown.facts; track fact.icon) {
+            <li [attr.data-icon]="fact.icon">{{ typeset(fact.text) }}</li>
+          }
+        </ul>
+        @if (!isSheet() || isUnfolded()) {
+          @if (shown.details; as details) {
+            @if (details.summary) {
+              <p class="summary">{{ typeset(details.summary) }}</p>
+            }
+            @if (details.owners.length > 0) {
+              <div class="owners">
+                Bâti par
+                <ul>
+                  @for (owner of details.owners; track owner.id) {
+                    <li>
+                      @if (owner.mcUuid; as mcUuid) {
+                        <img
+                          [src]="archiveFile(faceOf(mcUuid))"
+                          alt=""
+                          width="24"
+                          height="24"
+                        />
+                      }
+                      <app-fiche-link [fiche]="owner" />
+                    </li>
+                  }
+                </ul>
+              </div>
+            }
+          }
+          @if (shown.isLost) {
+            <p class="lost">Son emplacement ou sa carte sont perdus.</p>
+          }
+        }
+      </div>
+
+      @if (!isSheet() || isUnfolded()) {
+        @if (shown.neighbours; as neighbours) {
+          <section [attr.aria-label]="neighbours.title">
+            <h3>{{ neighbours.title }}</h3>
+            <ul class="tiles">
+              @for (circle of tiles(); track circle.id) {
+                <li
+                  [attr.data-family]="familyOf(circle.type)"
+                  [style.--order]="$index"
+                >
+                  <a
+                    [attr.href]="pagePath(circle)"
+                    (click)="pick($event, circle)"
+                  >
+                    <app-archive-image
+                      [path]="circle.place?.thumb ?? null"
+                      icon="place"
+                    />
+                    <span class="name">{{ typeset(circle.name) }}</span>
+                    <span class="detail">{{ detailOf(circle) }}</span>
+                  </a>
+                </li>
+              }
+            </ul>
+            @if (tiles().length < neighbours.circles.length) {
+              <button type="button" class="more" (click)="showAll()">
+                Voir les {{ neighbours.circles.length }}
+              </button>
+            }
+          </section>
+        }
+      }
+    </div>
+  }
 </div>
 
-<button type="button" class="close" (click)="closed.emit()">
-  <span aria-hidden="true">✕</span>
-  <span class="cdk-visually-hidden">Fermer</span>
-</button>
+<div class="links">
+  @for (link of content().links; track link.path) {
+    @if ($first || !isSheet() || isUnfolded()) {
+      <a [routerLink]="link.path" [queryParams]="link.query">{{
+        $first || !isSheet() ? link.label : link.short
+      }}</a>
+    }
+  }
+  @if (isSheet() && !isUnfolded()) {
+    <button type="button" (click)="toggleSheet()">En voir plus</button>
+  }
+</div>

@@ -1,0 +1,20 @@
+// The colour of each family of places (circle-family.ts), told apart by everybody, colour-blind people
+// included, on both themes. Whatever carries `data-family` inside gets its `--family`.
+//
+//   @include families.colors;
+
+$colors: (
+  "homes": #d28e05,
+  "trade": #e24d8b,
+  "works": #0b8f5a,
+  "landmarks": #338ced,
+  "other": #8a929c,
+);
+
+@mixin colors {
+  @each $family, $color in $colors {
+    [data-family="#{$family}"] {
+      --family: #{$color};
+    }
+  }
+}

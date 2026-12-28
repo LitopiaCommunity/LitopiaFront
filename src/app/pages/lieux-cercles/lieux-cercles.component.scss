@@ -1,5 +1,6 @@
 @use "src/app/archive/surfaces" as surfaces;
 @use "src/pixel/pixel" as pixel;
+@use "families" as families;
 
 app-fiche-layout {
   --low-height: 10rem;
@@ -45,11 +46,44 @@ app-fiche-layout {
 
   // The chosen one needs the room of the title too: the page goes down to the circles
   &.chosen {
+    grid-template-columns: minmax(0, 1fr) clamp(30rem, 54vw, 70rem);
     height: clamp(
       34rem,
       100vh - var(--header-height) - var(--section-nav-height),
       64rem
     );
+  }
+}
+
+// Written down: the panel can go over them
+.tools,
+.circles,
+.legend {
+  grid-column: 1;
+}
+
+.tools {
+  grid-row: 1;
+}
+
+.circles {
+  grid-row: 2;
+}
+
+.legend {
+  grid-row: 3;
+}
+
+// The panel alone: the circles wait under it, out of reach
+.large {
+  app-circle-panel {
+    grid-column: 1 / -1;
+  }
+
+  .tools,
+  .circles,
+  .legend {
+    visibility: hidden;
   }
 }
 
@@ -228,31 +262,13 @@ app-circle-map {
   }
 }
 
-// The colours of circle-nodes.component.scss
-[data-family="homes"] {
-  --family: #d28e05;
-}
-
-[data-family="trade"] {
-  --family: #e24d8b;
-}
-
-[data-family="works"] {
-  --family: #0b8f5a;
-}
-
-[data-family="landmarks"] {
-  --family: #338ced;
-}
-
-[data-family="other"] {
-  --family: #8a929c;
-}
+@include families.colors;
 
 app-circle-panel,
 .guide {
   grid-column: 2;
   grid-row: 1 / -1;
+  z-index: 1;
 }
 
 .guide {
@@ -368,12 +384,32 @@ details {
   li {
     padding: 0.15rem 0 0.15rem 1rem;
   }
+
+  // The branch of what is inside
+  li > ul {
+    margin-left: 0.3rem;
+    border-left: 2px solid
+      color-mix(in srgb, var(--season-color) 60%, transparent);
+  }
+
+  span {
+    margin-left: 0.25rem;
+    color: var(--litopia-text-soft);
+    font-size: 0.85em;
+  }
 }
 
 @media screen and (min-width: 751px) {
   .sky {
     position: absolute;
     inset: 0;
+  }
+}
+
+// The title takes two lines
+@media screen and (max-width: 1150px) {
+  app-fiche-layout {
+    --low-height: 14rem;
   }
 }
 

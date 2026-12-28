@@ -73,6 +73,13 @@
                   [large]="$first && fiche.hasMainTown"
                   [seen]="fiche.banner[0]?.thumb"
                 />
+                <ng-container
+                  [ngTemplateOutlet]="branches"
+                  [ngTemplateOutletContext]="{
+                    $implicit: set,
+                    isMain: $first && fiche.hasMainTown,
+                  }"
+                />
               </li>
             }
           </ul>
@@ -91,6 +98,13 @@
                 <app-place-set-card
                   [set]="set"
                   [seen]="fiche.banner[0]?.thumb"
+                />
+                <ng-container
+                  [ngTemplateOutlet]="branches"
+                  [ngTemplateOutletContext]="{
+                    $implicit: set,
+                    isMain: false,
+                  }"
                 />
               </li>
             }
@@ -138,6 +152,18 @@
       }
     }
 
+    <ng-template #branches let-set let-isMain="isMain">
+      @if (fiche.branches.get(set.place.id); as branch) {
+        <details class="inside" [open]="isMain">
+          <summary appUnfoldInPlace>
+            Ses lieux
+            <span>{{ formatNumber(set.count) }}</span>
+          </summary>
+          <app-place-branches [branch]="branch" unfolded />
+        </details>
+      }
+    </ng-template>
+
     <ng-template #cards>
       @if (pictured().length > 0) {
         <ul class="cards">
@@ -170,7 +196,7 @@
     </ng-template>
 
     @if (fiche.hasIndex) {
-      <details>
+      <details class="names">
         <summary>
           {{
             fiche.hasSets

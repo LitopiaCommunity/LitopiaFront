@@ -1,0 +1,43 @@
+@use "src/app/archive/surfaces" as surfaces;
+@use "src/app/archive/components/place-branches/unfold-arrow" as unfold;
+
+:host {
+  display: block;
+  // The button is not there yet on the server: its room is
+  min-height: 44px;
+}
+
+summary {
+  @include surfaces.pill-button;
+
+  gap: 0.75rem;
+
+  &::after {
+    @include unfold.arrow;
+  }
+
+  &::-webkit-details-marker {
+    display: none;
+  }
+}
+
+[open] > summary::after {
+  transform: rotate(90deg);
+}
+
+[open] > summary {
+  @include surfaces.held-down(surfaces.$button-color);
+
+  margin-bottom: 1rem;
+}
+
+p {
+  margin: 0;
+}
+
+@media screen and (max-width: 750px) {
+  summary {
+    justify-content: center;
+    width: 100%;
+  }
+}

@@ -43,6 +43,12 @@ app-circle-nodes,
     line-height: 1.25;
     text-align: center;
     white-space: pre;
+    pointer-events: auto;
+    cursor: pointer;
+  }
+
+  :host(.flying) & span {
+    pointer-events: none;
   }
 }
 
