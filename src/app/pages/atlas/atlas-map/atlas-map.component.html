@@ -34,7 +34,9 @@
           {{ isLive() ? "Ouvrir la carte en direct" : "Ouvrir la carte 3D" }}
         </button>
         @if (!opensByItself()) {
-          <p class="weight">Environ 15 Mo à télécharger</p>
+          <p class="weight">
+            Environ {{ dimension() === "nether" ? 40 : 15 }} Mo à télécharger
+          </p>
         }
       }
     }
@@ -60,6 +62,18 @@
           </button>
         }
       </div>
+      <!-- The same choice on a phone: three buttons would hide the map -->
+      <select
+        class="roof-menu"
+        aria-label="Toit du Nether"
+        (change)="chooseRoof($event)"
+      >
+        @for (button of roofButtons(); track button.roof) {
+          <option [value]="button.roof" [selected]="button.isShown">
+            {{ button.label }}
+          </option>
+        }
+      </select>
     }
     <p class="hint" role="status">
       @if (roofTooFar(); as hint) {

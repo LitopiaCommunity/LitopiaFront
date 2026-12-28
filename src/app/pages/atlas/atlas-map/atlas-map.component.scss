@@ -135,6 +135,20 @@
     gap: 0.3rem;
   }
 
+  .roof-menu {
+    @include surfaces.pill-button;
+
+    display: none;
+    border: 0;
+    background-color: var(--litopia-card);
+    pointer-events: auto;
+
+    &:focus-visible {
+      outline: 3px solid var(--litopia-primary);
+      outline-offset: 2px;
+    }
+  }
+
   // Empty until it has something to say: screen readers only hear what changes in it
   .hint {
     flex-basis: 100%;
@@ -188,14 +202,16 @@
   }
 }
 
-// On a phone, four buttons would hide the map: they share two lines
+// On a phone, four buttons would hide the map: the roof is a menu, on the line of the other button
 @media (max-width: 600px) {
   .tools {
     gap: 0.5rem;
 
-    button {
+    button,
+    .roof-menu {
       padding: 0 0.5rem 2px;
       font-size: 0.8rem;
+      white-space: nowrap;
     }
 
     .hint span {
@@ -204,7 +220,20 @@
     }
 
     .roof {
-      display: contents;
+      display: none;
+    }
+
+    .roof-menu {
+      display: inline-flex;
+      flex: 1 1 12rem;
+      min-width: 0;
+    }
+
+    // Under the buttons, without a line of its own that would push them
+    .hint {
+      position: absolute;
+      top: calc(100% + 0.5rem);
+      right: 0;
     }
   }
 }

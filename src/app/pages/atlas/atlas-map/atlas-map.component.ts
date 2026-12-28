@@ -49,6 +49,7 @@ import {
   HiddenRoom,
   MapPoint,
   MapRoom,
+  poseOnPath,
   poseOver,
   withoutExpeditions,
 } from './overview';
@@ -181,11 +182,11 @@ export class AtlasMapComponent implements FreezableMap {
       null
     );
   });
-  /** So far that the engine only draws the relief, which is the one of the map without its roof. */
-  private readonly isOnlyRelief = signal(false);
+  /** What is seen is mostly the relief, which is the one of the map without its roof. */
+  private readonly isFarFromDetails = signal(false);
   protected readonly roofTooFar = computed(() => {
     const roof = this.view()?.roof;
-    return this.isOnlyRelief() && roof ? ROOF_LABELS[roof].tooFar : null;
+    return this.isFarFromDetails() && roof ? ROOF_LABELS[roof].tooFar : null;
   });
   protected readonly roofButtons = computed(() => {
     const map = this.map();
@@ -319,6 +320,10 @@ export class AtlasMapComponent implements FreezableMap {
     this.currentState.set('waiting');
   }
 
+  protected chooseRoof({ target }: Event) {
+    this.roofChosen.emit((target as HTMLSelectElement).value as NetherRoof);
+  }
+
   /** The whole world again. */
   protected showAll() {
     const atlas = this.atlas();
@@ -404,16 +409,20 @@ export class AtlasMapComponent implements FreezableMap {
       }
     }
 
-    const points = route?.segments.flatMap(({ points }) =>
+    const shownRoof = roofShownOn(map, roof);
+    const paths = route?.segments.map(({ points }) =>
       points.map(([x, y, z]) => ({ x, y, z })),
     );
     let pose = null;
-    if (points && !isSameChoice) {
-      pose = poseOver(points, room);
+    if (paths && !isSameChoice) {
+      // From where a whole route holds, nothing of what was built in the roof can be read
+      pose =
+        shownRoof === 'bati' && isInRoof(paths.flat(), map)
+          ? poseOnPath(paths, room)
+          : poseOver(paths.flat(), room);
     } else if (!isStaying) {
       pose = poseOver(this.pointsToShow(), room);
     }
-    const shownRoof = roofShownOn(map, roof);
     return {
       folder,
       mapId: map.id,
@@ -473,8 +482,8 @@ export class AtlasMapComponent implements FreezableMap {
         inputBinding('hidden', this.hidden),
         outputBinding<string>('placeChosen', (id) => this.placeChosen.emit(id)),
         outputBinding<string>('routeChosen', (id) => this.routeChosen.emit(id)),
-        outputBinding<boolean>('onlyRelief', (isOnlyRelief) =>
-          this.isOnlyRelief.set(isOnlyRelief),
+        outputBinding<boolean>('farFromDetails', (isFar) =>
+          this.isFarFromDetails.set(isFar),
         ),
         outputBinding('shown', () => this.currentState.set('live')),
         outputBinding('failed', () => this.fail()),
@@ -494,7 +503,7 @@ export class AtlasMapComponent implements FreezableMap {
     this.stage = undefined;
     this.atlas.set(null);
     this.view.set(null);
-    this.isOnlyRelief.set(false);
+    this.isFarFromDetails.set(false);
     this.shown = NOTHING_SHOWN;
     this.liveMap.release(this);
   }
@@ -507,6 +516,13 @@ const LIVE_VIEW = [
   { x: -600, z: -600 },
   { x: 600, z: 600 },
 ];
+
+function isInRoof(points: readonly MapPoint[], { roof }: ArchiveMap): boolean {
+  return (
+    roof !== null &&
+    points.some(({ y }) => y !== null && y >= roof.minY && y <= roof.maxY)
+  );
+}
 
 /** When neither the archive nor the map knows it. */
 const USUAL_HEIGHT = 70;

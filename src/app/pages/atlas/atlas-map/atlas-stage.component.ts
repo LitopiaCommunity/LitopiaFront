@@ -90,8 +90,8 @@ const FLIGHT = 1_800;
 const FAR = 400;
 const LONG_FLIGHT = 3_200;
 
-/** In blocks: from there on, the engine loads no detailed tile, only the relief. */
-const ONLY_RELIEF = 1_000;
+/** In blocks: from there on, the detailed tiles are a spot in the middle of the relief, then nothing at all. */
+const FAR_FROM_DETAILS = 450;
 /** In blocks: closer, all the pins are large. */
 const NEAR = 700;
 /** Closer still, the camera is in a room: the pins of the places behind the walls would fill it. */
@@ -161,8 +161,8 @@ export class AtlasStageComponent {
   /** The first tiles are there. Again after each change of map. */
   readonly shown = output<void>();
   readonly failed = output<void>();
-  /** Whether the camera is too far for the detailed tiles. */
-  readonly onlyRelief = output<boolean>();
+  /** Whether the camera is too far to see the detailed tiles. */
+  readonly farFromDetails = output<boolean>();
 
   private readonly motion = inject(Motion);
   private readonly element =
@@ -382,8 +382,8 @@ export class AtlasStageComponent {
     if (!camera) {
       return;
     }
-    this.onlyRelief.emit(
-      camera.mode !== 'free' && camera.distance >= ONLY_RELIEF,
+    this.farFromDetails.emit(
+      camera.mode !== 'free' && camera.distance >= FAR_FROM_DETAILS,
     );
     const chosen = this.chosen();
     const pointed = this.pointedPlace();

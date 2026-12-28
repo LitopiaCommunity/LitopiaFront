@@ -230,6 +230,23 @@ describe('l’Atlas', () => {
       expect(fake.embeds).toHaveLength(1);
     });
 
+    it('propose les mêmes choix dans un menu, sur un téléphone', async () => {
+      await render('/carte/s4?dimension=nether');
+      await openMap();
+      const menu = page.querySelector<HTMLSelectElement>('.roof-menu')!;
+      expect([...menu.options].map(({ text }) => text.trim())).toEqual(
+        roofButtons(),
+      );
+      expect(menu.value).toBe('bati');
+      menu.value = 'masque';
+      menu.dispatchEvent(new Event('change'));
+      await vi.waitFor(() => {
+        harness.detectChanges();
+        expect(pressed()).toEqual(['Sans le toit']);
+      });
+      expect(address()).toBe('/carte/s4?dimension=nether&toit=masque');
+    });
+
     it('garde la caméra du visiteur quand il change le toit autour d’un lieu', async () => {
       await render('/carte/s4?lieu=s4-hub-du-nether');
       const embed = await openMap();
@@ -291,7 +308,7 @@ describe('l’Atlas', () => {
         embed.emit('camera', { camera: embed.getLiveCamera() });
         harness.detectChanges();
       };
-      await standAt(1_200);
+      await standAt(500);
       expect(hint()).toBe('Approchez-vous pour voir les constructions du toit');
       await standAt(400);
       expect(hint()).toBe('');

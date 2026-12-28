@@ -26,6 +26,8 @@ const FARTHEST = 6_000;
 const MARGIN = 1.25;
 const TILT = 0.6;
 const USUAL_HEIGHT = 70;
+/** In blocks: from there, a path of a few blocks is much wider than the line that marks it. */
+const CLOSE = 45;
 
 /** The engine looks with an angle of 75°: what is seen is this many times as high as it is far. */
 const SEEN_HEIGHT = 2 * Math.tan((75 / 2) * (Math.PI / 180));
@@ -84,6 +86,59 @@ export function poseOver(
   return inFreeRoom(pose, room);
 }
 
+/** From above, close to the middle of a path: what was built there shows, and not only its line. */
+export function poseOnPath(
+  segments: readonly (readonly MapPoint[])[],
+  room: MapRoom,
+): CameraPose | null {
+  const [longest] = segments
+    .filter((points) => points.length > 0)
+    .sort((a, b) => lengthOf(b) - lengthOf(a));
+  if (!longest) {
+    return null;
+  }
+  const { x, y, z } = halfwayAlong(longest);
+  return inFreeRoom(
+    {
+      x,
+      y: y ?? USUAL_HEIGHT,
+      z,
+      distance: CLOSE,
+      angle: TILT,
+      rotation: 0,
+    },
+    room,
+  );
+}
+
+function lengthOf(path: readonly MapPoint[]): number {
+  return path
+    .slice(1)
+    .reduce((sum, point, index) => sum + gapOf(path[index], point), 0);
+}
+
+function gapOf(from: MapPoint, to: MapPoint): number {
+  return Math.hypot(to.x - from.x, to.z - from.z);
+}
+
+function halfwayAlong(path: readonly MapPoint[]): MapPoint {
+  let left = lengthOf(path) / 2;
+  for (const [index, end] of path.slice(1).entries()) {
+    const start = path[index];
+    const gap = gapOf(start, end);
+    if (gap > 0 && gap >= left) {
+      const part = left / gap;
+      return {
+        x: start.x + (end.x - start.x) * part,
+        y: start.y,
+        z: start.z + (end.z - start.z) * part,
+      };
+    }
+    left -= gap;
+  }
+  return path[0];
+}
+
 /** The same view, moved so that nothing hides what it looks at. */
 export function inFreeRoom<Pose extends CameraPose>(
   pose: Pose,
@@ -112,6 +167,9 @@ const OUTDOORS = 25;
 /** The camera is never moved farther than from this tilt: near the horizon, it would go out of sight. */
 const LEAST_COSINE = 0.4;
 
+/** In pixels, what the buttons take at the top: a sheet leaves the rest free. */
+const BUTTONS = 60;
+
 /** The same view, moved so that what it looks at stands above the bar or the sheet at the bottom. */
 export function above<Pose extends CameraPose>(
   pose: Pose,
@@ -121,7 +179,8 @@ export function above<Pose extends CameraPose>(
     return pose;
   }
   const offset =
-    ((bottom / 2) * ((SEEN_HEIGHT * pose.distance) / Math.max(1, height))) /
+    ((Math.max(0, bottom - BUTTONS) / 2) *
+      ((SEEN_HEIGHT * pose.distance) / Math.max(1, height))) /
     Math.max(LEAST_COSINE, Math.cos(pose.angle));
   return {
     ...pose,
