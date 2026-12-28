@@ -35,6 +35,20 @@ export function completed<View extends ViewWithEvents>(view: View): View {
   };
 }
 
+/**
+ * For the page of the server only: its cards and its previews show the thumbnails, and the sizes of a picture
+ * weigh more than its event. The media keep theirs. An image without its sizes shows its thumbnail.
+ */
+export function withoutCardSizes<View extends ViewWithEvents>(
+  view: View,
+): View {
+  return {
+    ...view,
+    events: view.events.map((event) => ({ ...event, picture: null })),
+    refs: view.refs.map((ref) => ({ ...ref, picture: null })),
+  };
+}
+
 /** The last priority whose summaries the page of a season writes. */
 const LAST_TOLD = 2;
 /** Enough small stories for a visitor who asks for another one several times. */

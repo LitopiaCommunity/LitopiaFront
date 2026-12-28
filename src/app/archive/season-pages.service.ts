@@ -4,7 +4,12 @@ import { map, Observable } from 'rxjs';
 import { ArchivePubliqueService, SeasonPage } from '../apis/archive-api';
 import { freshRequest } from '../utils/fresh-request';
 import { injectTransferred } from '../utils/transferred';
-import { completed, lightened, withoutSmallSummaries } from './light-view';
+import {
+  completed,
+  lightened,
+  withoutCardSizes,
+  withoutSmallSummaries,
+} from './light-view';
 import { RecentViews } from './recent-views.service';
 
 /** The views of the seasons, that can be asked for before the visitor gets there. */
@@ -20,7 +25,11 @@ export class SeasonPages {
       this.transferred(`season/${slug}`, () =>
         this.archive.getSeasonPage(slug, 'body', false, freshRequest()).pipe(
           map(lightened),
-          map((view) => (this.isServer ? withoutSmallSummaries(view) : view)),
+          map((view) =>
+            this.isServer
+              ? withoutCardSizes(withoutSmallSummaries(view))
+              : view,
+          ),
         ),
       ).pipe(map(completed)),
     );

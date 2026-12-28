@@ -1,5 +1,5 @@
 import { SEASONS } from '../../testing/archive/views';
-import { withoutSmallSummaries } from './light-view';
+import { withoutCardSizes, withoutSmallSummaries } from './light-view';
 
 describe('withoutSmallSummaries', () => {
   const { season, events } = SEASONS.rich;
@@ -23,5 +23,22 @@ describe('withoutSmallSummaries', () => {
     );
     expect(small.length).toBe(24);
     expect(small.every(({ level }) => level === 3)).toBe(true);
+  });
+});
+
+describe('withoutCardSizes', () => {
+  const light = withoutCardSizes(SEASONS.rich);
+
+  it('laisse les vignettes aux événements et aux fiches, sans les tailles', () => {
+    for (const list of ['events', 'refs'] as const) {
+      expect(light[list].map(({ thumb }) => thumb)).toEqual(
+        SEASONS.rich[list].map(({ thumb }) => thumb),
+      );
+      expect(light[list].every(({ picture }) => picture === null)).toBe(true);
+    }
+  });
+
+  it('garde les tailles des images de la page', () => {
+    expect(light.media).toEqual(SEASONS.rich.media);
   });
 });
