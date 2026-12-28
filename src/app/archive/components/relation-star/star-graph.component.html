@@ -1,32 +1,37 @@
 <div class="legend" role="group" aria-label="Type de lien">
-  @for (choice of types(); track choice.type) {
-    <button
-      type="button"
-      [style.--type]="'var(--litopia-tie-' + choice.type + ')'"
-      [attr.aria-pressed]="filter()?.type === choice.type"
-      (click)="toggleType(choice.type)"
-    >
-      <app-tie-icon [type]="choice.type" />
-      {{ choice.label }} <span>{{ choice.count }}</span>
-    </button>
-  }
-  @if (seasons().length > 0) {
-    <select
-      #season
-      aria-label="Saison"
-      [class.chosen]="filter()?.season"
-      (change)="chooseSeason(season.value)"
-    >
-      <option value="" [selected]="!filter()?.season">
-        Toutes les saisons
-      </option>
-      @for (choice of seasons(); track choice.id) {
-        <option [value]="choice.id" [selected]="filter()?.season === choice.id">
-          {{ choice.name }} ({{ choice.count }})
+  <div class="choices">
+    @for (choice of types(); track choice.type) {
+      <button
+        type="button"
+        [style.--type]="'var(--litopia-tie-' + choice.type + ')'"
+        [attr.aria-pressed]="filter()?.type === choice.type"
+        (click)="toggleType(choice.type)"
+      >
+        <app-tie-icon [type]="choice.type" />
+        {{ choice.label }} <span>{{ choice.count }}</span>
+      </button>
+    }
+    @if (seasons().length > 0) {
+      <select
+        #season
+        aria-label="Saison"
+        [class.chosen]="filter()?.season"
+        (change)="chooseSeason(season.value)"
+      >
+        <option value="" [selected]="!filter()?.season">
+          Toutes les saisons
         </option>
-      }
-    </select>
-  }
+        @for (choice of seasons(); track choice.id) {
+          <option
+            [value]="choice.id"
+            [selected]="filter()?.season === choice.id"
+          >
+            {{ choice.name }} ({{ choice.count }})
+          </option>
+        }
+      </select>
+    }
+  </div>
   @for (doubt of doubts(); track doubt.confidence) {
     <p [attr.data-confidence]="doubt.confidence">{{ doubt.label }}</p>
   }

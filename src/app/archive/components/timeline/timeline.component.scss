@@ -5,7 +5,7 @@
 // Where the light is in the window: passed-events.ts reads the same height
 $light: 66%;
 // Between the cards of the two sides
-$middle: 7rem;
+$middle: 8rem;
 // A dot of the line
 $rail: 14px;
 
@@ -87,7 +87,7 @@ h3 {
   span {
     display: inline-block;
     box-sizing: border-box;
-    max-width: 6.75rem;
+    max-width: 7.75rem;
     padding: 0.2rem 0.5rem 0.35rem;
     background-color: $colour;
     box-shadow: pixel.$block;
@@ -429,8 +429,24 @@ app-archive-image {
     font-size: 1.15rem;
   }
 
-  .level-2 app-archive-image {
-    width: 6rem;
+  // The picture above, or in a small square: a narrow band would only show a blurred piece of it
+  .level-2 {
+    .plaque {
+      flex-direction: column;
+    }
+
+    app-archive-image {
+      width: auto;
+      aspect-ratio: 16 / 9;
+    }
+  }
+
+  .level-3,
+  .level-4 {
+    app-archive-image {
+      align-self: flex-start;
+      aspect-ratio: 1;
+    }
   }
 
   .level-3,

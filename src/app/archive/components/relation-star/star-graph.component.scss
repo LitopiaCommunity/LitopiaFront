@@ -47,6 +47,28 @@ $roomy: 1000px;
     }
   }
 
+  // On a phone, a line that slides under the finger: the star stays in sight
+  .choices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    min-width: 0;
+
+    @media screen and (max-width: 750px) {
+      flex-wrap: nowrap;
+      width: 100%;
+      // The outline of the focus is not cut
+      padding: 0.25rem 0.25rem 0.6rem;
+      overflow-x: auto;
+      scrollbar-width: none;
+
+      > * {
+        flex: none;
+        min-height: 44px;
+      }
+    }
+  }
+
   span {
     opacity: 0.75;
   }

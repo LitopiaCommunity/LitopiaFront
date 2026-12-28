@@ -141,7 +141,10 @@ export class AnecdoteCardComponent {
   private upcoming(): EventCard | undefined {
     if (this.left().length === 0) {
       this.left.set(
-        shuffled(this.anecdotes()).filter((one) => one !== this.shown()),
+        // The last ones come first: those without a picture wait for the end
+        shuffled(this.anecdotes())
+          .filter((one) => one !== this.shown())
+          .sort((a, b) => Number(!!a.thumb) - Number(!!b.thumb)),
       );
     }
     return this.left().at(-1);
