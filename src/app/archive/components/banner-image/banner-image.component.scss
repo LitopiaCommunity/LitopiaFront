@@ -31,8 +31,12 @@ a {
   @include pixel.letters(16px, 40px);
   @include surfaces.pushed-on-click;
 
+  box-sizing: border-box;
+  // Beside another button, both can have the same width
+  min-width: var(--banner-button-width, 0);
   padding: 0 1rem 2px;
   background-color: surfaces.veil(80%);
+  text-align: center;
   text-decoration: none;
 
   &:hover {

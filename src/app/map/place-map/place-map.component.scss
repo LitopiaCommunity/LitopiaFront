@@ -180,6 +180,12 @@ button {
       opacity: 0.6;
     }
 
+    // As wide as « Voir l’image », above it
+    .main {
+      justify-content: center;
+      min-width: 10rem;
+    }
+
     // The buttons do not move when a message comes: it goes above them
     .controls {
       flex-direction: column-reverse;

@@ -114,7 +114,8 @@ select {
 
   // « Voir l’image » goes above the buttons of the map
   app-place-map.can-open app-banner-image {
-    --ground-height: 8.25rem;
+    --ground-height: 8.6rem;
+    --banner-button-width: 10rem;
   }
 
   .note {

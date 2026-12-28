@@ -156,8 +156,9 @@ kbd {
   gap: 0.4rem;
   min-height: 44px;
   padding: 0 0.7rem 2px;
-  background-color: var(--litopia-primary);
-  // Both primary colours are light
+  // In the light theme, the die beside it is of the same orange
+  background-color: light-dark(var(--litopia-card), var(--litopia-primary));
+  // Both are light
   color: #181e24;
   white-space: nowrap;
   cursor: pointer;
