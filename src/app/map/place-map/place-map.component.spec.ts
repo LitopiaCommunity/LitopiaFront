@@ -43,6 +43,8 @@ function viewOf(place: string, season = 'litopia-s4', x = 0): PlaceView {
       name="La base"
       poster="medias/base.jpg"
       [start]="start()"
+      [immersed]="immersed()"
+      (closed)="closed()"
     />
     <app-place-map [views]="[other]" name="Le spawn">
       <a mapPoster href="/image">Voir l’image</a>
@@ -52,6 +54,8 @@ function viewOf(place: string, season = 'litopia-s4', x = 0): PlaceView {
 class PageComponent {
   readonly views = signal([viewOf('base')]);
   readonly start = signal<PlaceMapStart>('auto');
+  readonly immersed = signal(false);
+  readonly closed = vi.fn();
   readonly other = viewOf('spawn');
 }
 
@@ -196,6 +200,27 @@ describe('PlaceMapComponent', () => {
     expect(document.activeElement).toBe(toggle);
     const icons = [...map().querySelectorAll('button app-pixel-icon')];
     expect(icons).toHaveLength(2);
+  });
+
+  it('devant la page, donne tous les gestes à la carte, et une croix pour la ranger', async () => {
+    await render();
+    fixture.componentInstance.immersed.set(true);
+    fixture.detectChanges();
+    expect(labels()).toEqual(['Voir en 3D', 'Fermer la vue 3D']);
+
+    const embed = await open();
+    await vi.waitFor(() => {
+      fixture.detectChanges();
+      expect(embed.isInteractive).toBe(true);
+    });
+    expect(labels()).toEqual(['Fermer la vue 3D']);
+    // The page puts it away
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    fixture.detectChanges();
+    expect(map().classList).toContain('exploring');
+
+    click('Fermer la vue 3D');
+    expect(fixture.componentInstance.closed).toHaveBeenCalledTimes(1);
   });
 
   it('dit les gestes à chaque exploration, jusqu’au premier déplacement', async () => {

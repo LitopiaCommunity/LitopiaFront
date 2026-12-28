@@ -11,6 +11,7 @@ import {
   input,
   inputBinding,
   NgZone,
+  output,
   outputBinding,
   signal,
   untracked,
@@ -67,6 +68,9 @@ const SNAPSHOT_TIME = 300;
  *   picture, and `poster` does not come;
  * - `mapTool`: before its buttons, as soon as the map can open;
  * - `mapNote`: under the map once it is there, to say which world it shows.
+ *
+ * With `immersed`, it is what the visitor looks at, over the rest of a page: every gesture is for the map as
+ * soon as it is there, and its cross asks the page to put it away (`closed`).
  */
 @Component({
   selector: 'app-place-map',
@@ -86,8 +90,9 @@ const SNAPSHOT_TIME = 300;
     '[class.exploring]': 'isExploring()',
     '[class.can-open]': 'canOpen()',
     '[class.banner]': 'banner()',
+    '[class.immersed]': 'immersed()',
     // On the document: a click on the map leaves the focus nowhere
-    '(document:keydown.escape)': 'isExploring.set(false)',
+    '(document:keydown.escape)': 'isExploring.set(immersed() && isExploring())',
   },
 })
 export class PlaceMapComponent implements FreezableMap {
@@ -111,6 +116,9 @@ export class PlaceMapComponent implements FreezableMap {
   readonly type = input<PlaceType>('autre');
   /** Prefers the still view of the place, if it has one, to a camera that moves. */
   readonly still = input(false, { transform: booleanAttribute });
+  readonly immersed = input(false, { transform: booleanAttribute });
+  /** The cross of an `immersed` one. */
+  readonly closed = output();
 
   private readonly engine = inject(MapEngine);
   private readonly catalogue = inject(MapCatalogue);
@@ -176,6 +184,12 @@ export class PlaceMapComponent implements FreezableMap {
       // Read here too: another place, even with the same map and the same settings, is another start
       if (this.view() && this.canOpen() && this.shouldStart()) {
         untracked(() => this.startByItself());
+      }
+    });
+    effect(() => {
+      // Again after each place: the camera is given back while it flies to the next one
+      if (this.immersed() && this.state() === 'live' && this.view()) {
+        this.isExploring.set(true);
       }
     });
     this.destroyRef.onDestroy(() => this.remove());

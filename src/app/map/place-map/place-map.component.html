@@ -17,10 +17,10 @@
 <div class="stage"><ng-container #stage /></div>
 
 <div class="controls">
-  @if (canOpen()) {
+  @if (canOpen() || immersed()) {
     <div class="tools">
       <ng-content select="[mapTool]" />
-      @if (state() === "live") {
+      @if (state() === "live" && !immersed()) {
         <button
           type="button"
           class="icon"
@@ -32,22 +32,35 @@
           <app-pixel-icon name="compass" />
         </button>
       }
-      <button
-        type="button"
-        #toggleButton
-        [class]="isOpen() ? 'icon' : 'main'"
-        [title]="isOpen() ? 'Revenir à l’image' : ''"
-        [attr.aria-label]="
-          isOpen() ? 'Revenir à l’image' : 'Voir en 3D : ' + typeset(name())
-        "
-        (click)="toggle()"
-      >
-        @if (isOpen()) {
+      @if (canOpen() && !(immersed() && isOpen())) {
+        <button
+          type="button"
+          #toggleButton
+          [class]="isOpen() ? 'icon' : 'main'"
+          [title]="isOpen() ? 'Revenir à l’image' : ''"
+          [attr.aria-label]="
+            isOpen() ? 'Revenir à l’image' : 'Voir en 3D : ' + typeset(name())
+          "
+          (click)="toggle()"
+        >
+          @if (isOpen()) {
+            <app-pixel-icon name="cross" />
+          } @else {
+            Voir en 3D
+          }
+        </button>
+      }
+      @if (immersed()) {
+        <button
+          type="button"
+          class="icon"
+          title="Fermer la vue 3D"
+          aria-label="Fermer la vue 3D"
+          (click)="closed.emit()"
+        >
           <app-pixel-icon name="cross" />
-        } @else {
-          Voir en 3D
-        }
-      </button>
+        </button>
+      }
     </div>
   }
 
@@ -74,7 +87,11 @@
       }
     </div>
     @if (state() === "live") {
-      <app-gesture-hint [isExploring]="isExploring()" [frame]="element" />
+      <app-gesture-hint
+        [isExploring]="isExploring()"
+        [frame]="element"
+        [hasEscape]="!immersed()"
+      />
       <ng-content select="[mapNote]" />
     }
   </div>

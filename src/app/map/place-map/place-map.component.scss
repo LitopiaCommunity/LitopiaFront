@@ -55,7 +55,12 @@
   }
 }
 
-:host(.exploring)::after {
+:host(.immersed) {
+  height: 100%;
+  aspect-ratio: auto;
+}
+
+:host(.exploring:not(.immersed))::after {
   content: "";
   position: absolute;
   inset: 0;

@@ -66,9 +66,13 @@ export interface WholeWindow {
   close(): void;
   /**
    * Changes the parameters of the address. In the whole window, no new step in the history: the first
-   * « Précédent » leaves it, whatever was chosen there.
+   * « Précédent » leaves it, whatever was chosen there. `isStep`: for what covers the view, that « Précédent »
+   * takes away alone.
    */
-  navigate(queryParams: Params, options?: { replaceUrl?: boolean }): void;
+  navigate(
+    queryParams: Params,
+    options?: { replaceUrl?: boolean; isStep?: boolean },
+  ): void;
   /** For what opens the window with another choice: `navigate({ lieu: id, ...whole })`. */
   readonly whole: Params;
 }
@@ -109,14 +113,14 @@ export function injectWholeWindow({
 
   const navigate: WholeWindow['navigate'] = (
     queryParams,
-    { replaceUrl = false } = {},
+    { replaceUrl = false, isStep = false } = {},
   ) => {
     const isOpening = !!queryParams['ecran'] && !isAsked();
     void router.navigate([], {
       relativeTo: route,
       queryParams,
       queryParamsHandling: 'merge',
-      replaceUrl: replaceUrl || isAsked(),
+      replaceUrl: replaceUrl || (isAsked() && !isStep),
       state: {
         reduced: isOpening ? addressWith({}) : reducedAddress(),
       } satisfies WholeState,
@@ -142,7 +146,8 @@ export function injectWholeWindow({
   // Read now: this navigation ends once its page is there
   const isBack = router.currentNavigation()?.trigger === 'popstate';
   const openByItself = () => {
-    if (!isBack && !reduced.has(name) && window.scrollY === 0) {
+    const isWelcome = !isBack && !reduced.has(name) && window.scrollY === 0;
+    if (isWelcome && !isAsked()) {
       isQuiet = true;
       open();
     }

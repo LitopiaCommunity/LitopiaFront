@@ -96,6 +96,18 @@ describe('la vue d’une page qui prend toute la fenêtre', () => {
     await becomes('/view?lieu=c');
   });
 
+  it('laisse « Précédent » retirer seul ce qui a sa propre étape', async () => {
+    const view = await visit('/view');
+    view.open();
+    await becomes('/view?ecran=plein');
+    view.navigate({ vue: '3d' }, { isStep: true });
+    await becomes('/view?ecran=plein&vue=3d');
+    TestBed.inject(Location).back();
+    await becomes('/view?ecran=plein');
+    TestBed.inject(Location).back();
+    await becomes('/view');
+  });
+
   it('laisse Échap à ce qui couvre la vue, puis à la recherche', async () => {
     const view = await visit('/view?ecran=plein');
     harness.detectChanges();
