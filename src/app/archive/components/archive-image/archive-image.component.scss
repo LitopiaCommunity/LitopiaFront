@@ -4,7 +4,12 @@
   display: block;
 }
 
-img,
+// The image takes its place in this frame
+app-picture-content-delivery {
+  display: contents;
+}
+
+:host ::ng-deep img,
 .banner {
   display: block;
   box-sizing: border-box;
@@ -15,7 +20,8 @@ img,
   border-radius: var(--image-radius, 0);
 }
 
-img {
+:host ::ng-deep img {
+  aspect-ratio: var(--image-ratio);
   object-fit: cover;
   background-color: var(--litopia-step-10);
 

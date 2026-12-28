@@ -16,6 +16,8 @@
  *   node tools/local-archive.mjs <dossier> --skins http://127.0.0.1:4340
  *                                                      têtes et corps dessinés par une archive locale,
  *                                                      au lieu de celle de production
+ *   node tools/local-archive.mjs <dossier> --images http://127.0.0.1:4340
+ *                                                      de même pour les tailles des images (/images/…)
  */
 import { readdirSync } from "node:fs";
 import { readFile } from "node:fs/promises";
@@ -29,12 +31,13 @@ import { parseArgs } from "node:util";
 const PRODUCTION = "https://litopia.fr";
 const ARCHIVE_PREFIX = "/api/archive/";
 const SKINS_PREFIX = ARCHIVE_PREFIX + "skins/";
+const IMAGES_PREFIX = ARCHIVE_PREFIX + "images/";
 /** Les serveurs de cartes, selon le début de l'adresse demandée ici. */
 const MAP_SERVERS = {
   "/bluemap-archive/": "https://bluemap.litopia.fr/archive/",
   "/bluemap-live/": "https://bluemap.litopia.fr/",
 };
-const RELAYED_REQUEST_HEADERS = ["accept", "range"];
+const RELAYED_REQUEST_HEADERS = ["accept", "if-none-match", "range"];
 const RELAYED_RESPONSE_HEADERS = [
   "accept-ranges",
   "content-length",
@@ -44,6 +47,7 @@ const RELAYED_RESPONSE_HEADERS = [
 ];
 /** L'archive dit combien de temps garder une image, et si c'est le vrai skin du joueur. */
 const RELAYED_SKIN_HEADERS = ["cache-control", "x-skin"];
+const RELAYED_IMAGE_HEADERS = ["cache-control", "etag"];
 const RELAYED_MAP_HEADERS = [
   "cache-control",
   "content-encoding",
@@ -74,14 +78,18 @@ const { values, positionals } = parseArgs({
   options: {
     offline: { type: "boolean", default: false },
     skins: { type: "string" },
+    images: { type: "string" },
   },
 });
-const { offline, skins: skinsServer } = values;
+const { offline, skins: skinsServer, images: imagesServer } = values;
 const [folderArgument] = positionals;
 
-if (!folderArgument || (skinsServer && !URL.canParse(skinsServer))) {
+const isReadable = [skinsServer, imagesServer].every(
+  (address) => address === undefined || URL.canParse(address),
+);
+if (!folderArgument || !isReadable) {
   console.error(
-    "Usage : node tools/local-archive.mjs <dossier> [--offline] [--skins <adresse de l'archive>]",
+    "Usage : node tools/local-archive.mjs <dossier> [--offline] [--skins <adresse de l'archive>] [--images <adresse de l'archive>]",
   );
   process.exit(1);
 }
@@ -178,6 +186,15 @@ function mapFileOf(pathname) {
   return prefix ? MAP_SERVERS[prefix] + pathname.slice(prefix.length) : null;
 }
 
+/** L'archive locale n'a pas le préfixe « /api/archive » : en production, c'est nginx qui l'enlève. */
+function relayToArchive(req, url, server, res, responseHeaders) {
+  const path = url.pathname.slice(ARCHIVE_PREFIX.length - 1);
+  return relay(req, new URL(path + url.search, server), res, [
+    ...RELAYED_RESPONSE_HEADERS,
+    ...responseHeaders,
+  ]);
+}
+
 /** Les tuiles passent telles quelles, compressées : leur poids est celui de la production. */
 function relayMap(req, file, res) {
   return new Promise((done, fail) => {
@@ -222,12 +239,9 @@ async function answer(req, res) {
   if (file) {
     await sendLocalFile(file, res);
   } else if (skinsServer && url.pathname.startsWith(SKINS_PREFIX)) {
-    // L'archive n'a le préfixe qu'en production, derrière nginx
-    const path = url.pathname.slice(ARCHIVE_PREFIX.length - 1);
-    await relay(req, new URL(path + url.search, skinsServer), res, [
-      ...RELAYED_RESPONSE_HEADERS,
-      ...RELAYED_SKIN_HEADERS,
-    ]);
+    await relayToArchive(req, url, skinsServer, res, RELAYED_SKIN_HEADERS);
+  } else if (imagesServer && url.pathname.startsWith(IMAGES_PREFIX)) {
+    await relayToArchive(req, url, imagesServer, res, RELAYED_IMAGE_HEADERS);
   } else if (offline) {
     answerOffline(url, res);
   } else {
@@ -264,6 +278,13 @@ server.listen(port, process.env.HOST ?? "localhost", () => {
   if (skinsServer) {
     console.log(
       `Les têtes et les corps des joueurs viennent de ${skinsServer}.`,
+    );
+  }
+  if (imagesServer) {
+    console.log(`Les tailles des images viennent de ${imagesServer}.`);
+  } else if (!offline) {
+    console.log(
+      "Les tailles des images viennent de la production, qui n'en a pas avant LitopiaArchive 0.12.0 : le site montre alors les vignettes (voir --images).",
     );
   }
 });

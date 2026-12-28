@@ -1,0 +1,4 @@
+// The image takes its place in the frame as if it were alone in it
+app-picture-content-delivery > picture {
+  display: contents;
+}
