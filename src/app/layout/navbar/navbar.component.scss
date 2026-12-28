@@ -42,12 +42,44 @@ header {
   }
 }
 
-// It fills as one goes down the page. On a page that does not scroll, it is full
+// How much of the bar is full: where the scroll is, and what the bar shows of it. Registered, so that they
+// can move. They are two: the transition of a number that is itself inherited goes to 100% first
+@property --experience {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 100%;
+}
+
+@property --shown-experience {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 100%;
+}
+
+// It fills as one goes down the page. On a page that does not scroll, it is full.
+// The scroll moves the number of the header, and the bar runs after it: another page, or one that grows
+// while it loads, changes this number at once, and the bar still goes there from where it was. Always block
+// by block: only whole ones show, also on the way.
 @media (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: scroll()) {
-    header::after {
+  @supports (animation-timeline: scroll()) and (width: round(1px, 1px)) {
+    header {
       animation: read steps(38) both;
       animation-timeline: scroll(root);
+
+      &::after {
+        --experience: inherit;
+        --shown-experience: var(--experience);
+
+        transform: translateX(
+          calc(round(var(--shown-experience), var(--block, 2.5%)) - 100%)
+        );
+        transition: --shown-experience var(--motion-slow) var(--motion-ease);
+      }
+
+      // It stops on the blocks of its slot, that are twice as wide there
+      @media screen and (max-width: 750px) {
+        animation-timing-function: steps(19);
+      }
     }
   }
 }
@@ -55,11 +87,11 @@ header {
 // Never empty: the line under the header stays in its colour
 @keyframes read {
   from {
-    clip-path: inset(0 95% 0 0);
+    --experience: 5%;
   }
 
   to {
-    clip-path: inset(0);
+    --experience: 100%;
   }
 }
 
