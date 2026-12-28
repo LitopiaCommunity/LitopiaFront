@@ -64,7 +64,8 @@ const BEHIND = 1.78;
 const SECOND_LEAP = 1.88;
 const SWAYED = 3.16;
 const LEFT_SEEN = 3.22;
-const RIGHT_SEEN = 3.3;
+const RIGHT_SEEN = 3.29;
+const UNDER_SEEN = 3.34;
 const AT_A_LOSS = 3.38;
 const LOOKS_UP = 3.46;
 const FOUND = 3.62;
@@ -295,6 +296,18 @@ const searching = (side: number): DrawnPose => ({
   leftArm: [-0.25, side > 0 ? 0.9 : 0.35],
   head: [0.12, side * 0.85, 0],
 });
+/** Under his own foot, then: his weight on the other leg, his nose down. */
+const LOOKING_UNDER: DrawnPose = {
+  ...GIDDY,
+  turn: (GIDDY.turn ?? 0) - 0.75,
+  bend: 0.4,
+  lean: -0.06,
+  rightArm: [0.5, -0.9],
+  leftArm: [0.1, 1.2],
+  rightLeg: [-1.35, -0.1],
+  leftLeg: [0, 0.06],
+  head: [0.3, -0.1, -0.15],
+};
 /** Nothing left to look at, but the visitor. */
 const SHRUGGING: DrawnPose = {
   ...GIDDY,
@@ -418,8 +431,9 @@ const TIMING: StoryTiming = {
     { name: 'tires', until: DIZZY, lasts: 0.55 },
     { name: 'on-his-head', until: ON_HEAD, lasts: 0.18 },
     { name: 'dizzy', until: SWAYED, lasts: 0.54 },
-    { name: 'not-there', until: LEFT_SEEN, lasts: 0.2, hold: 0.25 },
-    { name: 'nor-there', until: RIGHT_SEEN, lasts: 0.24, hold: 0.25 },
+    { name: 'not-there', until: LEFT_SEEN, lasts: 0.28, hold: 0.36 },
+    { name: 'nor-there', until: RIGHT_SEEN, lasts: 0.36, hold: 0.25 },
+    { name: 'under-his-foot', until: UNDER_SEEN, lasts: 0.3, hold: 0.45 },
     { name: 'silence', until: AT_A_LOSS, lasts: 0.2, hold: 0.35 },
     { name: 'looks-up', until: LOOKS_UP, lasts: 0.22, hold: 0.18 },
     { name: 'pats-it', until: FOUND, lasts: 0.55, hold: 0.3 },
@@ -561,6 +575,7 @@ export const STORY: CharacterStory = {
       { at: SWAYED, pose: GIDDY },
       { at: LEFT_SEEN, pose: searching(-1) },
       { at: RIGHT_SEEN, pose: searching(1) },
+      { at: UNDER_SEEN, pose: LOOKING_UNDER },
       { at: AT_A_LOSS, pose: SHRUGGING },
       { at: LOOKS_UP, pose: GLANCING_UP },
       // His paw finds what his eyes were looking for

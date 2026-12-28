@@ -34,6 +34,7 @@ describe('Le phare de Lechatonsouscoke', () => {
     'nothing',
     'not-there',
     'nor-there',
+    'under-his-foot',
     'silence',
     'pats-it',
     'proud-again',
@@ -90,6 +91,17 @@ describe('Le phare de Lechatonsouscoke', () => {
     );
     expect(clock.screenAt(ON_HEAD)).toBeLessThan(beatOf('not-there').start);
     expect(left * right).toBeLessThan(-0.5);
+  });
+
+  it('prend le temps de chercher, jusque sous son pied', () => {
+    expect(
+      beatOf('under-his-foot').end - beatOf('not-there').start,
+    ).toBeGreaterThan(1.8);
+    const { rightLeg, leftLeg, head } = poseOn(
+      beatOf('under-his-foot').holdsFrom,
+    );
+    expect(rightLeg[0]).toBeLessThan(leftLeg[0] - 0.7);
+    expect(head[0]).toBeGreaterThan(0.2);
   });
 
   it('laisse un silence avant de lever les yeux', () => {
