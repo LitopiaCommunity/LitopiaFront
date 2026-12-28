@@ -130,6 +130,31 @@ export const DOT: PropModel = [
   { at: [0, 0, 0], size: [2.6, 2.6, 1.6], colors: [WHITE], isLit: true },
 ];
 
+const QUESTION = ['###', '  #', ' ##', '   ', ' # '];
+const BRICK = 1.7;
+
+/** When he does not understand at all. */
+export const QUESTION_MARK: PropModel = QUESTION.flatMap((row, rank) =>
+  [...row].flatMap((sign, place): PropBox[] => {
+    const [x, y] = [(place - 1) * BRICK, (ROWS - 1 - rank) * BRICK];
+    return sign === '#'
+      ? [
+          {
+            at: [x, y - 0.5, -1],
+            size: [BRICK + 1, BRICK + 1, 1],
+            colors: [OUTLINE],
+          },
+          {
+            at: [x, y, 0],
+            size: [BRICK, BRICK, 1.6],
+            colors: [GOLD],
+            isLit: true,
+          },
+        ]
+      : [];
+  }),
+);
+
 const GLASS = [0x7d7a66, 0xffe14a] as const;
 const SHINE = [0xa8a58e, 0xfffbd6] as const;
 const METAL = 0x9aa0a8;
