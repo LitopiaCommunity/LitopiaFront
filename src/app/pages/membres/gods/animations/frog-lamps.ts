@@ -19,35 +19,42 @@ const PONDERED = 1.02;
 const TAP = 0.24;
 const TAPPED = PONDERED + TAP * 2;
 const GLANCED = 1.68;
-const DECIDED = 1.86;
-const NODDED = 2.06;
-/** He starts back a little, and only comes back in the air: there is room for two frogs. */
-const ASIDE = -4;
+/** Me? */
+const WONDERED = 1.88;
+const DECIDED = 2.06;
+const NODDED = 2.41;
+/** He starts back a little, and only comes back once they have landed: there is room for two frogs. */
+const ASIDE = -5;
 /** Two frogs, side by side. */
-const SQUATTED = 2.26;
-const COILED = 2.4;
-const LEAPT = 2.7;
-const THUD = 2.96;
-const SETTLED = 3.08;
+const SQUATTED = 2.61;
+const BOUNCED = 2.86;
+const COILED = 3;
+const LEAPT = 3.3;
+const THUD = 3.56;
+const SETTLED = 3.68;
 /** The lamps have come out of the sky, one after the other. */
-const LOOKED_UP = 3.34;
-const READY = 3.52;
-const FIRST_THROW = 3.6;
-/** Once around, each lamp has been in both hands: from there, all three stay up. */
-const LAST_THROW = 5.22;
-const ALL_UP = 5.52;
-/** They do not come down: he asks the frog. It hops, and once it is back on the ground, they do. */
-const WAITED = 5.62;
-const ASKED = 5.78;
-const ANSWERED = 6.2;
+const LOOKED_UP = 3.94;
+const READY = 4.12;
+const FIRST_THROW = 4.2;
+/** Once around, each lamp has been in both hands: from there, all three go up, higher than ever. */
+const LAST_THROW = 5.82;
+const WOUND_UP = 5.94;
+const PEAKED = 6.24;
+/** They start to come down, and think better of it. */
+const ALL_UP = 6.39;
+/** He asks the frog. It hops, and once it is back on the ground, they fall. */
+const WAITED = 6.49;
+const SHRUGGED = 6.67;
+const ASKED = 6.77;
+const ANSWERED = 7.19;
 const FALL = 0.2;
 const FALL_STEP = 0.13;
 const FALLEN = ANSWERED + FALL + FALL_STEP * 2;
-const PRESENTED = 6.88;
-const BOWED = 7.14;
-const RISEN = 7.38;
-const GONE = 7.64;
-const SECONDS = 7.69;
+const PRESENTED = 7.87;
+const BOWED = 8.13;
+const RISEN = 8.37;
+const GONE = 8.63;
+const SECONDS = 8.68;
 
 const FACING_IT: DrawnPose = {
   x: ASIDE,
@@ -89,15 +96,43 @@ const TAPPING: DrawnPose = {
 };
 /** Back to the frog, from the corner of his eye. */
 const GLANCING: DrawnPose = { ...PONDERING, turn: -0.15, head: [0.15, 0.8, 0] };
-/** On the other side: that must be how. */
-const DECIDING: DrawnPose = { ...PONDERING, head: [-0.05, 0.3, -0.25] };
+/** To the visitor, his hands open: « Me? » */
+const WONDERING: DrawnPose = {
+  x: ASIDE,
+  rightArm: [-0.8, -0.75],
+  leftArm: [-0.8, 0.6],
+  bend: -0.06,
+  head: [0.05, 0, 0.3],
+};
+/** One finger up: that must be how. */
+const DECIDING: DrawnPose = {
+  x: ASIDE,
+  y: 0.8,
+  rightArm: [-2.75, -0.3],
+  leftArm: [-0.3, 0.25],
+  bend: -0.12,
+  head: [-0.15, 0.1, -0.22],
+};
+/** « Yes, yes. » */
 const NODDING: DrawnPose = {
-  ...PONDERING,
-  rightArm: [-1.2, 0.1],
-  leftArm: [-0.3, 0],
-  turn: 0,
-  bend: 0.12,
-  head: [0.4, 0, 0],
+  x: ASIDE,
+  rightArm: [-1.5, -0.1],
+  leftArm: [-0.3, 0.2],
+  bend: 0.1,
+  head: [0.42, 0.05, 0],
+};
+const NODDED_ONCE: DrawnPose = {
+  ...NODDING,
+  rightArm: [-0.8, 0],
+  bend: 0.02,
+  head: [-0.12, 0.05, 0],
+};
+const NODDED_TWICE: DrawnPose = {
+  ...NODDING,
+  rightArm: [-0.5, 0.1],
+  leftArm: [-0.5, -0.1],
+  bend: 0.22,
+  head: [0.25, 0.1, 0],
 };
 const CROUCHED: DrawnPose = {
   rightLeg: [-0.75, -0.85],
@@ -113,8 +148,17 @@ const LIKE_A_FROG: DrawnPose = {
   x: ASIDE,
   head: [-0.35, 0.75, 0.1],
 };
+/** He tries it on his thighs. */
+const BOUNCING: DrawnPose = {
+  ...LIKE_A_FROG,
+  y: 1,
+  rightArm: [-0.62, 0.15],
+  leftArm: [-0.62, -0.15],
+  bend: 0.4,
+};
 const COILING: DrawnPose = {
   ...CROUCHED,
+  x: ASIDE,
   rightLeg: [-0.95, -0.95],
   leftLeg: [-0.95, 0.95],
   rightArm: [0.2, -0.35],
@@ -122,12 +166,25 @@ const COILING: DrawnPose = {
   bend: 0.75,
 };
 const LEAPING: DrawnPose = {
+  x: ASIDE,
   y: 13,
   rightLeg: [0.35, -0.75],
   leftLeg: [0.35, 0.75],
   rightArm: [-1.2, -2.1],
   leftArm: [-1.2, 2.1],
   head: [-0.3, 0, 0],
+};
+/** A little step back to his place, his eyes already in the sky. */
+const STEPPING: DrawnPose = {
+  x: ASIDE / 2,
+  y: 1.4,
+  rightArm: [-0.4, -0.35],
+  leftArm: [-0.4, 0.35],
+  rightLeg: [0.1, -0.1],
+  leftLeg: [-0.35, 0.35],
+  turn: -0.3,
+  bend: 0.15,
+  head: [-0.6, 0.1, 0],
 };
 const AMAZED: DrawnPose = {
   rightArm: [-0.35, -0.8],
@@ -148,11 +205,48 @@ const WAITING: DrawnPose = {
   bend: -0.2,
   head: [-0.8, 0.1, 0],
 };
-const ASKING: DrawnPose = {
+/** All three at once: down with them first. */
+const WINDING_UP: DrawnPose = {
+  rightArm: [-0.7, -0.62],
+  leftArm: [-0.7, 0.62],
+  rightLeg: [-0.4, -0.35],
+  leftLeg: [-0.4, 0.35],
+  bend: 0.3,
+  head: [-0.55, 0, 0],
+};
+const THROWING: DrawnPose = {
   ...WAITING,
-  turn: 0,
-  bend: 0.05,
-  head: [0.2, 0.75, 0.15],
+  y: 3,
+  rightArm: [-2.75, -0.35],
+  leftArm: [-2.75, 0.35],
+  turn: -0.2,
+  bend: -0.12,
+};
+/** To the frog, his palms open: « Well? » */
+const ASKING: DrawnPose = {
+  rightArm: [-0.75, -0.55],
+  leftArm: [-0.75, 0.7],
+  rightLeg: [0, -0.15],
+  leftLeg: [0, 0.15],
+  turn: 0.25,
+  bend: 0.12,
+  head: [0.2, 0.6, 0.15],
+};
+const SHRUGGING: DrawnPose = {
+  ...ASKING,
+  y: 1.2,
+  rightArm: [-1.05, -1],
+  leftArm: [-1.05, 1.1],
+  bend: -0.02,
+  head: [0.1, 0.6, 0.3],
+};
+/** It hops right under his nose. */
+const STARTLED: DrawnPose = {
+  ...ASKING,
+  rightArm: [-1, -0.8],
+  leftArm: [-1, 0.95],
+  bend: -0.14,
+  head: [-0.05, 0.65, 0],
 };
 const OFFERING: DrawnPose = {
   rightArm: [-1.5, -0.75],
@@ -182,19 +276,23 @@ const TIMING: StoryTiming = {
     { name: 'it-hops', until: HOPPED, lasts: 0.55, hold: 0.25 },
     { name: 'ponders', until: PONDERED, lasts: 0.3, hold: 0.3 },
     { name: 'taps-his-chin', until: TAPPED, lasts: 0.7, hold: 0.25 },
-    { name: 'glances', until: GLANCED, hold: 0.4 },
-    { name: 'decides', until: DECIDED, hold: 0.4 },
-    { name: 'why-not', until: NODDED, lasts: 0.35 },
-    { name: 'like-a-frog', until: SQUATTED, lasts: 0.2, hold: 0.5 },
+    { name: 'glances', until: GLANCED, hold: 0.3 },
+    { name: 'wonders', until: WONDERED, hold: 0.3 },
+    { name: 'decides', until: DECIDED, hold: 0.15 },
+    { name: 'why-not', until: NODDED },
+    { name: 'like-a-frog', until: SQUATTED, lasts: 0.2 },
+    { name: 'tries-it', until: BOUNCED, hold: 0.25 },
     { name: 'coils', until: COILED, lasts: 0.16, hold: 0.1 },
     { name: 'leaps', until: THUD },
     { name: 'lands', until: SETTLED },
     { name: 'lamps', until: LOOKED_UP, lasts: 0.34, hold: 0.4 },
     { name: 'gets-ready', until: FIRST_THROW, lasts: 0.3 },
-    { name: 'juggles', until: LAST_THROW, lasts: 2.3 },
-    { name: 'throws-them-high', until: ALL_UP },
+    { name: 'juggles', until: LAST_THROW, lasts: 1.95 },
+    { name: 'winds-up', until: WOUND_UP },
+    { name: 'throws-them-high', until: PEAKED },
+    { name: 'they-hang', until: ALL_UP },
     { name: 'nothing-comes', until: WAITED, hold: 0.45 },
-    { name: 'asks-the-frog', until: ASKED, hold: 0.4 },
+    { name: 'asks-the-frog', until: ASKED, hold: 0.35 },
     { name: 'it-answers', until: ANSWERED },
     { name: 'they-fall', until: FALLEN },
     { name: 'here-you-are', until: PRESENTED, lasts: 0.28, hold: 0.55 },
@@ -290,7 +388,16 @@ function flown(seconds: number, rank: number) {
 const LAST_SLOTS = [2, 0, 1];
 
 function skyOf(slot: number) {
-  return { x: (slot - 1) * 9, y: PEAK + (slot === 1 ? 2 : 0), z: 1 };
+  return { x: (slot - 1) * 8, y: PEAK + (slot === 1 ? 2 : 0), z: 1 };
+}
+/** Higher than all that he has juggled, before they come to rest: the frame ends just above. */
+const HIGHEST = PEAK + 5;
+
+/** In his hands when he bends; the middle one, which he had just thrown, is still above his head. */
+function scoopOf(slot: number) {
+  return slot === 1
+    ? { x: 0, y: 38, z: 3 }
+    : { x: (slot - 1) * 11.8, y: 15, z: 6.5 };
 }
 
 /** In front of the visitor. */
@@ -308,6 +415,7 @@ function juggled(model: PropModel, rank: number): PropTrack {
   const lands = ANSWERED + FALL + slot * FALL_STEP;
   const sky = skyOf(rank);
   const lastSky = skyOf(slot);
+  const scoop = scoopOf(slot);
   const front = frontOf(slot);
   return {
     model,
@@ -318,14 +426,21 @@ function juggled(model: PropModel, rank: number): PropTrack {
       const flight = flown(clamp(seconds, FIRST_THROW, LAST_THROW), rank);
       const start = progress(seconds, LOOKED_UP, FIRST_THROW);
       // Thrown: fast at first, then slower and slower
-      const up = 1 - (1 - progress(seconds, LAST_THROW, ALL_UP, 'linear')) ** 2;
+      const up = 1 - (1 - progress(seconds, WOUND_UP, PEAKED, 'linear')) ** 2;
+      const scooped = progress(seconds, LAST_THROW, WOUND_UP);
+      const above =
+        (HIGHEST - lastSky.y) * (1 - progress(seconds, PEAKED, ALL_UP));
       const down = progress(seconds, lands - FALL, lands, 'drop');
       const forward = progress(seconds, lands - FALL, lands, 'linear');
       const bounce = arc(seconds, lands, lands + 0.16) * 2.5;
       const floating = 1 - start + up;
       const along = (axis: 'x' | 'y' | 'z', fallen: number) =>
         mix(
-          mix(mix(sky[axis], flight[axis], start), lastSky[axis], up),
+          mix(
+            mix(mix(sky[axis], flight[axis], start), scoop[axis], scooped),
+            lastSky[axis] + (axis === 'y' ? above : 0),
+            up,
+          ),
           front[axis],
           fallen,
         );
@@ -366,7 +481,7 @@ function frogAt(seconds: number, onScreen = seconds) {
   // They look at each other: when he crouches, and when he asks
   const towardsHim =
     progress(seconds, NODDED, SQUATTED) -
-    progress(seconds, SQUATTED, COILED) +
+    progress(seconds, BOUNCED, COILED) +
     progress(seconds, WAITED, ASKED) -
     progress(seconds, ANSWERED, FALLEN);
   const croak = Math.max(0, Math.sin(onScreen * 8)) * 0.05;
@@ -401,31 +516,36 @@ export const FROG_LAMPS: CharacterAnimation = {
     { at: PONDERED + TAP * 1.5, pose: TAPPING },
     { at: TAPPED, pose: IMAGINING },
     { at: GLANCED, pose: GLANCING },
-    { at: DECIDED, pose: DECIDING },
-    { at: NODDED, pose: NODDING },
+    { at: WONDERED, pose: WONDERING },
+    { at: DECIDED, pose: DECIDING, ease: 'snap' },
+    { at: DECIDED + 0.12, pose: NODDING },
+    { at: DECIDED + 0.22, pose: NODDED_ONCE },
+    { at: NODDED, pose: NODDED_TWICE },
     { at: SQUATTED, pose: LIKE_A_FROG, ease: 'snap' },
-    { at: COILED, pose: { ...COILING, x: ASIDE } },
+    { at: SQUATTED + 0.12, pose: BOUNCING },
+    { at: BOUNCED, pose: LIKE_A_FROG, ease: 'drop' },
+    { at: COILED, pose: COILING },
     { at: LEAPT, pose: LEAPING, ease: 'snap' },
     { at: THUD, pose: COILING, ease: 'drop' },
-    { at: SETTLED, pose: CROUCHED },
+    { at: SETTLED, pose: { ...CROUCHED, x: ASIDE } },
+    { at: SETTLED + 0.13, pose: STEPPING },
     { at: LOOKED_UP, pose: AMAZED, ease: 'snap' },
     { at: READY, pose: juggling(FIRST_THROW).pose },
     ...Array.from({ length: FRAMES }, (_, rank) =>
       juggling(FIRST_THROW + rank * FRAME),
     ),
+    { at: WOUND_UP, pose: WINDING_UP },
+    { at: WOUND_UP + 0.13, pose: THROWING, ease: 'linear' },
     {
-      at: LAST_THROW + 0.12,
-      pose: {
-        ...WAITING,
-        rightArm: [-2.2, -0.4],
-        leftArm: [-2.2, 0.4],
-        y: 1.5,
-      },
+      at: PEAKED,
+      pose: { ...WAITING, rightArm: [-2, -0.45], leftArm: [-2, 0.45] },
     },
     { at: ALL_UP, pose: WAITING },
     { at: WAITED, pose: { ...WAITING, bend: -0.26 } },
+    { at: SHRUGGED, pose: SHRUGGING },
     { at: ASKED, pose: ASKING },
-    { at: ANSWERED, pose: { ...ASKING, head: [0, 0.75, 0.05] } },
+    { at: ASKED + 0.15, pose: STARTLED },
+    { at: ANSWERED, pose: { ...ASKING, head: [0.25, 0.65, 0.05] } },
     { at: ANSWERED + FALL, pose: ASKING },
     { at: ANSWERED + FALL + 0.08, pose: { ...JOLTED, y: 1.5 } },
     {
@@ -445,7 +565,7 @@ export const FROG_LAMPS: CharacterAnimation = {
     juggled(VIOLET_LAMP, 2),
   ],
   bursts: [
-    { at: THUD, kind: 'dust', count: 8, from: [0, 1, 5], width: 14 },
+    { at: THUD, kind: 'dust', count: 8, from: [ASIDE, 1, 5], width: 14 },
     {
       at: FIRST_THROW,
       until: LAST_THROW,
