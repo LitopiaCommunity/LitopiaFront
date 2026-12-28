@@ -1,0 +1,24 @@
+<div class="stage" aria-hidden="true"></div>
+@if (show.canLive()) {
+  <button
+    type="button"
+    class="player"
+    (pointerenter)="onPointer($event)"
+    (pointerleave)="onPointer($event)"
+    (focus)="onFocus($event)"
+    (blur)="onBlur()"
+    (click)="perform()"
+  >
+    <span class="body"></span>
+    <span class="cdk-visually-hidden">Voir {{ name() }} s’animer.</span>
+    <app-gift-plaque
+      [caption]="caption()"
+      [isAsleep]="show.state() === 'still'"
+    />
+  </button>
+  @if (show.state() === "awake") {
+    <button type="button" class="freeze" (click)="show.sleep()">Figer</button>
+  }
+} @else {
+  <app-gift-plaque />
+}

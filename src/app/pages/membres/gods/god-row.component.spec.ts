@@ -3,10 +3,12 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AppTestingModule } from '../../../../testing/app-testing.module';
 import { VisitorGesture } from '../../../map/visitor-gesture';
 import { Motion } from '../../../motion/motion.service';
+import type { CharacterStory } from '../../../characters/animation/story';
+import type { OutfitFiles } from '../../../characters/stage/character-outfit';
 import { MemberCard } from '../member-cards';
 import { GodRowComponent } from './god-row.component';
-import { GodStageLoader } from './god-stage-loader';
-import type { StageSettings } from './stage/god-stage';
+import { CharacterStageLoader } from '../../../characters/character-stage-loader';
+import type { StageSettings } from '../../../characters/stage/character-stage';
 
 const god = (name: string, mcUuid: string | null): MemberCard => ({
   name,
@@ -28,10 +30,11 @@ let isComputer = true;
 class FakeStage {
   static readonly all: FakeStage[] = [];
   static lost: string[] = [];
-  readonly add = vi.fn((_rank: number, mcUuid: string) =>
-    FakeStage.lost.includes(mcUuid)
-      ? Promise.reject(new Error('No skin'))
-      : Promise.resolve(),
+  readonly add = vi.fn(
+    (_rank: number, _story: CharacterStory, { skin }: OutfitFiles) =>
+      FakeStage.lost.some((mcUuid) => skin.includes(mcUuid))
+        ? Promise.reject(new Error('No skin'))
+        : Promise.resolve(),
   );
   readonly resize = vi.fn();
   readonly start = vi.fn();
@@ -64,7 +67,7 @@ describe('GodRowComponent', () => {
     hasHappened.set(false);
     FakeStage.all.length = 0;
     FakeStage.lost = [];
-    load.mockReset().mockResolvedValue({ GodStage: FakeStage });
+    load.mockReset().mockResolvedValue({ CharacterStage: FakeStage });
     tellSystem.clear();
     vi.stubGlobal('matchMedia', () => ({
       matches: isComputer,
@@ -84,7 +87,7 @@ describe('GodRowComponent', () => {
       imports: [AppTestingModule, GodRowComponent],
       providers: [
         {
-          provide: GodStageLoader,
+          provide: CharacterStageLoader,
           useValue: { load, isSupported: () => isSupported },
         },
         {
@@ -157,9 +160,15 @@ describe('GodRowComponent', () => {
     await render();
     hasHappened.set(true);
     const stage = await awake();
-    expect(stage.add.mock.calls.map(([rank, uuid]) => [rank, uuid])).toEqual([
-      [0, 'aa-1'],
-      [1, 'b2'],
+    expect(
+      stage.add.mock.calls.map(([rank, story, { skin }]) => [
+        rank,
+        story.animation.caption,
+        skin.split('/').at(-2),
+      ]),
+    ).toEqual([
+      [0, 'Un dieu de Litopia vous salue', 'aa1'],
+      [1, 'Un dieu de Litopia vous salue', 'b2'],
     ]);
     expect(stage.settings.isSparing).toBe(false);
     expect(stage.playInTurn).not.toHaveBeenCalled();
@@ -314,7 +323,7 @@ describe('GodRowComponent', () => {
   });
 
   it('laisse son image à un dieu dont le skin manque', async () => {
-    FakeStage.lost = ['aa-1'];
+    FakeStage.lost = ['aa1'];
     await render();
     hasHappened.set(true);
     await awake();

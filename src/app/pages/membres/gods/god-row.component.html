@@ -7,10 +7,13 @@
         [class.playing]="tale()?.rank === $index"
         (pointerenter)="onPointer($event, $index)"
         (pointerleave)="onPointer($event, $index)"
-        (focusin)="onFocus($index)"
-        (focusout)="leave($index)"
+        (focusin)="show.choose($index)"
+        (focusout)="show.leave($index)"
       >
-        <app-member-statue [member]="member" [isAlive]="alive().has($index)" />
+        <app-member-statue
+          [member]="member"
+          [isAlive]="show.alive().has($index)"
+        />
       </li>
     }
   </ul>
@@ -29,13 +32,13 @@
   }
 </div>
 <div class="wake">
-  @if (canLive()) {
+  @if (show.canLive()) {
     <button
       type="button"
-      [attr.aria-disabled]="state() === 'waking' || null"
+      [attr.aria-disabled]="show.state() === 'waking' || null"
       (click)="toggle()"
     >
-      {{ labels[state()] }}
+      {{ labels[show.state()] }}
     </button>
   }
 </div>

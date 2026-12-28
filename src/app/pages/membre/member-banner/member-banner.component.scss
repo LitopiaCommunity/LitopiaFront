@@ -61,3 +61,70 @@ app-picture-content-delivery ::ng-deep img {
     height: 82%;
   }
 }
+
+// ---------- A player with a gift ----------
+// He is smaller than the others: he needs room to jump and to throw things. The picture and the 3D take
+// their place from the same three lengths (gift.component.scss)
+:host(.gifted) {
+  @include surfaces.on-picture;
+
+  --gift-height: 40vw;
+  --gift-feet: 1.6rem;
+  --gift-middle: 66%;
+
+  .skin {
+    right: calc(var(--gift-middle) - 0.25 * var(--gift-height));
+    bottom: var(--gift-feet);
+    left: auto;
+    width: calc(0.5 * var(--gift-height));
+    height: var(--gift-height);
+
+    &.alive {
+      visibility: hidden;
+    }
+  }
+
+  app-banner-image,
+  app-picture-content-delivery {
+    aspect-ratio: 4 / 3;
+  }
+}
+
+// Where the plaque is. It lets the clicks through, down to « Voir l’image »
+.gift {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.4rem;
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  padding: 0.6rem;
+  pointer-events: none;
+}
+
+@media screen and (min-width: 751px) {
+  :host(.gifted) {
+    // The layout gives the height of the banner
+    container-type: size;
+
+    --gift-height: 55cqh;
+    --gift-feet: 2.6rem;
+    --gift-middle: calc(
+      max(1rem, 50% - 584px) + 12rem + 0.25 * var(--gift-height)
+    );
+
+    app-banner-image,
+    app-picture-content-delivery {
+      aspect-ratio: auto;
+    }
+  }
+
+  // On the ground, under his feet
+  .gift {
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: flex-end;
+    padding: 0 max(1rem, var(--gift-middle) - 14.5rem) 0.35rem 1rem;
+  }
+}
