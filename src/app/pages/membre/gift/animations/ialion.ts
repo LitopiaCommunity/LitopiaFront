@@ -123,7 +123,7 @@ const FROZEN: DrawnPose = {
 const PEEKING: DrawnPose = { ...FROZEN, head: [-0.2, 1.05, 0] };
 const GRABBED: DrawnPose = {
   ...HIS,
-  x: -10,
+  x: -9,
   lean: 0.16,
   rightArm: [-0.4, -2.2],
   leftArm: [-0.4, 2.2],
@@ -238,7 +238,7 @@ const FRAMES: Keyframe[] = [
   { at: SEEN - 0.02, pose: PEEKING },
   { at: CAUGHT - 0.02, pose: PEEKING },
   { at: CAUGHT + 0.03, pose: GRABBED, ease: 'snap' },
-  { at: PULLED, pose: { ...GRABBED, lean: 0.24, x: -12.5 } },
+  { at: PULLED, pose: { ...GRABBED, lean: 0.2, x: -11 } },
   { at: 1.44, pose: FLYING, ease: 'drop' },
   ...KICKING,
   { at: GULP, pose: EATEN, ease: 'drop' },
