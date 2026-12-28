@@ -20,8 +20,10 @@ const IN_A_WORLD: readonly MediaTag[] = [
   MediaTag.End,
 ];
 
-/** So long, it is only a strip cut out of a screen: a line of the chat, a row of an inventory. */
+/** So long, it is only a strip cut out of a screen: a line of the chat, a row of an inventory… */
 const STRIP_FROM = 4;
+/** …unless it shows one of these: several views side by side. */
+const LANDSCAPES: readonly MediaTag[] = [MediaTag.Batiment, MediaTag.Paysage];
 
 /** Only some views of the archive give the ratio. */
 type Picture = Pick<Media, 'kind' | 'tags' | 'w' | 'h'> & {
@@ -32,7 +34,8 @@ type Picture = Pick<Media, 'kind' | 'tags' | 'w' | 'h'> & {
 export function isFromScreen({ kind, tags, w, h, ratio }: Picture): boolean {
   const has = (group: readonly MediaTag[]) =>
     tags.some((tag) => group.includes(tag));
-  const isStrip = (ratio ?? (w && h ? w / h : 0)) > STRIP_FROM;
+  const isStrip =
+    (ratio ?? (w && h ? w / h : 0)) > STRIP_FROM && !has(LANDSCAPES);
   return kind === 'image' && (isStrip || (has(ON_SCREEN) && !has(IN_A_WORLD)));
 }
 

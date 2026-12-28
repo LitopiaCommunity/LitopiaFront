@@ -32,6 +32,11 @@ describe('les images d’écran', () => {
     expect(isFromScreen({ ...chat, ratio: 1.78 })).toBe(false);
   });
 
+  it('ne sont pas des vues côte à côte d’un bâtiment ou d’un paysage', () => {
+    const views = { ...tagged('gameplay', 'nether', 'batiment'), ratio: 4.2 };
+    expect(isFromScreen(views)).toBe(false);
+  });
+
   it('viennent après les autres, sans changer leur ordre', () => {
     const media = [
       { ...tagged('discord'), id: 'a' },
