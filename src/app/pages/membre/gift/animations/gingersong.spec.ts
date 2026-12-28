@@ -12,6 +12,7 @@ describe('La Ronronnerie de GingerSong', () => {
     'squashed',
     'phew',
     'something-stirs',
+    'did-you-see',
     'peers',
     'catpucchino',
   ]);
@@ -60,6 +61,15 @@ describe('La Ronronnerie de GingerSong', () => {
     expect(poseAt(frames, until).lean).toBeGreaterThan(
       poseAt(frames, from).lean + 0.05,
     );
+  });
+
+  it('prend le visiteur à témoin pendant que la mousse se soulève', () => {
+    const { from, until } = beatOf('did-you-see');
+    // Towards the cup, then away from it
+    expect(poseAt(frames, from).head[1]).toBeLessThan(-0.5);
+    expect(poseAt(frames, until).head[1]).toBeGreaterThan(0);
+    const { placeAt } = track(FOAM);
+    expect(placeAt(until)!.y).toBeGreaterThan(placeAt(from)!.y + 0.5);
   });
 
   it('laisse un silence avant la chute du chat noir, sans le montrer', () => {

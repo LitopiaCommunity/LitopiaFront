@@ -118,6 +118,7 @@ const STEADY = 3.22;
 const RELIEVED = 3.36;
 const SERVED = 3.6;
 const NOTICED = 3.68;
+const PUZZLED = 3.72;
 const CREAM_WAKES = 3.78;
 const CREAM_OUT = CREAM_WAKES + 0.16;
 const PURRING = 4.12;
@@ -278,13 +279,22 @@ const LOOKING_IN: DrawnPose = {
   head: [0, -0.75, 0.08],
   bend: 0.14,
 };
+/** To the visitor: « Did you see that? » Behind her back, the foam rises. */
+const DID_YOU_SEE: DrawnPose = {
+  ...SERVING,
+  lean: -0.05,
+  leftArm: [-0.55, 1.05],
+  head: [-0.12, 0.2, -0.2],
+  bend: 0.08,
+};
 /** Closer. Too close. */
 const PEERING: DrawnPose = {
   ...LOOKING_IN,
-  lean: 0.07,
-  leftArm: [-0.2, 0.55],
-  head: [0.02, -0.6, -0.04],
-  bend: 0.17,
+  lean: 0.14,
+  leftArm: [-0.2, 0.75],
+  leftLeg: [0.1, 0.34],
+  head: [0.04, -0.7, -0.02],
+  bend: 0.2,
 };
 const HERE_IT_IS: DrawnPose = {
   ...SERVING,
@@ -332,7 +342,8 @@ const AFTER_THE_TURN: readonly Keyframe[] = [
   { at: RELIEVED + 0.07, pose: { ...PHEW, bend: 0.02 } },
   { at: SERVED, pose: SERVING, ease: 'snap' },
   { at: NOTICED, pose: LOOKING_IN },
-  { at: CREAM_WAKES - 0.03, pose: PEERING },
+  { at: PUZZLED, pose: DID_YOU_SEE },
+  { at: CREAM_WAKES - 0.01, pose: PEERING },
   { at: CREAM_WAKES + 0.02, pose: PEERING },
   { at: CREAM_OUT, pose: { ...HERE_IT_IS, y: 2.5 }, ease: 'snap' },
   { at: PURRING, pose: HERE_IT_IS, ease: 'drop' },
@@ -683,7 +694,8 @@ const TIMING: StoryTiming = {
     { name: 'phew', until: RELIEVED, lasts: 0.3, hold: 0.25 },
     { name: 'serves', until: SERVED, lasts: 0.28, hold: 0.12 },
     { name: 'something-stirs', until: NOTICED, lasts: 0.26, hold: 0.28 },
-    { name: 'peers', until: CREAM_WAKES, lasts: 0.3, hold: 0.35 },
+    { name: 'did-you-see', until: PUZZLED, lasts: 0.28, hold: 0.3 },
+    { name: 'peers', until: CREAM_WAKES, lasts: 0.44, hold: 0.4 },
     { name: 'pops-out', until: CREAM_OUT, lasts: 0.14 },
     { name: 'catpucchino', until: PURRING, lasts: 0.16, hold: 0.5 },
     { name: 'purrs', until: LEAVES },
