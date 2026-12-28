@@ -1,0 +1,194 @@
+<div class="bar">
+  @if (subject().type === "event") {
+    <button
+      type="button"
+      class="step back"
+      title="Événement précédent"
+      (click)="stepped.emit(-1)"
+    >
+      <span class="cdk-visually-hidden">Événement précédent</span>
+    </button>
+    <button
+      type="button"
+      class="step"
+      title="Événement suivant"
+      (click)="stepped.emit(1)"
+    >
+      <span class="cdk-visually-hidden">Événement suivant</span>
+    </button>
+  }
+  <a class="leave" [routerLink]="head().path">Ouvrir la fiche</a>
+  <button type="button" class="close" title="Fermer" (click)="closed.emit()">
+    <span class="cdk-visually-hidden">Fermer la fiche</span>
+  </button>
+</div>
+
+<div class="scroller" #scroller>
+  @if (head().thumb; as thumb) {
+    <app-archive-image
+      class="opening"
+      [path]="thumb"
+      [width]="16"
+      [height]="9"
+    />
+  }
+  <div class="text">
+    <header>
+      @if (player(); as player) {
+        <app-player-head
+          [name]="player.name"
+          [mcUuid]="player.mcUuid ?? null"
+        />
+      }
+      <div>
+        <app-badge [tone]="tone()">{{ head().kicker }}</app-badge>
+        <h2 tabindex="-1" #heading>{{ typeset(head().title) }}</h2>
+        <p class="when">{{ typeset(head().detail) }}</p>
+      </div>
+    </header>
+    @if (head().summary; as summary) {
+      <p class="summary">{{ typeset(summary) }}</p>
+    }
+
+    <div class="actions">
+      <button
+        type="button"
+        [attr.aria-pressed]="isAlone()"
+        (click)="aloneToggled.emit()"
+      >
+        {{ isAlone() ? "Tout remontrer" : "Ne garder que ça" }}
+      </button>
+      @if (thread().length > 0) {
+        <button type="button" (click)="followThread()">Suivre le fil →</button>
+      }
+    </div>
+
+    @switch (status()) {
+      @case ("loading") {
+        <p class="status" role="status">Chargement de son récit…</p>
+      }
+      @case ("failed") {
+        <p class="status" role="status">
+          Le reste de la fiche n’a pas répondu.
+          <button type="button" (click)="retry()">Réessayer</button>
+        </p>
+      }
+    }
+
+    @if (details(); as more) {
+      @if (more.story) {
+        <h3 class="story">Son récit</h3>
+        <app-rich-text
+          [text]="more.story"
+          [refs]="more.refs"
+          [foldAfter]="firstParagraphs"
+        />
+      }
+      @if (more.players.length + more.others.length > 0) {
+        <h3 class="players">Joueurs</h3>
+        <ul class="tiles">
+          @for (one of more.players; track one.player.id) {
+            <li>
+              <app-player-head
+                [name]="one.player.name"
+                [mcUuid]="one.player.mcUuid"
+              />
+              <span>
+                <a [href]="'/membre/' + one.player.slug">{{
+                  one.player.name
+                }}</a>
+                @if (one.group) {
+                  <small>{{ typeset(one.group.name) }}</small>
+                }
+              </span>
+            </li>
+          }
+        </ul>
+        @if (more.others.length > 0) {
+          <p class="others">Et aussi : {{ typeset(more.others.join(", ")) }}</p>
+        }
+      }
+      @if (more.groups.length > 0) {
+        <h3 class="groups">Groupes</h3>
+        <ul class="tiles">
+          @for (group of more.groups; track group.id) {
+            <li>
+              <span
+                ><a [href]="'/groupes/' + group.slug">{{
+                  typeset(group.name)
+                }}</a></span
+              >
+            </li>
+          }
+        </ul>
+      }
+      @if (more.places.length > 0) {
+        <h3 class="places">Lieux</h3>
+        <ul class="tiles">
+          @for (place of more.places; track place.fiche.id) {
+            <li [class.pictured]="place.fiche.thumb">
+              @if (place.fiche.thumb) {
+                <app-archive-image
+                  [path]="place.fiche.thumb"
+                  [width]="1"
+                  [height]="1"
+                />
+              }
+              <span>
+                <a [href]="place.path">{{ typeset(place.fiche.name) }}</a>
+                <small>{{ place.detail }}</small>
+              </span>
+            </li>
+          }
+        </ul>
+      }
+      @if (more.media.length > 1) {
+        <h3 class="pictures">Images</h3>
+        <app-gallery [media]="more.media" />
+      }
+    }
+
+    @if (presence().length > 0) {
+      <h3 class="seasons">Saison par saison</h3>
+      <ul class="presence">
+        @for (one of presence(); track one.id) {
+          <li
+            [style.--season-color]="one.color"
+            [style.--part.%]="one.part"
+            [title]="one.label"
+          >
+            <span class="cdk-visually-hidden">{{ one.label }}</span>
+          </li>
+        }
+      </ul>
+    }
+
+    <ng-template #rows let-rows>
+      <ul class="events">
+        @for (row of rows; track row.event.id) {
+          <li
+            [attr.data-level]="row.event.level"
+            [style.--season-color]="row.color"
+          >
+            <a [href]="row.path">{{ typeset(row.event.title) }}</a>
+            <small>{{ typeset(row.date) }}</small>
+          </li>
+        }
+      </ul>
+    </ng-template>
+    @if (thread().length > 0) {
+      <h3 class="thread">Sur le même sujet</h3>
+      <ng-container
+        [ngTemplateOutlet]="rows"
+        [ngTemplateOutletContext]="{ $implicit: thread() }"
+      />
+    }
+    @if (list().length > 0) {
+      <h3 class="thread">{{ listTitle() }}</h3>
+      <ng-container
+        [ngTemplateOutlet]="rows"
+        [ngTemplateOutletContext]="{ $implicit: list() }"
+      />
+    }
+  </div>
+</div>

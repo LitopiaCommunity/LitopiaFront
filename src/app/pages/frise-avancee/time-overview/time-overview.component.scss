@@ -1,0 +1,92 @@
+// The same one in both themes
+$gold: #f5b82e;
+
+:host {
+  // A block of a hill
+  --block: 4px;
+
+  display: block;
+  position: relative;
+  height: 56px;
+  background-color: var(--pixel-slot);
+  box-shadow: 0 -2px 0 var(--pixel-edge);
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+}
+
+// Steps of blocks, with grass that the sun lights on their top
+.hill {
+  position: absolute;
+  bottom: 0;
+  height: calc(var(--block) * (var(--blocks) + 1));
+  background:
+    linear-gradient(
+        color-mix(in srgb, var(--season-color) 60%, #fff),
+        color-mix(in srgb, var(--season-color) 60%, #fff)
+      )
+      0 0 / 100% 2px no-repeat,
+    linear-gradient(
+        var(--season-color) var(--block),
+        color-mix(in srgb, var(--season-color) 62%, #1f1712) 0
+      )
+      no-repeat;
+  pointer-events: none;
+  transition: height var(--motion-base) steps(6);
+}
+
+.window {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  box-sizing: border-box;
+  border: 3px solid $gold;
+  background-color: color-mix(in srgb, $gold 16%, transparent);
+  box-shadow:
+    0 0 0 2px var(--pixel-edge),
+    inset 0 0 0 2px var(--pixel-edge);
+  cursor: grab;
+  outline: none;
+
+  &:active {
+    cursor: grabbing;
+  }
+
+  // Its two handles
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    top: calc(50% - 11px);
+    width: 9px;
+    height: 22px;
+    background:
+      linear-gradient(#0008, #0008) center / 2px 10px no-repeat,
+      $gold;
+    box-shadow:
+      inset 2px 2px 0 rgb(255 255 255 / 45%),
+      0 0 0 2px var(--pixel-edge);
+    cursor: ew-resize;
+  }
+
+  // Its handles would be on top of each other
+  &.narrow::before,
+  &.narrow::after {
+    display: none;
+  }
+
+  &::before {
+    left: -6px;
+  }
+
+  &::after {
+    right: -6px;
+  }
+
+  &:focus-visible {
+    background-color: color-mix(in srgb, $gold 34%, transparent);
+    box-shadow:
+      0 0 0 2px var(--pixel-edge),
+      0 0 0 5px var(--litopia-text);
+  }
+}

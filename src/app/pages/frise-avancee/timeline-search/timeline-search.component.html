@@ -1,0 +1,49 @@
+<input
+  type="search"
+  role="combobox"
+  placeholder="Joueur, groupe, lieu…"
+  aria-label="Chercher un joueur, un groupe, un lieu ou un événement sur la frise"
+  aria-autocomplete="list"
+  aria-controls="timeline-found"
+  autocomplete="off"
+  spellcheck="false"
+  [attr.aria-expanded]="isShown()"
+  [attr.aria-activedescendant]="
+    isShown() && found().length > 0 ? 'timeline-found-' + current() : null
+  "
+  [value]="text()"
+  (input)="type(box.value)"
+  (focus)="isOpen.set(true)"
+  (keydown)="onKey($event)"
+  #box
+/>
+<div id="timeline-found" role="listbox" aria-label="Trouvés sur la frise">
+  @if (isShown()) {
+    @for (one of found(); track one.id) {
+      <button
+        type="button"
+        role="option"
+        tabindex="-1"
+        [id]="'timeline-found-' + $index"
+        [attr.aria-selected]="$index === current()"
+        (pointerenter)="current.set($index)"
+        (click)="choose($index)"
+      >
+        @if (one.subject.type === "player") {
+          <app-player-head
+            [name]="one.name"
+            [mcUuid]="one.subject.fiche.mcUuid ?? null"
+          />
+        } @else {
+          <app-type-icon [type]="one.subject.type" />
+        }
+        <span
+          ><strong>{{ typeset(one.name) }}</strong>
+          <small>{{ typeset(one.detail) }}</small></span
+        >
+      </button>
+    } @empty {
+      <p>Rien de ce nom sur la frise.</p>
+    }
+  }
+</div>

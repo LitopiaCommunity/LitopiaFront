@@ -1,0 +1,218 @@
+<!-- The seasons, behind their events: a click dives into one -->
+@for (shown of shownBands(); track shown.band.season.id) {
+  <div
+    class="band"
+    [class.pale]="season() !== null && season() !== shown.band.season.id"
+    [class.lit]="season() === shown.band.season.id"
+    [style.--season-color]="shown.band.color"
+    [style.width.px]="shown.width"
+    [style.transform]="'translateX(' + shown.x + 'px)'"
+  >
+    <a
+      tabindex="-1"
+      draggable="false"
+      [attr.data-band]="shown.band.season.id"
+      [href]="'/saisons/' + shown.band.season.slug"
+      [attr.aria-label]="shown.band.season.name"
+      (click)="pickBand($event, shown.band)"
+      >{{ shown.label }}</a
+    >
+  </div>
+}
+@for (shown of shownSilences(); track shown.silence.key) {
+  <button
+    type="button"
+    tabindex="-1"
+    class="silence"
+    [attr.aria-label]="shown.silence.title + ', ' + shown.silence.dates"
+    [style.width.px]="shown.width"
+    [style.transform]="'translateX(' + shown.x + 'px)'"
+    (click)="showSilence(shown.silence)"
+  >
+    @if (shown.width > 240) {
+      <span class="note">
+        <strong>{{ typeset(shown.silence.title) }}</strong>
+        <small
+          >{{ typeset(shown.silence.dates) }} ·
+          {{ shown.silence.length }}</small
+        >
+        {{ typeset(shown.silence.text) }}
+      </span>
+    } @else if (shown.width > 22) {
+      <span class="upright"
+        >{{ shown.silence.title }} · {{ shown.silence.length }}</span
+      >
+    }
+  </button>
+}
+
+<div class="axis" aria-hidden="true">
+  @for (tick of ticks(); track tick.day) {
+    <span
+      [class.year]="tick.isYear"
+      [style.transform]="'translateX(' + tick.x + 'px)'"
+      >{{ tick.label }}</span
+    >
+  }
+</div>
+@if (cursor(); as at) {
+  <div
+    class="cursor"
+    aria-hidden="true"
+    [style.transform]="'translateX(' + at.x + 'px)'"
+  >
+    <span>{{ cursorDate() }}</span>
+  </div>
+}
+
+@if (detail() !== "cards") {
+  <div class="milestones">
+    <div class="layer" [style.transform]="'translateX(' + pan() + 'px)'">
+      @for (one of shownMilestones(); track one.event.id) {
+        <a
+          class="milestone"
+          tabindex="-1"
+          draggable="false"
+          [class.pale]="one.isPale"
+          [class.chosen]="chosen() === one.event.id"
+          [attr.data-event]="one.event.id"
+          [attr.data-line]="one.line"
+          [style.--season-color]="one.color"
+          [style.--shift.px]="one.shift"
+          [style.transform]="'translateX(' + one.x + 'px)'"
+          [href]="one.path"
+        >
+          <span class="gem"></span>
+          <span [class.cdk-visually-hidden]="one.line === null" class="title">{{
+            typeset(one.event.title)
+          }}</span>
+        </a>
+      }
+    </div>
+  </div>
+}
+
+@if (lanes() !== null) {
+  <p class="lanes-title">{{ lanesTitle() }}</p>
+}
+
+<div class="body">
+  <!-- From far away, the events are drawn: a real element for each of them would slow the zoom down -->
+  <canvas
+    aria-hidden="true"
+    [hidden]="detail() === 'cards'"
+    [style.left.px]="frame().left"
+    #canvas
+  ></canvas>
+  <div
+    class="scroller"
+    [class.rows]="lanes() !== null"
+    (scroll)="onScroll(scroller)"
+    #scroller
+  >
+    <div class="all-rows" [style.height.px]="bodyHeight() || null">
+      @for (lane of shownLanes(); track lane.id) {
+        <div
+          class="lane"
+          [style.height.px]="lane.height"
+          [style.transform]="'translateY(' + lane.top + 'px)'"
+        >
+          <button
+            type="button"
+            tabindex="-1"
+            [title]="lane.label"
+            [disabled]="!areLanesFiches()"
+            (click)="lanePicked.emit(lane)"
+          >
+            <span>{{ typeset(lane.label) }}</span>
+            <small>{{ lane.events.length }}</small>
+          </button>
+        </div>
+      }
+      <div class="clip" [style.left.px]="frame().left">
+        <div
+          class="layer"
+          [style.transform]="'translateX(' + (pan() - frame().left) + 'px)'"
+        >
+          @for (item of cards(); track item.key) {
+            <a
+              class="event"
+              tabindex="-1"
+              draggable="false"
+              [class.large]="item.isLarge"
+              [class.pale]="item.isPale"
+              [class.chosen]="chosen() === item.event.id"
+              [attr.data-event]="item.event.id"
+              [attr.data-level]="item.event.level"
+              [style.--season-color]="item.color"
+              [style.width.px]="item.width"
+              [style.height.px]="item.height"
+              [style.transform]="'translate(' + item.x + 'px,' + item.y + 'px)'"
+              [href]="item.path"
+            >
+              <span class="plate">
+                @if (item.thumb; as thumb) {
+                  <img
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                    draggable="false"
+                    [src]="archiveFile(thumb)"
+                    (appImageError)="picture.remove()"
+                    #picture
+                  />
+                  @if (item.pictureCount > 1) {
+                    <span class="pictures">{{ item.pictureCount }}</span>
+                  }
+                } @else if (item.isLarge) {
+                  <span class="no-picture"><span class="gem"></span></span>
+                }
+                <span class="words">
+                  <span class="title">{{ typeset(item.event.title) }}</span>
+                  @if (item.isLarge && item.event.summary) {
+                    <span class="summary">{{
+                      typeset(item.event.summary)
+                    }}</span>
+                  }
+                  <span class="date">{{ typeset(item.date) }}</span>
+                </span>
+              </span>
+            </a>
+          }
+          @for (crowd of cardCrowds(); track crowd.key) {
+            <button
+              type="button"
+              class="crowd"
+              tabindex="-1"
+              [attr.aria-label]="crowd.count + ' autres événements'"
+              [style.transform]="
+                'translate(' + crowd.x + 'px,' + crowd.y + 'px)'
+              "
+              (click)="showCrowd(crowd)"
+            >
+              +{{ crowd.count }}
+            </button>
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+@if (tip(); as tip) {
+  <div
+    class="tip"
+    aria-hidden="true"
+    [style.--season-color]="tip.color"
+    [style.transform]="'translate(' + tip.x + 'px,' + tip.y + 'px)'"
+  >
+    @if (tip.thumb) {
+      <img alt="" [src]="archiveFile(tip.thumb)" />
+    }
+    <strong>{{ typeset(tip.title) }}</strong>
+    <small>{{ typeset(tip.detail) }}</small>
+    @if (tip.text) {
+      <span>{{ typeset(tip.text) }}</span>
+    }
+  </div>
+}
