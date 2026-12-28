@@ -11,6 +11,9 @@ const DEPTH = 2.4;
 /** The word is off-white, then lights up in gold: the front gives light, the sides stay darker. */
 const FRONT = [0xfaf6ea, 0xffd23f] as const;
 const SIDES = [0x566074, 0xb8661b] as const;
+/** Around each letter, so that it reads in front of a pale sky as well. */
+const OUTLINE = 0x1f2430;
+const OUTLINE_WIDTH = 0.6;
 
 /** Drawn for this story, from top to bottom. */
 const DRAWINGS = {
@@ -65,7 +68,13 @@ export const RUBBED_CUBE: Letter = { x: across(3.5), model: cubeAt(0, 0) };
 
 function cubeAt(x: number, y: number): PropBox[] {
   const front = CUBE - 0.25;
+  const outlined = CUBE + 2 * OUTLINE_WIDTH;
   return [
+    {
+      at: [x, y - OUTLINE_WIDTH, -DEPTH / 2],
+      size: [outlined, outlined, 1],
+      colors: [OUTLINE],
+    },
     { at: [x, y, 0], size: [CUBE, CUBE, DEPTH], colors: SIDES },
     {
       at: [x, y + 0.125, DEPTH / 2],
