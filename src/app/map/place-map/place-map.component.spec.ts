@@ -223,6 +223,10 @@ describe('PlaceMapComponent', () => {
     await stateIs('loading');
     await vi.waitFor(() => expect(embed.mapId).toBe('litopia-s2-overworld'));
     expect(fake.embeds).toHaveLength(1);
+    // What the first world has shown last, until the other one is there
+    expect(map().querySelector('.still')).not.toBeNull();
+    await firstTiles(embed);
+    expect(map().querySelector('.still')).toBeNull();
   });
 
   it('revient à l’image quand rien n’arrive', async () => {

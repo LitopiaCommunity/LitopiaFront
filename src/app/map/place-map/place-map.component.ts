@@ -55,8 +55,11 @@ const SNAPSHOT_TIME = 300;
  * JavaScript or WebGL, when the maps are turned off, and for a place without a map. It takes the width of
  * its parent, in 16/10: the page can give it another `aspect-ratio` or a height.
  *
- * Its own picture can go between its tags, marked `mapPoster`, in the place of `poster`. Not inside an `@if`:
- * even false, it counts as a picture, and `poster` does not come.
+ * Between its tags:
+ * - `mapPoster`: its own picture, in the place of `poster`. Not inside an `@if`: even false, it counts as a
+ *   picture, and `poster` does not come;
+ * - `mapTool`: before its buttons, as soon as the map can open;
+ * - `mapNote`: under the map once it is there, to say which world it shows.
  */
 @Component({
   selector: 'app-place-map',
@@ -69,6 +72,8 @@ const SNAPSHOT_TIME = 300;
     '[attr.aria-label]': 'typeset(name())',
     '[class]': 'state()',
     '[class.exploring]': 'isExploring()',
+    '[class.can-open]': 'canOpen()',
+    '[class.banner]': 'banner()',
     // On the document: a click on the map leaves the focus nowhere
     '(document:keydown.escape)': 'isExploring.set(false)',
   },
@@ -82,6 +87,11 @@ export class PlaceMapComponent implements FreezableMap {
   readonly poster = input<string | null>(null);
   /** For the picture that opens a page. */
   readonly eager = input(false, { transform: booleanAttribute });
+  /**
+   * In the `ficheBanner` of a page: the layout gives its height, writes the title on it, and it keeps its
+   * buttons beside that title.
+   */
+  readonly banner = input(false, { transform: booleanAttribute });
   readonly start = input<PlaceMapStart>('click');
   /** Tells how far to stand from a place that nobody has framed. */
   readonly type = input<PlaceType>('autre');
@@ -102,11 +112,15 @@ export class PlaceMapComponent implements FreezableMap {
     read: ViewContainerRef,
   });
 
+  private readonly toggleButton =
+    viewChild<ElementRef<HTMLButtonElement>>('toggleButton');
+
   private readonly currentState = signal<PlaceMapState>('picture');
   readonly state = this.currentState.asReadonly();
   readonly view = computed(() => this.views().at(0) ?? null);
-  /** Known once the picture is near the window. */
-  private readonly isSupported = signal(false);
+  private readonly canDraw = signal(false);
+  /** Whether this browser can draw a map. Known once the picture is near the window. */
+  readonly isSupported = this.canDraw.asReadonly();
   /** There is a map to open, and this browser can draw it. */
   readonly canOpen = computed(() => this.isSupported() && !!this.view());
   readonly isOpen = computed(() =>
@@ -163,6 +177,11 @@ export class PlaceMapComponent implements FreezableMap {
     await this.show(view, run);
   }
 
+  /** For a page whose own button has just opened the map, and is gone. */
+  focus() {
+    this.toggleButton()?.nativeElement.focus({ preventScroll: true });
+  }
+
   /** Back to the picture. The engine lets its memory go. */
   close() {
     this.remove();
@@ -177,14 +196,20 @@ export class PlaceMapComponent implements FreezableMap {
   async freeze(): Promise<void> {
     const run = ++this.run;
     this.isFreezing = true;
+    const picture = await this.lastPicture();
+    if (run === this.run) {
+      this.remove();
+      this.stillPicture.set(picture);
+      this.currentState.set('picture');
+    }
+  }
+
+  /** Null when the map has not shown anything yet, or cannot tell in time. */
+  private async lastPicture(): Promise<string | null> {
     const picture = await this.stage?.instance
       .snapshot(SNAPSHOT_TIME)
       .catch(() => null);
-    if (run === this.run) {
-      this.remove();
-      this.stillPicture.set(picture ?? null);
-      this.currentState.set('picture');
-    }
+    return picture ?? null;
   }
 
   protected toggle() {
@@ -217,6 +242,14 @@ export class PlaceMapComponent implements FreezableMap {
       if (!scene) {
         this.fail();
         return;
+      }
+      if (this.scene() && this.scene()?.mapId !== scene.mapId) {
+        // The last thing seen of this world stays until the other one is there
+        const picture = await this.lastPicture();
+        if (run !== this.run) {
+          return;
+        }
+        this.stillPicture.set(picture);
       }
       if (this.scene()?.mapId !== scene.mapId) {
         this.currentState.set('loading');
@@ -305,7 +338,7 @@ export class PlaceMapComponent implements FreezableMap {
     this.isTouch.set(window.matchMedia('(pointer: coarse)').matches);
     this.destroyRef.onDestroy(
       this.onScreen.once(this.element, () =>
-        this.isSupported.set(this.engine.isSupported()),
+        this.canDraw.set(this.engine.isSupported()),
       ),
     );
     if (this.start() === 'auto' && canLoadMuch() && this.motion.isAllowed()) {
