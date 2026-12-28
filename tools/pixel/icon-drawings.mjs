@@ -443,4 +443,48 @@ GGGGGGGGGGGGGg
 GGGGggggggGGGg
 GGGg......GGGg
 .gg........gg.`,
+  // The settings of the maps
+  settings: `
+.....GGGG.....
+.GG..GGGG..gg.
+.GGGGGGGGGGgg.
+..GGGGGGGGGg..
+..GGGddddGGg..
+GGGGd....dGggg
+GGGGd....dGggg
+GGGGd....dGggg
+GGGGd....dgggg
+..GGGddddggg..
+..GGGGGGgggg..
+.GGGGGggggggg.
+.GG..gggg..gg.
+.....gggg.....`,
+  leaf: `
+..........VVV.
+.......VVVVVV.
+.....VVLVVVVV.
+...VVLLVVVLVv.
+..VVLVVVVLVVv.
+..VLVVVVLVVVv.
+.VVVVVVLVVVv..
+.VVVLVLVVVVv..
+.VVVVLVVVVv...
+.vVVLVVVVv....
+..vLvVVvv.....
+..Lvvvv.......
+.t............
+tt............`,
+  gem: `
+...CCCCCCCC...
+..CBBCCCCCCc..
+.CBBCCCCCCCcc.
+CBBCCCCCCCCccc
+CCCCCCCCCCcccc
+cccccccccccccc
+.CCCCCCCCcccc.
+..CCCCCCCccc..
+...CCCCCccc...
+....CCCCcc....
+.....CCcc.....
+......Cc......`,
 };
