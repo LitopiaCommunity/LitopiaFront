@@ -6,7 +6,10 @@ import { RouterTestingHarness } from '@angular/router/testing';
 import { BLUEMAP_EMBED_FACTORY } from '@litopiacommunity/bluemap-angular';
 import { AppTestingModule } from '../../../testing/app-testing.module';
 import { ATLASES, LISTS } from '../../../testing/archive/views';
-import { fakeEmbedFactory } from '../../../testing/fake-map-embed';
+import {
+  FakeMapEmbed,
+  fakeEmbedFactory,
+} from '../../../testing/fake-map-embed';
 import { AtlasPage } from '../../apis/archive-api';
 import { ARCHIVE_ROUTES } from '../../archive/archive.routes';
 import { ArchiveMap, MapCatalogue } from '../../map/map-catalogue';
@@ -90,6 +93,10 @@ describe('l’Atlas', () => {
     );
   const pressed = () => roofButtons('[aria-pressed="true"]');
 
+  /** What the engine was asked for, in the words of the address. */
+  const roofIn = ({ hiresSources = [] }: FakeMapEmbed) =>
+    ['masque', 'plein', 'bati'][hiresSources.length];
+
   async function openMap() {
     button('Ouvrir la carte 3D').click();
     return vi.waitFor(() => {
@@ -156,55 +163,49 @@ describe('l’Atlas', () => {
     expect(page.querySelector('app-place-sheet')).toBeNull();
   });
 
-  it('montre le toit du Nether pour un lieu qui s’y trouve, ou à la demande', async () => {
-    await render('/carte/s4?dimension=nether');
+  it('montre le toit du Nether pour un lieu qui s’y trouve, et l’oublie à la surface', async () => {
+    await render('/carte/s4?lieu=s4-hub-du-nether');
     const embed = await openMap();
     expect(embed.mapId).toBe('litopia_s4_nether');
-    line('Hub du Nether').click();
-    await vi.waitFor(() => {
-      harness.detectChanges();
-      expect(embed.mapId).toBe('litopia_s4_nether_complet');
-    });
-    expect(address()).toBe('/carte/s4?lieu=s4-hub-du-nether');
+    expect(roofIn(embed)).toBe('bati');
 
     button('Overworld').click();
     await vi.waitFor(() => {
       harness.detectChanges();
       expect(embed.mapId).toBe('litopia_s4_overworld');
     });
+    expect(roofIn(embed)).toBe('masque');
+    expect(roofButtons()).toEqual([]);
     expect(address()).toBe('/carte/s4');
   });
 
-  it('respecte le toit que l’adresse demande', async () => {
-    await render('/carte/s4?dimension=nether&toit=plein');
-    expect((await openMap()).mapId).toBe('litopia_s4_nether_complet');
-  });
-
-  it('se passe des constructions du toit que l’adresse demande, sans leur carte', async () => {
+  it('se passe des constructions du toit que l’adresse demande, sans la carte entière', async () => {
+    vi.mocked(TestBed.inject(MapCatalogue).load).mockResolvedValue(
+      MAPS.map((map) => ({
+        ...map,
+        roof: map.roof && { ...map.roof, full: null },
+      })),
+    );
     await render('/carte/s4?dimension=nether&toit=bati');
-    expect((await openMap()).mapId).toBe('litopia_s4_nether');
-    expect(roofButtons()).toEqual(['Toit entier', 'Sans le toit']);
-    expect(pressed()).toEqual(['Sans le toit']);
+    expect(roofIn(await openMap())).toBe('masque');
+    expect(roofButtons()).toEqual([]);
   });
 
-  describe('avec les constructions du toit', () => {
-    beforeEach(() => {
-      vi.mocked(TestBed.inject(MapCatalogue).load).mockResolvedValue(
-        MAPS.map((map) => ({
-          ...map,
-          roof: map.roof && {
-            ...map.roof,
-            built: 'litopia_s4_nether_bati',
-            isBuiltReady: true,
-          },
-        })),
-      );
-    });
+  describe('dans le Nether', () => {
+    it.each(['bati', 'plein', 'masque'])(
+      'respecte le toit que l’adresse demande (%s)',
+      async (roof) => {
+        await render(`/carte/s4?dimension=nether&toit=${roof}`);
+        const embed = await openMap();
+        expect(embed.mapId).toBe('litopia_s4_nether');
+        expect(roofIn(embed)).toBe(roof);
+      },
+    );
 
-    it('les montre d’abord, et laisse trois choix', async () => {
+    it('montre d’abord les constructions du toit, et change de toit sans changer de carte', async () => {
       await render('/carte/s4?dimension=nether');
       const embed = await openMap();
-      expect(embed.mapId).toBe('litopia_s4_nether_bati');
+      expect(roofIn(embed)).toBe('bati');
       expect(roofButtons()).toEqual([
         'Constructions du toit',
         'Toit entier',
@@ -212,21 +213,21 @@ describe('l’Atlas', () => {
       ]);
       expect(pressed()).toEqual(['Constructions du toit']);
 
-      for (const [label, roof, mapId] of [
-        ['Sans le toit', 'masque', 'litopia_s4_nether'],
-        ['Toit entier', 'plein', 'litopia_s4_nether_complet'],
-        ['Constructions du toit', 'bati', 'litopia_s4_nether_bati'],
+      for (const [label, roof] of [
+        ['Sans le toit', 'masque'],
+        ['Toit entier', 'plein'],
+        ['Constructions du toit', 'bati'],
       ]) {
         button(label, '.roof').click();
         await vi.waitFor(() => {
           harness.detectChanges();
-          expect(embed.mapId).toBe(mapId);
+          expect(roofIn(embed)).toBe(roof);
         });
-        embed.emit('idle', { loaded: 12, failed: 0, pending: 0 });
-        harness.detectChanges();
         expect(address()).toBe(`/carte/s4?dimension=nether&toit=${roof}`);
         expect(pressed()).toEqual([label]);
       }
+      expect(embed.setMap).not.toHaveBeenCalled();
+      expect(fake.embeds).toHaveLength(1);
     });
 
     it('garde la caméra du visiteur quand il change le toit autour d’un lieu', async () => {
@@ -243,35 +244,15 @@ describe('l’Atlas', () => {
       button('Sans le toit').click();
       await vi.waitFor(() => {
         harness.detectChanges();
-        expect(embed.mapId).toBe('litopia_s4_nether');
+        expect(roofIn(embed)).toBe('masque');
       });
       expect(embed.getLiveCamera()).toEqual(camera);
-      expect(embed.setMap.mock.lastCall).toContainEqual(
-        expect.objectContaining({ camera }),
-      );
-    });
-
-    it('garde l’image de la carte jusqu’à ce que l’autre toit soit là', async () => {
-      await render('/carte/s4?dimension=nether');
-      const embed = await openMap();
-      const still = () => page.querySelector('.atlas-still');
-      expect(still()).toBeNull();
-
-      button('Toit entier').click();
-      await vi.waitFor(() => {
-        harness.detectChanges();
-        expect(embed.mapId).toBe('litopia_s4_nether_complet');
-      });
-      expect(still()).not.toBeNull();
-      embed.emit('idle', { loaded: 12, failed: 0, pending: 0 });
-      harness.detectChanges();
-      expect(still()).toBeNull();
     });
 
     it('ouvre un lieu dans la roche quand l’adresse demande le toit entier', async () => {
       await render('/carte/s4?lieu=s4-porte-sud&toit=plein');
       const embed = await openMap();
-      expect(embed.mapId).toBe('litopia_s4_nether_complet');
+      expect(roofIn(embed)).toBe('plein');
       expect(embed.getLiveCamera().distance).toBeLessThan(10);
     });
 
@@ -286,24 +267,22 @@ describe('l’Atlas', () => {
         places,
       });
       const embed = await openMap();
-      expect(embed.mapId).toBe('litopia_s4_nether_complet');
+      expect(roofIn(embed)).toBe('plein');
       expect(pressed()).toEqual(['Toit entier']);
 
       button('Sans le toit').click();
       await vi.waitFor(() => {
         harness.detectChanges();
-        expect(embed.mapId).toBe('litopia_s4_nether');
+        expect(roofIn(embed)).toBe('masque');
       });
       expect(pressed()).toEqual(['Sans le toit']);
 
-      // Without it, the map would still be waiting for its tiles
-      embed.emit('idle', { loaded: 12, failed: 0, pending: 0 });
       line('Hub du Nether').click();
       await settle();
       expect(address()).toBe('/carte/s4?lieu=s4-hub-du-nether&toit=masque');
     });
 
-    it('invite à s’approcher quand la carte est trop loin pour les montrer', async () => {
+    it('invite à s’approcher quand la carte est trop loin pour montrer le toit', async () => {
       await render('/carte/s4?dimension=nether');
       const embed = await openMap();
       const hint = () => page.querySelector('.hint')!.textContent!.trim();
@@ -318,6 +297,11 @@ describe('l’Atlas', () => {
       expect(hint()).toBe('');
 
       await standAt(1_200);
+      button('Toit entier').click();
+      await vi.waitFor(() => {
+        harness.detectChanges();
+        expect(hint()).toBe('Approchez-vous pour voir le toit');
+      });
       button('Sans le toit').click();
       await vi.waitFor(() => {
         harness.detectChanges();

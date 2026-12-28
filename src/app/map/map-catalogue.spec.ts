@@ -6,9 +6,8 @@ import {
   ArchiveMap,
   findMap,
   MapCatalogue,
-  mapIdAt,
   roofChoices,
-  roofShownBy,
+  roofShownOn,
 } from './map-catalogue';
 
 const NETHER: ArchiveMap = {
@@ -17,16 +16,10 @@ const NETHER: ArchiveMap = {
   season: 'litopia-s4',
   dimension: 'nether',
   roof: {
-    built: 'litopia_s4_nether_bati',
     full: 'litopia_s4_nether_complet',
     minY: 90,
     maxY: 127,
   },
-};
-/** Once its tiles are published. */
-const WITH_BUILT: ArchiveMap = {
-  ...NETHER,
-  roof: { ...NETHER.roof!, isBuiltReady: true },
 };
 const CUT_ONLY: ArchiveMap = {
   ...NETHER,
@@ -46,63 +39,30 @@ describe('la carte d’un lieu', () => {
     expect(findMap(maps, 'litopia-s4', 'end')).toBeUndefined();
     expect(findMap(maps, 'litopia-s2', 'nether')).toBeUndefined();
   });
-
-  it.each([
-    [109, undefined, 'litopia_s4_nether_complet'],
-    [90, undefined, 'litopia_s4_nether_complet'],
-    [89, undefined, 'litopia_s4_nether'],
-    // On top of the roof
-    [205, undefined, 'litopia_s4_nether'],
-    [null, undefined, 'litopia_s4_nether'],
-    [40, 'plein', 'litopia_s4_nether_complet'],
-    [109, 'masque', 'litopia_s4_nether'],
-    [109, 'bati', 'litopia_s4_nether_complet'],
-    [40, 'bati', 'litopia_s4_nether'],
-  ] as const)(
-    'dans un Nether sans la carte des constructions, à la hauteur %s (%s)',
-    (y, wanted, id) => {
-      expect(mapIdAt(NETHER, y, wanted)).toBe(id);
-    },
-  );
-
-  it.each([
-    [109, undefined, 'litopia_s4_nether_bati'],
-    [40, undefined, 'litopia_s4_nether_bati'],
-    [null, 'bati', 'litopia_s4_nether_bati'],
-    [109, 'plein', 'litopia_s4_nether_complet'],
-    [109, 'masque', 'litopia_s4_nether'],
-  ] as const)(
-    'montre d’abord les constructions du toit, à la hauteur %s (%s)',
-    (y, wanted, id) => {
-      expect(mapIdAt(WITH_BUILT, y, wanted)).toBe(id);
-    },
-  );
-
-  it('reste la carte ordinaire quand aucune autre n’est publiée', () => {
-    expect(mapIdAt(CUT_ONLY, 109)).toBe(NETHER.id);
-    expect(mapIdAt(CUT_ONLY, 109, 'plein')).toBe(NETHER.id);
-  });
-
-  it('ne change pas à la surface', () => {
-    expect(mapIdAt(SURFACE, 100, 'plein')).toBe(SURFACE.id);
-  });
 });
 
-describe('les choix du toit', () => {
-  it('sont ceux dont la carte a ses propres tuiles', () => {
-    expect(roofChoices(WITH_BUILT)).toEqual(['bati', 'plein', 'masque']);
-    expect(roofChoices(NETHER)).toEqual(['plein', 'masque']);
+describe('le toit du Nether', () => {
+  it('a trois choix dès que sa carte entière est publiée', () => {
+    expect(roofChoices(NETHER)).toEqual(['bati', 'plein', 'masque']);
     expect(roofChoices(CUT_ONLY)).toEqual(['masque']);
     expect(roofChoices(SURFACE)).toEqual([]);
   });
 
-  it('se lisent dans la carte montrée', () => {
-    for (const roof of roofChoices(WITH_BUILT)) {
-      expect(roofShownBy(WITH_BUILT, mapIdAt(WITH_BUILT, 109, roof))).toBe(
-        roof,
-      );
+  it('montre d’abord ses constructions, puis ce que l’on demande', () => {
+    expect(roofShownOn(NETHER)).toBe('bati');
+    expect(roofShownOn(NETHER, null)).toBe('bati');
+    for (const roof of roofChoices(NETHER)) {
+      expect(roofShownOn(NETHER, roof)).toBe(roof);
     }
-    expect(roofShownBy(SURFACE, SURFACE.id)).toBeNull();
+  });
+
+  it('reste caché quand sa carte entière n’est pas publiée', () => {
+    expect(roofShownOn(CUT_ONLY)).toBe('masque');
+    expect(roofShownOn(CUT_ONLY, 'plein')).toBe('masque');
+  });
+
+  it('n’existe pas à la surface', () => {
+    expect(roofShownOn(SURFACE, 'plein')).toBeNull();
   });
 });
 

@@ -1,9 +1,7 @@
-@if (still(); as picture) {
-  <img class="atlas-still" [src]="picture" alt="" />
-}
 <bluemap-map
   [mapDataRoot]="view().folder"
   [mapId]="opening().mapId"
+  [hiresSources]="view().hiresSources"
   [camera]="opening().camera"
   [flyDurationMs]="0"
   [terrainFollowing]="view().followsGround"

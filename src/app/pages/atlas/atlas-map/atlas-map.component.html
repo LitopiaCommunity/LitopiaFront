@@ -62,8 +62,8 @@
       </div>
     }
     <p class="hint" role="status">
-      @if (hidesBuiltRoof()) {
-        <span>Approchez-vous pour voir les constructions du toit</span>
+      @if (roofTooFar(); as hint) {
+        <span>{{ hint }}</span>
       }
     </p>
   </div>
