@@ -652,7 +652,7 @@ describe('l’Atlas', () => {
       folder('Replier la liste').click();
       folder('Replier les mondes').click();
       await settle();
-      expect(hidden()).toEqual(['0px', '0px', '0px']);
+      expect(hidden()).toEqual(['0px', '0px', '68px']);
       expect(sheet().classList).toContain('compact');
       expect(page.querySelector<HTMLElement>('#world-band')!.hidden).toBe(true);
 

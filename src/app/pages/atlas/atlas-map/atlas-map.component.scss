@@ -200,6 +200,16 @@
   left: calc(0.75rem + var(--taken-left, 0px));
   pointer-events: none;
 
+  // What the roof of the Nether says is there first
+  &.lower {
+    top: 7.25rem;
+  }
+
+  // The card of a group opens up to the buttons
+  :host:has(app-pin-group-card) & {
+    visibility: hidden;
+  }
+
   :host(.compact) & {
     justify-items: start;
     top: 0.75rem;

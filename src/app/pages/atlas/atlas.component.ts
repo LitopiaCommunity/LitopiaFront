@@ -84,6 +84,8 @@ const WIDE = '(min-width: 1800px)';
 const PANEL_ROOM = { usual: 376, wide: 440 };
 const SHEET_ROOM = { usual: 344, wide: 408 };
 const BAR_ROOM = 104;
+/** Put away, its button is still there. */
+const FOLDED_BAR_ROOM = 68;
 /** On a phone, the sheet is over the bottom of the map. */
 const LOW_SHEET_ROOM = 240;
 /** A phone held sideways: what the enlarged map holds goes side by side. */
@@ -395,7 +397,10 @@ export class AtlasComponent {
       : {
           left: this.isPanelOpen() ? this.taken().left : 0,
           right: this.isSheetFolded() ? 0 : this.taken().right,
-          bottom: this.isEnlarged() && this.isWorldBarFolded() ? 0 : BAR_ROOM,
+          bottom:
+            this.isEnlarged() && this.isWorldBarFolded()
+              ? FOLDED_BAR_ROOM
+              : BAR_ROOM,
         };
   });
   protected readonly foldLabel = computed(() => {

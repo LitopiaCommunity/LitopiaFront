@@ -76,6 +76,7 @@
 
 <app-gesture-hint
   class="gestures"
+  [class.lower]="!isCompact() && roofTooFar()"
   [isExploring]="isEnlarged() && state() === 'live'"
   [frame]="element"
   [hasEscape]="false"
