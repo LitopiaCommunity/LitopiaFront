@@ -1,28 +1,33 @@
 @if (tab(); as tab) {
-  <div class="bar" [class.with-ribbon]="hasRibbon()">
-    <nav [attr.aria-label]="tab.label">
-      <ul>
-        @for (view of tab.views; track view.label) {
-          @let isCurrent =
-            view === place()?.view && (!hasRibbon() || isOnStory());
-          <li>
-            <a
-              [routerLink]="view.path"
-              [attr.aria-current]="isCurrent ? 'true' : null"
-            >
-              @if (view.shortLabel; as short) {
-                <span class="whole">{{ view.label }}</span
-                ><span class="short" aria-hidden="true">{{ short }}</span>
-              } @else {
-                {{ view.label }}
-              }
-            </a>
-          </li>
-        }
-      </ul>
-    </nav>
-    @if (hasRibbon()) {
-      <app-season-ribbon [seasons]="seasons()" [current]="season()" />
-    }
+  <div class="sheet" animate.enter="arriving" animate.leave="leaving">
+    <div class="bar" [class.with-ribbon]="hasRibbon()">
+      <nav [attr.aria-label]="tab.label">
+        <ul>
+          @for (view of tab.views; track view.label) {
+            @let isCurrent =
+              view === place()?.view && (!hasRibbon() || isOnStory());
+            <li>
+              <a
+                [routerLink]="view.path"
+                [attr.aria-current]="isCurrent ? 'true' : null"
+              >
+                @if (view.shortLabel; as short) {
+                  <span class="whole">{{ view.label }}</span><span
+                    class="short"
+                    aria-hidden="true"
+                    >{{ short }}</span
+                  >
+                } @else {
+                  {{ view.label }}
+                }
+              </a>
+            </li>
+          }
+        </ul>
+      </nav>
+      @if (hasRibbon()) {
+        <app-season-ribbon [seasons]="seasons()" [current]="season()" />
+      }
+    </div>
   </div>
 }

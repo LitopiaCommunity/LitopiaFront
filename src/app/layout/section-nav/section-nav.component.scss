@@ -1,13 +1,40 @@
+// The room of the bar in the page. It is there, or gone, at once: only the sheet moves
 :host {
   display: block;
+  position: relative;
+  // Over the page, and under the header, where the sheet comes from
+  z-index: 2;
+  height: var(--section-nav-height);
+}
+
+:host(.empty) {
+  height: 0;
+}
+
+// Out of the flow: when it leaves, the page is already in its place under it
+.sheet {
+  position: absolute;
+  inset: 0 0 auto;
   box-sizing: border-box;
   height: var(--section-nav-height);
   border-bottom: 1px solid var(--litopia-divider);
   background-color: var(--litopia-card);
 }
 
-:host(.empty) {
-  display: none;
+.arriving {
+  animation: from-under-header var(--motion-base) var(--motion-ease) backwards;
+}
+
+.leaving {
+  animation: from-under-header calc(var(--motion-base) * 0.6) var(--motion-ease)
+    reverse forwards;
+  pointer-events: none;
+}
+
+@keyframes from-under-header {
+  from {
+    transform: translateY(-100%);
+  }
 }
 
 .bar {
