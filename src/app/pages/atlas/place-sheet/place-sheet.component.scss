@@ -257,16 +257,26 @@ button:focus-visible,
     // Beside the button that closes
     padding-right: 3rem;
     font-size: 1.05rem;
+    // Two lines in the first row: the card keeps the height that atlas.component.ts counts
+    line-height: 22px;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
   }
 
   .detail {
+    min-width: 0;
     padding: 0;
+
+    span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
   }
 
   .fiche {
     margin: 0;
+    padding: 0 0.8rem 2px;
   }
 
   // The list says the rest, and its fiche says it all
