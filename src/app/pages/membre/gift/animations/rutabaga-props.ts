@@ -106,18 +106,23 @@ export const ANTENNA: PropModel = [
   { at: [0, 7.6, 0], size: [5, 1.2, 1.2], colors: [FENCE] },
 ];
 
-/** Much too big, as on the real house. Shade 1: the eyelid is down. */
+/** Much too big, as on the real house. Shades: the eyelid is up, half-way, then down. */
 export const EYE: PropModel = [
-  { at: [0, 0, 0], size: [8, 8, 8], colors: [WHITE, PLANK] },
-  { at: [0, 1.6, 4], size: [4.8, 5, 0.8], colors: [BLACK, PLANK], isLit: true },
+  { at: [0, 0, 0], size: [8, 8, 8], colors: [WHITE] },
+  // The eyelid is on the front only: white on white while the eye is open
+  { at: [0, 4.2, 4], size: [8, 3.8, 0.6], colors: [WHITE, SAND, SAND] },
+  { at: [0, 0, 4], size: [8, 4.2, 0.6], colors: [WHITE, WHITE, SAND] },
+  { at: [0, 4.2, 4.1], size: [4.8, 2.4, 0.8], colors: [BLACK, SAND, SAND] },
+  { at: [0, 1.6, 4.1], size: [4.8, 2.6, 0.8], colors: [BLACK, BLACK, SAND] },
   {
-    at: [1.2, 4.4, 4.2],
+    at: [1.2, 4.4, 4.3],
     size: [1.5, 1.5, 0.8],
-    colors: [WHITE, PLANK],
+    colors: [WHITE, SAND, SAND],
     isLit: true,
   },
-  // The edge of the eyelid: white on white while the eye is open
-  { at: [0, 0.6, 4], size: [6.4, 1, 0.6], colors: [WHITE, SPIRAL] },
+  // The edge of the eyelid
+  { at: [0, 3.8, 4.2], size: [4.8, 0.9, 0.8], colors: [BLACK, SPIRAL, SAND] },
+  { at: [0, 0.6, 4.2], size: [6.4, 1, 0.7], colors: [WHITE, WHITE, SPIRAL] },
 ];
 
 /** What a snail leaves behind: it was under him, he uncovers it. */

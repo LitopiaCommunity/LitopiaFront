@@ -32,18 +32,20 @@ const START = 1.86;
 /** The front of Léon falls back on the ground: he goes on at his own speed. */
 const FLAT = 2.14;
 const STOP = 3;
-const GLANCE = 3.12;
-const VICTORY = 3.5;
-const LEAVES = 3.98;
+const GLANCE = 3.08;
+const VICTORY = 3.56;
+const LEAVES = 4.02;
 const SECONDS = 4.4;
 
 // --- Léon: he looks to the right of the screen, a little towards the visitor
 
 const LEON_TURN = -0.4;
-const LEON_X = 0;
+const LEON_X = -3.5;
 const LEON_Z = -5;
 /** All that he covers, at full throttle. */
-const DISTANCE = 6;
+const DISTANCE = 9.5;
+/** Where the race ends: under his chin when he stops, well before his nose when he starts. */
+const LINE_X = 26.5;
 /** He rears up around the end of his foot. */
 const TAIL = -15;
 const SADDLE: Point = [7, 13.4, 0];
@@ -107,9 +109,15 @@ function antennaAt(
 ): Required<Omit<PropPlace, 'shade'>> {
   const there = progress(seconds, LEON_COMES - 0.04, LEON_COMES + 0.2);
   const size = leonSize(seconds);
+  // The near one makes way for the face of the rider
+  const aside =
+    side === 1
+      ? progress(seconds, SEATED - 0.12, SEATED) -
+        progress(seconds, LEAVES, LEAVES + 0.12)
+      : 0;
   const [x, y, z] = onLeon(seconds, [
-    19.5 * size,
-    12.6 * size,
+    (19.5 + 3 * aside) * size,
+    (12.6 - 3 * aside) * size,
     side * 3 * size,
   ]);
   const bounce =
@@ -173,8 +181,8 @@ const LOOKS: readonly (readonly [at: number, near: number, far: number])[] = [
   // Léon has all his time: he looks at the visitor
   [2.56, 0, 0],
   [GLANCE, 0, 0],
-  [GLANCE + 0.1, -0.95, 0],
-  [VICTORY - 0.08, -0.95, 0],
+  [GLANCE + 0.08, -0.95, -0.7],
+  [VICTORY - 0.06, -0.95, -0.7],
   [VICTORY, 0, 0],
 ];
 
@@ -187,10 +195,16 @@ function lookAt(seconds: number, side: Side): number {
   return mix(from[eye], to[eye], part);
 }
 
-/** When his eyelids are down. */
-const BLINKS = [2.68, 3.28];
-const isBlinking = (seconds: number) =>
-  BLINKS.some((at) => seconds > at && seconds < at + 0.14);
+const BLINKS = [2.68, 3.82];
+
+/** His eyelids: 0 up, 1 half-way, 2 down. */
+function eyelids(seconds: number): number {
+  const closest = Math.min(...BLINKS.map((at) => Math.abs(seconds - at)));
+  if (closest < 0.05) {
+    return 2;
+  }
+  return closest < 0.09 ? 1 : 0;
+}
 
 function eyeAndAntenna(side: Side): PropTrack[] {
   return [
@@ -206,8 +220,8 @@ function eyeAndAntenna(side: Side): PropTrack[] {
           y,
           z,
           turn: lookAt(seconds, side),
-          size: antenna.size * (1 + 0.18 * wide),
-          shade: isBlinking(seconds) ? 1 : 0,
+          size: antenna.size * (1 + 0.08 * wide),
+          shade: eyelids(seconds),
         };
       },
     },
@@ -292,8 +306,8 @@ const REARING: DrawnPose = {
   rightLeg: [-1.2, -0.7],
   leftLeg: [-1.2, 0.7],
 };
-const PUZZLED = holding(0.3, [0.45, -0.5, 0]);
-const FACE_TO_FACE = holding(0, [0.05, -0.35, 0.12]);
+const PUZZLED = holding(0.2, [0.15, -0.65, 0]);
+const FACE_TO_FACE = holding(0, [0.08, -0.6, 0.14]);
 const WINNER: DrawnPose = {
   turn: 0.8,
   rightArm: [-0.2, -2.7],
@@ -385,7 +399,7 @@ export const STORY: CharacterStory = {
       ),
       riding(STOP, RACING),
       riding(GLANCE, PUZZLED),
-      riding(GLANCE + 0.12, FACE_TO_FACE),
+      riding(GLANCE + 0.1, FACE_TO_FACE),
       riding(VICTORY - 0.1, { ...FACE_TO_FACE, bend: 0.15 }),
       riding(VICTORY + 0.05, { ...WINNER, y: 1 }, 'snap'),
       riding(VICTORY + 0.18, WINNER_AGAIN),
@@ -432,9 +446,9 @@ export const STORY: CharacterStory = {
       {
         model: FINISH_LINE,
         placeAt: (seconds) => ({
-          x: LEON_X + 27.5 * Math.cos(LEON_TURN),
+          x: LINE_X * Math.cos(LEON_TURN),
           y: 0,
-          z: LEON_Z - 27.5 * Math.sin(LEON_TURN),
+          z: LEON_Z - LINE_X * Math.sin(LEON_TURN),
           turn: LEON_TURN,
           size: sizeBetween(seconds, SEATED + 0.05, LEAVES + 0.2),
         }),
@@ -459,7 +473,7 @@ export const STORY: CharacterStory = {
         width: 3,
       })),
       { at: START, kind: 'smoke', count: 12, from: [-18, 5, 2], width: 7 },
-      { at: FLAT, kind: 'dust', count: 8, from: [16, 1, 14], width: 10 },
+      { at: FLAT, kind: 'dust', count: 8, from: [-5, 1, 10], width: 10 },
       {
         at: FLAT + 0.1,
         until: STOP - 0.1,
