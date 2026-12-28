@@ -7,6 +7,7 @@ import {
   DestroyRef,
   ElementRef,
   inject,
+  Injector,
   linkedSignal,
   PLATFORM_ID,
   signal,
@@ -39,13 +40,17 @@ import { RecentViews } from '../../archive/recent-views.service';
 import { SEASON_COLORS } from '../../archive/season-colors';
 import { FooterComponent } from '../../layout/footer/footer.component';
 import { LIVE_WORLD, OnlinePlayer } from '../../map/live-world';
+import { Motion } from '../../motion/motion.service';
 import { RevealDirective } from '../../motion/reveal.directive';
+import { PixelIconName } from '../../pixel/icon-names';
+import { PixelIconComponent } from '../../pixel/pixel-icon.component';
 import { freshRequest } from '../../utils/fresh-request';
 import { injectDoNotKeepPage } from '../../utils/ssr-response';
 import { injectTransferred } from '../../utils/transferred';
 import { AtlasMapComponent } from './atlas-map/atlas-map.component';
 import type { Pursuit } from './atlas-map/player-markers';
 import { AtlasPanelComponent } from './atlas-panel/atlas-panel.component';
+import { AtlasSettingsComponent } from './atlas-settings/atlas-settings.component';
 import { childrenOf, importanceOf } from './atlas-places';
 import { routeLayers } from './atlas-routes';
 import {
@@ -72,6 +77,12 @@ const BAR_ROOM = 104;
 /** On a phone, the sheet is over the bottom of the map. */
 const LOW_SHEET_ROOM = 240;
 
+type PanelTab = 'places' | 'settings';
+const TABS: readonly { id: PanelTab; name: string; icon: PixelIconName }[] = [
+  { id: 'places', name: 'Lieux', icon: 'place' },
+  { id: 'settings', name: 'Paramètres', icon: 'settings' },
+];
+
 const ROOFS: readonly (string | null)[] = Object.values(NetherRoof);
 
 /**
@@ -83,6 +94,7 @@ const ROOFS: readonly (string | null)[] = Object.values(NetherRoof);
   imports: [
     AtlasMapComponent,
     AtlasPanelComponent,
+    AtlasSettingsComponent,
     BadgeComponent,
     FicheFallbackComponent,
     FicheSectionComponent,
@@ -90,6 +102,7 @@ const ROOFS: readonly (string | null)[] = Object.values(NetherRoof);
     FooterComponent,
     OnlinePlayersComponent,
     PictureCardComponent,
+    PixelIconComponent,
     PlaceSheetComponent,
     RevealDirective,
     RouterLink,
@@ -107,6 +120,10 @@ export class AtlasComponent {
   private readonly recent = inject(RecentViews);
   private readonly route$ = inject(ActivatedRoute);
   private readonly router = inject(Router);
+  private readonly injector = inject(Injector);
+  private readonly motion = inject(Motion);
+  private readonly element =
+    inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly isServer = isPlatformServer(inject(PLATFORM_ID));
   private readonly transferred = injectTransferred();
 
@@ -305,9 +322,15 @@ export class AtlasComponent {
           bottom: BAR_ROOM,
         },
   );
-  protected readonly listLabel = computed(
-    () => `Voir la liste (${counted(this.here().length, 'lieu', 'lieux')})`,
-  );
+  protected readonly foldLabel = computed(() => {
+    const isOnSettings = this.currentTab() === 'settings';
+    if (this.isPanelOpen()) {
+      return isOnSettings ? 'Replier les paramètres' : 'Replier la liste';
+    }
+    return isOnSettings
+      ? 'Voir les paramètres'
+      : `Voir la liste (${counted(this.here().length, 'lieu', 'lieux')})`;
+  });
 
   /** Without them, the page goes on. */
   readonly slots: () => readonly WorldSlot[];
@@ -322,6 +345,15 @@ export class AtlasComponent {
   /** Turned off, or too much for this browser: nobody can be shown on it. */
   protected readonly isMapOff = computed(
     () => this.map()?.state() === 'unsupported',
+  );
+  protected readonly tabs = TABS;
+  protected readonly chosenTab = signal<PanelTab>('places');
+  /** Without a map, there is nothing to set. */
+  protected readonly hasSettings = computed(
+    () => !!this.fiche()?.map && !this.isMapOff(),
+  );
+  protected readonly currentTab = computed(() =>
+    this.hasSettings() ? this.chosenTab() : 'places',
   );
   /** What had the focus before the sheet took it. */
   private opener: HTMLElement | null = null;
@@ -405,6 +437,45 @@ export class AtlasComponent {
 
   protected chooseRoof(roof: NetherRoof) {
     this.go({ toit: roof }, true);
+  }
+
+  /** From the map: its panel can be closed, or far under it on a phone. */
+  protected showSettings() {
+    this.isPanelOpen.set(true);
+    this.chosenTab.set('settings');
+    this.focusTab();
+  }
+
+  /** The way back: the focus goes where `showSettings` took it from. */
+  protected showMap() {
+    this.mapFrame()?.nativeElement.scrollIntoView({
+      block: 'center',
+      behavior: this.motion.isAllowed() ? 'smooth' : 'auto',
+    });
+    this.element
+      .querySelector<HTMLElement>('app-atlas-map .settings')
+      ?.focus({ preventScroll: true });
+  }
+
+  /** The arrows go from one tab to the other. */
+  protected onTabKey(event: KeyboardEvent) {
+    if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
+      event.preventDefault();
+      this.chosenTab.update((tab) =>
+        tab === 'places' ? 'settings' : 'places',
+      );
+      this.focusTab();
+    }
+  }
+
+  private focusTab() {
+    afterNextRender(
+      () =>
+        this.element
+          .querySelector<HTMLElement>('[role="tab"][aria-selected="true"]')
+          ?.focus(),
+      { injector: this.injector },
+    );
   }
 
   /** The search, or a menu, that closes over the page keeps the key for itself. */

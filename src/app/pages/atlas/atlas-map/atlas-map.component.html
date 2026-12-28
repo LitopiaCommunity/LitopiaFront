@@ -75,6 +75,15 @@
         }
       </select>
     }
+    <button
+      type="button"
+      class="settings"
+      title="Paramètres graphiques"
+      aria-label="Paramètres graphiques"
+      (click)="settingsAsked.emit()"
+    >
+      <app-pixel-icon name="settings" />
+    </button>
     <p class="hint" role="status">
       @if (roofTooFar(); as hint) {
         <span>{{ hint }}</span>

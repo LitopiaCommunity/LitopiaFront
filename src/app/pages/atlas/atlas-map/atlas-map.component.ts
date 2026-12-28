@@ -32,6 +32,7 @@ import { LIVE_WORLD, LiveWorld } from '../../../map/live-world';
 import {
   ArchiveMap,
   findMap,
+  hasNight,
   MapCatalogue,
   MapSource,
   roofChoices,
@@ -40,6 +41,7 @@ import {
 import { LoadedMapEngine, MapEngine } from '../../../map/map-engine';
 import { VisitorGesture } from '../../../map/visitor-gesture';
 import { Motion } from '../../../motion/motion.service';
+import { PixelIconComponent } from '../../../pixel/pixel-icon.component';
 // Only their types: their code comes with the engine
 import type { AtlasStageComponent, AtlasView } from './atlas-stage.component';
 import { DrawnRoute, PlacePin } from './markers';
@@ -115,7 +117,7 @@ const DIMENSIONS_IN_ORDER: readonly Dimension[] = [
  */
 @Component({
   selector: 'app-atlas-map',
-  imports: [RouterLink],
+  imports: [PixelIconComponent, RouterLink],
   templateUrl: './atlas-map.component.html',
   styleUrl: './atlas-map.component.scss',
   host: { '[class]': 'state()' },
@@ -144,6 +146,8 @@ export class AtlasMapComponent implements FreezableMap {
   readonly roofChosen = output<NetherRoof>();
   /** The visitor wants the whole world: nothing is chosen any more. */
   readonly overviewChosen = output<void>();
+  /** The visitor looks for the settings of the maps: the page has them. */
+  readonly settingsAsked = output<void>();
   /** Once the archive of the maps has said which ones exist. */
   readonly dimensionsKnown = output<Dimension[]>();
 
@@ -368,7 +372,11 @@ export class AtlasMapComponent implements FreezableMap {
     map: ArchiveMap,
     { place, route, roof }: Wanted,
   ): Promise<AtlasView> {
-    const followsGround = map.dimension !== 'nether';
+    const setting = {
+      folder,
+      followsGround: map.dimension !== 'nether',
+      hasNight: hasNight(map.dimension),
+    };
     const room = this.room();
     if (!place && !route) {
       // The sheet is closing
@@ -387,7 +395,7 @@ export class AtlasMapComponent implements FreezableMap {
       });
       if (scene) {
         const { mapId, roof, hiresSources, start } = scene;
-        const view = { folder, mapId, roof, hiresSources, followsGround };
+        const view = { ...setting, mapId, roof, hiresSources };
         if (isSameChoice) {
           return { ...view, camera: null };
         }
@@ -424,12 +432,11 @@ export class AtlasMapComponent implements FreezableMap {
       pose = poseOver(this.pointsToShow(), room);
     }
     return {
-      folder,
+      ...setting,
       mapId: map.id,
       roof: shownRoof,
       hiresSources: engine.hiresSourcesOf(map, shownRoof),
       camera: pose && parts.toEngineCamera(pose),
-      followsGround,
     };
   }
 

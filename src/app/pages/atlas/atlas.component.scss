@@ -158,6 +158,45 @@ h1 {
   padding: 0 1.25rem 1rem;
 }
 
+// Two sheets of the same folder: the one that is open goes on into the panel
+.tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.6rem;
+  margin: 2px 2px 1rem;
+
+  button {
+    @include pixel.letters;
+    @include surfaces.pushed-on-click;
+
+    --pixel-icon-dot: 1px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    min-height: 2.5rem;
+    padding: 0 0.4rem 2px;
+    background-color: var(--litopia-card-soft);
+    color: var(--litopia-text);
+    cursor: pointer;
+
+    &:hover {
+      background-color: var(--litopia-step-10);
+    }
+
+    &[aria-selected="true"] {
+      @include surfaces.held-down(
+        color-mix(in srgb, var(--litopia-primary) 45%, var(--litopia-card))
+      );
+    }
+  }
+}
+
+[hidden] {
+  display: none;
+}
+
 .sheet {
   right: $gap;
   width: $sheet;
@@ -277,6 +316,8 @@ button:focus-visible {
       "panel" auto / minmax(0, 1fr);
     height: auto;
     min-height: 0;
+    // Not `hidden`: what sticks to the window in the panel would stick to this box
+    overflow: clip;
     background: none;
   }
 
@@ -339,6 +380,10 @@ button:focus-visible {
   .panel {
     grid-area: panel;
     padding: 1rem;
+  }
+
+  .tabs button {
+    min-height: 44px;
   }
 
   .cards {

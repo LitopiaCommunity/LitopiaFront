@@ -149,6 +149,12 @@
     }
   }
 
+  .settings {
+    justify-content: center;
+    width: 44px;
+    padding: 0 0 2px;
+  }
+
   // Empty until it has something to say: screen readers only hear what changes in it
   .hint {
     flex-basis: 100%;
