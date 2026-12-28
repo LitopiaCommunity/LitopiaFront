@@ -1,4 +1,11 @@
-import { Component, input, model } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
+import {
+  Component,
+  contentChild,
+  input,
+  model,
+  TemplateRef,
+} from '@angular/core';
 
 /** A type that a list has, and how many of its items. */
 export interface TypeChoice<Type extends string = string> {
@@ -7,9 +14,11 @@ export interface TypeChoice<Type extends string = string> {
   count: number;
 }
 
-/** The buttons above a list, that only keep one type. On a phone, a line that slides under the finger. */
+/** The buttons above a list, that only keep one type. On a phone, a line that slides under the finger.
+ * An <ng-template let-type> inside draws the icon of each type. */
 @Component({
   selector: 'app-type-filter',
+  imports: [NgTemplateOutlet],
   templateUrl: './type-filter.component.html',
   styleUrl: './type-filter.component.scss',
 })
@@ -21,6 +30,8 @@ export class TypeFilterComponent<Type extends string> {
   readonly total = input.required<number>();
   /** Null: all of them. */
   readonly type = model.required<Type | null>();
+
+  protected readonly icon = contentChild(TemplateRef);
 }
 
 /** The types of a list, the most frequent first, the others at the end. */

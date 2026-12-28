@@ -1,6 +1,8 @@
 <ng-template #heading>
   @if (kicker()) {
-    <app-badge [tone]="tone()">{{ kicker() }}</app-badge>
+    <app-badge [tone]="tone()" [placeType]="placeType()">{{
+      kicker()
+    }}</app-badge>
   }
   <h1 [class.short]="isShort()">{{ typeset(title()) }}</h1>
   @if (subtitle(); as text) {

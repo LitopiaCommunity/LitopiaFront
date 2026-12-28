@@ -4,12 +4,13 @@ import {
   TypeFilterComponent,
 } from '../../../archive/components/type-filter/type-filter.component';
 import { counted } from '../../../archive/french-text';
+import { PlaceIconComponent } from '../../atlas/place-icon/place-icon.component';
 import { ListChoices } from '../list-choices.service';
 
 /** Above the list of the places of a world: a name to look for, a type to choose, and what they find. */
 @Component({
   selector: 'app-place-filters',
-  imports: [TypeFilterComponent],
+  imports: [PlaceIconComponent, TypeFilterComponent],
   templateUrl: './place-filters.component.html',
   styleUrl: './place-filters.component.scss',
 })

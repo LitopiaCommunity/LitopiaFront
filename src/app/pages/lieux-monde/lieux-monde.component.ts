@@ -352,7 +352,12 @@ function figuresOf(
   }
   const firstAnchor = towns.length > 0 ? 'villes' : 'ensembles';
   return [
-    figure(sets, 'ensemble', 'ensembles', firstAnchor),
+    figure(
+      sets,
+      'ensemble',
+      'ensembles',
+      otherSets.length > 0 ? 'ensembles' : firstAnchor,
+    ),
     figure(
       insideCount,
       'lieu à l’intérieur',

@@ -13,5 +13,7 @@
   [total]="total()"
   [type]="type()"
   (typeChange)="changed.emit({ type: $event })"
-/>
+>
+  <ng-template let-type><app-place-icon [type]="type" /></ng-template>
+</app-type-filter>
 <p role="status">{{ result() }}</p>

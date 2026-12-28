@@ -7,7 +7,7 @@
   />
   <div class="text">
     <span class="meta">
-      <app-badge tone="place">{{ type() }}</app-badge>
+      <app-badge tone="place" [placeType]="placeType()">{{ type() }}</app-badge>
       <span class="count">
         <strong>{{ count() }}</strong> {{ set().count > 1 ? "lieux" : "lieu" }}
         à l’intérieur

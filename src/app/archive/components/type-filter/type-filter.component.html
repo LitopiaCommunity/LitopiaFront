@@ -12,6 +12,12 @@
       [attr.aria-pressed]="type() === choice.type"
       (click)="type.set(choice.type)"
     >
+      @if (icon(); as icon) {
+        <ng-container
+          [ngTemplateOutlet]="icon"
+          [ngTemplateOutletContext]="{ $implicit: choice.type }"
+        />
+      }
       {{ choice.label }} <span>{{ choice.count }}</span>
     </button>
   }

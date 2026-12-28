@@ -18,6 +18,9 @@ button {
   @include pixel.letters;
   @include surfaces.pushed-on-click;
 
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
   min-height: 2.4rem;
   padding: 0 0.75rem 2px;
   background-color: var(--litopia-card-soft);
@@ -43,7 +46,6 @@ button {
 }
 
 span {
-  margin-left: 0.2rem;
   opacity: 0.75;
 }
 

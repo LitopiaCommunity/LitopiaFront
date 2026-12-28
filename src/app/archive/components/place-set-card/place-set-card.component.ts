@@ -1,4 +1,5 @@
 import { booleanAttribute, Component, computed, input } from '@angular/core';
+import { PlaceType } from '../../../apis/archive-api';
 import { counted, enumerate, formatNumber, typeset } from '../../french-text';
 import { placeType } from '../../labels';
 import { PlaceSet } from '../../place-tree';
@@ -45,7 +46,8 @@ export class PlaceSetCardComponent {
       .slice(0, this.large() ? TILES_WHEN_LARGE : TILES),
   );
 
-  readonly type = computed(() => placeType(this.set().place.kind).label);
+  readonly placeType = computed(() => this.set().place.kind as PlaceType);
+  readonly type = computed(() => placeType(this.placeType()).label);
   readonly count = computed(() => formatNumber(this.set().count));
   /** « Mairie, Phare du spawn, Zone de jeux du spawn et 76 autres » */
   readonly names = computed(() => {

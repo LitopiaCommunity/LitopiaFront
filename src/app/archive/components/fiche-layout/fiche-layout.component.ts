@@ -11,7 +11,7 @@ import {
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
-import { Media, PlaceSeason } from '../../../apis/archive-api';
+import { Media, PlaceSeason, PlaceType } from '../../../apis/archive-api';
 import { FooterComponent } from '../../../layout/footer/footer.component';
 import { SurpriseButtonComponent } from '../../../layout/surprise-button/surprise-button.component';
 import { VisitedPages } from '../../../utils/visited-pages.service';
@@ -69,6 +69,8 @@ export class FicheLayoutComponent {
   /** In a badge, above the title: « Base », « Chapitre 8 ». */
   readonly kicker = input<string>();
   readonly tone = input<BadgeTone>('neutral');
+  /** When it is about a place: its badge has the icon of its type. */
+  readonly placeType = input<PlaceType | null>(null);
   /** Under the title, in one line: dates, a version. */
   readonly subtitle = input<string>();
   /** The images of the fiche: the first one opens the page. Without any, the opening is lower. */
