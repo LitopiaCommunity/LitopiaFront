@@ -90,8 +90,7 @@ const ALL_TABS: readonly NavTab[] = [
     shortLabel: 'Jouer',
     icon: 'sports_esports',
     path: '/jouer',
-    views: [{ label: 'Jeux', path: '/jouer', folders: ['jouer'] }],
-    isHidden: true,
+    views: [{ label: 'Litopia Elytra', path: '/jouer', folders: ['jouer'] }],
   },
 ];
 

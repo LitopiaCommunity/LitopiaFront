@@ -42,12 +42,12 @@ describe('NavbarComponent', () => {
     sessionStorage.clear();
   });
 
-  it('n’a qu’une navigation, et ses trois onglets', async () => {
+  it('n’a qu’une navigation, et ses quatre onglets', async () => {
     await render();
     expect(element.querySelectorAll('nav').length).toBe(1);
     expect(
       [...element.querySelectorAll('nav a')].map((a) => a.getAttribute('href')),
-    ).toEqual(['/chroniques/recit', '/lieux', '/membres']);
+    ).toEqual(['/chroniques/recit', '/lieux', '/membres', '/jouer']);
   });
 
   it('dessine le logo dans un lien vers l’accueil, qui dit son nom', async () => {

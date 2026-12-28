@@ -42,6 +42,13 @@ const routes: Routes = [
       ),
     data: { animation: 'membres' },
   },
+  {
+    title: 'Litopia - Jouer',
+    path: 'jouer',
+    loadComponent: () =>
+      import('./pages/jouer/jouer.component').then((m) => m.JouerComponent),
+    data: { animation: 'jouer' },
+  },
   ...ARCHIVE_ROUTES,
   { path: '**', component: NotFoundComponent, data: { animation: '404' } },
 ];

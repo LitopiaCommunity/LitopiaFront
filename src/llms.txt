@@ -7,5 +7,6 @@
 
 - [Accueil](https://litopia.fr/) : présentation et frise des saisons
 - [Archives](https://litopia.fr/archives) : cartes des saisons passées à télécharger
+- [Jouer](https://litopia.fr/jouer) : Litopia Elytra, le jeu de vol à élytres au-dessus des mondes de Litopia
 - [Membres](https://litopia.fr/membres) : les joueurs de la communauté
 - [Règlement](https://litopia.fr/reglement) : les règles du serveur

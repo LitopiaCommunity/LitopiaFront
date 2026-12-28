@@ -38,11 +38,11 @@ export class SectionNavComponent {
       this.router.lastSuccessfulNavigation() !== null,
   );
   /** The home page opens on the ten years too: nothing invites more to look around. */
-  readonly tab = computed(
-    () =>
-      this.place()?.tab ??
-      (this.isAtHome() ? CHRONICLES_TAB : null),
-  );
+  readonly tab = computed(() => {
+    const tab = this.place()?.tab ?? (this.isAtHome() ? CHRONICLES_TAB : null);
+    // The game is alone in its tab: a bar would only repeat its name
+    return tab && (tab === CHRONICLES_TAB || tab.views.length > 1) ? tab : null;
+  });
   readonly hasRibbon = computed(() => this.tab() === CHRONICLES_TAB);
   /** The address first: the marker leaves as soon as the visitor clicks. */
   readonly season = computed(

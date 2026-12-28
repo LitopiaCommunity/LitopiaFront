@@ -1,0 +1,115 @@
+@use "src/app/archive/surfaces" as surfaces;
+@use "src/app/elytra/elytra" as elytra;
+@use "src/pixel/pixel" as pixel;
+@use "../section" as page;
+
+@include page.section;
+
+:host {
+  @include elytra.icon-sheet;
+}
+
+.devices {
+  display: flex;
+  gap: 0.9rem;
+
+  button {
+    @include surfaces.pill-button;
+
+    &[aria-pressed="true"] {
+      @include surfaces.held-down;
+
+      // Both primary colours are light
+      color: #181e24;
+    }
+
+    &:focus-visible {
+      outline: 3px solid var(--litopia-text);
+      outline-offset: 3px;
+    }
+  }
+}
+
+ul {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.9rem;
+  margin: 1.25rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+li {
+  @include surfaces.panel;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 1.25rem 0.75rem;
+  line-height: 1.4;
+  text-align: center;
+}
+
+.keys {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.6rem;
+}
+
+// A key that one could press
+kbd {
+  @include pixel.letters;
+
+  padding: 0.1rem 0.6rem 0.25rem;
+  background-color: #fff6e3;
+  box-shadow:
+    inset 2px 2px 0 #ffffff,
+    inset -2px -2px 0 #c9ccd6,
+    0 0 0 2px #1f1712,
+    0 5px 0 2px #1f1712;
+  color: #1f1712;
+  transition: transform 60ms steps(2);
+
+  li:hover & {
+    transform: translateY(3px);
+  }
+}
+
+@each $icon in (hand, wings, rocket, eye, pause) {
+  [data-icon="#{$icon}"] {
+    @include elytra.icon($icon, 48px);
+  }
+}
+
+@media screen and (max-width: 1000px) {
+  ul {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  li {
+    display: grid;
+    grid-template-columns: 48px 8.5rem minmax(0, 1fr);
+    padding: 0.75rem 1rem;
+    text-align: left;
+  }
+
+  .keys {
+    justify-content: flex-start;
+  }
+}
+
+@media screen and (max-width: 750px) {
+  li {
+    grid-template-columns: 32px 7rem minmax(0, 1fr);
+    padding: 0.7rem 0.8rem;
+    font-size: 0.92rem;
+  }
+
+  @each $icon in (hand, wings, rocket, eye, pause) {
+    [data-icon="#{$icon}"] {
+      @include elytra.icon($icon, 32px);
+    }
+  }
+}

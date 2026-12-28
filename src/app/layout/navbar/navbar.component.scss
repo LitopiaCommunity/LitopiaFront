@@ -1,4 +1,5 @@
 @use "src/app/archive/surfaces" as surfaces;
+@use "src/app/elytra/elytra" as elytra;
 @use "src/pixel/pixel" as pixel;
 
 // The bar and what it holds. Its height is in styles.scss, with what depends on it.
@@ -257,6 +258,23 @@ a.avatar:hover app-player-head {
   }
 }
 
+// Four tabs, on a tablet held upright
+@media screen and (min-width: 751px) and (max-width: 860px) {
+  header {
+    gap: 0.4rem;
+  }
+
+  ul {
+    gap: 0;
+  }
+
+  nav a {
+    padding: 0 0.35rem;
+    font-size: 0.85rem;
+    letter-spacing: 0;
+  }
+}
+
 // The smallest phones: the die is still at the end of the pages
 @media screen and (max-width: 358px) {
   app-surprise-button {
@@ -333,6 +351,14 @@ a.avatar:hover app-player-head {
       height: 24px;
       margin: 2px 0;
     }
+  }
+
+  // The wings of the game, for « Jouer »
+  li:nth-child(4) mat-icon {
+    @include elytra.icon-sheet;
+    @include elytra.icon(wings, 24px);
+
+    margin: 2px 0;
   }
 }
 

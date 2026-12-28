@@ -1,0 +1,33 @@
+@if (players().length > 0) {
+  <section aria-labelledby="classement">
+    <h2 id="classement">Les as du moment</h2>
+    <p class="lead">
+      Le haut du classement général, tous parcours et tous modes réunis.
+    </p>
+    <ol>
+      @for (player of players(); track player.name) {
+        <li [attr.data-rank]="player.rank">
+          <span class="rank">{{ player.rank }}</span>
+          <app-player-head [name]="player.name" [mcUuid]="player.mcUuid" />
+          @if (player.path; as path) {
+            <a class="name" [routerLink]="path">{{ player.name }}</a>
+          } @else {
+            <span class="name">{{ player.name }}</span>
+          }
+          <span class="medals">
+            @for (medal of medals; track medal.icon) {
+              @if (player.medals[$index] > 0) {
+                <span
+                  ><i [attr.data-icon]="medal.icon" aria-hidden="true"></i
+                  >{{ player.medals[$index]
+                  }}<span class="hidden"> en {{ medal.name }}</span></span
+                >
+              }
+            }
+          </span>
+          <strong>{{ counted(player.points, "point") }}</strong>
+        </li>
+      }
+    </ol>
+  </section>
+}

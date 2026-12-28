@@ -1,0 +1,40 @@
+<app-flight-reel>
+  <header>
+    <p class="kicker">Le jeu de Litopia</p>
+    <h1>Litopia Elytra</h1>
+    <p class="promise">
+      Des ailes, une poignée de fusées, et les vrais mondes de Litopia vus du
+      ciel. Passer les portes dans l’ordre, frôler les toits, battre le record.
+    </p>
+    <app-play-button />
+  </header>
+</app-flight-reel>
+
+<div class="content">
+  <ul class="figures">
+    @for (figure of figures; track figure.label) {
+      <li>
+        <i [attr.data-icon]="figure.icon" aria-hidden="true"></i>
+        <strong [appCountUp]="figure.count" [countFormat]="formatNumber">{{
+          formatNumber(figure.count)
+        }}</strong>
+        &ngsp;<span>{{ figure.label }}</span>
+      </li>
+    }
+  </ul>
+
+  <app-game-modes />
+  <app-course-picker />
+  <app-leaderboard />
+  <app-beyond-courses />
+  <app-bird-ranks />
+  <app-flight-controls />
+
+  <section class="last-call" aria-labelledby="decollage">
+    <h2 id="decollage">Prêt au décollage&nbsp;?</h2>
+    <app-play-button />
+  </section>
+
+  <app-keep-exploring [current]="path" />
+</div>
+<app-footer />

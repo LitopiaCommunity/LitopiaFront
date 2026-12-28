@@ -1,0 +1,57 @@
+<div class="sky">
+  <!-- The same picture as the first one of the film -->
+  <img
+    [src]="film().picture"
+    alt=""
+    width="1280"
+    height="720"
+    fetchpriority="high"
+  />
+  <video
+    #video
+    [class.shown]="isShown()"
+    [muted]="true"
+    playsinline
+    preload="none"
+    tabindex="-1"
+    aria-hidden="true"
+    (playing)="isShown.set(true)"
+    (ended)="next()"
+  ></video>
+</div>
+
+<div class="words">
+  <ng-content />
+</div>
+
+<div class="deck">
+  <button
+    type="button"
+    class="toggle"
+    [class.on]="isOn()"
+    [attr.aria-label]="isOn() ? 'Arrêter le film' : 'Regarder le vol'"
+    (click)="toggle()"
+  >
+    <i aria-hidden="true"></i>
+  </button>
+  <ul aria-label="Des vols filmés dans le jeu">
+    @for (flight of films; track flight.id) {
+      <li>
+        <button
+          type="button"
+          [attr.aria-pressed]="$index === index()"
+          (click)="choose($index)"
+        >
+          <img
+            [src]="coursePicture(flight.id)"
+            alt=""
+            width="160"
+            height="90"
+          />
+          <span class="place">{{ flight.place }}</span>
+          <span class="world">{{ flight.world }}</span>
+        </button>
+      </li>
+    }
+  </ul>
+</div>

@@ -34,7 +34,7 @@ const START_TIMEOUT = 20_000;
 /** Compressée, comme elle voyage : la vue y est deux fois, en HTML et en JSON pour le navigateur. */
 const MAX_PAGE_SIZE = 100 * 1024;
 
-const PAGES = ["/", "/archives", "/membres", "/reglement"];
+const PAGES = ["/", "/archives", "/jouer", "/membres", "/reglement"];
 
 /** Celles où une carte 3D peut s'ouvrir. */
 const PAGES_WITH_MAPS = [
