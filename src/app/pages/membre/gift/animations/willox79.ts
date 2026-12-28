@@ -65,12 +65,16 @@ const CALLED = 0.72;
 const LEVER_SEEN = 0.86;
 const REACHED = 1.02;
 export const CLACK = 1.14;
-const LISTENS = 1.44;
-/** The machine rumbles, and nothing comes out of it. */
-const PEEKS = 1.84;
-const LEANS_IN = 2.12;
+/** The machine rumbles, and nothing comes out of it: he listens, up and down with impatience… */
+const LISTENS = CLACK + 0.44;
+const LISTENED = LISTENS + 0.62;
+/** … looks into the chest, on tiptoe, and back at us… */
+const PEEKS = LISTENED + 0.26;
+const PEEKED = PEEKS + 0.68;
+/** … then bends over, and does not move any more. */
+const LEANS_IN = PEEKED + 0.44;
 /** The very first ingot comes out, all alone. */
-export const FIRST = 2.26;
+export const FIRST = LEANS_IN + 0.42;
 const FLIGHT = 0.36;
 export const FIRST_LANDS = FIRST + FLIGHT;
 const IT_WORKS = FIRST_LANDS + 0.22;
@@ -171,6 +175,13 @@ const LISTENING: DrawnPose = {
   bend: 0.24,
   head: [-0.1, -0.7, -0.2],
 };
+/** Up on his toes, and the head nods: well? */
+const IMPATIENT: DrawnPose = {
+  ...LISTENING,
+  y: 1.4,
+  bend: 0.18,
+  head: [0.06, -0.7, -0.3],
+};
 /** On tiptoe, to the chest: still empty. */
 const PEEKING: DrawnPose = {
   ...LISTENING,
@@ -182,6 +193,16 @@ const PEEKING: DrawnPose = {
   leftLeg: [0, 0.08],
   bend: -0.06,
   head: [0.12, 0.45, -0.1],
+};
+/** Nothing? His hands ask us. */
+const WONDERING: DrawnPose = {
+  ...PEEKING,
+  y: 0,
+  turn: 0.35,
+  rightArm: [-0.45, -0.75],
+  leftArm: [-0.45, 0.75],
+  bend: 0.02,
+  head: [0, -0.3, 0.24],
 };
 const LEANING_IN: DrawnPose = {
   ...LISTENING,
@@ -440,7 +461,7 @@ const GEAR_STOPS = SIGN_LANDS + 0.3;
 function gearTurns(seconds: number): number {
   const slowing = 1 - progress(seconds, OVERFLOW, GEAR_STOPS, 'linear');
   return (
-    progress(seconds, CLACK, OVERFLOW, 'drop') * 3.5 + (1 - slowing ** 2) * 1.8
+    progress(seconds, CLACK, OVERFLOW, 'drop') * 5.7 + (1 - slowing ** 2) * 1.8
   );
 }
 
@@ -530,11 +551,13 @@ function slipAt(seconds: number): PropPlace | null {
 const TIMING: StoryTiming = {
   beats: [
     { name: 'hops-aside', until: HOPPED, lasts: 0.3 },
-    { name: 'calls', until: CALLED, lasts: 0.62 },
-    { name: 'eyes-the-lever', until: LEVER_SEEN, lasts: 0.18, hold: 0.25 },
+    { name: 'calls', until: CALLED, lasts: 0.8 },
+    { name: 'eyes-the-lever', until: LEVER_SEEN, lasts: 0.2, hold: 0.32 },
     { name: 'reaches', until: REACHED, lasts: 0.26, hold: 0.1 },
     { name: 'pulls', until: CLACK, lasts: 0.1, hold: 0.1 },
-    { name: 'does-it-work', until: FIRST, lasts: 1.35 },
+    { name: 'listens', until: LISTENED },
+    { name: 'looks-for-it', until: PEEKED },
+    { name: 'leans-in', until: FIRST },
     { name: 'first-ingot', until: FIRST_LANDS, lasts: 0.45 },
     { name: 'it-works', until: DANCES, lasts: 0.44 },
     { name: 'dances', until: DANCED },
@@ -582,11 +605,21 @@ export const STORY: CharacterStory = {
       { at: CLACK + 0.06, pose: { ...PULLING, bend: 0.84 } },
       { at: CLACK + 0.14, pose: PULLING },
       { at: LISTENS, pose: LISTENING },
-      { at: LISTENS + 0.14, pose: LISTENING },
-      { at: PEEKS - 0.1, pose: PEEKING },
+      ...alternate([IMPATIENT, LISTENING], {
+        from: LISTENS + 0.12,
+        step: 0.12,
+        count: 4,
+      }),
+      { at: LISTENED, pose: LISTENING },
       { at: PEEKS, pose: PEEKING },
+      { at: PEEKS + 0.16, pose: { ...PEEKING, head: [0.2, 0.6, 0.08] } },
+      { at: PEEKED - 0.26, pose: WONDERING },
+      {
+        at: PEEKED,
+        pose: { ...WONDERING, bend: -0.04, head: [-0.08, -0.3, 0.34] },
+      },
       { at: LEANS_IN, pose: LEANING_IN },
-      { at: FIRST, pose: LEANING_IN },
+      { at: FIRST, pose: { ...LEANING_IN, bend: 0.5 } },
       { at: FIRST + 0.08, pose: RECOILING, ease: 'snap' },
       { at: FIRST + 0.18, pose: FOLLOWING, ease: 'drop' },
       { at: FIRST_LANDS, pose: LANDED_IN_CHEST },

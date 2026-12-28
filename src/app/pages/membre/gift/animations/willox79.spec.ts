@@ -63,14 +63,28 @@ describe('L’usine à faire de willox79', () => {
     }
   });
 
-  it('attend le premier lingot plus d’une seconde, sans rester planté là', () => {
-    const { start, end } = beatOf('does-it-work');
-    expect(clock.screenAt(FIRST) - clock.screenAt(CLACK)).toBeGreaterThan(1.2);
-    // An ear to the machine, then to the chest, then bent over
+  it('attend le premier lingot plus de deux secondes et demie, sans rester planté là', () => {
+    const start = beatOf('listens').start;
+    const { end, holdsFrom } = beatOf('leans-in');
+    const waiting = clock.screenAt(FIRST) - clock.screenAt(CLACK);
+    expect(waiting).toBeGreaterThan(2.5);
+    expect(end).toBeCloseTo(holdsFrom);
+    // An ear to the machine, then to the chest, back at us, then bent over
     const looks = valuesOf(start, end, ({ turn, head }) => turn + head[1]);
     expect(Math.min(...looks.slice(10))).toBeLessThan(0.2);
     expect(Math.max(...looks)).toBeGreaterThan(1);
     expect(poseAt(frames, FIRST).bend).toBeGreaterThan(0.4);
+    // At no time does he stay longer than a fifth of a second without moving
+    const moves = valuesOf(start, end, ({ y, bend, head }) =>
+      [y, bend, ...head].reduce((sum, value) => sum + value, 0),
+    );
+    let still = 0;
+    let longest = 0;
+    moves.slice(1).forEach((value, rank) => {
+      still = Math.abs(value - moves[rank]) < 1e-4 ? still + 1 : 0;
+      longest = Math.max(longest, still);
+    });
+    expect(longest / 60).toBeLessThan(0.2);
   });
 
   it('sort un seul lingot d’abord, et ne danse qu’une fois celui-ci rangé', () => {
