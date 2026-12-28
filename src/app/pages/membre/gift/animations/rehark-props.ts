@@ -1,19 +1,21 @@
 import type { ParticleKind } from '../../../../characters/animation/particles';
 import type { PropModel } from '../../../../characters/animation/prop-model';
 
-/** The colours of his own skin. */
-const HOOD = 0x1c1c1e;
-const HAIR = 0x2b2b2e;
-const RED = 0xba2a2a;
-const EYES = 0xe83333;
-const FACE = 0xf5dac9;
-const SHADED_FACE = 0xa8968a;
+/** The colours of the skin of mathemathique. */
+const HAIR = 0xffd21c;
+const SHADED_HAIR = 0xe3ba00;
+const SKIN = 0xe8a262;
+const SHADED_SKIN = 0xd58c4a;
+const EYES = 0x0000e0;
+const EYE_WHITE = 0xf4f4f4;
+const STRAP = 0x33291f;
+const LENS = 0xedd094;
 
 const BRICK = 0x85858a;
 const DARK_BRICK = 0x66666b;
 const MOSS = 0x6f8a45;
 
-/** His head on a wall of mossy stone, as in the room of the party. Its middle is the middle of the stone. */
+/** The head of mathemathique on a wall of mossy stone, as in the room of the party. Its middle is that of the stone. */
 export const TROPHY: PropModel = [
   { at: [0, -6.5, -4.6], size: [13, 13, 1.6], colors: [DARK_BRICK] },
   { at: [-3.2, 0.3, -4.2], size: [6, 5.7, 1.6], colors: [BRICK] },
@@ -22,27 +24,30 @@ export const TROPHY: PropModel = [
   { at: [1.7, -6, -4.2], size: [8.6, 5.7, 1.6], colors: [BRICK] },
   { at: [-5.2, 4.6, -4], size: [2.8, 2, 1.8], colors: [MOSS] },
   { at: [5.2, -6.6, -4], size: [2.8, 3, 1.8], colors: [MOSS] },
-  { at: [0, -4.4, 0], size: [8.8, 9, 7.6], colors: [HOOD] },
-  // The red edge of his hood
-  { at: [0, 4, 3.5], size: [9, 0.9, 1.2], colors: [RED] },
-  { at: [0, 4.5, 1.6], size: [2.2, 0.5, 2.6], colors: [RED] },
-  { at: [-4.2, -3, 3.6], size: [0.8, 7, 1.1], colors: [RED] },
-  { at: [4.2, -3, 3.6], size: [0.8, 7, 1.1], colors: [RED] },
-  // His face under his hair
-  { at: [0, -4.1, 3.4], size: [7.6, 2.2, 1], colors: [FACE] },
-  { at: [0, -1.9, 3.4], size: [7.6, 2, 1], colors: [SHADED_FACE] },
-  { at: [-1.6, -1.9, 3.7], size: [1.2, 2, 0.8], colors: [EYES], isLit: true },
-  { at: [1.6, -1.9, 3.7], size: [1.2, 2, 0.8], colors: [EYES], isLit: true },
-  { at: [0, 0.1, 3.6], size: [7.6, 3.9, 1], colors: [HAIR] },
-  { at: [-3.2, -1.7, 3.6], size: [1.1, 2, 1], colors: [HAIR] },
-  { at: [0, -1.1, 3.6], size: [1.1, 1.4, 1], colors: [HAIR] },
-  { at: [3.2, -2.3, 3.6], size: [1.1, 2.6, 1], colors: [HAIR] },
+  // Blond hair, short on the neck
+  { at: [0, -2.2, 0], size: [8.8, 6.7, 7.6], colors: [HAIR] },
+  { at: [0, -4.4, -1.9], size: [8.8, 2.2, 3.8], colors: [SHADED_HAIR] },
+  // His face
+  { at: [0, -4.4, 1.9], size: [8.8, 2.2, 3.8], colors: [SHADED_SKIN] },
+  { at: [0, -3.3, 3.4], size: [6.6, 4, 1], colors: [SKIN] },
+  { at: [-2.75, -2.2, 3.6], size: [1.1, 2.2, 0.8], colors: [EYE_WHITE] },
+  { at: [-1.65, -2.2, 3.6], size: [1.1, 2.2, 0.8], colors: [EYES] },
+  { at: [1.65, -2.2, 3.6], size: [1.1, 2.2, 0.8], colors: [EYES] },
+  { at: [2.75, -2.2, 3.6], size: [1.1, 2.2, 0.8], colors: [EYE_WHITE] },
+  // His flying goggles, up on his forehead
+  { at: [0, 1.1, 0], size: [9.3, 1.6, 8.2], colors: [STRAP] },
+  { at: [-2.2, 0.3, 4], size: [4, 3.3, 1.3], colors: [STRAP] },
+  { at: [2.2, 0.3, 4], size: [4, 3.3, 1.3], colors: [STRAP] },
+  { at: [-2.2, 0.9, 4.5], size: [2.4, 2.1, 0.8], colors: [LENS] },
+  { at: [2.2, 0.9, 4.5], size: [2.4, 2.1, 0.8], colors: [LENS] },
 ];
 
-/** Its middle is the origin: it rolls. */
+/** Wide at the bottom, narrow at the top. Its middle is the origin: it rolls. */
 export const EGG: PropModel = [
-  { at: [0, -2.1, 0], size: [3.2, 4.4, 3.2], colors: [0xffe0a3] },
-  { at: [0, -1.7, 0], size: [4.1, 2.9, 4.1], colors: [0xf8c878] },
+  { at: [0, -3.5, 0], size: [3.2, 1.2, 3.2], colors: [0xf3cf97] },
+  { at: [0, -2.7, 0], size: [4.8, 3.1, 4.8], colors: [0xffdfa8] },
+  { at: [0, 0.3, 0], size: [3.7, 1.9, 3.7], colors: [0xffe9c2] },
+  { at: [0, 2.1, 0], size: [2.2, 1.3, 2.2], colors: [0xfff3da] },
 ];
 
 const FEATHER_SHAPES: ParticleKind['shapes'] = [

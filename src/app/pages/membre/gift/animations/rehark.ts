@@ -262,7 +262,7 @@ const RIGHT_GUEST = { x: 17, z: 3, turn: -0.7, height: 26 };
 /** From lower than the others: it must not hide his face. */
 const FRONT_GUEST = { x: 5, z: 11, turn: -2.6, height: 11 };
 
-/** On both sides, as on the walls of the room: they nod in time. */
+/** mathemathique, who led the fight, on both sides as on the walls of the room: he nods in time. */
 function trophy(side: -1 | 1): PropTrack {
   return {
     model: TROPHY,
@@ -324,8 +324,11 @@ const sung = (at: number, side: -1 | 1): Burst[] =>
 
 /**
  * On 9 July 2019, the evening when thirteen players beat the Ender Dragon, SuperNovaad throws « la méga fête de
- * RehArk après le dragon »: a room of stone full of chickens, with heads of RehArk on the walls. The day after,
- * he gives it its name: « POYO PARTY !!! », fiche c080. The darkest hood of Litopia, and chickens.
+ * RehArk après le dragon »: a room of stone full of chickens. The day after, RehArk gives it its name:
+ * « POYO PARTY !!! », fiche c080. The darkest hood of Litopia, and chickens.
+ *
+ * The heads on the walls are those of mathemathique, who had called everyone to the fight (fiche j19): both photos
+ * of the room show them. The fiche says « têtes de RehArk », which is wrong.
  */
 export const STORY: CharacterStory = {
   aura: DRIFTING_FEATHERS,
@@ -351,11 +354,11 @@ export const STORY: CharacterStory = {
       {
         at: TOP - 0.08,
         kind: FEATHERS,
-        count: 30,
+        count: 16,
         from: [0, 18, -8],
         width: 34,
       },
-      { at: TOP - 0.08, kind: PARTY, count: 22, from: [0, 16, -8], width: 20 },
+      { at: TOP - 0.08, kind: PARTY, count: 12, from: [0, 16, -8], width: 20 },
       ...sung(TOP, -1),
       ...sung(LANDED + BEAT, 1),
       ...sung(LANDED + BEAT * 2.4, -1),
