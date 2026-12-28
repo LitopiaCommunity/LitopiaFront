@@ -28,7 +28,7 @@ export function wideBox(count: number, name: string): StarBox {
     marginX: 70,
     innerRings:
       count >= TWO_RINGS_FROM ? [0.56, 0.5, 0.62, 0.53, 0.59, 0.65, 0.68] : [],
-    centre: centreOf(name, 126, 104),
+    centre: centreOf(name, 126, 112),
   };
 }
 
