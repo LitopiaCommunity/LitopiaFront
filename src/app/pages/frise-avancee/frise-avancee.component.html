@@ -20,6 +20,8 @@
         <app-timeline-search
           [events]="events()"
           [table]="table()"
+          [isLoading]="status() === 'loading'"
+          (focusin)="hasSearched.set(true)"
           (picked)="find($event)"
         />
         <div class="group" role="group" aria-label="Ranger par">
@@ -34,7 +36,7 @@
             </button>
           }
         </div>
-        <div class="group" role="group" aria-label="Niveau de détail">
+        <div class="group extra" role="group" aria-label="Niveau de détail">
           <span class="name" aria-hidden="true">Niveau</span>
           @for (one of story.levels; track one.value) {
             <button
@@ -49,7 +51,7 @@
             </button>
           }
         </div>
-        <label>
+        <label class="extra">
           <span class="name">Images</span>
           <select
             [class.held]="choice().pictures"
@@ -84,7 +86,26 @@
             }
           </select>
         </label>
-        <label>
+        <label class="extra">
+          <span class="name">Sensibles</span>
+          <select
+            title="Les sujets que l’archive signale comme sensibles"
+            [class.held]="choice().sensitive"
+            (change)="choose({ sensibles: sensitive.value || null })"
+            #sensitive
+          >
+            <option value="" [selected]="!choice().sensitive">Inclus</option>
+            @for (one of sensitiveChoices; track one.value) {
+              <option
+                [value]="one.value"
+                [selected]="choice().sensitive === one.value"
+              >
+                {{ one.label }}
+              </option>
+            }
+          </select>
+        </label>
+        <label class="extra">
           <span class="name">Saison</span>
           <select
             [class.held]="choice().season"
@@ -99,7 +120,7 @@
             }
           </select>
         </label>
-        <div class="walk">
+        <div class="walk extra">
           <button
             type="button"
             class="tour"
@@ -133,6 +154,7 @@
         [events]="kept()"
         [milestones]="milestones()"
         [lanes]="lanes()"
+        [lanesKey]="choice().rows + '/' + choice().subject"
         [lanesTitle]="lanesTitle()"
         [areLanesFiches]="choice().rows !== 'lieu'"
         [level]="choice().level"
@@ -141,6 +163,9 @@
         [covered]="covered()"
         [pictureCounts]="pictureCounts()"
         [thumbOf]="thumbOf()"
+        [isSensitive]="isSensitive()"
+        (pointerdown)="takeOver()"
+        (wheel)="takeOver()"
         (eventPicked)="pickEvent($event)"
         (seasonPicked)="pickSeason($event)"
         (lanePicked)="pickLane($event)"
@@ -174,7 +199,7 @@
             Aucun événement ne répond à ces choix.
             <button
               type="button"
-              (click)="choose({ images: null, avec: null })"
+              (click)="choose({ images: null, sensibles: null, avec: null })"
             >
               Tout remontrer
             </button>

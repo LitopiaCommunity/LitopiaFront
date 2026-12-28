@@ -67,6 +67,7 @@ describe('l’adresse de la frise avancée', () => {
       rows: 'joueur',
       level: 3,
       pictures: 'nether',
+      sensitive: null,
       season: 's4',
       subject: 'ada',
       open: 'c011',

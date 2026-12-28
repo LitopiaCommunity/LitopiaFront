@@ -30,8 +30,9 @@ describe('listenToStage', () => {
     element.dispatchEvent(event);
     return event;
   };
-  const wheel = (init: WheelEventInit) => {
+  const wheel = (init: WheelEventInit, timeStamp = 0) => {
     const event = new WheelEvent('wheel', { cancelable: true, ...init });
+    Object.defineProperty(event, 'timeStamp', { value: timeStamp });
     element.dispatchEvent(event);
     return event;
   };
@@ -64,7 +65,21 @@ describe('listenToStage', () => {
     const [[factor]] = gestures.wheel.mock.calls as unknown as [[number]];
     expect(factor).toBeGreaterThan(1);
     gestures.wheel.mockReturnValueOnce(false);
-    expect(wheel({ deltaY: 100 }).defaultPrevented).toBe(false);
+    expect(wheel({ deltaY: 100 }, 1000).defaultPrevented).toBe(false);
+  });
+
+  it('ne fait pas descendre la page à la fin d’un même geste', () => {
+    wheel({ deltaY: 100 }, 1000);
+    gestures.wheel.mockReturnValue(false);
+    expect(wheel({ deltaY: 100 }, 1300).defaultPrevented).toBe(true);
+    expect(wheel({ deltaY: 100 }, 1600).defaultPrevented).toBe(true);
+    expect(wheel({ deltaY: 100 }, 2100).defaultPrevented).toBe(false);
+    gestures.wheel.mockReturnValue(true);
+  });
+
+  it('arrête le temps lancé dès que la main se pose', () => {
+    point('pointerdown', 100);
+    expect(gestures.release).toHaveBeenCalledWith(0);
   });
 
   it('se déplace avec une molette de côté', () => {

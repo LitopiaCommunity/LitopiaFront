@@ -120,7 +120,8 @@ select.held {
 }
 
 select {
-  max-width: 12.5rem;
+  max-width: 12rem;
+  text-overflow: ellipsis;
   appearance: none;
   padding-right: 2.2rem;
   // A small arrow, in steps
@@ -305,6 +306,57 @@ app-timeline-sheet {
 
   .for-mouse {
     display: none;
+  }
+}
+
+// A small computer: a single line of choices, the time needs the height
+@media screen and (min-width: 1001px) and (max-width: 1435px),
+  screen and (min-width: 1001px) and (max-height: 820px) {
+  .unfold {
+    display: inline-flex;
+    order: 1;
+    margin-left: auto;
+  }
+
+  .extra {
+    display: none;
+    order: 2;
+  }
+
+  .choices.open .extra {
+    display: flex;
+  }
+
+  .long,
+  .group:not(.extra) .name {
+    display: none;
+  }
+
+  .short {
+    display: inline;
+  }
+}
+
+@media screen and (min-width: 1001px) and (max-width: 1300px) {
+  h1 {
+    @include pixel.letters;
+
+    app-pixel-icon {
+      display: none;
+    }
+  }
+
+  .tools {
+    gap: 0.6rem 0.5rem;
+  }
+
+  .group:not(.extra) button {
+    padding-inline: 0.45rem;
+  }
+
+  app-timeline-search {
+    flex: 1 1 8rem;
+    width: auto;
   }
 }
 

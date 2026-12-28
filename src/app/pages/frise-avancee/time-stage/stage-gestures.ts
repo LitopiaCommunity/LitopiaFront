@@ -6,7 +6,7 @@ export interface StageGestures {
   release(speed: number): void;
   /**
    * The wheel: closer when `factor` is over 1, around the point under the pointer.
-   * @returns false when it cannot move any more: the wheel then scrolls the page
+   * @returns false when it cannot move any more: the next turn of the wheel then scrolls the page
    */
   wheel(factor: number, clientX: number): boolean;
   /** Two fingers: the time follows them at once. */
@@ -22,6 +22,8 @@ const TOUCHPAD_SPEED = 0.01;
 const LINE_HEIGHT = 18;
 /** In milliseconds: a hand that has stopped before letting go does not throw. */
 const STILL = 80;
+/** In milliseconds: after that, the wheel starts another gesture. */
+const WHEEL_PAUSE = 400;
 
 /**
  * Listens to the wheel, to a mouse or a finger that drags and to two fingers that pinch. The style of the
@@ -36,6 +38,7 @@ export function listenToStage(
   let travelled = 0;
   let speed = 0;
   let lastMove = 0;
+  let lastZoom = -Infinity;
   const stops: (() => void)[] = [];
   const listen = <Type extends keyof HTMLElementEventMap>(
     target: HTMLElement | Window,
@@ -65,7 +68,12 @@ export function listenToStage(
         Math.exp(-event.deltaY * unit * speedOfWheel),
         event.clientX,
       );
-      if (hasMoved || event.ctrlKey) {
+      // At the end of a zoom, the same gesture does not go on with the page
+      const isGoingOn = event.timeStamp - lastZoom < WHEEL_PAUSE;
+      if (hasMoved || isGoingOn) {
+        lastZoom = event.timeStamp;
+      }
+      if (hasMoved || isGoingOn || event.ctrlKey) {
         event.preventDefault();
       }
     },

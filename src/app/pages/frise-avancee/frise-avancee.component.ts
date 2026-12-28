@@ -4,6 +4,7 @@ import {
   computed,
   DestroyRef,
   effect,
+  ElementRef,
   inject,
   Injector,
   signal,
@@ -42,6 +43,7 @@ import {
   periodParams,
   PICTURE_CHOICES,
   ROW_KINDS,
+  SENSITIVE_CHOICES,
   TIMELINE_LEVELS,
 } from './timeline-choice';
 import { byTime, dated, DatedEvent, Lane } from './timeline-layout';
@@ -69,6 +71,12 @@ const AFTER = 45;
 const TOUR_STEP = 7000;
 /** In milliseconds without moving, before the address says where. */
 const PAUSE = 350;
+/** Whether another fiche takes the place of the one before in the history. */
+interface Move {
+  replace: boolean;
+}
+const KEEP: Move = { replace: false };
+
 /** The page of the server holds the events of the first two levels. */
 const FIRST_LEVELS = 2;
 /** In days, on each side of the events of a subject. */
@@ -93,7 +101,10 @@ const AROUND_SUBJECT = 30;
   ],
   templateUrl: './frise-avancee.component.html',
   styleUrl: './frise-avancee.component.scss',
-  host: { '(keydown)': 'onKey($event)' },
+  host: {
+    '(keydown)': 'onKey($event)',
+    '(document:keydown.escape)': 'onEscape($event)',
+  },
 })
 export class FriseAvanceeComponent {
   private readonly archive = inject(ArchivePubliqueService);
@@ -101,6 +112,8 @@ export class FriseAvanceeComponent {
   private readonly router = inject(Router);
   private readonly injector = inject(Injector);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly element =
+    inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly today = dayOf(todayInFrance());
 
   readonly page = injectListPage({
@@ -161,8 +174,10 @@ export class FriseAvanceeComponent {
   private readonly asked = new Set<string>();
   private readonly failed = signal<ReadonlySet<string>>(new Set());
   private readonly waiting = signal(0);
-  /** The period in sight, once the visitor has stopped. */
-  private readonly rested = signal<Period | null>(null);
+  /** The time is at its first place: the visitor sees it, the rest of the archive can come. */
+  private readonly hasRested = signal(false);
+  /** The visitor went to the search: it finds the small stories too, whatever the level. */
+  protected readonly hasSearched = signal(false);
 
   readonly events = computed(() => {
     const story = this.story();
@@ -191,16 +206,18 @@ export class FriseAvanceeComponent {
 
   /** What the filters leave. The season only dims the others. */
   protected readonly kept = computed(() => {
-    const { pictures, subject } = this.choice();
+    const { pictures, sensitive, subject } = this.choice();
     const table = this.table();
     const seasons = this.story()?.seasons ?? [];
-    if (!pictures && !subject) {
+    if (!pictures && !sensitive && !subject) {
       return this.events();
     }
     const isSeason = seasons.some(({ id }) => id === subject);
     return this.events().filter(
       ({ event }) =>
         (!pictures || !!table?.hasPicture(event, pictures)) &&
+        (!sensitive ||
+          !!table?.isSensitive(event) === (sensitive === 'seuls')) &&
         (!subject ||
           (isSeason
             ? event.season === subject
@@ -236,6 +253,10 @@ export class FriseAvanceeComponent {
   protected readonly pictureCounts = computed(() => {
     const table = this.table();
     return (event: TimelineEvent) => table?.of(event)?.pictureCount ?? 0;
+  });
+  protected readonly isSensitive = computed(() => {
+    const table = this.table();
+    return (event: TimelineEvent) => !!table?.isSensitive(event);
   });
   /** The picture that the filter asks for, rather than the best one of the event. */
   protected readonly thumbOf = computed(() => {
@@ -285,10 +306,12 @@ export class FriseAvanceeComponent {
   protected readonly simplePath = LIST_PATHS.timeline;
   protected readonly rowKinds = ROW_KINDS;
   protected readonly pictureChoices = PICTURE_CHOICES;
+  protected readonly sensitiveChoices = SENSITIVE_CHOICES;
   protected readonly typeset = typeset;
 
   /** « du/au » as this page has last written them: another value comes from « Previous » or from a link. */
   private written: string | null = null;
+  /** The address asks for a fiche without saying which period: the time comes to it, once it is known. */
   private isArriving = false;
   private pause: ReturnType<typeof setTimeout> | undefined;
 
@@ -312,7 +335,7 @@ export class FriseAvanceeComponent {
       if (!this.isReady() || !stage?.isReady()) {
         return;
       }
-      const { period } = this.choice();
+      const { period, open, subject } = this.choice();
       const asked = keyOf(period);
       untracked(() => {
         if (asked === this.written) {
@@ -325,7 +348,7 @@ export class FriseAvanceeComponent {
         } else if (!isFirst) {
           stage.showWhole();
         } else {
-          this.isArriving = true;
+          this.isArriving = !!(open || subject);
         }
       });
     });
@@ -341,7 +364,11 @@ export class FriseAvanceeComponent {
     });
     effect((onCleanup) => {
       if (this.isTouring()) {
-        const timer = setInterval(() => this.stepMilestone(1), TOUR_STEP);
+        const timer = setInterval(() => {
+          if (!this.router.currentNavigation()) {
+            this.stepMilestone(1);
+          }
+        }, TOUR_STEP);
         onCleanup(() => clearInterval(timer));
       }
     });
@@ -361,15 +388,21 @@ export class FriseAvanceeComponent {
     }
   }
 
-  protected openFiche(subject: SheetSubject) {
+  /** The visitor moves the time himself: it no longer goes anywhere else. */
+  protected takeOver() {
+    this.isArriving = false;
+  }
+
+  protected openFiche(subject: SheetSubject, { replace }: Move = KEEP) {
     const id = subjectId(subject);
     if (id !== this.choice().open) {
-      void this.change({ [PARAMS.open]: id });
+      void this.change({ [PARAMS.open]: id }, replace);
     }
   }
 
   /** From the time itself: it only moves if the sheet hides the event. */
   protected pickEvent(event: TimelineEvent) {
+    this.takeOver();
     this.isTouring.set(false);
     const found = this.events().find((one) => one.event.id === event.id)!;
     this.openFiche({ type: 'event', dated: found });
@@ -392,8 +425,8 @@ export class FriseAvanceeComponent {
   }
 
   /** From the sheet: the time comes to it. */
-  protected follow(subject: SheetSubject) {
-    this.openFiche(subject);
+  protected follow(subject: SheetSubject, move: Move = KEEP) {
+    this.openFiche(subject, move);
     this.afterSheet(() => this.bringTo(subject));
   }
 
@@ -460,6 +493,23 @@ export class FriseAvanceeComponent {
     this.failed.set(new Set());
   }
 
+  /** From anywhere on the page, but not from what is over it: the menu, the viewer of the pictures. */
+  protected onEscape(event: Event) {
+    const target = event.target as Element;
+    const isHere =
+      target === this.element.ownerDocument.body ||
+      this.element.contains(target);
+    if (
+      this.open() &&
+      isHere &&
+      !event.defaultPrevented &&
+      !isUnfolded(target)
+    ) {
+      event.preventDefault();
+      this.close();
+    }
+  }
+
   protected onKey(event: KeyboardEvent) {
     const target = event.target as Element;
     if (
@@ -479,12 +529,6 @@ export class FriseAvanceeComponent {
         break;
       case 'ArrowLeft':
         this.stepMilestone(-1);
-        break;
-      case 'Escape':
-        if (!this.open()) {
-          return;
-        }
-        this.close();
         break;
       case '+':
         stage?.zoomIn();
@@ -528,21 +572,27 @@ export class FriseAvanceeComponent {
   }
 
   protected onRest(period: Period) {
-    this.rested.set(period);
+    this.hasRested.set(true);
     clearTimeout(this.pause);
-    this.pause = setTimeout(() => {
-      const whole = this.story()!.whole;
-      const isWhole =
-        period.to - period.from >= (whole.to - whole.from) * 0.995;
-      const params = isWhole
-        ? { [PARAMS.from]: null, [PARAMS.to]: null }
-        : periodParams(period);
-      const key = isWhole ? '' : Object.values(params).join('/');
-      if (this.written !== null && key !== this.written) {
-        this.written = key;
-        void this.change(params, true);
-      }
-    }, PAUSE);
+    this.pause = setTimeout(() => this.writePeriod(period), PAUSE);
+  }
+
+  private writePeriod(period: Period) {
+    // It would cancel it: the visitor may be on his way to another page, that is long to come
+    if (this.router.currentNavigation()) {
+      this.pause = setTimeout(() => this.writePeriod(period), PAUSE);
+      return;
+    }
+    const whole = this.story()!.whole;
+    const isWhole = period.to - period.from >= (whole.to - whole.from) * 0.995;
+    const params = isWhole
+      ? { [PARAMS.from]: null, [PARAMS.to]: null }
+      : periodParams(period);
+    const key = isWhole ? '' : Object.values(params).join('/');
+    if (this.written !== null && key !== this.written) {
+      this.written = key;
+      void this.change(params, true);
+    }
   }
 
   // ---------- inside ----------
@@ -567,7 +617,9 @@ export class FriseAvanceeComponent {
       direction > 0
         ? (events.find(isAfter) ?? events[0])
         : (events.filter(isBefore).at(-1) ?? events[events.length - 1]);
-    this.follow({ type: 'event', dated: next });
+    // Step by step, « Previous » goes back to before the walk, not to each of its steps
+    const replace = this.openEvent() !== null;
+    this.follow({ type: 'event', dated: next }, { replace });
   }
 
   private bringTo(subject: SheetSubject) {
@@ -627,27 +679,28 @@ export class FriseAvanceeComponent {
     });
   }
 
-  /** The events of the last levels, for the seasons in sight; for all of them when a filter needs them. */
+  /**
+   * The events of the last levels, all at once: some of them are dated months before or after their season, so
+   * that the seasons in sight are not enough. For a fiche that is not an event, its list needs them too.
+   */
   private loadWhatIsMissing() {
     const story = this.story();
-    const shown = this.rested();
-    const { level, open, subject, rows, pictures } = this.choice();
-    if (!this.isReady() || !story || !shown) {
+    const { level, open, subject } = this.choice();
+    if (!this.isReady() || !story || !this.hasRested()) {
       return;
     }
     this.failed();
-    const isLost = [open, subject].some((id) => id && !this.subjectOf(id));
-    const wantsAll = level > FIRST_LEVELS && !!(rows || pictures || subject);
-    const seasons = story.bands
-      .filter(
-        ({ from, to }) =>
-          isLost ||
-          wantsAll ||
-          (level > FIRST_LEVELS && from <= shown.to && to >= shown.from),
-      )
-      .map(({ season }) => season)
-      .filter(({ id }) => !this.asked.has(id));
-    untracked(() => seasons.forEach((season) => this.loadSeason(season)));
+    const isEvent = (id: string | null) =>
+      !id || this.subjectOf(id)?.type === 'event';
+    if (
+      level > FIRST_LEVELS ||
+      this.hasSearched() ||
+      !isEvent(open) ||
+      !isEvent(subject)
+    ) {
+      const missing = story.seasons.filter(({ id }) => !this.asked.has(id));
+      untracked(() => missing.forEach((season) => this.loadSeason(season)));
+    }
   }
 
   private loadSeason({ id, slug }: TimelineSeason) {
@@ -667,6 +720,13 @@ export class FriseAvanceeComponent {
         },
       });
   }
+}
+
+/** A list of the browser is open: Escape closes it first. Not all of them can tell. */
+function isUnfolded(target: Element): boolean {
+  return (
+    CSS.supports?.('selector(:open)') === true && target.matches('select:open')
+  );
 }
 
 function keyOf(period: Period | null): string {

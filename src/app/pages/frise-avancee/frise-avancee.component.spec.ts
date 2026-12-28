@@ -10,7 +10,15 @@ import eventFiles from '../../../testing/archive/v1/events.json';
 import mediaFiles from '../../../testing/archive/v1/media.json';
 import playerCards from '../../../testing/archive/v1/pages/players.json';
 import searchIndex from '../../../testing/archive/v1/search.json';
-import { EVENTS, LISTS, SEASON_PARTS } from '../../../testing/archive/views';
+import {
+  EVENTS,
+  GROUPS,
+  LISTS,
+  PLAYERS,
+  SEASON_PARTS,
+  SEASONS,
+} from '../../../testing/archive/views';
+import { typeset } from '../../archive/french-text';
 import { ARCHIVE_ROUTES } from '../../archive/archive.routes';
 import {
   LinkedEvent,
@@ -43,6 +51,14 @@ async function settle({ fixture }: RouterTestingHarness) {
   fixture.detectChanges();
 }
 
+/** What the sheet asks for. */
+function answerFiches() {
+  asked('/v1/pages/events/').forEach((one) => one.flush(EVENTS.rich));
+  asked('/v1/pages/seasons/').forEach((one) => one.flush(SEASONS.rich));
+  asked('/v1/pages/groups/').forEach((one) => one.flush(GROUPS.rich));
+  asked('/v1/pages/players/').forEach((one) => one.flush(PLAYERS.rich));
+}
+
 async function render(query = '') {
   const harness = await RouterTestingHarness.create(ADDRESS + query);
   asked('/v1/pages/timeline.json')[0].flush(timeline);
@@ -56,7 +72,7 @@ async function render(query = '') {
     request.flush(isSeason2 ? SEASON_PARTS.timeline : { season: null, events });
   }
   await settle(harness);
-  asked('/v1/pages/events/').forEach((request) => request.flush(EVENTS.rich));
+  answerFiches();
   await settle(harness);
   return { harness, page: harness.routeNativeElement! };
 }
@@ -113,7 +129,7 @@ describe('la frise avancée', () => {
       'Ouverture de la Saison 2',
     );
     expect(query()['fiche']).toBe('j03');
-    expect(text(page, 'app-timeline-sheet .players')).toBe('Joueurs');
+    expect(text(page, 'app-timeline-sheet .players')).toContain('Joueurs');
 
     press(page, 'Escape');
     await settle(harness);
@@ -138,6 +154,92 @@ describe('la frise avancée', () => {
     expect(
       page.querySelectorAll('app-timeline-sheet app-screen-shelf li').length,
     ).toBe(1);
+  });
+
+  it('ne bouge pas quand on clique sur un moment qui se voit déjà', async () => {
+    const { harness, page } = await render();
+    page.querySelector<HTMLElement>('[data-event="j03"]')!.click();
+    await settle(harness);
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    await settle(harness);
+    expect(query()['fiche']).toBe('j03');
+    expect(query()['du']).toBeUndefined();
+  });
+
+  it('ferme la fiche avec Échap, d’où que ce soit', async () => {
+    const { harness, page } = await render('?fiche=j03');
+    const escape = () =>
+      new KeyboardEvent('keydown', {
+        key: 'Escape',
+        bubbles: true,
+        cancelable: true,
+      });
+    // Over the page: a menu, the viewer of the pictures
+    const over = document.body.appendChild(document.createElement('div'));
+    over.dispatchEvent(escape());
+    await settle(harness);
+    expect(query()['fiche']).toBe('j03');
+    over.remove();
+    button(page, 'Fourni').dispatchEvent(escape());
+    await settle(harness);
+    expect(query()['fiche']).toBeUndefined();
+  });
+
+  it('écrit la période dans l’adresse, mais jamais pendant un autre voyage', async () => {
+    const { harness, page } = await render();
+    const router = TestBed.inject(Router);
+    const navigate = vi.spyOn(router, 'navigate');
+    const wait = () => new Promise((resolve) => setTimeout(resolve, 420));
+    const travelling = vi
+      .spyOn(router, 'currentNavigation')
+      .mockReturnValue({} as never);
+    page.querySelector<HTMLElement>('[aria-label="Approcher"]')!.click();
+    await settle(harness);
+    await wait();
+    expect(navigate).not.toHaveBeenCalled();
+    travelling.mockRestore();
+    await wait();
+    await settle(harness);
+    expect(query()['du']).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+  });
+
+  it('raconte la saison, pas seulement ses événements', async () => {
+    const season = await render('?fiche=s4');
+    expect(text(season.page, 'app-timeline-sheet .summary')).toBe(
+      // text() makes one space of all of them
+      typeset(SEASONS.rich.season.summary!).replace(/\s+/g, ' '),
+    );
+    const titles = () =>
+      [...document.querySelectorAll('app-timeline-sheet h3')].map((one) =>
+        one.firstChild!.textContent!.trim(),
+      );
+    expect(titles()).toContain('Le récit de la saison');
+    expect(titles()).toContain('Ils y étaient');
+    expect(text(season.page, 'app-timeline-sheet app-infobox')).toContain(
+      SEASONS.rich.season.world!.seed!,
+    );
+  });
+
+  it('raconte le groupe : son histoire et ses membres', async () => {
+    const { page } = await render('?fiche=likorp');
+    const sheet = text(page, 'app-timeline-sheet')!;
+    expect(sheet).toContain('Son histoire');
+    expect(sheet).toContain('Membres');
+    expect(page.querySelectorAll('app-linked-list li').length).toBeGreaterThan(
+      2,
+    );
+  });
+
+  it('ne garde que les sujets sensibles, ou les laisse de côté', async () => {
+    const marked = Object.values(LINKS.events).filter(
+      ({ isSensitive }) => isSensitive,
+    ).length;
+    expect(marked).toBeGreaterThan(0);
+    const count = (page: Element) =>
+      parseInt(text(page, '[role="status"]')!, 10);
+    const alone = await render('?sensibles=seuls');
+    expect(count(alone.page)).toBeLessThanOrEqual(marked);
+    expect(count(alone.page)).toBeGreaterThan(0);
   });
 
   it('va d’un moment essentiel à l’autre avec les flèches', async () => {

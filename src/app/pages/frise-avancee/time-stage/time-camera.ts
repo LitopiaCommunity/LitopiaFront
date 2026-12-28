@@ -115,9 +115,10 @@ export class TimeCamera {
     this.settle();
   }
 
-  /** The hand lets the time go. */
+  /** The hand lets the time go; too slow, or put down on it, it stops it. */
   throw(speed: number) {
     if (Math.abs(speed) < MIN_THROW || !this.isMoving()) {
+      this.stop();
       this.settle();
       return;
     }

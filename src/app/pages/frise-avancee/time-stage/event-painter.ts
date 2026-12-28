@@ -1,4 +1,4 @@
-import { PlaceSeason } from '../../../apis/archive-api';
+import { PlaceSeason, TimelineEvent } from '../../../apis/archive-api';
 import { typeset } from '../../../archive/french-text';
 import { SEASON_COLORS } from '../../../archive/season-colors';
 import {
@@ -29,6 +29,7 @@ export interface Scene {
   hovered: string | null;
   /** The season that stays lit. Null: all of them. */
   season: string | null;
+  isSensitive: (event: TimelineEvent) => boolean;
 }
 
 interface Palette {
@@ -44,6 +45,8 @@ const BLOCK_X = 6;
 const BLOCK_Y = 7;
 const TITLE_BLOCK_Y = 11;
 const GOLD = '#f5b82e';
+/** Around the block of a sensitive subject. */
+const RED = '#e5483b';
 const PALE = 0.16;
 const TITLE_FONT = '13px Poppins, sans-serif';
 const CROWD_FONT = '600 11px Poppins, sans-serif';
@@ -104,6 +107,8 @@ export class EventPainter {
     context.textBaseline = 'middle';
 
     const births = new Map<string, number>();
+    // Asked once: there are hundreds of blocks in a frame
+    const isMoving = this.isMoving();
     let isComing = false;
     let raised: Placed | null = null;
     for (const item of scene.items) {
@@ -121,7 +126,7 @@ export class EventPainter {
         this.drawEvent(context, item, scene, 0, true);
         continue;
       }
-      const age = this.isMoving() ? (now - born) / PUT_DOWN : 1;
+      const age = isMoving ? (now - born) / PUT_DOWN : 1;
       if (age < 1) {
         isComing = true;
       }
@@ -180,7 +185,7 @@ export class EventPainter {
       isRaised || event.level === 1
         ? GOLD
         : SEASON_COLORS[event.season as PlaceSeason],
-      this.palette.edge,
+      scene.isSensitive(event) ? RED : this.palette.edge,
     );
     if (isTitled) {
       const isBold = event.level <= 2;

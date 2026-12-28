@@ -43,7 +43,13 @@
         >
       </button>
     } @empty {
-      <p>Rien de ce nom sur la frise.</p>
+      <p>
+        {{
+          isLoading()
+            ? "Les événements arrivent…"
+            : "Rien de ce nom sur la frise."
+        }}
+      </p>
     }
   }
 </div>

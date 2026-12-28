@@ -5,6 +5,7 @@ import {
   dated,
   DatedEvent,
   detailAt,
+  greatFirst,
   LARGE_CARD_WIDTH,
   levelAt,
   place,
@@ -72,9 +73,28 @@ describe('place', () => {
 
   it('donne les premières rangées aux grands événements', () => {
     const events = eventsAt([0, 4], [0, 3], [0, 2]);
-    const { items } = place(events, 0.3, START, ROOM, textWidth);
+    const { items } = place(greatFirst(events), 0.3, START, ROOM, textWidth);
     expect(items.map(({ event }) => event.level)).toEqual([2, 3, 4]);
     expect(items[0].y).toBeLessThan(items[2].y);
+  });
+
+  it('montre toujours l’événement choisi, même au milieu d’une foule', () => {
+    const events = greatFirst(
+      eventsAt(
+        ...Array.from({ length: 40 }, (_, index): [number, number] => [
+          index % 3,
+          index < 39 ? 2 : 4,
+        ]),
+      ),
+    );
+    const shown = (chosen: string | null) =>
+      place(events, 1, START, ROOM, textWidth, chosen).items.map(
+        ({ event }) => event.id,
+      );
+    expect(shown(null)).not.toContain('e39');
+    expect(shown('e39')).toContain('e39');
+    // One that is already there does not move the others
+    expect(shown('e0')).toEqual(shown(null));
   });
 
   it('fait d’un moment essentiel une grande carte, s’il a la place', () => {
@@ -88,11 +108,15 @@ describe('place', () => {
 });
 
 describe('placeMilestones', () => {
-  it('écrit les titres sur trois lignes, et tait les autres', () => {
+  it('écrit les titres sur quelques lignes, et tait les autres', () => {
     const events = eventsAt([0, 1], [1, 1], [2, 1], [3, 1]);
     const whole = { from: START, to: START + 3000 };
-    const lines = placeMilestones(events, 1, whole, textWidth);
-    expect(lines.map(({ line }) => line)).toEqual([0, 1, 2, null]);
+    const lines = (count: number) =>
+      placeMilestones(events, 1, whole, count, textWidth).map(
+        ({ line }) => line,
+      );
+    expect(lines(3)).toEqual([0, 1, 2, null]);
+    expect(lines(4)).toEqual([0, 1, 2, 3]);
   });
 
   it('retient le dernier titre dans la fenêtre', () => {
@@ -100,6 +124,7 @@ describe('placeMilestones', () => {
       eventsAt([95, 1]),
       1,
       { from: START, to: START + 100 },
+      3,
       textWidth,
     );
     expect(last.x + last.shift + textWidth('Événement 0')).toBeLessThan(100);

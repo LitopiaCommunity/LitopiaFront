@@ -28,6 +28,8 @@ interface Found {
 export class TimelineSearchComponent {
   readonly events = input.required<readonly DatedEvent[]>();
   readonly table = input<LinkTable | null>(null);
+  /** Some events are not there yet. */
+  readonly isLoading = input(false);
   readonly picked = output<SheetSubject>();
 
   protected readonly text = signal('');

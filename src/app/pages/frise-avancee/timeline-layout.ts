@@ -97,11 +97,37 @@ export interface Room {
 /** The events that would be on top of each other are counted together over this width. */
 const CROWD_WIDTH = 60;
 
+/** The order in which the events take their places. */
+export function greatFirst(events: readonly DatedEvent[]): DatedEvent[] {
+  return [...events].sort(
+    (one, other) => one.event.level - other.event.level || byTime(one, other),
+  );
+}
+
 /**
- * Puts the events one under the other, without any of them over another one. The great ones take the first
- * rows; those that find no room are only counted.
+ * Puts the events one under the other, without any of them over another one. The first ones take the first
+ * rows: see greatFirst(). Those that find no room are only counted, but never the one that is `chosen`.
  */
 export function place(
+  events: readonly DatedEvent[],
+  scale: number,
+  start: Day,
+  room: Room,
+  textWidth: TextWidth,
+  chosen: string | null = null,
+): Placement {
+  const placement = placeInOrder(events, scale, start, room, textWidth);
+  const isChosen = ({ event }: DatedEvent) => event.id === chosen;
+  const hidden = chosen !== null && events.find(isChosen);
+  if (!hidden || placement.items.some(isChosen)) {
+    return placement;
+  }
+  // Only then: an event that has its place must not move when one clicks on it
+  const others = events.filter((one) => one !== hidden);
+  return placeInOrder([hidden, ...others], scale, start, room, textWidth);
+}
+
+function placeInOrder(
   events: readonly DatedEvent[],
   scale: number,
   start: Day,
@@ -116,10 +142,7 @@ export function place(
   const items: Placed[] = [];
   const crowds = new Map<number, Crowd>();
 
-  const greatFirst = [...events].sort(
-    (one, other) => one.event.level - other.event.level || byTime(one, other),
-  );
-  for (const { event, day } of greatFirst) {
+  for (const { event, day } of events) {
     const x = (day - start) * scale;
     const isLarge = detail === 'cards' && event.level === 1 && rowCount > 1;
     const width = isLarge
@@ -239,18 +262,18 @@ export interface Milestone extends DatedEvent {
   shift: number;
 }
 
-const MILESTONE_LINES = 3;
 const MAX_MILESTONE_WIDTH = 330;
 
-/** From far away, the great moments keep their title, on three lines at most. */
+/** From far away, the great moments keep their title, on a few lines. */
 export function placeMilestones(
   events: readonly DatedEvent[],
   scale: number,
   whole: Period,
+  lineCount: number,
   textWidth: TextWidth,
 ): Milestone[] {
   const end = (whole.to - whole.from) * scale;
-  const ends = Array.from({ length: MILESTONE_LINES }, () => -Infinity);
+  const ends = Array.from({ length: lineCount }, () => -Infinity);
   return events.map(({ event, day }) => {
     const x = (day - whole.from) * scale;
     const width = Math.min(MAX_MILESTONE_WIDTH, textWidth(event.title)) + 16;

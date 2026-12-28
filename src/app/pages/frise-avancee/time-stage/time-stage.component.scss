@@ -3,7 +3,8 @@
 
 $strip: 32px;
 $axis: 30px;
-$milestones: 106px;
+$milestones-top: 34px;
+$milestones-line: 24px;
 $names: 208px;
 $names-on-phone: 104px;
 // Under them, what moves; over them, what the visitor reads
@@ -247,8 +248,12 @@ button {
   position: relative;
   z-index: $front;
   flex: none;
-  height: $milestones;
+  height: calc(
+    #{$milestones-top} + var(--milestone-lines) * #{$milestones-line}
+  );
   overflow: hidden;
+  // Never over the names of the rows
+  clip-path: inset(0 0 0 var(--names, 0));
   pointer-events: none;
 }
 
@@ -296,9 +301,14 @@ button {
     top: 70px;
   }
 
+  &[data-line="3"] .title {
+    top: 94px;
+  }
+
   // From its gem down to its title
   &[data-line="1"]::before,
-  &[data-line="2"]::before {
+  &[data-line="2"]::before,
+  &[data-line="3"]::before {
     content: "";
     position: absolute;
     top: 20px;
@@ -597,6 +607,17 @@ canvas {
   .gem {
     transform: scale(2);
   }
+}
+
+// The red of the marks that the drawing has too
+.sensitive {
+  position: absolute;
+  right: 6px;
+  bottom: 7px;
+  width: 8px;
+  height: 8px;
+  background-color: #e5483b;
+  box-shadow: 0 0 0 1px var(--pixel-edge);
 }
 
 .pictures {

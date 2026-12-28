@@ -38,6 +38,7 @@ import {
   Crowd,
   DatedEvent,
   detailAt,
+  greatFirst,
   Lane,
   levelAt,
   place,
@@ -66,6 +67,9 @@ const AROUND_EVENT = 50;
 const AROUND_SILENCE = 45;
 /** Of the body: below, the events hold nowhere. */
 const MIN_BODY = 60;
+/** Lines for the titles of the great moments: one more from this height on. */
+const MILESTONE_LINES = 3;
+const TALL = 560;
 /** The box that follows the pointer. */
 const TIP = { width: 272, height: 230 };
 
@@ -87,6 +91,7 @@ type Hovered =
   host: {
     '[class.aiming]': 'isAiming()',
     '[style.--names.px]': 'frame().left',
+    '[style.--milestone-lines]': 'milestoneLines()',
     '(click)': 'onClick($event)',
     '(auxclick)': 'onOtherClick($event)',
     '(pointermove)': 'onHover($event)',
@@ -108,6 +113,8 @@ export class TimeStageComponent {
   readonly lanesTitle = input('');
   /** A click on the name of a row opens a sheet. */
   readonly areLanesFiches = input(true);
+  /** Another one brings back to the first row. */
+  readonly lanesKey = input('');
   readonly level = input.required<number>();
   /** The season that stays lit. */
   readonly season = input<string | null>(null);
@@ -120,6 +127,8 @@ export class TimeStageComponent {
   readonly thumbOf = input<(event: TimelineEvent) => string | null>(
     ({ thumb }) => thumb,
   );
+
+  readonly isSensitive = input<(event: TimelineEvent) => boolean>(() => false);
 
   readonly eventPicked = output<TimelineEvent>();
   readonly seasonPicked = output<string>();
@@ -137,7 +146,10 @@ export class TimeStageComponent {
   private readonly body =
     viewChild.required<ElementRef<HTMLElement>>('scroller');
 
-  private readonly size = signal({ width: 0, bodyHeight: 0 });
+  private readonly size = signal({ width: 0, height: 0, bodyHeight: 0 });
+  protected readonly milestoneLines = computed(() =>
+    this.size().height >= TALL ? MILESTONE_LINES + 1 : MILESTONE_LINES,
+  );
   readonly frame = computed((): Frame => {
     const { width } = this.size();
     const names = width > NARROW ? LANE_NAMES.wide : LANE_NAMES.narrow;
@@ -237,24 +249,38 @@ export class TimeStageComponent {
     );
   });
 
+  // Sorted once, not at each step of a zoom
+  private readonly rankedEvents = computed(() => greatFirst(this.events()));
+  private readonly rankedLanes = computed(
+    () =>
+      new Map(
+        this.lanes()?.map(({ id, events }): [string, DatedEvent[]] => [
+          id,
+          greatFirst(events),
+        ]),
+      ),
+  );
   private readonly placement = computed(() => {
     const scale = this.scale();
     const last = levelAt(scale, this.level());
-    const isShown = ({ event }: DatedEvent) => event.level <= last;
+    const chosen = this.chosen();
+    const isShown = ({ event }: DatedEvent) =>
+      event.level <= last || event.id === chosen;
     const start = this.whole().from;
     if (this.lanes()) {
       return this.shownLanes().map((lane) =>
         place(
-          lane.events.filter(isShown),
+          (this.rankedLanes().get(lane.id) ?? []).filter(isShown),
           scale,
           start,
           { name: lane.id, top: lane.top + 5, height: lane.height - 8 },
           this.widths().small,
+          chosen,
         ),
       );
     }
     // From far away, the great moments are on their own line
-    const events = this.events().filter(
+    const events = this.rankedEvents().filter(
       (dated) =>
         isShown(dated) && (this.detail() === 'cards' || dated.event.level > 1),
     );
@@ -266,6 +292,7 @@ export class TimeStageComponent {
         start,
         { name: '', top: 4, height },
         this.widths().small,
+        chosen,
       ),
     ];
   });
@@ -301,6 +328,7 @@ export class TimeStageComponent {
       this.milestones(),
       this.scale(),
       this.whole(),
+      this.milestoneLines(),
       this.widths().large,
     )
       .filter(({ x }) => this.isDrawn(x, 330))
@@ -397,9 +425,9 @@ export class TimeStageComponent {
         this.rested.emit(shownPeriod(rest, untracked(this.frame)));
       }
     });
-    // Other rows: from the first one
+    // Other rows: from the first one. The same ones, with more events, stay where they are
     effect(() => {
-      this.lanes();
+      this.lanesKey();
       untracked(() => {
         this.body().nativeElement.scrollTop = 0;
       });
@@ -589,7 +617,13 @@ export class TimeStageComponent {
         return {
           color: colorOf(event),
           title: event.title,
-          detail: [ficheDate(event), band?.name].filter(Boolean).join(' · '),
+          detail: [
+            ficheDate(event),
+            band?.name,
+            this.isSensitive()(event) && 'Sujet sensible',
+          ]
+            .filter(Boolean)
+            .join(' · '),
           text: '',
           thumb: this.thumbOf()(event),
         };
@@ -662,6 +696,7 @@ export class TimeStageComponent {
       chosen: this.chosen(),
       hovered: hovered?.kind === 'event' ? hovered.event.id : null,
       season: this.season(),
+      isSensitive: this.isSensitive(),
     };
     cancelAnimationFrame(this.nextPaint);
     if (!this.painter || width === 0) {
@@ -709,14 +744,16 @@ export class TimeStageComponent {
   }
 
   private measure() {
-    const { clientWidth: width } = this.element;
+    const { clientWidth: width, clientHeight: height } = this.element;
     const bodyHeight = this.body().nativeElement.clientHeight;
     const known = this.size();
     if (
       width > 0 &&
-      (width !== known.width || bodyHeight !== known.bodyHeight)
+      (width !== known.width ||
+        height !== known.height ||
+        bodyHeight !== known.bodyHeight)
     ) {
-      this.size.set({ width, bodyHeight });
+      this.size.set({ width, height, bodyHeight });
     }
   }
 
@@ -745,6 +782,7 @@ export class TimeStageComponent {
       thumb: this.thumbOf()(event),
       date: ficheDate(event),
       pictureCount: this.pictureCounts()(event),
+      isSensitive: this.isSensitive()(event),
     };
   }
 }
