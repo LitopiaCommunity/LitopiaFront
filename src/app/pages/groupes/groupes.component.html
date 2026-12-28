@@ -13,13 +13,6 @@
       <app-fiche-section anchor="frise" title="Les groupes au fil des saisons">
         <app-group-arcs [groups]="view.factions.groups" [seasons]="seasons()" />
       </app-fiche-section>
-      <app-fiche-section anchor="qui-etait-ou" title="Qui était où">
-        <app-who-was-where
-          [players]="view.factions.players"
-          [groups]="view.factions.groups"
-          [seasons]="seasons()"
-        />
-      </app-fiche-section>
       @if (view.factions.ties.length > 0) {
         <app-fiche-section anchor="alliances" title="Jeux d’alliances">
           <app-group-network
@@ -29,6 +22,13 @@
           />
         </app-fiche-section>
       }
+      <app-fiche-section anchor="qui-etait-ou" title="Qui était où">
+        <app-who-was-where
+          [players]="view.factions.players"
+          [groups]="view.factions.groups"
+          [seasons]="seasons()"
+        />
+      </app-fiche-section>
     }
 
     <app-fiche-section anchor="liste" title="Tous les groupes">
