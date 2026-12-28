@@ -43,7 +43,7 @@
         Ouvrir sa fiche
       </a>
       @if (children().length > 0) {
-        <h3>{{ counted(children().length, "lieu", "lieux") }} à l’intérieur</h3>
+        <h3>{{ insideTitle() }}</h3>
         <ul>
           @for (child of children(); track child.place.id) {
             <li>

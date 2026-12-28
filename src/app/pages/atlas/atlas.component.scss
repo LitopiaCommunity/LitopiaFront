@@ -75,6 +75,23 @@ header {
   }
 }
 
+// In a low window, the tree of the places comes first; the search engines still read the sentence
+@media (min-width: 1001px) and (max-height: 900px) {
+  header {
+    padding: 0.75rem 1.25rem 0.6rem;
+
+    // The title says it
+    &:not(.live) > app-badge,
+    > p {
+      display: none;
+    }
+  }
+
+  header:not(.live) h1 {
+    margin-top: 0;
+  }
+}
+
 app-online-players {
   margin-top: 0.75rem;
 }

@@ -63,6 +63,15 @@ export class PlaceSheetComponent {
       .map((place) => ({ place, inside: insideOf(place.id) }))
       .sort((a, b) => b.inside - a.inside);
   });
+  /** « 79 lieux à l’intérieur, dont 39 directement » */
+  readonly insideTitle = computed(() => {
+    const children = this.children();
+    const total = children.reduce((sum, { inside }) => sum + 1 + inside, 0);
+    const title = `${counted(total, 'lieu', 'lieux')} à l’intérieur`;
+    return total > children.length
+      ? `${title}, dont ${children.length} directement`
+      : title;
+  });
   readonly served = computed(() => {
     const ids = this.route()?.places ?? [];
     return ids.flatMap(
