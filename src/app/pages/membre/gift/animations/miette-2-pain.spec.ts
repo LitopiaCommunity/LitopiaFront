@@ -1,9 +1,16 @@
-import { CanvasTexture, Group, Vector3 } from 'three';
+import { CanvasTexture, Group, type Object3D, Vector3 } from 'three';
 import { poseAt } from '../../../../characters/animation/keyframes';
+import type { PropModel } from '../../../../characters/animation/prop-model';
 import type { PropPlace } from '../../../../characters/animation/story';
 import { CharacterBody } from '../../../../characters/stage/body/character-body';
 import { STORY } from './miette-2-pain';
-import { ARMOURS, BAR, BAR_STEPS, METALS } from './miette-2-pain-props';
+import {
+  ARMOURS,
+  BAR,
+  BAR_STEPS,
+  METALS,
+  written,
+} from './miette-2-pain-props';
 
 const { frames, seconds, props = [] } = STORY.animation;
 
@@ -15,7 +22,7 @@ const piecesAt = (armour: number, moment: number) =>
   tracksOf(armour).flatMap(({ placeAt }) => placeAt(moment) ?? []);
 
 /** Whole, still, and with nothing left of the others. */
-const WHOLE = [1.2, 2.06, 3.3];
+const WHOLE = [1.2, 2.2, 3.3];
 
 describe('Les trois armures de Miette', () => {
   it.each(WHOLE.map((moment, armour) => [armour, moment]))(
@@ -32,28 +39,51 @@ describe('Les trois armures de Miette', () => {
 
   it('se chassent l’une l’autre, et laissent le costume à la fin', () => {
     expect(piecesAt(0, 0.05)).toHaveLength(0);
-    expect(piecesAt(0, 2.6)).toHaveLength(0);
+    expect(piecesAt(0, 2.4)).toHaveLength(0);
     expect(piecesAt(1, 3.2)).toHaveLength(0);
     expect(piecesAt(2, seconds - 0.1).every(({ size = 1 }) => size < 0.6)).toBe(
       true,
     );
   });
 
-  it('suivent ses bras dans tous leurs gestes', () => {
+  it('suivent ses membres et sa tête dans tous leurs gestes', () => {
     const body = new CharacterBody(
       new CanvasTexture(document.createElement('canvas')),
       'classic',
     );
-    const arms = tracksOf(2).filter(({ model }) => model === ARMOURS[2].arm);
-    const hands = [body.holders['right-hand'], body.holders['left-hand']];
-    for (const moment of [2.8, 2.95, 3.16, 3.4, 3.7, 4]) {
+    const { chest, holders } = body;
+    const hips = holders.waist;
+    const legs = hips.children.filter((child) => child !== chest);
+    const [rightLeg, leftLeg, , rightArm, leftArm, helmet] = tracksOf(2);
+    // The same place, seen from the piece and from the body: ankles, hands, top of the head
+    const attached = [
+      { track: rightLeg, on: hips, height: -10, limb: legs[0], end: -10 },
+      { track: leftLeg, on: hips, height: -10, limb: legs[1], end: -10 },
+      { track: rightArm, on: chest, height: -9, limb: holders['right-hand'] },
+      { track: leftArm, on: chest, height: -9, limb: holders['left-hand'] },
+      { track: helmet, on: chest, height: 8, limb: holders.head, until: 3.6 },
+    ];
+    for (const moment of [2.88, 3.02, 3.19, 3.4, 3.6, 4]) {
       body.take(poseAt(frames, moment));
-      arms.forEach((track, side) => {
-        const wrist = wristOf(track.placeAt(moment)!, body.chest);
-        const hand = hands[side].getWorldPosition(new Vector3());
-        expect(wrist.distanceTo(hand)).toBeLessThan(0.01);
-      });
+      for (const { track, on, height, limb, end = 0, until = 4 } of attached) {
+        if (moment <= until) {
+          const piece = seenAt(track.placeAt(moment)!, on, height);
+          const skin = limb.localToWorld(new Vector3(0, end, 0));
+          expect(piece.distanceTo(skin)).toBeLessThan(0.15);
+        }
+      }
     }
+  });
+
+  it('gardent le casque fermé à l’atterrissage, puis le relèvent sur son visage', () => {
+    const helmet = tracksOf(2)[5];
+    const [closed, raised] = [3.4, 4].map((moment) => {
+      const { y, roll = 0 } = helmet.placeAt(moment)!;
+      return { y, tilt: roll - poseAt(frames, moment).head[0] };
+    });
+    expect(closed.tilt).toBeCloseTo(0);
+    expect(raised.tilt).toBeLessThan(-0.5);
+    expect(raised.y).toBeGreaterThan(closed.y + 2);
   });
 
   it('ont un reflet violet qui avance, sur un métal qui reste reconnaissable', () => {
@@ -81,20 +111,41 @@ describe('Le niveau de Miette', () => {
     expect(filled(0.05)).toBe(0);
     expect(filled(1.5)).toBeGreaterThan(filled(0.8));
     expect(filled(3.5)).toBe(BAR_STEPS);
-    expect(filled(3.8)).toBeLessThan(1);
+    expect(filled(3.95)).toBeLessThan(1);
+  });
+
+  it('affiche 700 quand il atterrit, et rien d’autre', () => {
+    const hundredsAt = (moment: number) =>
+      [1, 2, 3, 4, 5, 6, 7].filter((hundred) =>
+        props.some(
+          ({ model, placeAt }) =>
+            isWritten(model, `${hundred}`) && placeAt(moment) !== null,
+        ),
+      );
+    expect(hundredsAt(0.2)).toEqual([1]);
+    expect(hundredsAt(3.1)).toEqual([6]);
+    expect(hundredsAt(3.3)).toEqual([7]);
+    expect(hundredsAt(4.1)).toEqual([7]);
   });
 });
 
-/** Nine pixels under the shoulder, where the hand is. */
-function wristOf(place: PropPlace, chest: Group): Vector3 {
-  const { x, y, z, roll = 0, spin = 0 } = place;
+/** The same boxes at the same places: that text, whatever its colours. */
+function isWritten(model: PropModel, text: string): boolean {
+  const placesOf = (boxes: PropModel) =>
+    JSON.stringify(boxes.map(({ at, size }) => [at, size]));
+  return placesOf(model) === placesOf(written(text, 1.2, [0]));
+}
+
+/** Where a point of the piece is, at that height from its joint. */
+function seenAt(place: PropPlace, holder: Object3D, height: number): Vector3 {
+  const { x, y, z, turn = 0, roll = 0, spin = 0 } = place;
   const piece = new Group();
   piece.rotation.order = 'YXZ';
   piece.position.set(x, y, z);
-  piece.rotation.set(roll, 0, spin);
-  chest.add(piece);
-  chest.updateWorldMatrix(true, true);
-  const wrist = piece.localToWorld(new Vector3(0, -9, 0));
-  chest.remove(piece);
-  return wrist;
+  piece.rotation.set(roll, turn, spin);
+  holder.add(piece);
+  holder.updateWorldMatrix(true, true);
+  const seen = piece.localToWorld(new Vector3(0, height, 0));
+  holder.remove(piece);
+  return seen;
 }

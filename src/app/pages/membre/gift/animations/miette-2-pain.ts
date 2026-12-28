@@ -31,13 +31,13 @@ const SECONDS = 4.5;
 /** Right leg, left leg, chest, right arm, left arm, helmet: faster and faster from one armour to the next. */
 const IRON = [0.44, 0.53, 0.68, 0.81, 0.9, 1.05];
 const DIAMOND = [1.45, 1.52, 1.63, 1.74, 1.81, 1.93];
-const NETHERITE = [2.28, 2.33, 2.42, 2.5, 2.55, 2.66];
-const LEAPS = 2.98;
+const NETHERITE = [2.35, 2.4, 2.49, 2.57, 2.62, 2.73];
+const LEAPS = 3.02;
 /** On one knee, a fist on the ground: level 700. */
-const LANDS = 3.16;
-const STANDS = 3.46;
-const POINTS = 3.68;
-const UNDRESSES = 4.18;
+const LANDS = 3.19;
+const STANDS = 3.75;
+const POINTS = 3.88;
+const UNDRESSES = 4.15;
 
 const HOVERING: DrawnPose = {
   y: 4,
@@ -153,7 +153,7 @@ const after = (pose: DrawnPose): DrawnPose => turned(hovering(pose), 1);
 /** Now they all come at once, and they are heavy: he goes down under them. */
 const inNetherite: Keyframe[] = [
   {
-    at: 2.14,
+    at: 2.22,
     pose: after({
       y: 5,
       rightArm: [-1.5, -0.5],
@@ -212,7 +212,7 @@ const inNetherite: Keyframe[] = [
     ease: 'drop',
   },
   {
-    at: 2.82,
+    at: 2.87,
     pose: after({
       y: 0,
       bend: 0.6,
@@ -225,16 +225,19 @@ const inNetherite: Keyframe[] = [
   },
 ];
 
+/** A leg folded under him, the other one far aside, his right fist planted, the other one raised. */
 const LANDING: DrawnPose = after({
-  y: 0,
-  turn: -0.8,
-  bend: 0.7,
-  rightLeg: [-1.05, -0.12],
-  leftLeg: [1.05, 0.12],
-  rightArm: [-0.75, -0.1],
-  leftArm: [1.2, 0.9],
-  head: [-0.25, 0, 0],
+  y: 1,
+  turn: 0.1,
+  bend: 0.82,
+  rightLeg: [-1.25, 0],
+  leftLeg: [0.15, 1.2],
+  rightArm: [-0.82, -0.3],
+  leftArm: [-1, 1.95],
+  head: [-0.4, 0, 0],
 });
+/** Held for half a second: his face looks up from under the helmet. */
+const HEAD_UP: DrawnPose = { ...LANDING, head: [-0.9, -0.25, 0] };
 const HERO: DrawnPose = after({
   y: 0,
   turn: -0.3,
@@ -283,19 +286,23 @@ const FRAMES: Keyframe[] = [
     }),
   },
   { at: LANDS, pose: LANDING, ease: 'drop' },
-  { at: 3.3, pose: { ...LANDING, head: [-0.75, 0.35, 0] } },
+  { at: LANDS + 0.09, pose: HEAD_UP, ease: 'snap' },
+  { at: STANDS - 0.09, pose: { ...HEAD_UP, bend: 0.77 } },
   { at: STANDS, pose: HERO, ease: 'snap' },
-  { at: POINTS - 0.14, pose: { ...HERO, y: 0.3 } },
+  { at: POINTS - 0.05, pose: { ...HERO, y: 0.3 } },
   { at: POINTS, pose: POINTING, ease: 'snap' },
   { at: UNDRESSES, pose: POINTING },
   { at: SECONDS, pose: turned({}, 1) },
 ];
 
-const WHOLE_ARMOUR = PIECES.map(() => UNDRESSES);
+/** From the helmet down to the legs. */
+const WHOLE_ARMOUR = PIECES.map(
+  (_, rank) => UNDRESSES + (PIECES.length - 1 - rank) * 0.02,
+);
 const ASSEMBLIES: readonly Assembly[] = [
-  { lands: IRON, chased: DIAMOND, fall: 0.42 },
-  { lands: DIAMOND, chased: NETHERITE, fall: 0.42 },
-  { lands: NETHERITE, chased: WHOLE_ARMOUR, fall: 0.28 },
+  { lands: IRON, leaves: DIAMOND, way: 'across', fall: 0.42 },
+  { lands: DIAMOND, leaves: NETHERITE, way: 'across', fall: 0.42 },
+  { lands: NETHERITE, leaves: WHOLE_ARMOUR, way: 'back', fall: 0.2 },
 ];
 
 /** Above his head: he never goes in front of it. */
@@ -303,7 +310,7 @@ const LEVEL_HEIGHT = 47.4;
 /** On a phone, the plaque of the gift covers what is higher than the bar, from 13 to the right. */
 const LEVEL_MIDDLE = -3;
 const BAR_HEIGHT = 43.4;
-const HUD_GONE = SECONDS - 0.08;
+const HUD_GONE = SECONDS - 0.04;
 const CELL = 1.2;
 /** When each hundred is reached: a hundred for some pieces, another one for the helmet. */
 const HUNDREDS = [0, IRON[2], IRON[5], DIAMOND[2], DIAMOND[5], NETHERITE[5]];
@@ -378,6 +385,9 @@ const level: PropTrack[] = [
 const ORBS = 16;
 const ORB_FLIGHT = 0.62;
 const LAST_ORB = LEAPS - 0.1;
+/** Those which would pass in front of him while he twirls stay away: his face and the diamond are enough. */
+const isInTheWay = (rank: number, leaves: number) =>
+  rank % 3 === 0 && leaves > DIAMOND[0] - ORB_FLIGHT && leaves < DIAMOND[5];
 
 /** They rush to him from everywhere, one after the other, and come back from elsewhere. */
 const orbs = Array.from({ length: ORBS }, (_, rank): PropTrack => ({
@@ -387,7 +397,7 @@ const orbs = Array.from({ length: ORBS }, (_, rank): PropTrack => ({
     const clock = seconds + ORB_FLIGHT * (1 - rank / ORBS);
     const turn = Math.floor(clock / ORB_FLIGHT);
     const leaves = seconds - (clock % ORB_FLIGHT);
-    if (leaves > LAST_ORB - ORB_FLIGHT) {
+    if (leaves > LAST_ORB - ORB_FLIGHT || isInTheWay(rank, leaves)) {
       return null;
     }
     const part = (clock % ORB_FLIGHT) / ORB_FLIGHT;
@@ -433,8 +443,9 @@ const clanks = [IRON, DIAMOND, NETHERITE].flatMap((lands, armour) =>
 
 /**
  * On 25 November 2023, Miette posts a picture of the bar of experience: « lvl 700 ! », then « road to lvl 1000 »
- * (event c311-miette-niveau-700). The three enchanted armours come from what Louis remembers: Miette loves good
- * gear, « full en netherite ».
+ * (event c311-miette-niveau-700). The picture shows the level, and tools with the violet tint of enchantments.
+ * Iron, then diamond, then netherite come from what the owner of the site remembers: Miette loves good gear,
+ * « full en netherite ».
  */
 export const STORY: CharacterStory = {
   aura: FALLING_CRUMBS,
@@ -453,7 +464,9 @@ export const STORY: CharacterStory = {
     ],
     bursts: [
       ...clanks,
-      { at: LANDS, kind: 'dust', count: 12, from: [0, 1, 6], width: 40 },
+      // On each side: his knee and his fist stay in sight
+      { at: LANDS, kind: 'dust', count: 3, from: [-17, 1, 2], width: 8 },
+      { at: LANDS, kind: 'dust', count: 3, from: [17, 1, 2], width: 8 },
       {
         at: LANDS,
         kind: EXPERIENCE,
@@ -461,7 +474,9 @@ export const STORY: CharacterStory = {
         from: [0, 14, -6],
         width: 26,
       },
-      { at: POINTS, kind: 'glint', count: 8, from: [23.5, 37, -2], width: 18 },
+      // At both ends of the number, never on it
+      { at: POINTS, kind: 'glint', count: 2, from: [11, 35, -2], width: 1 },
+      { at: POINTS, kind: 'glint', count: 2, from: [36, 41, -2], width: 1 },
     ],
     shocks: [LANDS],
   },

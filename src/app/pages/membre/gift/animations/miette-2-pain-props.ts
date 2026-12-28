@@ -12,7 +12,7 @@ type Metal = readonly [shadow: number, base: number, light: number];
 
 /** From the first armour to the last one. */
 export const METALS = {
-  iron: [0x9aa0a8, 0xcfd4da, 0xf6f9fc],
+  iron: [0x6c727a, 0x9ea5ad, 0xd8dde2],
   diamond: [0x1f9f9b, 0x3fd6cd, 0xb4fff6],
   netherite: [0x2b272d, 0x4a434c, 0x786d78],
 } satisfies Record<string, Metal>;

@@ -77,10 +77,12 @@ function seenFrom([x, y, z]: Point, pose: Pose, leans: boolean): Point {
   ];
 }
 
-/** When each piece of an armour lands, in the order of `PIECES`, and when the next armour chases it. */
+/** When each piece of an armour lands, then leaves, in the order of `PIECES`. */
 export interface Assembly {
   lands: readonly number[];
-  chased: readonly number[];
+  leaves: readonly number[];
+  /** Chased `across` him by the next armour, or going `back` where it came from. */
+  way: 'across' | 'back';
   /** How long its pieces fly once they are thrown off. */
   fall: number;
 }
@@ -94,7 +96,7 @@ export function armourTracks(
   assemblies: readonly Assembly[],
   lifted: (seconds: number) => number,
 ): PropTrack[] {
-  return assemblies.flatMap(({ lands, chased, fall }, armour) =>
+  return assemblies.flatMap(({ lands, leaves, way, fall }, armour) =>
     PIECES.map((piece, rank): PropTrack => {
       const isLeg = piece.model === 'leg';
       return {
@@ -102,7 +104,7 @@ export function armourTracks(
         on: isLeg ? 'waist' : 'chest',
         placeAt: (seconds) => {
           const since = seconds - lands[rank];
-          const thrown = seconds - chased[rank];
+          const thrown = seconds - leaves[rank];
           if (since < -FLIGHT || thrown >= fall) {
             return null;
           }
@@ -114,8 +116,8 @@ export function armourTracks(
             worn.roll = (worn.roll ?? 0) - up * 0.62;
             worn.y += up * 2.4;
           }
-          const [way, tumble, size] = flown(piece, since, thrown / fall);
-          const [x, y, z] = seenFrom(way, pose, !isLeg);
+          const [path, tumble, size] = flown(piece, since, thrown / fall, way);
+          const [x, y, z] = seenFrom(path, pose, !isLeg);
           return {
             x: worn.x + x,
             y: worn.y + y,
@@ -137,7 +139,8 @@ function flown(
   { from: [x, y, z] }: Piece,
   since: number,
   part: number,
-): [way: Point, tumble: number, size: number] {
+  way: Assembly['way'],
+): [path: Point, tumble: number, size: number] {
   if (since < 0) {
     const left = 1 - progress(since, -FLIGHT, 0, 'drop');
     const arc = 4 * left * (1 - left) * 5;
@@ -148,9 +151,14 @@ function flown(
     ];
   }
   if (part > 0) {
-    // On the other side of what chased it, then down
+    // Chased, it goes behind him: his face stays in sight
+    const [side, depth] = way === 'across' ? [-34, -16] : [30, 4];
     return [
-      [-Math.sign(x) * 34 * part, 12 * part - 30 * part * part, 6 * part],
+      [
+        Math.sign(x) * side * part,
+        12 * part - 30 * part * part,
+        depth * Math.min(1, part * 3),
+      ],
       part * 4.5,
       1 - part ** 3,
     ];
