@@ -31,6 +31,7 @@ import { FicheFallbackComponent } from '../../archive/components/fiche-fallback/
 import { FicheSectionComponent } from '../../archive/components/fiche-section/fiche-section.component';
 import { PictureCardComponent } from '../../archive/components/picture-card/picture-card.component';
 import { countTypes } from '../../archive/components/type-filter/type-filter.component';
+import { FlyOverLinkComponent } from '../../elytra/fly-over-link/fly-over-link.component';
 import { fichePath, LIST_PATHS, worldPath } from '../../archive/fiche-path';
 import { counted, typeset } from '../../archive/french-text';
 import { ofWorld, placeType, placeTypePlural } from '../../archive/labels';
@@ -85,6 +86,7 @@ const ROOFS: readonly (string | null)[] = ['plein', 'masque'];
     BadgeComponent,
     FicheFallbackComponent,
     FicheSectionComponent,
+    FlyOverLinkComponent,
     FooterComponent,
     OnlinePlayersComponent,
     PictureCardComponent,

@@ -56,6 +56,7 @@ import {
 import { SeasonPages } from '../../archive/season-pages.service';
 import { timelineOpening, undatedLast } from '../../archive/timeline';
 import { seasonTrail } from '../../archive/trail';
+import { FlyOverLinkComponent } from '../../elytra/fly-over-link/fly-over-link.component';
 import { RevealDirective } from '../../motion/reveal.directive';
 import { MapEngine } from '../../map/map-engine';
 import { SeasonMapComponent } from './season-map/season-map.component';
@@ -87,6 +88,7 @@ const MAX_GROUPS = 3;
     FicheFallbackComponent,
     FicheLayoutComponent,
     FicheSectionComponent,
+    FlyOverLinkComponent,
     GalleryComponent,
     InfoboxComponent,
     LevelSwitchComponent,

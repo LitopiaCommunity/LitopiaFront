@@ -26,6 +26,7 @@
       @if (fiche.atlasPath; as path) {
         <a [routerLink]="path">Voir dans l’Atlas</a>
       }
+      <app-fly-over-link [world]="fiche.world.id" />
     </div>
     @if (fiche.figures.length > 0) {
       <app-infobox ficheInfobox [figures]="fiche.figures" [facts]="[]" />

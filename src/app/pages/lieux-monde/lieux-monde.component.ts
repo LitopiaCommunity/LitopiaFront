@@ -42,6 +42,7 @@ import { placeType, theWorld } from '../../archive/labels';
 import { placeBranch } from '../../archive/place-branch';
 import { refsOf, refTable } from '../../archive/refs';
 import { worldTrail } from '../../archive/trail';
+import { FlyOverLinkComponent } from '../../elytra/fly-over-link/fly-over-link.component';
 import { RevealDirective } from '../../motion/reveal.directive';
 import { ListChoices, ListChoicesService } from './list-choices.service';
 import {
@@ -95,6 +96,7 @@ const FIRST_CHOICES: ListChoices = {
     FicheFallbackComponent,
     FicheLayoutComponent,
     FicheSectionComponent,
+    FlyOverLinkComponent,
     InfoboxComponent,
     NgTemplateOutlet,
     PictureCardComponent,

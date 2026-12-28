@@ -81,6 +81,7 @@ describe('la fiche d’une saison', () => {
     expect(hrefs(page, '.all-places a')).toEqual([
       '/lieux/monde/s4',
       '/lieux/cercles?dans=s4',
+      '/jouer?monde=s4#mondes',
     ]);
     expect(texts(page, 'app-next-chapter a')).toEqual([
       'LitoronaVirus',
