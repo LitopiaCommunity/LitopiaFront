@@ -78,6 +78,8 @@ const ARCHIVE_PAGES = [
 const UNLISTED_PAGE = "/chroniques/frise/avancee";
 /** Qui, où et avec quelles images : les rangées et les filtres de cette page. */
 const TIMELINE_LINKS = "/frise/liens.json";
+/** Ce dont elle est faite. Un dossier qui n'a que des vues ne les a pas. */
+const RAW_FILES = ["v1/events.json", "v1/media.json"];
 
 /** Adresse demandée → adresse de la page, en une seule redirection. */
 const REDIRECTS = {
@@ -477,11 +479,16 @@ async function checkSite(folder, checkEverySitemapPage) {
   if (folder === TEST_FOLDER) {
     console.log("Les deux erreurs qui suivent sont voulues :");
     await checkUnreadablePage(UNREADABLE_PAGE);
-    // Un dossier de vues n'a pas les fichiers bruts dont elle est faite
-    await checkTimelineLinks();
   } else {
     // Les données d'essai n'ont pas la page de ce monde
     await checkPlaceSets(WORLD_WITH_SETS);
+  }
+  if (RAW_FILES.every((file) => existsSync(join(folder, file)))) {
+    await checkTimelineLinks();
+  } else {
+    console.log(
+      `${TIMELINE_LINKS} n'est pas contrôlé : il manque ${RAW_FILES.join(" ou ")} dans ce dossier.`,
+    );
   }
 
   const sitemapPaths = await readSitemaps();
