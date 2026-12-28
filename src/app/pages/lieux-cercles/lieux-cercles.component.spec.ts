@@ -142,6 +142,48 @@ describe('la page des cercles', () => {
     }
   });
 
+  describe('quand les cercles dépassent de la fenêtre', () => {
+    const scrolled = vi.fn();
+
+    beforeEach(() => {
+      scrolled.mockClear();
+      // jsdom has neither sizes nor scrolling
+      Element.prototype.scrollIntoView = scrolled;
+      vi.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue(
+        new DOMRect(0, 0, 100, window.innerHeight + 100),
+      );
+    });
+
+    afterEach(() => {
+      vi.restoreAllMocks();
+      Reflect.deleteProperty(Element.prototype, 'scrollIntoView');
+    });
+
+    it('ne fait jamais défiler la page au choix d’un cercle', async () => {
+      const { enter, title } = await render();
+      await enter('s4');
+      await enter(SET);
+
+      expect(title()).toBeTruthy();
+      expect(scrolled).not.toHaveBeenCalled();
+    });
+
+    it('ne la fait pas défiler non plus après une adresse inconnue', async () => {
+      const { enter } = await render('/lieux/cercles?dans=nulle-part');
+      await enter('s4');
+
+      expect(scrolled).not.toHaveBeenCalled();
+    });
+
+    it('va une seule fois au cercle que nomme l’adresse', async () => {
+      const { enter } = await render('/lieux/cercles?dans=s4');
+      expect(scrolled).toHaveBeenCalledTimes(1);
+
+      await enter(SET);
+      expect(scrolled).toHaveBeenCalledTimes(1);
+    });
+  });
+
   it('choisit un cercle par son nom écrit dessus', async () => {
     const { page, settle, address } = await render();
     page

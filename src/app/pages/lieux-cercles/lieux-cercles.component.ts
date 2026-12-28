@@ -5,6 +5,7 @@ import {
   computed,
   DestroyRef,
   effect,
+  EffectRef,
   ElementRef,
   inject,
   Injector,
@@ -122,6 +123,8 @@ export class LieuxCerclesComponent {
   });
 
   private readonly map = viewChild(CircleMapComponent);
+  /** Waits for the circle of the address, until the visitor chooses one himself. */
+  private arrival?: EffectRef;
   private readonly stage = viewChild<ElementRef<HTMLElement>>('stage');
   protected readonly around = signal<Circle | null>(null);
   /** Down to what the visitor looks at, even when he has moved by himself. */
@@ -204,12 +207,14 @@ export class LieuxCerclesComponent {
       this.isReady.set(true);
     });
     // An address that names a circle: its panel is seen at once. A creative one comes after its server
-    const arrival = effect(() => {
-      if (this.chosen()) {
-        arrival.destroy();
-        this.showChosen();
-      }
-    });
+    if (this.params().has('dans')) {
+      this.arrival = effect(() => {
+        if (this.chosen()) {
+          this.arrival?.destroy();
+          this.showChosen();
+        }
+      });
+    }
     effect(() => {
       if (this.isCreativeOn()) {
         untracked(() => this.loadCreative());
@@ -222,7 +227,6 @@ export class LieuxCerclesComponent {
     if (canLoadMuch() && this.motion.isAllowed()) {
       this.start.set('now');
     }
-    // The page stays where the visitor put it: choosing a circle never scrolls it
     void this.goTo(circle);
   }
 
@@ -248,6 +252,8 @@ export class LieuxCerclesComponent {
 
   /** Null, or the circle that holds them all: the seasons. */
   protected async goTo(circle: Circle | null): Promise<void> {
+    // From now on, the page stays where the visitor put it
+    this.arrival?.destroy();
     const target = circle ?? this.tree()?.root;
     if (!target) {
       return;
