@@ -2,10 +2,20 @@ import { itHoldsItsKeyPoses } from '../../../../../testing/story-rules';
 import { poseAt } from '../../../../characters/animation/keyframes';
 import type { Pose } from '../../../../characters/animation/pose';
 import { StoryClock } from '../../../../characters/animation/story-clock';
-import { FOLDS, ROOF_ON, SHUT, STORY, STOREYS_OUT } from './luanyu';
-import { ROOF, STOREY } from './luanyu-props';
+import {
+  CRASHED,
+  CRASHES,
+  FLAT,
+  LAUGHS,
+  ROOF_ON,
+  SHUT,
+  STORY,
+  STOREYS_OUT,
+} from './luanyu';
+import { fallOf, HEAP, TOPPLES } from './luanyu-collapse';
+import { ROOF, SHOP_HEIGHT, STOREY, STOREY_HEIGHT } from './luanyu-props';
 
-const { frames, props = [], seconds, timing } = STORY.animation;
+const { frames, props = [], bursts = [], seconds, timing } = STORY.animation;
 const clock = new StoryClock(seconds, timing);
 const beatOf = (name: string) =>
   clock.beats.find((beat) => beat.name === name)!;
@@ -61,14 +71,16 @@ describe('Le grate-ciel de Luanyu', () => {
     'someone-is-watching',
     'voila',
     'it-holds',
-    'nothing-there',
+    'looks-at-us',
+    'flat-out',
     'nothing-happened',
   ]);
 
-  it('garde ses coups vifs : le livre claqué, l’immeuble replié', () => {
+  it('garde ses coups vifs : le livre claqué, la tour qui tombe, sa chute', () => {
     for (const [name, longest] of [
       ['slams-it', 0.2],
-      ['folds-away', 0.35],
+      ['tower-falls', 1],
+      ['falls-too', 0.45],
     ] as const) {
       const { start, holdsFrom } = beatOf(name);
       expect(holdsFrom - start).toBeLessThanOrEqual(longest);
@@ -117,15 +129,9 @@ describe('Le grate-ciel de Luanyu', () => {
     expect(isFacing(end - 0.12)).toBe(false);
   });
 
-  it('doute et tâtonne de tout son corps', () => {
+  it('doute de tout son corps', () => {
     const doubt = beatOf('did-it-move');
     expect(longestFreeze(doubt.start, doubt.end)).toBeLessThanOrEqual(0.12);
-    const { start, holdsFrom } = beatOf('feels-for-it');
-    const leans: number[] = [];
-    for (let at = start; at < holdsFrom; at += 1 / 60) {
-      leans.push(drawnPoseAt(at).lean);
-    }
-    expect(Math.max(...leans) - Math.min(...leans)).toBeGreaterThan(0.07);
   });
 
   it('lève un pied pour se tourner vers le visiteur', () => {
@@ -155,23 +161,126 @@ describe('Le grate-ciel de Luanyu', () => {
     expect(roof.placeAt(clock.at(holdsFrom).drawn)!.shade).toBe(1);
   });
 
-  it('laisse un silence avant de se replier, ni bref ni long', () => {
+  it('penche sous sa main et y reste, puis laisse un silence avant de tomber', () => {
     const { holdsFrom } = beatOf('it-holds');
-    const silence = clock.screenAt(FOLDS) - holdsFrom;
+    const spin = roof.placeAt(clock.at(holdsFrom).drawn)!.spin!;
+    expect(spin).toBeLessThan(-0.08);
+    expect(spin).toBeGreaterThan(-0.2);
+    const silence = clock.screenAt(TOPPLES) - holdsFrom;
     expect(silence).toBeGreaterThanOrEqual(0.3);
     expect(silence).toBeLessThanOrEqual(0.5);
   });
 
-  it('reste penché sur le vide, puis tombe d’un coup', () => {
-    const { start } = beatOf('leans-on-nothing');
-    const { end } = beatOf('nothing-there');
-    // Nothing is left above the shop
-    expect(roof.placeAt(clock.at(start).drawn)!.size).toBeCloseTo(0);
-    for (let at = start; at < end; at += 1 / 60) {
+  it('s’écroule pour de bon : chaque étage reste entier et en vue, jusqu’au sol', () => {
+    const pieces = [...storeys, roof];
+    const { end } = beatOf('flat-out');
+    for (let at = clock.screenAt(TOPPLES); at < end; at += 1 / 60) {
+      for (const { placeAt } of pieces) {
+        expect(placeAt(clock.at(at).drawn)!.size ?? 1).toBe(1);
+      }
+    }
+    for (const { placeAt } of pieces) {
+      const [stood, lies] = [TOPPLES, CRASHED + 0.5].map((moment) =>
+        placeAt(moment)!,
+      );
+      expect(lies.y).toBeLessThan(stood.y - 5);
+      expect(lies.x).toBeGreaterThan(stood.x + 8);
+    }
+  });
+
+  it('entasse la tour de bas en haut : le toit se pose en dernier', () => {
+    const landings = HEAP.map(
+      (rest, rank) =>
+        fallOf({ rank, at: [0, SHOP_HEIGHT + rank * STOREY_HEIGHT, 0], rest })
+          .lands,
+    );
+    expect(Math.max(...landings)).toBe(landings[landings.length - 1]);
+    // What lies on another one comes after it
+    expect(landings[2]).toBeGreaterThan(landings[0]);
+    expect(landings[3]).toBeGreaterThan(landings[1]);
+    expect(landings[4]).toBeGreaterThan(landings[2]);
+  });
+
+  it('ne saute pas quand un étage se détache', () => {
+    for (const { placeAt } of [...storeys, roof]) {
+      for (let at = TOPPLES; at < CRASHED; at += 1 / 60) {
+        const [before, after] = [at, at + 1 / 60].map((moment) =>
+          placeAt(moment)!,
+        );
+        expect(Math.hypot(after.x - before.x, after.y - before.y)).toBeLessThan(
+          5,
+        );
+      }
+    }
+  });
+
+  it('garde l’élan de la tour : aucun étage ne freine d’un coup avant de toucher le sol', () => {
+    const step = 1 / 60;
+    const rows = [...storeys, roof];
+    rows.forEach(({ placeAt }, rank) => {
+      const { lands } = fallOf({
+        rank,
+        at: [0, SHOP_HEIGHT + rank * STOREY_HEIGHT, 0],
+        rest: HEAP[rank],
+      });
+      const speeds: number[] = [];
+      for (let at = TOPPLES; at + step < lands; at += step) {
+        speeds.push((placeAt(at + step)!.x - placeAt(at)!.x) / step);
+      }
+      speeds.slice(1).forEach((speed, frame) => {
+        // Slower than that, nobody sees it brake
+        if (speeds[frame] > 30) {
+          expect(speed).toBeGreaterThan((speeds[frame] * 2) / 3);
+        }
+      });
+    });
+  });
+
+  it('couche le toit dans le sens de sa chute, sans jamais le redresser', () => {
+    let lowest = 0;
+    for (let at = TOPPLES; at < CRASHED; at += 1 / 60) {
+      const { spin = 0 } = roof.placeAt(at)!;
+      expect(spin).toBeLessThan(lowest + 0.02);
+      lowest = Math.min(lowest, spin);
+    }
+    expect(roof.placeAt(CRASHED + 0.5)!.spin).toBeLessThan(-1.2);
+  });
+
+  it('se retient avant de tomber, et se relève sans coupe', () => {
+    const { start } = beatOf('falls-too');
+    expect(drawnPoseAt(start + 0.08).lean).toBeGreaterThan(
+      drawnPoseAt(start - 0.05).lean + 0.05,
+    );
+    const { start: claps } = beatOf('nothing-happened');
+    for (let at = claps; at < claps + 0.4; at += 1 / 60) {
+      const turned = drawnPoseAt(at + 1 / 60).lean - drawnPoseAt(at).lean;
+      expect(Math.abs(turned)).toBeLessThan(0.2);
+    }
+  });
+
+  it('la laisse appuyée sur le vide, un petit délai, puis tombe à son tour', () => {
+    const gone = clock.screenAt(CRASHED);
+    const { end } = beatOf('looks-at-us');
+    expect(end - gone).toBeGreaterThanOrEqual(0.6);
+    expect(end - gone).toBeLessThanOrEqual(1.3);
+    for (let at = clock.screenAt(CRASHES); at < end; at += 1 / 60) {
       expect(drawnPoseAt(at).lean).toBeLessThan(-0.3);
       expect(drawnPoseAt(at).x).toBeCloseTo(-9);
     }
-    expect(drawnPoseAt(end + 0.17).x).toBeGreaterThan(-5);
+    const { turn, head } = drawnPoseAt(end - 0.1);
+    expect(Math.abs(turn + head[1])).toBeLessThan(0.2);
+    expect(poseAt(frames, FLAT).lean).toBeLessThan(-1.4);
+  });
+
+  it('ferme le livre une fois tout rangé, puis rit', () => {
+    for (const { placeAt } of [...storeys, roof]) {
+      expect(placeAt(SHUT - 0.02)!.size).toBeCloseTo(0);
+    }
+    const laughs = bursts.filter(({ kind }) => kind === 'laugh');
+    expect(laughs.length).toBeGreaterThanOrEqual(3);
+    for (const { at } of laughs) {
+      expect(at).toBeGreaterThan(LAUGHS);
+    }
   });
 
   it('ne glisse jamais sur ses pieds : il fait un pas, ou il saute', () => {

@@ -1,4 +1,5 @@
 import {
+  alternate,
   type Keyframe,
   progress,
 } from '../../../../characters/animation/keyframes';
@@ -10,7 +11,6 @@ import {
 import {
   complete,
   type DrawnPose,
-  type HeadAngles,
   mix,
   mixPoses,
 } from '../../../../characters/animation/pose';
@@ -19,9 +19,25 @@ import type {
   PropPlace,
 } from '../../../../characters/animation/story';
 import type { StoryTiming } from '../../../../characters/animation/story-clock';
-import { LIFTING } from '../../../../characters/animation/toolbox/poses';
+import { laugh } from '../../../../characters/animation/toolbox/gestures';
+import {
+  LAUGHING,
+  LIFTING,
+} from '../../../../characters/animation/toolbox/poses';
 import { arc } from '../../../../characters/animation/toolbox/timing';
 import type { Point } from '../../../../characters/animation/toolbox/tracks';
+import {
+  backInTheBook,
+  BOOK,
+  BOOK_TURN,
+  fallOf,
+  HEAP,
+  LEANS,
+  onBuilding,
+  type Piece,
+  TOPPLES,
+  towerPiece,
+} from './luanyu-collapse';
 import {
   BACK_COVER,
   FRONT_COVER,
@@ -30,6 +46,7 @@ import {
   ROOF,
   SHOP,
   SHOP_HEIGHT,
+  STONE_DUST,
   STOREY,
   STOREY_HEIGHT,
   STREET_SIGN,
@@ -57,17 +74,41 @@ const ALL_LIT = LIGHTS_ON + STOREYS_OUT.length * LIGHT_STEP + 0.06;
 const GLANCES = 4.66;
 const VOILA = 4.8;
 const SIGN_OUT = 4.94;
-const LEANS = 5.62;
 const RELIEVED = 6.16;
-export const FOLDS = 6.18;
-const FOLDED = FOLDS + 0.3;
-const LOOKS_AT_NOTHING = 6.56;
-const FEELS_FOR_IT = 6.74;
-const GIVES_UP = 6.84;
-const STUMBLES = 7;
-export const SHUT = 7.32;
-const COMPOSED_AT = SHUT + 0.22;
-const SECONDS = 7.88;
+
+/** Where each floor stands once the tower is whole, then the roof. */
+const PIECES: readonly Piece[] = HEAP.map((rest, rank) => ({
+  rank,
+  at: [0, SHOP_HEIGHT + rank * STOREY_HEIGHT, 0],
+  rest,
+}));
+const LANDINGS = PIECES.map((piece) => fallOf(piece).lands);
+/** The first floor hits the ground, then the roof lands on the heap. */
+export const CRASHES = Math.min(...LANDINGS);
+export const CRASHED = Math.max(...LANDINGS);
+const SETTLED = CRASHED + 0.14;
+const LOOKS_AT_NOTHING = SETTLED + 0.12;
+const LOOKS_AT_US = LOOKS_AT_NOTHING + 0.12;
+/** He feels it: he pulls himself back, for nothing. */
+const LOSES_IT = LOOKS_AT_US + 0.08;
+export const FLAT = LOSES_IT + 0.35;
+const LIES = FLAT + 0.2;
+/** The heap goes back into the book, the top first. */
+const TIDIES = LIES + 0.02;
+const TIDY_STEP = 0.045;
+const TIDY = 0.26;
+export const SHUT = TIDIES + (HEAP.length - 1) * TIDY_STEP + TIDY + 0.06;
+/** His hands push the ground, he leaps, he lands on his feet. */
+const PUSHES = SHUT + 0.07;
+const LEAPS = SHUT + 0.2;
+const ON_HIS_FEET = LEAPS + 0.14;
+const COMPOSED_AT = ON_HIS_FEET + 0.07;
+/** It does not last. */
+const SNORTS = COMPOSED_AT + 0.3;
+export const LAUGHS = SNORTS + 0.02;
+const LAUGH_COUNT = 10;
+const LAUGHED = LAUGHS + (LAUGH_COUNT - 1) * 0.12;
+const SECONDS = LAUGHED + 0.34;
 
 const TIMING: StoryTiming = {
   beats: [
@@ -90,24 +131,19 @@ const TIMING: StoryTiming = {
     { name: 'leans', until: LEANS },
     { name: 'did-it-move', until: 6.06 },
     { name: 'it-holds', until: RELIEVED, hold: 0.4 },
-    { name: 'folds-away', until: FOLDED },
-    {
-      name: 'leans-on-nothing',
-      until: LOOKS_AT_NOTHING,
-      lasts: 0.12,
-      hold: 0.15,
-    },
-    { name: 'feels-for-it', until: FEELS_FOR_IT, lasts: 0.54 },
-    { name: 'nothing-there', until: GIVES_UP, lasts: 0.16, hold: 0.35 },
-    { name: 'stumbles', until: SHUT },
-    { name: 'nothing-happened', until: COMPOSED_AT, hold: 0.5 },
+    { name: 'tower-falls', until: CRASHED },
+    { name: 'dust-settles', until: SETTLED },
+    { name: 'leans-on-nothing', until: LOOKS_AT_NOTHING, hold: 0.1 },
+    { name: 'looks-at-us', until: LOOKS_AT_US, hold: 0.4 },
+    { name: 'falls-too', until: FLAT },
+    { name: 'flat-out', until: LIES, hold: 0.4 },
+    { name: 'back-in-the-book', until: SHUT },
+    { name: 'nothing-happened', until: COMPOSED_AT, hold: 0.4 },
+    { name: 'holds-it-in', until: SNORTS },
+    { name: 'laughs', until: LAUGHED },
     { name: 'leaves', until: SECONDS },
   ],
 };
-
-/** The middle of the open book, and where its front looks: at the visitor, and a little at him. */
-const BOOK: Point = [17, 0, -3];
-const BOOK_TURN = -0.5;
 
 /** Springs from 0 to 1, goes too far, and settles. */
 function boing(seconds: number, at: number): number {
@@ -115,39 +151,14 @@ function boing(seconds: number, at: number): number {
   return since <= 0 ? 0 : 1 - Math.exp(-13 * since) * Math.cos(21 * since);
 }
 
-/** 1 until the building folds away: the top goes first. */
-function unfolded(seconds: number, rank: number): number {
-  const from = FOLDS + (STOREYS_OUT.length - rank) * 0.036;
-  return 1 - progress(seconds, from, from + 0.12, 'drop');
-}
-
 function storeyOut(seconds: number, rank: number): number {
-  return boing(seconds, STOREYS_OUT[rank]) * unfolded(seconds, rank);
+  return boing(seconds, STOREYS_OUT[rank]);
 }
 
 /** The roof falls on it, and the whole building feels it. */
 function squash(seconds: number): number {
   const since = Math.max(0, seconds - ROOF_ON);
   return 1 - 0.2 * Math.exp(-9 * since) * Math.sin(20 * since);
-}
-
-/** It gives way a little under his elbow. */
-function tiltOf(seconds: number): number {
-  const since = Math.max(0, seconds - LEANS);
-  return -0.16 * Math.exp(-7 * since) * Math.sin(14 * since);
-}
-
-/** From the building, that stands on the book, to the stage. */
-function onBuilding([x, y, z]: Point, seconds: number): PropPlace {
-  const tilt = tiltOf(seconds);
-  const right = x * Math.cos(tilt) - y * Math.sin(tilt);
-  return {
-    x: BOOK[0] + right * Math.cos(BOOK_TURN) + z * Math.sin(BOOK_TURN),
-    y: HINGE + x * Math.sin(tilt) + y * Math.cos(tilt),
-    z: BOOK[2] - right * Math.sin(BOOK_TURN) + z * Math.cos(BOOK_TURN),
-    turn: BOOK_TURN,
-    spin: tilt,
-  };
 }
 
 function shopSize(seconds: number): number {
@@ -172,43 +183,72 @@ function lightAt(seconds: number, floor: number): number {
   return progress(seconds, at, at + 0.06);
 }
 
+const falling = PIECES.map(towerPiece);
+
+/** Whole, then in pieces, then back into the book. */
+function fallenAt(seconds: number, rank: number): PropPlace {
+  const from = TIDIES + (HEAP.length - 1 - rank) * TIDY_STEP;
+  return backInTheBook(falling[rank](seconds), seconds, from, from + TIDY);
+}
+
+/** The lights of a floor go out when it hits the ground. */
+function shadeAt(seconds: number, rank: number): number {
+  const lands = LANDINGS[rank];
+  return lightAt(seconds, rank) - progress(seconds, lands, lands + 0.05);
+}
+
 function storeyAt(seconds: number, rank: number): PropPlace {
+  const shade = shadeAt(seconds, rank);
+  if (seconds >= LEANS) {
+    return { ...fallenAt(seconds, rank), shade };
+  }
   const shop = shopSize(seconds);
   return {
-    ...onBuilding([0, floorOf(seconds, rank) * shop, 0], seconds),
+    ...onBuilding([0, floorOf(seconds, rank) * shop, 0]),
     size: shop * mix(0.84, 1, storeyOut(seconds, rank)),
-    shade: lightAt(seconds, rank),
+    shade,
   };
 }
 
-/** Always on the top floor, never through it: it grows there, and is gone before the floor goes down. */
+/** Always on the top floor, never through it: it grows there. */
 function roofAt(seconds: number): PropPlace {
+  const rank = STOREYS_OUT.length;
+  const shade = shadeAt(seconds, rank);
+  if (seconds >= LEANS) {
+    return { ...fallenAt(seconds, rank), shade };
+  }
   const shop = shopSize(seconds);
-  const last = STOREYS_OUT.length - 1;
   const top =
-    floorOf(seconds, last) +
-    STOREY_HEIGHT * storeyOut(seconds, last) * squash(seconds);
+    floorOf(seconds, rank - 1) +
+    STOREY_HEIGHT * storeyOut(seconds, rank - 1) * squash(seconds);
   return {
-    ...onBuilding(
-      [0, (top + arc(seconds, ROOF_OUT, ROOF_ON) * 8) * shop, 0],
-      seconds,
-    ),
-    size:
-      shop *
-      (progress(seconds, ROOF_OUT, ROOF_OUT + 0.1) -
-        progress(seconds, FOLDS - 0.06, FOLDS + 0.03, 'drop')),
-    shade: lightAt(seconds, STOREYS_OUT.length),
+    ...onBuilding([0, (top + arc(seconds, ROOF_OUT, ROOF_ON) * 8) * shop, 0]),
+    size: shop * progress(seconds, ROOF_OUT, ROOF_OUT + 0.1),
+    shade,
   };
 }
+
+/** On the wall of the second floor: it falls with it, and stays planted in front of the heap. */
+const SIGN: Piece = {
+  rank: 1,
+  at: [7.6, SHOP_HEIGHT + 7, 6.6],
+  rest: { x: 24.5, y: 5.5, z: 14, turn: -0.1, roll: -0.15, spin: 0.3 },
+};
+const signFalling = towerPiece(SIGN);
 
 function signAt(seconds: number): PropPlace {
   const since = Math.max(0, seconds - SIGN_OUT);
-  const place = onBuilding([7.6, SHOP_HEIGHT + 7, 6.6], seconds);
-  return {
-    ...place,
-    spin: 0.7 * Math.exp(-5 * since) * Math.sin(26 * since),
-    size: boing(seconds, SIGN_OUT) * unfolded(seconds, STOREYS_OUT.length),
-  };
+  const place = signFalling(seconds);
+  return backInTheBook(
+    {
+      ...place,
+      spin: place.spin! + 0.7 * Math.exp(-5 * since) * Math.sin(26 * since),
+      size: boing(seconds, SIGN_OUT),
+    },
+    seconds,
+    TIDIES,
+    TIDIES + TIDY,
+  );
 }
 
 /** On tiptoe before the blow. */
@@ -229,7 +269,7 @@ function bookAt(seconds: number): PropPlace {
     turn: mix(-0.15, BOOK_TURN, down),
     size:
       progress(seconds, 0, 0.1, 'snap') -
-      progress(seconds, SHUT + 0.26, SHUT + 0.46),
+      progress(seconds, COMPOSED_AT, COMPOSED_AT + 0.2),
   };
 }
 
@@ -447,6 +487,7 @@ const PRESENTING: DrawnPose = {
 /** All his weight on one hand against the building, one leg in front of the other. */
 const LEANING: DrawnPose = {
   x: -9,
+  z: 4,
   turn: -0.12,
   lean: -0.34,
   leftArm: [-0.1, 2.35],
@@ -466,37 +507,79 @@ const DOUBTING_MORE: DrawnPose = {
   lean: -0.34,
   head: [-0.52, 0.78, 0.08],
 };
-/** The building is gone, he has not fallen yet. */
-const LEANING_ON_NOTHING: DrawnPose = {
-  ...LEANING,
-  lean: -0.36,
-  head: [0.15, 0.85, 0.1],
-};
-/** His hand looks for the wall: all of him leans after it, and his eyes follow it. */
-const FEELING: readonly { raised: number; lean: number; head: HeadAngles }[] = [
-  { raised: 1.95, lean: -0.42, head: [0.26, 0.9, 0.02] },
-  { raised: 2.65, lean: -0.32, head: [-0.02, 0.76, 0.16] },
-  { raised: 2.05, lean: -0.4, head: [0.22, 0.88, 0.04] },
-];
-/** There is nothing left to lean on. */
-const STUMBLING: DrawnPose = {
-  x: -4,
+/** His hand has followed the wall. Behind it the tower goes, and he smiles at the visitor. */
+const LEANING_MORE: DrawnPose = { ...LEANING, lean: -0.38 };
+/** The ground shakes under him, and he does not see why. */
+const SHAKEN: DrawnPose = {
+  ...LEANING_MORE,
   y: 1,
-  turn: 0.35,
-  lean: -0.55,
-  bend: 0.25,
-  rightArm: [-0.3, -2.1],
-  leftArm: [-0.5, 1.9],
-  rightLeg: [0.1, -0.75],
-  leftLeg: [-0.3, 0.1],
-  head: [0.1, 0.3, 0.2],
+  lean: -0.33,
+  head: [0.05, -0.1, 0.2],
 };
-/** His arms turn, and all of him rocks above the book. */
-const FLAILS = [
-  { raised: 1.4, lean: -0.42 },
-  { raised: 2.4, lean: -0.66 },
-  { raised: 1.5, lean: -0.5 },
-];
+/** His hand is on nothing: only his eyes move. */
+const LEANING_ON_NOTHING: DrawnPose = {
+  ...LEANING_MORE,
+  head: [-0.05, 0.95, 0.1],
+};
+/** Then to the visitor: oh no. */
+const DOOMED: DrawnPose = {
+  ...LEANING_MORE,
+  lean: -0.4,
+  head: [-0.02, 0.05, 0.36],
+};
+/** Not that way: his free hand goes up, his body goes back. */
+const RECOILING: DrawnPose = {
+  ...DOOMED,
+  lean: -0.33,
+  rightArm: [-0.2, -1.7],
+  head: [-0.14, 0.05, 0.2],
+};
+/** Like a plank, and his feet slip away: on his stomach, his cheek on the edge of the book, his face to the visitor. */
+const FLAT_OUT: DrawnPose = {
+  x: -15,
+  y: 2.2,
+  z: 9,
+  turn: Math.PI / 2,
+  lean: -1.5,
+  rightArm: [0.15, -0.3],
+  leftArm: [-2.9, 0.3],
+  rightLeg: [0, -0.15],
+  leftLeg: [0, 0.15],
+  head: [-0.15, -1.45, 0],
+};
+/** The arms still where they were, halfway down. */
+const GOING_DOWN: DrawnPose = {
+  ...halfway(DOOMED, FLAT_OUT),
+  y: 1.5,
+  lean: -0.85,
+  leftArm: [-0.6, 2.35],
+  rightArm: [-0.3, -1.4],
+};
+/** The book claps next to his ear: both hands on the ground, his knees under him. */
+const PUSHING_UP: DrawnPose = {
+  x: -13,
+  y: 3,
+  z: 9,
+  turn: 1.25,
+  lean: -1.05,
+  rightArm: [-0.5, -0.7],
+  leftArm: [-1.5, 1.1],
+  rightLeg: [-0.9, -0.2],
+  leftLeg: [-0.5, 0.3],
+  head: [-0.3, -1.1, 0],
+};
+const SPRINGING_UP: DrawnPose = {
+  x: -7,
+  y: 7,
+  z: 7,
+  turn: 0.5,
+  lean: -0.45,
+  rightArm: [-0.4, -2],
+  leftArm: [-0.4, 2],
+  rightLeg: [-0.5, -0.3],
+  leftLeg: [0.2, 0.3],
+  head: [-0.2, -0.4, 0],
+};
 /** As if nothing had happened. */
 const COMPOSED: DrawnPose = {
   x: -4,
@@ -508,6 +591,26 @@ const COMPOSED: DrawnPose = {
   head: [-0.22, 0, 0.12],
   bend: -0.08,
 };
+
+/** His lips are shut, his shoulders shake. */
+const HOLDING_IT_IN: DrawnPose = {
+  ...COMPOSED,
+  y: 1.4,
+  bend: 0.2,
+  rightArm: [-0.1, -0.35],
+  leftArm: [-0.1, 0.35],
+  head: [0.22, 0, 0.12],
+};
+/** Bent double, both hands on his stomach. */
+const LAUGHING_HARD: DrawnPose = { ...LAUGHING, x: -4, turn: -0.2 };
+
+/** One « HA » at a time, on both sides of his head. Further left, a phone cuts them. */
+const HAS: readonly Point[] = [
+  [-13, 37, 4],
+  [9, 32, 4],
+  [-20, 28, 4],
+  [18, 28, 4],
+];
 
 const FOOT: Point = [BOOK[0] - 1, 3, 9];
 
@@ -532,7 +635,7 @@ const flyingPages: Burst[] = STOREYS_OUT.flatMap((at, rank) => [
   {
     at,
     kind: PAGES,
-    count: 5,
+    count: 4,
     from: [BOOK[0], SHOP_HEIGHT + rank * STOREY_HEIGHT, -12] as const,
     width: 26,
   },
@@ -542,6 +645,7 @@ const flyingPages: Burst[] = STOREYS_OUT.flatMap((at, rank) => [
  * On 30 June 2023, he shows his shop at the spawn of Season 7: L'Hausse Manient sells enchanted books, in a
  * Haussmann building of a hundred blocks high. NoeXWolf: « c'est pas un shop c'est un grate-ciel ». Fiches c296
  * and s7-l-hausse-manient; the blue sign is for the districts of the spawn, that he draws on the same day.
+ * Invented for the gag: the tower that falls under his hand, his own fall, and his laugh. The real one still stands.
  */
 export const STORY: CharacterStory = {
   aura: 'rune',
@@ -605,30 +709,30 @@ export const STORY: CharacterStory = {
       { at: LEANS + 0.29, pose: DOUBTING_MORE, ease: 'snap' },
       { at: 6.06, pose: { ...DOUBTING, head: [-0.4, 0.6, 0.04] } },
       { at: RELIEVED, pose: LEANING },
-      { at: FOLDED, pose: LEANING },
+      { at: TOPPLES, pose: LEANING },
+      { at: TOPPLES + 0.3, pose: LEANING_MORE },
+      { at: CRASHES, pose: LEANING_MORE },
+      { at: CRASHES + 0.07, pose: SHAKEN },
+      { at: CRASHES + 0.16, pose: LEANING_MORE, ease: 'drop' },
+      { at: SETTLED, pose: LEANING_MORE },
       { at: LOOKS_AT_NOTHING, pose: LEANING_ON_NOTHING },
-      ...FEELING.map(({ raised, lean, head }, rank): Keyframe => ({
-        at: LOOKS_AT_NOTHING + 0.06 * (rank + 1),
-        pose: { ...LEANING_ON_NOTHING, lean, head, leftArm: [-0.1, raised] },
-      })),
-      // Then he looks at the visitor
-      {
-        at: GIVES_UP,
-        pose: { ...LEANING_ON_NOTHING, head: [-0.05, -0.15, 0] },
-      },
-      { at: STUMBLES, pose: STUMBLING, ease: 'drop' },
-      ...FLAILS.map(({ raised, lean }, rank): Keyframe => ({
-        at: STUMBLES + 0.1 * (rank + 1),
-        pose: {
-          ...STUMBLING,
-          lean,
-          rightArm: [-0.3, raised - 3.5],
-          leftArm: [-0.5, raised],
-        },
-      })),
-      // The book claps under his nose
-      { at: SHUT + 0.1, pose: { ...COMPOSED, y: 3 }, ease: 'snap' },
-      { at: SHUT + 0.18, pose: COMPOSED, ease: 'drop' },
+      { at: LOOKS_AT_US, pose: DOOMED },
+      { at: LOSES_IT, pose: RECOILING },
+      { at: mix(LOSES_IT, FLAT, 0.6), pose: GOING_DOWN, ease: 'drop' },
+      { at: FLAT, pose: FLAT_OUT, ease: 'linear' },
+      { at: FLAT + 0.08, pose: { ...FLAT_OUT, y: 4.4, lean: -1.42 } },
+      { at: FLAT + 0.16, pose: FLAT_OUT, ease: 'drop' },
+      { at: SHUT, pose: FLAT_OUT },
+      { at: PUSHES, pose: PUSHING_UP },
+      { at: LEAPS, pose: SPRINGING_UP },
+      { at: ON_HIS_FEET, pose: COMPOSED, ease: 'drop' },
+      { at: COMPOSED_AT, pose: COMPOSED },
+      ...alternate([HOLDING_IT_IN, COMPOSED], {
+        from: COMPOSED_AT + 0.075,
+        step: 0.075,
+        count: 4,
+      }),
+      ...laugh(LAUGHS, { count: LAUGH_COUNT, pose: LAUGHING_HARD }),
       { at: SECONDS, pose: COMPOSED },
     ],
     props: [
@@ -643,7 +747,7 @@ export const STORY: CharacterStory = {
       {
         model: SHOP,
         placeAt: (seconds) => ({
-          ...onBuilding([0, 0, 0], seconds),
+          ...onBuilding([0, 0, 0]),
           size: shopSize(seconds),
         }),
       },
@@ -679,9 +783,33 @@ export const STORY: CharacterStory = {
         from: [BOOK[0], CORNICE, 8],
         width: 28,
       },
-      { at: SHUT, kind: PAGES, count: 8, from: [12, 4, 6], width: 14 },
-      { at: SHUT, kind: 'dust', count: 6, from: [10, 1, 9], width: 18 },
+      // It is stone: it comes down in a cloud
+      {
+        at: CRASHES,
+        until: CRASHED,
+        kind: STONE_DUST,
+        count: 16,
+        from: [33, 3, 9],
+        width: 26,
+      },
+      {
+        at: CRASHED,
+        kind: STONE_DUST,
+        count: 5,
+        from: [36, 2, 16],
+        width: 18,
+      },
+      { at: FLAT, kind: 'dust', count: 6, from: [-5, 1, 13], width: 18 },
+      { at: SHUT, kind: PAGES, count: 6, from: [12, 4, 6], width: 14 },
+      { at: SHUT, kind: 'dust', count: 4, from: [10, 1, 9], width: 18 },
+      ...HAS.map((from, rank) => ({
+        at: LAUGHS + 0.05 + rank * 0.22,
+        kind: 'laugh' as const,
+        count: 1,
+        from,
+        width: 0,
+      })),
     ],
-    shocks: [SLAMMED, ROOF_ON],
+    shocks: [SLAMMED, ROOF_ON, CRASHES, CRASHED, FLAT],
   },
 };
