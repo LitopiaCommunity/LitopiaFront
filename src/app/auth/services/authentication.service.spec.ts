@@ -233,6 +233,8 @@ describe('AuthenticationService', () => {
 
             expect(dialog.open).toHaveBeenCalledWith(AuthPopupComponent, {
                 data: { canLogin: false },
+                maxWidth: '100vw',
+                panelClass: 'auth-panel',
             });
             expect(fakeWindow.open).toHaveBeenCalledWith('/api/auth/login', '', expect.stringContaining('width=1000, height=700'));
             expect(fakeWindow.location.href).toBe('/');

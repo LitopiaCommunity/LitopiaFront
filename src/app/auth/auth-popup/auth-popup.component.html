@@ -1,19 +1,20 @@
-<h1 mat-dialog-title>Information !</h1>
+<div class="title">
+  <app-pixel-icon name="chat" />
+  <h1 mat-dialog-title>Se connecter</h1>
+</div>
 <div mat-dialog-content>
   <p>
-    Lorsque vous vous connectez ou vous inscrivez à Litopia via discord,<br />
-    le Litobot vous fera automatiquement rejoindre notre serveur discord.
+    La connexion passe par Discord. Le Litobot ajoute automatiquement le compte
+    au serveur Discord de Litopia.
   </p>
-  <br />
-  <div class="dialog-checkbox-row">
-    <mat-checkbox [(ngModel)]="notDisplayAnymore"
-      >Ne plus afficher</mat-checkbox>
-  </div>
-  <br />
+  <label>
+    <input type="checkbox" [(ngModel)]="notDisplayAnymore" />
+    Ne plus afficher ce message
+  </label>
 </div>
-<div mat-dialog-actions>
-  <button mat-button color="accent" (click)="clickOk()" cdkFocusInitial>
-    Ok
+<div class="actions">
+  <button type="button" (click)="clickCancel()">Annuler</button>
+  <button type="button" class="main" (click)="clickOk()" cdkFocusInitial>
+    Continuer
   </button>
-  <button mat-button color="warn" (click)="clickCancel()">Annuler</button>
 </div>
