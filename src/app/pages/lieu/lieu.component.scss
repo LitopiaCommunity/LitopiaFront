@@ -7,20 +7,41 @@
   line-height: 1.7;
 }
 
+// The map needs its height, whatever the picture before it, and room for its buttons beside the title
+.on-map {
+  --low-height: clamp(24rem, 56vh, 36rem);
+  --beside-title: calc(min(30rem, 44vw) + 2rem);
+
+  // On a phone, the same picture is large enough at the top of the page
+  @media screen and (max-width: 750px) {
+    app-cover-image[ficheImage],
+    app-archive-image[ficheImage] {
+      display: none;
+    }
+  }
+}
+
+app-banner-image {
+  @media screen and (min-width: 751px) {
+    position: absolute;
+    inset: 0;
+  }
+}
+
 // Under a large picture, it opens the panel
-app-fiche-layout:has(app-banner-image) {
+app-fiche-layout:has(app-banner-image, app-place-opening) {
   app-part-of,
   .description:not(app-part-of + *) {
     margin-top: 0;
   }
 }
 
-.live-map,
+.on-a-map,
 .all-places {
   @include surfaces.pill-button;
 }
 
-.live-map {
+.on-a-map {
   justify-content: center;
   width: 100%;
   margin-top: 0.75rem;

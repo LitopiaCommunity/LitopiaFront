@@ -1,0 +1,139 @@
+@use "src/app/archive/surfaces" as surfaces;
+
+:host {
+  display: block;
+}
+
+.before {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+}
+
+app-banner-image {
+  // The room is the one of the map
+  height: 100%;
+  aspect-ratio: auto;
+}
+
+.on-phone,
+.sky {
+  position: absolute;
+  inset: 0;
+  height: auto;
+}
+
+.backdrop {
+  width: 100%;
+  height: 100%;
+  border-radius: 0;
+  object-fit: cover;
+}
+
+// Two halves of the same button
+.sides {
+  display: flex;
+  pointer-events: auto;
+
+  button {
+    @include surfaces.pill-button;
+
+    padding: 0 1rem;
+    border-radius: 0;
+    background-color: surfaces.veil(75%);
+    font-size: 0.9rem;
+
+    &:first-child {
+      border-radius: 22px 0 0 22px;
+    }
+
+    &:last-child {
+      margin-left: -1px;
+      border-radius: 0 22px 22px 0;
+    }
+
+    &:hover {
+      background-color: surfaces.veil(100%);
+    }
+
+    &[aria-pressed="true"] {
+      background-color: #fefefe;
+      color: #181e24;
+    }
+
+    &:focus-visible {
+      z-index: 1;
+      outline: 3px solid var(--litopia-primary);
+      outline-offset: 2px;
+    }
+  }
+}
+
+.note p {
+  width: fit-content;
+  max-width: 100%;
+  box-sizing: border-box;
+  margin: 0.4rem 0 0;
+  padding: 0.4rem 0.9rem;
+  border-radius: surfaces.$radius;
+  background-color: surfaces.veil(75%);
+  text-wrap: pretty;
+}
+
+select {
+  display: block;
+  box-sizing: border-box;
+  max-width: 100%;
+  height: 44px;
+  margin-top: 0.4rem;
+  padding: 0 0.75rem;
+  border: 1px solid var(--litopia-outline);
+  border-radius: surfaces.$radius;
+  background-color: #0e141b;
+  color: var(--litopia-text);
+  // Under 16 px, an iPhone zooms on the field
+  font:
+    1rem "Poppins",
+    sans-serif;
+  text-overflow: ellipsis;
+  cursor: pointer;
+  pointer-events: auto;
+
+  &:focus-visible {
+    outline: 3px solid var(--litopia-primary);
+    outline-offset: 2px;
+  }
+}
+
+// The map is small there: who explores it knows what it is
+@media screen and (max-width: 750px) {
+  app-place-map.exploring .note {
+    display: none;
+  }
+}
+
+@media screen and (min-width: 751px) {
+  .on-phone {
+    display: none;
+  }
+
+  .backdrop {
+    position: absolute;
+    inset: -8%;
+    width: 116%;
+    height: 116%;
+    filter: blur(22px) brightness(0.55) saturate(1.15);
+  }
+
+  // « Voir l’image » goes above the buttons of the map
+  app-place-map.can-open app-banner-image {
+    --ground-height: 8.25rem;
+  }
+
+  .note {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    max-width: 100%;
+  }
+}

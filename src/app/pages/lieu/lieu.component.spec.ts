@@ -7,6 +7,7 @@ import { EVENTS, PLACES, SEASONS } from '../../../testing/archive/views';
 import { EventCard, FicheRef, Place, PlacePage } from '../../apis/archive-api';
 import { PlaceTree } from '../../archive/place-tree';
 import { ARCHIVE_ROUTES } from '../../archive/archive.routes';
+import { RuntimeConfigService } from '../../runtime-config.service';
 
 /** The page of a place, once its view has arrived. */
 async function render(view: PlacePage, tree: PlaceTree = {}) {
@@ -97,12 +98,49 @@ describe('la fiche d’un lieu', () => {
     const { page } = await render({
       ...PLACES.rich,
       media: [{ ...image, w: null, h: null }],
+      placeViews: [],
     });
 
     expect(page.querySelector('app-banner-image')).toBeNull();
     expect(page.querySelector('.facts app-cover-image')).not.toBeNull();
     // It is already there
     expect(page.querySelector('#galerie')).toBeNull();
+  });
+
+  it('ouvre sur la carte un lieu qui n’a qu’une petite image, gardée à côté', async () => {
+    const [image] = PLACES.rich.media;
+    const { page } = await render({
+      ...PLACES.rich,
+      media: [{ ...image, w: 420, h: 236 }],
+    });
+
+    expect(
+      page.querySelector('.banner app-place-map .backdrop'),
+    ).not.toBeNull();
+    expect(page.querySelector('.facts app-cover-image')).not.toBeNull();
+    expect(page.querySelector('.on-a-map')!.getAttribute('href')).toBe(
+      '/carte/s4?lieu=s4-base-de-dreidro-et-itsvmade',
+    );
+  });
+
+  it('sans aucune image, met la carte sous un ciel de nuit', async () => {
+    const { page } = await render(
+      unknownWith({}, { placeViews: PLACES.rich.placeViews }),
+    );
+
+    expect(page.querySelector('app-place-opening .moon')).not.toBeNull();
+  });
+
+  it('retrouve son image d’ouverture quand les cartes sont éteintes', async () => {
+    vi.spyOn(
+      TestBed.inject(RuntimeConfigService),
+      'isMap3dOn',
+      'get',
+    ).mockReturnValue(false);
+    const { page } = await render(PLACES.rich);
+
+    expect(page.querySelector('app-place-map')).toBeNull();
+    expect(page.querySelector('app-banner-image')).not.toBeNull();
   });
 
   it('montre la vignette d’une construction du créatif', async () => {
@@ -144,7 +182,7 @@ describe('la fiche d’un lieu', () => {
     expect(
       page.querySelector('app-copy-button button')!.getAttribute('aria-label'),
     ).toBe('Copier /tp 120 ~ -340');
-    expect(page.querySelector('.live-map')).toBeNull();
+    expect(page.querySelector('.on-a-map')).toBeNull();
   });
 
   it('mène à la carte 3D pour un lieu du monde ouvert', async () => {
@@ -155,7 +193,7 @@ describe('la fiche d’un lieu', () => {
       }),
     );
 
-    expect(page.querySelector('.live-map')!.getAttribute('href')).toContain(
+    expect(page.querySelector('.on-a-map')!.getAttribute('href')).toContain(
       '#litopias9:1:2:3:',
     );
   });
