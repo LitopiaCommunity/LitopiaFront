@@ -20,6 +20,15 @@
           [seasons]="seasons()"
         />
       </app-fiche-section>
+      @if (view.factions.ties.length > 0) {
+        <app-fiche-section anchor="alliances" title="Jeux d’alliances">
+          <app-group-network
+            [groups]="view.factions.groups"
+            [ties]="view.factions.ties"
+            [seasons]="seasons()"
+          />
+        </app-fiche-section>
+      }
     }
 
     <app-fiche-section anchor="liste" title="Tous les groupes">

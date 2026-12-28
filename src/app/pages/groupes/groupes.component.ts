@@ -7,6 +7,7 @@ import { FicheLayoutComponent } from '../../archive/components/fiche-layout/fich
 import { FicheSectionComponent } from '../../archive/components/fiche-section/fiche-section.component';
 import { ofTheDay } from '../../archive/components/anecdote-card/anecdotes';
 import { GroupArcsComponent } from '../../archive/components/group-arcs/group-arcs.component';
+import { GroupNetworkComponent } from '../../archive/components/group-network/group-network.component';
 import { KeepExploringComponent } from '../../archive/components/keep-exploring/keep-exploring.component';
 import { OpeningBannerComponent } from '../../archive/components/opening-banner/opening-banner.component';
 import { TypeFilterComponent } from '../../archive/components/type-filter/type-filter.component';
@@ -28,7 +29,7 @@ const DESCRIPTION =
   'Corporations, nations, factions et confréries : tous les groupes de joueurs de Litopia, saison après saison.';
 
 /**
- * All the groups: their life across the seasons, who was in them, then their cards. Those that lasted come
+ * All the groups: their life across the seasons, who was in them, their alliances, then their cards. Those that lasted come
  * first, then those of each season; they can be sorted out by type.
  */
 @Component({
@@ -39,6 +40,7 @@ const DESCRIPTION =
     FicheSectionComponent,
     GroupArcsComponent,
     GroupCardComponent,
+    GroupNetworkComponent,
     KeepExploringComponent,
     OpeningBannerComponent,
     RevealDirective,
@@ -96,12 +98,7 @@ export class GroupesComponent {
 
   /** Null when they do not arrive: the cards of the groups do without the charts. */
   private loadFactions() {
-    return this.transferred('factions', () =>
-      this.factions
-        .load()
-        // The ties are on the page of each group
-        .pipe(map(({ groups, players }) => ({ groups, players }))),
-    ).pipe(
+    return this.transferred('factions', () => this.factions.load()).pipe(
       catchError(() => {
         this.doNotKeepPage();
         return of(null);

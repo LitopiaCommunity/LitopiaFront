@@ -5,6 +5,8 @@
 $hexagon: 2.125rem;
 /// From this width on, the drawing for wide screens has enough room: see geometry.ts.
 $wide: 580px;
+/// Under it, all the groups together slide: WEB in geometry.ts.
+$web: 680px;
 
 :host {
   display: block;
@@ -38,11 +40,10 @@ p {
     padding: 0.4rem 1.1rem;
 
     &[aria-pressed="true"] {
-      border-color: transparent;
-      background-color: var(--litopia-primary);
+      @include surfaces.held-down;
+
       // Both primary colours are light
       color: #181e24;
-      font-weight: 600;
     }
   }
 }
@@ -373,6 +374,16 @@ g {
 
 .hint {
   margin: 0 0 0.4rem;
+
+  .slide {
+    display: none;
+  }
+}
+
+@container (max-width: #{$web - 1px}) {
+  .hint .slide {
+    display: inline;
+  }
 }
 
 .seasons,

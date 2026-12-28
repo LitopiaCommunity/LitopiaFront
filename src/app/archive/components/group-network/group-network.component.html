@@ -58,6 +58,9 @@
 
   <p class="hint" aria-hidden="true">
     Survoler ou toucher un trait raconte son histoire.
+    @if (drawn.canSlide) {
+      <span class="slide">Le dessin glisse : la suite est sur les côtés.</span>
+    }
   </p>
   <div class="frame" #frame>
     <div

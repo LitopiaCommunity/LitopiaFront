@@ -26,7 +26,11 @@ async function render(view: GroupCards, isWithoutFactions = false) {
   return { harness, page: harness.routeNativeElement! };
 }
 
-const CHARTS = ['Les groupes au fil des saisons', 'Qui était où'];
+const CHARTS = [
+  'Les groupes au fil des saisons',
+  'Qui était où',
+  'Jeux d’alliances',
+];
 
 const titles = (page: HTMLElement) =>
   [...page.querySelectorAll('app-fiche-section h2')].map((title) =>
@@ -80,7 +84,11 @@ describe('la liste des groupes', () => {
 
     expect(titles(page)[0]).toBe('Tous les groupes');
     expect(page.querySelectorAll('app-group-card')).toHaveLength(groups.length);
-    expect(page.querySelector('app-group-arcs, app-who-was-where')).toBeNull();
+    expect(
+      page.querySelector(
+        'app-group-arcs, app-who-was-where, app-group-network',
+      ),
+    ).toBeNull();
   });
 
   it('montre une seule petite carte', async () => {

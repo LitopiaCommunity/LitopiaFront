@@ -156,6 +156,8 @@ export class GroupNetworkComponent {
     return {
       /** Under this width, names would overlap. */
       minWidth: (isStar ? NARROW : WEB).width,
+      /** On a phone, it is wider than the screen. */
+      canSlide: !isStar,
       narrow,
       wide,
       groups: groups.map((one, index) => ({
