@@ -40,6 +40,7 @@ import { RecentViews } from '../../archive/recent-views.service';
 import { SEASON_COLORS } from '../../archive/season-colors';
 import { FooterComponent } from '../../layout/footer/footer.component';
 import { LIVE_WORLD, OnlinePlayer } from '../../map/live-world';
+import { Motion } from '../../motion/motion.service';
 import { RevealDirective } from '../../motion/reveal.directive';
 import { PixelIconName } from '../../pixel/icon-names';
 import { PixelIconComponent } from '../../pixel/pixel-icon.component';
@@ -120,6 +121,7 @@ export class AtlasComponent {
   private readonly route$ = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly injector = inject(Injector);
+  private readonly motion = inject(Motion);
   private readonly element =
     inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly isServer = isPlatformServer(inject(PLATFORM_ID));
@@ -442,6 +444,17 @@ export class AtlasComponent {
     this.isPanelOpen.set(true);
     this.chosenTab.set('settings');
     this.focusTab();
+  }
+
+  /** The way back: the focus goes where `showSettings` took it from. */
+  protected showMap() {
+    this.mapFrame()?.nativeElement.scrollIntoView({
+      block: 'center',
+      behavior: this.motion.isAllowed() ? 'smooth' : 'auto',
+    });
+    this.element
+      .querySelector<HTMLElement>('app-atlas-map .settings')
+      ?.focus({ preventScroll: true });
   }
 
   /** The arrows go from one tab to the other. */

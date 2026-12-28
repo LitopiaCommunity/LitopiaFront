@@ -82,6 +82,7 @@
               role="tabpanel"
               aria-labelledby="atlas-tab-settings"
               [hidden]="currentTab() !== 'settings'"
+              (mapAsked)="showMap()"
             />
           }
         </div>

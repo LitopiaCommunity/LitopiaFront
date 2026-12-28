@@ -60,7 +60,10 @@
       <app-pixel-icon name="moon" /> Nuit
     </button>
   </div>
-  <p>La nuit, les lumières posées par les joueurs ressortent.</p>
+  <p>
+    La nuit, les lumières posées par les joueurs ressortent. Le Nether et l’End
+    n’en ont pas : rien n’y change.
+  </p>
 </div>
 
 <div class="setting">
@@ -95,3 +98,6 @@
   Ces choix restent sur cet appareil, et valent pour toutes les cartes 3D du
   site.
 </p>
+<button type="button" class="to-map" (click)="mapAsked.emit()">
+  <app-pixel-icon name="map" /> Voir la carte
+</button>

@@ -1,4 +1,4 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, output } from '@angular/core';
 import { MapProfile, MapQuality, MapSettings } from '../../../map/map-settings';
 import { PixelIconName } from '../../../pixel/icon-names';
 import { PixelIconComponent } from '../../../pixel/pixel-icon.component';
@@ -14,7 +14,7 @@ const PROFILES: readonly ProfileCard[] = [
   {
     id: 'auto',
     name: 'Automatique',
-    detail: 'S’adapte tout seul à cet appareil',
+    detail: 'Baisse la qualité tout seul si l’appareil peine',
     icon: 'compass',
   },
   {
@@ -26,7 +26,7 @@ const PROFILES: readonly ProfileCard[] = [
   {
     id: 'balanced',
     name: 'Équilibré',
-    detail: 'Le bon compromis, toujours le même',
+    detail: 'Une qualité moyenne, qui ne change jamais',
     icon: 'block',
   },
   {
@@ -82,6 +82,9 @@ const SLIDERS: readonly QualitySlider[] = [
   styleUrl: './atlas-settings.component.scss',
 })
 export class AtlasSettingsComponent {
+  /** On a phone, the map is above these settings, out of sight. */
+  readonly mapAsked = output<void>();
+
   protected readonly settings = inject(MapSettings);
   protected readonly profiles = PROFILES;
 

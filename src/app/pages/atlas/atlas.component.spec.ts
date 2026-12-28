@@ -552,6 +552,37 @@ describe('l’Atlas', () => {
       expect(tab('Lieux').tabIndex).toBe(-1);
     });
 
+    it('laissent le Nether sans nuit', async () => {
+      await render('/carte/s4?dimension=nether');
+      const embed = await openMap();
+      tab('Paramètres').click();
+      await settle();
+      button('Beau', 'app-atlas-settings').click();
+      button('Nuit', 'app-atlas-settings').click();
+      await vi.waitFor(() => {
+        harness.detectChanges();
+        expect(rendererOf(embed)).toMatchObject({ preset: 'quality' });
+      });
+      expect(rendererOf(embed)).not.toMatchObject({ dayNightMode: 'night' });
+    });
+
+    it('ramènent à la carte', async () => {
+      await render('/carte/s4');
+      await openMap();
+      const gear = page.querySelector<HTMLElement>('app-atlas-map .settings')!;
+      gear.click();
+      await settle();
+      const scroll = vi.fn();
+      page.querySelector<HTMLElement>('.map')!.scrollIntoView = scroll;
+      button('Voir la carte', 'app-atlas-settings').click();
+      // Less motion, in these tests
+      expect(scroll).toHaveBeenCalledWith({
+        block: 'center',
+        behavior: 'auto',
+      });
+      expect(document.activeElement).toBe(gear);
+    });
+
     it('n’existent pas sans carte', async () => {
       vi.mocked(TestBed.inject(MapEngine).isSupported).mockReturnValue(false);
       await render('/carte/s4');

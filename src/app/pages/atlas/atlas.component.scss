@@ -316,6 +316,8 @@ button:focus-visible {
       "panel" auto / minmax(0, 1fr);
     height: auto;
     min-height: 0;
+    // Not `hidden`: what sticks to the window in the panel would stick to this box
+    overflow: clip;
     background: none;
   }
 
