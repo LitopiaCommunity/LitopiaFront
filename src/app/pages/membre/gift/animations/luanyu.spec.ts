@@ -12,8 +12,8 @@ import {
   STORY,
   STOREYS_OUT,
 } from './luanyu';
-import { TOPPLES } from './luanyu-collapse';
-import { ROOF, STOREY } from './luanyu-props';
+import { fallOf, HEAP, TOPPLES } from './luanyu-collapse';
+import { ROOF, SHOP_HEIGHT, STOREY, STOREY_HEIGHT } from './luanyu-props';
 
 const { frames, props = [], bursts = [], seconds, timing } = STORY.animation;
 const clock = new StoryClock(seconds, timing);
@@ -186,6 +186,19 @@ describe('Le grate-ciel de Luanyu', () => {
       expect(lies.y).toBeLessThan(stood.y - 5);
       expect(lies.x).toBeGreaterThan(stood.x + 8);
     }
+  });
+
+  it('entasse la tour de bas en haut : le toit se pose en dernier', () => {
+    const landings = HEAP.map(
+      (rest, rank) =>
+        fallOf({ rank, at: [0, SHOP_HEIGHT + rank * STOREY_HEIGHT, 0], rest })
+          .lands,
+    );
+    expect(Math.max(...landings)).toBe(landings[landings.length - 1]);
+    // What lies on another one comes after it
+    expect(landings[2]).toBeGreaterThan(landings[0]);
+    expect(landings[3]).toBeGreaterThan(landings[1]);
+    expect(landings[4]).toBeGreaterThan(landings[3]);
   });
 
   it('ne saute pas quand un étage se détache', () => {

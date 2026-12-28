@@ -581,9 +581,9 @@ const LAUGHING_HARD: DrawnPose = { ...LAUGHING, x: -4, turn: -0.2 };
 
 /** One « HA » at a time, on both sides of his head. Further left, a phone cuts them. */
 const HAS: readonly Point[] = [
-  [-11, 33, 4],
+  [-13, 33, 4],
   [9, 32, 4],
-  [-19.5, 29, 4],
+  [-20, 28, 4],
   [18, 37, 4],
 ];
 

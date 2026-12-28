@@ -13,15 +13,18 @@ export const BOOK_TURN = -0.5;
 export const LEANS = 5.62;
 export const TOPPLES = 6.18;
 /** The floors come apart, from the lowest one to the roof. */
-const COMES_APART = TOPPLES + 0.35;
-const BREAK_STEP = 0.025;
+const COMES_APART = TOPPLES + 0.38;
+const BREAK_STEP = 0.02;
+/** One on top of the other: none is in place before the one that carries it. */
+const SHORTEST_FALL = 0.39;
+const HEAP_STEP = 0.018;
 
 /** The floors tip over the edge of the shop, away from him: the shop does not move. */
 const EDGE = 7.4;
 /** Under his weight it tips a little, and stays there. */
 const TIPPED = 0.1;
-/** The higher, the further: they are only laid on each other. */
-const LOOSENESS = 0.04;
+/** The higher, the later: they are only laid on each other. */
+const LAG = 0.03;
 /** A tower that falls: slow at first, then faster and faster. */
 const FALLING_OVER = 6.2;
 const GRAVITY = 260;
@@ -47,7 +50,10 @@ function tiltOf(seconds: number, rank: number): number {
   const settled = 1 - Math.exp(-9 * leant) * Math.cos(16 * leant);
   const falls = Math.max(0, seconds - TOPPLES);
   return (
-    -TIPPED * settled * Math.cosh(FALLING_OVER * falls) * (1 + LOOSENESS * rank)
+    -TIPPED *
+    settled *
+    Math.cosh(FALLING_OVER * falls) *
+    (1 - LAG * rank * progress(seconds, TOPPLES, COMES_APART))
   );
 }
 
@@ -81,14 +87,18 @@ interface Fall {
   speed: number;
 }
 
-/** It keeps the speed that the tower gave it, then it is only its weight. */
+/** It keeps about the speed that the tower gave it, then it is only its weight. */
 export function fallOf({ rank, at, rest }: Piece): Fall {
   const leaves = COMES_APART + rank * BREAK_STEP;
   const from = onBuilding(at, tiltOf(leaves, rank));
   const before = onBuilding(at, tiltOf(leaves - 0.01, rank));
-  const speed = (from.y - before.y) / 0.01;
-  const lasts =
-    (speed + Math.sqrt(speed ** 2 + 2 * GRAVITY * (from.y - rest.y))) / GRAVITY;
+  const thrown = (from.y - before.y) / 0.01;
+  const down = from.y - rest.y;
+  const lasts = Math.max(
+    (thrown + Math.sqrt(thrown ** 2 + 2 * GRAVITY * down)) / GRAVITY,
+    SHORTEST_FALL + rank * (HEAP_STEP - BREAK_STEP),
+  );
+  const speed = (GRAVITY * lasts) / 2 - down / lasts;
   return { leaves, lands: leaves + lasts, from, speed };
 }
 
