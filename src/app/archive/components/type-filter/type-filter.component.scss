@@ -1,3 +1,6 @@
+@use "src/app/archive/surfaces" as surfaces;
+@use "src/pixel/pixel" as pixel;
+
 // On a phone, how far the line goes beyond its frame, up to the edges
 $beyond: var(--type-filter-beyond, 0px);
 
@@ -8,23 +11,22 @@ $beyond: var(--type-filter-beyond, 0px);
 div {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
+  gap: 0.75rem;
 }
 
 button {
+  @include pixel.letters;
+  @include surfaces.pushed-on-click;
+
   min-height: 2.4rem;
-  padding: 0 0.9rem;
-  border: 1px solid var(--litopia-divider);
-  border-radius: 22px;
+  padding: 0 0.75rem 2px;
   background-color: var(--litopia-card-soft);
   color: var(--litopia-text);
-  font: inherit;
-  font-size: 0.9rem;
   white-space: nowrap;
   cursor: pointer;
 
   &:hover {
-    border-color: var(--litopia-outline);
+    background-color: var(--litopia-step-10);
   }
 
   &:focus-visible {
@@ -32,18 +34,19 @@ button {
     outline-offset: 2px;
   }
 
+  // It stays pushed in
   &[aria-pressed="true"] {
-    border-color: transparent;
+    box-shadow: pixel.$pushed;
+    transform: translateY(var(--pixel-height));
     background-color: var(--litopia-primary);
     // Both primary colours are light
     color: #181e24;
-    font-weight: 600;
   }
 }
 
 span {
   margin-left: 0.2rem;
-  font-size: 0.8em;
+  opacity: 0.75;
 }
 
 @media screen and (max-width: 750px) {
@@ -51,7 +54,7 @@ span {
     flex-wrap: nowrap;
     margin: 0 calc(-1 * $beyond);
     // The outline of the focus is not cut
-    padding: 0.25rem max(0.25rem, $beyond);
+    padding: 0.25rem max(0.25rem, $beyond) 0.6rem;
     overflow-x: auto;
     scrollbar-width: none;
   }

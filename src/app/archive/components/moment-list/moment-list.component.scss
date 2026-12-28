@@ -1,4 +1,5 @@
 @use "src/app/archive/surfaces" as surfaces;
+@use "src/pixel/pixel" as pixel;
 @use "src/app/motion/motion" as motion;
 
 ol,
@@ -25,6 +26,11 @@ li {
   grid-column: 1 / -1;
   position: relative;
   overflow: hidden;
+
+  // A finer grass than the one of the panels, and no earth
+  &::after {
+    @include pixel.grass(2px);
+  }
 
   &.half {
     grid-column: auto;
@@ -104,6 +110,10 @@ app-archive-image {
   gap: 0.25rem 0.75rem;
   color: var(--litopia-text-soft);
   font-size: 0.9rem;
+}
+
+time {
+  @include pixel.letters;
 }
 
 h3 {
@@ -205,21 +215,12 @@ li:hover .more {
     }
 
     li {
-      // The picture has the round corners, so that the dot can come out of the card
+      // The dot comes out of the card
       overflow: visible;
     }
 
     .picture {
       overflow: hidden;
-      border-radius: surfaces.$radius 0 0 surfaces.$radius;
-    }
-
-    li:nth-child(even of .pictured) .picture {
-      border-radius: 0 surfaces.$radius surfaces.$radius 0;
-    }
-
-    li.half.pictured .picture {
-      border-radius: surfaces.$radius surfaces.$radius 0 0;
     }
 
     // A block on the thread
@@ -326,15 +327,13 @@ li:hover .more {
     justify-content: flex-start;
     z-index: 1;
     height: clamp(26rem, 74vh, 40rem);
-    margin: 1rem calc(-1 * var(--side)) 1rem
-      calc(-1 * var(--side) - #{$gutter});
-    border: 0;
-    border-radius: 0;
+    margin: 1rem calc(-1 * var(--side)) 1rem calc(-1 * var(--side) - #{$gutter});
     background: none;
     box-shadow: none;
     transform: none;
 
-    &::before {
+    &::before,
+    &::after {
       content: none;
     }
 
@@ -344,7 +343,6 @@ li:hover .more {
 
       position: absolute;
       inset: 0;
-      border-radius: 0;
       background-color: surfaces.$no-picture;
       // Its edges are blocks
       mask:

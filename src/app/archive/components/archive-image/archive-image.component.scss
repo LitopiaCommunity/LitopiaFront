@@ -12,7 +12,7 @@ img,
   // A parent that has a height to fill sets --image-height: 100%
   height: var(--image-height, auto);
   // …and a parent that already has round corners sets --image-radius: 0
-  border-radius: var(--image-radius, 10px);
+  border-radius: var(--image-radius, 0);
 }
 
 img {
@@ -43,10 +43,5 @@ img {
     overflow: hidden;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 4;
-  }
-
-  app-type-icon {
-    max-width: 50%;
-    opacity: 0.6;
   }
 }

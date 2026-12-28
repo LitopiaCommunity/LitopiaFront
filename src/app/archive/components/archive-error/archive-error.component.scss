@@ -1,3 +1,6 @@
+@use "src/app/archive/surfaces" as surfaces;
+@use "src/pixel/pixel" as pixel;
+
 :host {
   display: flex;
   flex-direction: column;
@@ -27,12 +30,12 @@ h1 {
 }
 
 a {
+  @include pixel.letters(16px, 44px);
+  @include surfaces.pushed-on-click;
+
   min-height: 44px;
   padding: 0 1.5rem;
-  border-radius: 10px;
   background-color: var(--litopia-primary);
   color: #181e24;
-  font-weight: 600;
-  line-height: 44px;
   text-decoration: none;
 }

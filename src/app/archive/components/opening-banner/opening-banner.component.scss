@@ -21,7 +21,6 @@ $dark-wood: #4e371d;
   inset: -8%;
   width: 116%;
   height: 116%;
-  border-radius: 0;
   object-fit: cover;
   filter: blur(22px) brightness(0.5) saturate(1.15);
 }
@@ -64,7 +63,7 @@ $dark-wood: #4e371d;
   background-color: $dark-wood;
   box-shadow:
     0 0 0 3px $dark-wood,
-    0 12px 28px rgb(0 0 0 / 55%);
+    0 10px 0 rgb(0 0 0 / 45%);
   transition: transform var(--motion-fast) var(--motion-ease);
 
   // Hung on the wall, when the page opens

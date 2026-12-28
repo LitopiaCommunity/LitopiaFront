@@ -1,4 +1,5 @@
 @use "src/app/archive/surfaces" as surfaces;
+@use "src/pixel/pixel" as pixel;
 
 :host {
   // Beside another section, their panels end together
@@ -15,6 +16,13 @@ section {
   min-width: 0;
   padding: 1.5rem;
 
+  // The ground needs its room
+  &:not(.plain) {
+    @include pixel.ground;
+
+    padding-top: 2.75rem;
+  }
+
   &:focus {
     outline: none;
   }
@@ -28,11 +36,6 @@ section {
 }
 
 .tinted {
-  border-color: color-mix(
-    in srgb,
-    var(--season-color, transparent) 45%,
-    var(--litopia-divider)
-  );
   background: linear-gradient(
       color-mix(in srgb, var(--season-color, transparent) 20%, transparent),
       transparent 24rem
@@ -49,10 +52,15 @@ section {
 }
 
 h2 {
+  @include pixel.letters(24px, 32px);
+
   margin: 0;
-  font-size: 1.5rem;
-  line-height: 1.3;
-  font-weight: 600;
+
+  // The icon of the section, that src/pixel/_site.scss draws
+  &::before {
+    margin-right: 12px;
+    vertical-align: -8px;
+  }
 
   // The short line under the titles of the site, that ends in two blocks
   &::after {
@@ -88,15 +96,12 @@ h2 {
   }
 
   section {
-    padding: 1.25rem 1rem;
+    padding-inline: 1rem;
+    padding-bottom: 1.25rem;
   }
 
   .plain {
     padding: 0.75rem 0 0.25rem;
-  }
-
-  h2 {
-    font-size: 1.35rem;
   }
 
   // On its own line
