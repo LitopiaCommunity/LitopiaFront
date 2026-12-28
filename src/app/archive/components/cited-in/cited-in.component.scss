@@ -1,7 +1,9 @@
+@use "src/pixel/pixel" as pixel;
+
 h3 {
+  @include pixel.letters;
+
   margin: 0.5rem 0 0;
-  font-size: 1rem;
-  font-weight: 600;
 }
 
 ul {

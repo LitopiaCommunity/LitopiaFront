@@ -242,12 +242,22 @@ a.avatar:hover app-player-head {
   }
 
   nav a {
-    padding: 0 0.7rem;
+    padding: 0 0.5rem;
+  }
+
+  // Their icons already have room around them
+  .tools {
+    gap: 0;
+  }
+
+  .account,
+  app-surprise-button {
+    margin: 0;
   }
 }
 
 // The smallest phones: the die is still at the end of the pages
-@media screen and (max-width: 345px) {
+@media screen and (max-width: 358px) {
   app-surprise-button {
     display: none;
   }
@@ -256,7 +266,8 @@ a.avatar:hover app-player-head {
 // A phone: the logo and the tools at the top, the tabs under the thumb
 @media screen and (max-width: 750px) {
   header {
-    padding: 0 0.25rem 0 0.75rem;
+    gap: 0.25rem;
+    padding: 0 0.25rem 0 0.5rem;
   }
 
   nav {

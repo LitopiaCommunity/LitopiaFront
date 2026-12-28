@@ -129,6 +129,11 @@ dd {
     grid-template-columns: 1fr;
     gap: 0;
   }
+
+  // A large number would go under its icon
+  .figures a::before {
+    display: none;
+  }
 }
 
 @media screen and (max-width: 750px) {
