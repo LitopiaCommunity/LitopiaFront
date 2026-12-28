@@ -155,6 +155,31 @@ describe('« Le saviez-vous ? »', () => {
     expect(anecdotesOf(SEASONS.rich.events, [told])).toEqual(others);
   });
 
+  it('préfère les histoires illustrées, quand il y en a assez', () => {
+    const illustrated = (count: number) =>
+      SEASONS.rich.events
+        .filter((event) => anecdotes.includes(event))
+        .slice(0, 8)
+        .map((event, index) => ({
+          ...event,
+          thumb: index < count ? 'image.webp' : null,
+        }));
+    expect(anecdotesOf(illustrated(5), []).length).toBe(5);
+    expect(anecdotesOf(illustrated(4), []).length).toBe(8);
+  });
+
+  it('montre une gravure quand l’histoire n’a pas d’image', () => {
+    const picture = (thumb: string | null) =>
+      render(AnecdoteCardComponent, {
+        anecdotes: [{ ...anecdotes[0], thumb }],
+      }).element.querySelector('.picture')!;
+    // The styles draw it in an empty frame: src/pixel/art/engraving.png
+    expect(picture(null).children.length).toBe(0);
+    expect(picture('image.webp').querySelector('app-archive-image')).not.toBe(
+      null,
+    );
+  });
+
   const story = (date: string | null, thumb: string | null = null) =>
     ({ date, datePrecision: 'day', thumb }) as EventCard;
 
@@ -205,6 +230,8 @@ describe('« Le saviez-vous ? »', () => {
       anecdotes: few,
     });
     const link = () => element.querySelector('a')!.getAttribute('href');
+    const page = () => text(element.querySelector('.left p'));
+    expect(page()).toBe('Page 1 sur 9');
     const seen = new Set([link()]);
     for (let i = 1; i < few.length; i++) {
       element.querySelector('button')!.click();
@@ -212,6 +239,7 @@ describe('« Le saviez-vous ? »', () => {
       seen.add(link());
     }
     expect(seen.size).toBe(few.length);
+    expect(page()).toBe('Page 9 sur 9');
 
     const last = link();
     element.querySelector('button')!.click();
