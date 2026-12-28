@@ -14,7 +14,6 @@ describe('Le faux départ de mumix', () => {
     'keeps-them',
     'hands-them-over',
     'empty-handed',
-    'stops',
     'sighs',
     'peeks',
     'looks-closer',
@@ -50,6 +49,27 @@ describe('Le faux départ de mumix', () => {
     const armAt = (name: string) => poseOnScreen(beatOf(name).end).rightArm[1];
     expect(armAt('keeps-them') - armAt('offers-them')).toBeGreaterThan(0.6);
     expect(armAt('hands-them-over')).toBeCloseTo(armAt('offers-them'), 1);
+  });
+
+  it('les reprend contre lui, à deux mains', () => {
+    const { rightArm, leftArm } = poseOnScreen(beatOf('keeps-them').end);
+    for (const [forward] of [rightArm, leftArm]) {
+      expect(forward).toBeLessThan(-0.9);
+    }
+    // Each one goes across his chest, towards the other
+    expect(rightArm[1]).toBeGreaterThan(0.3);
+    expect(leftArm[1]).toBeLessThan(-0.3);
+  });
+
+  it('soupire de tout son corps', () => {
+    const { start, holdsFrom } = beatOf('sighs');
+    const bends: number[] = [];
+    for (let at = start; at < holdsFrom; at += IMAGE) {
+      bends.push(poseOnScreen(at).bend);
+    }
+    const breathedOut = poseOnScreen(holdsFrom).bend;
+    expect(breathedOut - Math.min(...bends)).toBeGreaterThan(0.5);
+    expect(breathedOut - bends[0]).toBeGreaterThan(0.1);
   });
 
   it('lâche les clés là où sa main les tenait', () => {
@@ -92,16 +112,21 @@ describe('Le faux départ de mumix', () => {
     expect(end - holdsFrom).toBeLessThanOrEqual(0.5);
   });
 
+  it('ne reste pas planté, le doigt levé, avant de se ranger', () => {
+    const { until } = beatOf('got-you');
+    const { end } = beatOf('nods');
+    expect(end - beatOf('got-you').holdsFrom).toBeLessThan(0.65);
+    const nodding = poseOnScreen(beatOf('nods').start + 0.13).bend;
+    expect(nodding - poseAt(frames, until).bend).toBeGreaterThan(0.2);
+  });
+
   it('bondit d’un coup', () => {
     const { start, holdsFrom } = beatOf('leaps');
     expect(holdsFrom - start).toBeLessThan(0.4);
-    const climbs = Array.from({ length: 10 }, (_unused, image) => {
-      const heightAt = (count: number) => poseOnScreen(start + count * IMAGE).y;
-      return heightAt(image + 1) - heightAt(image);
-    });
-    const fastest = Math.max(...climbs);
-    expect(climbs.findIndex((climb) => climb > fastest - 0.01)).toBeLessThan(3);
-    expect(fastest).toBeGreaterThan(0.9);
+    const heightAt = (image: number) => poseOnScreen(start + image * IMAGE).y;
+    for (const image of [0, 1, 2]) {
+      expect(heightAt(image + 1) - heightAt(image)).toBeGreaterThan(2.4);
+    }
   });
 });
 

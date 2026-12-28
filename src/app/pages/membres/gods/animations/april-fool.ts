@@ -37,13 +37,13 @@ const HANDS_OVER: DrawnPose = {
   leftArm: [-0.1, 0.05],
   head: [0.2, -0.75, 0],
 };
-/** No, not yet: he takes them back against him. */
+/** No, not yet: he takes them back against him, in both hands. */
 const KEEPS_THEM: DrawnPose = {
-  bend: 0.22,
-  lean: 0.05,
-  rightArm: [-0.3, -0.75],
-  leftArm: [-0.2, 0.05],
-  head: [0.45, -0.5, 0.16],
+  bend: 0.24,
+  lean: -0.04,
+  rightArm: [-1.25, 0.45],
+  leftArm: [-1.15, -0.5],
+  head: [0.45, 0.1, 0.18],
 };
 const EMPTY_HANDED: DrawnPose = {
   ...SAD,
@@ -85,13 +85,15 @@ const GIGGLE = 0.09;
 const GIGGLES = 6;
 const SILENT = HIDDEN + (GIGGLES + 1) * GIGGLE;
 const GATHERED = SILENT + 0.16;
+const TAKEN_OFF = GATHERED + 0.05;
 const LEAPT = GATHERED + 0.17;
 const BACK_DOWN = LEAPT + 0.15;
 const CHEERED = BACK_DOWN + 0.12;
 const LAUGH_START = CHEERED + 0.1;
 const LAUGHED = LAUGH_START + 7 * 0.12;
 const POINTED = LAUGHED + 0.16;
-const SECONDS = POINTED + 0.35;
+const NODDED = POINTED + 0.26;
+const SECONDS = NODDED + 0.32;
 
 const TIMING: StoryTiming = {
   beats: [
@@ -104,8 +106,8 @@ const TIMING: StoryTiming = {
     { name: 'empty-handed', until: LOOKED, hold: 0.3 },
     { name: 'turns-away', until: WALK_START },
     { name: 'walks-away', until: STOPPED },
-    { name: 'stops', until: SLUMPED, hold: 0.3 },
-    { name: 'sighs', until: SIGHED, hold: 0.3 },
+    { name: 'stops', until: SLUMPED, hold: 0.15 },
+    { name: 'sighs', until: SIGHED, hold: 0.27 },
     { name: 'peeks', until: PEEKED, hold: 0.35 },
     { name: 'looks-closer', until: LOOKED_CLOSER, hold: 0.35 },
     { name: 'hides', until: HIDDEN },
@@ -114,7 +116,8 @@ const TIMING: StoryTiming = {
     { name: 'leaps', until: BACK_DOWN },
     { name: 'april-fool', until: CHEERED, hold: 0.4 },
     { name: 'laughs', until: LAUGHED },
-    { name: 'got-you', until: POINTED, hold: 0.42 },
+    { name: 'got-you', until: POINTED, hold: 0.3 },
+    { name: 'nods', until: NODDED },
     { name: 'leaves', until: SECONDS },
   ],
 };
@@ -176,15 +179,22 @@ const ARRIVED: DrawnPose = {
   leftArm: [0, 0.05],
 };
 const SLUMP: DrawnPose = { ...ARRIVED, head: [0.62, 0, 0.1], bend: 0.3 };
-/** His shoulders go up, then all of him comes down. */
+/** His arms open and he stands taller, then all of him comes down. */
 const BREATHING_IN: DrawnPose = {
   ...ARRIVED,
-  head: [0.05, 0, -0.05],
-  bend: -0.04,
-  rightArm: [-0.1, -0.22],
-  leftArm: [-0.1, 0.22],
+  y: 0.6,
+  head: [-0.1, 0, -0.05],
+  bend: -0.08,
+  rightArm: [-0.1, -0.42],
+  leftArm: [-0.1, 0.42],
 };
-const SIGHING: DrawnPose = { ...SLUMP, head: [0.7, 0, 0.14], bend: 0.36 };
+const SIGHING: DrawnPose = {
+  ...SLUMP,
+  head: [0.75, 0, 0.16],
+  bend: 0.46,
+  rightArm: [-0.3, 0],
+  leftArm: [-0.3, 0],
+};
 /** Over his shoulder, towards those who are sad: are they still there? */
 const PEEK: DrawnPose = {
   ...ARRIVED,
@@ -238,13 +248,21 @@ const LAUGHING: DrawnPose = {
   bend: 0.28,
   head: [-0.1, 0, 0.15],
 };
-/** His finger on the visitor, his other hand on his hip. */
+/** His finger towards the visitor, his other hand on his hip: from the side, so that his arm is seen. */
 const GOT_YOU: DrawnPose = {
   ...LAUGHING,
+  turn: BACK - 0.5,
   bend: -0.12,
-  rightArm: [-1.6, 0.25],
+  rightArm: [-1.6, 0.05],
   leftArm: [0.35, 0.75],
-  head: [0.05, 0.1, 0.22],
+  head: [0.05, 0.5, 0.22],
+};
+/** One last laugh, his finger still up. */
+const NODDING: DrawnPose = {
+  ...GOT_YOU,
+  bend: 0.12,
+  rightArm: [-1.35, 0.05],
+  head: [0.3, 0.45, -0.05],
 };
 
 /** From its bits to its ring. */
@@ -324,17 +342,33 @@ export const APRIL_FOOL: CharacterAnimation = {
         head: [0.2, 0, 0],
       },
     },
+    // The ground is left at once; he hangs in the air while he turns round
     {
-      at: LEAPT - 0.09,
+      at: TAKEN_OFF,
       pose: {
-        turn: 4.6,
-        x: 8,
-        y: 5,
-        size: 0.98,
-        rightArm: [0, -1.6],
-        leftArm: [0, 1.6],
-        rightLeg: [0.2, -0.2],
-        leftLeg: [-0.2, 0.2],
+        turn: 3.9,
+        x: 9,
+        y: 7.5,
+        size: 0.95,
+        rightArm: [0, -1.5],
+        leftArm: [0, 1.5],
+        rightLeg: [0.2, -0.15],
+        leftLeg: [-0.2, 0.15],
+      },
+      ease: 'linear',
+    },
+    {
+      at: mix(TAKEN_OFF, LEAPT, 0.5),
+      pose: {
+        turn: 5.4,
+        x: 6.5,
+        y: 8.7,
+        size: 1.03,
+        rightArm: [0, -2.3],
+        leftArm: [0, 2.3],
+        rightLeg: [0.1, -0.45],
+        leftLeg: [-0.1, 0.45],
+        head: [-0.2, 0, 0],
       },
       ease: 'linear',
     },
@@ -343,7 +377,7 @@ export const APRIL_FOOL: CharacterAnimation = {
       pose: {
         turn: BACK,
         x: 4.5,
-        y: 7,
+        y: 9,
         size: 1.08,
         rightArm: [0, -2.6],
         leftArm: [0, 2.6],
@@ -351,6 +385,7 @@ export const APRIL_FOOL: CharacterAnimation = {
         leftLeg: [0, 0.6],
         head: [-0.3, 0, 0],
       },
+      ease: 'linear',
     },
     {
       at: BACK_DOWN,
@@ -366,7 +401,8 @@ export const APRIL_FOOL: CharacterAnimation = {
     { at: CHEERED, pose: TA_DA, ease: 'snap' },
     ...laugh(LAUGH_START, { count: 8, pose: LAUGHING }),
     { at: POINTED, pose: GOT_YOU, ease: 'snap' },
-    { at: SECONDS, pose: GOT_YOU },
+    { at: mix(POINTED, NODDED, 0.5), pose: NODDING },
+    { at: NODDED, pose: GOT_YOU },
   ],
   props: [
     // He waves them, then hands them over
