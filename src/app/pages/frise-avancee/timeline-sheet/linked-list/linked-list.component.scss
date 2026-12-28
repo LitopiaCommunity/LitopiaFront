@@ -1,0 +1,72 @@
+@use "src/app/archive/surfaces" as surfaces;
+
+ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+li {
+  @include surfaces.soft-card;
+  @include surfaces.lifted-on-hover;
+
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  position: relative;
+  box-sizing: border-box;
+  min-height: 40px;
+  max-width: 100%;
+  padding: 4px 10px 4px 6px;
+  font-size: 0.88rem;
+  line-height: 1.2;
+
+  &.folded {
+    display: none;
+  }
+
+  > span:first-child {
+    padding-left: 6px;
+  }
+}
+
+app-player-head {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  font-size: 1rem;
+}
+
+app-archive-image {
+  flex: none;
+  width: 40px;
+}
+
+a {
+  color: var(--litopia-text);
+  font-weight: 600;
+  text-decoration: none;
+
+  // The whole tile
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+}
+
+small {
+  display: block;
+  margin-top: 1px;
+  color: var(--litopia-text-soft);
+  font-size: 0.75rem;
+}
+
+button {
+  @include surfaces.pill-button;
+
+  margin-top: 0.75rem;
+}

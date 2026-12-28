@@ -76,6 +76,8 @@ export interface SheetHead {
   kicker: string;
   title: string;
   detail: string;
+  /** « 206 événements · 307 lieux · 95 joueurs » */
+  figures: string | null;
   summary: string | null;
   thumb: string | null;
   color: string | null;
@@ -101,6 +103,7 @@ export function headOf(
         kicker: levelName(event),
         title: event.title,
         detail: `${ficheDate(event)} · ${seasonName(event.season)}`,
+        figures: null,
         summary: event.summary,
         thumb: event.thumb,
         color: colorOf(event.season),
@@ -113,7 +116,8 @@ export function headOf(
         kicker: season.mcVersion ? `Minecraft ${season.mcVersion}` : 'Saison',
         title: season.name,
         detail: seasonDates(season),
-        summary: seasonFigures(season),
+        figures: seasonFigures(season),
+        summary: null,
         thumb: season.image?.thumb ?? null,
         color: colorOf(season.id),
         path: fichePath('season', season.slug),
@@ -125,6 +129,7 @@ export function headOf(
         kicker: kickerOf(type, fiche),
         title: fiche.name,
         detail: `${counted(eventCount, 'événement')} sur la frise`,
+        figures: null,
         summary: null,
         thumb: null,
         color: null,

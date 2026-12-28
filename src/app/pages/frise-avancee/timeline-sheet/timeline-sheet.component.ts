@@ -13,31 +13,37 @@ import {
 } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
+import { map, Observable } from 'rxjs';
 import {
   ArchivePubliqueService,
-  EventPage,
   PlaceSeason,
   TimelineSeason,
 } from '../../../apis/archive-api';
 import { ArchiveImageComponent } from '../../../archive/components/archive-image/archive-image.component';
 import { BadgeComponent } from '../../../archive/components/badge/badge.component';
-import {
-  GalleryComponent,
-  galleryMedia,
-} from '../../../archive/components/gallery/gallery.component';
+import { GalleryComponent } from '../../../archive/components/gallery/gallery.component';
+import { InfoboxComponent } from '../../../archive/components/infobox/infobox.component';
 import { PlayerHeadComponent } from '../../../archive/components/player-head/player-head.component';
 import { RichTextComponent } from '../../../archive/components/rich-text/rich-text.component';
 import { ficheDate } from '../../../archive/dates';
 import { fichePath } from '../../../archive/fiche-path';
 import { counted, typeset } from '../../../archive/french-text';
-import { placeType } from '../../../archive/labels';
 import { RecentViews } from '../../../archive/recent-views.service';
-import { refsOf, refTable } from '../../../archive/refs';
 import { isFromScreen } from '../../../archive/screen-pictures';
 import { SEASON_COLORS } from '../../../archive/season-colors';
-import { otherPlayersOf, playersOf } from '../../evenement/event-view';
+import { SeasonPages } from '../../../archive/season-pages.service';
+import { SeasonMapComponent } from '../../saison/season-map/season-map.component';
 import { LinkTable } from '../timeline-choice';
 import { DatedEvent } from '../timeline-layout';
+import { LinkedListComponent } from './linked-list/linked-list.component';
+import {
+  eventDetails,
+  groupDetails,
+  placeDetails,
+  playerDetails,
+  seasonDetails,
+  SheetDetails,
+} from './sheet-details';
 import {
   eventsOf,
   headOf,
@@ -48,6 +54,13 @@ import {
 
 /** The paragraphs of a story before « Lire la suite ». */
 const FIRST_PARAGRAPHS = 3;
+/** « Ouvrir la fiche » has the others. */
+const MAX_PICTURES = 12;
+
+interface Address {
+  type: SheetSubject['type'];
+  slug: string;
+}
 
 /**
  * Beside the time: the fiche that the visitor has chosen, without leaving the page. The links to what the
@@ -59,10 +72,13 @@ const FIRST_PARAGRAPHS = 3;
     ArchiveImageComponent,
     BadgeComponent,
     GalleryComponent,
+    InfoboxComponent,
+    LinkedListComponent,
     NgTemplateOutlet,
     PlayerHeadComponent,
     RichTextComponent,
     RouterLink,
+    SeasonMapComponent,
   ],
   templateUrl: './timeline-sheet.component.html',
   styleUrl: './timeline-sheet.component.scss',
@@ -85,6 +101,7 @@ export class TimelineSheetComponent {
 
   private readonly archive = inject(ArchivePubliqueService);
   private readonly recent = inject(RecentViews);
+  private readonly seasonPages = inject(SeasonPages);
   private readonly scroller =
     viewChild.required<ElementRef<HTMLElement>>('scroller');
   private readonly heading =
@@ -109,17 +126,24 @@ export class TimelineSheetComponent {
     const { type } = this.subject();
     return type === 'season' ? 'neutral' : type;
   });
-  protected readonly list = computed(() =>
-    this.linked().map(({ event }) => ({
-      event,
-      date: ficheDate(event),
-      color: SEASON_COLORS[event.season as PlaceSeason],
-      path: fichePath('event', event.slug),
-    })),
+  /** The great moments that the archive chose for a season. */
+  protected readonly highlights = computed(() =>
+    this.rowsOf(this.details()?.highlights ?? []),
   );
-  protected readonly listTitle = computed(() =>
-    this.subject().type === 'season' ? 'Ses grands moments' : 'Ses événements',
-  );
+  protected readonly list = computed(() => {
+    const told = this.details()?.highlights ?? [];
+    return this.linked()
+      .filter(({ event }) => !told.includes(event.id))
+      .map(toRow);
+  });
+  protected readonly listTitle = computed(() => {
+    if (this.subject().type !== 'season') {
+      return 'Ses événements';
+    }
+    return this.highlights().length > 0
+      ? 'Ses autres grands moments'
+      : 'Ses grands moments';
+  });
   /** How many of its events each season has. */
   protected readonly presence = computed(() => {
     if (this.subject().type === 'season') {
@@ -141,14 +165,14 @@ export class TimelineSheetComponent {
         }));
   });
 
-  // ---------- what the fiche of an event adds ----------
+  // ---------- what the fiche itself adds ----------
+  /** The same one as long as the fiche is: the events that arrive do not ask for it again. */
+  private readonly address = computed(() => addressOf(this.subject()), {
+    equal: (one, other) => one.type === other.type && one.slug === other.slug,
+  });
   private readonly page = rxResource({
-    params: () => {
-      const subject = this.subject();
-      return subject.type === 'event' ? subject.dated.event.slug : undefined;
-    },
-    stream: ({ params: slug }) =>
-      this.recent.get(`event/${slug}`, () => this.archive.getEventPage(slug)),
+    params: () => this.address(),
+    stream: ({ params }) => this.load(params),
   });
   protected readonly status = computed(() => {
     if (this.page.isLoading()) {
@@ -157,31 +181,39 @@ export class TimelineSheetComponent {
     return this.page.error() ? 'failed' : null;
   });
   protected readonly details = computed(() =>
-    this.page.hasValue() ? detailsOf(this.page.value()) : null,
+    this.page.hasValue() ? this.page.value() : null,
+  );
+  protected readonly summary = computed(
+    () => this.details()?.summary ?? this.head().summary,
   );
   /** The large picture at the top. One of a screen stays small, among those of the gallery. */
   protected readonly opening = computed(() => {
-    const { thumb } = this.head();
     const media = this.details()?.media ?? [];
-    return media.some((item) => item.thumb === thumb && isFromScreen(item))
-      ? null
-      : thumb;
+    const known = this.head().thumb;
+    if (known) {
+      return media.some((item) => item.thumb === known && isFromScreen(item))
+        ? null
+        : known;
+    }
+    // A photo of real life stays in the gallery
+    const best = media.find(
+      (item) => item.kind === 'image' && !item.sensitive && !isFromScreen(item),
+    );
+    return best?.thumb ?? null;
+  });
+  /** The gallery: without the picture that the sheet opens on, when it is the only one. */
+  protected readonly gallery = computed(() => {
+    const { media = [], mediaCount = 0 } = this.details() ?? {};
+    return media.length > (this.opening() ? 1 : 0)
+      ? {
+          media: media.slice(0, MAX_PICTURES),
+          total: mediaCount > MAX_PICTURES ? mediaCount : 0,
+        }
+      : null;
   });
   /** Another story on the same subject, that the timeline knows. */
   protected readonly thread = computed(() =>
-    (this.details()?.subjects ?? []).flatMap((id) => {
-      const dated = this.events().find(({ event }) => event.id === id);
-      return dated
-        ? [
-            {
-              event: dated.event,
-              date: ficheDate(dated.event),
-              color: SEASON_COLORS[dated.event.season as PlaceSeason],
-              path: fichePath('event', dated.event.slug),
-            },
-          ]
-        : [];
-    }),
+    this.rowsOf(this.details()?.subjects ?? []),
   );
 
   protected readonly firstParagraphs = FIRST_PARAGRAPHS;
@@ -218,6 +250,32 @@ export class TimelineSheetComponent {
     this.pick(next.path);
   }
 
+  private rowsOf(ids: readonly string[]) {
+    return ids.flatMap((id) => {
+      const dated = this.events().find(({ event }) => event.id === id);
+      return dated ? [toRow(dated)] : [];
+    });
+  }
+
+  /** Under the keys of the pages: « Ouvrir la fiche » then finds its view at once. */
+  private load({ type, slug }: Address): Observable<SheetDetails> {
+    const { archive, recent } = this;
+    const view = <View>(ask: () => Observable<View>) =>
+      recent.get(`${type}/${slug}`, ask);
+    switch (type) {
+      case 'event':
+        return view(() => archive.getEventPage(slug)).pipe(map(eventDetails));
+      case 'season':
+        return this.seasonPages.load(slug).pipe(map(seasonDetails));
+      case 'group':
+        return view(() => archive.getGroupPage(slug)).pipe(map(groupDetails));
+      case 'player':
+        return view(() => archive.getPlayerPage(slug)).pipe(map(playerDetails));
+      case 'place':
+        return view(() => archive.getPlacePage(slug)).pipe(map(placeDetails));
+    }
+  }
+
   private intercept(event: MouseEvent) {
     const link = (event.target as Element).closest<HTMLAnchorElement>(
       'a[href]',
@@ -251,28 +309,22 @@ export class TimelineSheetComponent {
   }
 }
 
-function detailsOf(view: EventPage) {
-  const { event } = view;
-  const refs = refTable(view.refs);
+function addressOf(subject: SheetSubject): Address {
+  switch (subject.type) {
+    case 'event':
+      return { type: subject.type, slug: subject.dated.event.slug };
+    case 'season':
+      return { type: subject.type, slug: subject.season.slug };
+    default:
+      return { type: subject.type, slug: subject.fiche.slug };
+  }
+}
+
+function toRow({ event }: DatedEvent) {
   return {
-    refs,
-    // Without a story, the summary above says it all
-    story: event.story,
-    players: playersOf(view, refs),
-    others: otherPlayersOf(event),
-    groups: refsOf(event.groups, refs),
-    places: refsOf(event.places, refs).map((fiche) => ({
-      fiche,
-      path: fichePath('place', fiche.slug),
-      detail: placeType(fiche.kind).label,
-    })),
-    media: galleryMedia(view.media),
-    subjects: [
-      ...new Set([
-        ...(event.detailOf ? [event.detailOf] : []),
-        ...event.details,
-        ...event.related,
-      ]),
-    ],
+    event,
+    date: ficheDate(event),
+    color: SEASON_COLORS[event.season as PlaceSeason],
+    path: fichePath('event', event.slug),
   };
 }

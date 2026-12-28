@@ -59,6 +59,7 @@ import { placeTrail, worldName } from '../../archive/trail';
 import { RevealDirective } from '../../motion/reveal.directive';
 import { RuntimeConfigService } from '../../runtime-config.service';
 import { AtlasLink, atlasLinkTo } from '../../map/atlas-link';
+import { coordinateFacts } from './coordinate-facts';
 import { PartOfComponent } from './part-of/part-of.component';
 import { PlaceOpeningComponent } from './place-opening/place-opening.component';
 import { sightsOf } from './place-opening/place-sights';
@@ -237,27 +238,13 @@ function atlasLinkOf({ place, placeViews }: PlacePage): AtlasLink | null {
 }
 
 function placeFacts(place: Place, refs: RefTable): Fact[] {
-  const { coord } = place;
   return [
     { label: 'Monde', fiches: refsOf([place.season], refs) },
     {
       label: place.type === 'naturel' ? 'Lié à' : 'Bâti par',
       fiches: refsOf(place.owners, refs),
     },
-    {
-      label: 'Coordonnées',
-      text: coord && [coord.x, coord.y ?? '?', coord.z].join(' / '),
-      // Without a known height, ~ keeps the one of the player
-      copy: coord && `/tp ${coord.x} ${coord.y ?? '~'} ${coord.z}`,
-    },
-    // Almost all of them are in the Overworld
-    {
-      label: 'Dimension',
-      text:
-        coord && coord.dimension !== 'overworld'
-          ? DIMENSIONS[coord.dimension]
-          : null,
-    },
+    ...coordinateFacts(place.coord),
     {
       label: 'Situé dans',
       fiches: place.parent ? refsOf([place.parent], refs) : [],

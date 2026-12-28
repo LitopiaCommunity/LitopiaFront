@@ -124,6 +124,44 @@ h2 {
   font-weight: 500;
 }
 
+.sensitive {
+  display: inline-block;
+  margin: 0.75rem 0 0;
+  padding: 0.1rem 0.6rem;
+  border-left: 4px solid #e5483b;
+  background-color: color-mix(in srgb, #e5483b 16%, transparent);
+  font-size: 0.85rem;
+}
+
+blockquote {
+  margin: 0.9rem 0 0;
+  color: var(--litopia-text-soft);
+  font-style: italic;
+
+  &::before {
+    content: "« ";
+  }
+
+  &::after {
+    content: " »";
+  }
+}
+
+.doctrine {
+  margin: 0.9rem 0 0;
+}
+
+app-gallery {
+  // Two by two
+  --gallery-tile: 10rem;
+}
+
+app-infobox {
+  margin-top: 1rem;
+  // Its lines go from edge to edge of the text
+  padding: 0.25rem 0;
+}
+
 .actions {
   display: flex;
   flex-wrap: wrap;
@@ -175,6 +213,12 @@ h3 {
       vertical-align: -2px;
     }
   }
+
+  small {
+    margin-left: 0.35rem;
+    color: var(--litopia-text-soft);
+    font-size: inherit;
+  }
 }
 
 ul {
@@ -183,58 +227,12 @@ ul {
   list-style: none;
 }
 
-.tiles {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.6rem;
-
-  li {
-    @include surfaces.soft-card;
-    @include surfaces.lifted-on-hover;
-
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    position: relative;
-    box-sizing: border-box;
-    min-height: 40px;
-    max-width: 100%;
-    padding: 4px 10px 4px 6px;
-    font-size: 0.88rem;
-    line-height: 1.2;
-  }
-
-  li > span:first-child {
-    padding-left: 6px;
-  }
-
-  app-player-head {
-    flex: none;
-    width: 32px;
-    height: 32px;
-    font-size: 1rem;
-  }
-
-  app-archive-image {
-    flex: none;
-    width: 40px;
-  }
-
-  small {
-    display: block;
-    margin-top: 1px;
-    color: var(--litopia-text-soft);
-    font-size: 0.75rem;
-  }
-}
-
-.tiles a,
 .events a {
   color: var(--litopia-text);
   font-weight: 600;
   text-decoration: none;
 
-  // The whole tile
+  // The whole row
   &::after {
     content: "";
     position: absolute;
@@ -287,6 +285,33 @@ ul {
   }
 
   small {
+    color: var(--litopia-text-soft);
+    font-size: 0.8rem;
+  }
+}
+
+.events p,
+.steps p {
+  margin: 0.15rem 0 0;
+  color: var(--litopia-text-soft);
+  font-size: 0.85rem;
+}
+
+.record + .record {
+  margin-top: 0.75rem;
+}
+
+.steps li {
+  padding: 0.4rem 0 0.4rem 0.85rem;
+  border-left: 4px solid var(--litopia-outline);
+  line-height: 1.35;
+
+  & + li {
+    margin-top: 0.4rem;
+  }
+
+  small {
+    display: block;
     color: var(--litopia-text-soft);
     font-size: 0.8rem;
   }

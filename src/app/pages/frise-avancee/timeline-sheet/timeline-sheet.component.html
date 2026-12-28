@@ -44,9 +44,15 @@
         <app-badge [tone]="tone()">{{ head().kicker }}</app-badge>
         <h2 tabindex="-1" #heading>{{ typeset(head().title) }}</h2>
         <p class="when">{{ typeset(head().detail) }}</p>
+        @if (head().figures; as figures) {
+          <p class="when">{{ typeset(figures) }}</p>
+        }
       </div>
     </header>
-    @if (head().summary; as summary) {
+    @if (details()?.isSensitive) {
+      <p class="sensitive">Sujet sensible</p>
+    }
+    @if (summary(); as summary) {
       <p class="summary">{{ typeset(summary) }}</p>
     }
 
@@ -76,78 +82,37 @@
     }
 
     @if (details(); as more) {
+      @if (more.quote && more.quote !== summary()) {
+        <blockquote>{{ typeset(more.quote) }}</blockquote>
+      }
+      @if (more.doctrine) {
+        <p class="doctrine">
+          <strong>Sa doctrine.</strong> {{ typeset(more.doctrine) }}
+        </p>
+      }
+      @if (more.facts.length > 0) {
+        <app-infobox [facts]="more.facts">
+          @if (more.map; as one) {
+            <app-season-map [map]="one.map" [mcVersion]="one.mcVersion" />
+          }
+        </app-infobox>
+      }
       @if (more.story) {
-        <h3 class="story">Son récit</h3>
+        <h3 class="story">{{ more.storyTitle }}</h3>
         <app-rich-text
           [text]="more.story"
           [refs]="more.refs"
           [foldAfter]="firstParagraphs"
         />
       }
-      @if (more.players.length + more.others.length > 0) {
-        <h3 class="players">Joueurs</h3>
-        <ul class="tiles">
-          @for (one of more.players; track one.player.id) {
-            <li>
-              <app-player-head
-                [name]="one.player.name"
-                [mcUuid]="one.player.mcUuid"
-              />
-              <span>
-                <a [href]="'/membre/' + one.player.slug">{{
-                  one.player.name
-                }}</a>
-                @if (one.group) {
-                  <small>{{ typeset(one.group.name) }}</small>
-                }
-              </span>
-            </li>
-          }
-        </ul>
-        @if (more.others.length > 0) {
-          <p class="others">Et aussi : {{ typeset(more.others.join(", ")) }}</p>
-        }
-      }
-      @if (more.groups.length > 0) {
-        <h3 class="groups">Groupes</h3>
-        <ul class="tiles">
-          @for (group of more.groups; track group.id) {
-            <li>
-              <span
-                ><a [href]="'/groupes/' + group.slug">{{
-                  typeset(group.name)
-                }}</a></span
-              >
-            </li>
-          }
-        </ul>
-      }
-      @if (more.places.length > 0) {
-        <h3 class="places">Lieux</h3>
-        <ul class="tiles">
-          @for (place of more.places; track place.fiche.id) {
-            <li [class.pictured]="place.fiche.thumb">
-              @if (place.fiche.thumb) {
-                <app-archive-image
-                  [path]="place.fiche.thumb"
-                  [width]="1"
-                  [height]="1"
-                />
-              }
-              <span>
-                <a [href]="place.path">{{ typeset(place.fiche.name) }}</a>
-                <small>{{ place.detail }}</small>
-              </span>
-            </li>
-          }
-        </ul>
-      }
-      @if (more.media.length > (opening() ? 1 : 0)) {
-        <h3 class="pictures">Images</h3>
-        <app-gallery [media]="more.media" />
-      }
     }
-
+    @if (highlights().length > 0) {
+      <h3 class="thread">Temps forts</h3>
+      <ng-container
+        [ngTemplateOutlet]="rows"
+        [ngTemplateOutletContext]="{ $implicit: highlights(), told: true }"
+      />
+    }
     @if (presence().length > 0) {
       <h3 class="seasons">Saison par saison</h3>
       <ul class="presence">
@@ -163,7 +128,47 @@
       </ul>
     }
 
-    <ng-template #rows let-rows>
+    @if (details(); as more) {
+      @for (list of more.lists; track list.title) {
+        <h3 [class]="list.icon">
+          {{ list.title }}
+          @if (list.items.length > 1) {
+            <small>{{ list.items.length }}</small>
+          }
+        </h3>
+        @if (list.items.length > 0) {
+          <app-linked-list [items]="list.items" />
+        }
+        @if (list.others.length > 0) {
+          <p class="others">Et aussi : {{ typeset(list.others.join(", ")) }}</p>
+        }
+      }
+      @if (more.records.length > 0) {
+        <h3 class="story">Chiffres et contexte</h3>
+        @for (record of more.records; track $index) {
+          <div class="record">
+            <strong>{{ typeset(record.label) }}</strong>
+            <app-rich-text [text]="record.text" [refs]="more.refs" />
+          </div>
+        }
+      }
+      @if (more.steps.length > 0) {
+        <h3 class="seasons">Les étapes de sa vie</h3>
+        <ul class="steps">
+          @for (step of more.steps; track $index) {
+            <li>
+              <strong>{{ step.title }}</strong>
+              <small>{{ typeset(step.date) }}</small>
+              @if (step.text) {
+                <p>{{ step.text }}</p>
+              }
+            </li>
+          }
+        </ul>
+      }
+    }
+
+    <ng-template #rows let-rows let-told="told">
       <ul class="events">
         @for (row of rows; track row.event.id) {
           <li
@@ -172,6 +177,9 @@
           >
             <a [href]="row.path">{{ typeset(row.event.title) }}</a>
             <small>{{ typeset(row.date) }}</small>
+            @if (told && row.event.summary) {
+              <p>{{ typeset(row.event.summary) }}</p>
+            }
           </li>
         }
       </ul>
@@ -189,6 +197,10 @@
         [ngTemplateOutlet]="rows"
         [ngTemplateOutletContext]="{ $implicit: list() }"
       />
+    }
+    @if (gallery(); as shown) {
+      <h3 class="pictures">Images</h3>
+      <app-gallery [media]="shown.media" [total]="shown.total" />
     }
   </div>
 </div>
