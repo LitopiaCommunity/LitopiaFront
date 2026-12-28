@@ -26,7 +26,7 @@
 :host([data-tone="neutral"]) {
   --badge-edge: var(--litopia-outline);
 
-  background-color: var(--litopia-card-soft);
+  background-color: var(--badge-background, var(--litopia-card-soft));
 }
 
 :host([data-tone="gold"]) {
