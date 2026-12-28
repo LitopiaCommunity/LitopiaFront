@@ -54,6 +54,18 @@ describe('Les pas posés', () => {
     expect(slideOf(walk, from, from + STEP)).toBeLessThan(0.1);
   });
 
+  it('partent du pied demandé', () => {
+    const footfalls = PLACES.map((x) => ({ x, pose: WALKING }));
+    const liftedFirst = (first?: 'left' | 'right') => {
+      const start = { at: 0, pose: { ...WALKING, x: 0 } };
+      const steps = plantedWalk(footfalls, { from: 0, step: STEP, first });
+      const [right, left] = feetOf(poseAt([start, ...steps], STEP - 1e-6));
+      return right.x > left.x ? 'right' : 'left';
+    };
+    expect(liftedFirst()).toBe('right');
+    expect(liftedFirst('left')).toBe('left');
+  });
+
   it('mènent jusqu’au bout, les pieds joints', () => {
     const { x, rightLeg, leftLeg } = poseAt(walk, 1 + 3 * STEP);
     expect(x).toBeCloseTo(12);
