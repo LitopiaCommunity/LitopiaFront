@@ -102,6 +102,43 @@ describe('la frise chronologique', () => {
     expect(TestBed.inject(Router).url).toBe('/chroniques/frise');
   });
 
+  it('replie une saison quand on choisit un autre niveau', async () => {
+    const { harness, page } = await render();
+    const season = page.querySelector('#s2')!;
+    season.querySelector<HTMLAnchorElement>('.end a')!.click();
+    harness.detectChanges();
+    requests()[0].flush(SEASON_PARTS.timeline);
+    await settle(harness);
+    button(page, 'Essentiel').click();
+    await settle(harness);
+    expect(season.querySelectorAll('app-timeline li').length).toBe(
+      events.filter(({ season: id, level }) => id === 's2' && level === 1)
+        .length,
+    );
+  });
+
+  it('retire les saisons qui n’ont rien du type choisi, et le dit quand il ne reste rien', async () => {
+    const { harness, page } = await render(
+      '/chroniques/frise?saison=s2&niveau=tout&type=archive',
+    );
+    const [request] = requests();
+    // Until they are there, the season says that it may have some
+    expect(texts(page, '.end')).not.toEqual([]);
+    const { events: all } = SEASON_PARTS.timeline;
+    request.flush({
+      ...SEASON_PARTS.timeline,
+      events: all.filter(({ kind }) => kind !== 'archive'),
+    });
+    await settle(harness);
+    const season = page.querySelector<HTMLElement>('app-frise-season')!;
+    expect(season.style.display).toBe('none');
+    expect(texts(page, '.nothing')[0]).toContain('Aucun événement de ce type');
+    button(page, 'Montrer tous les types').click();
+    await settle(harness);
+    expect(season.style.display).toBe('');
+    expect(page.querySelector('.nothing')).toBeNull();
+  });
+
   it('propose de réessayer quand l’archive ne répond pas', async () => {
     const { harness, page } = await render();
     const season = page.querySelector('#s2')!;

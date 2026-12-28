@@ -23,7 +23,7 @@
     </div>
   </header>
   <app-timeline [events]="events()" (reached)="reached.emit($event)" />
-  @if (missing() > 0 || status()) {
+  @if (missing() > 0 || status() || isUnknown()) {
     <div class="end">
       @switch (status()) {
         @case ("loading") {
@@ -35,7 +35,7 @@
         }
         @default {
           <a [href]="path() + '#chronologie'" (click)="unfold($event)">{{
-            missingTitle()
+            isUnknown() ? "Chercher dans ses autres événements" : missingTitle()
           }}</a>
         }
       }

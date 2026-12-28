@@ -4,9 +4,11 @@ import {
   Component,
   computed,
   DestroyRef,
+  effect,
   ElementRef,
   inject,
   input,
+  linkedSignal,
   output,
   signal,
   viewChild,
@@ -48,7 +50,10 @@ import {
   imports: [BannerImageComponent, RouterLink, TimelineComponent],
   templateUrl: './frise-season.component.html',
   styleUrl: './frise-season.component.scss',
-  host: { '[style.--season-color]': 'color()' },
+  host: {
+    '[style.--season-color]': 'color()',
+    '[style.display]': "isEmpty() ? 'none' : null",
+  },
 })
 export class FriseSeasonComponent {
   readonly season = input.required<TimelineSeason>();
@@ -58,6 +63,8 @@ export class FriseSeasonComponent {
   readonly level = input.required<Level>();
   readonly kind = input<EventKind | null>(null);
   readonly reached = output<EventCard | null>();
+  /** Whether it has nothing to show after all. */
+  readonly emptyChange = output<boolean>();
 
   private readonly archive = inject(ArchivePubliqueService);
   private readonly recent = inject(RecentViews);
@@ -66,9 +73,15 @@ export class FriseSeasonComponent {
   private readonly isNear = signal(false);
   private readonly line = viewChild.required(TimelineComponent);
   /** What the visitor saw when he asked for the others, until they are there. */
-  private readonly known = signal<ReadonlySet<string> | null>(null);
-  /** The visitor has asked for all the events of this season. */
-  private readonly isUnfolded = signal(false);
+  private readonly known = linkedSignal<Level, ReadonlySet<string> | null>({
+    source: this.level,
+    computation: () => null,
+  });
+  /** The visitor has asked for all the events of this season: until he chooses another level. */
+  private readonly isUnfolded = linkedSignal({
+    source: this.level,
+    computation: () => false,
+  });
   private readonly wantsAll = computed(
     () => this.level() === 'tout' || this.isUnfolded(),
   );
@@ -101,6 +114,14 @@ export class FriseSeasonComponent {
     }
     return this.timeline.error() ? 'failed' : null;
   });
+  /** Once all its events are there: none is of the kind that the visitor wants. */
+  readonly isEmpty = computed(
+    () => this.all() !== null && this.events().length === 0,
+  );
+  /** Nobody knows yet whether it has some: its events come when the visitor gets near them. */
+  protected readonly isUnknown = computed(
+    () => this.all() === null && this.events().length === 0,
+  );
   /** How many the visitor can still ask for. Unknown for a single kind, until they are all there. */
   readonly missing = computed(() =>
     this.all() || this.level() === 'tout' || this.kind()
@@ -137,6 +158,7 @@ export class FriseSeasonComponent {
     afterNextRender(() =>
       destroyRef.onDestroy(onceNear(element, () => this.isNear.set(true))),
     );
+    effect(() => this.emptyChange.emit(this.isEmpty()));
     afterRenderEffect(() => {
       const known = this.known();
       if (known && this.all()) {

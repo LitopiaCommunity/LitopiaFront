@@ -128,8 +128,15 @@ export class FriseComponent {
       );
   });
 
+  /** Those that turned out to have nothing of the chosen kind: they hide themselves. */
+  private readonly emptySeasons = signal<ReadonlySet<string>>(new Set());
+  private readonly shownParts = computed(() =>
+    this.parts().filter(({ season }) => !this.emptySeasons().has(season.id)),
+  );
+  readonly isNothingFound = computed(() => this.shownParts().length === 0);
+
   readonly stops = computed(() =>
-    this.parts().map(({ season, events }) =>
+    this.shownParts().map(({ season, events }) =>
       timeStop(
         { ...season, years: yearsOf(season) },
         events.filter(({ level }) => level === 1).map(({ date }) => date),
@@ -164,7 +171,7 @@ export class FriseComponent {
   /** The story goes on under its last season, unless the visitor has left it out. */
   readonly isWhole = computed(() => {
     const last = this.story()?.seasons.at(-1);
-    return !!last && !last.end && this.parts().at(-1)?.season === last;
+    return !!last && !last.end && this.shownParts().at(-1)?.season === last;
   });
   readonly lastSeason = computed(() => {
     const last = this.story()?.seasons.at(-1);
@@ -176,6 +183,14 @@ export class FriseComponent {
   protected readonly trail = [CHRONICLES, TIMELINE];
   protected readonly kinds = KINDS;
   protected readonly firstLevel = FIRST_LEVEL;
+
+  protected markEmpty({ id }: TimelineSeason, isEmpty: boolean) {
+    this.emptySeasons.update((ids) =>
+      isEmpty
+        ? new Set([...ids, id])
+        : new Set([...ids].filter((other) => other !== id)),
+    );
+  }
 
   protected reach(season: TimelineSeason, event: EventCard | null) {
     this.lit.update((lit) => {

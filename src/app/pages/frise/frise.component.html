@@ -69,14 +69,23 @@
             [mainEvents]="part.events"
             [level]="choice().level"
             [kind]="choice().kind"
+            (emptyChange)="markEmpty(part.season, $event)"
             (reached)="reach(part.season, $event)"
           />
-        } @empty {
-          <p class="nothing">
-            Aucun événement de ce type à ce niveau.
-            <button type="button" (click)="choose({ niveau: 'tout' })">
-              Chercher dans tous les événements
-            </button>
+        }
+        @if (isNothingFound()) {
+          <p class="nothing" role="status">
+            @if (choice().level === "tout") {
+              Aucun événement de ce type ici.
+              <button type="button" (click)="choose({ type: null })">
+                Montrer tous les types
+              </button>
+            } @else {
+              Aucun événement de ce type à ce niveau.
+              <button type="button" (click)="choose({ niveau: 'tout' })">
+                Chercher dans tous les événements
+              </button>
+            }
           </p>
         }
         @if (isWhole()) {
