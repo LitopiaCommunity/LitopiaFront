@@ -1,3 +1,6 @@
+@use "src/app/archive/surfaces" as surfaces;
+@use "src/pixel/pixel" as pixel;
+
 :host {
   display: block;
   // The main box gives at least the height of the window: the page grows with its text
@@ -262,6 +265,8 @@
 }
 
 .not-found-page__eyebrow {
+  @include pixel.letters;
+
   margin: 0;
   padding: 10px 16px;
   border: 1px solid var(--not-found-panel-border);
@@ -269,21 +274,20 @@
   background: var(--not-found-panel-bg);
   box-shadow: var(--not-found-shadow);
   color: var(--not-found-muted);
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
   backdrop-filter: blur(16px);
 }
 
 .not-found-page__title {
+  @include pixel.letters(64px, 64px);
+
   margin: 0;
-  max-width: 8ch;
-  font-size: clamp(3.4rem, 8vw, 6.8rem);
-  line-height: 0.88;
-  letter-spacing: -0.06em;
+  max-width: 30rem;
   text-wrap: balance;
-  text-shadow: 0 12px 32px rgba(0, 0, 0, 0.14);
+
+  @media screen and (max-width: 860px), (max-height: 780px) {
+    font-size: 40px;
+    line-height: 40px;
+  }
 }
 
 .not-found-page__title span {
@@ -354,27 +358,16 @@
 }
 
 .not-found-page__action {
-  --mdc-filled-button-container-shape: 16px;
-  --mdc-outlined-button-container-shape: 16px;
-  --mat-filled-button-container-shape: 16px;
-  --mat-outlined-button-container-shape: 16px;
-  min-width: 0;
-  margin: 0;
-  box-shadow: var(--not-found-shadow);
-  transition:
-    transform 0.2s ease,
-    box-shadow 0.2s ease,
-    filter 0.2s ease;
-}
+  @include surfaces.pill-button;
 
-.not-found-page__action:hover,
-.not-found-page__action:focus-visible {
-  transform: translateY(-2px);
-  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.2);
+  // Over the picture of the page
+  background-color: var(--litopia-card);
 }
 
 .not-found-page__action--primary {
-  box-shadow: 0 18px 48px rgba(223, 155, 53, 0.26);
+  background-color: var(--litopia-primary);
+  // Both primary colours are light
+  color: #181e24;
 }
 
 .not-found-page__scene {
@@ -1227,10 +1220,6 @@
     padding-top: 0;
   }
 
-  .not-found-page__title {
-    font-size: clamp(3rem, 6vw, 5rem);
-  }
-
   .not-found-page__scene {
     position: relative;
     right: auto;
@@ -1293,12 +1282,6 @@
     max-width: 100%;
     gap: 12px;
     padding-top: 0;
-  }
-
-  .not-found-page__title {
-    width: 100%;
-    max-width: none;
-    font-size: clamp(2.65rem, 10.5vw, 4.2rem);
   }
 
   .not-found-page__lead {
@@ -1448,13 +1431,6 @@
 
   .not-found-page__eyebrow {
     padding: 8px 14px;
-    font-size: 10px;
-    letter-spacing: 0.16em;
-  }
-
-  .not-found-page__title {
-    max-width: 6.5ch;
-    font-size: clamp(2.15rem, 6.8vw, 3.25rem);
   }
 
   .not-found-page__lead,
@@ -1575,10 +1551,6 @@
     display: none;
   }
 
-  .not-found-page__title {
-    font-size: clamp(1.95rem, 5.8vw, 2.85rem);
-  }
-
   .not-found-page__lead {
     font-size: 0.8rem;
     line-height: 1.32;
@@ -1684,11 +1656,6 @@
     gap: 8px;
   }
 
-  .not-found-page__title {
-    font-size: clamp(2rem, 11.8vw, 3.35rem);
-    letter-spacing: -0.05em;
-  }
-
   .not-found-page__lead,
   .not-found-page__hint {
     max-width: none;
@@ -1708,10 +1675,6 @@
   }
 
   .not-found-page__action {
-    --mdc-filled-button-container-height: 40px;
-    --mdc-outlined-button-container-height: 40px;
-    --mat-filled-button-touch-target-display: none;
-    --mat-outlined-button-touch-target-display: none;
     flex: 1 1 0;
     width: auto;
     min-height: 40px;
@@ -1789,7 +1752,6 @@
 @media screen and (max-width: 540px) {
   .not-found-page__eyebrow {
     padding: 8px 10px;
-    font-size: 9px;
   }
 
   .not-found-page__copy {
@@ -1803,10 +1765,6 @@
 
   .not-found-page__action {
     width: 100%;
-  }
-
-  .not-found-page__title {
-    font-size: clamp(2rem, 11vw, 3.35rem);
   }
 
   .not-found-page__lead,
@@ -1914,10 +1872,6 @@
   .chunk-scene__litopia-mark,
   .chunk-scene__litopia-mark span {
     animation: none;
-  }
-
-  .not-found-page__action {
-    transition: none;
   }
 }
 

@@ -1,4 +1,5 @@
 @use "./flex-utils";
+@use "./pixel/pixel";
 
 $colors: (
   ghost: #9e9e9e,
@@ -45,7 +46,9 @@ $colors: (
   }
 }
 
-.left-line {
+h2.left-line.left-line {
+  @include pixel.letters(24px, 32px);
+
   width: stretch;
   &::before {
     content: "";
@@ -60,11 +63,12 @@ $colors: (
 }
 
 .underline-center * {
+  @include pixel.letters(24px, 32px);
+
   display: inline-block;
   position: relative;
   background-color: color-mix(in srgb, var(--litopia-step-5) 40%, transparent);
   padding: 10px;
-  border-radius: 50px;
 
   &::after {
     content: "";
@@ -131,8 +135,10 @@ p.darkerText {
 
 .card {
   padding: 20px;
-  border-radius: 10px;
   background-color: var(--litopia-card);
+  box-shadow:
+    pixel.$block,
+    0 calc(var(--pixel-dot) * 3) 0 var(--pixel-cast);
   align-items: center;
   max-width: 1200px;
   margin: 40px auto;

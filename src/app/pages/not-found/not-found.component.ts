@@ -1,5 +1,4 @@
 import { Component } from '@angular/core';
-import { MatButtonModule } from '@angular/material/button';
 import { RouterLink } from '@angular/router';
 import { FooterComponent } from '../../layout/footer/footer.component';
 import { injectCurrentUrl } from '../../utils/current-url';
@@ -26,7 +25,7 @@ interface FloatingBlock {
 @Component({
   selector: 'app-not-found',
   standalone: true,
-  imports: [FooterComponent, MatButtonModule, RouterLink],
+  imports: [FooterComponent, RouterLink],
   templateUrl: './not-found.component.html',
   styleUrls: ['./not-found.component.scss'],
 })
@@ -137,5 +136,4 @@ export class NotFoundComponent {
       noindex: true,
     });
   }
-
 }
