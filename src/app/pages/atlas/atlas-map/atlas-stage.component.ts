@@ -40,7 +40,7 @@ import { MapSettings } from '../../../map/map-settings';
 import { Motion } from '../../../motion/motion.service';
 import { injectIsPageVisible } from '../../../utils/page-visible';
 import { MAJOR, TOWN } from '../atlas-places';
-import { SLOT_COLORS, knownType } from '../place-icon/place-icons';
+import { knownType } from '../place-icon/place-icons';
 import { moveMapFromPins } from './drags-on-pins';
 import { roomFor, widthInDots } from './labels';
 import {
@@ -55,6 +55,8 @@ import {
 import { HiddenRoom, inFreeRoom, MapRoom, poseAround } from './overview';
 import { PinGroupCardComponent } from './pin-group-card/pin-group-card.component';
 import { CardSpot, cardSpot, groupPins } from './pin-groups';
+import { PIN_MOTION, PinLook, PinMotion } from './pin-motion';
+import { registerStripe, STRIPE, stripeEnds } from './pin-stripe';
 import {
   playerMarker,
   playerMarkerId,
@@ -250,11 +252,31 @@ export class AtlasStageComponent {
     this.isLive() ? [] : undefined,
   );
 
+  /** Those whose layer has just been turned off: they stay for as long as it takes to see them go. */
+  private readonly leaving = linkedSignal<
+    readonly PlacePin[],
+    readonly PlacePin[]
+  >({
+    source: this.pins,
+    computation: (pins, previous) => {
+      if (!previous || !this.motion.isAllowed()) {
+        return [];
+      }
+      const ids = new Set(pins.map(({ place }) => place.id));
+      return [...previous.source, ...previous.value].filter(
+        ({ place }) => !ids.has(place.id),
+      );
+    },
+  });
+  private readonly leavingIds = computed(
+    () => new Set(this.leaving().map(({ place }) => place.id)),
+  );
+
   protected readonly markers = computed(() => [
     ...this.routes().flatMap((drawn) =>
       routeMarkers(drawn, drawn.route.id === this.chosenRoute()),
     ),
-    ...this.pins().map(pinMarker),
+    ...[...this.pins(), ...this.leaving()].map(pinMarker),
     ...this.players().map((player) =>
       playerMarker(
         player,
@@ -299,6 +321,7 @@ export class AtlasStageComponent {
 
   /** The ids of the places under each number, by the one that carries it. */
   private groups: ReadonlyMap<string, readonly string[]> = new Map();
+  private readonly pinMotion = new PinMotion(this.motion);
   protected readonly openGroup = signal<OpenGroup | null>(null);
   protected readonly placesOfGroup = computed(
     () => this.openGroup()?.pins.map(({ place }) => place) ?? [],
@@ -342,6 +365,7 @@ export class AtlasStageComponent {
 
   constructor() {
     moveMapFromPins(this.element);
+    registerStripe();
     // The window, or the map alone when it takes the whole screen of a phone
     const resize =
       typeof ResizeObserver === 'undefined'
@@ -398,9 +422,16 @@ export class AtlasStageComponent {
       this.hidden();
       untracked(() => this.openGroup.set(null));
     });
+    effect((onCleanup) => {
+      if (this.leaving().length > 0) {
+        const timer = setTimeout(() => this.leaving.set([]), PIN_MOTION);
+        onCleanup(() => clearTimeout(timer));
+      }
+    });
     effect(() => {
       // The engine has just put other pins
       this.map().markerTree();
+      this.leaving();
       this.chosen();
       this.pointedPlace();
       this.hidden();
@@ -552,7 +583,7 @@ export class AtlasStageComponent {
     const isInside = camera.mode === 'free' || camera.distance < INSIDE;
     const isNear = camera.distance < NEAR && !isInside;
 
-    const markers = [
+    const everything = [
       ...this.element.querySelectorAll<HTMLElement>('[data-marker]'),
     ].map((element) => {
       const id = element.dataset['marker'] ?? '';
@@ -575,6 +606,8 @@ export class AtlasStageComponent {
         ground: isLarge ? top + height + PIN.foot : top + height / 2,
       };
     });
+    const leaving = this.leavingIds();
+    const markers = everything.filter(({ id }) => !leaving.has(id));
     const players = [
       ...this.element.querySelectorAll<HTMLElement>('.atlas-player'),
     ].map((element, index) => {
@@ -589,6 +622,7 @@ export class AtlasStageComponent {
       };
     });
 
+    const previousHeads = headsOf(this.groups);
     this.groups = isInside
       ? new Map()
       : groupPins(
@@ -636,7 +670,7 @@ export class AtlasStageComponent {
     const roomy = roomFor(large, [...players, ...numbers]);
     const pins = large.filter(({ id }) => roomy.has(id));
 
-    const { left, right, top } = this.element.getBoundingClientRect();
+    const { left, right, top, bottom } = this.element.getBoundingClientRect();
     const hidden = this.hidden();
     const names = markers
       .filter(
@@ -667,16 +701,49 @@ export class AtlasStageComponent {
       );
     const named = roomFor(names, [...pins, ...numbers, ...players]);
 
-    for (const { element, id, side } of markers) {
+    const heads = headsOf(groups);
+    const places = new Map(everything.map((marker) => [marker.id, marker]));
+    const homeOf = (id: string) => {
+      const home = places.get(heads.get(id) ?? previousHeads.get(id) ?? id);
+      return home && home.id !== id && home.isThere
+        ? { x: home.x, y: home.ground }
+        : null;
+    };
+    const startMotion = this.pinMotion.prepare(
+      everything
+        .filter(({ id, isThere }) => isThere && !routeOfMarker(id))
+        .map(({ id, element, x, ground, side: largeSide }): PinLook => {
+          const isShown = !gathered.has(id) && !leaving.has(id);
+          const group = groups.get(id);
+          const isLarge = roomy.has(id);
+          const side = group
+            ? sideOfGroup(group.length)
+            : isLarge
+              ? largeSide
+              : PIN.dot;
+          return {
+            element,
+            x,
+            y: isLarge ? ground - PIN.foot - side / 2 : ground,
+            side,
+            isShown,
+            home: homeOf(id),
+            isInSight: x > left && x < right && ground > top && ground < bottom,
+          };
+        }),
+    );
+
+    for (const { element, id, side } of everything) {
       const isLarge = roomy.has(id);
       element.classList.toggle('large', isLarge);
       element.classList.toggle('major', isLarge && side === this.majorSide);
       element.classList.toggle('named', named.has(id));
       element.classList.toggle('chosen', id === chosen);
       element.classList.toggle('pointed', id === pointed);
-      element.classList.toggle('gathered', gathered.has(id));
+      element.classList.toggle('gathered', gathered.has(id) || leaving.has(id));
       this.writeNumber(element, groups.get(id));
     }
+    startMotion();
   }
 
   /** In pixels, how far a pin goes above its place. */
@@ -690,27 +757,17 @@ export class AtlasStageComponent {
 
   private writeNumber(element: HTMLElement, ids?: readonly string[]) {
     element.classList.toggle('group', !!ids);
-    if (!ids) {
-      element.removeAttribute('data-count');
+    const icon = element.querySelector<HTMLElement>(':scope > i');
+    if (!ids || !icon) {
       return;
     }
-    element.dataset['count'] = String(ids.length);
-    element.style.setProperty('--group', `${sideOfGroup(ids.length)}px`);
-    element.style.setProperty('--types', this.stripeOf(ids));
-  }
-
-  /** The colours of the types of these places, each as wide as they are many. */
-  private stripeOf(ids: readonly string[]): string {
     const types = this.typesOfPlaces();
-    const colors = ids
-      .map((id) => SLOT_COLORS[types.get(id) ?? 'autre'])
-      .sort();
-    const stops = colors.flatMap((color, index) =>
-      color === colors[index + 1]
-        ? []
-        : `${color} 0 ${(((index + 1) / colors.length) * 100).toFixed(1)}%`,
-    );
-    return `linear-gradient(90deg, ${stops.join(', ')})`;
+    const styles = stripeEnds(ids.map((id) => types.get(id) ?? 'autre'));
+    icon.dataset['count'] = String(ids.length);
+    element.style.setProperty('--group', `${sideOfGroup(ids.length)}px`);
+    for (const [name, value] of Object.entries({ ...STRIPE, ...styles })) {
+      icon.style.setProperty(name, value);
+    }
   }
 
   private show() {
@@ -718,6 +775,7 @@ export class AtlasStageComponent {
       clearTimeout(this.stallTimer);
       clearTimeout(this.tilesTimer);
       this.isShown = true;
+      this.pinMotion.forget();
       this.shown.emit();
       this.placeLabels();
     }
@@ -874,4 +932,15 @@ function isFar(from: BluemapCamera, to: BluemapCamera): boolean {
 
 function sideOfGroup(count: number): number {
   return GROUP_SIDES.find(({ from }) => count >= from)!.side;
+}
+
+/** The place that carries the number, for each of those under it. */
+function headsOf(
+  groups: ReadonlyMap<string, readonly string[]>,
+): Map<string, string> {
+  return new Map(
+    [...groups].flatMap(([head, ids]) =>
+      ids.map((id): [string, string] => [id, head]),
+    ),
+  );
 }
