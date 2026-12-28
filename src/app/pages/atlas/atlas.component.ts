@@ -72,7 +72,7 @@ const BAR_ROOM = 104;
 /** On a phone, the sheet is over the bottom of the map. */
 const LOW_SHEET_ROOM = 240;
 
-const ROOFS: readonly (string | null)[] = ['plein', 'masque'];
+const ROOFS: readonly (string | null)[] = Object.values(NetherRoof);
 
 /**
  * A world as the players left it: its 3D map, the pins of its places and its routes. What is chosen is in
@@ -368,7 +368,14 @@ export class AtlasComponent {
 
   protected choosePlace(id: string) {
     this.rememberOpener();
-    this.go({ lieu: id, chemin: null, dimension: null, toit: null });
+    const isSamePlace = id === this.place()?.id;
+    this.go({
+      lieu: id,
+      chemin: null,
+      dimension: null,
+      // Another place starts with the roof that shows it best
+      ...(isSamePlace ? {} : { toit: null }),
+    });
   }
 
   protected chooseRoute(id: string) {
@@ -407,7 +414,7 @@ export class AtlasComponent {
     }
   }
 
-  /** The map stays where it is. */
+  /** The camera stays where it is. A roof that was only shown for this place goes. */
   protected close() {
     const dimension = this.dimension();
     if (!this.place() && !this.route()) {

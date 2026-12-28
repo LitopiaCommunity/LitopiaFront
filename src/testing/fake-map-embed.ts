@@ -53,7 +53,7 @@ export class FakeMapEmbed {
   }
 
   emit(
-    type: 'ready' | 'tiles' | 'idle' | 'error' | 'contextlost',
+    type: 'ready' | 'camera' | 'tiles' | 'idle' | 'error' | 'contextlost',
     event: object,
   ) {
     this.listeners.get(type)?.forEach((listener) => listener(event as never));

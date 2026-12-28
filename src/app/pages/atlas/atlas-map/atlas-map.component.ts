@@ -35,6 +35,8 @@ import {
   MapCatalogue,
   mapIdAt,
   MapSource,
+  roofChoices,
+  roofShownBy,
 } from '../../../map/map-catalogue';
 import { LoadedMapEngine, MapEngine } from '../../../map/map-engine';
 import { VisitorGesture } from '../../../map/visitor-gesture';
@@ -75,6 +77,22 @@ interface Wanted {
   roof: NetherRoof | null;
 }
 
+/** The buttons of the roof, in the words of the players. */
+const ROOF_LABELS: Record<NetherRoof, { label: string; title: string }> = {
+  bati: {
+    label: 'Constructions du toit',
+    title: 'Les chemins et les bases creusés dans le toit, sans la roche',
+  },
+  plein: {
+    label: 'Toit entier',
+    title: 'Tous les blocs du toit, avec la roche et la bedrock',
+  },
+  masque: {
+    label: 'Sans le toit',
+    title: 'Rien du toit, pour voir l’intérieur du Nether',
+  },
+};
+
 /** A place that is on the map of this dimension. */
 type PlacedPlace = AtlasPlace & { coord: NonNullable<AtlasPlace['coord']> };
 
@@ -106,7 +124,7 @@ export class AtlasMapComponent implements FreezableMap {
   readonly routes = input.required<readonly DrawnRoute[]>();
   readonly place = input<AtlasPlace | null>(null);
   readonly route = input<Route | null>(null);
-  /** The choice of the visitor. Null: the roof only shows for a place that is in it. */
+  /** The choice of the visitor. Null: the one of the place, or else what was built in the roof. */
   readonly roof = input<NetherRoof | null>(null);
   /** The place that the visitor points at in the list. */
   readonly pointedPlace = input<string | null>(null);
@@ -158,10 +176,31 @@ export class AtlasMapComponent implements FreezableMap {
       null
     );
   });
-  protected readonly hasRoof = computed(() => !!this.map()?.roof);
-  protected readonly isRoofShown = computed(() => {
+  /** So far that the engine only draws the relief, which is the same with and without what was built. */
+  private readonly isOnlyRelief = signal(false);
+  protected readonly hidesBuiltRoof = computed(
+    () =>
+      this.isOnlyRelief() &&
+      this.roofButtons().some(
+        ({ roof, isShown }) => roof === 'bati' && isShown,
+      ),
+  );
+  protected readonly roofButtons = computed(() => {
     const map = this.map();
-    return !!map?.roof && this.view()?.mapId === map.roof.full;
+    const mapId = this.view()?.mapId;
+    if (!map || !mapId) {
+      return [];
+    }
+    // What is there, not what was asked for: its map may not be published
+    const shown = roofShownBy(map, mapId);
+    const choices = roofChoices(map);
+    return choices.length > 1
+      ? choices.map((roof) => ({
+          roof,
+          ...ROOF_LABELS[roof],
+          isShown: roof === shown,
+        }))
+      : [];
   });
 
   private readonly placed = computed(() =>
@@ -193,8 +232,9 @@ export class AtlasMapComponent implements FreezableMap {
   private run = 0;
   /** Counts the wishes: the last one wins. */
   private wish = 0;
-  /** What the map shows: the same world and dimension keep the camera. */
-  private shownWorld = '';
+  /** What the map shows: the same world and dimension keep the camera, whatever is shown of the roof. */
+  private shown: Pick<Wanted, 'place' | 'route'> & { world: string } =
+    NOTHING_SHOWN;
 
   constructor() {
     afterNextRender(() => this.prepare());
@@ -283,7 +323,7 @@ export class AtlasMapComponent implements FreezableMap {
     const atlas = this.atlas();
     const map = this.map();
     if (atlas && map) {
-      this.shownWorld = '';
+      this.shown = NOTHING_SHOWN;
       this.overviewChosen.emit();
       void this.show(atlas, map, {
         place: null,
@@ -311,33 +351,53 @@ export class AtlasMapComponent implements FreezableMap {
     if (wish !== this.wish) {
       return;
     }
-    this.shownWorld = map.name;
-    this.view.set(view);
+    // Only the roof changes: the visitor compares, and should not see the map go black in between
+    const isOnlyRoof =
+      !view.camera &&
+      this.shown.world === map.name &&
+      view.mapId !== this.view()?.mapId;
+    const still = isOnlyRoof ? await this.lastPicture() : null;
+    if (wish !== this.wish) {
+      return;
+    }
+    this.shown = { world: map.name, place: wanted.place, route: wanted.route };
+    this.view.set({ ...view, still });
     this.stage ??= this.createStage(atlas);
     void this.readHeights(atlas, map);
+  }
+
+  private async lastPicture(): Promise<string | null> {
+    const picture = await this.stage?.instance.snapshot().catch(() => null);
+    return picture ?? null;
   }
 
   private async findView(
     { engine, folder, maps, parts }: Atlas,
     map: ArchiveMap,
     { place, route, roof }: Wanted,
-  ): Promise<AtlasView> {
+  ): Promise<Omit<AtlasView, 'still'>> {
     const followsGround = map.dimension !== 'nether';
     const room = this.room();
     if (!place && !route) {
       // The sheet is closing
       room.right = 0;
     }
-    const forced = roof && mapIdAt(map, null, roof);
+    const isStaying = this.shown.world === map.name;
+    const isSameChoice =
+      isStaying && this.shown.place === place && this.shown.route === route;
 
     if (place?.coord && place.coord.dimension === map.dimension) {
       const scene = await engine.findScene(viewOf(place, this.world()), maps, {
         mapFolder: folder,
         type: place.type,
         isStill: true,
+        roof,
       });
       if (scene) {
         const { mapId, start } = scene;
+        if (isSameChoice) {
+          return { folder, mapId, camera: null, followsGround };
+        }
         const camera =
           start.mode === 'free'
             ? start
@@ -352,24 +412,22 @@ export class AtlasMapComponent implements FreezableMap {
                   room,
                 ),
               );
-        return { folder, mapId: forced ?? mapId, camera, followsGround };
+        return { folder, mapId, camera, followsGround };
       }
     }
 
-    const isStaying = this.shownWorld === map.name;
-    const pose = route
-      ? poseOver(
-          route.segments.flatMap(({ points }) =>
-            points.map(([x, y, z]) => ({ x, y, z })),
-          ),
-          room,
-        )
-      : isStaying
-        ? null
-        : poseOver(this.pointsToShow(), room);
+    const points = route?.segments.flatMap(({ points }) =>
+      points.map(([x, y, z]) => ({ x, y, z })),
+    );
+    let pose = null;
+    if (points && !isSameChoice) {
+      pose = poseOver(points, room);
+    } else if (!isStaying) {
+      pose = poseOver(this.pointsToShow(), room);
+    }
     return {
       folder,
-      mapId: forced ?? map.id,
+      mapId: mapIdAt(map, null, roof ?? undefined),
       camera: pose && parts.toEngineCamera(pose),
       followsGround,
     };
@@ -424,6 +482,9 @@ export class AtlasMapComponent implements FreezableMap {
         inputBinding('hidden', this.hidden),
         outputBinding<string>('placeChosen', (id) => this.placeChosen.emit(id)),
         outputBinding<string>('routeChosen', (id) => this.routeChosen.emit(id)),
+        outputBinding<boolean>('onlyRelief', (isOnlyRelief) =>
+          this.isOnlyRelief.set(isOnlyRelief),
+        ),
         outputBinding('shown', () => this.currentState.set('live')),
         outputBinding('failed', () => this.fail()),
       ],
@@ -442,10 +503,13 @@ export class AtlasMapComponent implements FreezableMap {
     this.stage = undefined;
     this.atlas.set(null);
     this.view.set(null);
-    this.shownWorld = '';
+    this.isOnlyRelief.set(false);
+    this.shown = NOTHING_SHOWN;
     this.liveMap.release(this);
   }
 }
+
+const NOTHING_SHOWN = { world: '', place: null, route: null };
 
 /** In blocks, the corners of what the live map shows first. */
 const LIVE_VIEW = [
