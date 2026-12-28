@@ -16,10 +16,7 @@ import type {
   PropTrack,
 } from '../../../../characters/animation/story';
 import type { StoryTiming } from '../../../../characters/animation/story-clock';
-import {
-  spin,
-  turned,
-} from '../../../../characters/animation/toolbox/gestures';
+import { turned } from '../../../../characters/animation/toolbox/gestures';
 import {
   arc,
   pulse,
@@ -106,6 +103,8 @@ const HEAVED = 1.46;
 const SLIPPED = 1.58;
 const HEAVED_AGAIN = 1.68;
 const FREE = 1.8;
+/** The syrup lets go at once: she is thrown back before she turns. */
+const FLUNG = 1.85;
 const TURNED = 2.14;
 const WOUND_UP = 2.24;
 const SPELL_CAST = 2.32;
@@ -113,8 +112,11 @@ const POTION_STEP = 0.14;
 const POTION_FLIGHT = 0.42;
 const FIRST_POTION = SPELL_CAST + 0.05;
 const WATCHED = 2.62;
+/** The last potion comes: she follows it with her eyes. */
+const LAST_POTION = 2.95;
 const ASKING = 3.08;
 const LOOKED_OUT = 3.17;
+const OTHER_SIDE = 3.215;
 const NOBODY = 3.27;
 const NOBODY_EITHER = 3.38;
 /** Something moves in the cauldron, then nothing does. */
@@ -125,8 +127,10 @@ const CAT_OUT = 3.7;
 const CAT_DOWN = 4.03;
 const STARED = 4.15;
 const STEPPED = 4.26;
+const LANDED = 4.33;
 const HELD_OUT = 4.38;
-const BECKONED = 4.44;
+/** « Give it here », twice. */
+const BECKONS = [4.4, 4.45];
 const TOSSED = 4.5;
 const CAUGHT = 4.74;
 const PAID = 4.9;
@@ -149,16 +153,16 @@ const TIMING: StoryTiming = {
     { name: 'pops-free', until: TURNED, lasts: 0.42 },
     { name: 'winds-up', until: WOUND_UP, lasts: 0.16, hold: 0.12 },
     { name: 'casts', until: SPELL_CAST, lasts: 0.12 },
-    { name: 'potions', until: ASKING, lasts: 1.3, hold: 0.3 },
-    { name: 'looks-out', until: LOOKED_OUT, lasts: 0.4, hold: 0.2 },
-    { name: 'searches', until: NOBODY, lasts: 0.4, hold: 0.3 },
+    { name: 'potions', until: ASKING, lasts: 1.3, hold: 0.25 },
+    { name: 'looks-out', until: LOOKED_OUT, lasts: 0.22, hold: 0.28 },
+    { name: 'searches', until: NOBODY, lasts: 0.55, hold: 0.25 },
     { name: 'sighs', until: NOBODY_EITHER, lasts: 0.5, hold: 0.25 },
     { name: 'rumbles', until: RUMBLED, lasts: 0.5 },
     { name: 'silence', until: NOTICED, lasts: 0.14, hold: 0.36 },
     { name: 'cat-out', until: CAT_DOWN, lasts: 0.42 },
     { name: 'stares', until: STARED, lasts: 0.2, hold: 0.4 },
     { name: 'holds-out', until: HELD_OUT, lasts: 0.34, hold: 0.3 },
-    { name: 'gives-in', until: TOSSED, lasts: 0.45 },
+    { name: 'gives-in', until: TOSSED, lasts: 0.55 },
     { name: 'tosses', until: CAUGHT, lasts: 0.34 },
     { name: 'paid', until: SETTLED, lasts: 0.36 },
     { name: 'so-proud', until: PROUD, lasts: 0.3, hold: 0.6 },
@@ -224,10 +228,11 @@ const STUCK_POSE: DrawnPose = {
   rightArm: [-1.6, 0],
   bend: 0.15,
 };
-/** « You saw that? » */
+/** « You saw that? »: a hand leaves the wand, her shoulders go up. */
 const ASKING_YOU: DrawnPose = {
   ...STUCK_POSE,
-  bend: 0.08,
+  leftArm: [-0.75, 0.95],
+  bend: -0.04,
   head: [0, 0.85, 0.22],
 };
 /** Down on her legs, before she pulls. */
@@ -261,14 +266,27 @@ const SPINNING: DrawnPose = {
   leftLeg: [-0.5, 0.1],
   head: [-0.2, 0, 0],
 };
-/** The wand high behind her. */
+/** Thrown back by her own strength. */
+const THROWN_BACK: DrawnPose = {
+  ...SPINNING,
+  x: ERA_X + 6,
+  y: 2.5,
+  turn: TO_THE_CAULDRON,
+  rightArm: [-2.3, -0.9],
+  leftArm: [-2.1, 0.9],
+  rightLeg: [-0.9, -0.2],
+  bend: -0.5,
+  lean: -0.28,
+  head: [0.25, 0.2, 0],
+};
+/** The wand high behind her, her weight on the back foot. */
 const WINDING_UP: DrawnPose = {
   z: AT_WORK,
   x: ERA_X + 3,
   turn: -0.7,
   rightArm: [-2.2, -0.35],
   leftArm: [-0.6, 0.6],
-  rightLeg: [-0.35, -0.15],
+  rightLeg: [-0.8, -0.15],
   leftLeg: [0.35, 0.15],
   bend: -0.22,
   head: [0.1, 0.1, 0],
@@ -284,6 +302,35 @@ const CASTING: DrawnPose = {
   bend: 0.2,
   head: [0, 0, 0],
 };
+/** Back on both feet, that will not move until she casts. */
+const LANDING: DrawnPose = {
+  ...SPINNING,
+  x: WINDING_UP.x,
+  turn: WINDING_UP.turn,
+  rightLeg: [-0.35, -0.15],
+  leftLeg: WINDING_UP.leftLeg,
+};
+const SPIN_STEPS = 8;
+
+/** A whole turn, that starts at full speed and dies away. */
+function spinning(rank: number): Keyframe {
+  const part = rank / SPIN_STEPS;
+  const turned = part * (1.6 - 0.6 * part);
+  return {
+    at: mix(FLUNG, TURNED, part),
+    pose: {
+      ...mixPoses(
+        complete(part < 0.5 ? THROWN_BACK : SPINNING),
+        complete(part < 0.5 ? SPINNING : LANDING),
+        (part * 2) % 1 || Number(part === 1),
+      ),
+      x: mix(THROWN_BACK.x!, LANDING.x!, part),
+      y: mix(THROWN_BACK.y!, 0, part) + 4 * part * (1 - part) * 1.5,
+      turn: mix(TO_THE_CAULDRON, facing(LANDING).turn!, turned),
+    },
+    ease: 'linear',
+  };
+}
 /** « Three potions for one diamond »: the left hand waits for it. */
 const PRICE: DrawnPose = {
   x: ERA_X,
@@ -295,24 +342,44 @@ const PRICE: DrawnPose = {
   lean: -0.05,
   head: [-0.05, 0, 0.18],
 };
+/** The last potion, over the cauldron. */
+const FOLLOWING: DrawnPose = {
+  ...PRICE,
+  turn: -0.1,
+  rightArm: [-1, -0.3],
+  leftArm: [-0.4, 0.5],
+  lean: 0.04,
+  head: [-0.3, -0.5, 0],
+};
 /** No customer over there. */
 const LOOKING_OUT: DrawnPose = {
   ...PRICE,
-  turn: 0.5,
-  lean: -0.14,
+  turn: 0.4,
+  lean: -0.2,
   bend: 0.12,
   rightArm: [0.3, -1],
   leftArm: [-1.4, 0.6],
-  head: [-0.1, 0.45, 0],
-};
-/** Farther out, on one foot: still nobody. */
-const SEARCHING: DrawnPose = {
-  ...LOOKING_OUT,
-  turn: 0.4,
-  lean: -0.24,
   leftLeg: [0, 0.05],
   rightLeg: [0.1, -0.5],
-  head: [-0.1, 0.2, -0.2],
+  head: [-0.1, 0.45, 0],
+};
+/** Nor on the other side. */
+const LOOKING_BACK: DrawnPose = {
+  ...PRICE,
+  turn: -0.4,
+  lean: 0.05,
+  bend: 0.05,
+  rightArm: [0.3, -0.6],
+  leftArm: [-0.7, 0.7],
+  head: [-0.1, -0.7, 0],
+};
+/** Farther out, over the cauldron: still nobody. */
+const SEARCHING: DrawnPose = {
+  ...LOOKING_BACK,
+  lean: 0.17,
+  bend: 0.16,
+  leftLeg: [0.1, 0.45],
+  head: [-0.15, -0.8, 0.15],
 };
 /** Her hand comes down, her shoulders too. */
 const SIGHING: DrawnPose = {
@@ -356,20 +423,21 @@ const STARTLED: DrawnPose = {
 /** Face to face with the cat, a hand out under its nose. */
 const HOLDING_OUT: DrawnPose = {
   z: AT_WORK,
-  x: ERA_X + 2.4,
-  turn: -1,
+  x: ERA_X + 6,
+  turn: -1.4,
   rightArm: [0.6, -0.25],
-  leftArm: [-1.35, 0.1],
+  leftArm: [-1.55, 0],
   rightLeg: [-0.45, -0.12],
   leftLeg: [0.45, 0.15],
-  bend: 0.3,
-  head: [0.05, 0.1, -0.2],
+  bend: 0.25,
+  head: [0, 0.55, -0.1],
 };
-/** « Give it here »: a small flick of the hand. */
+/** « Give it here »: the hand flicks, the whole body insists. */
 const BECKONING: DrawnPose = {
   ...HOLDING_OUT,
-  leftArm: [-1.85, 0.1],
-  head: [-0.1, 0.1, -0.05],
+  leftArm: [-2.1, 0],
+  bend: 0.4,
+  head: [0.25, 0.55, -0.1],
 };
 const PAID_AT_LAST: DrawnPose = {
   x: ERA_X,
@@ -486,7 +554,7 @@ function tailAt(seconds: number, onScreen = seconds): PropPlace | null {
 }
 
 /** The hand that waits for the diamond, when it lands. */
-const HAND = { x: -1.1, y: 14, z: 6.5 };
+const HAND = { x: 0.6, y: 16, z: 2.5 };
 
 /** In the mouth of the cat, then thrown to the witch. */
 function diamondAt(seconds: number): PropPlace | null {
@@ -537,16 +605,19 @@ function brewed(model: PropModel, rank: -1 | 0 | 1): PropTrack {
         progress(seconds, CAT_OUT, CAT_DOWN) *
         (1 - progress(seconds, STARED, HELD_OUT)) *
         2.5;
-      // The last one makes room for her when she leans out, then for the wand behind her
+      // Each one makes room for her when she leans out on its side, the last one for the wand behind her too
       const aside =
         rank === 1
-          ? progress(seconds, ASKING, NOBODY) *
-              (1 - progress(seconds, NOBODY, NOBODY_EITHER)) *
-              7 +
+          ? progress(seconds, ASKING, LOOKED_OUT) *
+              (1 - progress(seconds, LOOKED_OUT, OTHER_SIDE)) *
+              6 +
             progress(seconds, STARED, HELD_OUT) *
               (1 - progress(seconds, CAUGHT, PAID)) *
               6
-          : 0;
+          : -rank *
+            progress(seconds, LOOKED_OUT, NOBODY) *
+            (1 - progress(seconds, NOBODY, NOBODY_EITHER)) *
+            6;
       const across = progress(seconds, leaves + 0.12, lands);
       return {
         x: mix(
@@ -598,23 +669,31 @@ export const STORY: CharacterStory = {
         ease: 'snap',
       },
       { at: SLUMPED, pose: STUCK_POSE },
-      { at: PUZZLED, pose: ASKING_YOU },
+      { at: PUZZLED, pose: ASKING_YOU, ease: 'snap' },
       { at: BRACED, pose: BRACING },
       { at: HEAVED, pose: PULLING, ease: 'snap' },
       { at: SLIPPED, pose: { ...PULLING, x: ERA_X + 1, bend: -0.12 } },
       { at: HEAVED_AGAIN, pose: { ...PULLING, x: ERA_X + 2.5, bend: -0.4 } },
       { at: FREE, pose: { ...PULLING, x: ERA_X + 3, bend: -0.5 } },
-      ...spin(
-        { from: FREE, to: TURNED },
-        { start: TO_THE_CAULDRON, pose: SPINNING },
-      ),
+      { at: FLUNG, pose: THROWN_BACK, ease: 'snap' },
+      ...Array.from({ length: SPIN_STEPS }, (_, rank) => spinning(rank + 1)),
       { at: WOUND_UP, pose: facing(WINDING_UP) },
       { at: SPELL_CAST, pose: facing(CASTING), ease: 'snap' },
       { at: WATCHED, pose: facing({ ...CASTING, head: [-0.35, 0.1, 0] }) },
-      { at: WATCHED + 0.13, pose: facing(stepBetween(CASTING, PRICE)) },
-      { at: WATCHED + 0.26, pose: facing(PRICE), ease: 'drop' },
-      { at: ASKING, pose: facing(PRICE) },
-      { at: LOOKED_OUT, pose: facing(LOOKING_OUT) },
+      { at: WATCHED + 0.12, pose: facing(stepBetween(CASTING, FOLLOWING)) },
+      { at: WATCHED + 0.24, pose: facing(FOLLOWING), ease: 'drop' },
+      {
+        at: LAST_POTION,
+        pose: facing({ ...FOLLOWING, head: [-0.4, -0.35, 0.05] }),
+      },
+      { at: ASKING, pose: facing(PRICE), ease: 'snap' },
+      { at: LOOKED_OUT, pose: facing(LOOKING_OUT), ease: 'snap' },
+      {
+        at: LOOKED_OUT + 0.015,
+        pose: facing(stepBetween(LOOKING_OUT, LOOKING_BACK, 1.2)),
+        ease: 'drop',
+      },
+      { at: OTHER_SIDE, pose: facing(LOOKING_BACK), ease: 'snap' },
       { at: NOBODY, pose: facing(SEARCHING) },
       {
         at: NOBODY_EITHER,
@@ -632,15 +711,22 @@ export const STORY: CharacterStory = {
         // The wand comes down on her side, and not over the cat
         pose: facing({
           ...stepBetween(STARTLED, HOLDING_OUT),
-          rightArm: [0.6, -0.6],
+          rightArm: [0.9, -0.35],
         }),
       },
+      {
+        at: LANDED,
+        pose: facing({ ...HOLDING_OUT, y: 1.2 }),
+      },
       { at: HELD_OUT, pose: facing(HOLDING_OUT) },
-      { at: BECKONED, pose: facing(BECKONING) },
+      ...BECKONS.flatMap((at): Keyframe[] => [
+        { at, pose: facing(BECKONING), ease: 'snap' },
+        { at: at + 0.025, pose: facing(HOLDING_OUT) },
+      ]),
       { at: TOSSED, pose: facing(HOLDING_OUT) },
       {
         at: (TOSSED + CAUGHT) / 2,
-        pose: facing({ ...HOLDING_OUT, bend: 0.2, head: [-0.3, 0.1, -0.1] }),
+        pose: facing({ ...HOLDING_OUT, bend: 0.15, head: [-0.3, 0.5, -0.1] }),
       },
       { at: CAUGHT, pose: facing(HOLDING_OUT) },
       { at: CAUGHT + 0.06, pose: facing({ ...HOLDING_OUT, bend: 0.4 }) },
@@ -653,6 +739,10 @@ export const STORY: CharacterStory = {
       {
         at: PROUD,
         pose: facing(SHOWING_IT),
+      },
+      {
+        at: (LEAVING + SECONDS) / 2,
+        pose: facing(stepBetween(SHOWING_IT, { turn: 0 })),
       },
       { at: SECONDS, pose: facing({ turn: 0 }) },
     ],

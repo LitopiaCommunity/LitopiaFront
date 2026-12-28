@@ -121,6 +121,51 @@ describe('La sorcière à la baguette de sirop', () => {
     expect(fastest).toBeGreaterThan(1.5);
   });
 
+  it('la libère d’un coup : elle part en arrière, puis son tour s’éteint', () => {
+    const { start, holdsFrom } = beatOf('pops-free');
+    const poseOn = (onScreen: number) =>
+      poseAt(frames, clock.at(onScreen).drawn);
+    /** The middle of her head, about: `lean` turns her around her feet, `bend` around her hips. */
+    const thrownBetween = (from: number, to: number) => {
+      const [before, after] = [poseOn(from), poseOn(to)];
+      return Math.hypot(
+        after.x - before.x - 28 * (after.lean - before.lean),
+        after.y - before.y,
+      );
+    };
+    expect(thrownBetween(start, start + 1 / 60)).toBeGreaterThan(5);
+    const turnedIn = (from: number) =>
+      poseOn(from + 1 / 30).turn - poseOn(from).turn;
+    expect(turnedIn(start + 0.12)).toBeGreaterThan(
+      1.8 * turnedIn(holdsFrom - 1 / 30),
+    );
+  });
+
+  it('cherche un client des deux côtés', () => {
+    const sideOf = (name: string) => {
+      const { turn, head } = poseAt(frames, clock.at(beatOf(name).end).drawn);
+      return Math.sin(turn + head[1]);
+    };
+    expect(sideOf('looks-out')).toBeGreaterThan(0.6);
+    expect(sideOf('searches')).toBeLessThan(-0.6);
+  });
+
+  it('réclame le diamant de tout son corps, deux fois', () => {
+    const { start, end } = beatOf('gives-in');
+    const bends = Array.from(
+      { length: Math.floor((end - start) * 60) },
+      (_unused, image) =>
+        poseAt(frames, clock.at(start + image / 60).drawn).bend,
+    );
+    const nods = bends.filter(
+      (bend, image) =>
+        bend > 0.35 &&
+        bend >= (bends[image - 1] ?? 0) &&
+        bend > (bends[image + 1] ?? 0),
+    );
+    expect(nods).toHaveLength(2);
+  });
+
   it('ne laisse rien bouger dans le chaudron, juste avant le chat', () => {
     const { start, end } = beatOf('silence');
     expect(end - start).toBeGreaterThanOrEqual(0.3);
