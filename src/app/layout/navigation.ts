@@ -57,7 +57,6 @@ const ALL_TABS: readonly NavTab[] = [
         label: 'Atlas',
         path: atlasPath(FIRST_ATLAS_WORLD),
         folders: [ATLAS_FOLDER],
-        isHidden: true,
       },
       {
         label: 'Cercles',
