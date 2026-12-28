@@ -38,7 +38,7 @@ import {
 
 // --- The game stops answering: everything reads the same clock, that stands still for a moment
 
-export const CRASH = 2.2;
+export const CRASH = 2.05;
 export const ANSWERS_AGAIN = 2.58;
 const STILL = ANSWERS_AGAIN - CRASH;
 
@@ -49,11 +49,11 @@ const gameTime = (seconds: number) =>
 // --- The moments of the story
 
 const PUT = 0.42;
-const FIRST_POP = 1;
-const SECOND_POP = 1.2;
-const FOUNTAIN = 1.4;
-const CAUGHT = 1.56;
-const TOSSED = 1.76;
+const FIRST_POP = 0.85;
+const SECOND_POP = 1.05;
+const FOUNTAIN = 1.25;
+const CAUGHT = 1.41;
+const TOSSED = 1.61;
 const SEATED = CRASH + 0.2;
 const LAST_RAIL = CRASH + 0.46;
 /** In real time: the heap goes away. */
@@ -61,9 +61,9 @@ const LEAVING = 3.74;
 const SECONDS = 4;
 
 /** The heap, once it is as high as it gets. */
-const TOP = 8;
+export const HEAP_TOP = 8;
 
-// --- What he does
+// --- What she does
 
 const HOLDING: DrawnPose = { ...LIFTING, turn: -0.25, head: [-0.25, 0, 0] };
 const PUTTING: DrawnPose = {
@@ -135,7 +135,7 @@ const LOADED: DrawnPose = {
   leftLeg: [0.2, 0.2],
   head: [0.15, 0, 0],
 };
-/** Over his shoulder. */
+/** Over her shoulder. */
 const TOSSING: DrawnPose = {
   ...LOADED,
   y: 6,
@@ -155,7 +155,7 @@ const HOPPING: DrawnPose = {
   lean: 0.12,
   head: [0, 0.6, 0],
 };
-/** In the middle of a jump, his cape behind him: a leg that goes back pushes it away. */
+/** In the middle of a jump, her cape behind her: a leg that goes back pushes it away. */
 const STUCK: DrawnPose = {
   x: 9,
   y: 13,
@@ -167,7 +167,7 @@ const STUCK: DrawnPose = {
   lean: -0.14,
   head: [-0.15, 0.35, -0.15],
 };
-/** His legs are in the minecart, and in the heap under it. */
+/** Her legs are in the minecart, and in the heap under it. */
 const SITTING: DrawnPose = {
   x: 0,
   y: 1.5,
@@ -223,22 +223,21 @@ const IN_THE_GAME: readonly Keyframe[] = [
   { at: 0.27, pose: { ...HOLDING, y: 4, bend: -0.2 } },
   { at: PUT, pose: PUTTING, ease: 'drop' },
   { at: 0.5, pose: { ...PUTTING, bend: 0.65 } },
-  { at: 0.62, pose: DUSTING },
-  { at: 0.69, pose: DUSTING_BACK },
-  { at: 0.76, pose: DUSTING },
-  { at: 0.88, pose: SATISFIED, ease: 'snap' },
+  { at: 0.57, pose: DUSTING },
+  { at: 0.64, pose: DUSTING_BACK },
+  { at: 0.74, pose: SATISFIED, ease: 'snap' },
   { at: FIRST_POP, pose: { ...SATISFIED, head: [0.05, 0.1, 0] } },
-  { at: 1.1, pose: LOOKING_RIGHT, ease: 'snap' },
+  { at: 0.95, pose: LOOKING_RIGHT, ease: 'snap' },
   { at: SECOND_POP, pose: LOOKING_RIGHT },
-  { at: 1.32, pose: LOOKING_LEFT, ease: 'snap' },
+  { at: 1.17, pose: LOOKING_LEFT, ease: 'snap' },
   { at: FOUNTAIN, pose: { ...CROUCHED, x: 9, turn: -0.35 } },
-  { at: 1.5, pose: STARTLED },
-  { at: 1.6, pose: LOADED, ease: 'drop' },
-  { at: 1.68, pose: { ...LOADED, bend: 0.35, y: 3 } },
+  { at: 1.35, pose: STARTLED },
+  { at: 1.45, pose: LOADED, ease: 'drop' },
+  { at: 1.53, pose: { ...LOADED, bend: 0.35, y: 3 } },
   { at: TOSSED, pose: TOSSING },
-  { at: 1.86, pose: { ...HOPPING, y: 5 } },
-  { at: 1.94, pose: { ...HOPPING, x: 8 } },
-  { at: 2.02, pose: { ...CROUCHED, x: 8, y: 7, turn: -0.4 }, ease: 'drop' },
+  { at: 1.71, pose: { ...HOPPING, y: 5 } },
+  { at: 1.79, pose: { ...HOPPING, x: 8 } },
+  { at: 1.87, pose: { ...CROUCHED, x: 8, y: 7, turn: -0.4 }, ease: 'drop' },
   { at: CRASH, pose: STUCK },
 ];
 const AFTER_THE_CRASH: readonly Keyframe[] = [
@@ -271,10 +270,10 @@ const between = (from: Point, to: Point, part: number): Point => [
   mix(from[2], to[2], part),
 ];
 
-const IN_HANDS: Point = [0, 38, 0];
+const IN_HANDS: Point = [0, 40, 0];
 const ON_ITS_RAIL: Point = [-13, 1.2, 5];
-const ON_THE_HEAP: Point = [-9, TOP, 2];
-const UNDER_HIM: Point = [0, TOP, 0];
+const ON_THE_HEAP: Point = [-9, HEAP_TOP, 2];
+const UNDER_HER: Point = [0, HEAP_TOP, 0];
 
 function cartAt(time: number): Point {
   if (time < PUT) {
@@ -284,7 +283,7 @@ function cartAt(time: number): Point {
     const risen = progress(time, FOUNTAIN, CRASH - 0.1);
     return between(ON_ITS_RAIL, ON_THE_HEAP, risen);
   }
-  return between(ON_THE_HEAP, UNDER_HIM, progress(time, CRASH, SEATED - 0.05));
+  return between(ON_THE_HEAP, UNDER_HER, progress(time, CRASH, SEATED - 0.05));
 }
 
 /** Everything goes back into the ground together. */
@@ -341,10 +340,10 @@ const itsRail = inGame(RAIL, (time) => ({
 }));
 
 const heap = inGame(HEAP, (time) => {
-  const grown = progress(time, FOUNTAIN + 0.1, CRASH - 0.05);
+  const grown = progress(time, FOUNTAIN + 0.5, CRASH - 0.05);
   return grown === 0
     ? null
-    : { x: 0, y: -pulse(time, SEATED + 0.03, 0.08), z: 0, size: grown };
+    : { x: 0, y: -pulse(time, SEATED + 0.03, 0.08), z: -3, size: grown };
 });
 
 /** Where a rail ends, and how it lies there. */
@@ -358,7 +357,7 @@ interface Flight {
   leaves: number;
   lasts: number;
   height: number;
-  /** So that it does not hide his face on its way. */
+  /** So that it does not hide her face on its way. */
   isBehind?: boolean;
   to: Rest;
 }
@@ -423,6 +422,7 @@ const FALLEN: readonly Flight[] = [
     lying([1, 5.5, 6.5], 0.1, 1.05, 0.12),
     lying([-12, 7, 2], -0.4, 0.7, 0.4),
     lying([13, 7.5, 0], 0.3, 0.6, -0.4),
+    lying([5, 8, 3], -0.2, 0.8, 0.2),
   ].map((to, rank) => ({
     leaves: FOUNTAIN + rank * 0.045,
     lasts: 0.3,
@@ -438,13 +438,13 @@ const fallen = FALLEN.map((flight, rank) =>
   inGame(railOf(rank), (time) => flying(flight, time)),
 );
 
-/** From his feet, in front of him: where his arms hold something. */
-function inHisArms(time: number, height: number): Point {
+/** From her feet, in front of her: where her arms hold something. */
+function inHerArms(time: number, height: number): Point {
   const { x, y, turn } = poseAt(IN_THE_GAME, time);
   return [x + Math.sin(turn) * 9, y + height, Math.cos(turn) * 9];
 }
 
-/** Two rails land in his arms; he throws them over his shoulder. */
+/** Two rails land in her arms; she throws them over her shoulder. */
 const caught = [0, 1].map((rank) =>
   inGame(railOf(rank + 2), (time) => {
     const leaves = FOUNTAIN + rank * 0.05;
@@ -456,7 +456,7 @@ const caught = [0, 1].map((rank) =>
     const height = 16 + rank * 2.2;
     if (time < TOSSED - 0.04) {
       const part = progress(time, leaves, arrives, 'linear');
-      const [x, y, z] = between(mouthAt(leaves), inHisArms(time, height), part);
+      const [x, y, z] = between(mouthAt(leaves), inHerArms(time, height), part);
       return {
         x,
         y: y + arc(time, leaves, arrives) * 12,
@@ -467,12 +467,12 @@ const caught = [0, 1].map((rank) =>
       };
     }
     const part = progress(time, TOSSED - 0.04, gone, 'linear');
-    const from = inHisArms(TOSSED - 0.04, height);
+    const from = inHerArms(TOSSED - 0.04, height);
     const [x, y, z] = between(from, [26 + rank * 8, 10, -20], part);
     return {
       x,
       y: y + arc(time, TOSSED - 0.04, gone) * 24,
-      // Behind him at once: his face stays in sight
+      // Behind her at once: her face stays in sight
       z: Math.max(-20, z - part * 60),
       turn: -0.45,
       roll: -part * 9,
@@ -494,7 +494,7 @@ interface Hanging {
 const HANGING: readonly Hanging[] = [
   {
     model: RAIL,
-    leaves: 1.82,
+    leaves: 1.67,
     at: [-23, 17, 5],
     turn: 0.3,
     roll: 1,
@@ -502,7 +502,7 @@ const HANGING: readonly Hanging[] = [
   },
   {
     model: POWERED_RAIL,
-    leaves: 1.88,
+    leaves: 1.73,
     at: [-20, 32, 4],
     turn: -0.3,
     roll: 1.2,
@@ -510,7 +510,7 @@ const HANGING: readonly Hanging[] = [
   },
   {
     model: RAIL,
-    leaves: 1.94,
+    leaves: 1.79,
     at: [-13, 41, -4],
     turn: 0.2,
     roll: 1.1,
@@ -518,7 +518,7 @@ const HANGING: readonly Hanging[] = [
   },
   {
     model: RAIL,
-    leaves: 1.86,
+    leaves: 1.71,
     at: [29, 14, 6],
     turn: -0.3,
     roll: 1,
@@ -526,7 +526,7 @@ const HANGING: readonly Hanging[] = [
   },
   {
     model: POWERED_RAIL,
-    leaves: 1.9,
+    leaves: 1.75,
     at: [29, 44, -4],
     turn: 0.4,
     roll: 1.2,
@@ -534,7 +534,7 @@ const HANGING: readonly Hanging[] = [
   },
   {
     model: RAIL,
-    leaves: 2,
+    leaves: 1.85,
     at: [-5, 25, 8],
     turn: -0.2,
     roll: 0.9,
@@ -542,7 +542,7 @@ const HANGING: readonly Hanging[] = [
   },
   {
     model: SMALL_MINECART,
-    leaves: 1.84,
+    leaves: 1.69,
     at: [35, 29, 4],
     turn: -0.5,
     roll: 0.35,
@@ -550,7 +550,7 @@ const HANGING: readonly Hanging[] = [
   },
   {
     model: SMALL_MINECART,
-    leaves: 1.96,
+    leaves: 1.81,
     at: [-24, 43, 2],
     turn: 0.6,
     roll: 0.3,
@@ -595,7 +595,7 @@ const splinters = Array.from({ length: 10 }, (_, rank) =>
     const speed = 62 + (rank % 3) * 24;
     return {
       x: ON_THE_HEAP[0] + Math.sin(angle) * speed * age,
-      y: TOP + CART_EDGE + Math.cos(angle) * speed * age - 95 * age * age,
+      y: HEAP_TOP + CART_EDGE + Math.cos(angle) * speed * age - 95 * age * age,
       z: 9,
       turn: rank,
       roll: age * 9,
@@ -605,7 +605,10 @@ const splinters = Array.from({ length: 10 }, (_, rank) =>
   }),
 );
 
-/** The straggler: it comes down across his head, and hops at each laugh. */
+/** A whole number of them: the rail is back on the head when the laughs end. */
+const HOP = 0.09;
+
+/** The straggler: it comes down across her head, and hops at each laugh. */
 const lastRail: PropTrack = {
   model: POWERED_RAIL,
   on: 'head',
@@ -616,9 +619,9 @@ const lastRail: PropTrack = {
       return null;
     }
     const down = progress(time, falls, LAST_RAIL, 'drop');
-    const laughs = time > LAST_RAIL + 0.2 && time < LAST_RAIL + 0.51;
+    const laughs = time > LAST_RAIL + 0.2 && time < LAST_RAIL + 0.2 + 3 * HOP;
     const hop = laughs
-      ? Math.abs(Math.sin(((time - LAST_RAIL - 0.2) * Math.PI) / 0.09)) * 1.6
+      ? Math.abs(Math.sin(((time - LAST_RAIL - 0.2) * Math.PI) / HOP)) * 1.6
       : arc(time, LAST_RAIL, LAST_RAIL + 0.14) * 3;
     return {
       x: 0.5,
@@ -636,7 +639,7 @@ const lastRail: PropTrack = {
 
 // --- The panel only exists while nothing moves
 
-const PANEL_AT: Point = [5, 46, 10];
+const PANEL_AT: Point = [0, 46, 10];
 const isStuck = (seconds: number) =>
   seconds >= CRASH && seconds < ANSWERS_AGAIN;
 const panel: PropTrack = {
@@ -649,7 +652,7 @@ const panel: PropTrack = {
 const dots = [0, 1, 2].map((rank): PropTrack => ({
   model: DOT,
   placeAt: (seconds) =>
-    isStuck(seconds) && seconds >= CRASH + 0.04 + rank * 0.1
+    isStuck(seconds) && seconds >= CRASH + 0.04 + rank * 0.13
       ? {
           x: PANEL_AT[0] + (rank - 1) * 5,
           y: PANEL_AT[1] + 2.7,
@@ -704,8 +707,9 @@ export const STORY: CharacterStory = {
         at: ANSWERS_AGAIN,
         kind: PANEL_PIECES,
         count: 16,
-        from: [PANEL_AT[0], PANEL_AT[1] + 3, 12],
-        width: 14,
+        // Behind the head: the face stays in sight
+        from: [PANEL_AT[0], PANEL_AT[1] + 1, -6],
+        width: 20,
       },
       {
         at: SEATED + STILL,
