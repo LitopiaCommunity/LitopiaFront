@@ -11,6 +11,7 @@ import type {
 import { arc } from '../../../../characters/animation/toolbox/timing';
 import type { Point } from '../../../../characters/animation/toolbox/tracks';
 import { GROUND, onRoad, roadLeft } from './shaevelgo-journey';
+import { SNORE } from './shaevelgo-props';
 
 /** From the ground: smaller than him, they are a little further away. */
 const SIZE = 0.75;
@@ -25,7 +26,7 @@ interface Pilgrim {
   turn: number;
   /** Asleep, his head falls on this side: positive to the left of the screen. */
   nod: number;
-  /** After the thud that wakes them up. */
+  /** After the other one. */
   late: number;
   head: PropModel;
   body: PropModel;
@@ -137,13 +138,14 @@ const DREIDRO: Pilgrim = {
 const JUMP = 0.3;
 
 interface Moments {
-  /** The monument falls into place: they wake up. */
-  awake: number;
-  gone: number;
+  /** The monument falls into place: they open their eyes. */
+  thud: number;
+  /** They understand, and leap to their feet. */
+  up: number;
 }
 
-function pilgrim(who: Pilgrim, { awake, gone }: Moments): PropTrack[] {
-  const up = awake + who.late;
+function pilgrim(who: Pilgrim, { thud, up: first }: Moments): PropTrack[] {
+  const up = first + who.late;
   const cheers = up + JUMP;
   /** Around him: his limbs are placed from his feet, then turned with him. */
   const partOf = (
@@ -152,12 +154,12 @@ function pilgrim(who: Pilgrim, { awake, gone }: Moments): PropTrack[] {
     place: Partial<PropPlace>,
   ): PropPlace | null => {
     const x = who.x + roadLeft(seconds);
-    const size = onRoad(x) * SIZE * (1 - progress(seconds, gone - 0.2, gone));
+    const size = onRoad(x) * SIZE;
     if (size <= 0) {
       return null;
     }
     const hop =
-      arc(seconds, up, cheers) * 5 +
+      arc(seconds, up, cheers) * 2 +
       (seconds > cheers ? Math.abs(Math.sin((seconds - cheers) * 9)) * 2.2 : 0);
     return {
       ...place,
@@ -169,6 +171,9 @@ function pilgrim(who: Pilgrim, { awake, gone }: Moments): PropTrack[] {
     };
   };
   const rising = (seconds: number) => progress(seconds, up, up + 0.14, 'snap');
+  /** His head goes up long before he does. */
+  const waking = (seconds: number) =>
+    progress(seconds, thud + who.late, thud + who.late + 0.12, 'snap');
   const hips = (seconds: number) => mix(SEAT, LEG, rising(seconds));
   const breath = (seconds: number) => Math.sin(seconds * 5 + who.x) * 0.05;
 
@@ -205,7 +210,7 @@ function pilgrim(who: Pilgrim, { awake, gone }: Moments): PropTrack[] {
     {
       model: who.head,
       placeAt: (seconds) => {
-        const sleeping = 1 - rising(seconds);
+        const sleeping = 1 - waking(seconds);
         return partOf(seconds, [0, hips(seconds) + NECK, 0], {
           shade: sleeping > 0.5 ? 1 : 0,
           roll: sleeping * (0.3 + breath(seconds)) - (1 - sleeping) * 0.1,
@@ -216,6 +221,32 @@ function pilgrim(who: Pilgrim, { awake, gone }: Moments): PropTrack[] {
       },
     },
   ];
+}
+
+const SNORE_EVERY = 0.34;
+
+/** One « Z » after the other, two at a time, up to the thud. */
+export function snores(from: number, thud: number): PropTrack[] {
+  const count = Math.ceil((thud - from) / SNORE_EVERY);
+  return Array.from({ length: count }, (_, rank) => {
+    const leaves = from + rank * SNORE_EVERY;
+    return {
+      model: SNORE,
+      placeAt: (seconds) => {
+        const part = (seconds - leaves) / (2 * SNORE_EVERY);
+        if (part <= 0 || part >= 1 || seconds >= thud) {
+          return null;
+        }
+        return {
+          x: 33 + 7 * part,
+          y: 22 + 17 * part,
+          z: 4,
+          spin: 0.12 * Math.sin(part * 9),
+          size: Math.min(1, part * 6, (1 - part) * 6) * mix(0.6, 1.05, part),
+        };
+      },
+    };
+  });
 }
 
 /** Already there when he arrives, and tired of waiting. */

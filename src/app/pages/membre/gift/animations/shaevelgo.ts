@@ -8,12 +8,9 @@ import type {
   CharacterStory,
   PropTrack,
 } from '../../../../characters/animation/story';
+import { CROUCHED } from '../../../../characters/animation/toolbox/poses';
 import {
-  CROUCHED,
-  PROUD,
-} from '../../../../characters/animation/toolbox/poses';
-import { sizeBetween } from '../../../../characters/animation/toolbox/timing';
-import {
+  asOnePiece,
   BRAKE,
   counter,
   GROUND,
@@ -23,7 +20,7 @@ import {
   roadLeft,
   STOPPED,
 } from './shaevelgo-journey';
-import { pilgrims } from './shaevelgo-pilgrims';
+import { pilgrims, snores } from './shaevelgo-pilgrims';
 import {
   BOTH_FLAMES,
   EARTH_SPRAY,
@@ -32,7 +29,6 @@ import {
   OBSIDIAN_SIZE,
   SAND_SPRAY,
   SIGN,
-  SNORE,
 } from './shaevelgo-props';
 
 const SECONDS = 4.5;
@@ -46,7 +42,7 @@ const BRAKING_TIME = STOPPED - BRAKE;
 
 const FIRST_STRIDE = 0.11;
 const STRIDE = 0.08;
-const STRIDES = 18;
+const STRIDES = 15;
 
 /** Head first, towards the right of the screen: his cape flies behind him. */
 const SPRINT: DrawnPose = {
@@ -121,50 +117,70 @@ const LEAP: DrawnPose = {
   head: [0.1, 0, 0],
 };
 const LANDED: DrawnPose = { ...CROUCHED, turn: 0.4, x: HOME_X, y: GROUND };
-
-const PLANTED = 2.98;
-/** The sign is above his hands, then on the block. */
-const RAISING: DrawnPose = {
-  turn: 0.85,
+/** At the counter: the million. */
+const YES: DrawnPose = {
+  turn: 0.3,
   x: HOME_X,
-  y: GROUND + 4,
-  bend: -0.25,
-  head: [-0.35, -0.2, 0],
-  rightArm: [-2.5, 0.15],
-  leftArm: [-2.5, -0.15],
-  rightLeg: [0.5, -0.1],
-  leftLeg: [-0.4, 0.1],
+  y: GROUND + 5,
+  bend: -0.2,
+  head: [-0.5, 0.1, 0],
+  rightArm: [-0.3, -2.5],
+  leftArm: [-0.3, 2.5],
+  rightLeg: [-0.2, -0.35],
+  leftLeg: [-0.2, 0.35],
+};
+
+const PLANTED = 2.94;
+const WORK_X = -5;
+/** Turned away, cape to the visitor: the post is in his hands, and the sign stays in sight behind him. */
+const LIFTING_IT: DrawnPose = {
+  turn: 1.75,
+  x: -11.5,
+  y: GROUND + 3,
+  bend: -0.2,
+  head: [-0.35, 0, 0],
+  rightArm: [-1.75, 0.15],
+  leftArm: [-1.75, -0.15],
+  rightLeg: [0.55, -0.1],
+  leftLeg: [-0.5, 0.1],
 };
 const PLANTING: DrawnPose = {
-  turn: 0.85,
-  x: HOME_X,
+  turn: 1.75,
+  x: WORK_X,
   y: GROUND,
-  bend: 0.4,
-  head: [-0.1, -0.3, 0],
-  rightArm: [-1.35, 0.15],
-  leftArm: [-1.35, -0.15],
-  rightLeg: [-0.5, -0.15],
-  leftLeg: [0.35, 0.15],
+  bend: 0.38,
+  head: [-0.2, 0, 0],
+  rightArm: [-1.45, 0.15],
+  leftArm: [-1.45, -0.15],
+  rightLeg: [-0.55, -0.12],
+  leftLeg: [0.4, 0.12],
 };
+/** « And here it is »: chest out, one hand on the hip, the other one towards his sign. */
 const SO_PROUD: DrawnPose = {
-  ...PROUD,
-  leftArm: [0.25, 0.6],
-  turn: -0.15,
+  turn: -0.2,
   x: HOME_X,
   y: GROUND,
+  bend: -0.2,
+  head: [-0.35, 0.05, 0.08],
+  rightArm: [0.3, -0.8],
+  leftArm: [-0.25, 1.75],
+  rightLeg: [-0.05, -0.28],
+  leftLeg: [-0.05, 0.28],
 };
 /** Somebody shouts behind his monument. */
 const WHO: DrawnPose = {
   ...SO_PROUD,
-  turn: 0.35,
-  head: [-0.05, 0.75, 0.1],
+  turn: 0.45,
+  bend: 0,
+  head: [-0.05, 0.6, 0.12],
+  leftArm: [-0.2, 1.1],
 };
 const STARTLED: DrawnPose = {
-  turn: 0.5,
-  x: HOME_X - 1,
+  turn: 0.6,
+  x: HOME_X - 2,
   y: GROUND + 8,
-  bend: -0.2,
-  head: [-0.1, 0.5, 0],
+  bend: -0.25,
+  head: [-0.1, 0.6, 0],
   rightArm: [-0.5, -2],
   leftArm: [-0.5, 2],
   rightLeg: [-0.3, -0.6],
@@ -189,6 +205,9 @@ const TOGETHER_UP: DrawnPose = {
   leftArm: [-0.1, 2.75],
 };
 
+/** The golden million stays there until the sign takes its place. */
+const COUNTED = 2.82;
+
 const running: Keyframe[] = alternate([SPRINT, OTHER_FOOT], {
   from: FIRST_STRIDE,
   step: STRIDE,
@@ -197,7 +216,8 @@ const running: Keyframe[] = alternate([SPRINT, OTHER_FOOT], {
 
 const MONUMENT_X = 12.5;
 const MONUMENT_Z = -5;
-const BLOCK_FROM = 2.56;
+const BLOCK_FROM = 2.42;
+const SIGN_FROM = 2.66;
 const MONUMENT: PropTrack[] = [
   {
     model: OBSIDIAN,
@@ -207,20 +227,20 @@ const MONUMENT: PropTrack[] = [
         GROUND +
         26 * (1 - progress(seconds, BLOCK_FROM, BLOCK_FROM + 0.16, 'drop')),
       z: MONUMENT_Z,
-      size: sizeBetween(seconds, BLOCK_FROM - 0.1, GONE),
+      size: progress(seconds, BLOCK_FROM - 0.08, BLOCK_FROM + 0.06, 'snap'),
     }),
   },
   {
+    // It goes from his hands to the block
     model: SIGN,
     placeAt: (seconds) => {
-      const down = progress(seconds, 2.86, PLANTED, 'drop');
-      const across = progress(seconds, 2.68, PLANTED);
+      const down = progress(seconds, 2.82, PLANTED, 'drop');
       return {
-        x: mix(2, MONUMENT_X, across),
-        y: mix(20, GROUND + OBSIDIAN_SIZE, down),
+        x: mix(-1.5, MONUMENT_X, down),
+        y: mix(16.5, GROUND + OBSIDIAN_SIZE, down),
         z: MONUMENT_Z,
-        spin: 0.14 * (1 - down),
-        size: sizeBetween(seconds, 2.66, GONE),
+        spin: 0.12 * (1 - down),
+        size: progress(seconds, SIGN_FROM, SIGN_FROM + 0.14, 'snap'),
       };
     },
   },
@@ -231,7 +251,7 @@ const MONUMENT: PropTrack[] = [
  * the roof of the Nether. In the night of 13 to 14 November 2020, he puts up a monument at Z = 1 000 003, a block of
  * obsidian and a sign, « 1 Millions de Blocks », and calls everybody to the pilgrimage. LeChatonSousCoke and Dreidro
  * are already there. Cards c150, c175 and s4-monument-du-million; the monument and the pilgrims look as on
- * the pictures of that night. The counter, the step that is missing and the nap are ours.
+ * the pictures of that night. The counter, the step that is missing, the nap, and the pilgrims being there before the sign, are ours.
  */
 export const STORY: CharacterStory = {
   aura: BOTH_FLAMES,
@@ -247,51 +267,59 @@ export const STORY: CharacterStory = {
         const pose = { ...BRAKING, x: STOP_X + roadLeft(at) };
         return { at, pose, ease: 'linear' };
       }),
-      { at: 1.95, pose: PANTING },
-      { at: 2.04, pose: BREATHING_IN },
-      { at: 2.13, pose: PANTING },
-      { at: 2.22, pose: WHAT, ease: 'snap' },
-      { at: 2.3, pose: WHAT },
-      { at: 2.37, pose: READY },
-      { at: 2.45, pose: LEAP },
+      { at: 1.68, pose: PANTING },
+      { at: 1.77, pose: BREATHING_IN },
+      { at: 1.86, pose: PANTING },
+      { at: 1.95, pose: WHAT, ease: 'snap' },
+      { at: 2.04, pose: WHAT },
+      { at: 2.1, pose: READY },
+      { at: 2.17, pose: LEAP },
       { at: MILLION, pose: LANDED, ease: 'drop' },
-      { at: 2.62, pose: LANDED },
-      { at: 2.76, pose: RAISING },
-      { at: 2.86, pose: RAISING },
+      { at: 2.36, pose: YES, ease: 'snap' },
+      { at: 2.5, pose: { ...YES, y: GROUND } },
+      { at: 2.58, pose: LANDED },
+      { at: 2.72, pose: LIFTING_IT },
+      { at: 2.82, pose: LIFTING_IT },
       { at: PLANTED, pose: PLANTING, ease: 'drop' },
-      { at: 3.06, pose: PLANTING },
-      { at: 3.18, pose: SO_PROUD, ease: 'snap' },
-      { at: 3.4, pose: SO_PROUD },
-      { at: 3.47, pose: WHO },
-      { at: 3.54, pose: WHO },
-      { at: 3.66, pose: STARTLED },
-      { at: 3.78, pose: TOGETHER, ease: 'drop' },
+      { at: 3, pose: PLANTING },
+      { at: 3.14, pose: SO_PROUD, ease: 'snap' },
+      { at: 3.42, pose: SO_PROUD },
+      { at: 3.5, pose: WHO },
+      { at: 3.68, pose: WHO },
+      { at: 3.78, pose: STARTLED },
+      { at: 3.88, pose: TOGETHER, ease: 'drop' },
       ...alternate([TOGETHER_UP, TOGETHER], {
-        from: 3.9,
+        from: 4,
         step: 0.12,
-        count: 4,
+        count: 2,
       }),
       { at: SECONDS, pose: { turn: 0 } },
     ],
     props: [
-      ...road(GONE),
       ...map(),
-      ...counter(2.8),
-      ...pilgrims({ awake: PLANTED + 0.02, gone: GONE }),
-      ...MONUMENT,
+      ...counter(COUNTED),
+      ...asOnePiece(
+        [
+          ...road(),
+          ...pilgrims({ thud: PLANTED + 0.02, up: PLANTED + 0.38 }),
+          ...snores(STOPPED, PLANTED),
+          ...MONUMENT,
+        ],
+        GONE,
+      ),
     ],
     bursts: [
       {
         at: 0.12,
-        until: 0.75,
+        until: 0.66,
         kind: EARTH_SPRAY,
         count: 14,
         from: [-4, GROUND + 1, 4],
         width: 6,
       },
       {
-        at: 0.8,
-        until: 1.3,
+        at: 0.7,
+        until: 1.22,
         kind: NETHER_SPRAY,
         count: 12,
         from: [-4, GROUND + 1, 4],
@@ -307,23 +335,15 @@ export const STORY: CharacterStory = {
       },
       {
         at: STOPPED,
-        until: 2.2,
+        until: 1.95,
         kind: 'sweat',
         count: 7,
         from: [-12, 27, 6],
         width: 7,
       },
-      {
-        at: STOPPED - 0.1,
-        until: 2.4,
-        kind: SNORE,
-        count: 5,
-        from: [32, 23, 4],
-        width: 14,
-      },
-      { at: MILLION, kind: 'gold', count: 18, from: [6, 38, -7], width: 40 },
+      { at: MILLION, kind: 'gold', count: 18, from: [6, 38, -13], width: 40 },
       { at: PLANTED, kind: 'dust', count: 14, from: [12.5, 14, 3], width: 14 },
-      { at: 3.78, kind: 'confetti', count: 22, from: [10, 30, -6], width: 44 },
+      { at: 3.88, kind: 'confetti', count: 22, from: [10, 30, -6], width: 44 },
     ],
     shocks: [PLANTED],
   },

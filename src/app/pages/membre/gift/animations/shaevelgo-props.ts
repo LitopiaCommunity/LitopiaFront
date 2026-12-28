@@ -220,30 +220,24 @@ export const SIGN: PropModel = [
   ...moved(written('Blocks', PIXEL), [0, BOARD.foot + 2, 1.2]),
 ];
 
-// --- Particles
+// --- « Z z »: those who wait for him sleep
 
-/** Those who wait for him sleep. */
-export const SNORE: ParticleKind = {
-  shapes: [
-    [
-      '........',
-      '.444444.',
-      '.33334..',
-      '...44...',
-      '..44....',
-      '.444444.',
-      '.333333.',
-      '........',
-    ],
-  ],
-  colors: [0xffffff, 0x9fd4ff],
-  size: [6, 8],
-  life: [0.45, 0.65],
-  speed: [12, 17],
-  spread: 0.35,
-  gravity: -3,
-  wander: 2,
-};
+export const SNORE: PropModel = (
+  [
+    [0, 5.2, 6],
+    [1.7, 3.9, 2.4],
+    [0, 2.6, 2.4],
+    [-1.7, 1.3, 2.4],
+    [0, 0, 6],
+  ] as const
+).map(([x, y, width]): PropBox => ({
+  at: [x, y, 0],
+  size: [width, 1.4, 1],
+  colors: [0xffffff],
+  isLit: true,
+}));
+
+// --- Particles
 
 function pebbles(...colors: number[]): ParticleKind {
   return {
