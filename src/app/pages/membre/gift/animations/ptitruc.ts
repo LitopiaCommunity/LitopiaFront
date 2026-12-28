@@ -3,7 +3,11 @@ import {
   poseAt,
   progress,
 } from '../../../../characters/animation/keyframes';
-import { type DrawnPose, mix } from '../../../../characters/animation/pose';
+import {
+  type DrawnPose,
+  mix,
+  type Pose,
+} from '../../../../characters/animation/pose';
 import type { PropModel } from '../../../../characters/animation/prop-model';
 import type { StoryTiming } from '../../../../characters/animation/story-clock';
 import type {
@@ -48,10 +52,10 @@ const TRAIL_SEEN = LOOKED + 0.22;
 /** Two steps on tiptoe, then he compares the trail with the map, then one more. */
 const STRIDE = 0.46;
 const PUZZLED = TRAIL_SEEN + 2 * STRIDE;
-/** He taps his chin, searches the map from side to side, goes back to the footprint, then to the map again. */
+/** He taps his chin, searches the map from bottom to top, goes back to the footprint, then to the map again. */
 const THINKING = PUZZLED + 0.24;
-const CHECKED = THINKING + 0.84;
-const COMPARED = CHECKED + 1.14;
+const CHECKED = THINKING + 1.28;
+const COMPARED = CHECKED + 1.22;
 const FROZEN = COMPARED + 1.5 * STRIDE;
 /** The last footprints go to the visitor, and so do his eyes. */
 const SUSPECTED = FROZEN + 0.5;
@@ -59,7 +63,9 @@ const FACE_TO_FACE = SUSPECTED + 0.16;
 const NOSE_LANDED = FACE_TO_FACE + 0.09;
 const CLOSER = NOSE_LANDED + 1.05;
 const BLINKED = CLOSER + 0.24;
-const FOUND = BLINKED + 0.2;
+/** He gathers himself, then leaps. */
+const GATHERED = BLINKED + 0.16;
+const FOUND = GATHERED + 0.12;
 const TOUCHED_DOWN = FOUND + 0.13;
 const EXULTED = TOUCHED_DOWN + 0.17;
 const ARMED = EXULTED + 0.32;
@@ -100,18 +106,27 @@ const SNEAKING: DrawnPose = {
   leftArm: [0.95, 0.35],
   head: [0.05, 0, 0],
 };
+/** A pose that says where his head is. */
+type Posture = DrawnPose & Pick<Pose, 'head'>;
+
 /** His hand on his chin, his eyes on the map: whose base is it? */
-const COMPARING: DrawnPose = {
+const COMPARING: Posture = {
   bend: 0.12,
   rightArm: [-0.75, -0.1],
   leftArm: [-1.8, -0.7],
-  head: [-0.1, 0.5, 0.2],
+  head: [-0.08, 0.2, 0.2],
 };
-/** The other end of the island: nobody there either. */
-const SEARCHING: DrawnPose = {
+/** The other end of the island, right at the bottom: he leans towards it. */
+const SEARCHING_LOW: DrawnPose = {
   ...COMPARING,
-  bend: 0.2,
-  head: [0.04, 0.78, 0.04],
+  bend: 0.34,
+  head: [0.16, 0.8, 0],
+};
+/** Then right at the top: nobody there either. */
+const SEARCHING_HIGH: DrawnPose = {
+  ...COMPARING,
+  bend: 0,
+  head: [-0.34, 0.5, -0.06],
 };
 /** The footprint, one more time: his hand stays on his chin. */
 const CHECKING: DrawnPose = {
@@ -121,7 +136,7 @@ const CHECKING: DrawnPose = {
   head: [0.35, 0.05, 0.05],
 };
 /** That does not help: his head falls on the other side. */
-const AT_A_LOSS: DrawnPose = {
+const AT_A_LOSS: Posture = {
   ...COMPARING,
   bend: 0.14,
   head: [-0.05, 0.45, -0.26],
@@ -145,11 +160,6 @@ const EUREKA: DrawnPose = {
   rightLeg: [0, -0.3],
   leftLeg: [0, 0.3],
   head: [-0.3, 0, 0],
-};
-/** His knees give way: before he leaps, and when he lands. */
-const KNEES: DrawnPose = {
-  rightLeg: [-0.55, -0.3],
-  leftLeg: [-0.55, 0.3],
 };
 const DRAWN_BACK: DrawnPose = {
   x: ASIDE - 2,
@@ -212,6 +222,22 @@ const STEP = 4;
 const LEG = 12;
 const OPEN = Math.asin(STEP / 2 / LEG);
 
+/** His knees give way, before he leaps and when he lands: he sits back, and his feet stay where they are. */
+const KNEES = 0.55;
+
+function onBentKnees(pose: DrawnPose, bend: number): DrawnPose {
+  const { rightLeg = [0, 0], leftLeg = [0, 0], z = 0, size = 1 } = pose;
+  const [forward, sideways] = rightLeg;
+  const back = LEG * Math.cos(sideways) * (Math.sin(KNEES) + Math.sin(forward));
+  return {
+    ...pose,
+    bend,
+    z: z - size * back,
+    rightLeg: [-KNEES, sideways],
+    leftLeg: [-KNEES, leftLeg[1]],
+  };
+}
+
 /** On his way along the trail, in steps: a whole number has both feet on the ground, a half has one in the air. */
 function onTrail(steps: number, pose: DrawnPose = SNEAKING): DrawnPose {
   const part = steps % 1;
@@ -242,14 +268,20 @@ function tiptoe(from: number, rank: number): Keyframe[] {
   ];
 }
 
-/** Two small taps of his fingers on his chin, while he looks. */
-function chinTaps(from: number, pose: DrawnPose): Keyframe[] {
-  return [0.06, 0.12, 0.18, 0.24].map((after, rank) => ({
-    at: from + after,
-    pose: onTrail(2, {
-      ...pose,
-      leftArm: [rank % 2 === 0 ? -1.62 : -1.8, -0.7],
-    }),
+/** How long he taps his chin. */
+const TAPPING = 0.32;
+
+/** Twice, with his fingers, while he looks: his head nods along, for his hand alone is hardly seen on a phone. */
+function chinTaps(from: number, pose: Posture): Keyframe[] {
+  const [down, left, tilt] = pose.head;
+  const away: DrawnPose = {
+    ...pose,
+    leftArm: [-1.45, -0.7],
+    head: [down + 0.1, left, tilt],
+  };
+  return [away, pose, away, pose].map((one, rank) => ({
+    at: from + ((rank + 1) * TAPPING) / 4,
+    pose: onTrail(2, one),
   }));
 }
 
@@ -274,14 +306,16 @@ const FRAMES: readonly Keyframe[] = [
   ...tiptoe(TRAIL_SEEN + STRIDE, 1),
   { at: THINKING, pose: onTrail(2, COMPARING) },
   ...chinTaps(THINKING, COMPARING),
-  { at: THINKING + 0.42, pose: onTrail(2, SEARCHING) },
-  { at: THINKING + 0.66, pose: onTrail(2, { ...SEARCHING, bend: 0.25 }) },
+  { at: THINKING + 0.52, pose: onTrail(2, SEARCHING_LOW) },
+  { at: THINKING + 0.7, pose: onTrail(2, { ...SEARCHING_LOW, bend: 0.4 }) },
+  { at: THINKING + 0.92, pose: onTrail(2, SEARCHING_HIGH) },
+  { at: THINKING + 1.1, pose: onTrail(2, { ...SEARCHING_HIGH, bend: -0.06 }) },
   { at: CHECKED, pose: onTrail(2, CHECKING) },
   { at: CHECKED + 0.26, pose: onTrail(2, { ...CHECKING, bend: 0.33 }) },
   { at: CHECKED + 0.46, pose: onTrail(2, AT_A_LOSS) },
   ...chinTaps(CHECKED + 0.46, AT_A_LOSS),
   {
-    at: CHECKED + 0.94,
+    at: CHECKED + 1.02,
     pose: onTrail(2, { ...AT_A_LOSS, bend: 0.2, head: [0.02, 0.4, -0.34] }),
   },
   { at: COMPARED, pose: onTrail(2) },
@@ -312,10 +346,10 @@ const FRAMES: readonly Keyframe[] = [
   },
   { at: CLOSER, pose: { ...NOSE_TO_NOSE, bend: 0.4 } },
   { at: BLINKED, pose: { ...NOSE_TO_NOSE, bend: 0.38 } },
-  { at: BLINKED + 0.08, pose: { ...NOSE_TO_NOSE, ...KNEES, bend: 0.5 } },
+  { at: GATHERED, pose: onBentKnees(NOSE_TO_NOSE, 0.62) },
   { at: FOUND, pose: { ...EUREKA, y: 7 }, ease: 'snap' },
   { at: TOUCHED_DOWN, pose: EUREKA, ease: 'drop' },
-  { at: TOUCHED_DOWN + 0.06, pose: { ...EUREKA, ...KNEES, bend: 0.05 } },
+  { at: TOUCHED_DOWN + 0.06, pose: onBentKnees(EUREKA, 0.25) },
   { at: EXULTED, pose: EUREKA },
   { at: EXULTED + 0.2, pose: DRAWN_BACK },
   { at: ARMED, pose: { ...DRAWN_BACK, bend: -0.45, y: 1 } },

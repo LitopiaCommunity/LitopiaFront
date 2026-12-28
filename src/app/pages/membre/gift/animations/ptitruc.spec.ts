@@ -1,7 +1,8 @@
-import { Euler, Vector3 } from 'three';
+import { CanvasTexture, Euler, Vector3 } from 'three';
 import { poseAt } from '../../../../characters/animation/keyframes';
 import type { LimbAngles } from '../../../../characters/animation/pose';
 import { StoryClock } from '../../../../characters/animation/story-clock';
+import { CharacterBody } from '../../../../characters/stage/body/character-body';
 import { itHoldsItsKeyPoses } from '../../../../../testing/story-rules';
 import { STORY } from './ptitruc';
 import {
@@ -43,9 +44,23 @@ describe('La carte de Ptitruc', () => {
       .map(({ placeAt }) => placeAt(clock.at(seconds).drawn))
       .filter((place) => place !== null && place.size !== 0);
 
+  const body = new CharacterBody(
+    new CanvasTexture(document.createElement('canvas')),
+    'classic',
+  );
+  /** The middle of his face and the hand on his chin, on the stage. */
+  function seenAt(seconds: number) {
+    body.take(poseOnScreen(seconds));
+    body.root.updateMatrixWorld(true);
+    return {
+      face: body.holders.head.localToWorld(new Vector3(0, -4, 4)),
+      hand: body.holders['left-hand'].localToWorld(new Vector3()),
+    };
+  }
+
   /** The sole of a foot, on the stage. */
   function footAt(seconds: number, side: 'right' | 'left'): Vector3 {
-    const { rightLeg, leftLeg, turn, x, y, z } = poseOnScreen(seconds);
+    const { rightLeg, leftLeg, turn, x, y, z, size } = poseOnScreen(seconds);
     const reach = ([forward, sideways]: LimbAngles) =>
       Math.cos(forward) * Math.cos(sideways);
     const [forward, sideways] = side === 'right' ? rightLeg : leftLeg;
@@ -58,6 +73,7 @@ describe('La carte de Ptitruc', () => {
           0,
         ),
       )
+      .multiplyScalar(size)
       .applyEuler(new Euler(0, turn, 0))
       .add(new Vector3(x, y, z));
   }
@@ -79,23 +95,66 @@ describe('La carte de Ptitruc', () => {
     // Two steps, without a noise
     expect(onScreen('tiptoes') / 2).toBeGreaterThan(0.4);
     expect(onScreen('looks-around')).toBeGreaterThan(0.9);
-    expect(onScreen('whose-is-it')).toBeGreaterThan(2);
+    expect(onScreen('whose-is-it')).toBeGreaterThan(2.5);
     expect(onScreen('examines-you')).toBeGreaterThan(1.2);
   });
 
-  it('ne reste jamais planté pendant qu’il réfléchit', () => {
-    const numbers = imagesOf('whose-is-it').map((seconds) => {
-      const { leftArm, head, bend } = poseOnScreen(seconds);
-      return [...leftArm, ...head, bend];
-    });
-    let still = 0;
-    numbers.slice(1).forEach((pose, rank) => {
-      const moves = pose.some(
-        (value, part) => Math.abs(value - numbers[rank][part]) > 0.001,
+  it('ne reste jamais planté pendant qu’il réfléchit : cela se voit', () => {
+    const window = Math.round(0.4 / IMAGE);
+    const places = imagesOf('whose-is-it').map(seenAt);
+    const moves = places
+      .slice(1)
+      .map(({ face, hand }, rank) =>
+        Math.max(
+          face.distanceTo(places[rank].face),
+          hand.distanceTo(places[rank].hand),
+        ),
       );
-      still = moves ? 0 : still + 1;
-      expect(still * IMAGE).toBeLessThan(0.1);
-    });
+    for (let from = 0; from + window <= moves.length; from++) {
+      const travelled = moves
+        .slice(from, from + window)
+        .reduce((sum, one) => sum + one, 0);
+      expect(travelled).toBeGreaterThan(0.5);
+    }
+  });
+
+  it('cherche en bas de la carte, puis en haut', () => {
+    const heights = imagesOf('whose-is-it').map(
+      (seconds) => seenAt(seconds).face.y,
+    );
+    const highest = heights.indexOf(Math.max(...heights));
+    const before = heights.slice(Math.round(0.6 / IMAGE), highest);
+    expect(heights[highest] - Math.min(...before)).toBeGreaterThan(3);
+  });
+
+  it('se ramasse sur place avant de sauter, et encaisse en retombant', () => {
+    const { start, holdsFrom } = beatOf('eureka');
+    const images = imagesOf('eureka').filter((seconds) => seconds < holdsFrom);
+    const isUp = (seconds: number) => poseOnScreen(seconds).y > 0;
+    const takeOff = images.find(isUp)!;
+    const landing = images.find((one) => one > takeOff && !isUp(one))!;
+    expect(takeOff - start).toBeGreaterThan(0.14);
+
+    const heightAt = (seconds: number) => seenAt(seconds).face.y;
+    const crouched = Math.min(
+      ...images.filter((one) => one < takeOff).map(heightAt),
+    );
+    expect(heightAt(start) - crouched).toBeGreaterThan(3);
+    const absorbed = Math.min(
+      ...images.filter((one) => one >= landing).map(heightAt),
+    );
+    expect(heightAt(holdsFrom) - absorbed).toBeGreaterThan(2);
+
+    for (const [from, to] of [
+      [start, takeOff - IMAGE],
+      [landing, holdsFrom],
+    ]) {
+      for (const seconds of images.filter((one) => one >= from && one < to)) {
+        expect(
+          footAt(seconds, 'right').distanceTo(footAt(from, 'right')),
+        ).toBeLessThan(0.3);
+      }
+    }
   });
 
   it('va vite quand il agit : il fait volte-face, et plante le drapeau', () => {
