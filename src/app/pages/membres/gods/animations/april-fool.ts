@@ -37,6 +37,14 @@ const HANDS_OVER: DrawnPose = {
   leftArm: [-0.1, 0.05],
   head: [0.2, -0.75, 0],
 };
+/** No, not yet: he takes them back against him. */
+const KEEPS_THEM: DrawnPose = {
+  bend: 0.22,
+  lean: 0.05,
+  rightArm: [-0.3, -0.75],
+  leftArm: [-0.2, 0.05],
+  head: [0.45, -0.5, 0.16],
+};
 const EMPTY_HANDED: DrawnPose = {
   ...SAD,
   bend: 0.24,
@@ -51,7 +59,9 @@ const BACK = 2 * Math.PI - 0.1;
 
 const WAVE_START = 0.4;
 const HALF_WAVE = 0.22;
-const HANDED_OVER = 1.75;
+const OFFERED = 1.66;
+const KEPT = OFFERED + 0.3;
+const HANDED_OVER = KEPT + 0.34;
 const LANDED = HANDED_OVER + 0.27;
 const LOOKED = LANDED + 0.28;
 const WALK_START = LOOKED + 0.56;
@@ -66,8 +76,11 @@ const FAR = 0.86;
 const STOPPED = WALK_START + STEPS * STEP;
 
 const SLUMPED = STOPPED + 0.18;
-const PEEKED = SLUMPED + 0.17;
-const HIDDEN = PEEKED + 0.15;
+const BREATHED_IN = SLUMPED + 0.36;
+const SIGHED = BREATHED_IN + 0.24;
+const PEEKED = SIGHED + 0.17;
+const LOOKED_CLOSER = PEEKED + 0.16;
+const HIDDEN = LOOKED_CLOSER + 0.15;
 const GIGGLE = 0.09;
 const GIGGLES = 6;
 const SILENT = HIDDEN + (GIGGLES + 1) * GIGGLE;
@@ -84,13 +97,17 @@ const TIMING: StoryTiming = {
   beats: [
     { name: 'the-keys', until: 0.2, hold: 0.3 },
     { name: 'goodbye', until: WAVE_START + 4 * HALF_WAVE },
-    { name: 'hands-them-over', until: HANDED_OVER, hold: 0.4 },
+    { name: 'offers-them', until: OFFERED, hold: 0.15 },
+    { name: 'keeps-them', until: KEPT, hold: 0.35 },
+    { name: 'hands-them-over', until: HANDED_OVER, hold: 0.25 },
     { name: 'lets-go', until: LANDED },
     { name: 'empty-handed', until: LOOKED, hold: 0.3 },
     { name: 'turns-away', until: WALK_START },
     { name: 'walks-away', until: STOPPED },
-    { name: 'stops', until: SLUMPED, hold: 0.4 },
-    { name: 'peeks', until: PEEKED, hold: 0.4 },
+    { name: 'stops', until: SLUMPED, hold: 0.3 },
+    { name: 'sighs', until: SIGHED, hold: 0.3 },
+    { name: 'peeks', until: PEEKED, hold: 0.35 },
+    { name: 'looks-closer', until: LOOKED_CLOSER, hold: 0.35 },
     { name: 'hides', until: HIDDEN },
     { name: 'giggles', until: SILENT, hold: 0.32 },
     { name: 'winds-up', until: GATHERED, hold: 0.1 },
@@ -159,6 +176,15 @@ const ARRIVED: DrawnPose = {
   leftArm: [0, 0.05],
 };
 const SLUMP: DrawnPose = { ...ARRIVED, head: [0.62, 0, 0.1], bend: 0.3 };
+/** His shoulders go up, then all of him comes down. */
+const BREATHING_IN: DrawnPose = {
+  ...ARRIVED,
+  head: [0.05, 0, -0.05],
+  bend: -0.04,
+  rightArm: [-0.1, -0.22],
+  leftArm: [-0.1, 0.22],
+};
+const SIGHING: DrawnPose = { ...SLUMP, head: [0.7, 0, 0.14], bend: 0.36 };
 /** Over his shoulder, towards those who are sad: are they still there? */
 const PEEK: DrawnPose = {
   ...ARRIVED,
@@ -167,6 +193,14 @@ const PEEK: DrawnPose = {
   bend: 0.05,
   leftLeg: [-0.2, 0],
   rightLeg: [0.15, 0],
+};
+/** His head on the other side: do they believe it? */
+const PEEK_CLOSER: DrawnPose = {
+  ...PEEK,
+  turn: 4.4,
+  head: [0.08, 1.1, 0.24],
+  bend: 0.16,
+  lean: 0.08,
 };
 const INNOCENT: DrawnPose = {
   ...ARRIVED,
@@ -252,6 +286,8 @@ export const APRIL_FOOL: CharacterAnimation = {
       step: HALF_WAVE,
       count: 5,
     }),
+    { at: OFFERED, pose: HANDS_OVER },
+    { at: KEPT, pose: KEEPS_THEM },
     { at: HANDED_OVER, pose: HANDS_OVER },
     // Without their weight, his arm goes up
     {
@@ -264,7 +300,10 @@ export const APRIL_FOOL: CharacterAnimation = {
     ...Array.from({ length: STEPS }, footDown),
     { at: STOPPED, pose: ARRIVED, ease: 'linear' },
     { at: SLUMPED, pose: SLUMP },
+    { at: BREATHED_IN, pose: BREATHING_IN },
+    { at: SIGHED, pose: SIGHING },
     { at: PEEKED, pose: PEEK, ease: 'snap' },
+    { at: LOOKED_CLOSER, pose: PEEK_CLOSER },
     { at: HIDDEN, pose: INNOCENT, ease: 'snap' },
     ...alternate([SNORT, SMOTHERED], {
       from: HIDDEN + GIGGLE,

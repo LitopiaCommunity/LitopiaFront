@@ -11,10 +11,13 @@ const IMAGE = 1 / 60;
 describe('Le faux départ de mumix', () => {
   itHoldsItsKeyPoses(STORY, [
     'the-keys',
+    'keeps-them',
     'hands-them-over',
     'empty-handed',
     'stops',
+    'sighs',
     'peeks',
+    'looks-closer',
     'giggles',
     'april-fool',
     'got-you',
@@ -43,6 +46,12 @@ describe('Le faux départ de mumix', () => {
     expect(poseOnScreen(end).x).toBeGreaterThan(9);
   });
 
+  it('hésite avant de rendre les clés', () => {
+    const armAt = (name: string) => poseOnScreen(beatOf(name).end).rightArm[1];
+    expect(armAt('keeps-them') - armAt('offers-them')).toBeGreaterThan(0.6);
+    expect(armAt('hands-them-over')).toBeCloseTo(armAt('offers-them'), 1);
+  });
+
   it('lâche les clés là où sa main les tenait', () => {
     const [, left] = props!;
     const { until } = beatOf('hands-them-over');
@@ -65,13 +74,14 @@ describe('Le faux départ de mumix', () => {
   });
 
   it('ne montre son visage qu’un instant avant la surprise', () => {
-    const { start, end } = beatOf('peeks');
-    expect(end - start).toBeLessThan(0.7);
+    const { start } = beatOf('peeks');
+    const { end } = beatOf('looks-closer');
+    expect(end - start).toBeLessThan(1.2);
     const facing = (at: number) => {
       const { turn, head } = poseOnScreen(at);
       return Math.cos(turn + head[1]);
     };
-    expect(facing(beatOf('stops').end)).toBeLessThan(-0.9);
+    expect(facing(beatOf('sighs').end)).toBeLessThan(-0.9);
     expect(facing(end - IMAGE)).toBeGreaterThan(0.5);
     expect(facing(beatOf('giggles').end - IMAGE)).toBeLessThan(-0.9);
   });
