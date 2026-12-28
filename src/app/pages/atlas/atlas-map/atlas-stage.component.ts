@@ -17,7 +17,6 @@ import {
   BluemapCamera,
   BluemapErrorEvent,
   BluemapMapComponent,
-  BluemapRendering,
 } from '@litopiacommunity/bluemap-angular';
 import type { ColorValue } from '@litopiacommunity/bluemap-core';
 import {
@@ -30,7 +29,10 @@ import {
   flightOver,
   toEngineCamera,
 } from '../../../map/engine/camera-path';
+import { FrameRateComponent } from '../../../map/engine/frame-rate/frame-rate.component';
 import { listenToKeys } from '../../../map/engine/map-keys';
+import { stageQuality } from '../../../map/engine/stage-quality';
+import { MapSettings } from '../../../map/map-settings';
 import { Motion } from '../../../motion/motion.service';
 import { injectIsPageVisible } from '../../../utils/page-visible';
 import { MAJOR, TOWN } from '../atlas-places';
@@ -69,14 +71,8 @@ export interface AtlasView {
  * In blocks. From afar, the map only has its relief; a larger one would weigh 20 MB more. The details of a
  * place would go on as far as the computer can draw them, for tens of megabytes: they stop here.
  */
-const RELIEF = 1_000;
-const DETAILS: BluemapRendering = { maxHiresViewDistance: 128 };
-/** What a Galaxy S9+ can draw and keep, measured in LitopiaElytra. */
-const PHONE_LIMITS: BluemapRendering = {
-  maxHiresViewDistance: 96,
-  hiresTriangleLimit: 1.8e6,
-  hiresHeldTriangles: 3e6,
-};
+const COMPUTER_VIEW = { relief: 1_000, details: 128, pixelRatio: 1.5 };
+const PHONE_VIEW = { relief: 1_000, details: 96, pixelRatio: 1 };
 
 /** In milliseconds: a map that receives nothing for this long is out of order. */
 const PATIENCE = 15_000;
@@ -123,7 +119,7 @@ const FAR_LIGHT = 0.4;
  */
 @Component({
   selector: 'app-atlas-stage',
-  imports: [BluemapMapComponent],
+  imports: [BluemapMapComponent, FrameRateComponent],
   templateUrl: './atlas-stage.component.html',
   styleUrl: './atlas-stage.component.scss',
   // The pins are made by the engine, out of the reach of scoped styles
@@ -169,9 +165,14 @@ export class AtlasStageComponent {
     inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly map = viewChild.required(BluemapMapComponent);
 
-  protected readonly isPhone = window.matchMedia('(pointer: coarse)').matches;
-  protected readonly rendering = this.isPhone ? PHONE_LIMITS : DETAILS;
-  protected readonly relief = RELIEF;
+  protected readonly settings = inject(MapSettings);
+  protected readonly quality = computed(() =>
+    stageQuality(
+      this.settings.isPhone ? PHONE_VIEW : COMPUTER_VIEW,
+      this.settings.quality(),
+      this.settings.isPhone,
+    ),
+  );
   protected readonly labelInterval = 200;
   protected readonly farthest = 8_000;
   /** It never goes back to undefined: the engine would start again. */

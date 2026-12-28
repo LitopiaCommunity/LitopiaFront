@@ -11,6 +11,7 @@ import {
 import { Motion } from '../../motion/motion.service';
 import { MapCatalogue } from '../map-catalogue';
 import { MapEngine } from '../map-engine';
+import { MapSettings } from '../map-settings';
 import { VisitorGesture } from '../visitor-gesture';
 import { PlaceMapComponent, PlaceMapStart } from './place-map.component';
 
@@ -87,7 +88,10 @@ describe('PlaceMapComponent', () => {
     );
   });
 
-  afterEach(() => vi.restoreAllMocks());
+  afterEach(() => {
+    vi.restoreAllMocks();
+    localStorage.clear();
+  });
 
   /** Puts the maps at this height in the window. */
   function scrollTo(top: number) {
@@ -250,6 +254,26 @@ describe('PlaceMapComponent', () => {
     expect(map().textContent).toContain('La carte 3D ne répond pas');
     expect(labels()).toEqual(['Voir en 3D']);
     expect(embed.isDestroyed).toBe(true);
+  });
+
+  it('suit les paramètres graphiques choisis dans l’Atlas, même ouverte', async () => {
+    const settings = TestBed.inject(MapSettings);
+    settings.chooseProfile('light');
+    await render();
+    const embed = await open();
+    const { details, relief } = settings.quality()!;
+    expect(embed.options).toMatchObject({
+      hiresViewDistance: details,
+      lowresViewDistance: relief,
+    });
+
+    settings.showFrameRate(true);
+    fixture.detectChanges();
+    expect(map().querySelector('app-frame-rate')).not.toBeNull();
+    settings.reset();
+    fixture.detectChanges();
+    expect(map().querySelector('app-frame-rate')).toBeNull();
+    expect(fake.embeds).toHaveLength(1);
   });
 
   it('met hors d’atteinte ce que la 3D recouvre', async () => {

@@ -40,7 +40,8 @@ export class FakeMapEmbed {
   private camera: BluemapCamera;
   private readonly listeners = new Map<string, Set<Listener>>();
 
-  constructor({ mapId, camera, interactive }: MapEmbedOptions) {
+  constructor(readonly options: MapEmbedOptions) {
+    const { mapId, camera, interactive } = options;
     this.mapId = mapId;
     this.camera = camera;
     this.isInteractive = !!interactive;
