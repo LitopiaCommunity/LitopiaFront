@@ -40,6 +40,7 @@ import { MapSettings } from '../../../map/map-settings';
 import { Motion } from '../../../motion/motion.service';
 import { injectIsPageVisible } from '../../../utils/page-visible';
 import { MAJOR, TOWN } from '../atlas-places';
+import { SLOT_COLORS, knownType } from '../place-icon/place-icons';
 import { moveMapFromPins } from './drags-on-pins';
 import { roomFor, widthInDots } from './labels';
 import {
@@ -51,7 +52,9 @@ import {
   routeMarkers,
   routeOfMarker,
 } from './markers';
-import { HiddenRoom, inFreeRoom, MapRoom } from './overview';
+import { HiddenRoom, inFreeRoom, MapRoom, poseAround } from './overview';
+import { PinGroupCardComponent } from './pin-group-card/pin-group-card.component';
+import { CardSpot, cardSpot, groupPins } from './pin-groups';
 import {
   playerMarker,
   playerMarkerId,
@@ -101,6 +104,15 @@ const NEAR = 700;
 const INSIDE = 25;
 /** In pixels, as in the styles: the icon of a town, of another place, and of one that has no room. */
 const PIN = { major: 60, sharpMajor: 50, side: 40, dot: 20, foot: 6 };
+/** The same for the number of a group, from this many places on. */
+const GROUP_SIDES = [
+  { from: 100, side: 66 },
+  { from: 0, side: 48 },
+];
+/** In pixels: the buttons at the top of the map. The card of a group stays under them. */
+const BUTTONS = 60;
+/** The zoom on a group is only offered when it brings the camera this much closer. */
+const CLOSER = 0.85;
 /** Above the feet of a player: his face in its frame, then with his name and the foot. */
 const PLAYER = { face: 40, height: 78 };
 /** As in the styles: a line in dots of the letters, then in pixels the plate around them and its room below. */
@@ -113,6 +125,14 @@ const IMPORTANCE_OF_ROUTE = 10;
 
 /** In milliseconds, between two positions of the players. */
 const STEP_OF_PLAYERS = 1_000;
+/** The group whose card is open. */
+interface OpenGroup {
+  pins: readonly PlacePin[];
+  spot: CardSpot;
+  /** Where the zoom leads. Null: it would not show more. */
+  camera: BluemapCamera | null;
+}
+
 /** How bright the void is, next to the sky: the void of the maps is black. */
 const FAR_LIGHT = 0.4;
 
@@ -122,7 +142,7 @@ const FAR_LIGHT = 0.4;
  */
 @Component({
   selector: 'app-atlas-stage',
-  imports: [BluemapMapComponent, FrameRateComponent],
+  imports: [BluemapMapComponent, FrameRateComponent, PinGroupCardComponent],
   templateUrl: './atlas-stage.component.html',
   styleUrl: './atlas-stage.component.scss',
   // The pins are made by the engine, out of the reach of scoped styles
@@ -259,6 +279,12 @@ export class AtlasStageComponent {
         ]),
       ]),
   );
+  private readonly typesOfPlaces = computed(
+    () =>
+      new Map(
+        this.pins().map(({ place }) => [place.id, knownType(place.type)]),
+      ),
+  );
   /** The marker that the visitor has chosen. */
   private readonly chosen = computed(() => {
     const route = this.chosenRoute();
@@ -269,6 +295,17 @@ export class AtlasStageComponent {
   private readonly hasWaited = linkedSignal({
     source: () => this.opening().mapId,
     computation: () => false,
+  });
+
+  /** The ids of the places under each number, by the one that carries it. */
+  private groups: ReadonlyMap<string, readonly string[]> = new Map();
+  protected readonly openGroup = signal<OpenGroup | null>(null);
+  protected readonly placesOfGroup = computed(
+    () => this.openGroup()?.pins.map(({ place }) => place) ?? [],
+  );
+  protected readonly townOfGroup = computed(() => {
+    const head = this.openGroup()?.pins[0];
+    return head && head.importance >= MAJOR ? head.place.name : null;
   });
 
   /** The last wish that was granted: a player who moves is not a new one. */
@@ -355,6 +392,13 @@ export class AtlasStageComponent {
       }
     });
     effect(() => {
+      // Its number has gone, or is elsewhere
+      this.view();
+      this.pins();
+      this.hidden();
+      untracked(() => this.openGroup.set(null));
+    });
+    effect(() => {
       // The engine has just put other pins
       this.map().markerTree();
       this.chosen();
@@ -370,6 +414,7 @@ export class AtlasStageComponent {
 
   protected takeCamera() {
     this.isCameraTaken = true;
+    this.openGroup.set(null);
     this.stopFollowing();
   }
 
@@ -424,12 +469,72 @@ export class AtlasStageComponent {
       this.flyToPlayer(player);
     } else if (route) {
       this.routeChosen.emit(route);
+    } else if (this.groups.has(markerId)) {
+      this.showGroup(markerId);
     } else {
       this.placeChosen.emit(markerId);
     }
   }
 
+  protected zoomOnGroup() {
+    const camera = this.openGroup()?.camera;
+    this.closeGroup();
+    if (camera) {
+      void this.fly(camera);
+    }
+  }
+
+  protected closeGroup() {
+    this.openGroup.set(null);
+    // Its card had it: the arrows move the map again
+    this.element.focus({ preventScroll: true });
+  }
+
+  private showGroup(head: string) {
+    const live = this.map().getLiveCamera();
+    const number = this.element.querySelector(
+      `[data-marker="${CSS.escape(head)}"]`,
+    );
+    const byId = new Map(this.pins().map((pin) => [pin.place.id, pin]));
+    const pins = this.groups.get(head)?.flatMap((id) => byId.get(id) ?? []);
+    if (!live || !number || !pins) {
+      return;
+    }
+    const map = this.element.getBoundingClientRect();
+    const { left, right, top, bottom } = number.getBoundingClientRect();
+    const hidden = this.hidden();
+    const spot = cardSpot(
+      {
+        left: left - map.left,
+        right: right - map.left,
+        top: top - map.top,
+        bottom: bottom - map.top,
+      },
+      {
+        left: hidden.left,
+        right: map.width - hidden.right,
+        top: BUTTONS,
+        bottom: map.height - hidden.bottom,
+      },
+      map.height,
+    );
+    const pose = poseAround(
+      pins.map(({ position }) => position),
+      live,
+      this.room(),
+    );
+    const isCloser = pose.distance < live.distance * CLOSER;
+    this.openGroup.set({
+      pins,
+      spot,
+      camera: isCloser ? toEngineCamera(pose) : null,
+    });
+  }
+
   /**
+   * Where the places are too close to each other, the most important one carries their number, and the others
+   * wait under it. What the visitor has chosen keeps its own pin.
+   *
    * From afar, only what matters has a large pin. A pin or a name that would cover a more important one waits
    * for the camera to come closer. Everything is read, then written.
    */
@@ -453,12 +558,16 @@ export class AtlasStageComponent {
       const id = element.dataset['marker'] ?? '';
       const { left, top, width, height } = element.getBoundingClientRect();
       const isLarge = element.classList.contains('large');
+      // Behind the camera, the engine hides it: it is nowhere
+      const isThere = width > 0;
       const isWanted = id === chosen || id === pointed;
       const importance = importances.get(id) ?? 0;
       return {
         id,
         element,
         isWanted,
+        isThere,
+        ownImportance: importance,
         importance: isWanted ? CHOSEN : importance,
         side: isWanted || importance >= TOWN ? this.majorSide : PIN.side,
         x: left + width / 2,
@@ -480,10 +589,41 @@ export class AtlasStageComponent {
       };
     });
 
+    this.groups = isInside
+      ? new Map()
+      : groupPins(
+          markers
+            .filter(
+              ({ id, isThere }) =>
+                isThere && id !== chosen && !routeOfMarker(id),
+            )
+            .map(({ id, x, ground, ownImportance }) => ({
+              id,
+              x,
+              y: ground,
+              importance: ownImportance,
+            })),
+          this.groups,
+        );
+    const { groups } = this;
+    const gathered = new Set(
+      [...groups].flatMap(([head, ids]) =>
+        ids.filter((id) => id !== head && id !== pointed),
+      ),
+    );
+    const numbers = markers
+      .filter(({ id }) => groups.has(id))
+      .map(({ id, x, ground }) => {
+        const side = sideOfGroup(groups.get(id)!.length);
+        return { id, x, y: ground, width: side, height: side };
+      });
+
     const large = markers
       .filter(
         ({ id, importance, isWanted }) =>
           !routeOfMarker(id) &&
+          !groups.has(id) &&
+          !gathered.has(id) &&
           (importance >= MAJOR || isNear) &&
           (!isInside || isWanted),
       )
@@ -493,12 +633,17 @@ export class AtlasStageComponent {
         width: side,
         height: side,
       }));
-    const roomy = roomFor(large, players);
+    const roomy = roomFor(large, [...players, ...numbers]);
     const pins = large.filter(({ id }) => roomy.has(id));
 
     const { left, right, top } = this.element.getBoundingClientRect();
     const hidden = this.hidden();
     const names = markers
+      .filter(
+        ({ id, importance }) =>
+          // « Maison de Dreidro » is not the name of twenty places
+          !gathered.has(id) && (!groups.has(id) || importance >= MAJOR),
+      )
       .map(({ element, ground, side, ...name }) => {
         const lines = (element.textContent ?? '').split('\n');
         const height = lines.length * LABEL.line * this.dot + LABEL.ends;
@@ -508,7 +653,7 @@ export class AtlasStageComponent {
             ground -
             height / 2 -
             (name.id === chosen ? LABEL.chosenGap : LABEL.gap) -
-            (roomy.has(name.id) ? PIN.foot + side : PIN.dot / 2),
+            this.heightOf(name.id, side, roomy.has(name.id)),
           width: widthInDots(lines) * this.dot + LABEL.sides,
           height,
         };
@@ -520,7 +665,7 @@ export class AtlasStageComponent {
           x + width / 2 < right - hidden.right &&
           (!isInside || isWanted),
       );
-    const named = roomFor(names, [...pins, ...players]);
+    const named = roomFor(names, [...pins, ...numbers, ...players]);
 
     for (const { element, id, side } of markers) {
       const isLarge = roomy.has(id);
@@ -529,7 +674,43 @@ export class AtlasStageComponent {
       element.classList.toggle('named', named.has(id));
       element.classList.toggle('chosen', id === chosen);
       element.classList.toggle('pointed', id === pointed);
+      element.classList.toggle('gathered', gathered.has(id));
+      this.writeNumber(element, groups.get(id));
     }
+  }
+
+  /** In pixels, how far a pin goes above its place. */
+  private heightOf(id: string, side: number, isLarge: boolean): number {
+    const group = this.groups.get(id);
+    if (group) {
+      return sideOfGroup(group.length) / 2;
+    }
+    return isLarge ? PIN.foot + side : PIN.dot / 2;
+  }
+
+  private writeNumber(element: HTMLElement, ids?: readonly string[]) {
+    element.classList.toggle('group', !!ids);
+    if (!ids) {
+      element.removeAttribute('data-count');
+      return;
+    }
+    element.dataset['count'] = String(ids.length);
+    element.style.setProperty('--group', `${sideOfGroup(ids.length)}px`);
+    element.style.setProperty('--types', this.stripeOf(ids));
+  }
+
+  /** The colours of the types of these places, each as wide as they are many. */
+  private stripeOf(ids: readonly string[]): string {
+    const types = this.typesOfPlaces();
+    const colors = ids
+      .map((id) => SLOT_COLORS[types.get(id) ?? 'autre'])
+      .sort();
+    const stops = colors.flatMap((color, index) =>
+      color === colors[index + 1]
+        ? []
+        : `${color} 0 ${(((index + 1) / colors.length) * 100).toFixed(1)}%`,
+    );
+    return `linear-gradient(90deg, ${stops.join(', ')})`;
   }
 
   private show() {
@@ -686,4 +867,8 @@ function isFar(from: BluemapCamera, to: BluemapCamera): boolean {
   const start = eyeOfCamera(from);
   const end = eyeOfCamera(to);
   return Math.hypot(end.x - start.x, end.z - start.z) > FAR;
+}
+
+function sideOfGroup(count: number): number {
+  return GROUP_SIDES.find(({ from }) => count >= from)!.side;
 }

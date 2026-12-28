@@ -20,6 +20,17 @@ app-atlas-stage app-frame-rate {
   z-index: 1;
 }
 
+// The pins, whose ranks go far up, stay under the card
+app-atlas-stage bluemap-map {
+  isolation: isolate;
+}
+
+// Beside the number that it details
+app-atlas-stage app-pin-group-card {
+  position: absolute;
+  z-index: 2;
+}
+
 /// The plate of a name in the game, whose corners are cut in steps.
 @mixin plate {
   $plate: rgb(16 20 26 / 88%);
@@ -145,6 +156,63 @@ app-atlas-stage app-frame-rate {
   }
 }
 
+// The number of the places that are too close to each other, over the colours of their types
+.atlas-pin.group {
+  --size: var(--group);
+
+  > i {
+    box-sizing: border-box;
+    border: 2px solid #0a0e12;
+    background:
+      var(--types) 0 100% / 100% 6px no-repeat,
+      #2b343e;
+    box-shadow:
+      inset 2px 2px 0 rgb(255 255 255 / 28%),
+      inset -2px 0 0 rgb(0 0 0 / 35%);
+    animation: atlas-put-down 260ms var(--motion-settle);
+  }
+
+  &::after {
+    @include pixel.letters(24px, 24px);
+
+    content: attr(data-count);
+    position: absolute;
+    inset: 0 0 6px;
+    display: grid;
+    place-items: center;
+    // The last figure brings its own space
+    padding-left: 3px;
+    color: #fefefe;
+    text-shadow: 3px 3px 0 #0a0e12;
+    pointer-events: none;
+  }
+
+  &:hover,
+  &.pointed {
+    > i {
+      box-shadow:
+        0 0 0 2px #fefefe,
+        0 0 0 4px #1f1712;
+    }
+
+    > i,
+    &::after {
+      animation: atlas-hop 480ms steps(6) infinite;
+    }
+  }
+
+  // It would name them all after one
+  &:hover:not(.named, .pointed) > .atlas-name {
+    display: none;
+  }
+}
+
+// Under the number of its group. It keeps its place, that is measured.
+.atlas-pin.gathered {
+  visibility: hidden;
+  pointer-events: none;
+}
+
 @keyframes atlas-put-down {
   from {
     transform: translateY(-14px) scale(0.6);
@@ -253,6 +321,10 @@ app-atlas-stage app-frame-rate {
 
 // The engine puts the closest marker first: a name comes above the dots around it
 app-atlas-stage {
+  .bluemap-marker:has(.group) {
+    z-index: 999 !important;
+  }
+
   .bluemap-marker:has(.named) {
     z-index: 1000 !important;
   }

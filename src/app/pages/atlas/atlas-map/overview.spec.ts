@@ -1,6 +1,7 @@
 import {
   above,
   beside,
+  poseAround,
   poseOnPath,
   poseOver,
   withoutExpeditions,
@@ -47,6 +48,20 @@ describe('la vue d’ensemble d’un monde', () => {
     });
     expect(poseOnPath([[at(7, 9)]], ROOM)).toMatchObject({ x: 7, z: 9 });
     expect(poseOnPath([[]], ROOM)).toBeNull();
+  });
+
+  it('s’approche d’un groupe de lieux sans tourner la caméra', () => {
+    const live = { rotation: Math.PI / 2, angle: 1.4 };
+    const wide = [at(0, 0), at(400, 0)];
+    const pose = poseAround(wide, live, ROOM);
+    expect(pose.x).toBeCloseTo(200);
+    expect(pose.z).toBeCloseTo(0);
+    expect(pose).toMatchObject({ y: 64, rotation: Math.PI / 2, angle: 0.6 });
+    // From the west, what goes from west to east takes the height of the screen
+    const fromSouth = poseAround(wide, { ...live, rotation: 0 }, ROOM);
+    expect(pose.distance).toBeCloseTo(fromSouth.distance * 2);
+    // On top of each other
+    expect(poseAround([at(5, 5), at(5, 5)], live, ROOM).distance).toBe(60);
   });
 
   it('se décale à l’opposé du panneau, quel que soit le sens de la caméra', () => {
