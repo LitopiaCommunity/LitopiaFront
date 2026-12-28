@@ -98,6 +98,9 @@ const TIMELINE_LINKS = "/frise/liens.json";
 /** Ce dont elle est faite. Un dossier qui n'a que des vues ne les a pas. */
 const RAW_FILES = ["v1/events.json"];
 
+/** Une image qui n'a que ces étiquettes vient d'un écran : la galerie la montre en petit. */
+const SCREEN_TAGS = ["site-web", "discord", "logo"];
+
 /** Adresse demandée → adresse de la page, en une seule redirection. */
 const REDIRECTS = {
   "/archives/": "/archives",
@@ -358,6 +361,22 @@ async function checkGallery() {
     /<app-gallery-month[^>]*>.*?<h3[\s>]/s.test(page),
     "/chroniques/galerie n'a aucune coupure par mois",
   );
+
+  const view = await (
+    await ask(ARCHIVE + "/api/archive/v1/pages/gallery.json")
+  ).json();
+  const hasScreens = view.seasons.some(({ images }) =>
+    images.some(
+      ({ kind, tags }) =>
+        kind === "image" &&
+        tags.length > 0 &&
+        tags.every((tag) => SCREEN_TAGS.includes(tag)),
+    ),
+  );
+  check(
+    page.includes("<app-screen-shelf") || !hasScreens,
+    "/chroniques/galerie montre les images d'écran aussi grandes que les autres",
+  );
 }
 
 /** Chaque frise mène à l'autre, et la simple n'a plus de choix « Archives », presque vide. */
@@ -367,6 +386,12 @@ async function checkTimelines() {
   check(
     simple.includes(`href="${UNLISTED_PAGE}"`),
     "/chroniques/frise ne mène pas à la frise avancée",
+  );
+  check(
+    /<section[^>]*aria-labelledby="further".*?href="\/chroniques\/frise\/avancee"/s.test(
+      simple,
+    ),
+    "/chroniques/frise ne finit pas sur la frise avancée",
   );
   check(
     advanced.includes('href="/chroniques/frise"'),
