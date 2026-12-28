@@ -89,6 +89,15 @@ describe('les réglages des cartes 3D', () => {
     expect(settings.profile()).toBe('light');
   });
 
+  it('suivent un choix fait dans un autre onglet', () => {
+    const settings = open();
+    localStorage.setItem(SAVED_SETTINGS, '{"quality":"light"}');
+    window.dispatchEvent(new StorageEvent('storage', { key: 'theme' }));
+    expect(settings.profile()).toBe('auto');
+    window.dispatchEvent(new StorageEvent('storage', { key: SAVED_SETTINGS }));
+    expect(settings.profile()).toBe('light');
+  });
+
   it('ne lisent rien sur le serveur', () => {
     localStorage.setItem(SAVED_SETTINGS, '{"quality":"light"}');
     const storage = vi.spyOn(window, 'localStorage', 'get');

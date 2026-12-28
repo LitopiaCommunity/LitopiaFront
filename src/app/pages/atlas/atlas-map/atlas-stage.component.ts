@@ -29,7 +29,7 @@ import {
   flightOver,
   toEngineCamera,
 } from '../../../map/engine/camera-path';
-import { FrameRateComponent } from '../../../map/engine/frame-rate/frame-rate.component';
+import { FrameRateComponent } from '../../../map/frame-rate/frame-rate.component';
 import { listenToKeys } from '../../../map/engine/map-keys';
 import { stageQuality } from '../../../map/engine/stage-quality';
 import { MapSettings } from '../../../map/map-settings';
@@ -63,6 +63,8 @@ export interface AtlasView {
   camera: BluemapCamera | null;
   /** Not in the Nether: its ground is its roof, and the camera would jump over it. */
   followsGround: boolean;
+  /** Not in the Nether nor in the End: they would only be darker. */
+  hasNight: boolean;
   /** What the previous map showed from the same camera: it stays under the pins until this one is there. */
   still: string | null;
 }
@@ -167,11 +169,11 @@ export class AtlasStageComponent {
 
   protected readonly settings = inject(MapSettings);
   protected readonly quality = computed(() =>
-    stageQuality(
-      this.settings.isPhone ? PHONE_VIEW : COMPUTER_VIEW,
-      this.settings.quality(),
-      this.settings.isPhone,
-    ),
+    stageQuality(this.settings.isPhone ? PHONE_VIEW : COMPUTER_VIEW, {
+      quality: this.settings.quality(),
+      profile: this.settings.profile(),
+      isPhone: this.settings.isPhone,
+    }),
   );
   protected readonly labelInterval = 200;
   protected readonly farthest = 8_000;

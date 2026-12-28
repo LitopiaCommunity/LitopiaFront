@@ -1,6 +1,6 @@
 import type { BluemapRendering } from '@litopiacommunity/bluemap-angular';
 import type { QualityPreset } from '@litopiacommunity/bluemap-core';
-import type { MapQuality } from '../map-settings';
+import type { MapProfile, MapQuality } from '../map-settings';
 
 /** What a view asks for while the visitor has not chosen anything. */
 export interface AutomaticQuality {
@@ -17,6 +17,14 @@ export interface StageQuality extends AutomaticQuality {
   rendering: BluemapRendering;
 }
 
+/** The part of MapSettings that changes how a map is drawn. */
+export interface StageChoice {
+  /** Null: automatic. */
+  quality: MapQuality | null;
+  profile: MapProfile | null;
+  isPhone: boolean;
+}
+
 /** In blocks, the smallest radius of the engine when it adapts itself. */
 const NEAREST_DETAILS = 48;
 
@@ -26,15 +34,24 @@ const NEAREST_DETAILS = 48;
  */
 export function stageQuality(
   automatic: AutomaticQuality,
-  chosen: MapQuality | null,
-  isPhone: boolean,
+  { quality: chosen, profile, isPhone }: StageChoice,
 ): StageQuality {
-  const { details, relief } = chosen ?? automatic;
+  const { details } = chosen ?? automatic;
+  let { relief } = chosen ?? automatic;
+  if (profile === 'light') {
+    // A small view asks for less relief than the Atlas: the light profile never downloads more
+    relief = Math.min(relief, automatic.relief);
+  }
   return {
     preset: chosen ? 'quality' : 'auto',
     details,
     relief,
-    pixelRatio: chosen ? 1 : automatic.pixelRatio,
+    pixelRatio: chosen
+      ? Math.min(
+          automatic.pixelRatio,
+          mostDots(chosen.sharpness) / chosen.sharpness,
+        )
+      : automatic.pixelRatio,
     rendering: {
       minHiresViewDistance: chosen ? details : NEAREST_DETAILS,
       maxHiresViewDistance: details,
@@ -43,6 +60,15 @@ export function stageQuality(
       ...(isPhone && phoneLimits(details)),
     },
   };
+}
+
+/**
+ * For each dot of the page. The engine multiplies those of the screen by the sharpness: without a limit, the
+ * finest notch would draw 3 of them on a screen enlarged to 150 %. With this one, each notch still draws more
+ * than the one before, and none more than 2.
+ */
+function mostDots(sharpness: number): number {
+  return 1 + sharpness / 2;
 }
 
 /** What a Galaxy S9+ can draw and keep, measured in LitopiaElytra; more for someone who wants to see farther. */

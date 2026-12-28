@@ -261,10 +261,11 @@ describe('PlaceMapComponent', () => {
     settings.chooseProfile('light');
     await render();
     const embed = await open();
-    const { details, relief } = settings.quality()!;
+    const { details } = settings.quality()!;
     expect(embed.options).toMatchObject({
       hiresViewDistance: details,
-      lowresViewDistance: relief,
+      // Not the one of the Atlas: this view needs less
+      lowresViewDistance: 500,
     });
 
     settings.showFrameRate(true);

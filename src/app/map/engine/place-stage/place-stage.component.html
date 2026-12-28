@@ -10,13 +10,10 @@
   [lowresViewDistance]="quality().relief"
   [maxPixelRatio]="quality().pixelRatio"
   [rendering]="quality().rendering"
-  [dayNightMode]="settings.isNight() ? 'night' : 'day'"
+  [dayNightMode]="settings.isNight() && scene().hasNight ? 'night' : 'day'"
   [voidColor]="voidColor()"
   (mapLoaded)="onMapLoaded($event)"
   (mapIdle)="onIdle($event)"
   (mapError)="onError($event)"
   (contextLost)="failed.emit()"
 />
-@if (settings.showsFrameRate()) {
-  <app-frame-rate />
-}

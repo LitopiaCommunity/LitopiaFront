@@ -1,0 +1,17 @@
+@use "src/app/archive/surfaces" as surfaces;
+@use "src/pixel/pixel" as pixel;
+
+:host {
+  display: block;
+  width: fit-content;
+  pointer-events: none;
+}
+
+span {
+  @include pixel.letters;
+
+  display: block;
+  padding: 0 0.5rem;
+  background-color: surfaces.veil(70%);
+  color: #fefefe;
+}

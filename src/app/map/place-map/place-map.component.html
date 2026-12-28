@@ -42,6 +42,9 @@
   }
 
   <div class="messages">
+    @if (state() === "live" && settings.showsFrameRate()) {
+      <app-frame-rate />
+    }
     <div role="status">
       @switch (state()) {
         @case ("loading") {

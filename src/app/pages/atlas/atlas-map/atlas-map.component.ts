@@ -32,6 +32,7 @@ import { LIVE_WORLD, LiveWorld } from '../../../map/live-world';
 import {
   ArchiveMap,
   findMap,
+  hasNight,
   MapCatalogue,
   mapIdAt,
   MapSource,
@@ -379,7 +380,11 @@ export class AtlasMapComponent implements FreezableMap {
     map: ArchiveMap,
     { place, route, roof }: Wanted,
   ): Promise<Omit<AtlasView, 'still'>> {
-    const followsGround = map.dimension !== 'nether';
+    const setting = {
+      folder,
+      followsGround: map.dimension !== 'nether',
+      hasNight: hasNight(map.dimension),
+    };
     const room = this.room();
     if (!place && !route) {
       // The sheet is closing
@@ -399,7 +404,7 @@ export class AtlasMapComponent implements FreezableMap {
       if (scene) {
         const { mapId, start } = scene;
         if (isSameChoice) {
-          return { folder, mapId, camera: null, followsGround };
+          return { ...setting, mapId, camera: null };
         }
         const camera =
           start.mode === 'free'
@@ -415,7 +420,7 @@ export class AtlasMapComponent implements FreezableMap {
                   room,
                 ),
               );
-        return { folder, mapId, camera, followsGround };
+        return { ...setting, mapId, camera };
       }
     }
 
@@ -429,10 +434,9 @@ export class AtlasMapComponent implements FreezableMap {
       pose = poseOver(this.pointsToShow(), room);
     }
     return {
-      folder,
+      ...setting,
       mapId: mapIdAt(map, null, roof ?? undefined),
       camera: pose && parts.toEngineCamera(pose),
-      followsGround,
     };
   }
 

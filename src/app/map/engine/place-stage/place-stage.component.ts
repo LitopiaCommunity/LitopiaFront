@@ -22,7 +22,6 @@ import { Motion } from '../../../motion/motion.service';
 import { isInWindow } from '../../in-window';
 import { MapSettings } from '../../map-settings';
 import { eyeOfCamera, flightOver, targetOf } from '../camera-path';
-import { FrameRateComponent } from '../frame-rate/frame-rate.component';
 import { listenToKeys } from '../map-keys';
 import type { PlaceScene } from '../place-scene';
 import { stageQuality } from '../stage-quality';
@@ -52,7 +51,7 @@ const EXPLORING = { distance: 40, highestAngle: 1.3 };
 /** A place on its map: the camera moves as the archive says, until the visitor takes it. */
 @Component({
   selector: 'app-place-stage',
-  imports: [BluemapMapComponent, FrameRateComponent],
+  imports: [BluemapMapComponent],
   templateUrl: './place-stage.component.html',
   styles: ':host { display: block; position: relative; height: 100%; }',
 })
@@ -94,11 +93,11 @@ export class PlaceStageComponent {
 
   protected readonly settings = inject(MapSettings);
   protected readonly quality = computed(() =>
-    stageQuality(
-      this.settings.isPhone ? PHONE_VIEW : COMPUTER_VIEW,
-      this.settings.quality(),
-      this.settings.isPhone,
-    ),
+    stageQuality(this.settings.isPhone ? PHONE_VIEW : COMPUTER_VIEW, {
+      quality: this.settings.quality(),
+      profile: this.settings.profile(),
+      isPhone: this.settings.isPhone,
+    }),
   );
 
   /**

@@ -76,6 +76,11 @@ export class MapCatalogue implements MapSource {
   }
 }
 
+/** Those of the Nether and of the End never change: at night, their maps would only be darker. */
+export function hasNight(dimension: string): boolean {
+  return dimension !== 'nether' && dimension !== 'end';
+}
+
 export function findMap(
   maps: readonly ArchiveMap[],
   season: string,

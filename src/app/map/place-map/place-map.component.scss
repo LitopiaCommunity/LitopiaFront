@@ -41,9 +41,6 @@
 // Under the picture as long as it has nothing to show, then it comes over it. It leaves at once: the picture
 // of the last thing it has shown is already there.
 .stage {
-  // Its messages are at the bottom
-  --frame-rate-inset: 0.75rem auto auto 0.75rem;
-
   opacity: 0;
   pointer-events: none;
 
@@ -166,11 +163,6 @@ button {
     position: absolute;
     inset: 0;
     aspect-ratio: auto;
-
-    // The way back is on the left
-    .stage {
-      --frame-rate-inset: 1.25rem 1.25rem auto auto;
-    }
 
     // The veil of the picture is under the map
     .stage::after,

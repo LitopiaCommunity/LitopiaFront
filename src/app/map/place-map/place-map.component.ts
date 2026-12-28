@@ -26,10 +26,12 @@ import { OnScreen } from '../../motion/on-screen.service';
 // Only their types: their code comes with the engine
 import type { PlaceStageComponent } from '../engine/place-stage/place-stage.component';
 import type { PlaceScene } from '../engine/place-scene';
+import { FrameRateComponent } from '../frame-rate/frame-rate.component';
 import { isInWindow } from '../in-window';
 import { FreezableMap, LiveMap } from '../live-map';
 import { MapCatalogue } from '../map-catalogue';
 import { LoadedMapEngine, MapEngine } from '../map-engine';
+import { MapSettings } from '../map-settings';
 import { VisitorGesture } from '../visitor-gesture';
 
 /**
@@ -67,7 +69,7 @@ const SNAPSHOT_TIME = 300;
 @Component({
   selector: 'app-place-map',
   exportAs: 'appPlaceMap',
-  imports: [ArchiveImageComponent],
+  imports: [ArchiveImageComponent, FrameRateComponent],
   templateUrl: './place-map.component.html',
   styleUrl: './place-map.component.scss',
   host: {
@@ -138,6 +140,7 @@ export class PlaceMapComponent implements FreezableMap {
   );
   /** The last thing that a map which had to go has shown. */
   protected readonly stillPicture = signal<string | null>(null);
+  protected readonly settings = inject(MapSettings);
   protected readonly typeset = typeset;
   /** Decided once: the hint names the gestures of this device. */
   protected readonly isTouch = signal(false);

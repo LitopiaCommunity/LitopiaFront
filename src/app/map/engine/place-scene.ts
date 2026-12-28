@@ -1,6 +1,6 @@
 import type { BluemapCamera } from '@litopiacommunity/bluemap-angular';
 import type { NetherRoof, PlaceType, PlaceView } from '../../apis/archive-api';
-import { type ArchiveMap, findMap, mapIdAt } from '../map-catalogue';
+import { type ArchiveMap, findMap, hasNight, mapIdAt } from '../map-catalogue';
 import {
   type CameraPath,
   type CameraPose,
@@ -22,6 +22,7 @@ export interface PlaceScene {
    * the Nether: the ground is then the roof, and the camera would jump over it.
    */
   followsGround: boolean;
+  hasNight: boolean;
 }
 
 export interface SceneOptions {
@@ -54,6 +55,7 @@ export async function findScene(
     start: toEngineCamera(pose),
     path,
     followsGround,
+    hasNight: hasNight(coord.dimension),
   });
 
   if (isStill && framing?.fixe) {

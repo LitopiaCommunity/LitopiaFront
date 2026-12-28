@@ -12,7 +12,7 @@
   [maxPixelRatio]="quality().pixelRatio"
   [lowresViewDistance]="quality().relief"
   [rendering]="quality().rendering"
-  [dayNightMode]="settings.isNight() ? 'night' : 'day'"
+  [dayNightMode]="settings.isNight() && view().hasNight ? 'night' : 'day'"
   [voidColor]="voidColor()"
   [markers]="markers()"
   [liveData]="isLive()"

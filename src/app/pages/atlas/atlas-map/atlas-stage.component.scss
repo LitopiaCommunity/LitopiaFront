@@ -15,6 +15,14 @@ app-atlas-stage {
   }
 }
 
+// In the bottom left corner that the panels leave free
+app-atlas-stage app-frame-rate {
+  position: absolute;
+  bottom: calc(0.5rem + var(--hidden-bottom, 0px));
+  left: calc(0.5rem + var(--hidden-left, 0px));
+  z-index: 1;
+}
+
 .atlas-still {
   position: absolute;
   inset: 0;

@@ -1,6 +1,7 @@
 import { isPlatformBrowser } from '@angular/common';
 import {
   computed,
+  DestroyRef,
   inject,
   Injectable,
   PLATFORM_ID,
@@ -13,7 +14,7 @@ export interface MapQuality {
   readonly details: number;
   /** In blocks: up to there, the relief is at its finest. */
   readonly relief: number;
-  /** Dots drawn for each dot of the page, on each side. */
+  /** 1: as many dots as an automatic map draws at its best on this screen. See `stageQuality`. */
   readonly sharpness: number;
 }
 
@@ -93,6 +94,21 @@ export class MapSettings {
   private readonly choices = signal(this.read());
 
   readonly steps: QualitySteps = this.device.steps;
+
+  constructor() {
+    if (this.isBrowser) {
+      // Another tab of the site has saved a choice, or emptied the storage
+      const follow = ({ key }: StorageEvent) => {
+        if (key === SAVED_SETTINGS || key === null) {
+          this.choices.set(this.read());
+        }
+      };
+      window.addEventListener('storage', follow);
+      inject(DestroyRef).onDestroy(() =>
+        window.removeEventListener('storage', follow),
+      );
+    }
+  }
 
   /** Null: automatic. */
   readonly quality = computed<MapQuality | null>(() => {

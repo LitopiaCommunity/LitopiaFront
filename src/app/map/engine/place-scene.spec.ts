@@ -44,6 +44,7 @@ describe('ce que la carte montre d’un lieu', () => {
       mapId: 'litopia_s4_overworld',
       start: { position: { x: 1, y: 80, z: 2 }, distance: 50 },
       followsGround: true,
+      hasNight: true,
     });
     expect(scene?.path).not.toBeNull();
   });
@@ -72,6 +73,7 @@ describe('ce que la carte montre d’un lieu', () => {
       mapId: 'complet',
       path: null,
       followsGround: false,
+      hasNight: false,
     });
     expect(scene?.start.distance).toBeLessThan(10);
   });
