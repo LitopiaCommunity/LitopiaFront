@@ -57,6 +57,8 @@ const ARCHIVE_PAGES = [
   "/lieux/cercles",
   "/carte/s4",
   "/carte/kraftopia",
+  // Le monde ouvert : sa carte vient du serveur de jeu
+  "/carte/ultime",
   "/lieux/monde/kraftopia",
   "/lieux/monde/s1",
   "/lieux/s4-base-de-dreidro-et-itsvmade",
