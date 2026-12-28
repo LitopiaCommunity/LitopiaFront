@@ -7,11 +7,17 @@ import {
   PARTICLE_KINDS,
   type ParticleKind,
 } from '../../../../characters/animation/particles';
-import { type DrawnPose, mix } from '../../../../characters/animation/pose';
+import {
+  complete,
+  type DrawnPose,
+  mix,
+  mixPoses,
+} from '../../../../characters/animation/pose';
 import type {
   CharacterStory,
   PropPlace,
 } from '../../../../characters/animation/story';
+import type { StoryTiming } from '../../../../characters/animation/story-clock';
 import { LIFTING } from '../../../../characters/animation/toolbox/poses';
 import { arc } from '../../../../characters/animation/toolbox/timing';
 import type { Point } from '../../../../characters/animation/toolbox/tracks';
@@ -29,19 +35,72 @@ import {
 } from './luanyu-props';
 
 const LIFTED = 0.13;
-const SLAMMED = 0.44;
-const OPENED = 0.7;
-const SHOP_OUT = 0.74;
-/** Faster and faster. */
-const STOREYS_OUT = [1.06, 1.3, 1.5, 1.67, 1.82];
-const ROOF_OUT = 1.98;
-const ROOF_ON = 2.3;
-const VOILA = 2.68;
-const SIGN_OUT = 2.86;
-const LEANS = 3.12;
-const FOLDS = 3.44;
-const SHUT = 3.86;
-const SECONDS = 4.3;
+const WOUND_UP = 0.38;
+export const SLAMMED = 0.54;
+const OPENED = 0.92;
+const SHOP_OUT = 1;
+const SMILES = 1.56;
+/** Behind his back, then in his face, then faster and faster. */
+export const STOREYS_OUT = [1.58, 2.2, 2.54, 2.82, 3.04];
+const BENDS_DOWN = 2.12;
+/** After a storey comes out, his feet are on the ground again. */
+const LANDS = 0.17;
+const ROOF_OUT = 3.28;
+export const ROOF_ON = 3.72;
+/** The lights go on from the bottom to the top, one floor after the other. */
+const LIGHTS_ON = ROOF_ON + 0.2;
+const LIGHT_STEP = 0.1;
+const ALL_LIT = LIGHTS_ON + STOREYS_OUT.length * LIGHT_STEP + 0.06;
+const GLANCES = 4.66;
+const VOILA = 4.8;
+const SIGN_OUT = 4.94;
+const LEANS = 5.62;
+const RELIEVED = 6.16;
+export const FOLDS = 6.18;
+const FOLDED = FOLDS + 0.3;
+const LOOKS_AT_NOTHING = 6.56;
+const FEELS_FOR_IT = 6.74;
+const GIVES_UP = 6.84;
+const STUMBLES = 7;
+export const SHUT = 7.32;
+const COMPOSED_AT = SHUT + 0.22;
+const SECONDS = 7.88;
+
+const TIMING: StoryTiming = {
+  beats: [
+    { name: 'lifts-the-book', until: 0.24, hold: 0.3 },
+    { name: 'winds-up', until: WOUND_UP, hold: 0.1 },
+    { name: 'slams-it', until: SLAMMED },
+    { name: 'opens-it', until: OPENED },
+    { name: 'small-shop', until: 1.4 },
+    { name: 'just-as-planned', until: SMILES, hold: 0.4 },
+    { name: 'one-more-floor', until: 1.9, hold: 0.3 },
+    { name: 'looks-closer', until: BENDS_DOWN, lasts: 0.3 },
+    { name: 'where-from', until: STOREYS_OUT[1], lasts: 0.8 },
+    { name: 'and-another', until: STOREYS_OUT[1] + LANDS, hold: 0.16 },
+    { name: 'it-does-not-stop', until: ROOF_OUT },
+    { name: 'roof', until: ROOF_ON },
+    { name: 'lights-up', until: ALL_LIT, hold: 0.35 },
+    { name: 'someone-is-watching', until: GLANCES, hold: 0.28 },
+    { name: 'voila', until: SIGN_OUT, hold: 0.3 },
+    { name: 'street-sign', until: 5.4 },
+    { name: 'leans', until: LEANS },
+    { name: 'did-it-move', until: 6.06 },
+    { name: 'it-holds', until: RELIEVED, hold: 0.4 },
+    { name: 'folds-away', until: FOLDED },
+    {
+      name: 'leans-on-nothing',
+      until: LOOKS_AT_NOTHING,
+      lasts: 0.12,
+      hold: 0.15,
+    },
+    { name: 'feels-for-it', until: FEELS_FOR_IT, lasts: 0.54 },
+    { name: 'nothing-there', until: GIVES_UP, lasts: 0.16, hold: 0.35 },
+    { name: 'stumbles', until: SHUT },
+    { name: 'nothing-happened', until: COMPOSED_AT, hold: 0.5 },
+    { name: 'leaves', until: SECONDS },
+  ],
+};
 
 /** The middle of the open book, and where its front looks: at the visitor, and a little at him. */
 const BOOK: Point = [17, 0, -3];
@@ -104,17 +163,18 @@ function floorOf(seconds: number, rank: number): number {
   return floor * squash(seconds);
 }
 
+/** Off, then on. */
+function lightAt(seconds: number, floor: number): number {
+  const at = LIGHTS_ON + floor * LIGHT_STEP;
+  return progress(seconds, at, at + 0.06);
+}
+
 function storeyAt(seconds: number, rank: number): PropPlace {
   const shop = shopSize(seconds);
   return {
     ...onBuilding([0, floorOf(seconds, rank) * shop, 0], seconds),
     size: shop * mix(0.84, 1, storeyOut(seconds, rank)),
-    // The lights go on from the bottom to the top
-    shade: progress(
-      seconds,
-      ROOF_ON + 0.04 + rank * 0.07,
-      ROOF_ON + 0.1 + rank * 0.07,
-    ),
+    shade: lightAt(seconds, rank),
   };
 }
 
@@ -134,7 +194,7 @@ function roofAt(seconds: number): PropPlace {
       shop *
       (progress(seconds, ROOF_OUT, ROOF_OUT + 0.1) -
         progress(seconds, FOLDS - 0.06, FOLDS + 0.03, 'drop')),
-    shade: progress(seconds, ROOF_ON + 0.36, ROOF_ON + 0.42),
+    shade: lightAt(seconds, STOREYS_OUT.length),
   };
 }
 
@@ -148,29 +208,38 @@ function signAt(seconds: number): PropPlace {
   };
 }
 
+/** On tiptoe before the blow. */
+const WIND_UP = 2;
+
 /** Above his head, its cover towards the visitor, then down on the ground. */
 function bookAt(seconds: number): PropPlace {
-  const down = progress(seconds, 0.24, SLAMMED, 'drop');
+  const down = progress(seconds, WOUND_UP, SLAMMED, 'drop');
+  const back = progress(seconds, 0.24, WOUND_UP) * WIND_UP;
   const up = progress(seconds, 0, LIFTED, 'snap');
   return {
-    x: mix(5, BOOK[0], down),
-    y: mix(mix(28, 42.5, up), HINGE, down) + arc(seconds, 0.24, SLAMMED) * 5,
+    x: mix(5 - back, BOOK[0], down),
+    y:
+      mix(mix(28, 42.5, up) + back, HINGE, down) +
+      arc(seconds, WOUND_UP, SLAMMED) * 5,
     z: mix(2, BOOK[2], down),
     roll: ((1 - down) * Math.PI) / 2,
     turn: mix(-0.15, BOOK_TURN, down),
     size:
       progress(seconds, 0, 0.1, 'snap') -
-      progress(seconds, SHUT + 0.12, SHUT + 0.32),
+      progress(seconds, SHUT + 0.26, SHUT + 0.46),
   };
 }
 
 /** Half a turn around the hinge: it rests on the other cover when the book is shut. */
 function coverSpin(seconds: number): number {
   const open =
-    progress(seconds, SLAMMED + 0.08, OPENED) -
+    progress(seconds, SLAMMED + 0.14, OPENED) -
     progress(seconds, SHUT - 0.14, SHUT, 'drop');
   return Math.PI * (1 - open);
 }
+
+const halfway = (from: DrawnPose, to: DrawnPose) =>
+  mixPoses(complete(from), complete(to), 0.5);
 
 const BRANDISHED: DrawnPose = {
   ...LIFTING,
@@ -180,6 +249,15 @@ const BRANDISHED: DrawnPose = {
   head: [-0.25, 0, 0],
   rightLeg: [0, -0.2],
   leftLeg: [0, 0.2],
+};
+const WINDING_UP: DrawnPose = {
+  ...BRANDISHED,
+  x: -3.5,
+  turn: -0.4,
+  y: WIND_UP,
+  bend: -0.24,
+  rightLeg: [-0.15, -0.2],
+  leftLeg: [0.15, 0.2],
 };
 const SLAMMING: DrawnPose = {
   x: -6,
@@ -203,7 +281,7 @@ const OPENING: DrawnPose = {
 };
 /** A small shop, just as planned. */
 const PLEASED: DrawnPose = {
-  x: -11,
+  x: -9,
   turn: 0.5,
   rightArm: [-0.95, 0.55],
   leftArm: [-0.95, -0.55],
@@ -211,6 +289,35 @@ const PLEASED: DrawnPose = {
   head: [0.1, 0.1, 0.14],
   rightLeg: [0, -0.06],
   leftLeg: [0, 0.06],
+};
+
+/** To the visitor: that is all he wanted. */
+const SMILING: DrawnPose = {
+  ...PLEASED,
+  turn: 0.25,
+  bend: -0.06,
+  head: [-0.08, -0.4, -0.16],
+};
+/** His nose on the new floor: where does it come from? */
+const CURIOUS: DrawnPose = {
+  x: -11.5,
+  turn: 0.8,
+  bend: 0.42,
+  head: [-0.3, 0.1, 0.2],
+  rightArm: [0.3, -0.2],
+  leftArm: [0.3, 0.2],
+  rightLeg: [0.2, -0.1],
+  leftLeg: [-0.25, 0.1],
+};
+
+/** Then from the other side, his head tilted the other way. */
+const PEERING: DrawnPose = {
+  ...CURIOUS,
+  bend: 0.6,
+  turn: 0.62,
+  lean: -0.18,
+  head: [-0.42, 0.42, -0.34],
+  rightArm: [0.1, -0.35],
 };
 
 /** Each storey startles him more than the one before, and he looks higher. */
@@ -222,12 +329,8 @@ const STARTLED: readonly { turn: number; up: number; x: number }[] = [
   { turn: 2.35, up: 0.7, x: -14 },
 ];
 
-function startle(
-  { turn, up, x }: (typeof STARTLED)[number],
-  rank: number,
-): Keyframe[] {
-  const at = STOREYS_OUT[rank];
-  const watching: DrawnPose = {
+function watching({ turn, up, x }: (typeof STARTLED)[number]): DrawnPose {
+  return {
     x,
     turn,
     head: [-up, 0, 0],
@@ -237,11 +340,15 @@ function startle(
     rightLeg: [0.12, -0.12],
     leftLeg: [-0.12, 0.12],
   };
+}
+
+function startle(step: (typeof STARTLED)[number], rank: number): Keyframe[] {
+  const at = STOREYS_OUT[rank];
   return [
     {
       at: at + 0.08,
       pose: {
-        ...watching,
+        ...watching(step),
         y: 3 + rank * 0.7,
         rightArm: [-0.5, -1.2 - rank * 0.25],
         leftArm: [-0.5, 1.2 + rank * 0.25],
@@ -250,7 +357,7 @@ function startle(
       },
       ease: 'snap',
     },
-    { at: at + 0.17, pose: watching, ease: 'drop' },
+    { at: at + LANDS, pose: watching(step), ease: 'drop' },
   ];
 }
 
@@ -264,6 +371,21 @@ const DWARFED: DrawnPose = {
   leftArm: [0.3, 0.12],
   rightLeg: [0, -0.1],
   leftLeg: [0, 0.1],
+};
+/** His eyes on the ground floor, before they climb with the lights. */
+const LOOKING_DOWN: DrawnPose = {
+  ...DWARFED,
+  head: [0.1, 0, 0],
+  bend: 0.05,
+};
+/** Someone has seen it all. */
+const GLANCING: DrawnPose = {
+  ...DWARFED,
+  turn: 1.15,
+  bend: 0.04,
+  head: [0.05, -0.95, 0],
+  rightArm: [-0.2, -0.2],
+  leftArm: [-0.2, 0.2],
 };
 /** « Voilà »: one hand on the hip, the other one towards the building. */
 const PRESENTING: DrawnPose = {
@@ -288,6 +410,17 @@ const LEANING: DrawnPose = {
   rightLeg: [-0.3, 0.45],
   head: [-0.12, -0.1, 0.3],
 };
+const DOUBTING: DrawnPose = {
+  ...LEANING,
+  lean: -0.38,
+  head: [-0.3, 0.7, 0],
+};
+/** The building is gone, he has not fallen yet. */
+const LEANING_ON_NOTHING: DrawnPose = {
+  ...LEANING,
+  lean: -0.36,
+  head: [0.15, 0.85, 0.1],
+};
 /** There is nothing left to lean on. */
 const STUMBLING: DrawnPose = {
   x: -4,
@@ -301,6 +434,12 @@ const STUMBLING: DrawnPose = {
   leftLeg: [-0.3, 0.1],
   head: [0.1, 0.3, 0.2],
 };
+/** His arms turn, and all of him rocks above the book. */
+const FLAILS = [
+  { raised: 1.4, lean: -0.42 },
+  { raised: 2.4, lean: -0.66 },
+  { raised: 1.5, lean: -0.5 },
+];
 /** As if nothing had happened. */
 const COMPOSED: DrawnPose = {
   x: -4,
@@ -354,39 +493,84 @@ export const STORY: CharacterStory = {
       'Sa librairie de cent blocs\u00a0: «\u00a0un grate-ciel\u00a0», 2023',
     seconds: SECONDS,
     zoom: 1,
+    timing: TIMING,
     frames: [
       { at: 0, pose: {} },
       { at: LIFTED, pose: { ...BRANDISHED, y: 2.5 }, ease: 'snap' },
       { at: 0.24, pose: BRANDISHED },
+      { at: WOUND_UP, pose: WINDING_UP },
       { at: SLAMMED, pose: SLAMMING, ease: 'drop' },
-      { at: 0.52, pose: { ...SLAMMING, y: 1 } },
-      { at: OPENED, pose: OPENING, ease: 'snap' },
-      { at: 0.86, pose: PLEASED },
-      { at: 0.94, pose: { ...PLEASED, head: [0.38, 0.1, 0.14] } },
-      { at: 1.04, pose: PLEASED },
-      ...STARTLED.flatMap(startle),
-      { at: 2.12, pose: DWARFED },
+      // The blow throws him back
+      { at: SLAMMED + 0.06, pose: { ...SLAMMING, x: -7.5, y: 1.5 } },
+      { at: SLAMMED + 0.14, pose: { ...SLAMMING, x: -9 }, ease: 'drop' },
+      { at: OPENED - 0.06, pose: OPENING, ease: 'snap' },
+      { at: SHOP_OUT, pose: OPENING },
+      { at: SHOP_OUT + 0.14, pose: PLEASED },
+      { at: 1.27, pose: { ...PLEASED, head: [0.38, 0.1, 0.14] } },
+      { at: 1.4, pose: PLEASED },
+      { at: SMILES, pose: SMILING },
+      { at: STOREYS_OUT[0], pose: SMILING },
+      ...startle(STARTLED[0], 0),
+      { at: 1.9, pose: watching(STARTLED[0]) },
+      { at: BENDS_DOWN, pose: CURIOUS },
+      { at: 2.14, pose: CURIOUS },
+      { at: 2.17, pose: PEERING },
+      { at: STOREYS_OUT[1], pose: PEERING },
+      ...STARTLED.slice(1).flatMap((step, rank): Keyframe[] => [
+        ...startle(step, rank + 1),
+        // He never jumps before the next one is out
+        { at: STOREYS_OUT[rank + 2] ?? ROOF_OUT, pose: watching(step) },
+      ]),
+      // His eyes follow the roof up
+      { at: ROOF_OUT + 0.08, pose: { ...DWARFED, head: [-0.6, 0, 0] } },
+      { at: ROOF_OUT + 0.26, pose: DWARFED },
       { at: ROOF_ON, pose: DWARFED },
       { at: ROOF_ON + 0.08, pose: { ...DWARFED, y: 2.5 } },
-      { at: ROOF_ON + 0.17, pose: DWARFED, ease: 'drop' },
-      { at: VOILA - 0.02, pose: { ...PRESENTING, y: 1.5 } },
+      { at: ROOF_ON + 0.18, pose: LOOKING_DOWN, ease: 'drop' },
+      { at: ALL_LIT, pose: DWARFED },
+      { at: GLANCES, pose: GLANCING },
+      { at: VOILA - 0.02, pose: { ...PRESENTING, y: 2 } },
       { at: VOILA + 0.08, pose: PRESENTING, ease: 'drop' },
-      { at: 2.94, pose: PRESENTING },
-      { at: LEANS, pose: LEANING },
+      { at: SIGN_OUT, pose: PRESENTING },
+      // What is that sign now? Voilà all the same
+      {
+        at: SIGN_OUT + 0.12,
+        pose: { ...PRESENTING, head: [0, 0.75, 0] },
+        ease: 'snap',
+      },
+      { at: 5.24, pose: { ...PRESENTING, head: [0, 0.75, 0] } },
+      { at: 5.4, pose: PRESENTING },
+      // One small step
+      { at: 5.51, pose: { ...halfway(PRESENTING, LEANING), y: 1.2 } },
+      { at: LEANS, pose: LEANING, ease: 'drop' },
       // It moves: one look, then nothing happened
+      { at: LEANS + 0.12, pose: DOUBTING, ease: 'snap' },
+      { at: 6.06, pose: DOUBTING },
+      { at: RELIEVED, pose: LEANING },
+      { at: FOLDED, pose: LEANING },
+      { at: LOOKS_AT_NOTHING, pose: LEANING_ON_NOTHING },
+      // His hand looks for the wall, then he looks at the visitor
+      ...[1.95, 2.65, 2.05].map((raised, rank): Keyframe => ({
+        at: LOOKS_AT_NOTHING + 0.06 * (rank + 1),
+        pose: { ...LEANING_ON_NOTHING, leftArm: [-0.1, raised] },
+      })),
       {
-        at: LEANS + 0.12,
-        pose: { ...LEANING, lean: -0.38, head: [-0.3, 0.7, 0] },
+        at: GIVES_UP,
+        pose: { ...LEANING_ON_NOTHING, head: [-0.05, -0.15, 0] },
       },
-      { at: LEANS + 0.28, pose: LEANING },
-      { at: FOLDS + 0.1, pose: LEANING },
-      { at: FOLDS + 0.26, pose: STUMBLING, ease: 'drop' },
-      {
-        at: FOLDS + 0.36,
-        pose: { ...STUMBLING, rightArm: [-0.3, -1.4], leftArm: [-0.5, 2.4] },
-      },
-      { at: SHUT + 0.12, pose: { ...COMPOSED, y: 1.5 } },
-      { at: SHUT + 0.2, pose: COMPOSED, ease: 'drop' },
+      { at: STUMBLES, pose: STUMBLING, ease: 'drop' },
+      ...FLAILS.map(({ raised, lean }, rank): Keyframe => ({
+        at: STUMBLES + 0.1 * (rank + 1),
+        pose: {
+          ...STUMBLING,
+          lean,
+          rightArm: [-0.3, raised - 3.5],
+          leftArm: [-0.5, raised],
+        },
+      })),
+      // The book claps under his nose
+      { at: SHUT + 0.1, pose: { ...COMPOSED, y: 3 }, ease: 'snap' },
+      { at: SHUT + 0.18, pose: COMPOSED, ease: 'drop' },
       { at: SECONDS, pose: COMPOSED },
     ],
     props: [
@@ -415,8 +599,8 @@ export const STORY: CharacterStory = {
     bursts: [
       { at: SLAMMED, kind: 'dust', count: 10, from: FOOT, width: 26 },
       {
-        at: 0.6,
-        until: 0.95,
+        at: SLAMMED + 0.18,
+        until: SHOP_OUT + 0.15,
         kind: 'rune',
         count: 14,
         from: [BOOK[0], 6, -9],
