@@ -65,8 +65,8 @@ function layer(rank: number): PropTrack {
         : {
             x: 0,
             y: floorOf(rank) * (1 - progress(seconds, SINKING, SINKING + 0.3)),
-            z: 0,
-            turn: 0.4 + rank * 0.35,
+            z: -1,
+            turn: rank % 2 === 0 ? 0.12 : -0.12,
             size:
               progress(seconds, at - 0.06, at + 0.1, 'snap') -
               progress(seconds, SINKING, SINKING + 0.32),
@@ -135,12 +135,20 @@ export const MOUNTAIN: GodAnimation = {
       width: 20,
     })),
     {
-      at: 1.5,
-      until: 3.1,
-      kind: 'flake',
-      count: 32,
-      from: [0, TOP + 34, 4],
-      width: 44,
+      at: 1.2,
+      until: 2.7,
+      kind: 'snow',
+      count: 28,
+      from: [0, TOP + 42, -6],
+      width: 48,
+    },
+    {
+      at: 1.2,
+      until: 2.5,
+      kind: 'snow',
+      count: 8,
+      from: [0, TOP + 42, 6],
+      width: 48,
     },
     { at: SINKING + 0.1, kind: 'dust', count: 14, from: [0, 2, 8], width: 20 },
   ],

@@ -30,7 +30,7 @@ const FADE = 0.16;
 const WIDEST_LOOK = 1.05;
 
 const WAVE = { rightArm: [0, -2.6], head: [-0.1, 0, 0.12] } as const;
-const SCRATCH = { rightArm: [-2.7, 0.35], head: [0.1, -0.3, -0.2] } as const;
+const SCRATCH = { rightArm: [-2.75, -0.1], head: [0.1, -0.3, -0.2] } as const;
 const TAP = { rightLeg: [-0.4, 0], leftArm: [0.1, 0.55] } as const;
 
 export const GESTURES: readonly Gesture[] = [
@@ -81,7 +81,7 @@ export const GESTURES: readonly Gesture[] = [
   {
     frames: [
       { at: 0, pose: {} },
-      ...alternate([SCRATCH, { ...SCRATCH, rightArm: [-2.45, 0.25] }], {
+      ...alternate([SCRATCH, { ...SCRATCH, rightArm: [-2.5, -0.2] }], {
         from: 0.22,
         step: 0.11,
         count: 8,

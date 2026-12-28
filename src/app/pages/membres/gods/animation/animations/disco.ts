@@ -79,9 +79,12 @@ function danced(pose: DrawnPose, beat: number): Keyframe[] {
   ];
 }
 
-/** On 19 February 2019, he makes a video of it, the « disco pigman »: fiche c060. */
+/**
+ * On 19 February 2019, he makes a video of a zombified pigman that turns on itself in his gold farm, in a
+ * whirl of lights, a sword in its hand: the « disco pigman », fiche c060.
+ */
 export const DISCO: GodAnimation = {
-  caption: 'Le « disco pigman », 2019',
+  caption: 'Le « disco pigman » de sa ferme à or, 2019',
   seconds: 4.4,
   frames: [
     { at: 0, pose: {} },
@@ -123,6 +126,18 @@ export const DISCO: GodAnimation = {
         shade: Math.floor(seconds / BEAT),
       }),
     },
+    // The star of the video: it never stops turning
+    {
+      kind: 'dancing-pigman',
+      placeAt: (seconds) => ({
+        x: 13.5,
+        y: 1 + Math.abs(Math.sin((seconds / BEAT) * Math.PI)) * 1.5,
+        z: -1,
+        turn: seconds * 7,
+        size:
+          progress(seconds, 0.05, 0.3, 'snap') - progress(seconds, 4.05, 4.3),
+      }),
+    },
   ],
   bursts: [
     {
@@ -130,7 +145,7 @@ export const DISCO: GodAnimation = {
       until: 3.2,
       kind: 'note',
       count: 20,
-      from: [0, 22, 0],
+      from: [0, 22, -5],
       width: 30,
     },
     {

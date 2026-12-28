@@ -79,6 +79,14 @@ describe('ce qui arrive au défilement', () => {
     expect(animation.cancel).toHaveBeenCalled();
   });
 
+  it('ne repart pas si la page l’a déjà posé', async () => {
+    const { animation, see } = fakeBrowser();
+    await render();
+    Object.assign(animation, { playState: 'finished' });
+    see();
+    expect(animation.play).not.toHaveBeenCalled();
+  });
+
   it('ne touche pas à ce qui est déjà à l’écran', async () => {
     const { animate } = fakeBrowser({ top: 100 });
     await render();

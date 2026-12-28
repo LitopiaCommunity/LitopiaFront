@@ -81,26 +81,85 @@ const FROG: PropBox[] = [
   ]),
 ];
 
-const TILES = [0xff4f8b, 0x35d0ff, 0xffd23f, 0x8b5cff, 0x5ee06a] as const;
+const PIG_VIOLET = 0xa25bd6;
+const PIG_DARK = 0x7b3fae;
+const PIG_LIGHT = 0xd9a2f5;
+/** The large violet pig that stands next to the cart; its eyes see the future. */
+const ORACLE_PIG: PropBox[] = [
+  ...[-2, 2].flatMap((x): PropBox[] => [
+    { at: [x, 0, 2], size: [2.6, 3, 2.6], colors: [PIG_DARK] },
+    { at: [x, 0, -3.5], size: [2.6, 3, 2.6], colors: [PIG_DARK] },
+    { at: [x * 1.1, 8.6, 4.6], size: [2.2, 2, 1.2], colors: [PIG_DARK] },
+    {
+      at: [x, 6.4, 6.2],
+      size: [1.6, 1.8, 0.8],
+      colors: [0xfff2a8],
+      isLit: true,
+    },
+  ]),
+  { at: [0, 2.6, -1], size: [7, 5.6, 9], colors: [PIG_VIOLET] },
+  { at: [0, 3.2, 3.2], size: [6.6, 6, 6], colors: [PIG_VIOLET] },
+  { at: [0, 4, 6.4], size: [3.4, 2.2, 1.4], colors: [PIG_LIGHT] },
+];
 
+const ROTTEN = 0x7fae5b;
+const PIG_PINK = 0xe59a94;
+const BONE = 0xe8dcc0;
+const PIG_CLOTH = 0x6b4a2a;
+/** Half pig, half zombie, with a golden sword: as high as the hips of a god. */
+const DANCING_PIGMAN: PropBox[] = [
+  { at: [-1.2, 0, 0], size: [2.2, 5, 2.4], colors: [ROTTEN] },
+  { at: [1.2, 0, 0], size: [2.2, 5, 2.4], colors: [PIG_CLOTH] },
+  { at: [0, 4.6, 0], size: [4.8, 1.8, 2.8], colors: [PIG_CLOTH] },
+  { at: [0, 6, 0], size: [4.6, 4.6, 2.6], colors: [PIG_PINK] },
+  { at: [1.3, 7, 0.2], size: [1.8, 2.4, 2.6], colors: [ROTTEN] },
+  // Its arms wide open: it turns faster than anybody
+  { at: [-4.6, 8.6, 0], size: [5, 1.9, 2], colors: [PIG_PINK] },
+  { at: [4.6, 8.6, 0], size: [5, 1.9, 2], colors: [ROTTEN] },
+  { at: [0, 10.6, 0], size: [5.6, 5, 5], colors: [PIG_PINK] },
+  { at: [1.6, 12.4, 0.1], size: [2.6, 3.4, 5.2], colors: [ROTTEN] },
+  { at: [2, 12, 0.3], size: [1.4, 1.4, 5.2], colors: [BONE] },
+  { at: [-0.3, 11.2, 2.7], size: [2.6, 1.6, 1], colors: [0xf2b8b0] },
+  { at: [-1.7, 13, 2.4], size: [1.1, 1.1, 0.6], colors: [0x1b1b1b] },
+  { at: [-6.6, 8, 0], size: [1, 9, 1.8], colors: [GOLD], isLit: true },
+  { at: [-6.6, 8, 0], size: [1.4, 1.2, 4], colors: [0xc98a1b] },
+];
+
+const TILES = [0xff4f8b, 0x35d0ff, 0xffd23f, 0x8b5cff, 0x5ee06a, 0xff8a3d];
+/** The tiles that wait for the next beat. */
+const UNLIT = 0.12;
+const FLOOR_MIDDLE = -1.5;
+
+function dimmed(color: number): number {
+  return new Color(color).multiplyScalar(UNLIT).getHex();
+}
+
+/** One tile out of two gives light, and they change places on each beat. */
 function danceFloor(): PropBox[] {
   const tiles: PropBox[] = [];
   for (let column = -2; column <= 2; column++) {
     for (let row = -1; row <= 1; row++) {
-      const first = (column + 2 + (row + 1) * 2) % TILES.length;
-      const [color, ...others] = [
-        ...TILES.slice(first),
-        ...TILES.slice(0, first),
-      ];
+      const first = column + 2 + (row + 1) * 2;
+      const [color, ...others] = TILES.map((_, beat) => {
+        const shown = TILES[(first + beat) % TILES.length];
+        return (column + row + beat) % 2 === 0 ? shown : dimmed(shown);
+      });
       tiles.push({
-        at: [column * 6, -0.4, row * 5 - 2],
-        size: [5.6, 0.8, 4.7],
+        at: [column * 6, -0.2, row * 4.2 + FLOOR_MIDDLE],
+        size: [5.2, 0.6, 3.5],
         colors: [color, ...others],
         isLit: true,
       });
     }
   }
-  return tiles;
+  return [
+    {
+      at: [0, -1.4, FLOOR_MIDDLE],
+      size: [31, 1.5, 13.4],
+      colors: [0x1d1a2b],
+    },
+    ...tiles,
+  ];
 }
 
 const PROPS: Record<PropKind, readonly PropBox[]> = {
@@ -112,15 +171,15 @@ const PROPS: Record<PropKind, readonly PropBox[]> = {
   ],
   // Held by its handle, that comes out of the fist
   mallet: [
-    { at: [0, -1, 5], size: [2, 2, 14], colors: [WOOD] },
-    { at: [0, -5, 13], size: [6, 10, 6], colors: [DARK_WOOD] },
-    { at: [0, -4, 13], size: [6.6, 1.4, 6.6], colors: [GOLD] },
-    { at: [0, 2.6, 13], size: [6.6, 1.4, 6.6], colors: [GOLD] },
+    { at: [0, -1, 3], size: [2, 2, 10], colors: [WOOD] },
+    { at: [0, -5, 9], size: [6, 10, 6], colors: [DARK_WOOD] },
+    { at: [0, -4, 9], size: [6.6, 1.4, 6.6], colors: [GOLD] },
+    { at: [0, 2.6, 9], size: [6.6, 1.4, 6.6], colors: [GOLD] },
   ],
   'sounding-block': [
-    { at: [0, 0, 0], size: [12, 2, 9], colors: [DARK_WOOD] },
-    { at: [0, 2, 0], size: [9, 2.5, 7], colors: [WOOD] },
-    { at: [0, 1.6, 0], size: [9.6, 0.8, 7.6], colors: [GOLD] },
+    { at: [0, 0, 0], size: [9, 2, 8], colors: [DARK_WOOD] },
+    { at: [0, 2, 0], size: [7.5, 2.5, 6.5], colors: [WOOD] },
+    { at: [0, 1.6, 0], size: [8, 0.8, 7], colors: [GOLD] },
   ],
   frog: FROG,
   'ochre-lamp': lamp(0xb9843c, 0xffd98a, 0xfff3cf),
@@ -153,21 +212,24 @@ const PROPS: Record<PropKind, readonly PropBox[]> = {
     },
     { at: [0, -1.6, 0], size: [5, 1.6, 5], colors: [GOLD] },
   ],
-  'wide-stone': [{ at: [0, 0, 0], size: [20, 4, 17], colors: [DARK_STONE] }],
-  stone: [{ at: [0, 0, 0], size: [16, 4, 14], colors: [STONE] }],
+  'oracle-pig': ORACLE_PIG,
+  'wide-stone': [{ at: [0, 0, 0], size: [22, 4, 11], colors: [DARK_STONE] }],
+  stone: [{ at: [0, 0, 0], size: [18, 4, 10], colors: [STONE] }],
   snow: [
-    { at: [0, 0, 0], size: [13, 3, 11], colors: [0xf4fbff] },
-    { at: [0, 0, 0], size: [13.4, 1, 11.4], colors: [0xc9dbe8] },
+    { at: [0, 0, 0], size: [14, 3, 9], colors: [0xf4fbff] },
+    { at: [0, 0, 0], size: [14.4, 1, 9.4], colors: [0xc9dbe8] },
   ],
   'dance-floor': danceFloor(),
+  'dancing-pigman': DANCING_PIGMAN,
+  // Upright, its ring below
   key: [
-    { at: [-3, 0, 0], size: [5, 1.2, 1.4], colors: [GOLD] },
-    { at: [-3, 0, -3], size: [5, 1.2, 1.4], colors: [GOLD] },
-    { at: [-4.8, 0, -1.5], size: [1.4, 1.2, 4], colors: [GOLD] },
-    { at: [-1.2, 0, -1.5], size: [1.4, 1.2, 4], colors: [GOLD] },
-    { at: [2.5, 0, -1.5], size: [7, 1.2, 1.4], colors: [GOLD] },
-    { at: [5.2, 0, -0.2], size: [1.4, 1.2, 2], colors: [GOLD] },
-    { at: [3, 0, -0.2], size: [1.4, 1.2, 1.6], colors: [GOLD] },
+    { at: [0, 0, 0], size: [6, 1.6, 1.6], colors: [GOLD] },
+    { at: [0, 3.9, 0], size: [6, 1.6, 1.6], colors: [GOLD] },
+    { at: [-2.2, 1.4, 0], size: [1.6, 2.6, 1.6], colors: [GOLD] },
+    { at: [2.2, 1.4, 0], size: [1.6, 2.6, 1.6], colors: [GOLD] },
+    { at: [0, 5.4, 0], size: [1.6, 6.6, 1.6], colors: [GOLD] },
+    { at: [1.8, 10.4, 0], size: [2.4, 1.6, 1.6], colors: [GOLD] },
+    { at: [1.6, 7.8, 0], size: [2, 1.6, 1.6], colors: [GOLD] },
   ],
 };
 

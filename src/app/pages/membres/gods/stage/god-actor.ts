@@ -3,7 +3,12 @@ import { BodyMotion } from '../animation/cape-motion';
 import { God, GodAnimation } from '../animation/god-animation';
 import { Gaze, gestureAt, idlePose } from '../animation/idle';
 import { poseAt } from '../animation/keyframes';
-import { cast, Particle, seededRandom } from '../animation/particles';
+import {
+  cast,
+  isFalling,
+  Particle,
+  seededRandom,
+} from '../animation/particles';
 import {
   blendPoses,
   clamp,
@@ -23,6 +28,8 @@ import { pixelTexture } from './pixel-texture';
 const WAKING = 0.5;
 const FADE_IN = 0.1;
 const FADE_OUT = 0.28;
+/** When another one is pointed at, he drops everything. */
+const LEAVING = 0.25;
 /** How fast his head and his size follow what they are asked, per second. */
 const RESPONSIVENESS = 8;
 const ZOOM = 1.14;
@@ -34,8 +41,15 @@ const HOP_HEIGHT = 3.5;
 const AURA_SECONDS = 9;
 const AURA_COUNT = 9;
 
+/** Behind him, and wide enough to be seen on both sides. */
+const AURA_DEPTH = -5;
+const AURA_WIDTH = 34;
+const AURA_HEIGHT = 6;
+/** What falls comes from above his head. */
+const FALLING_AURA_HEIGHT = 40;
+
 /** With a cape, he shows more of his side; the others look at the visitor. */
-const FACING_WITH_CAPE = -1.15;
+const FACING_WITH_CAPE = -0.75;
 const FACING = -0.4;
 
 /** What happens to the whole row at one image. */
@@ -61,6 +75,8 @@ export class GodActor {
   private bornAt: number | null = null;
   /** Null: he is at rest. */
   private playingSince: number | null = null;
+  /** Someone else plays now: he goes back to rest at once. */
+  private leavingSince: number | null = null;
   private burst: Particle[] = [];
   private last: { pose: Pose; seconds: number } | null = null;
   private gaze: Gaze = { right: -0.4, down: 0 };
@@ -85,8 +101,12 @@ export class GodActor {
           until: AURA_SECONDS - 1.8,
           kind: god.aura,
           count: AURA_COUNT,
-          from: [0, 6, 2],
-          width: 26,
+          from: [
+            0,
+            isFalling(god.aura) ? FALLING_AURA_HEIGHT : AURA_HEIGHT,
+            AURA_DEPTH,
+          ],
+          width: AURA_WIDTH,
         },
       ],
       this.random,
@@ -97,20 +117,35 @@ export class GodActor {
     return this.playingSince !== null;
   }
 
+  get isLeaving(): boolean {
+    return this.leavingSince !== null;
+  }
+
   get animation(): GodAnimation {
     return this.god.animation;
   }
 
   play(seconds: number) {
     this.playingSince = seconds;
+    this.leavingSince = null;
     this.burst = cast(this.animation.bursts ?? [], this.random);
     if (this.props.length === 0) {
       this.buildProps();
     }
   }
 
+  /** Stops before the end, with what he uses. */
+  leave(seconds: number) {
+    if (this.isPlaying) {
+      this.leavingSince ??= seconds;
+    }
+  }
+
   /** Whether the ground shook since the image before. */
   shakes({ seconds, elapsed }: RowMoment): boolean {
+    if (this.isLeaving) {
+      return false;
+    }
     const since = seconds - (this.playingSince ?? Infinity);
     return (this.animation.shocks ?? []).some(
       (at) => at <= since && at > since - elapsed,
@@ -123,16 +158,22 @@ export class GodActor {
     this.bornAt ??= seconds;
     const since =
       this.playingSince === null ? null : seconds - this.playingSince;
-    const hasEnded = since !== null && since >= this.animation.seconds;
+    const staying = this.staying(seconds);
+    const hasEnded =
+      since !== null && (since >= this.animation.seconds || staying === 0);
     if (hasEnded) {
       this.playingSince = null;
+      this.leavingSince = null;
     }
     this.follow(gaze, elapsed);
     const played = hasEnded ? null : since;
     this.stand(this.poseOf(moment, played), moment);
     for (const { prop, track } of this.props) {
-      const place = this.animation.props?.[track].placeAt(played ?? 0);
-      prop.put(played === null ? null : (place ?? null));
+      const place =
+        played === null
+          ? null
+          : (this.animation.props?.[track].placeAt(played) ?? null);
+      prop.put(place && { ...place, size: (place.size ?? 1) * staying });
     }
     return hasEnded;
   }
@@ -140,7 +181,9 @@ export class GodActor {
   addParticles(layer: ParticleLayer, seconds: number) {
     const { position } = this.root;
     if (this.playingSince !== null) {
-      layer.add(this.burst, seconds - this.playingSince, position);
+      const since = seconds - this.playingSince;
+      const end = clamp((this.animation.seconds - since) / FADE_OUT, 0, 1);
+      layer.add(this.burst, since, position, end * this.staying(seconds));
     } else {
       const since = seconds + this.rank * 1.3;
       layer.add(this.aura, since % AURA_SECONDS, position);
@@ -175,7 +218,8 @@ export class GodActor {
       right: mix(this.gaze.right, gaze.right, part),
       down: mix(this.gaze.down, gaze.down, part),
     };
-    const zoom = this.isPlaying ? (this.animation.zoom ?? ZOOM) : 1;
+    const zoom =
+      this.isPlaying && !this.isLeaving ? (this.animation.zoom ?? ZOOM) : 1;
     this.zoom = mix(this.zoom, zoom, part);
     this.root.scale.setScalar(this.zoom);
   }
@@ -201,8 +245,16 @@ export class GodActor {
       1,
       played / FADE_IN,
       (this.animation.seconds - played) / FADE_OUT,
+      this.staying(seconds),
     );
     return blendPoses(idle, poseAt(this.animation.frames, played), weight);
+  }
+
+  /** From 1, he is all in his animation, to 0, he has left it. */
+  private staying(seconds: number): number {
+    return this.leavingSince === null
+      ? 1
+      : clamp(1 - (seconds - this.leavingSince) / LEAVING, 0, 1);
   }
 
   private stand(pose: Pose, { seconds, elapsed }: RowMoment) {

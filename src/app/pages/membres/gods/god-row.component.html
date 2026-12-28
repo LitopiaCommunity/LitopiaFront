@@ -6,23 +6,35 @@
         [revealOrder]="$index"
         [class.playing]="tale()?.rank === $index"
         (pointerenter)="onPointer($event, $index)"
-        (pointerleave)="onPointer($event, null)"
+        (pointerleave)="onPointer($event, $index)"
         (focusin)="onFocus($index)"
+        (focusout)="leave($index)"
       >
         <app-member-statue [member]="member" [isAlive]="alive().has($index)" />
-        @if (tale(); as shown) {
-          @if (shown.rank === $index) {
-            <p class="tale" aria-hidden="true">{{ shown.caption }}</p>
-          }
-        }
       </li>
     }
   </ul>
   <div class="stage" #stage aria-hidden="true"></div>
+  @if (tale(); as shown) {
+    <p
+      class="tale"
+      aria-hidden="true"
+      [style.left.px]="shown.left"
+      [style.top.px]="shown.top"
+      [style.width.px]="taleWidth"
+      [style.--arrow.px]="shown.arrow"
+    >
+      {{ shown.caption }}
+    </p>
+  }
 </div>
 <div class="wake">
   @if (canLive()) {
-    <button type="button" [disabled]="state() === 'waking'" (click)="toggle()">
+    <button
+      type="button"
+      [attr.aria-disabled]="state() === 'waking' || null"
+      (click)="toggle()"
+    >
       {{ labels[state()] }}
     </button>
   }

@@ -20,6 +20,8 @@ import { pixelTexture } from './pixel-texture';
 /** All the gods together: what comes after is not drawn. */
 const MOST = 512;
 const DRAWING = 8;
+/** Their drawing cannot be smaller than its own pixels: below this, they are gone. */
+const SMALLEST_PART = 0.2;
 /** The light of the pixels of a drawing, from the shadow to the light. */
 const LIGHTS = [0, 0.5, 0.68, 0.86, 1];
 
@@ -94,12 +96,16 @@ export class ParticleLayer {
     this.count = 0;
   }
 
-  /** Those that fly at that second, around a character. */
+  /** Those that fly at that second, around a character; `part`: what is left of their size. */
   add(
     particles: readonly Particle[],
     seconds: number,
     around: { x: number; y: number; z: number },
+    part = 1,
   ) {
+    if (part < SMALLEST_PART) {
+      return;
+    }
     for (const particle of particles) {
       const place = placeAt(particle, seconds);
       if (place && this.count < MOST) {
@@ -115,7 +121,7 @@ export class ParticleLayer {
         this.tints.setXYZ(count, rgb.r, rgb.g, rgb.b);
         this.looks.setXY(
           count,
-          place.size,
+          place.size * part,
           PARTICLE_SHAPES.indexOf(particle.shape),
         );
         this.count++;

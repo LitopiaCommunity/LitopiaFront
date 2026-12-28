@@ -12,10 +12,12 @@ export type PropKind =
   | 'green-lamp'
   | 'violet-lamp'
   | 'crystal-ball'
+  | 'oracle-pig'
   | 'wide-stone'
   | 'stone'
   | 'snow'
   | 'dance-floor'
+  | 'dancing-pigman'
   | 'key';
 
 /** Where a prop is: from the feet of the character, or from his hand. Lengths in pixels of a skin. */

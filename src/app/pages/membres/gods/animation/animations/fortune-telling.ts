@@ -32,15 +32,18 @@ const STUNNED: DrawnPose = {
   head: [-0.3, 0, 0],
   z: -5,
 };
+/** From three quarters: an arm that points straight at the visitor cannot be seen. */
 const POINTING: DrawnPose = {
-  turn: 0.25,
-  rightArm: [-1.5, -0.3],
-  leftArm: [0.25, 0.75],
+  turn: -0.7,
+  rightArm: [-1.6, -0.35],
+  leftArm: [-0.95, 0.6],
   rightLeg: [-0.3, -0.1],
   leftLeg: [0.25, 0.1],
-  bend: 0.15,
-  head: [0.05, -0.2, 0.1],
+  bend: 0.1,
+  head: [0.05, 0.6, 0.1],
 };
+/** On his left hand, while he points with the other one. */
+const HELD_BALL = { x: 5.5, y: 17, z: 13 };
 
 const VISION = 1.75;
 
@@ -70,23 +73,41 @@ export const FORTUNE_TELLING: GodAnimation = {
     {
       kind: 'crystal-ball',
       placeAt: (seconds) => {
-        // Between his hands, then at his shoulder: he needs the room to point at the visitor
         const aside = progress(seconds, 2.35, 2.6);
         const glow = Math.max(0, 1 - Math.abs(seconds - VISION - 0.08) / 0.2);
         return {
-          x: mix(0, 13, aside),
-          y: mix(16, 25, aside) + Math.sin(seconds * 4) * 0.8,
-          z: mix(12, 3, aside),
+          x: mix(0, HELD_BALL.x, aside),
+          y: mix(16 + Math.sin(seconds * 4) * 0.8, HELD_BALL.y, aside),
+          z: mix(12, HELD_BALL.z, aside),
           turn: seconds * 2.6,
           size:
-            0.85 * progress(seconds, 0, 0.22, 'snap') +
-            0.35 * glow -
-            0.85 * progress(seconds, 3.35, 3.6),
+            (0.85 - 0.2 * aside) *
+              (progress(seconds, 0, 0.22, 'snap') -
+                progress(seconds, 3.35, 3.6)) +
+            0.35 * glow,
           shade:
             progress(seconds, 0.3, VISION) *
             (0.8 + 0.2 * Math.sin(seconds * 22)),
         };
       },
+    },
+    // It comes out of the vision, and hops at each word of the prediction
+    {
+      kind: 'oracle-pig',
+      placeAt: (seconds) =>
+        seconds < VISION
+          ? null
+          : {
+              x: 13,
+              y:
+                Math.abs(Math.sin((seconds - VISION) * 8)) *
+                (seconds < 3.3 ? 2.5 : 0),
+              z: 0,
+              turn: -0.35,
+              size:
+                progress(seconds, VISION, VISION + 0.25, 'snap') -
+                progress(seconds, 3.35, 3.6),
+            },
     },
   ],
   bursts: [
@@ -104,8 +125,8 @@ export const FORTUNE_TELLING: GodAnimation = {
       until: 3.2,
       kind: 'rune',
       count: 14,
-      from: [13, 28, 4],
-      width: 10,
+      from: [13, 12, -4],
+      width: 16,
     },
   ],
   shocks: [VISION],

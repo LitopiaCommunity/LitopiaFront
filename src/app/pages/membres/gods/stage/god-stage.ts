@@ -21,6 +21,8 @@ export interface GodPlace {
   x: number;
   bottom: number;
   height: number;
+  /** Without his picture, the sizes are those of his pedestal: they do not say how large he is. */
+  hasPicture: boolean;
 }
 
 export interface StageSize {
@@ -49,17 +51,21 @@ const SPARING_PIXEL_RATIO = 1.5;
 const SPARING_INTERVAL = 1000 / 30;
 /** A tab that was hidden must not make up for the lost time. */
 const LONGEST_IMAGE = 0.1;
-/** While the mouse stays on him, he starts again after a moment. */
-const AGAIN_AFTER = 1.1;
+/** The mouse that only crosses the row starts nothing. */
+const INTENT = 0.12;
+/** While the mouse stays on him, he plays once more after a moment, then lets the visitor read. */
+const AGAIN_AFTER = 3;
+const TIMES = 2;
 /** On a phone, between two animations. */
 const TOUR_PAUSE = 1.6;
+/** When none of them is in the window. */
+const TOUR_RETRY = 0.5;
 /** How far a pointer is, in pixels, for a head to turn by half a right angle. */
 const POINTER_DISTANCE = 260;
 const STRAIGHT_AHEAD: Gaze = { right: -0.15, down: 0 };
 
 /** All the gods of the row, alive, on one canvas. Nothing here knows about Angular. */
 export class GodStage {
-  private readonly renderer: WebGLRenderer;
   private readonly scene = new Scene();
   private readonly camera = new OrthographicCamera();
   private readonly particles = new ParticleLayer();
@@ -73,21 +79,22 @@ export class GodStage {
   private frame = 0;
   private isDisposed = false;
   private shockAt = -Infinity;
-  private hovered: number | null = null;
-  private hoveredPlaysAt = Infinity;
+  private chosen: number | null = null;
+  private chosenPlaysAt = Infinity;
+  private timesLeft = 0;
   private pointer: { x: number; y: number } | null = null;
   private tour: { next: number; at: number } | null = null;
 
   constructor(
     private readonly canvas: HTMLCanvasElement,
     private readonly settings: StageSettings,
-  ) {
-    this.renderer = new WebGLRenderer({
+    private readonly renderer = new WebGLRenderer({
       canvas,
       alpha: true,
       antialias: true,
       powerPreference: 'low-power',
-    });
+    }),
+  ) {
     this.renderer.setClearColor(0x000000, 0);
     canvas.addEventListener('webglcontextlost', this.onLost);
     this.light();
@@ -113,7 +120,10 @@ export class GodStage {
       isSparing ? SPARING_PIXEL_RATIO : MAX_PIXEL_RATIO,
     );
     this.places = places;
-    this.scale = (places[0]?.height ?? PICTURE_HEIGHT) / PICTURE_HEIGHT;
+    const { height: pictureHeight } = places.find(
+      ({ hasPicture }) => hasPicture,
+    ) ?? { height: PICTURE_HEIGHT };
+    this.scale = pictureHeight / PICTURE_HEIGHT;
     this.renderer.setPixelRatio(ratio);
     this.renderer.setSize(width, height);
     this.particles.resize(width * ratio, height * ratio, this.scale * ratio);
@@ -140,18 +150,12 @@ export class GodStage {
     this.frame = 0;
   }
 
-  /** The mouse is on this god, or on nobody. He finishes what he started when it leaves. */
-  hover(rank: number | null) {
-    this.hovered = rank;
-    this.hoveredPlaysAt = this.seconds;
-  }
-
-  play(rank: number) {
-    const actor = this.actors.get(rank);
-    if (actor && !actor.isPlaying) {
-      actor.play(this.seconds);
-      this.place(rank, actor);
-      this.settings.onPlay(rank, actor.animation.caption);
+  /** The mouse or the keyboard is on this god, or on nobody: he then finishes what he started. */
+  choose(rank: number | null) {
+    if (rank !== this.chosen) {
+      this.chosen = rank;
+      this.chosenPlaysAt = this.seconds + INTENT;
+      this.timesLeft = TIMES;
     }
   }
 
@@ -222,8 +226,9 @@ export class GodStage {
       if (actor.shakes(moment)) {
         this.shockAt = this.seconds;
       }
+      const wasLeaving = actor.isLeaving;
       if (actor.update(moment, this.gazeOf(rank, performer))) {
-        this.finish(rank, actor);
+        this.finish(rank, actor, wasLeaving);
       }
       actor.addParticles(this.particles, this.seconds);
     }
@@ -231,26 +236,61 @@ export class GodStage {
   }
 
   private startPlaying() {
-    if (this.hovered !== null && this.seconds >= this.hoveredPlaysAt) {
-      this.hoveredPlaysAt = Infinity;
-      this.play(this.hovered);
+    const { chosen, seconds } = this;
+    if (
+      chosen !== null &&
+      this.timesLeft > 0 &&
+      seconds >= this.chosenPlaysAt
+    ) {
+      const actor = this.actors.get(chosen);
+      // Cut a moment ago, he first goes back to rest
+      if (actor && !actor.isPlaying) {
+        this.timesLeft--;
+        this.chosenPlaysAt = Infinity;
+        this.play(chosen, actor);
+      }
     }
-    if (this.tour && this.seconds >= this.tour.at) {
-      this.play(this.tour.next);
-      this.tour = {
-        next:
-          this.tour.next === 0 ? this.places.length - 1 : this.tour.next - 1,
-        // Set again when he has finished; this one is for a god who has no skin
-        at: this.seconds + 6,
-      };
+    if (this.tour && seconds >= this.tour.at) {
+      this.continueTour(this.tour.next);
     }
   }
 
-  private finish(rank: number, actor: GodActor) {
+  /** The next one that the visitor can see: on a phone, the row is higher than the window. */
+  private continueTour(next: number) {
+    const count = this.places.length;
+    for (let step = 0; step < count; step++) {
+      const rank = (next - step + count) % count;
+      const actor = this.actors.get(rank);
+      if (actor && this.isInWindow(rank)) {
+        this.tour = { next: (rank - 1 + count) % count, at: Infinity };
+        this.play(rank, actor);
+        return;
+      }
+    }
+    this.tour = { next, at: this.seconds + TOUR_RETRY };
+  }
+
+  private isInWindow(rank: number): boolean {
+    const { bottom, height } = this.places[rank];
+    const feet = this.canvas.getBoundingClientRect().top + bottom;
+    return feet - height >= 0 && feet <= window.innerHeight;
+  }
+
+  /** One story at a time. */
+  private play(rank: number, actor: GodActor) {
+    for (const other of this.actors.values()) {
+      other.leave(this.seconds);
+    }
+    actor.play(this.seconds);
+    this.place(rank, actor);
+    this.settings.onPlay(rank, actor.animation.caption);
+  }
+
+  private finish(rank: number, actor: GodActor, wasCut: boolean) {
     this.place(rank, actor);
     this.settings.onPlay(rank, null);
-    if (rank === this.hovered) {
-      this.hoveredPlaysAt = this.seconds + AGAIN_AFTER;
+    if (rank === this.chosen && !wasCut) {
+      this.chosenPlaysAt = this.seconds + AGAIN_AFTER;
     }
     if (this.tour) {
       this.tour.at = this.seconds + TOUR_PAUSE;
@@ -259,7 +299,7 @@ export class GodStage {
 
   private performer(): number | null {
     for (const [rank, actor] of this.actors) {
-      if (actor.isPlaying) {
+      if (actor.isPlaying && !actor.isLeaving) {
         return rank;
       }
     }

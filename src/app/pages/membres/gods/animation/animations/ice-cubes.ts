@@ -20,7 +20,7 @@ const PANIC_AGAIN: DrawnPose = {
   head: [0.1, 0.35, -0.18],
 };
 /** One whole turn later: he does not undo it. */
-const TURNED = -0.6 - 2 * Math.PI;
+const TURNED = -1 - 2 * Math.PI;
 const ICE_UP: DrawnPose = {
   turn: TURNED,
   rightArm: [-2.95, 0.12],
@@ -43,8 +43,8 @@ const VICTORY: DrawnPose = {
   head: [-0.25, 0.1, 0],
 };
 
-const MACHINE = { x: -11, y: 0, z: 5 };
-const ICE_ON_IT = { x: -10.5, y: 15, z: 5 };
+const MACHINE = { x: -13, y: 0, z: 0 };
+const ICE_ON_IT = { x: -12.5, y: 15, z: 0 };
 const SLAM = 1.95;
 
 /**
@@ -141,7 +141,7 @@ export const ICE_CUBES: GodAnimation = {
       until: 1.9,
       kind: 'smoke',
       count: 22,
-      from: [-11, 15, 5],
+      from: [-13, 15, 0],
       width: 8,
     },
     {
@@ -152,13 +152,13 @@ export const ICE_CUBES: GodAnimation = {
       from: [0, 32, 4],
       width: 7,
     },
-    { at: SLAM, kind: 'ice', count: 34, from: [-10.5, 17, 8], width: 8 },
+    { at: SLAM, kind: 'ice', count: 34, from: [-12.5, 17, 4], width: 8 },
     {
       at: 2.2,
       until: 3.2,
       kind: 'flake',
       count: 10,
-      from: [-10.5, 20, 6],
+      from: [-12.5, 20, 2],
       width: 10,
     },
   ],

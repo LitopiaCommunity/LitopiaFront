@@ -4,8 +4,11 @@ import { DrawnPose } from '../pose';
 
 /** From the side: the blow is easier to see. */
 const TURN = -0.95;
+/** Room for the block, on the edge of the pedestal. */
+const ASIDE = 3;
 const RAISED: DrawnPose = {
   turn: TURN,
+  x: ASIDE,
   rightArm: [-2.75, -0.15],
   leftArm: [-0.2, 0.6],
   bend: -0.22,
@@ -13,6 +16,7 @@ const RAISED: DrawnPose = {
 };
 const STRUCK: DrawnPose = {
   turn: TURN,
+  x: ASIDE,
   rightArm: [-0.3, 0.1],
   leftArm: [0.5, 0.5],
   leftLeg: [0.3, 0.1],
@@ -22,6 +26,7 @@ const STRUCK: DrawnPose = {
 };
 const BOTH_HANDS: DrawnPose = {
   turn: TURN,
+  x: ASIDE,
   rightArm: [-2.95, 0.05],
   leftArm: [-2.95, -0.2],
   bend: -0.35,
@@ -38,7 +43,7 @@ const PROUD: DrawnPose = {
 };
 
 const STRIKES = [0.46, 0.92, 1.75];
-const BLOCK = { x: -13, z: 8 };
+const BLOCK = { x: -10.5, z: 0.5 };
 
 /** The mallet falls, and all his body bounces. */
 function strike(at: number): Keyframe[] {
@@ -127,7 +132,7 @@ export const JUDGE: GodAnimation = {
     at,
     kind: 'gold' as const,
     count: rank === 2 ? 46 : 16,
-    from: [BLOCK.x, 7, BLOCK.z + 2] as const,
+    from: [BLOCK.x, 5, BLOCK.z + 3] as const,
     width: 8,
   })),
   shocks: [STRIKES[2]],

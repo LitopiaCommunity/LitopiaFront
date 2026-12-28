@@ -7,6 +7,7 @@ interface ParticleKind {
   colors: readonly number[];
   size: Range;
   life: Range;
+  /** Upwards; negative: it falls from the start. */
   speed: Range;
   /** Around the vertical, in radians: at most π, that is in all directions. */
   spread: number;
@@ -51,12 +52,22 @@ export const PARTICLE_KINDS = {
   },
   flake: {
     shapes: ['flake'],
-    colors: [0xa9e1ff, 0xd6efff, 0x7cc8f5],
+    colors: [0x8fd6ff, 0xc4e9ff, 0x5cb8f5],
     size: [4, 6],
     life: [1, 1.7],
     speed: [6, 26],
     spread: 1.4,
     gravity: 14,
+    wander: 3,
+  },
+  snow: {
+    shapes: ['flake'],
+    colors: [0x8fd6ff, 0xc4e9ff, 0x5cb8f5],
+    size: [4, 6],
+    life: [1.5, 2],
+    speed: [-32, -22],
+    spread: 0.15,
+    gravity: 0,
     wander: 3,
   },
   gold: {
@@ -138,11 +149,11 @@ export const PARTICLE_KINDS = {
   },
   laugh: {
     shapes: ['ha'],
-    colors: [0xffffff, 0xffef9f],
+    colors: [0xff8a3d, 0xf5a623],
     size: [8, 9],
     life: [0.6, 0.8],
     speed: [14, 22],
-    spread: 0.9,
+    spread: 0.1,
     gravity: -5,
   },
   confetti: {
@@ -158,6 +169,10 @@ export const PARTICLE_KINDS = {
 } satisfies Record<string, ParticleKind>;
 
 export type ParticleKindName = keyof typeof PARTICLE_KINDS;
+
+export function isFalling(kind: ParticleKindName): boolean {
+  return PARTICLE_KINDS[kind].speed[0] < 0;
+}
 
 /** Particles that leave together, or one after the other until `until`. */
 export interface Burst {
@@ -214,6 +229,8 @@ function castOne(burst: Burst, random: () => number): Particle {
   const around = random() * Math.PI;
   const speed = within(kind.speed);
   const outwards = Math.sin(tilt) * speed;
+  // What leaves from behind the character does not come in front of him
+  const side = from[2] < 0 ? -1 : 1;
   return {
     start: within([at, until]),
     life: within(kind.life),
@@ -226,7 +243,7 @@ function castOne(burst: Burst, random: () => number): Particle {
     velocity: [
       outwards * Math.max(Math.abs(Math.cos(around)), 0.5),
       Math.cos(tilt) * speed,
-      Math.abs(outwards * Math.sin(around)) * 0.5,
+      side * Math.abs(outwards * Math.sin(around)) * 0.5,
     ],
     gravity: kind.gravity,
     wander: kind.wander ?? 0,

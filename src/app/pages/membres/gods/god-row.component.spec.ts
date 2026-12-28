@@ -36,8 +36,7 @@ class FakeStage {
   readonly resize = vi.fn();
   readonly start = vi.fn();
   readonly stop = vi.fn();
-  readonly hover = vi.fn();
-  readonly play = vi.fn();
+  readonly choose = vi.fn();
   readonly playInTurn = vi.fn();
   readonly watch = vi.fn();
   readonly dispose = vi.fn();
@@ -56,6 +55,8 @@ describe('GodRowComponent', () => {
   const load = vi.fn();
   let isSupported: boolean;
   let tellWindow: (isIntersecting: boolean) => void;
+  /** The visitor changes a setting of his system. */
+  const tellSystem = new Set<() => void>();
 
   beforeEach(() => {
     isComputer = true;
@@ -64,7 +65,14 @@ describe('GodRowComponent', () => {
     FakeStage.all.length = 0;
     FakeStage.lost = [];
     load.mockReset().mockResolvedValue({ GodStage: FakeStage });
-    vi.stubGlobal('matchMedia', () => ({ matches: isComputer }));
+    tellSystem.clear();
+    vi.stubGlobal('matchMedia', () => ({
+      matches: isComputer,
+      addEventListener: (_: string, listener: () => void) =>
+        tellSystem.add(listener),
+      removeEventListener: (_: string, listener: () => void) =>
+        tellSystem.delete(listener),
+    }));
     vi.stubGlobal(
       'ResizeObserver',
       class {
@@ -184,38 +192,114 @@ describe('GodRowComponent', () => {
     expect(load).not.toHaveBeenCalled();
   });
 
+  function point(rank: number, type: string, pointerType = 'mouse') {
+    const event = new Event(type);
+    Object.assign(event, { pointerType });
+    pedestal(rank).dispatchEvent(event);
+  }
+
   it('joue au survol et au focus du clavier, pas sous un doigt', async () => {
     await render();
     hasHappened.set(true);
-    const stage = await awake();
-    stage.hover.mockClear();
-    const point = (type: string, pointerType: string) => {
-      const event = new Event(type);
-      Object.assign(event, { pointerType });
-      pedestal(1).dispatchEvent(event);
-    };
-    point('pointerenter', 'touch');
-    expect(stage.hover).not.toHaveBeenCalled();
-    point('pointerenter', 'mouse');
-    point('pointerleave', 'mouse');
-    expect(stage.hover.mock.calls).toEqual([[1], [null]]);
+    const { choose } = await awake();
+    choose.mockClear();
+    point(1, 'pointerenter', 'touch');
+    expect(choose).not.toHaveBeenCalled();
+    point(1, 'pointerenter');
+    point(1, 'pointerleave');
+    expect(choose.mock.calls).toEqual([[1], [null]]);
 
+    choose.mockClear();
+    const link = pedestal(0).querySelector('a');
+    link?.focus();
+    link?.blur();
+    expect(choose.mock.calls).toEqual([[0], [null]]);
+  });
+
+  it('garde le dernier choisi quand la souris quitte un autre dieu', async () => {
+    await render();
+    hasHappened.set(true);
+    const { choose } = await awake();
+    point(1, 'pointerenter');
     pedestal(0).querySelector('a')?.focus();
-    expect(stage.play).toHaveBeenCalledWith(0);
+    point(1, 'pointerleave');
+    expect(choose).toHaveBeenLastCalledWith(0);
+  });
+
+  it('se souvient du dieu qui avait le focus avant le réveil', async () => {
+    await render();
+    pedestal(1).querySelector('a')?.focus();
+    hasHappened.set(true);
+    expect((await awake()).choose).toHaveBeenCalledWith(1);
+  });
+
+  it('n’attend pas les socles qui sont encore sous la fenêtre', async () => {
+    await render();
+    const below = {
+      playState: 'paused',
+      finish: vi.fn(),
+      finished: new Promise<void>(() => undefined),
+    };
+    below.finish.mockImplementation(() => {
+      below.finished = Promise.resolve();
+    });
+    Object.assign(pedestal(2), { getAnimations: () => [below] });
+    hasHappened.set(true);
+    await awake();
+    expect(below.finish).toHaveBeenCalledTimes(1);
+  });
+
+  it('garde le focus sur le bouton pendant le réveil, sans rien relancer', async () => {
+    isComputer = false;
+    await render();
+    button()?.focus();
+    button()?.click();
+    button()?.click();
+    fixture.detectChanges();
+    expect(button()?.getAttribute('aria-disabled')).toBe('true');
+    expect(document.activeElement).toBe(button());
+    await awake();
+    expect(button()?.hasAttribute('aria-disabled')).toBe(false);
+    expect(FakeStage.all).toHaveLength(1);
+  });
+
+  it('se fige quand le visiteur demande moins de mouvement à son système', async () => {
+    await render();
+    hasHappened.set(true);
+    const stage = await awake();
+    vi.spyOn(TestBed.inject(Motion), 'isAllowed').mockReturnValue(false);
+    tellSystem.forEach((tell) => tell());
+    fixture.detectChanges();
+    expect(stage.dispose).toHaveBeenCalledTimes(1);
+    expect(hidden()).toEqual([false, false, false]);
+    expect(button()).toBeNull();
+  });
+
+  it('laisse son socle à un dieu dont l’image manque', async () => {
+    await render();
+    pedestal(0).querySelector('img')?.dispatchEvent(new Event('error'));
+    fixture.detectChanges();
+    hasHappened.set(true);
+    const stage = await awake();
+    expect(stage.add.mock.calls.map(([rank]) => rank)).toEqual([1]);
   });
 
   it('dit de quelle histoire il s’agit, le temps qu’elle se joue', async () => {
     await render();
     hasHappened.set(true);
     const { settings } = await awake();
+    const told = () => page().querySelector('.tale')?.textContent?.trim();
     settings.onPlay(1, 'Le messager');
     fixture.detectChanges();
-    expect(pedestal(1).querySelector('.tale')?.textContent).toBe('Le messager');
+    expect(told()).toBe('Le messager');
     // Another one starts before the first one has finished
     settings.onPlay(0, 'La foudre');
     settings.onPlay(1, null);
     fixture.detectChanges();
-    expect(page().querySelector('.tale')?.textContent).toBe('La foudre');
+    expect(told()).toBe('La foudre');
+    settings.onPlay(0, null);
+    fixture.detectChanges();
+    expect(told()).toBeUndefined();
   });
 
   it('s’arrête hors de l’écran', async () => {

@@ -12,7 +12,7 @@ import { God } from './god-animation';
 /** By Minecraft account: a god can change his name, or lose his fiche. */
 const GODS: Readonly<Record<string, God>> = {
   // MrSolarius
-  '3f94e55aa73a4efcad66a5d17c6e5789': { animation: ICE_CUBES, aura: 'flake' },
+  '3f94e55aa73a4efcad66a5d17c6e5789': { animation: ICE_CUBES, aura: 'snow' },
   // loffguerrier
   c7387598366a4ad0b45a16ff8ad40fbd: { animation: JUDGE, aura: 'glint' },
   // Jsepacoa
@@ -26,7 +26,7 @@ const GODS: Readonly<Record<string, God>> = {
     aura: 'rune',
   },
   // Kirova51
-  '3d22cdc495534ec2bd742eb61f8a958d': { animation: MOUNTAIN, aura: 'flake' },
+  '3d22cdc495534ec2bd742eb61f8a958d': { animation: MOUNTAIN, aura: 'snow' },
   // mathemathique
   '79ae3b88bf3e481984cef1c08ec70e30': { animation: DISCO, aura: 'note' },
   // mumix_
