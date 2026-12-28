@@ -36,10 +36,10 @@ const BELLY = 14;
 
 /** The death of « La mort en bouteille »: a small skull, on the front of the cauldron. */
 const SKULL: PropModel = [
-  { at: [0, 4, 7.1], size: [5.4, 3.4, 0.6], colors: [CREAM] },
-  { at: [0, 2.6, 7.1], size: [3.4, 1.5, 0.6], colors: [CREAM] },
-  { at: [-1.3, 4.7, 7.3], size: [1.4, 1.4, 0.5], colors: [DARK_IRON] },
-  { at: [1.3, 4.7, 7.3], size: [1.4, 1.4, 0.5], colors: [DARK_IRON] },
+  { at: [0, 5.5, 7.1], size: [5.4, 3.4, 0.6], colors: [CREAM] },
+  { at: [0, 4.1, 7.1], size: [3.4, 1.5, 0.6], colors: [CREAM] },
+  { at: [-1.3, 6.2, 7.3], size: [1.4, 1.4, 0.5], colors: [DARK_IRON] },
+  { at: [1.3, 6.2, 7.3], size: [1.4, 1.4, 0.5], colors: [DARK_IRON] },
 ];
 
 export const CAULDRON: PropModel = [
@@ -86,7 +86,7 @@ const PINK = 0xff8fab;
 const EYE = 0xa6f04f;
 const LIDS = 0xb8afcc;
 
-/** Sitting up in the cauldron, its paws on the rim, somebody's diamond in its mouth. Its eyes close on the second colour. */
+/** Sitting up in the cauldron, its paws on the rim. Its eyes close on the second colour. */
 export const BLACK_CAT: PropModel = [
   { at: [0, 0, -0.5], size: [7, 7, 6], colors: [COAT] },
   { at: [0, 6, 0.6], size: [9.4, 7, 7], colors: [COAT] },
@@ -113,13 +113,16 @@ export const BLACK_CAT: PropModel = [
   ]),
   // A drop of the syrup that it comes out of
   { at: [0, 12.9, 1], size: [2.4, 0.8, 3], colors: [SYRUP], isLit: true },
-  // The diamond
-  ...lit([
-    { at: [0, 4, 5.2], size: [2, 1, 1.6], colors: [0x35b9c9] },
-    { at: [0, 5, 5.2], size: [4.2, 1.5, 1.8], colors: [COLORS.diamond] },
-    { at: [0, 6.5, 5.2], size: [3, 0.8, 1.7], colors: [0xc9fffb] },
-  ]),
 ];
+/** Where the cat holds its diamond, from its paws. */
+export const MOUTH = { up: 4, front: 5.2 };
+
+/** The price of three potions. */
+export const DIAMOND: PropModel = lit([
+  { at: [0, 0, 0], size: [2, 1, 1.6], colors: [0x35b9c9] },
+  { at: [0, 1, 0], size: [4.2, 1.5, 1.8], colors: [COLORS.diamond] },
+  { at: [0, 2.5, 0], size: [3, 0.8, 1.7], colors: [0xc9fffb] },
+]);
 
 /** Turns around its root. */
 export const CAT_TAIL: PropModel = [
