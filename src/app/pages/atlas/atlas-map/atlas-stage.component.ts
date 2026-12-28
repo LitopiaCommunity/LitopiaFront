@@ -29,7 +29,10 @@ import {
   toEngineCamera,
 } from '../../../map/engine/camera-path';
 import { FrameRateComponent } from '../../../map/frame-rate/frame-rate.component';
-import { groundOf } from '../../../map/engine/ground';
+import {
+  type LiveGroundHeight,
+  liveGroundOf,
+} from '../../../map/engine/ground';
 import { listenToKeys } from '../../../map/engine/map-keys';
 import { stageQuality } from '../../../map/engine/stage-quality';
 import { MapSettings } from '../../../map/map-settings';
@@ -53,7 +56,7 @@ import {
   playerOfMarker,
   Pursuit,
 } from './player-markers';
-import { pathAlongWith, PLAYER_VIEW } from './player-pursuit';
+import { onGround, pathAlongWith, PLAYER_VIEW } from './player-pursuit';
 
 /** What the map is asked to show. A new object is a new wish, even for the same place. */
 export interface AtlasView {
@@ -267,6 +270,12 @@ export class AtlasStageComponent {
   private readonly followed = signal<string | null>(null);
   /** The camera is moving with him. False while he is in another dimension, or gone. */
   private isAlongside = false;
+  /**
+   * The camera is where a player has led it, maybe high over the ground. The engine must not follow the ground
+   * meanwhile: it would put the camera back on it at once.
+   */
+  protected readonly isHeld = signal(false);
+  private groundAt: LiveGroundHeight | null = null;
   /** Measured when it changes, not at each frame. */
   private followingRoom: MapRoom = {
     width: 0,
@@ -275,6 +284,8 @@ export class AtlasStageComponent {
     right: 0,
     bottom: 0,
   };
+  /** The camera is being given back to the engine: a flight leaves after that. */
+  private landing = Promise.resolve();
   /** The visitor has moved the camera since the last player was asked for. */
   private isCameraTaken = false;
 
@@ -522,13 +533,15 @@ export class AtlasStageComponent {
   }
 
   private follow(view: AtlasView) {
-    this.stopFollowing();
     if (this.opening().view !== view && this.opening().mapId === view.mapId) {
+      this.stopFollowing();
       if (view.camera) {
         void this.fly(view.camera);
       }
       return;
     }
+    // Another map has another ground
+    this.letGo();
     this.isShown = false;
     this.flight++;
     this.waitForTiles();
@@ -565,15 +578,19 @@ export class AtlasStageComponent {
     const markerId = playerMarkerId(uuid);
     const { folder, followsGround } = this.view();
     this.followingRoom = this.room();
+    this.groundAt = followsGround
+      ? liveGroundOf(folder, this.opening().mapId)
+      : null;
     const path = pathAlongWith(
       {
         whereIsMarker: () => map.getMarkerPosition(markerId),
         room: () => this.followingRoom,
-        groundAt: followsGround ? groundOf(folder, this.opening().mapId) : null,
+        groundAt: this.groundAt,
       },
       start,
     );
     this.followed.set(uuid);
+    this.isHeld.set(true);
     this.isAlongside = map.drive((elapsed) => {
       const camera = path(elapsed);
       this.isAlongside = camera !== null;
@@ -581,13 +598,27 @@ export class AtlasStageComponent {
     });
   }
 
-  /** Only stops this drive: a long flight is one too, and must reach its place. */
+  /** The picture does not move: the camera only looks at the ground again, for the engine to follow it. */
   private stopFollowing() {
+    const { groundAt } = this;
+    this.letGo();
+    const camera = this.map().getLiveCamera();
+    if (camera && groundAt) {
+      this.landing = this.map().flyTo(onGround(camera, groundAt), {
+        durationMs: 0,
+      });
+    }
+  }
+
+  /** Only stops this drive: a long flight is one too, and must reach its place. */
+  private letGo() {
     if (this.isAlongside) {
       this.isAlongside = false;
       this.map().stopDrive();
     }
     this.followed.set(null);
+    this.isHeld.set(false);
+    this.groundAt = null;
   }
 
   private room(): MapRoom {
@@ -611,6 +642,10 @@ export class AtlasStageComponent {
   private async fly(camera: BluemapCamera): Promise<void> {
     const flight = ++this.flight;
     const map = this.map();
+    await this.landing;
+    if (flight !== this.flight) {
+      return;
+    }
     const live = map.getLiveCamera();
     const isMoving = this.motion.isAllowed();
     if (!live || !isMoving || !isFar(live, camera)) {

@@ -7,6 +7,8 @@ import {
   fakeEmbedFactory,
   FakeMapEmbed,
 } from '../../../../testing/fake-map-embed';
+import { stubRelief } from '../../../../testing/fake-relief';
+import { eyeOfCamera } from '../../../map/engine/camera-path';
 import { Motion } from '../../../motion/motion.service';
 import { AtlasStageComponent, AtlasView } from './atlas-stage.component';
 import { HiddenRoom } from './overview';
@@ -29,12 +31,15 @@ describe('la scène de l’Atlas en direct', () => {
   const hidden = signal(NOBODY_HIDES);
   let isMotionAllowed: boolean;
   let isPageHidden: boolean;
+  let ground: number | null;
   let fixture: ComponentFixture<AtlasStageComponent>;
   let embed: FakeMapEmbed;
 
   beforeEach(async () => {
     isMotionAllowed = true;
     isPageHidden = false;
+    ground = null;
+    stubRelief(() => ground);
     vi.spyOn(document, 'hidden', 'get').mockImplementation(() => isPageHidden);
     view.set({
       folder: '/maps',
@@ -72,7 +77,10 @@ describe('la scène de l’Atlas en direct', () => {
     await settle();
   });
 
-  afterEach(() => vi.restoreAllMocks());
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
 
   /** Not `whenStable`: the scene keeps a timer for as long as no tile comes. */
   async function settle() {
@@ -161,6 +169,55 @@ describe('la scène de l’Atlas en direct', () => {
     expect(embed.stopDrive).toHaveBeenCalledOnce();
   });
 
+  it('ne le suit pas si le visiteur prend la caméra pendant l’approche', async () => {
+    await show(playerAt(0));
+    let arrive = () => undefined as void;
+    embed.flyTo.mockImplementationOnce(
+      () => new Promise<void>((resolve) => (arrive = resolve)),
+    );
+    embed.flyTo.mockClear();
+    pursuit.set({ uuid: 'a-b' });
+    await vi.waitFor(async () => {
+      await settle();
+      expect(embed.flyTo).toHaveBeenCalled();
+    });
+    press();
+    arrive();
+    await settle();
+    expect(embed.drive).not.toHaveBeenCalled();
+  });
+
+  it('monte au-dessus du sol, puis rend au visiteur la même image, posée sur le sol', async () => {
+    ground = 100;
+    await show(playerAt(0));
+    await follow();
+    expect(lastPatch()).toContain('"terrainFollowing":false');
+    frame(0);
+    await settle();
+    for (let elapsed = 0; elapsed < 5_000; elapsed += 20) {
+      frame(elapsed);
+    }
+    const seen = frame(5_000)!;
+    expect(eyeOfCamera(seen).y).toBeGreaterThan(130);
+
+    vi.spyOn(embed, 'getLiveCamera').mockReturnValue(seen);
+    embed.flyTo.mockClear();
+    embed.session.patchConfig.mockClear();
+    press();
+    await settle();
+    expect(embed.flyTo).toHaveBeenCalledExactlyOnceWith(expect.anything(), {
+      durationMs: 0,
+    });
+    const landed = {
+      ...seen,
+      ...(embed.flyTo.mock.lastCall as unknown[])[0]!,
+    };
+    expect(eyeOfCamera(landed).y).toBeCloseTo(eyeOfCamera(seen).y);
+    expect(eyeOfCamera(landed).z).toBeCloseTo(eyeOfCamera(seen).z);
+    expect(landed.position.y).toBeGreaterThan(80);
+    expect(lastPatch()).toContain('"terrainFollowing":true');
+  });
+
   it('laisse la caméra en place quand le joueur part, et retourne à lui quand il revient', async () => {
     await show(playerAt(0));
     for (const away of [null, playerAt(3, true)]) {
@@ -202,6 +259,7 @@ describe('la scène de l’Atlas en direct', () => {
     await show(null);
     frame(3_000);
     press();
+    await settle();
     embed.flyTo.mockClear();
     await show(playerAt(40));
     expect(embed.flyTo).not.toHaveBeenCalled();
@@ -233,6 +291,21 @@ describe('la scène de l’Atlas en direct', () => {
     expect(frame(2_016)!.position.x).toBeCloseTo(before, 1);
     expect(frame(4_000)!.position.x).toBeLessThan(before - 10);
     expect(embed.drive).toHaveBeenCalledOnce();
+  });
+
+  it('le garde au milieu quand la fenêtre change de taille', async () => {
+    const box = vi
+      .spyOn(fixture.nativeElement as HTMLElement, 'getBoundingClientRect')
+      .mockReturnValue(new DOMRect(0, 0, 1_000, 500));
+    hidden.set({ ...NOBODY_HIDES, left: 300 });
+    await show(playerAt(0));
+    await follow();
+    frame(0);
+    const before = frame(2_000)!.position.x;
+    box.mockReturnValue(new DOMRect(0, 0, 1_000, 250));
+    window.dispatchEvent(new Event('resize'));
+    frame(2_016);
+    expect(frame(4_000)!.position.x).toBeCloseTo(before * 2);
   });
 
   it('ne demande plus rien derrière un autre onglet, et reprend au retour', async () => {

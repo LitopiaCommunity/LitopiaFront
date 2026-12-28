@@ -6,7 +6,7 @@
   [mapId]="opening().mapId"
   [camera]="opening().camera"
   [flyDurationMs]="0"
-  [terrainFollowing]="view().followsGround"
+  [terrainFollowing]="view().followsGround && !isHeld()"
   [maxDistance]="farthest"
   [preset]="quality().preset"
   [maxPixelRatio]="quality().pixelRatio"
