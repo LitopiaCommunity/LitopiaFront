@@ -358,7 +358,8 @@ export const STORY: CharacterStory = {
         width: 7,
       },
       { at: MILLION, kind: 'gold', count: 18, from: [6, 38, -13], width: 40 },
-      { at: PLANTED, kind: 'dust', count: 14, from: [12.5, 14, 3], width: 14 },
+      // On the side of the block: the pilgrims lift their faces at that moment
+      { at: PLANTED, kind: 'dust', count: 14, from: [9, 14, 3], width: 10 },
       { at: 3.88, kind: 'confetti', count: 22, from: [10, 30, -6], width: 44 },
     ],
     shocks: [PLANTED],

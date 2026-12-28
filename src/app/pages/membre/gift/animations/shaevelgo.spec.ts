@@ -63,6 +63,20 @@ describe('Le million de blocs de Shaevelgo', () => {
     }
   });
 
+  it('ne lève qu’un bras entre les deux têtes', () => {
+    const [chaton, dreidro] = pilgrims({ thud: 3, up: 3.3, gone: 4.4 });
+    for (let seconds = 3.6; seconds < 4.2; seconds += 1 / 60) {
+      const [left, right] = [chaton, dreidro].map(({ poseAt }) =>
+        poseAt(seconds)!,
+      );
+      expect(left.leftArm[0]).toBeLessThan(-2.5);
+      expect(right.rightArm[0]).toBeGreaterThan(-0.5);
+      // The other ones wave wide open
+      expect(left.rightArm[0]).toBeLessThan(-2.5);
+      expect(right.leftArm[0]).toBeLessThan(-2.5);
+    }
+  });
+
   it('ne recule jamais, même retenu par le voile d’un portail', () => {
     for (let seconds = 0; seconds < STOPPED; seconds += 1 / 60) {
       expect(roadLeft(seconds + 1 / 60)).toBeLessThanOrEqual(roadLeft(seconds));

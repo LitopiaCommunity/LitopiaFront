@@ -26,6 +26,8 @@ interface Pilgrim {
   turn: number;
   /** Asleep, his head falls on this side: positive to the left of the screen. */
   nod: number;
+  /** Between their two heads, there is only room for one arm: his goes straight up, or stays down. */
+  inside: { side: 1 | -1; raised: number; open: number };
   /** After the other one. */
   late: number;
   /** Whole turns as he leaps to his feet: his cape flies. */
@@ -38,6 +40,7 @@ const CHATON: Pilgrim = {
   x: 24.2,
   turn: -0.35,
   nod: -0.32,
+  inside: { side: 1, raised: -2.95, open: 0.12 },
   late: 0,
   turns: 1,
 };
@@ -47,9 +50,13 @@ const DREIDRO: Pilgrim = {
   x: 34.7,
   turn: -0.5,
   nod: 0.34,
+  inside: { side: -1, raised: -0.25, open: 0.1 },
   late: 0.07,
   turns: 0,
 };
+
+/** Raised by the front: they stay in the frame. */
+const OUTSIDE = { raised: -2.95, open: 0.45 };
 
 const JUMP = 0.3;
 const SPIN = 0.44;
@@ -64,7 +71,7 @@ interface Moments {
 }
 
 function poseOf(
-  { x: home, turn, nod, late, turns }: Pilgrim,
+  { x: home, turn, nod, inside, late, turns }: Pilgrim,
   { thud, up: first }: Moments,
   seconds: number,
 ): Pose | null {
@@ -89,11 +96,13 @@ function poseOf(
       side * mix(0.12, 0.1 + arc(seconds, up, cheers) * 0.4, rising),
     ] as const;
   const arm = (side: number) => {
-    const waving = Math.sin(seconds * 19 + side + late * 30) * 0.26;
-    // Raised by the front: they stay in the frame
+    const isInside = side === inside.side;
+    const waving =
+      Math.sin(seconds * 19 + side + late * 30) * (isInside ? 0.08 : 0.26);
+    const { raised, open } = isInside ? inside : OUTSIDE;
     return [
-      mix(-0.55, -2.95, rising),
-      side * mix(-0.12, 0.42 + waving, rising),
+      mix(-0.55, raised, rising),
+      side * mix(-0.12, open + waving, rising),
     ] as const;
   };
   return complete({
@@ -106,7 +115,7 @@ function poseOf(
       turns * 2 * Math.PI * progress(seconds, up + 0.04, up + SPIN),
     // Asleep, he hides the eyes of his skin, that never shut
     head: [
-      sleeping * (0.55 + breath) - waking * 0.1,
+      sleeping * (0.95 + breath) - waking * 0.1,
       0,
       nod * sleeping + waking * Math.sin(seconds * 9 + home) * 0.12,
     ],
