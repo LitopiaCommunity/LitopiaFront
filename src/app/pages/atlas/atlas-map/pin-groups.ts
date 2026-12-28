@@ -76,11 +76,13 @@ export type CardSpot = {
 } & ({ top: number } | { bottom: number });
 
 const CARD_WIDTH = 304;
+/** Across a phone: four types, their title and the button. It may then cover its number. */
+const LOW_CARD = { width: 420, height: 380 };
 /** Between the number and its card, and around the card. */
 const GAP = 12;
 
 /**
- * Where the card of a group opens: beside its number when there is room, or else above or below it.
+ * Where the card of a group opens: beside its number, or else at the bottom of the map when it is too narrow.
  * @param free what the panels and the buttons leave of the map
  * @param height that of the whole map
  */
@@ -91,34 +93,31 @@ export function cardSpot(number: Edges, free: Edges, height: number): CardSpot {
     top: free.top + GAP,
     bottom: free.bottom - GAP,
   };
-  const width = Math.min(CARD_WIDTH, room.right - room.left);
-  const sides = [number.right + GAP, number.left - GAP - width];
-  const beside = sides.find(
-    (left) => left >= room.left && left + width <= room.right,
+  const left = [number.right + GAP, number.left - GAP - CARD_WIDTH].find(
+    (side) => side >= room.left && side + CARD_WIDTH <= room.right,
   );
-  const isHigh = number.top + number.bottom < room.top + room.bottom;
-  const left =
-    beside ??
-    clamp(
-      (number.left + number.right - width) / 2,
-      room.left,
-      room.right - width,
-    );
-  if (isHigh) {
-    const under = beside === undefined ? number.bottom + GAP : number.top;
-    const top = Math.max(room.top, under);
-    return { left, width, top, maxHeight: room.bottom - top };
+  if (left === undefined) {
+    const width = Math.min(LOW_CARD.width, room.right - room.left);
+    const under = room.bottom - number.bottom - GAP;
+    return {
+      left: (room.left + room.right - width) / 2,
+      width,
+      bottom: height - room.bottom,
+      maxHeight: Math.min(
+        room.bottom - room.top,
+        Math.max(LOW_CARD.height, under),
+      ),
+    };
   }
-  const over = beside === undefined ? number.top - GAP : number.bottom;
-  const bottom = Math.min(room.bottom, over);
+  if (number.top + number.bottom < room.top + room.bottom) {
+    const top = Math.max(room.top, number.top);
+    return { left, width: CARD_WIDTH, top, maxHeight: room.bottom - top };
+  }
+  const bottom = Math.min(room.bottom, number.bottom);
   return {
     left,
-    width,
+    width: CARD_WIDTH,
     bottom: height - bottom,
     maxHeight: bottom - room.top,
   };
-}
-
-function clamp(value: number, min: number, max: number): number {
-  return Math.min(max, Math.max(min, value));
 }

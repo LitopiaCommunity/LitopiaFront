@@ -74,17 +74,17 @@ describe('la place du détail d’un groupe', () => {
     expect(spot).not.toHaveProperty('top');
   });
 
-  it('tient dans un téléphone, au-dessous ou au-dessus du nombre', () => {
+  it('se pose en bas d’un téléphone, sans cacher un nombre du haut', () => {
     const phone: Edges = { left: 0, right: 360, top: 60, bottom: 560 };
     expect(cardSpot(numberAt(30, 100), phone, 684)).toEqual({
       left: 12,
-      width: 304,
-      top: 136,
+      width: 336,
+      bottom: 684 - 548,
       maxHeight: 548 - 136,
     });
-    expect(cardSpot(numberAt(340, 500), phone, 684)).toMatchObject({
-      left: 44,
-      bottom: 684 - 464,
-    });
+    expect(cardSpot(numberAt(340, 500), phone, 684).maxHeight).toBe(380);
+    // Held sideways
+    const low: Edges = { ...phone, bottom: 300 };
+    expect(cardSpot(numberAt(180, 200), low, 684).maxHeight).toBe(216);
   });
 });

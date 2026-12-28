@@ -20,6 +20,11 @@ app-atlas-stage app-frame-rate {
   z-index: 1;
 }
 
+// The pins, whose ranks go far up, stay under the card
+app-atlas-stage bluemap-map {
+  isolation: isolate;
+}
+
 // Beside the number that it details
 app-atlas-stage app-pin-group-card {
   position: absolute;
