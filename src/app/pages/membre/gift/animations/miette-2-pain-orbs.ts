@@ -6,10 +6,13 @@ import {
 import type { Burst } from '../../../../characters/animation/particles';
 import { mix } from '../../../../characters/animation/pose';
 import type { PropTrack } from '../../../../characters/animation/story';
+import type { StoryClock } from '../../../../characters/animation/story-clock';
 import { BURST_OF_LIGHT, ORB, orbsFor } from './miette-2-pain-props';
 
-/** When the swarm hides him, when it rushes into him, and when nothing is left of it. */
+/** When it is driven away and is back around him, when it hides him, when it rushes into him, and when nothing is left of it. */
 export interface Swarm {
+  scattered: number;
+  back: number;
   thickest: number;
   absorbed: number;
   gone: number;
@@ -39,6 +42,8 @@ export const ORBITING = 48;
 /** Already there at the first image. */
 const FIRST_ONES = 6;
 const FAR = 40;
+/** How much wider the rings are once driven away. */
+const SCATTERED = 0.75;
 const ARRIVAL = 0.5;
 const GOLDEN_ANGLE = 2.4;
 /** The visitor looks from a little above. */
@@ -57,7 +62,7 @@ export function orbitingOrbs(
   frames: readonly Keyframe[],
   swarm: Swarm,
 ): PropTrack[] {
-  const { thickest, absorbed, gone } = swarm;
+  const { scattered, back, thickest, absorbed, gone } = swarm;
   // At each image they all ask for the same pose
   let last = { seconds: 0, pose: poseAt(frames, 0) };
   const poseOf = (seconds: number) => {
@@ -72,7 +77,7 @@ export function orbitingOrbs(
     const bulk = 0.85 + ((rank * 7) % 10) * 0.075;
     return {
       model: ORB,
-      placeAt: (seconds) => {
+      placeAt: (seconds, onScreen = seconds) => {
         const since = seconds - joins;
         if (since < 0 || seconds >= gone) {
           return null;
@@ -81,17 +86,21 @@ export function orbitingOrbs(
         const closing = progress(seconds, 0, thickest, 'drop');
         const taken = progress(seconds, absorbed, gone, 'drop');
         const far = 1 - progress(since, 0, ARRIVAL);
+        const away =
+          progress(seconds, scattered, scattered + 0.1) *
+          (1 - progress(seconds, back - 0.24, back));
         const angle =
-          rank * GOLDEN_ANGLE + ring.speed * (seconds + closing * 0.8);
+          rank * GOLDEN_ANGLE + ring.speed * (onScreen + closing * 0.8);
         const radius =
           mix(ring.radius * mix(1, ring.closed, closing), FAR, far * far) *
+          (1 + SCATTERED * away) *
           (1 - taken);
         const stature = mix(
           STANDING,
           KNEELING,
           progress(seconds, thickest - 0.17, thickest),
         );
-        const bob = Math.sin(seconds * 4 + rank * 1.7) * 2.6;
+        const bob = Math.sin(onScreen * 4 + rank * 1.7) * 2.6;
         const height = mix(ring.height * stature + bob, stature / 2, taken);
         return {
           x: pose.x + Math.sin(angle) * radius,
@@ -101,10 +110,10 @@ export function orbitingOrbs(
           size:
             bulk *
             mix(1, 1.3, closing) *
-            (1 + 0.16 * Math.sin(seconds * 17 + rank * 2)) *
+            (1 + 0.16 * Math.sin(onScreen * 17 + rank * 2)) *
             progress(since, 0, 0.12) *
             (1 - 0.7 * taken),
-          shade: 0.5 + 0.49 * Math.sin(seconds * 14 + rank),
+          shade: 0.5 + 0.49 * Math.sin(onScreen * 14 + rank),
         };
       },
     };
@@ -114,10 +123,13 @@ export function orbitingOrbs(
 /** A particle keeps its whole size during this part of its life, then shrinks. */
 const WHOLE_PART = 0.65;
 
-/** Closest to the visitor, drawn all together. How long before 700 they come, and until when they are whole. */
+/**
+ * Closest to the visitor, drawn all together. How long before 700 they come, and until when they are whole.
+ * Not before he leaps: his black armour must be seen first.
+ */
 const VEIL = [
-  { from: 0.72, until: 0.11, heights: [8, 24], count: 2 },
-  { from: 0.5, until: 0.11, heights: [5, 15, 26], count: 3 },
+  { from: 0.42, until: 0.11, heights: [8, 24], count: 2 },
+  { from: 0.36, until: 0.11, heights: [5, 15, 26], count: 3 },
   // He leaps: up to his helmet
   { from: 0.32, until: 0.1, heights: [15, 24, 31, 37], count: 4 },
 ] as const;
@@ -130,11 +142,17 @@ const CURTAIN = {
 } as const;
 
 /** They swing from one side of him to the other, as the front of an orbit does. */
-export function veilOfOrbs({ thickest, absorbed }: Swarm): Burst[] {
+export function veilOfOrbs(
+  { thickest, absorbed }: Swarm,
+  clock: StoryClock,
+): Burst[] {
+  // They live in the seconds of the screen, and must be whole until the last moment
+  const living = (at: number, until: number) =>
+    (clock.screenAt(until) - clock.screenAt(at)) / WHOLE_PART;
   const coming = VEIL.flatMap(({ from, until, heights, count }) =>
     heights.map((height): Burst => ({
       at: thickest - from,
-      kind: orbsFor((from - until) / WHOLE_PART),
+      kind: orbsFor(living(thickest - from, thickest - until)),
       count,
       from: [0, height, 14],
       width: 17,
@@ -143,12 +161,12 @@ export function veilOfOrbs({ thickest, absorbed }: Swarm): Burst[] {
   const { from, to, heights, columns } = CURTAIN;
   const closing = heights.flatMap((height, row) => {
     const at = thickest - mix(from, to, row / (heights.length - 1));
-    const kind = orbsFor((absorbed - at) / WHOLE_PART, [7, 9.5], 3);
+    const kind = orbsFor(living(at, absorbed), [7, 9.5], 1.2);
     return columns.map((x): Burst => ({
       at,
       kind,
       count: 1,
-      from: [x, height, 15],
+      from: [x, height, 19],
       width: 4,
     }));
   });
@@ -173,7 +191,7 @@ export function burstOfLight(
       return {
         x,
         y: y + KNEELING / 2,
-        z: z + 16,
+        z: z + 22,
         roll: FACING,
         spin,
         size: growing * (1 - leaving) * (spin ? 0.6 : 0.88),
