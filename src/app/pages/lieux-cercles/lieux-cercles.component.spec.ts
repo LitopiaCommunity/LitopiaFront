@@ -172,6 +172,30 @@ describe('la page des cercles', () => {
     expect(page.querySelectorAll('[data-id^="crea-"]').length).toBe(
       creative.length * 3,
     );
+    // What the panel counts is what is drawn
+    expect(page.querySelector('.figures')!.textContent).toMatch(
+      new RegExp(`et ${creative.length}\\sserveurs créatifs`),
+    );
+    expect(
+      Number(/\d+/.exec(page.querySelector('.figures strong')!.textContent!)),
+    ).toBe(LISTS.circles.places.length + creative.length * 2);
+  });
+
+  it('sur un téléphone, remplit les cercles du niveau, sans autre lien', async () => {
+    vi.stubGlobal('matchMedia', (query: string) => ({
+      matches: query.includes('max-width: 1000px'),
+      addEventListener: () => undefined,
+      removeEventListener: () => undefined,
+    }));
+    try {
+      const { page } = await render();
+      expect(page.querySelectorAll('[data-id^="s4-"]').length).toBe(0);
+      const decor = page.querySelectorAll('app-circle-nodes .decor');
+      expect(decor.length).toBeGreaterThan(5);
+      expect([...decor].some((circle) => circle.closest('a'))).toBe(false);
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 
   it('le dit quand les serveurs créatifs ne répondent pas', async () => {

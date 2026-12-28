@@ -39,7 +39,8 @@ circle {
   }
 
   // Only one family is asked for
-  :host([data-only="#{$family}"]) .leaf:not([data-family="#{$family}"]) {
+  :host([data-only="#{$family}"])
+    :is(.leaf, .decor):not([data-family="#{$family}"]) {
     opacity: 0.12;
   }
 }
@@ -71,6 +72,14 @@ circle {
   circle {
     stroke-dasharray: 3 3;
   }
+}
+
+// Behind the finger: the circle around it is the link
+.decor {
+  --strength: 42%;
+
+  stroke-width: 1px;
+  pointer-events: none;
 }
 
 a:hover circle {

@@ -6,6 +6,7 @@ import {
   effect,
   ElementRef,
   inject,
+  Injector,
   signal,
   untracked,
   viewChild,
@@ -71,6 +72,7 @@ export class LieuxCerclesComponent {
   private readonly archive = inject(ArchivePubliqueService);
   private readonly router = inject(Router);
   private readonly motion = inject(Motion);
+  private readonly injector = inject(Injector);
 
   readonly page = injectListPage({
     load: () => this.archive.getCirclesPage(),
@@ -137,15 +139,24 @@ export class LieuxCerclesComponent {
   /** The map of a place opens by itself once the visitor has chosen one, on a computer. */
   protected readonly start = signal<PlaceMapStart>('click');
 
+  /** Of what is drawn: the creative servers count once they are there. */
   protected readonly figures = computed(() => {
     const seasons = this.seasons() ?? [];
+    const creative = this.isCreativeOn() ? this.creativeWorlds() : [];
+    const within = `dans ${counted(seasons.length, 'saison')}`;
     return {
-      seasons: counted(seasons.length, 'saison'),
       places: counted(
-        seasons.reduce((sum, { places }) => sum + places.length, 0),
+        [...seasons, ...creative].reduce(
+          (sum, { places }) => sum + places.length,
+          0,
+        ),
         'lieu',
         'lieux',
       ),
+      within:
+        creative.length > 0
+          ? `${within} et ${counted(creative.length, 'serveur créatif', 'serveurs créatifs')}`
+          : within,
     };
   });
   /** The same in words, for those who do not see the circles. */
@@ -205,8 +216,9 @@ export class LieuxCerclesComponent {
     if (canLoadMuch() && this.motion.isAllowed()) {
       this.start.set('now');
     }
-    this.goTo(circle);
-    this.bringIntoView();
+    void this.goTo(circle).then(() =>
+      afterNextRender(() => this.bringIntoView(), { injector: this.injector }),
+    );
   }
 
   /** The panel closes; the circles stay where they are. */
@@ -214,11 +226,11 @@ export class LieuxCerclesComponent {
     const parent = this.focus();
     // From a place that holds nothing to what holds it, from a set to the whole
     const chosen = this.chosen();
-    this.goTo(chosen === parent ? (parent?.parent ?? null) : parent);
+    void this.goTo(chosen === parent ? (parent?.parent ?? null) : parent);
   }
 
   /** Null, or the circle that holds them all: the seasons. */
-  protected goTo(circle: Circle | null) {
+  protected async goTo(circle: Circle | null): Promise<void> {
     const target = circle ?? this.tree()?.root;
     if (!target) {
       return;
@@ -228,7 +240,7 @@ export class LieuxCerclesComponent {
       this.map()?.show(openedBy(target));
       return;
     }
-    this.change({ dans: target.id || null });
+    await this.change({ dans: target.id || null });
   }
 
   protected toggleCreative() {
@@ -236,7 +248,7 @@ export class LieuxCerclesComponent {
     this.creativeStatus.update((status) =>
       status === 'failed' ? 'idle' : status,
     );
-    this.change({
+    void this.change({
       creatif: isOn ? null : '1',
       // A creative place cannot stay chosen without its server
       ...(isOn && this.chosenId()?.startsWith(CREATIVE) ? { dans: null } : {}),
@@ -257,7 +269,7 @@ export class LieuxCerclesComponent {
 
   /** In the address, so that « Previous » undoes it. The page does not move. */
   private change(queryParams: Record<string, string | null>) {
-    void this.router.navigate([], {
+    return this.router.navigate([], {
       queryParams,
       queryParamsHandling: 'merge',
       scroll: 'manual',

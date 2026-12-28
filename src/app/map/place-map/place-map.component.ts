@@ -85,6 +85,8 @@ export class PlaceMapComponent implements FreezableMap {
   readonly name = input.required<string>();
   /** « vignettes/… » or « medias/… ». Null: the colour of the season, and the name. */
   readonly poster = input<string | null>(null);
+  /** Its name is already beside it: without a picture, there is only a drawing. */
+  readonly unnamed = input(false, { transform: booleanAttribute });
   /** For the picture that opens a page. */
   readonly eager = input(false, { transform: booleanAttribute });
   /**

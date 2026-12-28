@@ -2,7 +2,8 @@
 @use "src/pixel/pixel" as pixel;
 
 app-fiche-layout {
-  --low-height: 12.5rem;
+  --low-height: 10rem;
+  --low-ground: 1.5rem;
 }
 
 // Behind the title, always dark: circles that rise from the ground
@@ -34,13 +35,22 @@ app-fiche-layout {
     );
   box-sizing: border-box;
   width: 100%;
-  // The rest of the window, under the bars of the site
+  // The rest of the window, under the bars of the site and the title: all the circles are in sight at once
   height: clamp(
-    34rem,
-    100vh - var(--header-height) - var(--section-nav-height),
+    30rem,
+    100vh - var(--header-height) - var(--section-nav-height) - var(--low-height),
     64rem
   );
   background-color: var(--litopia-background);
+
+  // The chosen one needs the room of the title too: the page goes down to the circles
+  &.chosen {
+    height: clamp(
+      34rem,
+      100vh - var(--header-height) - var(--section-nav-height),
+      64rem
+    );
+  }
 }
 
 .tools,
@@ -246,11 +256,17 @@ app-circle-panel,
 }
 
 .guide {
-  align-self: center;
-  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  // In a low window, it scrolls: nothing goes over the title
+  justify-content: safe center;
+  align-items: flex-start;
+  padding: 0.5rem 1.5rem;
+  overflow-y: auto;
+  scrollbar-width: thin;
 
   p {
-    margin: 0 0 1rem;
+    margin: 0 0 0.75rem;
   }
 
   .figures {
@@ -372,9 +388,11 @@ details {
   // The title can take two lines
   app-fiche-layout {
     --low-height: 17rem;
+    --low-ground: 5rem;
   }
 
-  .stage {
+  .stage,
+  .stage.chosen {
     display: flex;
     flex-direction: column;
     height: auto;
@@ -427,7 +445,6 @@ details {
   }
 
   .guide {
-    align-self: stretch;
     padding: 1rem;
   }
 }

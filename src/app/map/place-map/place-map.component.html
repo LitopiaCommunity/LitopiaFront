@@ -6,6 +6,7 @@
       [alt]="typeset(name())"
       [eager]="eager()"
       [fallback]="typeset(name())"
+      [icon]="unnamed() ? 'place' : null"
     />
   </ng-content>
   @if (stillPicture(); as picture) {

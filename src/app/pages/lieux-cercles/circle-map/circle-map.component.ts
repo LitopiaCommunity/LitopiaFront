@@ -122,6 +122,14 @@ export class CircleMapComponent {
       ? circles.filter((circle) => circle.depth <= depth + 1)
       : circles;
   });
+  /** For a phone: what is deeper than the level, without any name nor link, so that no circle looks empty. */
+  protected readonly decor = computed(() =>
+    this.isReady() && this.oneLevel()
+      ? leavesUnder(this.focus()).filter(
+          ({ depth }) => depth > this.focus().depth + 1,
+        )
+      : [],
+  );
   protected readonly labels = computed(() => {
     const side = sideOf(this.frame());
     return circleLabels(
@@ -401,6 +409,12 @@ export class CircleMapComponent {
         : Math.min(height - TIP.height, height / 2 + y + r + 8),
     };
   }
+}
+
+function leavesUnder({ children }: Circle): Circle[] {
+  return children.flatMap((circle) =>
+    circle.children.length > 0 ? leavesUnder(circle) : [circle],
+  );
 }
 
 function eased(time: number): number {

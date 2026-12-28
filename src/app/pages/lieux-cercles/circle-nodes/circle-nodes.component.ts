@@ -36,6 +36,8 @@ interface Node {
 })
 export class CircleNodesComponent {
   readonly circles = input.required<readonly Circle[]>();
+  /** Only drawn: neither links nor names. */
+  readonly decor = input<readonly Circle[]>([]);
   /** Those that show their picture. */
   readonly pictured = input.required<readonly Circle[]>();
   readonly view = input.required<View>();
@@ -46,6 +48,7 @@ export class CircleNodesComponent {
   readonly family = input<Family | null>(null);
 
   protected readonly nodes = computed(() => this.circles().map(nodeOf));
+  protected readonly familyOf = familyOf;
   protected readonly archiveFile = injectArchiveFile();
   protected readonly side = SIDE;
 

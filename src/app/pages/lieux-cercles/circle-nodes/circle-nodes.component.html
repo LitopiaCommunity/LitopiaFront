@@ -23,6 +23,15 @@
         />
       </a>
     }
+    @for (circle of decor(); track circle.id) {
+      <circle
+        class="decor"
+        [attr.data-family]="familyOf(circle.type)"
+        [attr.cx]="circle.x.toFixed(2)"
+        [attr.cy]="circle.y.toFixed(2)"
+        [attr.r]="circle.r.toFixed(2)"
+      />
+    }
     @for (circle of pictured(); track circle.id) {
       <image
         [attr.href]="archiveFile(circle.place!.thumb!)"
