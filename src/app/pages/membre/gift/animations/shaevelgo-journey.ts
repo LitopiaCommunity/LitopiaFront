@@ -40,9 +40,9 @@ export const OUT_OF_NETHER = 1.04;
 export const CROSSINGS = [INTO_NETHER, OUT_OF_NETHER] as const;
 
 const SPEED = 130;
-/** The veil of a portal holds him back a little: he comes at full speed, and the hold of the timing does the rest. */
-const HOLD_TIME = 0.16;
-const HELD_BACK = 8;
+/** The veil of a portal holds him back for a few images: he is at full speed just before, and just after. */
+const HOLD_TIME = 0.1;
+const HELD_BACK = 4;
 
 /** How much of the road has gone by: it is the road that moves, he stays in front of the visitor. */
 function roadGoneBy(seconds: number): number {
