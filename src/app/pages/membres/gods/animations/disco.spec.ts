@@ -21,13 +21,34 @@ describe('Le « disco pigman » de mathemathique', () => {
     'wonders',
     'tilts-the-other-way',
     'asks',
-    'studies-it',
     'taps-his-chin',
     'here-he-goes',
     'strikes-the-pose',
     'it-still-turns',
     'shrugs',
   ]);
+
+  it('sursaute après avoir vu le cochon-zombie, et retombe avant de tenir la pose', () => {
+    const { holdsFrom, end, until } = beatOf('starts-back');
+    const images = Array.from({ length: 19 }, (_unused, image) => image / 60);
+    const poseOn = (onScreen: number) =>
+      poseAt(frames, clock.at(onScreen).drawn);
+    const isStill = (onScreen: number) => poseOn(onScreen).lean === 0;
+    const moves = images.find((onScreen) => !isStill(onScreen))!;
+    expect(pigmanAt(moves).size).toBeGreaterThan(0.95);
+    const highest = Math.max(...images.map((onScreen) => poseOn(onScreen).y));
+    expect(highest).toBeGreaterThan(1.5);
+    expect(poseAt(frames, until).y).toBeLessThan(1);
+    expect(holdsFrom).toBeLessThan(0.3);
+    expect(end - holdsFrom).toBeGreaterThan(0.1);
+  });
+
+  it('relève la tête quand l’idée lui vient, avant de la hocher', () => {
+    const studies = poseAt(frames, beatOf('studies-it').until);
+    const gets = poseAt(frames, beatOf('taps-his-chin').until);
+    expect(gets.head[0]).toBeLessThan(studies.head[0] - 0.15);
+    expect(gets.bend).toBeLessThan(studies.bend - 0.1);
+  });
 
   it('n’allume la piste qu’une fois l’idée venue, après un silence', () => {
     expect(trackOf(DANCE_FLOOR).placeAt(DANCES)?.size).toBeCloseTo(0);

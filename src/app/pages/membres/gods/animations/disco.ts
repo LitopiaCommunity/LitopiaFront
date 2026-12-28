@@ -14,7 +14,8 @@ const STARTLED: DrawnPose = {
   bend: -0.12,
   lean: 0.13,
   turn: 0.4,
-  y: 1.4,
+  // Leaning back, his right foot would sink into the ground
+  y: 0.66,
 };
 /** Then he leans over it: what is it doing? */
 const CURIOUS: DrawnPose = {
@@ -71,6 +72,12 @@ const TAPPING: DrawnPose = {
   rightArm: [-1.5, 0.3],
   head: [-0.06, 0.45, -0.16],
 };
+/** His head comes up: that's it, he has got it. */
+const GETTING_IT: DrawnPose = {
+  ...STUDYING,
+  head: [-0.18, 0.5, 0.04],
+  bend: 0.02,
+};
 /** It takes his head first, he has not noticed yet. */
 const FIRST_NOD_DOWN: DrawnPose = {
   ...STUDYING,
@@ -82,7 +89,7 @@ const FIRST_NOD_UP: DrawnPose = {
   head: [-0.12, 0.45, -0.1],
   bend: 0.08,
 };
-/** Then all of him, knees too: he likes it. */
+/** Then all of him, knees too: he likes it. His hips go back, his feet stay where they are. */
 const NOD_DOWN: DrawnPose = {
   rightArm: [-0.45, -0.3],
   leftArm: [-0.45, 0.3],
@@ -92,6 +99,8 @@ const NOD_DOWN: DrawnPose = {
   bend: 0.24,
   lean: 0.05,
   turn: 0.3,
+  x: -1.05,
+  z: -3.4,
 };
 const DEEP_NOD: DrawnPose = {
   ...NOD_DOWN,
@@ -101,6 +110,8 @@ const DEEP_NOD: DrawnPose = {
   leftLeg: [-0.45, 0.18],
   bend: 0.4,
   lean: -0.05,
+  x: -1.5,
+  z: -5,
 };
 const NOD_UP: DrawnPose = {
   rightArm: [-0.1, -0.2],
@@ -196,7 +207,6 @@ const SHRUGGING: DrawnPose = {
   leftLeg: [0, 0.2],
   head: [0.05, -0.05, 0.28],
   bend: -0.06,
-  y: 0.6,
   turn: SPUN,
 };
 
@@ -212,13 +222,17 @@ const STEPS = [
 ];
 const BEAT = 0.27;
 
-const JUMPED = 0.14;
-const LEANED = 0.4;
-const WONDERS = 0.65;
+/** It is there first; then he sees it. */
+const POPPED = 0.1;
+const SEEN = 0.08;
+const RECOILED = 0.15;
+const JUMPED = 0.22;
+const LEANED = 0.48;
+const WONDERS = LEANED + 0.25;
 const COMPARED = WONDERS + 0.32;
 const ASKED = COMPARED + 0.18;
 const CLOSER = ASKED + 0.24;
-const TAPS = 2;
+const TAPS = 3;
 const TAP = 0.26;
 const STUDIED = CLOSER + TAPS * TAP;
 const NODS: readonly [down: DrawnPose, up: DrawnPose][] = [
@@ -235,6 +249,7 @@ const SPIN_START = DANCED + BEAT;
 const SPIN_END = SPIN_START + 3 * BEAT;
 const POSED = SPIN_END + 0.14;
 const LOOKED = POSED + 0.2;
+const HOPPED = LOOKED + 0.08;
 const SHRUGGED = LOOKED + 0.18;
 const SECONDS = SHRUGGED + 0.4;
 
@@ -242,7 +257,11 @@ function tapped(rank: number): Keyframe[] {
   const from = CLOSER + rank * TAP;
   return [
     { at: from + TAP * 0.55, pose: TAPPING },
-    { at: from + TAP, pose: STUDYING, ease: 'snap' },
+    {
+      at: from + TAP,
+      pose: rank === TAPS - 1 ? GETTING_IT : STUDYING,
+      ease: 'snap',
+    },
   ];
 }
 
@@ -267,13 +286,13 @@ function danced(pose: DrawnPose, beat: number): Keyframe[] {
 /** He looks, he wonders, he gets it; then nothing slows the dance down. */
 const TIMING: StoryTiming = {
   beats: [
-    { name: 'starts-back', until: JUMPED },
+    { name: 'starts-back', until: JUMPED, hold: 0.15 },
     { name: 'leans-over', until: LEANED, hold: 0.25 },
     { name: 'wonders', until: WONDERS, hold: 0.3 },
-    { name: 'tilts-the-other-way', until: COMPARED, hold: 0.35 },
-    { name: 'asks', until: ASKED, hold: 0.4 },
-    { name: 'studies-it', until: CLOSER, hold: 0.25 },
-    { name: 'taps-his-chin', until: STUDIED, hold: 0.25 },
+    { name: 'tilts-the-other-way', until: COMPARED, hold: 0.25 },
+    { name: 'asks', until: ASKED, hold: 0.45 },
+    { name: 'studies-it', until: CLOSER },
+    { name: 'taps-his-chin', until: STUDIED, hold: 0.35 },
     { name: 'nods-along', until: NODDED },
     { name: 'here-he-goes', until: GATHERED, hold: 0.35 },
     { name: 'dances', until: DANCED },
@@ -310,7 +329,9 @@ export const DISCO: CharacterAnimation = {
   timing: TIMING,
   frames: [
     { at: 0, pose: {} },
-    { at: JUMPED, pose: STARTLED, ease: 'snap' },
+    { at: SEEN, pose: {} },
+    { at: RECOILED, pose: { ...STARTLED, y: 2.2 }, ease: 'snap' },
+    { at: JUMPED, pose: STARTLED, ease: 'drop' },
     { at: LEANED, pose: CURIOUS },
     { at: WONDERS, pose: PUZZLED },
     { at: COMPARED, pose: NO_CLEARER },
@@ -345,7 +366,8 @@ export const DISCO: CharacterAnimation = {
     },
     { at: POSED, pose: FINALE, ease: 'snap' },
     { at: LOOKED, pose: IT_STILL_TURNS },
-    { at: SHRUGGED, pose: SHRUGGING, ease: 'snap' },
+    { at: HOPPED, pose: { ...SHRUGGING, y: 0.6 }, ease: 'snap' },
+    { at: SHRUGGED, pose: SHRUGGING },
     { at: SECONDS, pose: { turn: SPUN } },
   ],
   props: [
@@ -370,7 +392,7 @@ export const DISCO: CharacterAnimation = {
         z: -1,
         turn: onScreen * 7,
         size:
-          progress(seconds, 0, 0.18, 'snap') -
+          progress(seconds, 0, POPPED, 'snap') -
           progress(seconds, SECONDS - 0.22, SECONDS - 0.02),
       }),
     },
