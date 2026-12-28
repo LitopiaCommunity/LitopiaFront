@@ -107,17 +107,18 @@ const SQUASHED: DrawnPose = {
   bend: 0.2,
   head: [0.36, 0, 0.1],
 };
-/** From the side: his nose against its beak. */
+/** His nose against its beak. Not quite from the side: from there, a tilted head looks like a raised one. */
 const LOOKING_UP: DrawnPose = {
   ...GRUMPY,
-  turn: -0.98,
+  turn: -0.7,
   head: [-0.4, 0, 0],
   bend: -0.05,
 };
-/** As the chicken does: who are you? */
+/** As the chicken does: who are you? To the same side, and turned towards the visitor, who must see it. */
 const TILTING: DrawnPose = {
   ...LOOKING_UP,
-  head: [-0.4, 0, 0.34],
+  turn: -0.45,
+  head: [-0.25, 0, 0.42],
   lean: 0.05,
 };
 const GLANCE_LEFT: DrawnPose = {
@@ -202,8 +203,8 @@ const INNOCENT: DrawnPose = { ...GRUMPY, turn: -0.2, head: [0.12, 0, 0] };
 const CHECKING_LEFT: DrawnPose = { ...INNOCENT, head: [0.12, -0.75, 0] };
 const CHECKING_RIGHT: DrawnPose = { ...INNOCENT, head: [0.12, 0.85, 0] };
 /** It pushes, right above him: his head sinks into his shoulders, then comes back when the egg is out. */
-const STRAINING: DrawnPose = { ...INNOCENT, bend: 0.05, head: [0.2, 0, 0] };
-const PRESSED: DrawnPose = { ...INNOCENT, bend: 0.07, head: [0.24, 0, 0] };
+const STRAINING: DrawnPose = { ...INNOCENT, bend: 0.1, head: [0.28, 0, 0] };
+const PRESSED: DrawnPose = { ...INNOCENT, bend: 0.15, head: [0.36, 0, 0] };
 const RELIEVED: DrawnPose = {
   ...INNOCENT,
   y: 0.8,
@@ -320,6 +321,13 @@ function perched(seconds: number, onScreen = seconds): BirdPose | null {
     progress(seconds, BREATHES_IN, LAID - 0.1) -
     progress(seconds, LAID - 0.06, LAID);
   const laying = pulse(seconds, LAID + 0.04, 0.13);
+  // The second time that the egg leans out, it sees it
+  const worried = progress(
+    seconds,
+    ON_THE_EDGE + SWING,
+    ON_THE_EDGE + SWING + 0.08,
+    'snap',
+  );
   const admiring = progress(seconds, WEIGHED, ADMIRED);
   const bounce = pulse(seconds, POF + 0.17, 0.1);
   return {
@@ -335,8 +343,8 @@ function perched(seconds: number, onScreen = seconds): BirdPose | null {
     z: -0.5 + curious * 2.6,
     lean: lean * 0.6 + curious * 0.5 - pushing * 0.18,
     nod: nod + curious * 1.2 + pushing * 0.35 + admiring * 0.55,
-    tilt: wondering * -0.5 + fidgeting(seconds, onScreen) * 0.14,
-    turn: admiring * -0.75,
+    tilt: wondering * 0.6 + fidgeting(seconds, onScreen) * 0.14,
+    turn: worried * -0.4 - admiring * 0.35,
     sway: (sway ?? 0) + pushing * 0.17 * Math.sin(onScreen * 38),
     flap:
       flap +
@@ -453,7 +461,7 @@ const TIMING: StoryTiming = {
     { name: 'something-up-there', until: UPRIGHT, hold: 0.25 },
     { name: 'it-leans-over', until: LEANT_OVER },
     { name: 'nose-to-beak', until: FACE_TO_FACE, hold: 0.2 },
-    { name: 'it-tilts', until: IT_TILTS },
+    { name: 'it-tilts', until: IT_TILTS, hold: 0.15 },
     { name: 'he-tilts', until: HE_TILTS, hold: 0.35 },
     { name: 'a-second-one', until: glancedAt(0), hold: 0.25 },
     { name: 'a-third-one', until: glancedAt(1), hold: 0.1 },
@@ -463,9 +471,9 @@ const TIMING: StoryTiming = {
     { name: 'poyo', until: LANDED },
     { name: 'party', until: PECK },
     { name: 'pecks', until: PECKED, hold: 0.1 },
-    { name: 'as-if-nothing', until: PARTY_OVER, hold: 0.3 },
+    { name: 'as-if-nothing', until: PARTY_OVER, hold: 0.25 },
     { name: 'checks-left', until: LEFT_CHECKED, hold: 0.32 },
-    { name: 'checks-right', until: RIGHT_CHECKED, hold: 0.26 },
+    { name: 'checks-right', until: RIGHT_CHECKED, hold: 0.25 },
     { name: 'nobody-saw', until: NOTHING_HAPPENED, hold: 0.35 },
     { name: 'pushes', until: LAID - 0.06, lasts: 1 },
     { name: 'lays', until: ON_THE_EDGE },

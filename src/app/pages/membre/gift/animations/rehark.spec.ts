@@ -60,6 +60,27 @@ describe('La « POYO PARTY !!! » de RehArk', () => {
     expect(fastest).toBeGreaterThan(1.5);
   });
 
+  it('penche la tête après la poule, du même côté, et cela se voit', () => {
+    const tiltsAt = beatOf('it-tilts');
+    const { until } = beatOf('he-tilts');
+    // Its head: the second of its four pieces, the first ones of the story
+    const birdHead = (at: number) => STORY.animation.props![1].placeAt(at)!;
+    const before = poseAt(frames, tiltsAt.until);
+    const tilted = poseAt(frames, until);
+    expect(birdHead(tiltsAt.until).spin).toBeGreaterThan(0.4);
+    expect(before.head[2]).toBeCloseTo(0);
+    expect(tilted.head[2]).toBeGreaterThanOrEqual(0.3);
+    // From the side, a tilt cannot be told from a raised chin
+    expect(Math.abs(tilted.turn)).toBeLessThan(0.6);
+  });
+
+  it('s’enfonce sous la poussée, et se redresse quand l’œuf est sorti', () => {
+    const { from, until } = beatOf('pushes');
+    const chinAt = (at: number) => poseAt(frames, at).head[0];
+    expect(chinAt(until) - chinAt(from)).toBeGreaterThan(0.2);
+    expect(chinAt(LAID + 0.06)).toBeLessThan(chinAt(from));
+  });
+
   it('laisse les invitées arriver de plus en plus vite', () => {
     const [second, third, fourth] = LANDINGS.map((at) => clock.screenAt(at));
     expect(second - clock.screenAt(POF)).toBeGreaterThan(third - second);
