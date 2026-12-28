@@ -20,6 +20,33 @@ app-atlas-stage app-frame-rate {
   z-index: 1;
 }
 
+/// The plate of a name in the game, whose corners are cut in steps.
+@mixin plate {
+  $plate: rgb(16 20 26 / 88%);
+
+  // A dot of the letters takes 2 px, or 3 of the smaller ones of a sharp screen
+  @include pixel.letters(16px, 20px);
+
+  box-sizing: border-box;
+  // The last letter brings its own space
+  padding: 1px 3px 3px 5px;
+  background-color: $plate;
+  box-shadow:
+    0 -2px 0 $plate,
+    0 2px 0 $plate,
+    -2px 0 0 $plate,
+    2px 0 0 $plate;
+  text-shadow: 2px 2px 0 #3b4048;
+  // On the lines of labels.ts
+  white-space: pre;
+
+  @media (min-resolution: 2dppx) {
+    font-size: 12px;
+    line-height: 15px;
+    text-shadow: 1.5px 1.5px 0 #3b4048;
+  }
+}
+
 .atlas-pin,
 .atlas-route {
   position: relative;
@@ -160,14 +187,12 @@ app-atlas-stage app-frame-rate {
     image-rendering: pixelated;
   }
 
+  // As the names of the places, in the green of who is there now
   span {
-    padding: 0 8px;
-    background-color: rgb(16 20 26 / 85%);
+    @include plate;
+
+    margin-bottom: 2px;
     color: #9dff9d;
-    font:
-      600 12px/20px "Poppins",
-      sans-serif;
-    white-space: nowrap;
   }
 
   &::after {
@@ -196,39 +221,17 @@ app-atlas-stage app-frame-rate {
 .atlas-name {
   display: none;
   position: absolute;
-  // A dot of the letters takes 2 px, or 3 of the smaller ones of a sharp screen
-  @include pixel.letters(16px, 20px);
-
-  // The plate of a name in the game, whose corners are cut in steps
-  $plate: rgb(16 20 26 / 88%);
+  @include plate;
 
   bottom: calc(100% + 5px);
   left: 50%;
-  box-sizing: border-box;
-  // The last letter brings its own space
-  padding: 1px 3px 3px 5px;
-  background-color: $plate;
-  box-shadow:
-    0 -2px 0 $plate,
-    0 2px 0 $plate,
-    -2px 0 0 $plate,
-    2px 0 0 $plate;
   color: #fefefe;
   text-align: center;
-  text-shadow: 2px 2px 0 #3b4048;
-  // On the lines of labels.ts
-  white-space: pre;
   transform: translateX(-50%);
 
   .atlas-pin.chosen > & {
     bottom: calc(100% + 14px);
     color: #ffe08a;
-  }
-
-  @media (min-resolution: 2dppx) {
-    font-size: 12px;
-    line-height: 15px;
-    text-shadow: 1.5px 1.5px 0 #3b4048;
   }
 
   .atlas-route & {

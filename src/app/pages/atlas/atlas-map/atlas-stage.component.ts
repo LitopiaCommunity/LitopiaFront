@@ -96,8 +96,8 @@ const NEAR = 700;
 const INSIDE = 25;
 /** In pixels, as in the styles: the icon of a town, of another place, and of one that has no room. */
 const PIN = { major: 60, sharpMajor: 50, side: 40, dot: 20, foot: 6 };
-/** Above the feet of a player: his face, his name and the foot. */
-const PLAYER = { width: 110, height: 72 };
+/** Above the feet of a player: his face in its frame, then with his name and the foot. */
+const PLAYER = { face: 40, height: 78 };
 /** As in the styles: a line in dots of the letters, then in pixels the plate around them and its room below. */
 const LABEL = { line: 10, sides: 14, ends: 8, gap: 3, chosenGap: 12 };
 /** What the visitor has chosen, or points at, always has its name. */
@@ -423,11 +423,13 @@ export class AtlasStageComponent {
       ...this.element.querySelectorAll<HTMLElement>('.atlas-player'),
     ].map((element, index) => {
       const { left, bottom, width } = element.getBoundingClientRect();
+      const name = widthInDots([element.textContent ?? '']) * this.dot;
       return {
         id: playerMarkerId(String(index)),
         x: left + width / 2,
         y: bottom - PLAYER.height / 2,
-        ...PLAYER,
+        width: Math.max(PLAYER.face, name + LABEL.sides),
+        height: PLAYER.height,
       };
     });
 
