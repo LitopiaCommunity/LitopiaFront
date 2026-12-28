@@ -1,5 +1,7 @@
 @use "src/app/archive/surfaces" as surfaces;
 @use "src/pixel/pixel" as pixel;
+@use "src/app/layout/whole-window" as whole-window;
+@use "src/app/motion/motion" as motion;
 @use "families" as families;
 
 app-fiche-layout {
@@ -181,6 +183,8 @@ $held: color-mix(
 
 .circles {
   position: relative;
+  // With the whole window, app-circle-map lets its circles go on
+  overflow: clip;
 }
 
 app-circle-map {
@@ -204,6 +208,31 @@ app-circle-map {
     padding: 0;
     background-color: var(--litopia-card);
   }
+}
+
+.frame {
+  @include surfaces.pill-button;
+
+  gap: 0.6rem;
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  z-index: 1;
+  padding: 0 1rem 2px 0.7rem;
+  background-color: var(--litopia-card);
+
+  &:hover {
+    background-color: var(--litopia-card-soft);
+  }
+}
+
+[hidden] {
+  display: none !important;
+}
+
+:is(.frame, .actions > *, .legend button, nav button):focus-visible {
+  outline: 3px solid var(--litopia-primary);
+  outline-offset: 2px;
 }
 
 .status {
@@ -430,7 +459,14 @@ details {
   }
 }
 
-// One under the other; the chosen circle in a sheet, that stays at the bottom of the window
+// ---------- the circles take the whole window, under the main navigation ----------
+.stage.whole {
+  @include whole-window.box;
+
+  z-index: whole-window.$layer;
+}
+
+// One under the other, and the chosen circle in a small card
 @media screen and (max-width: 1000px) {
   // The title can take two lines
   app-fiche-layout {
@@ -438,8 +474,7 @@ details {
     --low-ground: 5rem;
   }
 
-  .stage,
-  .stage.chosen {
+  .stage:not(.whole) {
     display: flex;
     flex-direction: column;
     height: auto;
@@ -478,12 +513,18 @@ details {
     display: none;
   }
 
-  // Before the legend
-  app-circle-panel {
+  // Before the choices
+  app-circle-card {
     order: 1;
-    position: sticky;
-    bottom: var(--bottom-nav-height);
-    z-index: 2;
+    margin: 0.75rem 0.75rem 0;
+  }
+
+  // On a phone, it is the way into the circles
+  .stage:not(.whole) .frame {
+    top: auto;
+    bottom: 0.75rem;
+    background-color: var(--litopia-primary);
+    color: #181e24;
   }
 
   .legend,
@@ -503,5 +544,222 @@ details {
 
   .legend button {
     padding: 0 0.5rem;
+  }
+}
+
+// ---------- over the circles that take a whole phone ----------
+.compact {
+  // The buttons of the pixel look are deeper than their box
+  --edge: 0.75rem;
+  // A row of buttons, and the room around it
+  --row: 62px;
+  // The sentence that greets among the seasons
+  --card: 52px;
+  // What app-circle-map leaves around the circles that it centres
+  --covered-top: var(--row);
+  --covered-bottom: calc(var(--row) + var(--card));
+  --covered-left: 0px;
+
+  display: block;
+
+  &.chosen {
+    --card: 142px;
+  }
+
+  .circles {
+    position: absolute;
+    inset: 0;
+    height: auto;
+  }
+
+  app-circle-map {
+    inset: var(--covered-top) 0 var(--covered-bottom) var(--covered-left);
+  }
+
+  .frame {
+    justify-content: center;
+    top: var(--edge);
+    right: max(var(--edge), env(safe-area-inset-right));
+    width: 44px;
+    padding: 0 0 2px;
+
+    .word {
+      display: none;
+    }
+  }
+
+  // What is asked for once, at the top; what serves at each step, under the thumb
+  .actions,
+  nav,
+  .legend,
+  .hint,
+  app-circle-card {
+    position: absolute;
+    left: max(var(--edge), env(safe-area-inset-left));
+    z-index: 1;
+  }
+
+  .actions {
+    top: var(--edge);
+    gap: 0.5rem;
+    padding: 0;
+
+    > * {
+      padding: 0 0.8rem 2px;
+      background-color: var(--litopia-card);
+
+      @media (max-width: 400px) {
+        padding-inline: 0.6rem;
+      }
+    }
+
+    .types[aria-expanded="true"],
+    .toggle[aria-pressed="true"] {
+      @include surfaces.held-down($held);
+    }
+  }
+
+  nav,
+  .hint,
+  app-circle-card {
+    right: max(var(--edge), env(safe-area-inset-right));
+  }
+
+  nav {
+    display: flex;
+    gap: 0.5rem;
+    bottom: calc(var(--edge) + 2px);
+    padding: 0;
+    overflow: visible;
+
+    ol {
+      flex: 1;
+      min-width: 0;
+      padding: 0 0.4rem;
+      overflow-x: auto;
+      overscroll-behavior: contain;
+      touch-action: pan-x;
+      scrollbar-width: none;
+      background-color: var(--litopia-card);
+      box-shadow: pixel.$block;
+    }
+  }
+
+  .up {
+    @include surfaces.pill-button;
+
+    flex: none;
+    justify-content: center;
+    width: 52px;
+    padding: 0 0 2px;
+
+    app-pixel-icon {
+      transform: rotate(-90deg);
+    }
+
+    &[aria-disabled] app-pixel-icon {
+      opacity: 0.35;
+    }
+  }
+
+  app-circle-card,
+  .hint {
+    bottom: calc(var(--row) + 4px);
+    margin: 0;
+  }
+
+  .hint {
+    @include surfaces.on-picture;
+
+    width: fit-content;
+    margin-inline: auto;
+    padding: 0.4rem 0.9rem;
+    background-color: surfaces.veil(75%);
+    font-size: 0.85rem;
+    line-height: 1.5;
+    text-align: center;
+    text-wrap: balance;
+    pointer-events: none;
+  }
+
+  .legend {
+    top: calc(var(--edge) + 56px);
+    z-index: 2;
+    max-width: 22rem;
+    margin-right: var(--edge);
+    padding: 0.4rem;
+    border-top: 4px solid var(--litopia-primary);
+    background-color: var(--litopia-card);
+    box-shadow: surfaces.$floating-shadow;
+
+    p {
+      margin: 0.3rem 0.5rem 0.4rem;
+      color: var(--litopia-text-soft);
+      line-height: 1.5;
+    }
+  }
+
+  .status {
+    top: calc(var(--edge) + 56px);
+    right: auto;
+    bottom: auto;
+    left: var(--edge);
+  }
+}
+
+// It leaves the circles as they were, under it
+.in-3d {
+  @include whole-window.own-gestures;
+
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+
+  > p {
+    @include surfaces.on-picture;
+    @include pixel.letters;
+
+    position: absolute;
+    top: 0.75rem;
+    left: 0.75rem;
+    // Beside the cross
+    max-width: calc(100% - 44px - 2.5rem);
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0.6rem 0.9rem;
+    background-color: surfaces.veil(75%);
+    pointer-events: none;
+  }
+
+  @include motion.allowed {
+    animation: arrive var(--motion-base) var(--motion-ease);
+  }
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+  }
+}
+
+// A phone held sideways: the circles have the whole height, and what goes with them is on the left
+@media screen and (orientation: landscape) and (max-height: 500px) {
+  .compact {
+    --side: 20.5rem;
+    --covered-top: 0px;
+    --covered-bottom: 0px;
+    --covered-left: calc(var(--side) + var(--edge));
+
+    nav,
+    .hint,
+    app-circle-card {
+      right: auto;
+      box-sizing: border-box;
+      width: var(--side);
+    }
+
+    .hint {
+      margin: 0;
+    }
   }
 }

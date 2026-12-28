@@ -1,5 +1,6 @@
 @use "src/app/archive/surfaces" as surfaces;
 @use "src/pixel/pixel" as pixel;
+@use "../fold";
 
 :host {
   display: block;
@@ -20,7 +21,8 @@ aside {
   box-shadow: surfaces.$floating-shadow;
 }
 
-.close {
+.close,
+.fold {
   display: grid;
   place-items: center;
   position: absolute;
@@ -38,6 +40,12 @@ aside {
   &:hover {
     background-color: surfaces.veil(100%);
   }
+}
+
+.fold {
+  @include fold.arrow;
+
+  right: calc(1rem + 44px);
 }
 
 .hidden-text {
@@ -70,6 +78,10 @@ p {
   // Beside the button that closes, when there is no picture above
   button + .text & {
     padding-right: 3rem;
+  }
+
+  :host(.foldable) button + .text & {
+    padding-right: 6rem;
   }
 }
 
@@ -280,6 +292,7 @@ button:focus-visible,
   }
 
   // The list says the rest, and its fiche says it all
+  app-archive-image,
   .holders,
   .where,
   .fiche ~ *,
@@ -291,4 +304,10 @@ button:focus-visible,
     display: block;
     grid-column: 1 / -1;
   }
+}
+
+// Beside both buttons
+:host(.compact.foldable) h2 {
+  padding-right: 6rem;
+  text-wrap: balance;
 }

@@ -55,7 +55,21 @@
   }
 }
 
-:host(.exploring)::after {
+:host(.immersed) {
+  height: 100%;
+  aspect-ratio: auto;
+}
+
+// The page writes the name of the place beside the cross
+:host(.immersed) .main {
+  position: absolute;
+  inset: 0;
+  width: fit-content;
+  height: fit-content;
+  margin: auto;
+}
+
+:host(.exploring:not(.immersed))::after {
   content: "";
   position: absolute;
   inset: 0;

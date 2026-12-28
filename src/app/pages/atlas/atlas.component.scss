@@ -1,11 +1,20 @@
 @use "src/app/archive/surfaces" as surfaces;
+@use "src/app/layout/whole-window" as whole-window;
 @use "src/pixel/pixel" as pixel;
+@use "fold";
 
-$panel: 22rem;
-$sheet: 20rem;
+// With their gaps, these are the widths that atlas.component.ts counts
 $gap: 0.75rem;
 
 :host {
+  --panel: 22rem;
+  --sheet: 20rem;
+
+  @media (min-width: 1800px) {
+    --panel: 26rem;
+    --sheet: 24rem;
+  }
+
   display: flex;
   flex-direction: column;
 }
@@ -53,7 +62,7 @@ app-atlas-map,
   flex-direction: column;
   box-sizing: border-box;
   left: $gap;
-  width: $panel;
+  width: var(--panel);
   max-height: calc(100% - 2 * $gap);
   // The title goes up with the list, that has the whole height then
   overflow: hidden auto;
@@ -114,36 +123,7 @@ h1 {
   min-height: 2rem;
   padding: 0;
 
-  // An arrow, dot by dot: up to put the list away, down to open it
-  &::after {
-    content: "";
-    width: 14px;
-    height: 8px;
-    background-color: currentcolor;
-    clip-path: polygon(
-      6px 0,
-      8px 0,
-      8px 2px,
-      10px 2px,
-      10px 4px,
-      12px 4px,
-      12px 6px,
-      14px 6px,
-      14px 8px,
-      0 8px,
-      0 6px,
-      2px 6px,
-      2px 4px,
-      4px 4px,
-      4px 2px,
-      6px 2px
-    );
-    transition: transform var(--motion-fast) steps(3);
-  }
-
-  &[aria-expanded="false"]::after {
-    transform: scaleY(-1);
-  }
+  @include fold.arrow;
 
   span {
     position: absolute;
@@ -199,7 +179,7 @@ h1 {
 
 .sheet {
   right: $gap;
-  width: $sheet;
+  width: var(--sheet);
   // Above the bar of the worlds
   max-height: calc(100% - 7.5rem);
   display: flex;
@@ -217,10 +197,21 @@ h1 {
   position: absolute;
   right: $gap;
   bottom: $gap;
-  left: calc($panel + 2 * $gap);
+  left: max(var(--hidden-left), #{$gap});
   z-index: 1;
   // On both sides of the bar, the map still moves
   pointer-events: none;
+}
+
+// From there on, the bar of the worlds holds between the two panels: the sheet has the whole height
+@media (min-width: 1600px) {
+  .worlds {
+    right: max(var(--hidden-right), #{$gap});
+  }
+
+  .sheet {
+    max-height: calc(100% - 2 * $gap);
+  }
 }
 
 .lost {
@@ -229,7 +220,7 @@ h1 {
   display: grid;
   place-items: center;
   box-sizing: border-box;
-  padding: 1rem calc(1rem + var(--hidden-right)) 6rem calc($panel + 2rem);
+  padding: 1rem calc(1rem + var(--hidden-right)) 6rem calc(var(--panel) + 2rem);
   text-align: center;
 
   div {
@@ -408,17 +399,28 @@ button:focus-visible {
 }
 
 // ---------- the map takes the whole window, under the main navigation ----------
-// Under the header (3), over the bar of the section
 .stage.enlarged {
-  z-index: 2;
+  z-index: whole-window.$layer;
+
+  .map {
+    @include whole-window.own-gestures;
+  }
 }
 
 @media screen and (min-width: 1001px) {
   .stage.enlarged {
-    position: fixed;
-    inset: var(--header-height) 0 var(--bottom-nav-height);
-    height: auto;
+    @include whole-window.box;
+
     min-height: 0;
+
+    // Put away, only the title is left
+    .folded header:not(.live) > :is(app-badge, p) {
+      display: none;
+    }
+
+    .folded header:not(.live) h1 {
+      margin-top: 0;
+    }
   }
 
   // The page keeps its height: it is found again where it was
@@ -437,9 +439,7 @@ button:focus-visible {
 
     .map,
     .backdrop {
-      position: fixed;
-      inset: var(--header-height) 0 auto;
-      height: calc(100dvh - var(--header-height) - var(--bottom-nav-height));
+      @include whole-window.box;
     }
 
     &:not(:has(.backdrop)) .map {
@@ -450,12 +450,6 @@ button:focus-visible {
     header,
     .fold {
       visibility: hidden;
-    }
-
-    .map {
-      // No gesture of the browser over the map, not even to go back or to reload
-      overscroll-behavior: none;
-      touch-action: none;
     }
   }
 

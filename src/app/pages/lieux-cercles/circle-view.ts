@@ -108,6 +108,25 @@ function kept({ x, y, width }: View): View {
       };
 }
 
+/**
+ * For what covers a part of the frame, or leaves it: the view that keeps the circles where the visitor sees
+ * them, when the square that shows them changes.
+ * @param dx how far its centre goes, in pixels
+ * @param dy the same, down
+ * @param before its side, in pixels
+ * @param after its new side
+ */
+export function reframed(
+  { x, y, width }: View,
+  dx: number,
+  dy: number,
+  before: number,
+  after: number,
+): View {
+  const scale = width / before;
+  return { x: x + dx * scale, y: y + dy * scale, width: after * scale };
+}
+
 /** The circle that fills the view: what a visitor who moves freely looks at. */
 export function circleAround(root: Circle, view: View): Circle {
   let around = root;
@@ -140,6 +159,28 @@ export function aimedAt(
     aimed = aimed.parent;
   }
   return aimed;
+}
+
+/**
+ * Beside the small circles, a finger still means one of them.
+ * @param reach how far from its edge, in the unit of the circles
+ */
+export function closestTo(
+  circles: readonly Circle[],
+  point: { x: number; y: number },
+  reach: number,
+): Circle | null {
+  let closest: Circle | null = null;
+  let least = reach;
+  for (const circle of circles) {
+    const distance =
+      Math.hypot(circle.x - point.x, circle.y - point.y) - circle.r;
+    if (distance <= least) {
+      closest = circle;
+      least = distance;
+    }
+  }
+  return closest;
 }
 
 export type Direction = 'left' | 'right' | 'up' | 'down';

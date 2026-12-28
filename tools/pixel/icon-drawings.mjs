@@ -500,4 +500,19 @@ JOJJJO......
 JJJJO.......
 JJJO........
 OOOOo.......`,
+  // The whole screen, whose corners are aimed at
+  screen: `
+GGGGGGGGGGGGGg
+GnnnnnnnnnnnnG
+GnCCCnnnnCCCnG
+GnCnnnnnnnnCnG
+GnCnnnnnnnnCnG
+GnnnnnnnnnnnnG
+GnCnnnnnnnnCnG
+GnCnnnnnnnnCnG
+GnCCCnnnnCCCnG
+GnnnnnnnnnnnnG
+gGGGGGGGGGGGGg
+.....gggg.....
+...dddddddd...`,
 };

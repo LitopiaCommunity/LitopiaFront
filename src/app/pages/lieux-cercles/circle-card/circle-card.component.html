@@ -1,0 +1,28 @@
+<app-archive-image [path]="texts().thumb" icon="place" />
+<div class="words" aria-live="polite">
+  <h2>{{ texts().title }}</h2>
+  <p>{{ texts().detail }}</p>
+</div>
+<div class="ways">
+  <a class="page" [routerLink]="texts().page.path">
+    <app-pixel-icon name="book" />
+    <span>{{ texts().page.label }}</span>
+  </a>
+  @if (has3d()) {
+    <button type="button" class="view" (click)="viewAsked.emit()">
+      <app-pixel-icon name="compass" />
+      <span>Voir en 3D</span>
+    </button>
+  }
+  @if (texts().atlas; as atlas) {
+    <a
+      class="atlas"
+      title="Voir dans l’Atlas"
+      aria-label="Voir dans l’Atlas"
+      [routerLink]="atlas.path"
+      [queryParams]="atlas.query"
+    >
+      <app-pixel-icon name="map" />
+    </a>
+  }
+</div>

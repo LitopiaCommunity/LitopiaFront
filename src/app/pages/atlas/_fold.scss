@@ -1,0 +1,36 @@
+// What puts a panel of the map away, and opens it again.
+//
+//   @use "../fold";
+
+/// An arrow, dot by dot: up to put it away, down to open it. For a button with `aria-expanded`.
+@mixin arrow {
+  &::after {
+    content: "";
+    width: 14px;
+    height: 8px;
+    background-color: currentcolor;
+    clip-path: polygon(
+      6px 0,
+      8px 0,
+      8px 2px,
+      10px 2px,
+      10px 4px,
+      12px 4px,
+      12px 6px,
+      14px 6px,
+      14px 8px,
+      0 8px,
+      0 6px,
+      2px 6px,
+      2px 4px,
+      4px 4px,
+      4px 2px,
+      6px 2px
+    );
+    transition: transform var(--motion-fast) steps(3);
+  }
+
+  &[aria-expanded="false"]::after {
+    transform: scaleY(-1);
+  }
+}

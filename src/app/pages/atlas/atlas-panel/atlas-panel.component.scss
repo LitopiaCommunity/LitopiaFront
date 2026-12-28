@@ -175,8 +175,8 @@ details[open] > summary::before {
   }
 }
 
-// In a bubble, where a mouse can show it: the icons are those of the list below
-@media (hover: hover) and (min-width: 1001px) {
+// No room for it in this column: a mouse shows it in a bubble, and the icons are those of the list below
+@media (min-width: 1001px) {
   .layers .name {
     position: absolute;
     width: 1px;
@@ -197,6 +197,14 @@ input {
 
   width: calc(100% - 4px);
   margin-inline: 2px;
+
+  // The list goes by under it: another search is always there
+  @media (min-width: 1001px) {
+    position: sticky;
+    // Its outline
+    top: 2px;
+    z-index: 1;
+  }
 }
 
 .found {

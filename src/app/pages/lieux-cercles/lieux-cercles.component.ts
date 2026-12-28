@@ -3,7 +3,7 @@ import {
   afterNextRender,
   Component,
   computed,
-  DestroyRef,
+  afterRenderEffect,
   effect,
   EffectRef,
   ElementRef,
@@ -14,7 +14,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Params, RouterLink } from '@angular/router';
 import { forkJoin, switchMap } from 'rxjs';
 import { ArchivePubliqueService, WorldCard } from '../../apis/archive-api';
 import { foundView, injectListPage } from '../../archive/archive-page';
@@ -26,11 +26,21 @@ import { listSeo } from '../../archive/fiche-seo';
 import { counted, formatNumber, typeset } from '../../archive/french-text';
 import { SEASON_COLORS } from '../../archive/season-colors';
 import { WORLDS } from '../../archive/trail';
-import { PlaceMapStart } from '../../map/place-map/place-map.component';
+import { injectWholeWindow } from '../../layout/whole-window';
+import { MapEngine } from '../../map/map-engine';
+import {
+  PlaceMapComponent,
+  PlaceMapStart,
+} from '../../map/place-map/place-map.component';
 import { Motion } from '../../motion/motion.service';
+import { PixelIconComponent } from '../../pixel/pixel-icon.component';
+import { injectMedia } from '../../utils/media';
+import { CircleCardComponent } from './circle-card/circle-card.component';
 import { FAMILIES, Family } from './circle-family';
 import { CircleMapComponent } from './circle-map/circle-map.component';
+import { shownIn } from './circle-panel/circle-neighbours';
 import { CirclePanelComponent } from './circle-panel/circle-panel.component';
+import { injectPlaceDetails, NO_VIEW } from './circle-panel/place-details';
 import {
   Circle,
   CircledWorld,
@@ -46,24 +56,34 @@ const TITLE = 'Les lieux de Litopia, en cercles';
 const DESCRIPTION =
   'Chaque saison de Litopia, les villes et les bases qu’elle contient, et ce que l’on trouve dans chacune.';
 const CIRCLES = { name: 'Cercles', path: LIST_PATHS.circles };
-/** Under this width, one level at a time, and the chosen place in a sheet: see also the styles. */
+/** Under this width, one level at a time, and the chosen place in a small card: see also the styles. */
 const NARROW = '(max-width: 1000px)';
 /** How the identifiers of the creative servers and of their places start. */
 const CREATIVE = 'crea-';
+/** In the address, over the circles of a phone. */
+const IN_3D = { vue: '3d' };
 
 /**
  * The places inside each other, as circles: season, place, places inside. The address names the chosen one
  * (?dans=), so that « Previous » goes back up. The server always draws the seasons and the places that hold
  * others: it keeps one page for every address.
+ *
+ * They can take the whole window under the main navigation (?ecran=plein). On a phone they do it by themselves:
+ * in the middle of the page, a finger cannot both scroll and move them. Given back, they are only a picture
+ * there: the page scrolls over it, and a tap on a circle goes in again. On a computer, where all of them are in
+ * sight at once, it is up to the visitor.
  */
 @Component({
   selector: 'app-lieux-cercles',
   imports: [
+    CircleCardComponent,
     CircleMapComponent,
     CirclePanelComponent,
     FicheFallbackComponent,
     FicheLayoutComponent,
     NgTemplateOutlet,
+    PixelIconComponent,
+    PlaceMapComponent,
     RouterLink,
   ],
   templateUrl: './lieux-cercles.component.html',
@@ -71,9 +91,11 @@ const CREATIVE = 'crea-';
 })
 export class LieuxCerclesComponent {
   private readonly archive = inject(ArchivePubliqueService);
-  private readonly router = inject(Router);
   private readonly motion = inject(Motion);
   private readonly injector = inject(Injector);
+  private readonly engine = inject(MapEngine);
+  private readonly element =
+    inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 
   readonly page = injectListPage({
     load: () => this.archive.getCirclesPage(),
@@ -85,7 +107,26 @@ export class LieuxCerclesComponent {
   });
   /** The first page is the one of the server, whatever the address asks for. */
   private readonly isReady = signal(false);
-  protected readonly isNarrow = signal(false);
+  protected readonly isNarrow = injectMedia(NARROW);
+
+  protected readonly wholeWindow = injectWholeWindow({
+    name: 'circles',
+    onChange: () => this.isLegendOpen.set(false),
+    focus: () => this.focusFrame(),
+    closeOnEscape: () => this.closeOnEscape(),
+  });
+  protected readonly isWhole = computed(
+    () => this.isReady() && this.wholeWindow.isOpen(),
+  );
+  /** On a phone, what goes with the circles comes over them. */
+  protected readonly isCompact = computed(
+    () => this.isWhole() && this.isNarrow(),
+  );
+  protected readonly gestures = computed(() =>
+    this.isWhole() ? 'circles' : this.isNarrow() ? 'page' : 'shared',
+  );
+  /** Over the circles of a phone, the types of places wait behind a button. */
+  protected readonly isLegendOpen = signal(false);
 
   private readonly chosenId = computed(() =>
     this.isReady() ? this.params().get('dans') : null,
@@ -126,6 +167,9 @@ export class LieuxCerclesComponent {
   /** Waits for the circle of the address, until the visitor chooses one himself. */
   private arrival?: EffectRef;
   private readonly stage = viewChild<ElementRef<HTMLElement>>('stage');
+  private readonly way = viewChild<ElementRef<HTMLElement>>('way');
+  private readonly card = viewChild(CircleCardComponent);
+  private readonly placeMap = viewChild(PlaceMapComponent);
   protected readonly around = signal<Circle | null>(null);
   /** Down to what the visitor looks at, even when he has moved by himself. */
   protected readonly crumbs = computed(() => {
@@ -137,6 +181,43 @@ export class LieuxCerclesComponent {
     const [world] = this.crumbs();
     return world ? worldPath(world.id) : LIST_PATHS.worlds;
   });
+  /** One level up from what the visitor looks at. Null among the seasons. */
+  protected readonly above = computed(() => {
+    const parent = this.around()?.parent;
+    // With two fingers, he can have gone back to the seasons without leaving the chosen one
+    return parent ?? (this.chosen() ? (this.tree()?.root ?? null) : null);
+  });
+
+  /** On a phone, the panel does not ask for it. */
+  private readonly details = injectPlaceDetails(
+    computed(() => {
+      const chosen = this.isNarrow() ? this.chosen() : null;
+      return (chosen && shownIn(chosen)?.id) ?? null;
+    }),
+  );
+  /** What the 3D view over the circles of a phone shows. */
+  protected readonly view3d = computed(() => {
+    const chosen = this.chosen();
+    const shown = chosen && shownIn(chosen);
+    const details = this.details();
+    const views = shown && details?.id === shown.id ? details.views : NO_VIEW;
+    return chosen && shown && views.length > 0 && this.engine.isSupported()
+      ? {
+          name: shown === chosen ? chosen.name : `${chosen.name}, son spawn`,
+          views,
+          type: shown.type ?? ('autre' as const),
+          poster: shown.place?.thumb ?? null,
+        }
+      : null;
+  });
+  protected readonly isIn3d = computed(
+    () =>
+      this.isCompact() &&
+      !!this.view3d() &&
+      this.params().get('vue') === IN_3D.vue,
+  );
+  /** Someone who arrives by an address has not asked for the megabytes of the map. */
+  protected readonly start3d = signal<PlaceMapStart>('click');
 
   protected readonly family = signal<Family | null>(null);
   /** On a computer, the map of a place opens at once when the visitor has chosen it in the circles. */
@@ -197,14 +278,25 @@ export class LieuxCerclesComponent {
   protected readonly typeset = typeset;
 
   constructor() {
-    const destroyRef = inject(DestroyRef);
-    afterNextRender(() => {
-      const narrow = window.matchMedia(NARROW);
-      const follow = () => this.isNarrow.set(narrow.matches);
-      follow();
-      narrow.addEventListener('change', follow);
-      destroyRef.onDestroy(() => narrow.removeEventListener('change', follow));
-      this.isReady.set(true);
+    afterNextRender(() => this.isReady.set(true));
+    const welcome = effect(() => {
+      if (this.isReady() && this.tree()) {
+        welcome.destroy();
+        untracked(() => {
+          if (this.isNarrow()) {
+            this.wholeWindow.openByItself();
+          }
+        });
+      }
+    });
+    // The end of the way: where the visitor is
+    afterRenderEffect(() => {
+      this.crumbs();
+      this.isCompact();
+      const way = this.way()?.nativeElement;
+      if (way) {
+        way.scrollLeft = way.scrollWidth;
+      }
     });
     // An address that names a circle: its panel is seen at once. A creative one comes after its server
     if (this.params().has('dans')) {
@@ -215,6 +307,19 @@ export class LieuxCerclesComponent {
         }
       });
     }
+    // The button that was pressed is out of reach under the 3D view, and what is in that view goes with it
+    let was3dOpen = false;
+    effect(() => {
+      const isOpen = this.isIn3d();
+      const isAsked = untracked(this.start3d) !== 'click';
+      if (isOpen ? !was3dOpen && isAsked : was3dOpen) {
+        afterNextRender(
+          () => (isOpen ? this.placeMap() : this.card())?.focus(),
+          { injector: this.injector },
+        );
+      }
+      was3dOpen = isOpen;
+    });
     effect(() => {
       if (this.isCreativeOn()) {
         untracked(() => this.loadCreative());
@@ -227,14 +332,15 @@ export class LieuxCerclesComponent {
     if (canLoadMuch() && this.motion.isAllowed()) {
       this.start.set('now');
     }
-    void this.goTo(circle);
+    this.isLegendOpen.set(false);
+    this.goTo(circle, this.isNarrow() ? this.wholeWindow.whole : {});
   }
 
   /** Once its panel is there. */
   private showChosen() {
     afterNextRender(
       () => {
-        if (this.chosen()) {
+        if (this.chosen() && !this.isNarrow()) {
           this.bringIntoView();
         }
       },
@@ -247,11 +353,11 @@ export class LieuxCerclesComponent {
     const parent = this.focus();
     // From a place that holds nothing to what holds it, from a set to the whole
     const chosen = this.chosen();
-    void this.goTo(chosen === parent ? (parent?.parent ?? null) : parent);
+    this.goTo(chosen === parent ? (parent?.parent ?? null) : parent);
   }
 
   /** Null, or the circle that holds them all: the seasons. */
-  protected async goTo(circle: Circle | null): Promise<void> {
+  protected goTo(circle: Circle | null, more: Params = {}) {
     // From now on, the page stays where the visitor put it
     this.arrival?.destroy();
     const target = circle ?? this.tree()?.root;
@@ -261,9 +367,41 @@ export class LieuxCerclesComponent {
     if (target.id === (this.chosen()?.id ?? '')) {
       // Already there, but the visitor may have moved by himself
       this.map()?.show(openedBy(target));
+      if (!this.isWhole() && more['ecran']) {
+        this.wholeWindow.open();
+      }
       return;
     }
-    await this.change({ dans: target.id || null });
+    this.wholeWindow.navigate({ dans: target.id || null, ...more });
+  }
+
+  protected goUp() {
+    const above = this.above();
+    if (above) {
+      this.goTo(above);
+    }
+  }
+
+  protected toggleWhole() {
+    if (this.isWhole()) {
+      this.wholeWindow.close();
+    } else {
+      this.wholeWindow.open();
+    }
+  }
+
+  /** A step of its own in the history: « Précédent » comes back to the circles. */
+  protected open3d() {
+    this.start3d.set('now');
+    // From the page too, whose card has the same button
+    this.wholeWindow.navigate(
+      { ...this.wholeWindow.whole, ...IN_3D },
+      { isStep: true },
+    );
+  }
+
+  protected close3d() {
+    this.wholeWindow.closeStep({ vue: null });
   }
 
   protected toggleCreative() {
@@ -271,7 +409,7 @@ export class LieuxCerclesComponent {
     this.creativeStatus.update((status) =>
       status === 'failed' ? 'idle' : status,
     );
-    void this.change({
+    this.wholeWindow.navigate({
       creatif: isOn ? null : '1',
       // A creative place cannot stay chosen without its server
       ...(isOn && this.chosenId()?.startsWith(CREATIVE) ? { dans: null } : {}),
@@ -282,21 +420,42 @@ export class LieuxCerclesComponent {
     this.family.update((current) => (current === family ? null : family));
   }
 
+  /** What covers the circles first, then the chosen one. */
+  private closeOnEscape(): boolean {
+    if (!this.isWhole()) {
+      return false;
+    }
+    if (this.isIn3d()) {
+      this.close3d();
+    } else if (this.isLegendOpen()) {
+      this.isLegendOpen.set(false);
+      this.element.querySelector<HTMLElement>('.types')?.focus();
+    } else if (this.chosen()) {
+      // Someone who explores the map of the panel only wants the camera back
+      if (!this.element.querySelector('app-place-map.exploring')) {
+        this.close();
+      }
+    } else {
+      return false;
+    }
+    return true;
+  }
+
+  /** The button that enlarges and reduces. Not for someone who is among the circles with his keyboard. */
+  private focusFrame() {
+    if (!document.activeElement?.closest('app-circle-map')) {
+      this.element
+        .querySelector<HTMLElement>('.frame')
+        ?.focus({ preventScroll: true });
+    }
+  }
+
   /** The circles and what is beside or under them fill the window. */
   private bringIntoView() {
     const stage = this.stage()?.nativeElement;
     if (stage && stage.getBoundingClientRect().bottom > window.innerHeight) {
       stage.scrollIntoView();
     }
-  }
-
-  /** In the address, so that « Previous » undoes it. The page does not move. */
-  private change(queryParams: Record<string, string | null>) {
-    return this.router.navigate([], {
-      queryParams,
-      queryParamsHandling: 'merge',
-      scroll: 'manual',
-    });
   }
 
   private loadCreative() {

@@ -1,17 +1,71 @@
+@use "src/app/archive/surfaces" as surfaces;
 @use "src/pixel/pixel" as pixel;
+@use "../fold";
 
 :host {
   display: block;
   min-width: 0;
 }
 
-ul {
+// The button that puts the bar away stands at its end
+nav {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 0.75rem;
+}
+
+button {
+  @include surfaces.pill-button;
+  @include fold.arrow;
+
+  flex: none;
+  justify-content: center;
+  gap: 0.6rem;
+  min-width: 44px;
+  padding: 0 0.8rem 2px;
+  background-color: var(--litopia-card);
+  pointer-events: auto;
+
+  &:hover {
+    background-color: var(--litopia-card-soft);
+  }
+
+  &:focus-visible {
+    outline: 3px solid var(--litopia-primary);
+    outline-offset: 2px;
+  }
+
+  // It goes down to the bottom of the window, and comes back up
+  &[aria-expanded="true"]::after {
+    transform: scaleY(-1);
+  }
+
+  &[aria-expanded="false"]::after {
+    transform: none;
+  }
+}
+
+.hidden-text {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+[hidden] {
+  display: none;
+}
+
+ul:not([hidden]) {
   display: flex;
   position: relative;
   box-sizing: border-box;
   width: fit-content;
+  min-width: 0;
   max-width: 100%;
-  margin: 0 auto;
+  margin: 0;
   padding: 6px;
   overflow-x: auto;
   background-color: rgb(24 30 36 / 88%);

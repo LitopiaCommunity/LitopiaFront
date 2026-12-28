@@ -1,6 +1,14 @@
+/**
+ * Whose the gestures are:
+ * - `shared`: the page scrolls with one finger, and with the wheel until the visitor has clicked on the circles;
+ * - `circles`: all of them move the circles, that take the whole window;
+ * - `page`: none does. A tap or a click is still heard.
+ */
+export type GestureOwner = 'shared' | 'circles' | 'page';
+
 /** What the hand does on the circles, in pixels of the window. */
 export interface CircleGestures {
-  /** The mouse drags the circles, or two fingers. */
+  /** The mouse drags the circles, or two fingers, or a single one when it does not scroll the page. */
   move(dx: number, dy: number): void;
   /**
    * Closer when `factor` is over 1, around the point under the pointer.
@@ -16,13 +24,14 @@ const WHEEL_SPEED = 0.0018;
 const LINE_HEIGHT = 18;
 
 /**
- * Listens to the wheel, to a mouse that drags and to two fingers that pinch. The page still scrolls: with
- * one finger, and with the wheel as long as the visitor has not clicked on the circles.
+ * Listens to the wheel, to a mouse or a finger that drags and to two fingers that pinch.
+ * @param owner read at each gesture
  * @returns to stop listening
  */
 export function listenToGestures(
   element: HTMLElement,
   gestures: CircleGestures,
+  owner: () => GestureOwner = () => 'shared',
 ): () => void {
   const pointers = new Map<number, { x: number; y: number }>();
   let isEngaged = false;
@@ -53,7 +62,10 @@ export function listenToGestures(
     'wheel',
     (event) => {
       // Two fingers that pinch a touchpad come with the control key
-      if (!isEngaged && !event.ctrlKey) {
+      const isForCircles =
+        owner() === 'circles' ||
+        (owner() === 'shared' && (isEngaged || event.ctrlKey));
+      if (!isForCircles) {
         return;
       }
       const delta =
@@ -65,7 +77,7 @@ export function listenToGestures(
         event.clientX,
         event.clientY,
       );
-      if (hasMoved || event.ctrlKey) {
+      if (hasMoved || event.ctrlKey || owner() === 'circles') {
         event.preventDefault();
       }
     },
@@ -75,7 +87,7 @@ export function listenToGestures(
   listen(element, 'pointerdown', (event) => {
     isEngaged = true;
     travelled = 0;
-    if (event.button === 0) {
+    if (event.button === 0 && owner() !== 'page') {
       pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
     }
   });
@@ -98,8 +110,8 @@ export function listenToGestures(
     }
     travelled += Math.hypot(to.x - from.x, to.y - from.y);
     pointers.set(event.pointerId, to);
-    // A single finger scrolls the page
-    if (event.pointerType !== 'touch' && travelled > CLICK_DISTANCE) {
+    const isDragging = event.pointerType !== 'touch' || owner() === 'circles';
+    if (isDragging && travelled > CLICK_DISTANCE) {
       gestures.move(to.x - from.x, to.y - from.y);
     }
   });

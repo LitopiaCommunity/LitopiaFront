@@ -1,4 +1,5 @@
 @use "src/app/archive/surfaces" as surfaces;
+@use "src/app/layout/whole-window" as whole-window;
 
 :host {
   display: block;
@@ -13,6 +14,25 @@
 
   &:active {
     cursor: grabbing;
+  }
+}
+
+:host([data-gestures="page"]) {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+// The circles go on under what covers their edges, and the gestures with them. The page cuts them
+:host([data-gestures="circles"]) {
+  @include whole-window.own-gestures;
+
+  overflow: visible;
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: calc(-1 * var(--covered-top, 0px)) 0
+      calc(-1 * var(--covered-bottom, 0px)) calc(-1 * var(--covered-left, 0px));
   }
 }
 

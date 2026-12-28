@@ -60,16 +60,16 @@
     type="button"
     class="frame"
     [class.named]="!isEnlarged() && !isMovable()"
-    [title]="isEnlarged() ? 'Quitter le plein écran' : 'Agrandir la carte'"
-    [attr.aria-label]="
-      isEnlarged() ? 'Quitter le plein écran' : 'Agrandir la carte'
-    "
+    [title]="frameLabel()"
+    [attr.aria-label]="frameLabel()"
     (click)="isEnlarged() ? reduceAsked.emit() : enlargeAsked.emit()"
     #frameButton
   >
     <app-pixel-icon [name]="isEnlarged() ? 'cross' : 'enlarge'" />
     @if (!isEnlarged() && !isMovable()) {
       Agrandir
+    } @else if (!isCompact()) {
+      <span class="word">{{ isEnlarged() ? "Réduire" : "Agrandir" }}</span>
     }
   </button>
 }
@@ -130,6 +130,18 @@
     >
       <app-pixel-icon name="settings" />
     </button>
+    @if (canFillScreen()) {
+      <button
+        type="button"
+        class="screen"
+        [title]="screenLabel()"
+        [attr.aria-label]="screenLabel()"
+        [attr.aria-pressed]="screen.isOn()"
+        (click)="screen.toggle()"
+      >
+        <app-pixel-icon name="screen" />
+      </button>
+    }
     <p class="hint" role="status">
       @if (roofTooFar(); as hint) {
         <span>{{ hint }}</span>

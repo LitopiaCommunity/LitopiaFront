@@ -19,7 +19,7 @@ import { counted, typeset } from '../../../archive/french-text';
 import { placeType } from '../../../archive/labels';
 import { Motion } from '../../../motion/motion.service';
 import { Family } from '../circle-family';
-import { listenToGestures } from '../circle-gestures';
+import { GestureOwner, listenToGestures } from '../circle-gestures';
 import {
   circleLabels,
   Frame,
@@ -33,10 +33,12 @@ import { Circle, CircleTree } from '../circle-tree';
 import {
   aimedAt,
   circleAround,
+  closestTo,
   Direction,
   flight,
   moved,
   neighbour,
+  reframed,
   View,
   viewOf,
   zoomed,
@@ -47,6 +49,8 @@ import { estimatedTextWidth, textWidthIn } from './text-width';
 const FIRST_FRAME: Frame = { width: 640, height: 640 };
 /** In pixels: a smaller circle is not what the visitor aims at. */
 const AIMED_RADIUS = 14;
+/** In pixels: how far beside a circle a finger still means it. */
+const FINGER_REACH = 18;
 /** For each press on + or −. */
 const ZOOM_STEP = 1.5;
 /** In pixels, with its picture. */
@@ -60,8 +64,8 @@ const ARROWS: Record<string, Direction> = {
 };
 
 /**
- * The circles, and how one moves among them: a click, the wheel, the mouse that drags, two fingers, the
- * arrows. Each circle is a link to its page; a simple click tells the page which one was chosen instead.
+ * The circles, and how one moves among them: a click, the wheel, the mouse or the finger that drags, two
+ * fingers, the arrows. Each circle is a link to its page; a simple click tells the page which one was chosen instead.
  */
 @Component({
   selector: 'app-circle-map',
@@ -72,6 +76,7 @@ const ARROWS: Record<string, Direction> = {
     role: 'group',
     'aria-label': 'Les lieux, en cercles',
     '[class.flying]': 'isFlying()',
+    '[attr.data-gestures]': 'gestures()',
     '(click)': 'onClick($event)',
     '(pointermove)': 'onHover($event)',
     '(pointerleave)': 'hovered.set(null)',
@@ -88,6 +93,7 @@ export class CircleMapComponent {
   readonly family = input<Family | null>(null);
   /** For a phone: what the circles of the level hold is not drawn. */
   readonly oneLevel = input(false);
+  readonly gestures = input<GestureOwner>('shared');
 
   readonly picked = output<Circle>();
   /** What the visitor looks at, even when he has moved by himself. */
@@ -112,12 +118,16 @@ export class CircleMapComponent {
   private readonly around = computed(() =>
     circleAround(this.tree().root, this.restView()),
   );
+  /** For a phone, the level follows the fingers: what they come close to can be touched. */
+  private readonly level = computed(() =>
+    this.oneLevel() ? this.around() : this.focus(),
+  );
   protected readonly drawn = computed(() => {
     const { circles } = this.tree();
     if (!this.isReady()) {
       return circles.filter(({ children }) => children.length > 0);
     }
-    const { depth } = this.focus();
+    const { depth } = this.level();
     return this.oneLevel()
       ? circles.filter((circle) => circle.depth <= depth + 1)
       : circles;
@@ -125,8 +135,8 @@ export class CircleMapComponent {
   /** For a phone: what is deeper than the level, without any name nor link, so that no circle looks empty. */
   protected readonly decor = computed(() =>
     this.isReady() && this.oneLevel()
-      ? leavesUnder(this.focus()).filter(
-          ({ depth }) => depth > this.focus().depth + 1,
+      ? leavesUnder(this.level()).filter(
+          ({ depth }) => depth > this.level().depth + 1,
         )
       : [],
   );
@@ -154,13 +164,13 @@ export class CircleMapComponent {
 
   /** The one that Tab reaches: the last one that had the focus, or the first one of the level. */
   private readonly lastFocused = linkedSignal<Circle, Circle | null>({
-    source: this.focus,
+    source: this.level,
     computation: () => null,
   });
   protected readonly active = computed(() =>
     this.isReady()
       ? (this.lastFocused() ??
-        this.focus().children.at(0) ??
+        this.level().children.at(0) ??
         this.tree().circles[0])
       : null,
   );
@@ -210,8 +220,10 @@ export class CircleMapComponent {
     this.hovered.set(null);
     // From the keyboard, the circle that has the focus is the one that is meant
     const isFromKeyboard = event.detail === 0;
-    const isAimed = under && !named && !isFromKeyboard;
-    const circle = isAimed ? this.aimed(under) : under;
+    const isAimed = !named && !isFromKeyboard;
+    const circle =
+      (isAimed && this.besideFinger(event, under)) ||
+      (isAimed && under ? this.aimed(under) : under);
     if (circle) {
       this.picked.emit(circle);
       if (isFromKeyboard && circle.children.length > 0) {
@@ -277,7 +289,7 @@ export class CircleMapComponent {
     const measure = () => {
       const { clientWidth: width, clientHeight: height } = this.element;
       if (width && height) {
-        this.frame.set({ width, height });
+        this.changeFrame({ width, height });
       }
     };
     measure();
@@ -287,15 +299,37 @@ export class CircleMapComponent {
       destroyRef.onDestroy(() => observer.disconnect());
     }
     destroyRef.onDestroy(
-      listenToGestures(this.element, {
-        move: (dx, dy) => {
-          const scale = this.view().width / sideOf(this.frame());
-          this.jumpTo(moved(this.view(), -dx * scale, -dy * scale));
+      listenToGestures(
+        this.element,
+        {
+          move: (dx, dy) => {
+            const scale = this.view().width / sideOf(this.frame());
+            this.jumpTo(moved(this.view(), -dx * scale, -dy * scale));
+          },
+          zoom: (factor, clientX, clientY) =>
+            this.zoomAround(factor, clientX, clientY),
         },
-        zoom: (factor, clientX, clientY) =>
-          this.zoomAround(factor, clientX, clientY),
-      }),
+        this.gestures,
+      ),
     );
+  }
+
+  /** What comes over the circles, or beside them, comes with a flight: it starts from what the visitor sees. */
+  private changeFrame(frame: Frame) {
+    const former = this.frame();
+    this.frame.set(frame);
+    if (this.isFlying()) {
+      this.view.update((view) =>
+        reframed(
+          view,
+          (frame.width - former.width) / 2,
+          (frame.height - former.height) / 2,
+          sideOf(former),
+          sideOf(frame),
+        ),
+      );
+      this.flyTo(this.restView());
+    }
   }
 
   private zoomAround(
@@ -303,6 +337,15 @@ export class CircleMapComponent {
     clientX: number,
     clientY: number,
   ): boolean {
+    const view = this.view();
+    const { point } = this.pointAt(clientX, clientY);
+    const next = zoomed(view, factor, point, this.smallest());
+    this.jumpTo(next);
+    return next.width !== view.width;
+  }
+
+  /** In the unit of the circles; `scale`: of a pixel. */
+  private pointAt(clientX: number, clientY: number) {
     const { left, top, width, height } = this.element.getBoundingClientRect();
     const view = this.view();
     const scale = view.width / Math.min(width, height);
@@ -310,9 +353,17 @@ export class CircleMapComponent {
       x: view.x + (clientX - left - width / 2) * scale,
       y: view.y + (clientY - top - height / 2) * scale,
     };
-    const next = zoomed(view, factor, point, this.smallest());
-    this.jumpTo(next);
-    return next.width !== view.width;
+    return { point, scale };
+  }
+
+  /** A finger is larger than many circles: just beside one, it does not mean the circle that holds them. */
+  private besideFinger(event: MouseEvent, under: Circle | null): Circle | null {
+    const isFinger = (event as PointerEvent).pointerType === 'touch';
+    if (!isFinger || (under && under !== this.around())) {
+      return null;
+    }
+    const { point, scale } = this.pointAt(event.clientX, event.clientY);
+    return closestTo(this.around().children, point, FINGER_REACH * scale);
   }
 
   private zoomBy(factor: number) {

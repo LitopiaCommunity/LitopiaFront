@@ -5,6 +5,7 @@ import { RouterTestingHarness } from '@angular/router/testing';
 import { AppTestingModule } from '../../../testing/app-testing.module';
 import { ATLASES, LISTS, PLACES } from '../../../testing/archive/views';
 import { ARCHIVE_ROUTES } from '../../archive/archive.routes';
+import { MapEngine } from '../../map/map-engine';
 
 /** In the views of the tests, a place that holds others, and one of them. */
 const SET = LISTS.circles.places.find(({ parent }) => parent)!.parent!;
@@ -295,21 +296,156 @@ describe('la page des cercles', () => {
     ).toBe(LISTS.circles.places.length + creative.length * 2);
   });
 
-  it('sur un téléphone, remplit les cercles du niveau, sans autre lien', async () => {
-    vi.stubGlobal('matchMedia', (query: string) => ({
-      matches: query.includes('max-width: 1000px'),
-      addEventListener: () => undefined,
-      removeEventListener: () => undefined,
-    }));
-    try {
+  it('sur un ordinateur, ne prend toute la fenêtre que si on le demande', async () => {
+    const { page, settle, address } = await render('/lieux/cercles?dans=s4');
+    const stage = page.querySelector('.stage')!;
+    const press = (key: string) =>
+      document.dispatchEvent(
+        new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }),
+      );
+    expect(address()).toBe('/lieux/cercles?dans=s4');
+
+    page.querySelector<HTMLElement>('.frame')!.click();
+    await settle();
+    expect(address()).toBe('/lieux/cercles?dans=s4&ecran=plein');
+    expect(stage.classList).toContain('whole');
+    expect(stage.classList).not.toContain('compact');
+    expect(page.querySelector('app-circle-panel')).not.toBeNull();
+    expect(page.querySelector('article')!.hasAttribute('inert')).toBe(true);
+
+    // The chosen circle first
+    press('Escape');
+    await settle();
+    expect(address()).toBe('/lieux/cercles?ecran=plein');
+    press('Escape');
+    await settle();
+    expect(address()).toBe('/lieux/cercles');
+    expect(page.querySelector('article')!.hasAttribute('inert')).toBe(false);
+  });
+
+  describe('sur un téléphone', () => {
+    beforeEach(() => {
+      vi.stubGlobal('matchMedia', (query: string) => ({
+        matches: query.includes('max-width: 1000px'),
+        addEventListener: () => undefined,
+        removeEventListener: () => undefined,
+      }));
+      vi.spyOn(TestBed.inject(MapEngine), 'isSupported').mockReturnValue(true);
+      // « Précédent » reaches the router, as on the site
+      TestBed.inject(Router).setUpLocationChangeListener();
+    });
+
+    afterEach(() => {
+      vi.unstubAllGlobals();
+      vi.restoreAllMocks();
+    });
+
+    const cardOf = (page: HTMLElement) => ({
+      title: page.querySelector('app-circle-card h2')?.textContent?.trim(),
+      links: [...page.querySelectorAll('app-circle-card a')].map((link) =>
+        link.getAttribute('href'),
+      ),
+    });
+
+    it('remplit les cercles du niveau, sans autre lien', async () => {
       const { page } = await render();
       expect(page.querySelectorAll('[data-id^="s4-"]').length).toBe(0);
       const decor = page.querySelectorAll('app-circle-nodes .decor');
       expect(decor.length).toBeGreaterThan(5);
       expect([...decor].some((circle) => circle.closest('a'))).toBe(false);
-    } finally {
-      vi.unstubAllGlobals();
-    }
+    });
+
+    it('s’ouvre en grand, et remplace le panneau par une petite carte', async () => {
+      const { page, enter, settle, address } = await render();
+      await settle();
+      expect(address()).toBe('/lieux/cercles?ecran=plein');
+      expect(page.querySelector('.hint')).not.toBeNull();
+
+      await enter('s4');
+      await enter(SET);
+      expect(address()).toBe(`/lieux/cercles?ecran=plein&dans=${SET}`);
+      expect(page.querySelector('app-circle-panel')).toBeNull();
+      expect(cardOf(page).title).toBeTruthy();
+      expect(cardOf(page).links).toEqual([
+        `/lieux/${SET}`,
+        `/carte/s4?lieu=${SET}`,
+      ]);
+
+      const up = page.querySelector<HTMLElement>('nav .up')!;
+      expect(up.getAttribute('aria-label')).toBe('Remonter à Saison 4');
+      up.click();
+      await settle();
+      expect(address()).toBe('/lieux/cercles?ecran=plein&dans=s4');
+      expect(cardOf(page).links[0]).toBe('/saisons/s4');
+      up.click();
+      await settle();
+      expect(address()).toBe('/lieux/cercles?ecran=plein');
+      expect(up.getAttribute('aria-disabled')).toBe('true');
+    });
+
+    it('rend la page par la croix ; un appui sur un cercle y rentre', async () => {
+      const { page, enter, settle, address } = await render();
+      await settle();
+      await enter('s4');
+      const map = page.querySelector('app-circle-map')!;
+      expect(map.getAttribute('data-gestures')).toBe('circles');
+
+      page.querySelector<HTMLElement>('.frame')!.click();
+      await settle();
+      expect(address()).toBe('/lieux/cercles?dans=s4');
+      expect(map.getAttribute('data-gestures')).toBe('page');
+      expect(cardOf(page).title).toBe('Litopia Saison 4');
+
+      await enter(SET);
+      expect(address()).toBe(`/lieux/cercles?dans=${SET}&ecran=plein`);
+    });
+
+    it('range les types de lieux derrière un bouton', async () => {
+      const { page, button, settle } = await render();
+      await settle();
+      const types = page.querySelector<HTMLElement>('#circle-types')!;
+      expect(types.hidden).toBe(true);
+      button('Types').click();
+      await settle();
+      expect(types.hidden).toBe(false);
+
+      document.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }),
+      );
+      await settle();
+      expect(types.hidden).toBe(true);
+      expect(document.activeElement).toBe(button('Types'));
+    });
+
+    it('ouvre la vue 3D par-dessus, et revient aux mêmes cercles', async () => {
+      const { page, enter, settle, address } = await render();
+      await settle();
+      await enter('s4');
+      await enter(SET);
+      // Its views come with its page
+      await settle();
+      const here = address();
+      page.querySelector<HTMLElement>('app-circle-card .view')!.click();
+      await settle();
+      expect(address()).toBe(`${here}&vue=3d`);
+      expect(
+        page.querySelector('.in-3d app-place-map.immersed'),
+      ).not.toBeNull();
+      expect(page.querySelector('.circles')!.hasAttribute('inert')).toBe(true);
+      expect(document.activeElement?.getAttribute('aria-label')).toBe(
+        'Fermer la vue 3D',
+      );
+
+      page
+        .querySelector<HTMLElement>('.in-3d [aria-label="Fermer la vue 3D"]')!
+        .click();
+      await vi.waitFor(() => expect(address()).toBe(here));
+      await settle();
+      expect(page.querySelector('.in-3d')).toBeNull();
+      expect(document.activeElement).toBe(
+        page.querySelector('app-circle-card .view'),
+      );
+    });
   });
 
   it('le dit quand les serveurs créatifs ne répondent pas', async () => {

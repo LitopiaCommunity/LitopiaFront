@@ -14,6 +14,7 @@
   class="opening"
   [class.banner]="banner()"
   [class.low]="banner()?.length === 0"
+  [attr.inert]="isCovered() ? '' : null"
 >
   <div class="top">
     <a class="back" [href]="parentPath()" (click)="goBack($event)">
@@ -45,7 +46,7 @@
 
 <ng-content select="[ficheHeadline]" />
 
-<article [class.wide]="isWide()">
+<article [class.wide]="isWide()" [attr.inert]="isCovered() ? '' : null">
   <div class="intro">
     @if (!banner()) {
       <header><ng-container [ngTemplateOutlet]="heading" /></header>
@@ -78,4 +79,4 @@
     <app-surprise-button class="surprise" />
   </div>
 </article>
-<app-footer />
+<app-footer [attr.inert]="isCovered() ? '' : null" />

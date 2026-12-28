@@ -2,9 +2,11 @@ import { Circle, SIDE } from './circle-tree';
 import {
   aimedAt,
   circleAround,
+  closestTo,
   flight,
   moved,
   neighbour,
+  reframed,
   View,
   viewOf,
   zoomed,
@@ -76,6 +78,22 @@ describe('la vue sur les cercles', () => {
     expect(aimedAt(house, season, isLarge)).toBe(town);
     expect(aimedAt(house, root, () => true)).toBe(house);
     expect(aimedAt(season, season, isLarge)).toBe(season);
+  });
+
+  it('comprend un doigt posé juste à côté d’un petit cercle', () => {
+    const inside = [house, farm, mill];
+
+    expect(closestTo(inside, { x: 208, y: 200 }, 10)).toBe(house);
+    expect(closestTo(inside, { x: 230, y: 230 }, 10)).toBeNull();
+  });
+
+  it('laisse les cercles où ils sont quand leur cadre change', () => {
+    const before: View = { x: 500, y: 500, width: 400 };
+    // 100 pixels less at the bottom: the centre goes up by 50, and the square is as wide as before
+    const after = reframed(before, 0, -50, 400, 400);
+    expect(after).toEqual({ x: 500, y: 450, width: 400 });
+    // The scale stays the same in a smaller square
+    expect(reframed(before, 0, 0, 400, 200).width).toBe(200);
   });
 
   it('passe au voisin du côté de la flèche', () => {
