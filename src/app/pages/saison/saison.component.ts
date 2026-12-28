@@ -58,7 +58,9 @@ import { SeasonPages } from '../../archive/season-pages.service';
 import { timelineOpening, undatedLast } from '../../archive/timeline';
 import { seasonTrail } from '../../archive/trail';
 import { RevealDirective } from '../../motion/reveal.directive';
+import { MapEngine } from '../../map/map-engine';
 import { SeasonMapComponent } from './season-map/season-map.component';
+import { SeasonSpawnComponent } from './season-spawn/season-spawn.component';
 
 /** With fewer great moments than this, the important events are added to them. */
 const FEW_MOMENTS = 3;
@@ -99,6 +101,7 @@ const MAX_GROUPS = 3;
     RichTextComponent,
     RouterLink,
     SeasonMapComponent,
+    SeasonSpawnComponent,
     TerrainComponent,
   ],
   templateUrl: './saison.component.html',
@@ -107,6 +110,7 @@ const MAX_GROUPS = 3;
 export class SaisonComponent {
   private readonly seasons = inject(SeasonPages);
   private readonly router = inject(Router);
+  private readonly mapEngine = inject(MapEngine);
 
   readonly page = injectFichePage({
     load: (slug) => this.seasons.load(slug),
@@ -125,6 +129,7 @@ export class SaisonComponent {
     const pictures = openingFirst(view.media, openingOf(view.media, moments));
     const storyImage = storyImageOf(pictures, moments);
     const imageCount = galleryMedia(view.media).length;
+    const spawn = this.mapEngine.isOn ? refOf(view.spawn, refs) : null;
     return {
       ...view,
       table: refs,
@@ -153,10 +158,10 @@ export class SaisonComponent {
       mainGroups: refsOf(view.groups, refs)
         .filter(({ thumb }) => thumb)
         .slice(0, MAX_GROUPS),
-      placeRefs: picturedFirst(refsOf(view.mainPlaces, refs)).slice(
-        0,
-        MAX_PLACES,
-      ),
+      spawn,
+      placeRefs: picturedFirst(refsOf(view.mainPlaces, refs))
+        .filter(({ id }) => id !== spawn?.id)
+        .slice(0, MAX_PLACES),
       previousRef: refOf(view.previous, refs),
       nextRef: refOf(view.next, refs),
       citing: refsOf(view.citedBy, refs),

@@ -173,6 +173,7 @@ describe('la fiche d’un événement', () => {
     const [place] = EVENTS.rich.event.places;
     const page = await render({
       ...withEvent(EVENTS.rich, { places: [place] }),
+      placeViews: [],
       refs: EVENTS.rich.refs.map((ref) =>
         ref.id === place ? { ...ref, thumb: opening.thumb } : ref,
       ),
@@ -180,5 +181,27 @@ describe('la fiche d’un événement', () => {
     expect(texts(page, 'h2')).toContain('Lieu');
     expect(page.querySelector('#lieux app-picture-card')).toBeNull();
     expect(page.querySelectorAll('#lieux app-fiche-card').length).toBe(1);
+  });
+
+  it('montre un de ses lieux en 3D, une seule fois', async () => {
+    const page = await render(EVENTS.rich);
+    const links = [
+      ...page.querySelectorAll('#lieux a[href="/lieux/s2-chez-torium"]'),
+    ];
+
+    expect(page.querySelectorAll('#lieux app-place-map')).toHaveLength(1);
+    expect(links).toHaveLength(1);
+  });
+
+  it('montre un lieu d’un autre monde quand le sien n’a plus de carte', async () => {
+    const page = await render({
+      ...withEvent(EVENTS.rich, { places: [] }),
+      placeViews: EVENTS.rich.placeViews,
+    });
+
+    expect(texts(page, 'h2')).toContain('Lieu');
+    expect(texts(page, '#lieux app-place-map-cards .detail')).toEqual([
+      'Base · Saison 2',
+    ]);
   });
 });

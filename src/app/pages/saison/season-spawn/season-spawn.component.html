@@ -1,0 +1,24 @@
+<app-place-map
+  #map="appPlaceMap"
+  start="now"
+  type="spawn"
+  [views]="loaded()?.views ?? noViews"
+  [name]="spawn().name"
+  [poster]="spawn().thumb"
+>
+  @if (loaded()?.note; as note) {
+    <p mapNote>{{ typeset(note) }}</p>
+  }
+</app-place-map>
+<div class="text">
+  <span class="detail">Là où tout a commencé</span>
+  <app-fiche-link [fiche]="spawn()" [preview]="false" />
+  @if (map.isSupported() && !loaded()) {
+    <button type="button" [disabled]="isLoading()" (click)="open()">
+      {{ isLoading() ? "Chargement…" : "Se promener au spawn en 3D" }}
+    </button>
+  }
+  @if (hasFailed()) {
+    <p role="status">La carte ne répond pas pour le moment.</p>
+  }
+</div>

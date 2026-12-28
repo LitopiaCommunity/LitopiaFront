@@ -17,6 +17,11 @@ app-fiche-cards + h3 {
   margin-top: 1.75rem;
 }
 
+app-place-map-cards + app-fiche-cards {
+  display: block;
+  margin-top: 1.25rem;
+}
+
 .pair {
   @include surfaces.side-by-side;
 }

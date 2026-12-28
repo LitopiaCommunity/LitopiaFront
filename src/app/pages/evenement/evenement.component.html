@@ -67,16 +67,25 @@
         </app-fiche-section>
       }
     </div>
-    @if (fiche.places.length > 0) {
+    @if (fiche.placeCount + fiche.onMap.length > 0) {
       <app-fiche-section
         anchor="lieux"
-        [title]="fiche.places.length > 1 ? 'Lieux' : 'Lieu'"
+        [title]="fiche.placeCount > 1 ? 'Lieux' : 'Lieu'"
       >
-        <app-fiche-cards
-          [cards]="fiche.places"
-          [showAll]="'Voir les ' + fiche.places.length + ' lieux'"
-          [seen]="fiche.openingThumb"
-        />
+        @if (fiche.onMap.length > 0) {
+          <app-place-map-cards
+            [views]="fiche.onMap"
+            [refs]="fiche.table"
+            [seen]="fiche.openingThumb"
+          />
+        }
+        @if (fiche.places.length > 0) {
+          <app-fiche-cards
+            [cards]="fiche.places"
+            [showAll]="'Voir les ' + fiche.places.length + ' lieux'"
+            [seen]="fiche.openingThumb"
+          />
+        }
       </app-fiche-section>
     }
     @if (fiche.gallery.length > 0) {

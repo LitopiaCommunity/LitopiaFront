@@ -25,7 +25,9 @@
       </figure>
     }
     @if (fiche.anecdotes.length > 0) {
-      <app-anecdote-card ficheIntro [anecdotes]="fiche.anecdotes"
+      <app-anecdote-card
+        ficheIntro
+        [anecdotes]="fiche.anecdotes"
         [seenThumb]="fiche.pictures[0]?.thumb"
       />
     }
@@ -119,12 +121,15 @@
         }
       </app-fiche-section>
     }
-    @if (fiche.placeRefs.length > 0) {
+    @if (fiche.placeRefs.length > 0 || fiche.spawn) {
       <app-fiche-section
         anchor="lieux"
         title="Lieux"
         [badge]="formatNumber(fiche.placeCount)"
       >
+        @if (fiche.spawn; as spawn) {
+          <app-season-spawn [spawn]="spawn" />
+        }
         <ul class="places">
           @for (place of fiche.placeRefs; track place.id) {
             <li appReveal [revealOrder]="$index % 3">
