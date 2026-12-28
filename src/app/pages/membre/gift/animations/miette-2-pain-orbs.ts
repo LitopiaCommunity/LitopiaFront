@@ -6,7 +6,7 @@ import {
 import type { Burst } from '../../../../characters/animation/particles';
 import { mix } from '../../../../characters/animation/pose';
 import type { PropTrack } from '../../../../characters/animation/story';
-import { ORB, orbsUntil } from './miette-2-pain-props';
+import { BURST_OF_LIGHT, ORB, orbsFor } from './miette-2-pain-props';
 
 /** When the swarm hides him, when it rushes into him, and when nothing is left of it. */
 export interface Swarm {
@@ -21,15 +21,17 @@ interface Ring {
   radius: number;
   /** In radians per second. */
   speed: number;
+  /** What is left of its width at the thickest: the high ones would go through his helmet. */
+  closed: number;
 }
 
 const RINGS: readonly Ring[] = [
-  { height: 0.44, radius: 17, speed: 4.2 },
-  { height: 0.14, radius: 15, speed: -4.8 },
-  { height: 0.74, radius: 15.5, speed: -3.8 },
-  { height: 0.28, radius: 13.5, speed: 5.6 },
-  { height: 0.86, radius: 12.5, speed: 5 },
-  { height: 0.58, radius: 13, speed: -5.6 },
+  { height: 0.44, radius: 17, speed: 4.2, closed: 0.76 },
+  { height: 0.14, radius: 15, speed: -4.8, closed: 0.76 },
+  { height: 0.74, radius: 15.5, speed: -3.8, closed: 0.88 },
+  { height: 0.28, radius: 13.5, speed: 5.6, closed: 0.8 },
+  { height: 0.9, radius: 12.5, speed: 5, closed: 0.98 },
+  { height: 0.58, radius: 13, speed: -5.6, closed: 0.92 },
 ];
 
 /** Each one is two meshes: just enough of them for real orbits, the veil does the rest in a single drawing. */
@@ -82,7 +84,7 @@ export function orbitingOrbs(
         const angle =
           rank * GOLDEN_ANGLE + ring.speed * (seconds + closing * 0.8);
         const radius =
-          mix(ring.radius * mix(1, 0.76, closing), FAR, far * far) *
+          mix(ring.radius * mix(1, ring.closed, closing), FAR, far * far) *
           (1 - taken);
         const stature = mix(
           STANDING,
@@ -109,26 +111,74 @@ export function orbitingOrbs(
   });
 }
 
-/** Closest to the visitor, drawn all together: how many at each height, more and more of them. */
+/** A particle keeps its whole size during this part of its life, then shrinks. */
+const WHOLE_PART = 0.65;
+
+/** Closest to the visitor, drawn all together. How long before 700 they come, and until when they are whole. */
 const VEIL = [
-  { before: 0.72, heights: [8, 24], count: 2 },
-  { before: 0.5, heights: [5, 15, 26], count: 3 },
-  { before: 0.32, heights: [4, 12, 20, 28], count: 4 },
-  { before: 0.16, heights: [3, 9, 15, 21], count: 5 },
+  { from: 0.72, until: 0.11, heights: [8, 24], count: 2 },
+  { from: 0.5, until: 0.11, heights: [5, 15, 26], count: 3 },
+  // He leaps: up to his helmet
+  { from: 0.32, until: 0.1, heights: [15, 24, 31, 37], count: 4 },
 ] as const;
+/** The last ones close on him as he lands: side by side, for no hole to be left by chance. */
+const CURTAIN = {
+  from: 0.12,
+  to: 0.08,
+  heights: [4, 8.5, 13, 17.5, 22, 26.5],
+  columns: [-13.5, -9, -4.5, 0, 4.5, 9, 13.5],
+} as const;
 
 /** They swing from one side of him to the other, as the front of an orbit does. */
-export function veilOfOrbs({ thickest, gone }: Swarm): Burst[] {
-  return VEIL.flatMap(({ before, heights, count }) =>
-    heights.map((height): Burst => {
-      const at = thickest - before;
-      return {
-        at,
-        kind: orbsUntil(gone + 0.05 - at),
-        count,
-        from: [0, height, 14],
-        width: 17,
-      };
-    }),
+export function veilOfOrbs({ thickest, absorbed }: Swarm): Burst[] {
+  const coming = VEIL.flatMap(({ from, until, heights, count }) =>
+    heights.map((height): Burst => ({
+      at: thickest - from,
+      kind: orbsFor((from - until) / WHOLE_PART),
+      count,
+      from: [0, height, 14],
+      width: 17,
+    })),
   );
+  const { from, to, heights, columns } = CURTAIN;
+  const closing = heights.flatMap((height, row) => {
+    const at = thickest - mix(from, to, row / (heights.length - 1));
+    const kind = orbsFor((absorbed - at) / WHOLE_PART, [7, 9.5], 3);
+    return columns.map((x): Burst => ({
+      at,
+      kind,
+      count: 1,
+      from: [x, height, 15],
+      width: 4,
+    }));
+  });
+  return [...coming, ...closing];
+}
+
+/** He takes them all: a short star on his chest, and what is left of the swarm goes out behind it. */
+export function burstOfLight(
+  frames: readonly Keyframe[],
+  { absorbed, gone }: Swarm,
+): PropTrack[] {
+  const ends = gone + 0.09;
+  return [0, Math.PI / 4].map((spin): PropTrack => ({
+    model: BURST_OF_LIGHT,
+    placeAt: (seconds) => {
+      if (seconds <= absorbed || seconds >= ends) {
+        return null;
+      }
+      const { x, y, z } = poseAt(frames, seconds);
+      const growing = progress(seconds, absorbed, gone - 0.03);
+      const leaving = progress(seconds, gone - 0.01, ends, 'drop');
+      return {
+        x,
+        y: y + KNEELING / 2,
+        z: z + 16,
+        roll: FACING,
+        spin,
+        size: growing * (1 - leaving) * (spin ? 0.6 : 0.88),
+        shade: leaving * 0.99,
+      };
+    },
+  }));
 }

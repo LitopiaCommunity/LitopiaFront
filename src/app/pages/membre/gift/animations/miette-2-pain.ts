@@ -14,7 +14,12 @@ import {
   sizeBetween,
 } from '../../../../characters/animation/toolbox/timing';
 import { type Assembly, armourTracks, PIECES } from './miette-2-pain-armour';
-import { orbitingOrbs, type Swarm, veilOfOrbs } from './miette-2-pain-orbs';
+import {
+  burstOfLight,
+  orbitingOrbs,
+  type Swarm,
+  veilOfOrbs,
+} from './miette-2-pain-orbs';
 import {
   BAR,
   BAR_STEPS,
@@ -397,7 +402,8 @@ const clanks = [IRON, DIAMOND, NETHERITE].flatMap((lands, armour) =>
   lands.map((at, rank): Burst => ({
     at,
     kind: sparks(METAL_NAMES[armour]),
-    count: rank === 2 ? 4 : 2,
+    // The orbs already hide most of the last ones
+    count: (rank === 2 ? 4 : 2) / (armour === 2 ? 2 : 1),
     from: CLOSES_AT[rank],
     width: 5,
   })),
@@ -422,6 +428,7 @@ export const STORY: CharacterStory = {
         progress(seconds, STANDS, STANDS + 0.14, 'snap'),
       ),
       ...orbitingOrbs(FRAMES, SWARM),
+      ...burstOfLight(FRAMES, SWARM),
       ...level,
     ],
     bursts: [
@@ -433,7 +440,7 @@ export const STORY: CharacterStory = {
       {
         at: SWARM.gone - 0.03,
         kind: EXPERIENCE,
-        count: 19,
+        count: 4,
         from: [0, 14, -6],
         width: 10,
       },

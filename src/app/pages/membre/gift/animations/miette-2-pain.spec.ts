@@ -1,5 +1,10 @@
 import { CanvasTexture, Group, type Object3D, Vector3 } from 'three';
 import { poseAt } from '../../../../characters/animation/keyframes';
+import {
+  cast,
+  placeAt as particleAt,
+  seededRandom,
+} from '../../../../characters/animation/particles';
 import type { PropModel } from '../../../../characters/animation/prop-model';
 import type { PropPlace } from '../../../../characters/animation/story';
 import { CharacterBody } from '../../../../characters/stage/body/character-body';
@@ -9,6 +14,8 @@ import {
   ARMOURS,
   BAR,
   BAR_STEPS,
+  BURST_OF_LIGHT,
+  EDGE,
   METALS,
   ORB,
   written,
@@ -114,6 +121,15 @@ describe('La netherite de Miette', () => {
     expect(lightOf(METALS.iron[0])).toBeGreaterThan(120);
     expect(lightOf(METALS.diamond[0])).toBeGreaterThan(80);
   });
+
+  it('le reste sous son voile violet, à part ses arêtes', () => {
+    const colors = Object.values(ARMOURS[2])
+      .flat()
+      .filter(({ isLit, colors: [color] }) => !isLit && color !== EDGE)
+      .flatMap((box) => box.colors);
+    expect(Math.max(...colors.map(lightOf))).toBeLessThan(75);
+    expect(lightOf(EDGE)).toBeLessThan(lightOf(METALS.iron[0]));
+  });
 });
 
 describe('Les orbes de Miette', () => {
@@ -149,6 +165,34 @@ describe('Les orbes de Miette', () => {
   it('disparaissent tous d’un coup, avant qu’il se relève', () => {
     expect(orbsAt(3.3)).toHaveLength(ORBITING);
     expect(orbsAt(3.43)).toHaveLength(0);
+  });
+
+  // He plays again with other random numbers each time
+  it.each([1, 5, 42, 97, 1234])(
+    'le cachent devant tant que 700 s’affiche, puis plus du tout (tirage %i)',
+    (seed) => {
+      const veil = cast(
+        STORY.animation.bursts ?? [],
+        seededRandom(seed),
+      ).filter(({ start, position: [, , z] }) => z > 10 && start > 2.4);
+      const wholeAt = (moment: number) =>
+        veil.filter((orb) => particleAt(orb, moment)?.size === orb.size).length;
+      expect(wholeAt(2.6)).toBeLessThan(wholeAt(2.8));
+      expect(wholeAt(2.8)).toBeLessThan(wholeAt(3.05));
+      for (const moment of [3.19, 3.25, 3.3]) {
+        expect(wholeAt(moment)).toBeGreaterThanOrEqual(40);
+      }
+      expect(veil.some((orb) => particleAt(orb, 3.46))).toBe(false);
+    },
+  );
+
+  it('finissent dans un éclat bref, qui laisse voir son armure', () => {
+    const rays = props.filter(({ model }) => model === BURST_OF_LIGHT);
+    const lightAt = (moment: number) =>
+      rays.flatMap(({ placeAt }) => placeAt(moment)?.size ?? []);
+    expect(lightAt(3.3)).toHaveLength(0);
+    expect(Math.max(...lightAt(3.4))).toBeGreaterThan(0.8);
+    expect(lightAt(3.52)).toHaveLength(0);
   });
 });
 

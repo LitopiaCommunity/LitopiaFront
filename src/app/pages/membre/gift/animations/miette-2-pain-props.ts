@@ -112,7 +112,7 @@ function plate(
 const CORE = 0x9dff3c;
 
 /** A thin edge that catches the light, for black to stand out from a dark page. */
-const EDGE = 0x6a6276;
+export const EDGE = 0x6a6276;
 const EDGES: ArmourModels = {
   leg: [
     { at: [0, -8, 0], size: [5.6, 0.45, 5.9], colors: [EDGE] },
@@ -313,18 +313,36 @@ export function sparks(metal: keyof typeof METALS): ParticleKind {
 const ORB_COLORS = [0x7dfb2a, 0xe4ff5a, 0x46bd18, 0xb6f52e];
 
 /** In front of him, all gone at the same moment. */
-export function orbsUntil(life: number): ParticleKind {
+export function orbsFor(
+  life: number,
+  size: ParticleKind['size'] = [5, 9],
+  wander = 7,
+): ParticleKind {
   return {
     shapes: ['bulb'],
     colors: ORB_COLORS,
-    size: [5, 9],
+    size,
     life: [life, life],
     speed: [-3, 3],
     spread: 0,
     gravity: 0,
-    wander: 7,
+    wander,
   };
 }
+
+/** Four rays that get thinner in steps, as a spark of large pixels: white, then the green of experience. */
+export const BURST_OF_LIGHT: PropModel = [
+  [9, 9],
+  [18, 4.5],
+  [4.5, 18],
+  [31, 2],
+  [2, 31],
+].map(([width, height], rank) => ({
+  at: [0, -height / 2, rank * 0.25],
+  size: [width, height, 0.6],
+  colors: [0xf6ffc4, 0xb6f52e],
+  isLit: true,
+}));
 
 /** What he could not hold, thrown all around when he takes the others. */
 export const EXPERIENCE: ParticleKind = {
