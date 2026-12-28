@@ -9,6 +9,7 @@ import {
   poseAt,
   progress,
 } from '../../../../characters/animation/keyframes';
+import type { Burst } from '../../../../characters/animation/particles';
 import { type DrawnPose, mix } from '../../../../characters/animation/pose';
 import { MACHINE, ICE } from './ice-cubes-props';
 
@@ -116,18 +117,19 @@ const THINKING: DrawnPose = {
 /** What could possibly be cold? */
 const SEARCHING: DrawnPose = {
   ...THINKING,
-  turn: -0.05,
+  turn: 0.3,
   bend: -0.2,
   lean: -0.06,
   head: [-0.4, 0.4, -0.16],
 };
-/** His foot does not wait for him. */
+/** His foot does not wait for him: three quarters on, one sees it leave the ground. */
 const TAPPING: DrawnPose = {
   ...SEARCHING,
-  bend: -0.1,
-  lean: -0.1,
-  leftLeg: [-0.4, 0.14],
-  head: [-0.36, 0.3, -0.04],
+  turn: 0.36,
+  bend: -0.04,
+  lean: 0.02,
+  leftLeg: [-0.8, 0.2],
+  head: [-0.3, 0.25, 0.06],
 };
 /** Not there. On the other side? */
 const SEARCHING_ELSEWHERE: DrawnPose = {
@@ -187,7 +189,7 @@ const IDEA: DrawnPose = {
   x: BACK,
   turn: 0.05,
   bend: -0.16,
-  rightArm: [-0.15, -2.95],
+  rightArm: [-0.15, -2.5],
   leftArm: [0.2, 0.75],
   rightLeg: [0, -0.2],
   leftLeg: [0, 0.2],
@@ -306,7 +308,8 @@ const LOOKED_UP = CHIN + 0.85;
 const TAPPED = LOOKED_UP + 1.1;
 const GLANCED = TAPPED + 0.6;
 const WIPES = GLANCED + 0.26;
-const FLICKED = WIPES + 0.42;
+const WIPED_OFF = WIPES + 0.4;
+const FLICKED = WIPED_OFF + 0.14;
 const ALMOST_THERE = FLICKED + 0.3;
 const FOUND = ALMOST_THERE + 0.26;
 const CROUCHED_DOWN = FOUND + 0.2;
@@ -383,6 +386,18 @@ const LEAP: Keyframe[] = [
   },
   { at: LANDED, pose: ICE_LANDED, ease: 'drop' },
 ];
+/** Puffs at a steady pace, so that it never stops smoking. A hold stops them: more of them leave just before. */
+const SMOKE: Burst[] = [
+  ...Array.from({ length: 36 }, (_unused, rank) => 0.55 + rank * 0.21),
+  ...[ALMOST_THERE, FOUND, FOUND].map((at) => at - 0.02),
+].map((at) => ({
+  at,
+  kind: 'smoke',
+  count: 1,
+  from: [-13, 15, 0],
+  width: 8,
+}));
+
 const leapAt = (seconds: number) => poseAt(LEAP, Math.min(seconds, LANDED));
 
 /** What moves is quick; he takes his time to think, and to see whether it works. */
@@ -393,7 +408,7 @@ const TIMING: StoryTiming = {
     { name: 'burnt', until: SMARTS, lasts: 0.26, hold: 0.2 },
     { name: 'panics', until: PANIC_OVER },
     { name: 'ponders', until: LOOKED_UP },
-    { name: 'searches', until: TAPPED },
+    { name: 'searches', until: TAPPED, hold: 0.25 },
     { name: 'still-burning', until: GLANCED },
     { name: 'wipes', until: FLICKED },
     { name: 'looks-at-his-hand', until: ALMOST_THERE, hold: 0.35 },
@@ -440,7 +455,13 @@ export const ICE_CUBES: CharacterAnimation = {
     { at: CHIN, pose: THINKING },
     {
       at: CHIN + 0.3,
-      pose: { ...THINKING, bend: 0.14, head: [0.06, -0.6, 0] },
+      pose: {
+        ...THINKING,
+        turn: -0.6,
+        bend: 0.26,
+        lean: 0.05,
+        head: [0.1, -0.6, -0.05],
+      },
     },
     { at: CHIN + 0.52, pose: THINKING },
     { at: LOOKED_UP, pose: SEARCHING },
@@ -454,7 +475,7 @@ export const ICE_CUBES: CharacterAnimation = {
     { at: TAPPED + 0.2, pose: HURRYING },
     { at: GLANCED, pose: { ...HURRYING, bend: 0.18, head: [-0.1, -0.4, 0.2] } },
     { at: WIPES, pose: WIPING },
-    { at: WIPES + 0.28, pose: WIPED },
+    { at: WIPED_OFF, pose: WIPED },
     { at: FLICKED, pose: FLICKING, ease: 'snap' },
     { at: ALMOST_THERE, pose: LOOKING_AT_IT },
     { at: ALMOST_THERE + 0.13, pose: { ...IDEA, y: 5 }, ease: 'snap' },
@@ -497,14 +518,7 @@ export const ICE_CUBES: CharacterAnimation = {
     { model: ICE, placeAt: iceAt },
   ],
   bursts: [
-    {
-      at: 0.55,
-      until: SLAM,
-      kind: 'smoke',
-      count: 44,
-      from: [-13, 15, 0],
-      width: 8,
-    },
+    ...SMOKE,
     {
       at: OUCH,
       until: ALMOST_THERE,
@@ -513,7 +527,7 @@ export const ICE_CUBES: CharacterAnimation = {
       from: [BACK, 32, 4],
       width: 7,
     },
-    { at: FOUND, kind: 'glint', count: 5, from: [BACK - 6, 37, 5], width: 6 },
+    { at: FOUND, kind: 'glint', count: 5, from: [BACK - 12, 36, 5], width: 6 },
     { at: SLAM, kind: 'ice', count: 34, from: [-12.5, 17, 4], width: 8 },
     {
       at: LET_GO,

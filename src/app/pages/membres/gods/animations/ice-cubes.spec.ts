@@ -3,6 +3,11 @@ import {
   itLeavesTimeToRead,
 } from '../../../../../testing/story-rules';
 import { poseAt } from '../../../../characters/animation/keyframes';
+import {
+  cast,
+  placeAt,
+  seededRandom,
+} from '../../../../characters/animation/particles';
 import type { CharacterStory } from '../../../../characters/animation/story';
 import { StoryClock } from '../../../../characters/animation/story-clock';
 import { heatAt, ICE_CUBES } from './ice-cubes';
@@ -12,6 +17,7 @@ const IMAGE = 1 / 60;
 
 describe('Les glaçons de MrSolarius', () => {
   itHoldsItsKeyPoses(STORY, [
+    'searches',
     'looks-at-his-hand',
     'idea',
     'ice',
@@ -25,7 +31,7 @@ describe('Les glaçons de MrSolarius', () => {
     until: ICE_CUBES.seconds,
   });
 
-  const { frames, seconds: drawnSeconds, timing, props } = ICE_CUBES;
+  const { frames, seconds: drawnSeconds, timing, props, bursts } = ICE_CUBES;
   const clock = new StoryClock(drawnSeconds, timing);
   const beatOf = (name: string) =>
     clock.beats.find((one) => one.name === name)!;
@@ -36,8 +42,56 @@ describe('Les glaçons de MrSolarius', () => {
     const { start } = beatOf('ponders');
     const { holdsFrom } = beatOf('looks-at-his-hand');
     expect(holdsFrom - start).toBeGreaterThanOrEqual(3);
-    for (let at = start; at < holdsFrom - 0.2; at += 0.05) {
-      expect(poseOn(at + 0.2)).not.toEqual(poseOn(at));
+    // How far his head, chest and legs go in 0.6 s, in radians: a hundredth of a pixel is not a gesture
+    const WINDOW = 0.6;
+    const gesturesOn = (screen: number) => {
+      const { head, bend, lean, turn, rightLeg, leftLeg } = poseOn(screen);
+      return [...head, bend, lean, turn, ...rightLeg, ...leftLeg];
+    };
+    for (let at = start; at < holdsFrom - WINDOW; at += 0.05) {
+      const images = Array.from({ length: WINDOW / IMAGE }, (_unused, image) =>
+        gesturesOn(at + image * IMAGE),
+      );
+      const reach = images[0].map((_unused, rank) => {
+        const angles = images.map((image) => image[rank]);
+        return Math.max(...angles) - Math.min(...angles);
+      });
+      expect(reach.reduce((sum, one) => sum + one)).toBeGreaterThan(0.8);
+    }
+  });
+
+  it('tape du pied assez haut pour qu’on le voie', () => {
+    const { start, holdsFrom } = beatOf('searches');
+    const LEG = 12;
+    const heights: number[] = [];
+    for (let at = start; at < holdsFrom; at += IMAGE) {
+      heights.push(LEG * (1 - Math.cos(poseOn(at).leftLeg[0])));
+    }
+    expect(Math.max(...heights)).toBeGreaterThan(3);
+  });
+
+  it('lève la main à côté de sa tête quand il trouve, pas dedans', () => {
+    const [, sideways] = poseOn(beatOf('idea').holdsFrom).rightArm;
+    const [SHOULDER, ARM, HALF_A_HEAD] = [5, 10, 4];
+    expect(SHOULDER + ARM * Math.sin(-sideways)).toBeGreaterThan(
+      HALF_A_HEAD + 5,
+    );
+  });
+
+  it('fume sans s’arrêter tant qu’il n’a pas posé le glaçon', () => {
+    // The seeds of the first characters of a row
+    for (const seed of [5, 102, 199, 296]) {
+      const flying = cast(bursts!, seededRandom(seed)).filter(
+        // Only the smoke rises above the machine before the ice
+        ({ position: [x], gravity }) => x < -8 && gravity < 0,
+      );
+      const starts = flying.map((one) => clock.screenAt(one.start));
+      for (let at = 0.9; at < beatOf('slams').holdsFrom; at += 0.05) {
+        const isSmoking = flying.some(
+          (one, rank) => placeAt(one, one.start + at - starts[rank]) !== null,
+        );
+        expect(isSmoking).toBe(true);
+      }
     }
   });
 
