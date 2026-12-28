@@ -1,6 +1,12 @@
 import { BoxGeometry } from 'three';
 import { FaceArea, faceAreas, SkinRegion } from './skin-regions';
 
+/**
+ * In pixels of the picture. A face stops a little before the edge of its region: smoothed, its border would
+ * take a dot of the next region here and there.
+ */
+const MARGIN = 0.12;
+
 /** A box dressed with a region of a picture. `swell`: how much larger than its pixels it is. */
 export function skinBox(
   region: SkinRegion,
@@ -21,10 +27,10 @@ export function dress(
 ) {
   const uvs = box.getAttribute('uv');
   areas.forEach(([x, y, width, height], face) => {
-    const left = x / pictureWidth;
-    const right = (x + width) / pictureWidth;
-    const top = y / pictureHeight;
-    const bottom = (y + height) / pictureHeight;
+    const left = (x + MARGIN) / pictureWidth;
+    const right = (x + width - MARGIN) / pictureWidth;
+    const top = (y + MARGIN) / pictureHeight;
+    const bottom = (y + height - MARGIN) / pictureHeight;
     uvs.setXY(face * 4, left, top);
     uvs.setXY(face * 4 + 1, right, top);
     uvs.setXY(face * 4 + 2, left, bottom);
