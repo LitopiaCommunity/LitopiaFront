@@ -1,6 +1,5 @@
 import { Component, computed, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { MatIconModule } from '@angular/material/icon';
 import { RouterLink } from '@angular/router';
 import { catchError, of, tap } from 'rxjs';
 import {
@@ -22,6 +21,7 @@ import { ofWorldOfLitopia } from '../../archive/labels';
 import { SEASON_COLORS } from '../../archive/season-colors';
 import { WORLDS } from '../../archive/trail';
 import { RevealDirective } from '../../motion/reveal.directive';
+import { PixelIconComponent } from '../../pixel/pixel-icon.component';
 import { SeoService } from '../../utils/seo.service';
 import { injectDoNotKeepPage } from '../../utils/ssr-response';
 import { Download, DOWNLOADS, isCreative } from './downloads';
@@ -51,8 +51,8 @@ interface WorldFile extends Download {
     FicheLayoutComponent,
     FicheSectionComponent,
     KeepExploringComponent,
-    MatIconModule,
     OpeningBannerComponent,
+    PixelIconComponent,
     RevealDirective,
     RouterLink,
   ],

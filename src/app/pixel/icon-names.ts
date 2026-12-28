@@ -16,6 +16,7 @@ export const PIXEL_ICONS = [
   'picture',
   'die',
   'arrow',
+  'warning',
   'heart',
   'sun',
   'moon',

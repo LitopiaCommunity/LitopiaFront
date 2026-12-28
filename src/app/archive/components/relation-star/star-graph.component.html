@@ -134,7 +134,7 @@
     <div>
       <p>{{ person.player.name }}</p>
       <button type="button" aria-label="Fermer" (click)="touched.set(null)">
-        <mat-icon aria-hidden="true">close</mat-icon>
+        <app-pixel-icon name="cross" />
       </button>
       <app-tie-notes [ties]="person.ties" />
       <a [routerLink]="pathOf(person)">Voir sa fiche</a>

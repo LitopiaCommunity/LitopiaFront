@@ -11,13 +11,13 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { MatIcon } from '@angular/material/icon';
 import { RouterLink } from '@angular/router';
 import { Confidence, PlayerLinkType } from '../../../apis/archive-api';
 import { fichePath } from '../../fiche-path';
 import { counted } from '../../french-text';
 import { PLAYER_LINKS, PLAYER_TIES } from '../../labels';
 import { Motion } from '../../../motion/motion.service';
+import { PixelIconComponent } from '../../../pixel/pixel-icon.component';
 import { FichePreviewDirective } from '../fiche-preview/fiche-preview.directive';
 import { PlayerHeadComponent } from '../player-head/player-head.component';
 import {
@@ -82,7 +82,7 @@ interface Star {
   selector: 'app-star-graph',
   imports: [
     FichePreviewDirective,
-    MatIcon,
+    PixelIconComponent,
     PlayerHeadComponent,
     RouterLink,
     StarEntranceDirective,

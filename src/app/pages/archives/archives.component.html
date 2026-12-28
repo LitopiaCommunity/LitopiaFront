@@ -8,7 +8,7 @@
 >
   <app-opening-banner ficheBanner [name]="title" [fiche]="worldOfTheDay()" />
   <p ficheIntro class="warning">
-    <mat-icon aria-hidden="true">warning</mat-icon>
+    <app-pixel-icon name="warning" />
     <span>
       <strong>La version de Minecraft compte.</strong> Ouvrir un monde dans une
       autre version que la sienne peut l’abîmer : mieux vaut garder une copie du
@@ -48,7 +48,7 @@
                     'Télécharger ' + file.name + ', ' + file.size
                   "
                 >
-                  <mat-icon aria-hidden="true">cloud_download</mat-icon>
+                  <app-pixel-icon name="download" />
                   Télécharger <span>{{ file.size }}</span>
                 </a>
               } @else {

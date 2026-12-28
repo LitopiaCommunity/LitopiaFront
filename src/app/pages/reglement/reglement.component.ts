@@ -1,10 +1,10 @@
 import { CommonModule } from '@angular/common';
 import { Component } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
-import { MatIconModule } from '@angular/material/icon';
 import { RouterLink } from '@angular/router';
 import { FooterComponent } from '../../layout/footer/footer.component';
 import { PageHeaderComponent } from '../../layout/page-header/page-header.component';
+import { PixelIconComponent } from '../../pixel/pixel-icon.component';
 import { SeoService } from '../../utils/seo.service';
 
 @Component({
@@ -14,7 +14,7 @@ import { SeoService } from '../../utils/seo.service';
     CommonModule,
     RouterLink,
     MatButtonModule,
-    MatIconModule,
+    PixelIconComponent,
     FooterComponent,
     PageHeaderComponent,
   ],
