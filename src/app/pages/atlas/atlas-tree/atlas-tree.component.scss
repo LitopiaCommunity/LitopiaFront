@@ -17,13 +17,13 @@ $step: 1.25rem;
   position: relative;
   box-sizing: border-box;
   min-height: 2.5rem;
-  padding: 0.2rem 0.35rem 0.2rem calc(#{$start} + #{$step} + 0.1rem);
+  padding: 1px 0.35rem 1px calc(#{$start} + #{$step} + 0.1rem);
   font-size: 0.9rem;
   line-height: 1.3;
   cursor: pointer;
   // Hundreds of lines: only those in sight are drawn
   content-visibility: auto;
-  contain-intrinsic-size: auto 2.5rem;
+  contain-intrinsic-size: auto 42px;
   animation: let-out var(--motion-fast) steps(4) backwards;
   animation-delay: calc(var(--order) * 14ms);
 

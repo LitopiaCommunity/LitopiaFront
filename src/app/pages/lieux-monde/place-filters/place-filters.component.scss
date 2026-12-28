@@ -28,6 +28,11 @@ app-type-filter {
   width: 100%;
 }
 
+// Its slot does not touch the edges of the button
+app-place-icon {
+  margin: 4px 0 2px -5px;
+}
+
 @media screen and (max-width: 750px) {
   :host {
     --type-filter-beyond: 1rem;

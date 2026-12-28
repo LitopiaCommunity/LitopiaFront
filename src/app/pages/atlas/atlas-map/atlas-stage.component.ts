@@ -37,7 +37,7 @@ import { MapSettings } from '../../../map/map-settings';
 import { Motion } from '../../../motion/motion.service';
 import { injectIsPageVisible } from '../../../utils/page-visible';
 import { MAJOR, TOWN } from '../atlas-places';
-import { roomFor } from './labels';
+import { roomFor, widthInDots } from './labels';
 import {
   DrawnRoute,
   PIN_ICONS,
@@ -95,11 +95,11 @@ const NEAR = 700;
 /** Closer still, the camera is in a room: the pins of the places behind the walls would fill it. */
 const INSIDE = 25;
 /** In pixels, as in the styles: the icon of a town, of another place, and of one that has no room. */
-const PIN = { major: 48, side: 32, dot: 16, foot: 6 };
+const PIN = { major: 60, sharpMajor: 50, side: 40, dot: 20, foot: 6 };
 /** Above the feet of a player: his face, his name and the foot. */
 const PLAYER = { width: 110, height: 72 };
-/** The labels are cut by the styles beyond the widest one. */
-const LABEL = { widest: 230, perLetter: 6.8, sides: 16, height: 22 };
+/** As in the styles: a line in dots of the letters, then in pixels the plate around them and its room below. */
+const LABEL = { line: 10, sides: 14, ends: 8, gap: 3, chosenGap: 12 };
 /** What the visitor has chosen, or points at, always has its name. */
 const CHOSEN = 1e6;
 /** Then come the places that it holds: they show even when the camera is still far. */
@@ -175,6 +175,12 @@ export class AtlasStageComponent {
       isPhone: this.settings.isPhone,
     }),
   );
+  /** As in the styles: sharp screens, those of the phones, show smaller letters and smaller towns. */
+  private readonly isSharp = window.matchMedia('(min-resolution: 2dppx)')
+    .matches;
+  /** In pixels, a dot of the letters. */
+  private readonly dot = this.isSharp ? 1.5 : 2;
+  private readonly majorSide = this.isSharp ? PIN.sharpMajor : PIN.major;
   protected readonly labelInterval = 200;
   protected readonly farthest = 8_000;
   /** It never goes back to undefined: the engine would start again. */
@@ -407,7 +413,7 @@ export class AtlasStageComponent {
         element,
         isWanted,
         importance: isWanted ? CHOSEN : importance,
-        side: isWanted || importance >= TOWN ? PIN.major : PIN.side,
+        side: isWanted || importance >= TOWN ? this.majorSide : PIN.side,
         x: left + width / 2,
         // The place itself: the tip of a large pin, the middle of a small one
         ground: isLarge ? top + height + PIN.foot : top + height / 2,
@@ -441,23 +447,26 @@ export class AtlasStageComponent {
     const roomy = roomFor(large, players);
     const pins = large.filter(({ id }) => roomy.has(id));
 
-    const { left, right } = this.element.getBoundingClientRect();
+    const { left, right, top } = this.element.getBoundingClientRect();
     const hidden = this.hidden();
     const names = markers
-      .map(({ element, ground, side, ...name }) => ({
-        ...name,
-        y:
-          ground -
-          LABEL.height / 2 -
-          (roomy.has(name.id) ? PIN.foot + side : PIN.dot / 2),
-        width: Math.min(
-          LABEL.widest,
-          (element.textContent?.length ?? 0) * LABEL.perLetter + LABEL.sides,
-        ),
-        height: LABEL.height,
-      }))
+      .map(({ element, ground, side, ...name }) => {
+        const lines = (element.textContent ?? '').split('\n');
+        const height = lines.length * LABEL.line * this.dot + LABEL.ends;
+        return {
+          ...name,
+          y:
+            ground -
+            height / 2 -
+            (name.id === chosen ? LABEL.chosenGap : LABEL.gap) -
+            (roomy.has(name.id) ? PIN.foot + side : PIN.dot / 2),
+          width: widthInDots(lines) * this.dot + LABEL.sides,
+          height,
+        };
+      })
       .filter(
-        ({ x, width, isWanted }) =>
+        ({ x, y, width, height, isWanted }) =>
+          y - height / 2 > top &&
           x - width / 2 > left + hidden.left &&
           x + width / 2 < right - hidden.right &&
           (!isInside || isWanted),
@@ -467,7 +476,7 @@ export class AtlasStageComponent {
     for (const { element, id, side } of markers) {
       const isLarge = roomy.has(id);
       element.classList.toggle('large', isLarge);
-      element.classList.toggle('major', isLarge && side === PIN.major);
+      element.classList.toggle('major', isLarge && side === this.majorSide);
       element.classList.toggle('named', named.has(id));
       element.classList.toggle('chosen', id === chosen);
       element.classList.toggle('pointed', id === pointed);

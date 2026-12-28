@@ -6,7 +6,7 @@ const [route] = ATLASES.rich.routes;
 
 describe('les repères de la carte', () => {
   it('écrivent un nom qui contient du HTML comme un texte', () => {
-    const name = '<img src=x onerror="alert(1)"> & l\'autre';
+    const name = '<img src=x> & l\'autre "a"';
     const marker = pinMarker({
       place: { ...place, name },
       position: { x: 0, y: 64, z: 0 },
@@ -15,7 +15,9 @@ describe('les repères de la carte', () => {
     const host = document.createElement('div');
     host.innerHTML = 'html' in marker ? marker.html! : '';
     expect(host.querySelector('img')).toBeNull();
-    expect(host.querySelector('.atlas-name')!.textContent).toBe(name);
+    expect(host.querySelector('.atlas-name')!.textContent).toBe(
+      '<img src=x>\n& l\'autre "a"',
+    );
   });
 
   it('tracent un chemin et disent son nom, sans le confondre avec un lieu', () => {
