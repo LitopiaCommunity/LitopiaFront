@@ -1,13 +1,14 @@
 import { itHoldsItsKeyPoses } from '../../../../../testing/story-rules';
 import { poseAt } from '../../../../characters/animation/keyframes';
 import { StoryClock } from '../../../../characters/animation/story-clock';
-import { driven, FLAT, STOP, STORY, VICTORY } from './rutabaga';
+import { driven, FACING, FLAT, STOP, STORY, VICTORY } from './rutabaga';
 import { EYE, SPEED_LINE } from './rutabaga-props';
 
 describe('Léon, l’escargot de Rutabaga', () => {
   itHoldsItsKeyPoses(STORY, [
     'me',
     'shows-leon',
+    'so-proud',
     'sees-the-line',
     'revs-again',
     'face-to-face',
@@ -91,6 +92,41 @@ describe('Léon, l’escargot de Rutabaga', () => {
     expect(wind.placeAt(held, 5)!.x).not.toBeCloseTo(
       wind.placeAt(held, 5.1)!.x,
     );
+  });
+
+  it('à l’arrivée, il se penche pour chercher la ligne : jamais un plateau vide', () => {
+    const [from, until] = [STOP, FACING].map((drawn) => clock.screenAt(drawn));
+    const poses = Array.from(
+      { length: Math.round((until - from) * 60) },
+      (_unused, image) => poseAt(frames, clock.at(from + image / 60).drawn),
+    );
+    // In radians, from one image to the next: less than that is not seen
+    const isStill = poses.map(({ bend, turn, head }, rank) => {
+      const before = poses[Math.max(0, rank - 1)];
+      return (
+        Math.abs(bend - before.bend) < 0.003 &&
+        Math.abs(turn + head[1] - before.turn - before.head[1]) < 0.003
+      );
+    });
+    const longest = Math.max(
+      ...isStill
+        .map((still) => (still ? '1' : ' '))
+        .join('')
+        .split(' ')
+        .map(({ length }) => length),
+    );
+    expect(longest / 60).toBeLessThan(0.25);
+    // Towards the visitor: his face is seen, then he bends closer
+    const [first, closer] = ['looks-down', 'looks-closer'].map((name) =>
+      poseAt(frames, beatOf(name).until),
+    );
+    expect(Math.abs(first.turn + first.head[1])).toBeLessThan(1);
+    expect(closer.bend - first.bend).toBeGreaterThan(0.2);
+  });
+
+  it('fête sa victoire sans ralentir', () => {
+    const { start, holdsFrom } = beatOf('winners');
+    expect(holdsFrom - start).toBeLessThan(0.7);
   });
 
   it('laisse un silence avant la fête : ils se regardent, Léon cligne', () => {

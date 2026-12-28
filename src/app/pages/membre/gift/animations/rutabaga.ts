@@ -30,6 +30,8 @@ const SAYS_NO = [0.12, 0.26, 0.38, 0.5] as const;
 const EYES_OUT = 0.2;
 const ME = 0.58;
 const LEON_COMES = 0.62;
+/** « Look at him », then « well? » to the visitor. */
+const PRESENTED = 0.82;
 const SHOWN = 0.94;
 const SEATED = 1.28;
 const SEES_THE_LINE = 1.5;
@@ -49,10 +51,10 @@ const BACK_TO_IT = BORED + 1.35;
 export const STOP = BACK_TO_IT + 0.8;
 const LOOKED_DOWN = STOP + 0.2;
 const GLANCE = STOP + 0.36;
-const FACING = GLANCE + 0.26;
+export const FACING = GLANCE + 0.26;
 const BLINKED = FACING + 0.24;
 export const VICTORY = BLINKED + 0.12;
-const HOP = 0.3;
+const HOP = 0.26;
 const SETTLED = VICTORY + 2 * HOP + 0.14;
 const LEAVES = SETTLED + 0.02;
 const SECONDS = LEAVES + 0.4;
@@ -65,7 +67,7 @@ const LEON_Z = -5;
 /** All that he covers, at full throttle. */
 const DISTANCE = 9.5;
 /** Where the race ends: under his chin when he stops, well before his nose when he starts. */
-const LINE_X = 26.5;
+const LINE_X = 27.8;
 /** He rears up around the end of his foot. */
 const TAIL = -15;
 const SADDLE: Point = [7, 13.4, 0];
@@ -228,7 +230,7 @@ function lookAt(seconds: number, side: Side): number {
 
 /** When his eyelids are down, and for how long: a wink of an eye, or the sigh of somebody who has seen worse. */
 const BLINKS = [
-  { at: 0.87, shut: 0.03 },
+  { at: 0.88, shut: 0.025 },
   { at: BORED + 0.85, shut: 0.17 },
   { at: FACING + 0.12, shut: 0.05 },
   { at: VICTORY + 0.4, shut: 0.05 },
@@ -335,7 +337,8 @@ const ME_I_HAVE: DrawnPose = {
   head: [-0.2, 0, 0.14],
   bend: -0.14,
 };
-const SHOWING: DrawnPose = {
+/** Then to the visitor: « well? ». */
+const SO_PROUD: DrawnPose = {
   x: -13,
   z: 2,
   turn: 0.2,
@@ -343,8 +346,14 @@ const SHOWING: DrawnPose = {
   leftArm: [-0.5, 1.75],
   rightLeg: [0, -0.3],
   leftLeg: [0, 0.2],
-  head: [-0.15, 0.3, -0.1],
+  head: [-0.15, 0.1, 0.16],
   lean: 0.12,
+};
+/** His whole arm towards Léon, and his eyes too. */
+const PRESENTING: DrawnPose = {
+  ...SO_PROUD,
+  head: [-0.1, 0.95, -0.1],
+  lean: 0.04,
 };
 /** Nose towards the line: there is a race. */
 const EYEING = holding(0.26, [-0.12, -0.35, 0]);
@@ -385,10 +394,21 @@ const REARING: DrawnPose = {
   rightLeg: [-1.2, -0.7],
   leftLeg: [-1.2, 0.7],
 };
-/** Over the side: is that the line, down there? */
+/** He sits up and leans over the flank of Léon: is that the line, down there? */
 const LOOKING_DOWN: DrawnPose = {
-  ...holding(0.5, [0.35, -0.55, -0.12]),
-  y: 0.5,
+  turn: 0.45,
+  bend: 0.22,
+  head: [0.1, 0.35, 0.1],
+  rightArm: [0.3, -0.9],
+  leftArm: [-1.3, 0.3],
+  y: 1.5,
+};
+/** A second look, from closer: it is. */
+const LOOKING_CLOSER: DrawnPose = {
+  ...LOOKING_DOWN,
+  bend: 0.5,
+  head: [0.05, 0.45, -0.25],
+  rightArm: [0.7, -1.1],
 };
 const FACE_TO_FACE = holding(-0.1, [0.02, -0.42, 0.2]);
 const WINNER: DrawnPose = {
@@ -450,10 +470,11 @@ const TIMING: StoryTiming = {
     { name: 'oh-no', until: SAYS_NO[0], lasts: 0.14 },
     { name: 'says-no', until: SAYS_NO[3], lasts: 0.72 },
     { name: 'me', until: ME, lasts: 0.16, hold: 0.3 },
-    { name: 'shows-leon', until: SHOWN, lasts: 0.46, hold: 0.5 },
+    { name: 'shows-leon', until: PRESENTED, lasts: 0.3, hold: 0.25 },
+    { name: 'so-proud', until: SHOWN, lasts: 0.2, hold: 0.3 },
     { name: 'gathers', until: 1.04, lasts: 0.2, hold: 0.1 },
     { name: 'leaps-on', until: SEATED, lasts: 0.28 },
-    { name: 'sees-the-line', until: SEES_THE_LINE, lasts: 0.36, hold: 0.35 },
+    { name: 'sees-the-line', until: SEES_THE_LINE, lasts: 0.36, hold: 0.28 },
     { name: 'revs', until: 1.71, lasts: 0.36 },
     { name: 'revs-again', until: HUSH, lasts: 0.4, hold: 0.25 },
     { name: 'rears-up', until: REARED, lasts: 0.26, hold: 0.22 },
@@ -462,7 +483,8 @@ const TIMING: StoryTiming = {
     { name: 'nobody-behind', until: BORED },
     { name: 'bored', until: BACK_TO_IT },
     { name: 'even-faster', until: STOP },
-    { name: 'looks-down', until: LOOKED_DOWN, hold: 0.3 },
+    { name: 'looks-down', until: LOOKED_DOWN, hold: 0.15 },
+    { name: 'looks-closer', until: GLANCE, hold: 0.12 },
     { name: 'face-to-face', until: FACING, hold: 0.3 },
     { name: 'blinks', until: BLINKED },
     { name: 'did-we-win', until: VICTORY },
@@ -491,12 +513,13 @@ export const STORY: CharacterStory = {
       { at: SAYS_NO[2], pose: NO },
       { at: SAYS_NO[3], pose: NO_AGAIN },
       { at: ME, pose: ME_I_HAVE, ease: 'snap' },
-      { at: 0.76, pose: SHOWING, ease: 'snap' },
-      { at: SHOWN, pose: SHOWING },
+      { at: 0.76, pose: PRESENTING, ease: 'snap' },
+      { at: PRESENTED, pose: PRESENTING },
+      { at: SHOWN, pose: SO_PROUD, ease: 'snap' },
       {
         at: 1.04,
         pose: {
-          ...SHOWING,
+          ...SO_PROUD,
           bend: 0.45,
           rightArm: [0.9, -0.3],
           leftArm: [0.9, 0.3],
@@ -533,8 +556,8 @@ export const STORY: CharacterStory = {
       riding(FLAT, RACING, 'drop'),
       ...GALLOP,
       riding(STOP, FASTER),
-      riding(LOOKED_DOWN, LOOKING_DOWN),
-      riding(GLANCE + 0.08, LOOKING_DOWN),
+      riding(LOOKED_DOWN, LOOKING_DOWN, 'snap'),
+      riding(GLANCE, LOOKING_CLOSER),
       riding(FACING, FACE_TO_FACE, 'snap'),
       riding(BLINKED, FACE_TO_FACE),
       riding(VICTORY, { ...FACE_TO_FACE, bend: 0.4 }),
