@@ -1,0 +1,257 @@
+@if (loadWhole() && centre()) {
+  <div class="modes" role="group" aria-label="Groupes à montrer">
+    <button
+      type="button"
+      [attr.aria-pressed]="mode() === 'neighbours'"
+      (click)="show('neighbours')"
+    >
+      Voisinage
+    </button>
+    <button
+      type="button"
+      [attr.aria-pressed]="mode() === 'whole'"
+      [attr.aria-busy]="loading() === 'pending'"
+      (click)="show('whole')"
+    >
+      Tout le réseau
+    </button>
+    <span class="state" role="status">
+      @switch (loading()) {
+        @case ("pending") {
+          Chargement…
+        }
+        @case ("failed") {
+          Le réseau entier n’est pas disponible pour le moment.
+        }
+      }
+    </span>
+  </div>
+}
+@if (seasonChoices().length > 0) {
+  <app-type-filter
+    label="Saison des relations"
+    [choices]="seasonChoices()"
+    [total]="linkedCount()"
+    [type]="season()"
+    (typeChange)="chooseSeason($event)"
+  />
+}
+
+@if (drawn(); as drawn) {
+  <svg class="defs" aria-hidden="true">
+    @for (one of drawn.legend; track one.type) {
+      <marker
+        [attr.data-type]="one.type"
+        [id]="'tie-arrow-' + one.type"
+        viewBox="0 0 10 10"
+        refX="5"
+        refY="5"
+        markerWidth="13"
+        markerHeight="13"
+        markerUnits="userSpaceOnUse"
+        orient="auto"
+      >
+        <path d="M1 0.5 9.5 5 1 9.5z" />
+      </marker>
+    }
+  </svg>
+
+  <p class="hint" aria-hidden="true">
+    Survoler ou toucher un trait raconte son histoire.
+  </p>
+  <div class="frame" #frame>
+    <div
+      class="canvas"
+      [class.gliding]="isGliding()"
+      [style.min-width.px]="drawn.minWidth"
+      [style.--narrow-height.px]="drawn.narrow.height"
+      [style.--wide-height.px]="drawn.wide.height"
+      (pointerover)="point($event)"
+      (focusin)="point($event)"
+      (pointerleave)="leave($event)"
+    >
+      <svg class="narrow" aria-hidden="true">
+        @for (line of drawn.lines; track line.key) {
+          <ng-container
+            [ngTemplateOutlet]="drawing"
+            [ngTemplateOutletContext]="{ line, at: line.narrow }"
+          />
+        }
+      </svg>
+      <svg class="wide" aria-hidden="true">
+        @for (line of drawn.lines; track line.key) {
+          <ng-container
+            [ngTemplateOutlet]="drawing"
+            [ngTemplateOutletContext]="{ line, at: line.wide }"
+          />
+        }
+      </svg>
+
+      <ul class="groups">
+        @for (one of drawn.groups; track one.group.id) {
+          <li
+            [class.centre]="one.isCentre"
+            [attr.data-group]="one.group.id"
+            [attr.data-type]="one.group.type"
+            [style.--x.%]="one.narrow.x"
+            [style.--y.px]="one.narrow.y"
+            [style.--width.px]="one.narrow.width"
+            [style.--wide-x.%]="one.wide.x"
+            [style.--wide-y.px]="one.wide.y"
+            [style.--wide-width.px]="one.wide.width"
+          >
+            <span class="hexagon"></span>
+            @if (one.isCentre) {
+              <strong>{{ typeset(one.name) }}</strong>
+            } @else {
+              <app-fiche-link
+                class="stretched"
+                [fiche]="{
+                  type: 'group',
+                  slug: one.group.slug,
+                  name: one.name,
+                }"
+              />
+            }
+            <span class="detail">{{ one.detail }}</span>
+          </li>
+        }
+      </ul>
+      @if (drawn.events.length > 0) {
+        <ul class="events" aria-label="Événements en commun">
+          @for (event of drawn.events; track event.key) {
+            <li
+              [style.--season-color]="event.color"
+              [style.--x.%]="event.narrow.x"
+              [style.--y.px]="event.narrow.y"
+              [style.--wide-x.%]="event.wide.x"
+              [style.--wide-y.px]="event.wide.y"
+            >
+              <app-fiche-link class="stretched" [fiche]="event.fiche">
+                <span class="cdk-visually-hidden">{{ event.fiche.name }}</span>
+              </app-fiche-link>
+            </li>
+          }
+        </ul>
+      }
+    </div>
+  </div>
+
+  <ul class="legend">
+    @for (one of drawn.legend; track one.type) {
+      <li [attr.data-type]="one.type">
+        <svg aria-hidden="true">
+          <line class="tie" x1="2" y1="6" x2="34" y2="6" />
+        </svg>
+        {{ one.name }}
+      </li>
+    }
+    @if (drawn.events.length > 0) {
+      <li><span class="dot"></span> événement en commun</li>
+    }
+  </ul>
+
+  <!-- For the mouse and the finger: the list has the same sentences for everyone -->
+  <div class="story" [class.pinned]="isPinned()" aria-hidden="true">
+    @if (isPinned()) {
+      <button type="button" tabindex="-1" (click)="isPinned.set(false)">
+        Fermer
+      </button>
+    }
+    @if (story(); as story) {
+      @for (sentence of story.sentences; track $index) {
+        <p>
+          <strong>{{ typeset(sentence.from.name) }}</strong>
+          · {{ sentence.verb }} ·
+          <strong>{{ typeset(sentence.to.name) }}</strong>
+          &ngsp;<span class="seasons">{{ sentence.seasons }}</span>
+          @if (sentence.notes[0]; as note) {
+            <span class="note">{{ typeset(note.text) }}</span>
+          }
+        </p>
+      }
+      <p class="seasons">
+        @if (story.others > 0) {
+          Et {{ counted(story.others, "autre relation", "autres relations") }}.
+        }
+        {{ story.common }}
+      </p>
+    }
+  </div>
+
+  <details>
+    <summary>
+      Lire en liste :
+      {{ counted(drawn.sentences.length, "relation") }}
+    </summary>
+    <ul class="list">
+      @for (sentence of drawn.sentences; track $index) {
+        <li [attr.data-type]="sentence.tie.type">
+          <p class="names">
+            <app-fiche-link [fiche]="asFiche(sentence.from)" />
+            · {{ sentence.verb }} ·
+            <app-fiche-link [fiche]="asFiche(sentence.to)" />
+            &ngsp;<span class="seasons">{{ sentence.seasons }}</span>
+          </p>
+          @for (note of sentence.notes; track $index) {
+            <p>{{ typeset(note.text) }}</p>
+          }
+        </li>
+      }
+      @for (one of drawn.neighbours; track one.group.id) {
+        <li>
+          <p class="names">
+            {{
+              counted(
+                one.events.length,
+                "événement en commun",
+                "événements en commun"
+              )
+            }}
+            avec {{ typeset(one.name) }}
+          </p>
+          <ul class="common">
+            @for (event of one.events.slice(0, maxEvents); track event.id) {
+              <li><app-fiche-link [fiche]="eventRef(event)" /></li>
+            }
+          </ul>
+        </li>
+      }
+    </ul>
+  </details>
+}
+
+<ng-template #drawing let-line="line" let-at="at">
+  <svg:g
+    [attr.data-type]="line.tie.type"
+    [attr.data-pair]="line.pair"
+    [attr.transform]="'translate(' + at.dx + ' ' + at.dy + ')'"
+    [class.behind]="line.isBehind"
+    [class.faded]="isFaded(line.tie)"
+  >
+    <svg:line
+      class="touch"
+      [attr.x1]="at.x1 + '%'"
+      [attr.y1]="at.y1"
+      [attr.x2]="at.x2 + '%'"
+      [attr.y2]="at.y2"
+    />
+    <svg:line
+      class="tie"
+      [attr.x1]="at.x1 + '%'"
+      [attr.y1]="at.y1"
+      [attr.x2]="at.x2 + '%'"
+      [attr.y2]="at.y2"
+    />
+    @if (line.tie.directed) {
+      <!-- An invisible line that ends where the arrow is -->
+      <svg:line
+        [attr.x1]="at.x1 + '%'"
+        [attr.y1]="at.y1"
+        [attr.x2]="at.x1 + (at.x2 - at.x1) * at.arrow + '%'"
+        [attr.y2]="at.y1 + (at.y2 - at.y1) * at.arrow"
+        [attr.marker-end]="'url(#tie-arrow-' + line.tie.type + ')'"
+      />
+    }
+  </svg:g>
+</ng-template>

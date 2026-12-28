@@ -1,0 +1,444 @@
+@use "src/app/archive/factions/group-types" as group-types;
+@use "src/app/archive/surfaces" as surfaces;
+@use "src/app/motion/motion" as motion;
+
+$hexagon: 2.125rem;
+/// From this width on, the drawing for wide screens has enough room: see geometry.ts.
+$wide: 580px;
+
+:host {
+  display: block;
+  container-type: inline-size;
+
+  // Up to the edges of the panel
+  @media screen and (max-width: 750px) {
+    --type-filter-beyond: 1rem;
+  }
+}
+
+ul,
+p {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.modes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+
+  button {
+    @include surfaces.pill-button;
+
+    padding: 0.4rem 1.1rem;
+
+    &[aria-pressed="true"] {
+      border-color: transparent;
+      background-color: var(--litopia-primary);
+      // Both primary colours are light
+      color: #181e24;
+      font-weight: 600;
+    }
+  }
+}
+
+.state {
+  color: var(--litopia-text-soft);
+  font-size: 0.9rem;
+}
+
+app-type-filter {
+  margin-bottom: 0.75rem;
+}
+
+// The colour and the stroke of each tie. The words under the names say it too. The colours are those of
+// the ties between players; until the site has them, each one has its own value here.
+[data-type="allie"] {
+  --tie-color: var(--litopia-tie-ami, light-dark(#3a8a3a, #3f9f52));
+}
+
+[data-type="membre-de"],
+[data-type="filiale"] {
+  --tie-color: var(--litopia-tie-coequipier, light-dark(#2478c4, #3d8fe0));
+}
+
+[data-type="successeur"] {
+  --tie-color: var(--litopia-tie-famille, light-dark(#6a4bc8, #9a72e8));
+}
+
+[data-type="scission"] {
+  --tie-color: light-dark(#0f7f83, #2fa5a8);
+}
+
+[data-type="rival"] {
+  --tie-color: var(--litopia-tie-rival, light-dark(#b57a00, #c48a10));
+}
+
+[data-type="ennemi"] {
+  --tie-color: var(--litopia-tie-ennemi, light-dark(#b3202c, #dc4c42));
+}
+
+.tie {
+  stroke: var(--tie-color, var(--litopia-text-soft));
+  stroke-width: 3;
+
+  [data-type="filiale"] > &,
+  [data-type="filiale"] > svg > & {
+    stroke-dasharray: 9 4;
+  }
+
+  [data-type="successeur"] > &,
+  [data-type="successeur"] > svg > & {
+    stroke-dasharray: 14 4 3 4;
+  }
+
+  [data-type="scission"] > &,
+  [data-type="scission"] > svg > & {
+    stroke-dasharray: 1 6;
+    stroke-linecap: round;
+    stroke-width: 4;
+  }
+
+  [data-type="rival"] > &,
+  [data-type="rival"] > svg > & {
+    stroke-dasharray: 5 5;
+  }
+
+  [data-type="ennemi"] > &,
+  [data-type="ennemi"] > svg > & {
+    stroke-width: 5;
+  }
+}
+
+marker path {
+  fill: var(--tie-color);
+}
+
+.defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+
+// What is wider than the screen slides under the finger
+.frame {
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.canvas {
+  position: relative;
+  max-width: 60rem;
+  height: var(--narrow-height);
+  margin: 0 auto;
+
+  > svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  .wide {
+    display: none;
+  }
+}
+
+g {
+  transition: opacity var(--motion-fast);
+
+  &.behind {
+    opacity: 0.45;
+  }
+
+  &.faded {
+    opacity: 0.15;
+  }
+}
+
+.gliding {
+  @include motion.allowed {
+    .groups > li {
+      transition:
+        top var(--motion-slow) var(--motion-ease),
+        left var(--motion-slow) var(--motion-ease);
+    }
+
+    // Once the groups are almost there
+    g,
+    .events li {
+      animation: appear var(--motion-base) calc(var(--motion-slow) * 0.6)
+        backwards;
+    }
+  }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+// Much wider than what is seen: easier to point at
+.touch {
+  stroke: transparent;
+  stroke-width: 24;
+  pointer-events: stroke;
+}
+
+// With this rule, a browser knows that a finger may aim at a line, and not at the event next to it
+.canvas .tie:hover,
+.touch:hover {
+  cursor: pointer;
+}
+
+.groups > li {
+  @include group-types.colors;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  box-sizing: border-box;
+  position: absolute;
+  top: calc(var(--y) - $hexagon / 2);
+  left: var(--x);
+  width: max-content;
+  max-width: var(--width);
+  font-size: 0.8rem;
+  line-height: 17px;
+  text-align: center;
+  transform: translateX(-50%);
+
+  &:has(:focus-visible) {
+    outline: 2px solid var(--litopia-text);
+  }
+
+  // The lines go under the words
+  app-fiche-link,
+  strong,
+  .detail {
+    box-sizing: border-box;
+    max-width: 100%;
+    padding: 0 0.3rem;
+    background-color: var(--network-background, var(--litopia-card));
+  }
+
+  app-fiche-link,
+  strong {
+    font-weight: 600;
+    letter-spacing: 0;
+    overflow-wrap: anywhere;
+  }
+}
+
+.hexagon {
+  display: grid;
+  width: $hexagon;
+  height: $hexagon;
+  // The colour lets the lines be seen through it
+  background: linear-gradient(var(--type-color) 0 0) var(--litopia-card);
+  clip-path: polygon(50% 0, 95% 25%, 95% 75%, 50% 100%, 5% 75%, 5% 25%);
+  transition: transform var(--motion-fast) var(--motion-ease);
+
+  // Lit from above, like a block
+  &::after {
+    content: "";
+    background: linear-gradient(
+      rgb(255 255 255 / 30%) 28%,
+      transparent 28% 72%,
+      rgb(0 0 0 / 22%) 72%
+    );
+  }
+
+  li:hover > &,
+  li:has(:focus-visible) > &,
+  .centre > & {
+    transform: scale(1.18);
+  }
+}
+
+.centre strong {
+  font-size: 0.95rem;
+}
+
+.detail {
+  color: var(--litopia-text-soft);
+  font-size: 0.75rem;
+  letter-spacing: 0;
+  line-height: 16px;
+}
+
+.events li {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  top: calc(var(--y) - 12px);
+  left: calc(var(--x) - 12px);
+  width: 24px;
+  height: 24px;
+
+  &::before {
+    content: "";
+    width: 11px;
+    height: 11px;
+    border: 2px solid var(--network-background, var(--litopia-card));
+    background-color: var(--season-color);
+    transition: transform var(--motion-fast) var(--motion-ease);
+  }
+
+  &:hover::before,
+  &:has(:focus-visible)::before {
+    transform: scale(1.5);
+  }
+
+  &:has(:focus-visible) {
+    outline: 2px solid var(--litopia-text);
+  }
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.25rem 1.1rem;
+  margin: 0.75rem 0;
+  color: var(--litopia-text-soft);
+  font-size: 0.85rem;
+
+  li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  svg {
+    width: 36px;
+    height: 12px;
+  }
+}
+
+.dot {
+  width: 11px;
+  height: 11px;
+  background-color: var(--litopia-text-soft);
+}
+
+// Its height does not change: what is under it stays in place
+.story {
+  box-sizing: border-box;
+  height: 12rem;
+  padding: 0.75rem 1rem;
+  overflow-y: auto;
+  border-radius: surfaces.$radius;
+  background-color: var(--litopia-card-soft);
+  font-size: 0.9rem;
+  line-height: 1.45;
+  scrollbar-width: thin;
+
+  p + p {
+    margin-top: 0.4rem;
+  }
+
+  strong {
+    font-weight: 600;
+  }
+
+  // At the bottom of the window as long as the drawing is there, without moving what is around
+  &.pinned {
+    position: sticky;
+    bottom: calc(var(--bottom-nav-height) + 0.5rem);
+    z-index: 2;
+    border: 1px solid var(--litopia-outline);
+    box-shadow: surfaces.$floating-shadow;
+  }
+
+  button {
+    @include surfaces.pill-button;
+
+    float: right;
+    margin: 0 0 0.4rem 0.75rem;
+  }
+}
+
+.note {
+  display: block;
+}
+
+.hint {
+  margin: 0 0 0.4rem;
+}
+
+.seasons,
+.hint {
+  color: var(--litopia-text-soft);
+  font-size: 0.85rem;
+}
+
+.names .seasons,
+strong + .seasons {
+  margin-left: 0.4rem;
+}
+
+details {
+  margin-top: 0.75rem;
+}
+
+summary {
+  width: fit-content;
+  padding: 0.75rem 0;
+  cursor: pointer;
+}
+
+.list {
+  display: grid;
+  gap: 0.6rem;
+
+  > li {
+    @include surfaces.soft-card;
+
+    padding: 0.7rem 1rem;
+    border-left: 3px solid var(--tie-color, var(--litopia-outline));
+    font-size: 0.95rem;
+  }
+}
+
+.common {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  margin-top: 0.25rem;
+}
+
+@container (min-width: #{$wide}) {
+  .canvas {
+    height: var(--wide-height);
+
+    .narrow {
+      display: none;
+    }
+
+    .wide {
+      display: block;
+    }
+  }
+
+  .groups > li {
+    top: calc(var(--wide-y) - $hexagon / 2);
+    left: var(--wide-x);
+    max-width: var(--wide-width);
+    font-size: 0.875rem;
+  }
+
+  .events li {
+    top: calc(var(--wide-y) - 12px);
+    left: calc(var(--wide-x) - 12px);
+  }
+
+  .story {
+    height: 10rem;
+  }
+}

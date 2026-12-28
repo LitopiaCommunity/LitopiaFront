@@ -1,0 +1,49 @@
+@if (choices().length > 0) {
+  <app-type-filter
+    label="Saison"
+    [choices]="choices()"
+    [total]="players().length"
+    [(type)]="season"
+  />
+}
+<p class="sentence">
+  <span role="status">{{ typeset(sentence()) }}</span>
+  @if (season()) {
+    Chacun porte son groupe de cette saison-là.
+  } @else if (choices().length > 0) {
+    Chacun porte le groupe qu’il a suivi le plus longtemps ; l’équipe du serveur
+    passe après les autres.
+  }
+</p>
+<ul class="players">
+  @for (one of found(); track one.player.id) {
+    <li
+      [attr.data-type]="one.group?.type"
+      [class.folded]="isFolded() && $index >= maxShown"
+      [class.folded-on-phone]="isFolded() && $index >= maxOnPhone"
+    >
+      <app-player-head [name]="one.player.name" [mcUuid]="one.player.mcUuid" />
+      <span class="names">
+        <app-fiche-link
+          class="stretched"
+          [fiche]="{
+            type: 'player',
+            slug: one.player.slug,
+            name: one.player.name,
+          }"
+        />
+        @if (one.group; as group) {
+          <app-fiche-link
+            class="group"
+            [fiche]="{ type: 'group', slug: group.slug, name: one.groupName }"
+          />
+        }
+      </span>
+    </li>
+  }
+</ul>
+@if (isFolded()) {
+  <button type="button" (click)="unfold(expanded)">
+    Voir les {{ counted(found().length, "joueur") }}
+  </button>
+}

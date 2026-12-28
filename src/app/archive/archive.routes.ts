@@ -91,4 +91,13 @@ export const ARCHIVE_ROUTES: Routes = [
       import('../pages/membre/membre.component').then((m) => m.MembreComponent),
     data: { animation: 'membre' },
   },
+  {
+    // Internal and not indexed: goes away once its charts are on the pages of the groups
+    path: 'demonstration/factions',
+    loadComponent: () =>
+      import('../pages/demo-factions/demo-factions.component').then(
+        (m) => m.DemoFactionsComponent,
+      ),
+    data: { animation: 'demonstration' },
+  },
 ];

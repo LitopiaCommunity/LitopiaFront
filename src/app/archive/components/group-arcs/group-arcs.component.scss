@@ -1,0 +1,266 @@
+@use "src/app/archive/factions/group-types" as group-types;
+@use "src/app/archive/surfaces" as surfaces;
+
+$name-width: 15rem;
+
+:host {
+  display: block;
+  position: relative;
+
+  // Up to the edges of the panel
+  @media screen and (max-width: 750px) {
+    --type-filter-beyond: 1rem;
+  }
+}
+
+ul,
+ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.5rem;
+  margin-bottom: 1rem;
+}
+
+app-type-filter {
+  min-width: 0;
+
+  // Its line slides, instead of pushing the page
+  @media screen and (max-width: 750px) {
+    width: 100%;
+  }
+}
+
+label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 44px;
+  cursor: pointer;
+}
+
+input {
+  width: 1.2rem;
+  height: 1.2rem;
+  margin: 0;
+  accent-color: var(--litopia-primary);
+}
+
+.seasons {
+  display: grid;
+  grid-template-columns: repeat(var(--count), minmax(0, 1fr));
+  margin-left: $name-width;
+}
+
+.seasons a {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 0.35rem;
+  height: 100%;
+  min-height: 2.75rem;
+  color: var(--litopia-text);
+  font-size: 0.8rem;
+  letter-spacing: 0;
+  line-height: 1.2;
+  text-decoration: none;
+
+  // The colour of the season
+  &::after {
+    content: "";
+    width: calc(100% - 2px);
+    height: 5px;
+    background-color: var(--season-color);
+  }
+
+  &:hover span {
+    text-decoration: underline;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--litopia-text);
+  }
+}
+
+.rows li {
+  @include group-types.colors;
+
+  display: grid;
+  grid-template-columns: $name-width minmax(0, 1fr);
+  align-items: center;
+  position: relative;
+  min-height: 2.25rem;
+  border-bottom: 1px solid var(--litopia-divider);
+
+  &:hover,
+  &:has(:focus-visible) {
+    background-color: var(--litopia-card-soft);
+  }
+
+  &:has(:focus-visible) {
+    outline: 2px solid var(--litopia-text);
+  }
+}
+
+.name {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  min-width: 0;
+  padding-right: 0.75rem;
+  font-size: 0.9rem;
+  letter-spacing: 0;
+  line-height: 1.25;
+}
+
+app-fiche-link {
+  min-width: 0;
+  font-weight: 600;
+}
+
+.dot {
+  flex: none;
+  width: 0.65rem;
+  height: 0.65rem;
+  background-color: var(--type-color);
+}
+
+.type {
+  display: none;
+  margin-left: auto;
+  color: var(--litopia-text-soft);
+  font-size: 0.8rem;
+}
+
+svg {
+  display: block;
+  width: 100%;
+  height: 1.5rem;
+}
+
+line {
+  stroke: var(--type-color);
+  stroke-width: 2;
+  stroke-dasharray: 2 5;
+}
+
+rect {
+  fill: color-mix(
+    in srgb,
+    var(--type-color) var(--strength),
+    var(--litopia-card)
+  );
+  // A thin joint between two seasons that follow each other
+  stroke: var(--litopia-card);
+  stroke-width: 1;
+}
+
+.shade {
+  fill: rgb(0 0 0 / 18%);
+  stroke: none;
+}
+
+text {
+  fill: var(--litopia-text);
+  // Outlined: it can be read on every colour, pale or strong
+  paint-order: stroke;
+  stroke: var(--litopia-card);
+  stroke-width: 3;
+  stroke-linejoin: round;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  dominant-baseline: central;
+  text-anchor: middle;
+}
+
+.legend {
+  margin: 0.75rem 0 0;
+  color: var(--litopia-text-soft);
+  font-size: 0.85rem;
+}
+
+.scale {
+  display: inline-block;
+  width: 4.5rem;
+  height: 0.7rem;
+  margin-right: 0.35rem;
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--litopia-text-soft) 25%, var(--litopia-card)),
+    var(--litopia-text-soft)
+  );
+  vertical-align: baseline;
+}
+
+.bubble {
+  position: absolute;
+  z-index: 2;
+  width: max-content;
+  max-width: 16rem;
+  padding: 0.5rem 0.8rem;
+  border: 1px solid var(--litopia-outline);
+  border-radius: surfaces.$radius;
+  background-color: var(--litopia-card-soft);
+  box-shadow: surfaces.$floating-shadow;
+  font-size: 0.85rem;
+  line-height: 1.4;
+  pointer-events: none;
+  transform: translate(calc(-1 * var(--before)), calc(-100% - 0.5rem));
+
+  strong {
+    display: block;
+    font-weight: 600;
+  }
+}
+
+// On a phone, the name goes above its blocks, which take the whole width
+@media screen and (max-width: 750px) {
+  .seasons {
+    // Under the header and the table of contents
+    position: sticky;
+    top: calc(var(--header-height) + 46px);
+    z-index: 1;
+    margin-left: 0;
+    background-color: var(--litopia-card);
+  }
+
+  .seasons a {
+    padding-top: 0.4rem;
+    font-size: 0.75rem;
+
+    span {
+      writing-mode: vertical-rl;
+      transform: rotate(180deg);
+    }
+  }
+
+  .rows li {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.3rem;
+    padding: 0.5rem 0 0.6rem;
+  }
+
+  .name {
+    padding: 0;
+  }
+
+  .type {
+    display: inline;
+  }
+
+  text {
+    font-size: 0.72rem;
+  }
+
+  label {
+    width: 100%;
+  }
+}

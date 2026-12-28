@@ -1,0 +1,29 @@
+// A colour per type of group, always the same one. For a mark (a block, a dot), never for a text.
+//
+//   @use "src/app/archive/factions/group-types" as group-types;
+
+$hues: (
+  "nation": #e0795a,
+  "faction": #d65b8a,
+  "corporation": #e8b04a,
+  "confrerie": #9b8be0,
+  "culte": #b86fd6,
+  "alliance": #5ec2a8,
+  "equipe": #6fa8df,
+  "guilde": #b9a06a,
+  "rassemblement": #7fc66a,
+  "staff": #9097b0,
+);
+
+/// Gives --type-color to the elements that have a `data-type`. Darker on the light theme: a yellow block
+/// must be seen on a white card.
+@mixin colors {
+  --type-hue: #8a8f9f;
+  --type-color: color-mix(in srgb, var(--type-hue) 80%, var(--litopia-text));
+
+  @each $type, $hue in $hues {
+    &[data-type="#{$type}"] {
+      --type-hue: #{$hue};
+    }
+  }
+}
