@@ -6,7 +6,10 @@ import { RouterTestingHarness } from '@angular/router/testing';
 import { BLUEMAP_EMBED_FACTORY } from '@litopiacommunity/bluemap-angular';
 import { AppTestingModule } from '../../../testing/app-testing.module';
 import { ATLASES, LISTS } from '../../../testing/archive/views';
-import { fakeEmbedFactory } from '../../../testing/fake-map-embed';
+import {
+  fakeEmbedFactory,
+  FakeMapEmbed,
+} from '../../../testing/fake-map-embed';
 import { AtlasPage } from '../../apis/archive-api';
 import { ARCHIVE_ROUTES } from '../../archive/archive.routes';
 import { ArchiveMap, MapCatalogue } from '../../map/map-catalogue';
@@ -46,7 +49,10 @@ describe('l’Atlas', () => {
     vi.spyOn(TestBed.inject(MapCatalogue), 'load').mockResolvedValue(MAPS);
   });
 
-  afterEach(() => vi.restoreAllMocks());
+  afterEach(() => {
+    vi.restoreAllMocks();
+    localStorage.clear();
+  });
 
   async function render(address: string, view: AtlasPage = ATLASES.rich) {
     harness = await RouterTestingHarness.create(address);
@@ -453,6 +459,104 @@ describe('l’Atlas', () => {
     await vi.waitFor(() => {
       harness.detectChanges();
       expect(fake.embeds).toHaveLength(1);
+    });
+  });
+
+  describe('et ses paramètres graphiques', () => {
+    const settings = () =>
+      page.querySelector<HTMLElement>('app-atlas-settings')!;
+    const tab = (name: string) => button(name, '[role="tablist"]');
+    /** The last renderer settings that the map was given while it was open. */
+    const rendererOf = (embed: FakeMapEmbed) =>
+      vi
+        .mocked(embed.session.patchConfig)
+        .mock.calls.map(
+          (call) =>
+            (
+              call as unknown as [
+                { operations: { renderer?: object; environment?: object } },
+              ]
+            )[0].operations,
+        )
+        .reduce(
+          (all, { renderer, environment }) => ({
+            ...all,
+            ...renderer,
+            ...environment,
+          }),
+          {},
+        );
+
+    it('changent la carte ouverte, sans la recharger', async () => {
+      await render('/carte/s4');
+      const embed = await openMap();
+      page.querySelector<HTMLElement>('app-atlas-map .settings')!.click();
+      await settle();
+      expect(tab('Paramètres').getAttribute('aria-selected')).toBe('true');
+      expect(page.querySelector<HTMLElement>('app-atlas-panel')!.hidden).toBe(
+        true,
+      );
+
+      button('Beau', 'app-atlas-settings').click();
+      button('Nuit', 'app-atlas-settings').click();
+      await vi.waitFor(() => {
+        harness.detectChanges();
+        expect(rendererOf(embed)).toMatchObject({
+          preset: 'quality',
+          minHiresViewDistance: 200,
+          maxHiresViewDistance: 200,
+          superSampling: 2,
+          dayNightMode: 'night',
+        });
+      });
+
+      button('Rétablir', 'app-atlas-settings').click();
+      await vi.waitFor(() => {
+        harness.detectChanges();
+        expect(rendererOf(embed)).toMatchObject({
+          preset: 'auto',
+          minHiresViewDistance: 48,
+          maxHiresViewDistance: 128,
+          superSampling: 1,
+          dayNightMode: 'day',
+        });
+      });
+      expect(fake.embeds).toHaveLength(1);
+      expect(embed.isDestroyed).toBe(false);
+    });
+
+    it('se règlent un par un, et disent où ils en sont', async () => {
+      await render('/carte/s4');
+      tab('Paramètres').click();
+      await settle();
+      const slider =
+        settings().querySelector<HTMLInputElement>('#map-details')!;
+      expect(slider.getAttribute('aria-valuetext')).toBe('128 blocs');
+      slider.value = '0';
+      slider.dispatchEvent(new Event('input'));
+      await settle();
+      expect(slider.getAttribute('aria-valuetext')).toBe('64 blocs');
+      expect(
+        settings().querySelectorAll('.profiles [aria-pressed="true"]'),
+      ).toHaveLength(0);
+    });
+
+    it('sont à une flèche de la liste, au clavier', async () => {
+      await render('/carte/s4');
+      tab('Lieux').dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'ArrowRight' }),
+      );
+      await settle();
+      expect(settings().hidden).toBe(false);
+      expect(tab('Paramètres').tabIndex).toBe(0);
+      expect(tab('Lieux').tabIndex).toBe(-1);
+    });
+
+    it('n’existent pas sans carte', async () => {
+      vi.mocked(TestBed.inject(MapEngine).isSupported).mockReturnValue(false);
+      await render('/carte/s4');
+      expect(settings()).toBeNull();
+      expect(page.querySelector('[role="tablist"]')).toBeNull();
     });
   });
 

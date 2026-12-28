@@ -1,0 +1,231 @@
+@use "src/app/archive/surfaces" as surfaces;
+@use "src/pixel/pixel" as pixel;
+
+:host {
+  display: block;
+  // Room for the outlines, that the panel would cut
+  padding: 0 2px;
+}
+
+button {
+  @include surfaces.pushed-on-click;
+
+  background-color: var(--litopia-card-soft);
+  color: var(--litopia-text);
+  font: inherit;
+  cursor: pointer;
+
+  &:hover {
+    background-color: var(--litopia-step-10);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--litopia-text);
+    outline-offset: 2px;
+  }
+
+  &[aria-pressed="true"],
+  &[aria-checked="true"] {
+    @include surfaces.held-down(
+      color-mix(in srgb, var(--litopia-primary) 45%, var(--litopia-card))
+    );
+  }
+}
+
+.profiles {
+  display: grid;
+  gap: 0.7rem;
+
+  button {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 3.25rem;
+    padding: 0.3rem 0.75rem 0.4rem;
+    text-align: left;
+  }
+
+  strong {
+    @include pixel.letters;
+
+    display: block;
+  }
+
+  small {
+    display: block;
+    color: var(--litopia-text-soft);
+    font-size: 0.8rem;
+    line-height: 1.3;
+  }
+
+  [aria-pressed="true"] small {
+    color: inherit;
+  }
+}
+
+h2 {
+  @include pixel.letters;
+
+  margin: 1.5rem 0 0.5rem;
+
+  span {
+    color: var(--litopia-text-soft);
+  }
+}
+
+.setting {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.15rem 0.75rem;
+  padding: 0.6rem 0;
+  border-top: 2px solid var(--litopia-divider);
+
+  > label,
+  > span,
+  output {
+    @include pixel.letters;
+  }
+
+  output {
+    color: var(--litopia-text-soft);
+  }
+
+  p {
+    grid-column: 1 / -1;
+    margin: 0;
+  }
+}
+
+p {
+  color: var(--litopia-text-soft);
+  font-size: 0.8rem;
+  line-height: 1.4;
+}
+
+// A slot, and a block that slides in it from notch to notch
+input {
+  $thumb: 16px;
+
+  grid-column: 1 / -1;
+  appearance: none;
+  width: 100%;
+  height: 32px;
+  margin: 0;
+  background: none;
+  cursor: pointer;
+
+  @mixin track {
+    height: 12px;
+    background:
+      repeating-linear-gradient(
+          90deg,
+          var(--litopia-text-soft) 0 2px,
+          transparent 0 calc((100% - 2px) / var(--notches))
+        )
+        #{$thumb * 0.5 - 1px} 50% / calc(100% - #{$thumb - 2px}) 4px no-repeat,
+      linear-gradient(
+          var(--season-color, var(--litopia-primary)),
+          var(--season-color, var(--litopia-primary))
+        )
+        0 0 /
+        calc(
+          #{$thumb * 0.5} + (100% - #{$thumb}) * var(--rank) / var(--notches)
+        )
+        100% no-repeat,
+      var(--pixel-slot);
+    box-shadow: pixel.$pushed;
+  }
+
+  @mixin thumb {
+    box-sizing: border-box;
+    width: $thumb;
+    height: 24px;
+    border: 0;
+    background-color: var(--litopia-primary);
+    box-shadow: pixel.$block;
+  }
+
+  &::-webkit-slider-runnable-track {
+    @include track;
+  }
+
+  &::-moz-range-track {
+    @include track;
+  }
+
+  &::-webkit-slider-thumb {
+    @include thumb;
+
+    appearance: none;
+    margin-top: -6px;
+  }
+
+  &::-moz-range-thumb {
+    @include thumb;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--litopia-text);
+  }
+}
+
+.choices {
+  display: flex;
+  gap: 0.6rem;
+  margin-bottom: 0.4rem;
+
+  button {
+    @include pixel.letters;
+
+    --pixel-icon-dot: 1px;
+
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 2.5rem;
+    padding: 0 0.75rem 2px;
+  }
+}
+
+.switch {
+  @include pixel.letters;
+
+  min-width: 6.5rem;
+  min-height: 2.5rem;
+  margin-bottom: 0.4rem;
+  padding: 0 0.75rem 2px;
+}
+
+.reset {
+  @include pixel.letters;
+
+  width: 100%;
+  min-height: 2.75rem;
+  margin-top: 0.75rem;
+  padding: 0 0.75rem 2px;
+
+  &[aria-disabled="true"] {
+    opacity: 0.5;
+    cursor: default;
+  }
+}
+
+.scope {
+  margin: 1rem 0 0.25rem;
+}
+
+@media screen and (max-width: 1000px) {
+  .choices button,
+  .switch {
+    min-height: 44px;
+  }
+
+  input {
+    height: 44px;
+  }
+
+  .profiles {
+    grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+  }
+}

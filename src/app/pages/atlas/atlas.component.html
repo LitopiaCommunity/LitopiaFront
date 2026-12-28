@@ -32,13 +32,36 @@
           class="fold"
           aria-controls="atlas-panel"
           [attr.aria-expanded]="isPanelOpen()"
-          [title]="isPanelOpen() ? 'Replier la liste' : listLabel()"
+          [title]="foldLabel()"
           (click)="isPanelOpen.set(!isPanelOpen())"
         >
-          <span>{{ isPanelOpen() ? "Replier la liste" : listLabel() }}</span>
+          <span>{{ foldLabel() }}</span>
         </button>
         <div id="atlas-panel" class="panel" [hidden]="!isPanelOpen()">
+          @if (hasSettings()) {
+            <div class="tabs" role="tablist" aria-label="Panneau de l’Atlas">
+              @for (tab of tabs; track tab.id) {
+                <button
+                  type="button"
+                  role="tab"
+                  [id]="'atlas-tab-' + tab.id"
+                  [attr.aria-controls]="'atlas-' + tab.id"
+                  [attr.aria-selected]="tab.id === currentTab()"
+                  [tabindex]="tab.id === currentTab() ? 0 : -1"
+                  (click)="chosenTab.set(tab.id)"
+                  (keydown)="onTabKey($event)"
+                >
+                  <app-pixel-icon [name]="tab.icon" />
+                  {{ tab.name }}
+                </button>
+              }
+            </div>
+          }
           <app-atlas-panel
+            id="atlas-places"
+            [attr.role]="hasSettings() ? 'tabpanel' : null"
+            [attr.aria-labelledby]="hasSettings() ? 'atlas-tab-places' : null"
+            [hidden]="currentTab() !== 'places'"
             [places]="whole.places"
             [dimensions]="dimensions()"
             [current]="dimension()"
@@ -53,6 +76,14 @@
             (placeChosen)="choosePlace($event)"
             (placePointed)="pointedPlace.set($event)"
           />
+          @if (hasSettings()) {
+            <app-atlas-settings
+              id="atlas-settings"
+              role="tabpanel"
+              aria-labelledby="atlas-tab-settings"
+              [hidden]="currentTab() !== 'settings'"
+            />
+          }
         </div>
       } @else if (isWholeMissing()) {
         <p class="panel">La liste des lieux n’a pas répondu.</p>
@@ -79,6 +110,7 @@
               (routeChosen)="chooseRoute($event)"
               (roofChosen)="chooseRoof($event)"
               (overviewChosen)="close()"
+              (settingsAsked)="showSettings()"
               (dimensionsKnown)="mapDimensions.set($event)"
             />
           }

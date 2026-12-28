@@ -41,6 +41,7 @@ import {
 import { LoadedMapEngine, MapEngine } from '../../../map/map-engine';
 import { VisitorGesture } from '../../../map/visitor-gesture';
 import { Motion } from '../../../motion/motion.service';
+import { PixelIconComponent } from '../../../pixel/pixel-icon.component';
 // Only their types: their code comes with the engine
 import type { AtlasStageComponent, AtlasView } from './atlas-stage.component';
 import { DrawnRoute, PlacePin } from './markers';
@@ -109,7 +110,7 @@ const DIMENSIONS_IN_ORDER: readonly Dimension[] = [
  */
 @Component({
   selector: 'app-atlas-map',
-  imports: [RouterLink],
+  imports: [PixelIconComponent, RouterLink],
   templateUrl: './atlas-map.component.html',
   styleUrl: './atlas-map.component.scss',
   host: { '[class]': 'state()' },
@@ -138,6 +139,8 @@ export class AtlasMapComponent implements FreezableMap {
   readonly roofChosen = output<NetherRoof>();
   /** The visitor wants the whole world: nothing is chosen any more. */
   readonly overviewChosen = output<void>();
+  /** The visitor looks for the settings of the maps: the page has them. */
+  readonly settingsAsked = output<void>();
   /** Once the archive of the maps has said which ones exist. */
   readonly dimensionsKnown = output<Dimension[]>();
 
