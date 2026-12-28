@@ -1,4 +1,5 @@
 @use "src/app/archive/surfaces" as surfaces;
+@use "src/pixel/pixel" as pixel;
 
 $panel: 22rem;
 $sheet: 20rem;
@@ -54,9 +55,7 @@ app-atlas-map,
   left: $gap;
   width: $panel;
   max-height: calc(100% - 2 * $gap);
-  border: 1px solid var(--litopia-divider);
   border-top: 4px solid var(--season-color, var(--litopia-primary));
-  border-radius: surfaces.$radius;
   background-color: color-mix(in srgb, var(--litopia-card) 94%, transparent);
   box-shadow: surfaces.$floating-shadow;
 }
@@ -73,10 +72,10 @@ header {
 }
 
 h1 {
+  @include pixel.letters(24px, 32px);
+
   margin: 0.5rem 0 0;
-  font-size: 1.6rem;
-  line-height: 1.2;
-  font-weight: 600;
+  text-wrap: balance;
 }
 
 .fold {
@@ -84,9 +83,8 @@ h1 {
 
   align-self: start;
   min-height: 2.25rem;
-  margin: 0 1.25rem 0.75rem;
-  padding: 0 1rem;
-  font-size: 0.85rem;
+  margin: 0 1.25rem 1rem;
+  padding: 0 1rem 2px;
 }
 
 .panel {
@@ -135,9 +133,8 @@ h1 {
   div {
     max-width: 26rem;
     padding: 1.5rem;
-    border: 3px solid #0b0e12;
-    border-radius: 4px;
     background-color: surfaces.veil(82%);
+    box-shadow: surfaces.$floating-shadow;
   }
 
   p {
@@ -147,9 +144,9 @@ h1 {
   }
 
   .sign {
+    @include pixel.letters(24px, 32px);
+
     margin-bottom: 0.5rem;
-    font-size: 1.5rem;
-    font-weight: 600;
   }
 
   a {
@@ -219,10 +216,6 @@ button:focus-visible {
     padding: 1rem;
     border-top: 4px solid var(--season-color, var(--litopia-primary));
     background-color: var(--litopia-card);
-  }
-
-  h1 {
-    font-size: 1.4rem;
   }
 
   .map,

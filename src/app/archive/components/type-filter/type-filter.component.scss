@@ -34,11 +34,9 @@ button {
     outline-offset: 2px;
   }
 
-  // It stays pushed in
   &[aria-pressed="true"] {
-    box-shadow: pixel.$pushed;
-    transform: translateY(var(--pixel-height));
-    background-color: var(--litopia-primary);
+    @include surfaces.held-down;
+
     // Both primary colours are light
     color: #181e24;
   }

@@ -29,7 +29,6 @@ aside {
   width: 44px;
   height: 44px;
   border: 0;
-  border-radius: 4px;
   background-color: surfaces.veil(75%);
   color: #fefefe;
   font-size: 1rem;
@@ -87,8 +86,6 @@ h2 {
 
 h3 {
   @include surfaces.sub-title(1.25rem);
-
-  font-size: 1rem;
 }
 
 .where {
@@ -100,11 +97,9 @@ h3 {
   @include surfaces.pill-button;
 
   margin-top: 1rem;
-  border-color: transparent;
   background-color: var(--litopia-primary);
   // Both primary colours are light
   color: #181e24;
-  font-weight: 600;
 
   &:hover {
     background-color: var(--litopia-primary);
@@ -141,7 +136,6 @@ ul {
   width: 100%;
   min-height: 2.25rem;
   padding: 0.25rem 0.4rem;
-  border-radius: 4px;
   line-height: 1.35;
 
   &:hover {

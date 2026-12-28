@@ -1,4 +1,5 @@
 @use "src/app/archive/surfaces" as surfaces;
+@use "src/pixel/pixel" as pixel;
 
 // From this width, the wide star: see star-boxes.ts
 $wide: 720px;
@@ -14,25 +15,24 @@ $roomy: 1000px;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.5rem;
-  margin-bottom: 0.75rem;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
 
   button {
+    @include pixel.letters;
+    @include surfaces.pushed-on-click;
+
     display: inline-flex;
     align-items: center;
     gap: 0.45rem;
     min-height: 2.4rem;
-    padding: 0 0.9rem;
-    border: 1px solid var(--litopia-divider);
-    border-radius: 22px;
+    padding: 0 0.75rem 2px;
     background-color: var(--litopia-card-soft);
     color: var(--litopia-text);
-    font: inherit;
-    font-size: 0.9rem;
     cursor: pointer;
 
     &:hover {
-      border-color: var(--type);
+      background-color: var(--litopia-step-10);
     }
 
     &:focus-visible {
@@ -41,30 +41,30 @@ $roomy: 1000px;
     }
 
     &[aria-pressed="true"] {
-      border-color: var(--type);
-      background-color: color-mix(in srgb, var(--type) 22%, transparent);
-      font-weight: 600;
+      @include surfaces.held-down(
+        color-mix(in srgb, var(--type) 40%, var(--litopia-card-soft))
+      );
     }
   }
 
   span {
-    font-size: 0.8em;
+    opacity: 0.75;
   }
 
   select {
+    @include pixel.letters;
+
     min-height: 2.4rem;
     max-width: 100%;
-    padding: 0 0.7rem;
-    border: 1px solid var(--litopia-divider);
-    border-radius: 22px;
+    padding: 0 0.6rem 2px;
+    border: 0;
     background-color: var(--litopia-card-soft);
+    box-shadow: pixel.$pushed;
     color: var(--litopia-text);
-    font: inherit;
-    font-size: 0.9rem;
     cursor: pointer;
 
     &:hover {
-      border-color: var(--litopia-outline);
+      background-color: var(--litopia-step-10);
     }
 
     &:focus-visible {
@@ -73,8 +73,11 @@ $roomy: 1000px;
     }
 
     &.chosen {
-      border-color: var(--litopia-primary);
-      font-weight: 600;
+      background-color: color-mix(
+        in srgb,
+        var(--litopia-primary) 25%,
+        var(--litopia-card-soft)
+      );
     }
   }
 
@@ -462,8 +465,8 @@ li.active .head {
 // Without JavaScript, the legend only explains the colours, and the list under the star has the others
 @media (scripting: none) {
   .legend button {
-    border-color: transparent;
     background: none;
+    box-shadow: none;
     pointer-events: none;
   }
 

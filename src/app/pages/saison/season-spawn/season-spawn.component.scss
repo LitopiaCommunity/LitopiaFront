@@ -7,11 +7,6 @@
   overflow: hidden;
 }
 
-// The card has the round corners
-app-place-map {
-  border-radius: 0;
-}
-
 .text {
   display: flex;
   flex-direction: column;
@@ -47,7 +42,6 @@ button {
   width: fit-content;
   margin: 0.4rem 0 0;
   padding: 0.4rem 0.9rem;
-  border-radius: surfaces.$radius;
   background-color: surfaces.veil(75%);
 }
 

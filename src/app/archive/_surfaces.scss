@@ -78,6 +78,13 @@ $no-picture: color-mix(
   }
 }
 
+/// The button of a choice that is made: it stays pushed in.
+@mixin held-down($color: var(--litopia-primary)) {
+  background-color: $color;
+  box-shadow: pixel.$pushed;
+  transform: translateY(var(--pixel-height));
+}
+
 /// The colour of a button of the page.
 $button-color: color-mix(
   in srgb,

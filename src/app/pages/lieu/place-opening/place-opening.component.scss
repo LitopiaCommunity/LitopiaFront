@@ -26,7 +26,6 @@ app-banner-image {
 .backdrop {
   width: 100%;
   height: 100%;
-  border-radius: 0;
   object-fit: cover;
 }
 
@@ -38,26 +37,16 @@ app-banner-image {
   button {
     @include surfaces.pill-button;
 
-    padding: 0 1rem;
-    border-radius: 0;
+    padding: 0 1rem 2px;
     background-color: surfaces.veil(75%);
-    font-size: 0.9rem;
-
-    &:first-child {
-      border-radius: 22px 0 0 22px;
-    }
-
-    &:last-child {
-      margin-left: -1px;
-      border-radius: 0 22px 22px 0;
-    }
 
     &:hover {
       background-color: surfaces.veil(100%);
     }
 
     &[aria-pressed="true"] {
-      background-color: #fefefe;
+      @include surfaces.held-down(#fefefe);
+
       color: #181e24;
     }
 
@@ -75,7 +64,6 @@ app-banner-image {
   box-sizing: border-box;
   margin: 0.4rem 0 0;
   padding: 0.4rem 0.9rem;
-  border-radius: surfaces.$radius;
   background-color: surfaces.veil(75%);
   text-wrap: pretty;
 }
@@ -88,7 +76,6 @@ select {
   margin-top: 0.4rem;
   padding: 0 0.75rem;
   border: 1px solid var(--litopia-outline);
-  border-radius: surfaces.$radius;
   background-color: #0e141b;
   color: var(--litopia-text);
   // Under 16 px, an iPhone zooms on the field

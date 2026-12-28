@@ -1,3 +1,5 @@
+@use "src/pixel/pixel" as pixel;
+
 :host {
   display: block;
   min-width: 0;
@@ -12,9 +14,8 @@ ul {
   margin: 0 auto;
   padding: 6px;
   overflow-x: auto;
-  border: 2px solid #0b0e12;
-  border-radius: 4px;
   background-color: rgb(24 30 36 / 88%);
+  box-shadow: pixel.$pushed;
   list-style: none;
   pointer-events: auto;
   scrollbar-width: none;
@@ -29,7 +30,6 @@ a {
   display: block;
   padding: 3px 2px 0;
   border: 2px solid transparent;
-  border-radius: 3px;
   color: #fefefe;
   text-align: center;
   text-decoration: none;

@@ -1,4 +1,5 @@
 @use "src/app/archive/surfaces" as surfaces;
+@use "src/pixel/pixel" as pixel;
 
 :host {
   display: block;
@@ -17,34 +18,32 @@ button {
 
 .dimensions {
   display: flex;
-  gap: 4px;
-  margin-bottom: 0.75rem;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  // Room for the outlines, that the panel would cut
+  margin: 0 0 1rem;
+  padding: 2px 2px 0;
 
   button {
+    @include pixel.letters;
+    @include surfaces.pushed-on-click;
+
     --block: #7fb25a;
 
-    flex: 1;
+    flex: 1 1 auto;
     min-height: 2.5rem;
-    padding: 0 0.25rem;
-    border: 2px solid var(--litopia-outline);
-    border-radius: 3px;
+    padding: 0 0.4rem 2px;
     background-color: var(--litopia-card-soft);
-    font-size: 0.85rem;
-    font-weight: 500;
 
     &:hover {
-      border-color: var(--block);
+      background-color: var(--litopia-step-10);
     }
 
-    // The top of a block of this dimension
+    // The colour of a block of this dimension
     &[aria-pressed="true"] {
-      border-color: #181e24;
-      background-color: var(--block);
-      box-shadow:
-        inset 0 -4px 0 rgb(0 0 0 / 20%),
-        inset 0 3px 0 rgb(255 255 255 / 35%);
+      @include surfaces.held-down(var(--block));
+
       color: #181e24;
-      font-weight: 600;
     }
   }
 
@@ -64,10 +63,10 @@ button {
 summary {
   display: flex;
   align-items: center;
+  @include pixel.letters;
+
   gap: 0.5rem;
   min-height: 2.5rem;
-  font-size: 0.95rem;
-  font-weight: 600;
   cursor: pointer;
 
   &::before {
@@ -91,15 +90,14 @@ details[open] > summary::before {
 
 .count {
   color: var(--litopia-text-soft);
-  font-size: 0.8rem;
-  font-weight: 400;
 }
 
 .layers {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px;
+  gap: 6px;
   margin-bottom: 0.75rem;
+  padding: 2px;
 
   button {
     display: inline-flex;
@@ -107,17 +105,18 @@ details[open] > summary::before {
     gap: 0.35rem;
     min-height: 2rem;
     padding: 0 0.5rem 0 0.25rem;
-    border: 1px solid var(--litopia-divider);
-    border-radius: 3px;
+    border: 0;
     background-color: var(--litopia-card-soft);
+    box-shadow: pixel.$block;
     font-size: 0.8rem;
 
     &:hover {
-      border-color: var(--litopia-outline);
+      background-color: var(--litopia-step-10);
     }
 
     &[aria-pressed="false"] {
       background: none;
+      box-shadow: pixel.$pushed;
       color: var(--litopia-text-soft);
       text-decoration: line-through;
 
@@ -151,8 +150,8 @@ details[open] > summary::before {
 input {
   @include surfaces.search-field;
 
-  width: 100%;
-  border-radius: 4px;
+  width: calc(100% - 4px);
+  margin-inline: 2px;
 }
 
 .found {
@@ -183,7 +182,6 @@ li {
   min-height: 2.25rem;
   padding: 0.2rem 0.4rem 0.2rem calc(0.4rem + var(--depth, 0) * 1.1rem);
   border: 0;
-  border-radius: 4px;
   background: none;
   font-size: 0.9rem;
   line-height: 1.3;
