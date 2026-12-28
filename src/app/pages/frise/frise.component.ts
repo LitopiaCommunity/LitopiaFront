@@ -1,6 +1,6 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, Params, Router } from '@angular/router';
+import { ActivatedRoute, Params, Router, RouterLink } from '@angular/router';
 import {
   ArchivePubliqueService,
   EventCard,
@@ -21,9 +21,11 @@ import {
 } from '../../archive/components/time-map/stops';
 import { TimeMapComponent } from '../../archive/components/time-map/time-map.component';
 import { listSeo } from '../../archive/fiche-seo';
+import { ADVANCED_TIMELINE_PATH } from '../../archive/fiche-path';
 import { capitalized, counted } from '../../archive/french-text';
 import { theWorld } from '../../archive/labels';
 import { CHRONICLES, TIMELINE } from '../../archive/trail';
+import { PixelIconComponent } from '../../pixel/pixel-icon.component';
 import { FriseSeasonComponent } from './frise-season/frise-season.component';
 import {
   choiceFrom,
@@ -59,6 +61,8 @@ interface Choice extends Params {
     FriseSeasonComponent,
     KeepExploringComponent,
     LevelSwitchComponent,
+    PixelIconComponent,
+    RouterLink,
     TerrainComponent,
     TimeMapComponent,
   ],
@@ -181,6 +185,7 @@ export class FriseComponent {
   protected readonly title = TITLE;
   protected readonly lead = LEAD;
   protected readonly trail = [CHRONICLES, TIMELINE];
+  protected readonly advancedPath = ADVANCED_TIMELINE_PATH;
   protected readonly kinds = KINDS;
   protected readonly firstLevel = FIRST_LEVEL;
 

@@ -3,7 +3,7 @@ import { FicheType, SearchEntry } from '../app/apis/archive-api';
 /** What the server needs to know about a fiche: a part of each line of the archive's search.json. */
 export type DirectoryEntry = Pick<
   SearchEntry,
-  'type' | 'id' | 'slug' | 'name' | 'aliases' | 'oldIds' | 'season'
+  'type' | 'id' | 'slug' | 'name' | 'aliases' | 'oldIds' | 'season' | 'kind'
 >;
 
 /** Every fiche of the archive, arranged to be found from what an address says. */

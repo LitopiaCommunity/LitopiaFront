@@ -24,6 +24,14 @@ export const ARCHIVE_ROUTES: Routes = [
     data: { animation: 'frise' },
   },
   {
+    path: 'chroniques/frise/avancee',
+    loadComponent: () =>
+      import('../pages/frise-avancee/frise-avancee.component').then(
+        (m) => m.FriseAvanceeComponent,
+      ),
+    data: { animation: 'frise-avancee' },
+  },
+  {
     path: 'chroniques/galerie',
     loadComponent: () =>
       import('../pages/galerie/galerie.component').then(

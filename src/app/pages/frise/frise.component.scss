@@ -1,6 +1,50 @@
 @use "src/app/archive/surfaces" as surfaces;
 @use "src/pixel/pixel" as pixel;
 
+// The way to the one that is zoomed
+.advanced {
+  @include surfaces.pushed-on-click;
+
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  box-sizing: border-box;
+  width: fit-content;
+  max-width: 100%;
+  margin: 1.25rem 0 0.5rem;
+  padding: 0.6rem 1.25rem 0.75rem 0.9rem;
+  // Both primary colours are light
+  background-color: var(--litopia-primary);
+  color: #181e24;
+  font-size: 0.9rem;
+  line-height: 1.4;
+  text-decoration: none;
+
+  strong {
+    @include pixel.letters;
+
+    display: block;
+  }
+
+  &:hover {
+    filter: brightness(1.1);
+
+    app-pixel-icon {
+      transform: rotate(-12deg) scale(1.25);
+    }
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--litopia-text);
+    outline-offset: 4px;
+  }
+
+  app-pixel-icon {
+    flex: none;
+    transition: transform var(--motion-fast) steps(3);
+  }
+}
+
 // ---------- what to show ----------
 .filters {
   display: flex;
@@ -45,7 +89,7 @@ select {
   color: #181e24;
 }
 
-@each $kind, $icon in (jalon: star, chronique: quill, archive: book) {
+@each $kind, $icon in (jalon: star, chronique: quill) {
   .#{$kind}::before {
     @include pixel.icon($icon);
 

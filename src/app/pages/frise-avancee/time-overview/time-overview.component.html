@@ -1,0 +1,23 @@
+@for (hill of hills(); track hill.month) {
+  <span
+    class="hill"
+    [style.--season-color]="hill.color"
+    [style.--blocks]="hill.blocks"
+    [style.left.%]="hill.left"
+    [style.width.%]="hill.width"
+  ></span>
+}
+<div
+  class="window"
+  [class.narrow]="window().width < 4"
+  role="slider"
+  tabindex="0"
+  aria-label="Période montrée par la frise"
+  aria-valuemin="0"
+  aria-valuemax="100"
+  [attr.aria-valuenow]="window().left.toFixed(0)"
+  [attr.aria-valuetext]="spoken()"
+  [style.left.%]="window().left"
+  [style.width.%]="window().width"
+  (keydown)="onKey($event)"
+></div>

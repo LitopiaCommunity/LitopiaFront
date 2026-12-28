@@ -1,0 +1,321 @@
+@use "src/app/archive/surfaces" as surfaces;
+@use "src/pixel/pixel" as pixel;
+
+:host {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  min-height: 0;
+  border-top: 4px solid var(--season-color, var(--litopia-primary));
+  background-color: var(--litopia-card);
+  box-shadow:
+    -2px 0 0 var(--pixel-edge),
+    -8px 0 0 var(--pixel-cast);
+  color: var(--litopia-text);
+}
+
+.bar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.6rem 0.75rem calc(0.6rem + var(--pixel-height));
+  background-color: var(--litopia-card-soft);
+  box-shadow: 0 2px 0 var(--pixel-edge);
+  // Over the picture that scrolls
+  z-index: 1;
+
+  .leave {
+    @include surfaces.pill-button;
+
+    flex: 1;
+    justify-content: center;
+    padding-inline: 0.75rem;
+  }
+
+  button {
+    @include surfaces.pushed-on-click;
+
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    background-color: var(--litopia-card);
+    cursor: pointer;
+
+    &:hover {
+      background-color: var(--litopia-step-10);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--litopia-text);
+      outline-offset: -4px;
+    }
+  }
+
+  .step::before {
+    @include pixel.icon(arrow);
+  }
+
+  .back::before {
+    transform: scaleX(-1);
+  }
+
+  .close::before {
+    @include pixel.icon(cross);
+  }
+}
+
+.scroller {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+
+.opening {
+  // On a tablet, the sheet is as wide as the window: the words stay in sight
+  --image-height: 15.5rem;
+
+  box-shadow: 0 2px 0 var(--pixel-edge);
+}
+
+.text {
+  padding: 1rem 1.25rem 2rem;
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+
+header {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+
+  app-player-head {
+    flex: none;
+    width: 72px;
+    height: 72px;
+    box-shadow: pixel.$block;
+  }
+}
+
+h2 {
+  @include pixel.letters(24px, 32px);
+
+  margin: 0.5rem 0 0;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  outline: none;
+}
+
+.when {
+  margin: 0.25rem 0 0;
+  color: var(--litopia-text-soft);
+  font-size: 0.9rem;
+}
+
+.summary {
+  margin: 0.9rem 0 0;
+  padding-left: 0.85rem;
+  border-left: 4px solid var(--season-color, var(--litopia-primary));
+  font-weight: 500;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin: 1.1rem 0 0.5rem;
+
+  button {
+    @include surfaces.pill-button;
+
+    padding-inline: 0.9rem;
+  }
+
+  button[aria-pressed="true"] {
+    @include surfaces.held-down;
+
+    color: #181e24;
+  }
+}
+
+.status {
+  color: var(--litopia-text-soft);
+
+  button {
+    @include surfaces.pill-button;
+
+    margin-left: 0.5rem;
+  }
+}
+
+h3 {
+  @include surfaces.sub-title(1.5rem);
+
+  @each $name,
+    $icon
+      in (
+        story: quill,
+        players: player,
+        groups: group,
+        places: place,
+        pictures: picture,
+        seasons: season,
+        thread: event
+      )
+  {
+    &.#{$name}::before {
+      @include pixel.icon($icon);
+
+      margin-right: 0.5rem;
+      vertical-align: -2px;
+    }
+  }
+}
+
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tiles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+
+  li {
+    @include surfaces.soft-card;
+    @include surfaces.lifted-on-hover;
+
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    position: relative;
+    box-sizing: border-box;
+    min-height: 40px;
+    max-width: 100%;
+    padding: 4px 10px 4px 6px;
+    font-size: 0.88rem;
+    line-height: 1.2;
+  }
+
+  li > span:first-child {
+    padding-left: 6px;
+  }
+
+  app-player-head {
+    flex: none;
+    width: 32px;
+    height: 32px;
+    font-size: 1rem;
+  }
+
+  app-archive-image {
+    flex: none;
+    width: 40px;
+  }
+
+  small {
+    display: block;
+    margin-top: 1px;
+    color: var(--litopia-text-soft);
+    font-size: 0.75rem;
+  }
+}
+
+.tiles a,
+.events a {
+  color: var(--litopia-text);
+  font-weight: 600;
+  text-decoration: none;
+
+  // The whole tile
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+}
+
+.others {
+  margin: 0.75rem 0 0;
+  color: var(--litopia-text-soft);
+  font-size: 0.85rem;
+}
+
+.events li {
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  padding: 0.4rem 0.5rem 0.4rem 1.6rem;
+  line-height: 1.35;
+
+  // The same block as on the time
+  &::before {
+    content: "";
+    position: absolute;
+    top: 0.75rem;
+    left: 0.4rem;
+    width: 9px;
+    height: 9px;
+    background-color: var(--season-color);
+    box-shadow:
+      inset 2px 2px 0 rgb(255 255 255 / 38%),
+      0 0 0 1px var(--pixel-edge);
+  }
+
+  &[data-level="1"]::before {
+    background-color: #f5b82e;
+  }
+
+  &[data-level="3"] a,
+  &[data-level="4"] a {
+    font-weight: 400;
+  }
+
+  &:hover {
+    background-color: var(--litopia-step-10);
+  }
+
+  &:has(:focus-visible) {
+    outline: 2px solid var(--litopia-primary);
+  }
+
+  small {
+    color: var(--litopia-text-soft);
+    font-size: 0.8rem;
+  }
+}
+
+// One bar of blocks per season
+.presence {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 56px;
+
+  li {
+    flex: 1;
+    height: max(3px, var(--part));
+    background: repeating-linear-gradient(
+      0deg,
+      var(--season-color) 0 5px,
+      color-mix(in srgb, var(--season-color) 60%, #1f1712) 5px 7px
+    );
+  }
+}
+
+@media screen and (max-width: 750px) {
+  .opening {
+    --image-height: 13rem;
+  }
+
+  .text {
+    padding-inline: 1rem;
+  }
+}

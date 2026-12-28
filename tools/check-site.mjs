@@ -74,6 +74,11 @@ const ARCHIVE_PAGES = [
   "/reseau",
 ];
 
+/** Une autre façon de voir une page de la liste : elle répond, mais reste hors des moteurs de recherche. */
+const UNLISTED_PAGE = "/chroniques/frise/avancee";
+/** Qui, où et avec quelles images : les rangées et les filtres de cette page. */
+const TIMELINE_LINKS = "/frise/liens.json";
+
 /** Adresse demandée → adresse de la page, en une seule redirection. */
 const REDIRECTS = {
   "/archives/": "/archives",
@@ -222,6 +227,37 @@ async function checkPlaceSets(world) {
   check(
     page.includes("<app-place-set-card"),
     `/lieux/monde/${world} ne montre aucun ensemble`,
+  );
+}
+
+async function checkUnlistedPage(path) {
+  const response = await ask(SITE + path);
+  const html = await response.text();
+  const size = gzipSync(html).length;
+  check(response.status === 200, `${path} répond ${response.status}`);
+  check(
+    /<meta name="robots" content="noindex"/.test(html) &&
+      !html.includes('rel="canonical"'),
+    `${path} n'est pas tenue hors des moteurs de recherche`,
+  );
+  check(
+    (html.match(/<h1[\s>]/g) ?? []).length === 1,
+    `${path} n'a pas un seul titre h1`,
+  );
+  check(transfersView(html), `${path} ne transmet pas sa vue au navigateur`);
+  check(
+    size <= MAX_PAGE_SIZE,
+    `${path} pèse ${Math.round(size / 1024)} Ko compressée`,
+  );
+}
+
+async function checkTimelineLinks() {
+  const response = await ask(SITE + TIMELINE_LINKS);
+  const links =
+    response.status === 200 ? await response.json() : { events: {} };
+  check(
+    Object.keys(links.events).length > 0,
+    `${TIMELINE_LINKS} répond ${response.status}, sans aucun événement`,
   );
 }
 
@@ -396,6 +432,7 @@ async function checkSite(folder, checkEverySitemapPage) {
     await checkCache(path);
   }
   await checkPlaceTree(WORLD_WITH_SETS);
+  await checkUnlistedPage(UNLISTED_PAGE);
   for (const [from, to] of Object.entries(REDIRECTS)) {
     await checkRedirect(from, to);
   }
@@ -410,12 +447,18 @@ async function checkSite(folder, checkEverySitemapPage) {
   if (folder === TEST_FOLDER) {
     console.log("Les deux erreurs qui suivent sont voulues :");
     await checkUnreadablePage(UNREADABLE_PAGE);
+    // Un dossier de vues n'a pas les fichiers bruts dont elle est faite
+    await checkTimelineLinks();
   } else {
     // Les données d'essai n'ont pas la page de ce monde
     await checkPlaceSets(WORLD_WITH_SETS);
   }
 
   const sitemapPaths = await readSitemaps();
+  check(
+    !sitemapPaths.includes(UNLISTED_PAGE),
+    `${UNLISTED_PAGE} est dans les sitemaps`,
+  );
   for (const path of ["/lieux/cercles", "/carte/s4"]) {
     check(sitemapPaths.includes(path), `${path} manque aux sitemaps`);
   }

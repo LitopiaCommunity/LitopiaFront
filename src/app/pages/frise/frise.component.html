@@ -12,6 +12,13 @@
       [months]="story.hills"
       (chosen)="goTo($event)"
     />
+    <a ficheIntro class="advanced" [routerLink]="advancedPath">
+      <app-pixel-icon name="lens" />
+      <span>
+        <strong>Frise avancée</strong>
+        Toute la largeur, le zoom et les rangées par groupe ou par joueur
+      </span>
+    </a>
     <div ficheIntro class="filters">
       <app-level-switch
         [level]="choice().level"

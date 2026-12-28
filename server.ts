@@ -14,6 +14,7 @@ import {
   PLACE_TREES_PATH,
 } from './src/app/archive/place-trees.service';
 import { SSR_RESPONSE, SsrResponse } from './src/app/utils/ssr-response';
+import { TIMELINE_LINKS_PATH } from './src/app/archive/timeline-links';
 import { ArchiveDirectoryLoader } from './src/server/archive-directory-loader';
 import { AtlasWorldsLoader } from './src/server/atlas-worlds-loader';
 import { cleanPath } from './src/server/clean-path';
@@ -25,6 +26,7 @@ import {
   resolveRedirect,
 } from './src/server/redirects';
 import { sitemapFile, sitemapIndex } from './src/server/sitemap';
+import { TimelineLinksLoader } from './src/server/timeline-links-loader';
 
 function getApiBasePath(): string {
   return process.env['API_BASE_PATH'] || environment.apiBasePath;
@@ -112,13 +114,23 @@ export function app(): express.Express {
   const server = express();
   const archiveUrl = getApiBasePath() + '/api/archive/v1';
   const pages = new PageCache((path) => renderPage(path, placeTrees));
-  const archive = new ArchiveDirectoryLoader(archiveUrl, () => pages.clear());
-  const placeTrees = new PlaceTreesLoader(archiveUrl, () => pages.clear());
+  const onNamesChange = () => {
+    pages.clear();
+    timelineLinks.forget();
+  };
+  const archive = new ArchiveDirectoryLoader(archiveUrl, onNamesChange);
+  const placeTrees = new PlaceTreesLoader(archiveUrl, onNamesChange);
+  const timelineLinks = new TimelineLinksLoader(
+    archiveUrl,
+    archive,
+    placeTrees,
+  );
   archive.start();
   // It only changes the sitemap, that is never kept
   const atlasWorlds = new AtlasWorldsLoader(archiveUrl, () => undefined);
   placeTrees.start();
   atlasWorlds.start();
+  timelineLinks.start();
 
   // La table de types d'express 4 ne connaît pas .avif (servi sinon en application/octet-stream)
   express.static.mime.define({ 'image/avif': ['avif'] });
@@ -172,6 +184,16 @@ export function app(): express.Express {
     const tree = await placeTrees.treeOf(req.params['world']);
     if (tree) {
       res.set('Cache-Control', 'public, max-age=300').json(tree);
+    } else {
+      res.status(503).set('Retry-After', RETRY_AFTER).end();
+    }
+  });
+
+  // Who and where, for the rows of the timeline, that only the browser draws
+  server.get(TIMELINE_LINKS_PATH, async (_req, res) => {
+    const links = await timelineLinks.get();
+    if (links) {
+      res.set('Cache-Control', 'public, max-age=300').json(links);
     } else {
       res.status(503).set('Retry-After', RETRY_AFTER).end();
     }

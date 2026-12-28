@@ -9,6 +9,7 @@ function entry(fields: Partial<DirectoryEntry>): DirectoryEntry {
     aliases: [],
     oldIds: [],
     season: null,
+    kind: null,
     ...fields,
   };
 }
