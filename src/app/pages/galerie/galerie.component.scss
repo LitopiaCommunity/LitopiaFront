@@ -1,0 +1,58 @@
+@use "src/app/archive/surfaces" as surfaces;
+@use "src/pixel/pixel" as pixel;
+
+.dice {
+  @include surfaces.pill-button;
+
+  align-self: start;
+  margin-top: 1.25rem;
+
+  &::before {
+    @include pixel.icon("die", 24px);
+
+    margin-right: 0.75rem;
+  }
+}
+
+// The pictures, and the map of the time beside them
+.line {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 7.5rem;
+  gap: 1.75rem;
+}
+
+app-time-map {
+  position: sticky;
+  // Under the bar of the site
+  top: 112px;
+  align-self: start;
+  grid-area: 1 / 2;
+  height: calc(100vh - 150px);
+  max-height: 46rem;
+  margin-top: 1.25rem;
+}
+
+.seasons {
+  grid-area: 1 / 1;
+  // The names of the seasons stay under the bars
+  isolation: isolate;
+}
+
+@media screen and (max-width: 1000px) {
+  .line {
+    display: block;
+  }
+
+  app-time-map {
+    top: 80px;
+    z-index: 6;
+    height: auto;
+    margin: 1.25rem -1rem 0;
+  }
+}
+
+@media screen and (max-width: 750px) {
+  app-time-map {
+    top: 60px;
+  }
+}

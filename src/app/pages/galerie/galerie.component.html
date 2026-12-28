@@ -1,0 +1,30 @@
+@if (gallery(); as gallery) {
+  <app-fiche-layout
+    [banner]="gallery.covers"
+    [title]="title"
+    [subtitle]="gallery.subtitle"
+    [trail]="trail"
+    [lead]="gallery.lead"
+  >
+    <app-terrain
+      ficheGround
+      seed="galerie"
+      [months]="gallery.hills"
+      (chosen)="goTo($event)"
+    />
+    <button ficheIntro type="button" class="dice" (click)="surprise($event)">
+      Une image au hasard
+    </button>
+    <div class="line">
+      <app-time-map [stops]="stops()" [position]="position()" />
+      <div class="seasons">
+        @for (season of gallery.seasons; track season.id) {
+          <app-gallery-chapter [season]="season" [refs]="gallery.refs" />
+        }
+      </div>
+    </div>
+    <app-keep-exploring [current]="trail[1].path" />
+  </app-fiche-layout>
+} @else {
+  <app-fiche-fallback [status]="page().status" />
+}

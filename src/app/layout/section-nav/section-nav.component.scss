@@ -63,6 +63,15 @@ app-season-ribbon {
   flex: 1;
 }
 
+.short {
+  display: none;
+}
+
+// The fourteen seasons need their room
+.with-ribbon a {
+  padding: 0 0.7rem;
+}
+
 @media screen and (max-width: 750px) {
   .bar {
     gap: 0.25rem;
@@ -78,5 +87,25 @@ app-season-ribbon {
   a {
     padding: 0 0.8rem;
     line-height: 44px;
+  }
+
+  .with-ribbon a {
+    padding: 0 0.55rem;
+  }
+
+  .with-ribbon ul {
+    gap: 0;
+  }
+
+  // Read aloud, it keeps its whole name
+  .whole {
+    position: absolute;
+    width: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .short {
+    display: inline;
   }
 }

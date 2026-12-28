@@ -1,0 +1,94 @@
+@if (story(); as story) {
+  <app-fiche-layout
+    [banner]="story.covers"
+    [title]="title"
+    [subtitle]="story.subtitle"
+    [trail]="trail"
+    [lead]="lead"
+  >
+    <app-terrain
+      ficheGround
+      seed="frise"
+      [months]="story.hills"
+      (chosen)="goTo($event)"
+    />
+    <div ficheIntro class="filters">
+      <app-level-switch
+        [level]="choice().level"
+        (levelChange)="
+          choose({ niveau: $event === firstLevel ? null : $event })
+        "
+        [levelCounts]="story.levelCounts"
+      />
+      <div
+        class="kinds"
+        role="group"
+        aria-label="Ne garder qu’un type d’événement"
+      >
+        @for (choiceOfKind of kinds; track choiceOfKind.kind) {
+          <button
+            type="button"
+            [class]="choiceOfKind.kind"
+            [attr.aria-pressed]="choice().kind === choiceOfKind.kind"
+            (click)="
+              choose({
+                type:
+                  choice().kind === choiceOfKind.kind
+                    ? null
+                    : choiceOfKind.kind,
+              })
+            "
+          >
+            {{ choiceOfKind.label }}
+          </button>
+        }
+      </div>
+      <label>
+        <span class="cdk-visually-hidden">Saison à montrer</span>
+        <select #season (change)="choose({ saison: season.value || null })">
+          <option value="" [selected]="choice().season === null">
+            Toutes les saisons
+          </option>
+          @for (item of story.seasons; track item.id) {
+            <option [value]="item.id" [selected]="choice().season === item.id">
+              {{ item.shortName }}
+            </option>
+          }
+        </select>
+      </label>
+    </div>
+    <div class="line">
+      @if (stops().length > 1) {
+        <app-time-map [stops]="stops()" [position]="position()" />
+      }
+      <div class="seasons">
+        @for (part of parts(); track part.season.id) {
+          <app-frise-season
+            [season]="part.season"
+            [previous]="part.previous"
+            [mainEvents]="part.events"
+            [level]="choice().level"
+            [kind]="choice().kind"
+            (reached)="reach(part.season, $event)"
+          />
+        } @empty {
+          <p class="nothing">
+            Aucun événement de ce type à ce niveau.
+            <button type="button" (click)="choose({ niveau: 'tout' })">
+              Chercher dans tous les événements
+            </button>
+          </p>
+        }
+        @if (isWhole()) {
+          <p class="future">
+            <strong>La suite s’écrit en ce moment.</strong>
+            {{ lastSeason() }} n’est pas terminée.
+          </p>
+        }
+      </div>
+    </div>
+    <app-keep-exploring [current]="trail[1].path" />
+  </app-fiche-layout>
+} @else {
+  <app-fiche-fallback [status]="page().status" />
+}

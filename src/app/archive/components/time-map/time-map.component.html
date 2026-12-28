@@ -1,0 +1,36 @@
+<nav aria-label="Saisons de la page">
+  <ol #list>
+    @for (stop of stops(); track stop.id) {
+      <li
+        [style.--season-color]="stop.color"
+        [style.flex-grow]="stop.size"
+        [class.past]="$index < index()"
+        [class.current]="$index === index()"
+      >
+        <a
+          [routerLink]="[]"
+          [fragment]="stop.id"
+          queryParamsHandling="preserve"
+          [attr.aria-label]="stop.name"
+          [attr.aria-current]="$index === index() ? 'true' : null"
+          [title]="stop.name"
+          >{{ stop.label }}</a
+        >
+        @for (mark of stop.marks; track $index) {
+          <span class="mark" [style.--at]="mark"></span>
+        }
+      </li>
+    }
+  </ol>
+  <div
+    class="cursor"
+    aria-hidden="true"
+    [class.hidden]="index() < 0"
+    [style.--season-color]="color()"
+    #cursor
+  >
+    @if (position()?.label; as label) {
+      <span>{{ label }}</span>
+    }
+  </div>
+</nav>

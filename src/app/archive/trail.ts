@@ -22,6 +22,11 @@ export const CHRONICLES: Crumb = {
   name: 'Chroniques',
   path: LIST_PATHS.chronicles,
 };
+export const TIMELINE: Crumb = {
+  name: 'Frise chronologique',
+  path: LIST_PATHS.timeline,
+};
+export const GALLERY: Crumb = { name: 'Galerie', path: LIST_PATHS.gallery };
 export const WORLDS: Crumb = { name: 'Lieux', path: LIST_PATHS.worlds };
 export const GROUPS: Crumb = { name: 'Groupes', path: LIST_PATHS.groups };
 export const MEMBERS: Crumb = { name: 'Membres', path: LIST_PATHS.members };

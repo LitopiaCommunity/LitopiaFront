@@ -8,6 +8,8 @@ import {
 /** A page of a tab, in the bar under the header. */
 export interface NavView {
   label: string;
+  /** On a phone, where the whole label does not fit. */
+  shortLabel?: string;
   /** Null: the live map, whose address comes from the configuration. */
   path: string | null;
   /** How the addresses that belong to it start: « membre » for /membre/dreidro. The longest one wins. */
@@ -40,6 +42,17 @@ const ALL_TABS: readonly NavTab[] = [
         label: 'Récit',
         path: LIST_PATHS.chronicles,
         folders: ['chroniques', 'saisons', 'evenements'],
+      },
+      {
+        label: 'Frise chronologique',
+        shortLabel: 'Frise',
+        path: LIST_PATHS.timeline,
+        folders: ['chroniques/frise'],
+      },
+      {
+        label: 'Galerie',
+        path: LIST_PATHS.gallery,
+        folders: ['chroniques/galerie'],
       },
     ],
   },

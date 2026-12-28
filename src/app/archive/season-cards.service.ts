@@ -79,12 +79,12 @@ export function seasonCards(worlds: readonly WorldCard[]): SeasonCard[] {
     }));
 }
 
-/** « Saison 4 » → « S4 », « Saison Pirate » → « Pirate », « LitoronaVirus » → « Litorona » */
+/** « Saison 4 » → « S4 », « Saison Pirate » → « Pirate », « LitoronaVirus » → « Litorona », « Better MC » → « Better » */
 export function shortLabel(name: string): string {
   return name
     .replace(/^Saison (?=\d)/, 'S')
     .replace(/^Saison | Saison$/, '')
-    .replace(/Virus$/, '');
+    .replace(/Virus$| MC$/, '');
 }
 
 /** The season of the page that is shown, when its address does not tell it: the one of an event. */

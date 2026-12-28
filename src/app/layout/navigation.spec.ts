@@ -3,6 +3,8 @@ import { NAV_TABS, placeInSite, seasonInAddress } from './navigation';
 describe('la place d’une adresse dans le site', () => {
   it.each([
     ['/chroniques/recit', 'chronicles', 'Récit'],
+    ['/chroniques/frise?niveau=tout#s4', 'chronicles', 'Frise chronologique'],
+    ['/chroniques/galerie', 'chronicles', 'Galerie'],
     ['/saisons/s4?niveau=tout#lieux', 'chronicles', 'Récit'],
     ['/evenements/c011-a-qui-appartient-cette-ile', 'chronicles', 'Récit'],
     ['/lieux', 'places', 'Lieux'],

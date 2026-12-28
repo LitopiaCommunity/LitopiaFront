@@ -1,5 +1,7 @@
-// The bar of an inventory: a slot for each season
+// The bar of an inventory: a slot for each season. On a computer, all of them hold beside the pages
 :host {
+  --slot: 3.65rem;
+
   display: block;
   min-width: 0;
 }
@@ -14,9 +16,9 @@ nav {
 ol {
   display: grid;
   // All of the same width: at its real length, the season of Christmas could not be touched
-  grid-template-columns: repeat(var(--count), minmax(4.75rem, 1fr));
+  grid-template-columns: repeat(var(--count), minmax(var(--slot), 1fr));
   // As wide as its blocks, even when they come out of the window: the marker measures itself on it
-  min-width: calc(var(--count) * 4.75rem);
+  min-width: calc(var(--count) * var(--slot));
   position: relative;
   isolation: isolate;
   background-color: var(--pixel-slot);
@@ -30,7 +32,7 @@ a {
   position: relative;
   padding: 0 0.25rem;
   color: var(--litopia-text);
-  font-size: 0.8rem;
+  font-size: 0.72rem;
   font-weight: 500;
   letter-spacing: 0;
   line-height: 44px;
@@ -86,4 +88,14 @@ a {
   transition:
     transform var(--motion-base) steps(6),
     background-color var(--motion-base);
+}
+
+@media screen and (max-width: 1000px) {
+  :host {
+    --slot: 4.75rem;
+  }
+
+  a {
+    font-size: 0.8rem;
+  }
 }

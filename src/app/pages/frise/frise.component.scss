@@ -1,0 +1,169 @@
+@use "src/app/archive/surfaces" as surfaces;
+@use "src/pixel/pixel" as pixel;
+
+// ---------- what to show ----------
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0.75rem 1.5rem;
+  margin-top: 1.25rem;
+}
+
+.kinds {
+  display: flex;
+  gap: var(--pixel-dot);
+  margin-bottom: var(--pixel-height);
+}
+
+.kinds button,
+select {
+  @include pixel.letters;
+  @include surfaces.pushed-on-click;
+
+  min-height: 44px;
+  padding: 0 1rem 2px;
+  background-color: var(--litopia-card-soft);
+  color: var(--litopia-text);
+  white-space: nowrap;
+  cursor: pointer;
+
+  &:hover {
+    background-color: var(--litopia-step-10);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--litopia-text);
+    outline-offset: -4px;
+  }
+}
+
+.kinds button[aria-pressed="true"] {
+  @include surfaces.held-down;
+
+  // Both primary colours are light
+  color: #181e24;
+}
+
+@each $kind, $icon in (jalon: star, chronique: quill, archive: book) {
+  .#{$kind}::before {
+    @include pixel.icon($icon);
+
+    margin-right: 0.5rem;
+    vertical-align: -2px;
+  }
+}
+
+select {
+  appearance: none;
+  padding-right: 2.5rem;
+  // A small arrow, in steps
+  background-image:
+    linear-gradient(currentcolor, currentcolor),
+    linear-gradient(currentcolor, currentcolor),
+    linear-gradient(currentcolor, currentcolor);
+  background-repeat: no-repeat;
+  background-position:
+    right 14px top 18px,
+    right 17px top 21px,
+    right 20px top 24px;
+  background-size:
+    15px 3px,
+    9px 3px,
+    3px 3px;
+}
+
+option {
+  background-color: var(--litopia-card);
+  color: var(--litopia-text);
+}
+
+// ---------- the line, and the map of the time beside it ----------
+.line {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 14.5rem;
+  gap: 1.5rem;
+
+  // A single season: there is no way to find
+  &:not(:has(app-time-map)) {
+    display: block;
+  }
+}
+
+app-time-map {
+  position: sticky;
+  // Under the bar of the site
+  top: 112px;
+  align-self: start;
+  grid-area: 1 / 2;
+  height: calc(100vh - 150px);
+  max-height: 46rem;
+  margin-top: 1.25rem;
+}
+
+.seasons {
+  grid-area: 1 / 1;
+}
+
+.nothing,
+.future {
+  @include surfaces.panel;
+
+  margin: 1.25rem 0 0;
+  padding: 1.5rem;
+  text-align: center;
+
+  button {
+    @include surfaces.pill-button;
+
+    margin-left: 0.75rem;
+  }
+}
+
+.future {
+  color: var(--litopia-text-soft);
+
+  strong {
+    @include pixel.letters(24px, 32px);
+
+    display: block;
+    color: var(--litopia-text);
+  }
+}
+
+@media screen and (max-width: 1000px) {
+  .line {
+    display: block;
+  }
+
+  app-time-map {
+    top: 80px;
+    // Over the names of the seasons
+    z-index: 6;
+    height: auto;
+    margin: 1.25rem -1rem 0;
+  }
+}
+
+@media screen and (max-width: 750px) {
+  app-time-map {
+    top: 60px;
+  }
+
+  .filters {
+    gap: 0.75rem;
+  }
+
+  .kinds button {
+    padding-inline: 0.6rem;
+  }
+
+  // The words are enough
+  .kinds button::before {
+    content: none;
+  }
+
+  .nothing button {
+    margin: 0.75rem 0 0;
+  }
+}

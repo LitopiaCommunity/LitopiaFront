@@ -18,6 +18,20 @@ export const ARCHIVE_ROUTES: Routes = [
     data: { animation: 'recit' },
   },
   {
+    path: 'chroniques/frise',
+    loadComponent: () =>
+      import('../pages/frise/frise.component').then((m) => m.FriseComponent),
+    data: { animation: 'frise' },
+  },
+  {
+    path: 'chroniques/galerie',
+    loadComponent: () =>
+      import('../pages/galerie/galerie.component').then(
+        (m) => m.GalerieComponent,
+      ),
+    data: { animation: 'galerie' },
+  },
+  {
     path: `${FICHE_FOLDERS.season}/:slug`,
     loadComponent: () =>
       import('../pages/saison/saison.component').then((m) => m.SaisonComponent),
