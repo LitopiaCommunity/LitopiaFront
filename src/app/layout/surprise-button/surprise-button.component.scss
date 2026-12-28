@@ -1,3 +1,6 @@
+@use "src/app/archive/surfaces" as surfaces;
+@use "src/pixel/pixel" as pixel;
+
 :host {
   display: block;
 
@@ -7,20 +10,18 @@
 }
 
 button {
+  @include pixel.letters;
+  @include surfaces.pushed-on-click;
+
   display: flex;
   align-items: center;
   gap: 0.4rem;
   min-width: 44px;
   min-height: 44px;
-  padding: 0 1rem 0 0.75rem;
-  border: 0;
-  border-radius: 22px;
+  padding: 0 0.7rem 2px 0.6rem;
   // The orange of the first prototype, in both themes
   background-color: #f5a524;
   color: #181e24;
-  font: inherit;
-  font-size: 0.9rem;
-  font-weight: 600;
   white-space: nowrap;
   cursor: pointer;
 
@@ -39,12 +40,17 @@ button {
 }
 
 mat-icon {
+  @include pixel.icon-image(die, 24px);
+
   flex: none;
-  transition: transform var(--motion-fast) var(--motion-settle);
+  // Its letters are the name of the icon of before
+  overflow: hidden;
+  color: transparent;
+  transition: transform var(--motion-fast) steps(3);
 }
 
 .rolling mat-icon {
-  animation: roll 500ms linear infinite;
+  animation: roll 500ms steps(8) infinite;
 }
 
 @keyframes roll {

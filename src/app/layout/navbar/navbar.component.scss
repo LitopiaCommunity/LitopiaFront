@@ -1,3 +1,6 @@
+@use "src/app/archive/surfaces" as surfaces;
+@use "src/pixel/pixel" as pixel;
+
 // The bar and what it holds. Its height is in styles.scss, with what depends on it.
 :host {
   display: contents;
@@ -17,6 +20,9 @@ header {
   padding: 0 max(1rem, 50% - 584px);
   border-bottom: 2px solid var(--litopia-primary);
   background-color: var(--litopia-app-bar);
+  box-shadow:
+    inset 0 2px 0 var(--pixel-lit),
+    inset 0 -2px 0 var(--pixel-shade);
   color: var(--litopia-text);
 }
 
@@ -51,7 +57,6 @@ nav a {
   display: block;
   position: relative;
   padding: 0 0.8rem;
-  border-radius: 22px;
   font-size: 0.95rem;
   font-weight: 500;
   line-height: 44px;
@@ -68,6 +73,7 @@ nav a {
       var(--litopia-primary) 25%,
       transparent
     );
+    box-shadow: var(--pixel-sunk);
     font-weight: 600;
   }
 
@@ -99,9 +105,9 @@ app-surprise-button {
   gap: 0.5rem;
   min-height: 44px;
   margin-right: 0.35rem;
-  padding: 0 0.6rem 0 0.85rem;
-  border: 1px solid var(--litopia-outline);
-  border-radius: 22px;
+  padding: 0 0.5rem 0 0.6rem;
+  border: 0;
+  box-shadow: pixel.$pushed;
   background-color: var(--litopia-background);
   color: var(--litopia-text-soft);
   font: inherit;
@@ -109,7 +115,6 @@ app-surprise-button {
   cursor: pointer;
 
   &:hover {
-    border-color: var(--litopia-text);
     color: var(--litopia-text);
   }
 }
@@ -119,7 +124,6 @@ kbd {
   min-width: 2.9rem;
   padding: 0.1rem 0.4rem;
   box-sizing: border-box;
-  border-radius: 10px;
   background-color: var(--litopia-step-10);
   color: var(--litopia-text);
   font: inherit;
@@ -144,19 +148,17 @@ kbd {
 }
 
 .login {
+  @include pixel.letters;
+  @include surfaces.pushed-on-click;
+
   display: flex;
   align-items: center;
   gap: 0.4rem;
   min-height: 44px;
-  padding: 0 1rem;
-  border: 0;
-  border-radius: 22px;
+  padding: 0 0.7rem 2px;
   background-color: var(--litopia-primary);
   // Both primary colours are light
   color: #181e24;
-  font: inherit;
-  font-size: 0.9rem;
-  font-weight: 600;
   white-space: nowrap;
   cursor: pointer;
 
@@ -184,7 +186,6 @@ kbd {
 }
 
 .avatar img {
-  border-radius: 6px;
   object-fit: contain;
 }
 
@@ -203,12 +204,11 @@ a.avatar:hover app-player-head {
     margin: 0;
     padding: 0;
     justify-content: center;
-    border-color: transparent;
+    box-shadow: none;
     background: none;
     color: var(--litopia-text);
   }
 
-  .hint,
   kbd {
     display: none;
   }
@@ -225,6 +225,7 @@ a.avatar:hover app-player-head {
     padding: 0;
     justify-content: center;
     background: none;
+    box-shadow: none;
     color: var(--litopia-text);
 
     mat-icon {
@@ -283,13 +284,11 @@ a.avatar:hover app-player-head {
     justify-content: center;
     height: 100%;
     padding: 0;
-    border-radius: 0;
     font-size: 0.75rem;
     letter-spacing: 0;
     line-height: 1.3;
 
-    &:hover,
-    &.current {
+    &:not(.current):hover {
       background: none;
     }
 
@@ -298,19 +297,10 @@ a.avatar:hover app-player-head {
     }
 
     mat-icon {
-      display: grid;
-      place-items: center;
-      width: 3.5rem;
-      height: 1.75rem;
-      border-radius: 1rem;
-    }
-
-    &.current mat-icon {
-      background-color: color-mix(
-        in srgb,
-        var(--litopia-primary) 30%,
-        transparent
-      );
+      display: block;
+      // Its letters are the name of the icon of before
+      overflow: hidden;
+      color: transparent;
     }
 
     .label {
@@ -320,5 +310,25 @@ a.avatar:hover app-player-head {
     .short-label {
       display: inline;
     }
+  }
+
+  // In the order of the tabs
+  @each $tab, $icon in (1: book, 2: map, 3: group) {
+    li:nth-child(#{$tab}) mat-icon {
+      @include pixel.icon-image($icon, 24px);
+
+      width: 24px;
+      height: 24px;
+      margin: 2px 0;
+    }
+  }
+}
+
+// Where there is room for these wide letters
+@media screen and (min-width: 1241px) {
+  nav a {
+    @include pixel.letters(16px, 44px);
+
+    padding: 0 0.5rem;
   }
 }
