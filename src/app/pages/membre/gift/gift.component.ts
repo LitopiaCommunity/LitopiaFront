@@ -32,6 +32,8 @@ export class GiftComponent {
   readonly picture = input.required<HTMLElement>();
   /** He moves in 3D: the picture only keeps his place. */
   readonly aliveChange = output<boolean>();
+  /** He plays his story: what he throws around him needs the whole banner. */
+  readonly playingChange = output<boolean>();
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   protected readonly show = injectCharacterShow({
@@ -54,8 +56,11 @@ export class GiftComponent {
     () => this.show.playing()?.caption ?? null,
   );
 
+  protected readonly isPlaying = computed(() => this.caption() !== null);
+
   constructor() {
     effect(() => this.aliveChange.emit(this.show.alive().has(HIMSELF)));
+    effect(() => this.playingChange.emit(this.isPlaying()));
   }
 
   protected perform() {

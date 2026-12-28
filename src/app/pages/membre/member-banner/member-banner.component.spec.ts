@@ -197,9 +197,11 @@ describe('MemberBannerComponent', () => {
     settings.onPlay(0, 'Son histoire');
     fixture.detectChanges();
     expect(text('.tale')).toBe('Son histoire');
+    expect(page().classList).toContain('playing');
     settings.onPlay(0, null);
     fixture.detectChanges();
     expect(find('.tale')).toBeNull();
+    expect(page().classList).not.toContain('playing');
   });
 
   it('se fige au bouton, et rend son image', async () => {

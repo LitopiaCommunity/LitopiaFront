@@ -3,6 +3,7 @@
   <button
     type="button"
     class="player"
+    [class.playing]="isPlaying()"
     (pointerenter)="onPointer($event)"
     (pointerleave)="onPointer($event)"
     (focus)="onFocus($event)"
