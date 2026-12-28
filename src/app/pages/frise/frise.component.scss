@@ -1,6 +1,50 @@
 @use "src/app/archive/surfaces" as surfaces;
 @use "src/pixel/pixel" as pixel;
 
+// The way to the one that is zoomed
+.advanced {
+  @include surfaces.pushed-on-click;
+
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  box-sizing: border-box;
+  width: fit-content;
+  max-width: 100%;
+  margin: 1.25rem 0 0.5rem;
+  padding: 0.6rem 1.25rem 0.75rem 0.9rem;
+  // Both primary colours are light
+  background-color: var(--litopia-primary);
+  color: #181e24;
+  font-size: 0.9rem;
+  line-height: 1.4;
+  text-decoration: none;
+
+  strong {
+    @include pixel.letters;
+
+    display: block;
+  }
+
+  &:hover {
+    filter: brightness(1.1);
+
+    app-pixel-icon {
+      transform: rotate(-12deg) scale(1.25);
+    }
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--litopia-text);
+    outline-offset: 4px;
+  }
+
+  app-pixel-icon {
+    flex: none;
+    transition: transform var(--motion-fast) steps(3);
+  }
+}
+
 // ---------- what to show ----------
 .filters {
   display: flex;
@@ -45,7 +89,7 @@ select {
   color: #181e24;
 }
 
-@each $kind, $icon in (jalon: star, chronique: quill, archive: book) {
+@each $kind, $icon in (jalon: star, chronique: quill) {
   .#{$kind}::before {
     @include pixel.icon($icon);
 
@@ -131,6 +175,64 @@ app-time-map {
   }
 }
 
+// ---------- after the last event ----------
+.further {
+  @include surfaces.panel;
+
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  position: relative;
+  margin-top: 3rem;
+  padding: 1.75rem 1.5rem 1.5rem;
+
+  &::before {
+    @include pixel.grass(2px);
+  }
+
+  app-pixel-icon {
+    --pixel-icon-dot: 3px;
+
+    flex: none;
+  }
+
+  div {
+    flex: 1;
+  }
+
+  h2 {
+    @include pixel.letters(24px, 32px);
+
+    margin: 0;
+  }
+
+  p {
+    max-width: 44rem;
+    margin: 0.25rem 0 0;
+    color: var(--litopia-text-soft);
+    line-height: 1.6;
+  }
+
+  a {
+    @include surfaces.pill-button;
+
+    flex: none;
+    // Both primary colours are light
+    background-color: var(--litopia-primary);
+    color: #181e24;
+
+    &:hover {
+      background-color: var(--litopia-primary);
+      filter: brightness(1.1);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--litopia-text);
+      outline-offset: 4px;
+    }
+  }
+}
+
 @media screen and (max-width: 1000px) {
   .line {
     display: block;
@@ -165,5 +267,26 @@ app-time-map {
 
   .nothing button {
     margin: 0.75rem 0 0;
+  }
+
+  .further {
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-top: 2rem;
+    padding: 1.5rem 1rem 1.25rem;
+
+    app-pixel-icon {
+      --pixel-icon-dot: 2px;
+    }
+
+    // Beside the icon, the words would be a narrow column
+    div {
+      flex-basis: calc(100% - 5rem);
+    }
+
+    a {
+      flex: 1;
+      justify-content: center;
+    }
   }
 }

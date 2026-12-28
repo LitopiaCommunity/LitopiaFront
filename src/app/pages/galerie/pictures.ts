@@ -1,18 +1,19 @@
 import { FicheRef, GalleryImage } from '../../apis/archive-api';
-import { formatDate } from '../../archive/dates';
 import { refsOf, RefTable } from '../../archive/refs';
+import { PictureSize, sizeOf } from '../../archive/screen-pictures';
+import { pictureDate } from './months';
 
 /** A picture, as the wall shows it. */
 export interface WallPicture {
+  /** Without its date, when it is only the one of the archive. */
   image: GalleryImage;
   /** What it says: its caption, or what it shows. */
   alt: string;
-  /** « 28 juin 2020 » */
-  date: string | null;
   /** The fiche that shows it: an event, a place, a group, or else the season. */
   source: FicheRef | null;
-  /** Its width when its height is 1, within what a row can hold. */
+  /** Its width when its height is 1. On the wall, within what a row can hold. */
   ratio: number;
+  size: PictureSize;
 }
 
 /** A very long or a very narrow picture is cut a little: it would take a whole row, or be a thread. */
@@ -24,18 +25,22 @@ const USUAL_RATIO = 16 / 9;
 export function wallPictures(
   images: readonly GalleryImage[],
   refs: RefTable,
+  seasonEnd: string | null,
 ): WallPicture[] {
   return images.map((image) => {
     const source = refsOf(image.sources, refs).at(0) ?? null;
+    const size = sizeOf(image);
+    const ratio = image.ratio ?? USUAL_RATIO;
     return {
-      image,
+      image: { ...image, date: pictureDate(image.date, seasonEnd) },
       alt: image.caption ?? source?.name ?? 'Image sans légende',
-      date: image.date && formatDate(image.date, 'day'),
       source,
-      ratio: Math.min(
-        MAX_RATIO,
-        Math.max(MIN_RATIO, image.ratio ?? USUAL_RATIO),
-      ),
+      // The others do not stand on the wall
+      ratio:
+        size === 'large'
+          ? Math.min(MAX_RATIO, Math.max(MIN_RATIO, ratio))
+          : ratio,
+      size,
     };
   });
 }

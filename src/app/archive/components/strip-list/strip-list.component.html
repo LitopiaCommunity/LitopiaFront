@@ -1,0 +1,36 @@
+<ul>
+  @for (strip of strips(); track strip.image.id) {
+    <li
+      [style.--own-width.px]="widthOf(strip)"
+      [class.tiny]="isTiny(strip)"
+      appReveal
+      [revealOrder]="$index % 12"
+    >
+      <a
+        class="picture"
+        [style.aspect-ratio]="ratioOf(strip)"
+        [href]="archiveFile(strip.image.src)"
+        [title]="typeset(strip.alt)"
+        (click)="opened.emit({ event: $event, index: $index })"
+      >
+        <!-- The original: it is light, and its text could not be read on the small copy -->
+        <app-archive-image
+          [path]="strip.image.src"
+          [alt]="typeset(strip.alt)"
+          [width]="ratioOf(strip)"
+          [height]="1"
+          fallback="Indisponible"
+          (loaded)="onLoad(strip, $event)"
+        />
+      </a>
+      @if (strip.source; as source) {
+        <a
+          class="source"
+          [routerLink]="fichePath(source.type, source.slug)"
+          [attr.data-type]="source.type"
+          >{{ typeset(source.name) }}</a
+        >
+      }
+    </li>
+  }
+</ul>

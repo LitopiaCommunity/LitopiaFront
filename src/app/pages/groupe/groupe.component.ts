@@ -20,10 +20,7 @@ import { FicheChipsComponent } from '../../archive/components/fiche-chips/fiche-
 import { FicheFallbackComponent } from '../../archive/components/fiche-fallback/fiche-fallback.component';
 import { FicheLayoutComponent } from '../../archive/components/fiche-layout/fiche-layout.component';
 import { FicheSectionComponent } from '../../archive/components/fiche-section/fiche-section.component';
-import {
-  GalleryComponent,
-  galleryMedia,
-} from '../../archive/components/gallery/gallery.component';
+import { GalleryComponent } from '../../archive/components/gallery/gallery.component';
 import {
   Fact,
   Figure,
@@ -35,7 +32,7 @@ import { MomentListComponent } from '../../archive/components/moment-list/moment
 import { fillsWindow } from '../../archive/components/opening-banner/fills-window';
 import { OpeningBannerComponent } from '../../archive/components/opening-banner/opening-banner.component';
 import {
-  fanSizeOf,
+  galleryFanSize,
   PictureFanComponent,
 } from '../../archive/components/picture-fan/picture-fan.component';
 import { PictureCardComponent } from '../../archive/components/picture-card/picture-card.component';
@@ -173,7 +170,6 @@ export class GroupeComponent {
           openingThumb,
           ...moments.map(({ thumb }) => thumb),
         ]);
-    const imageCount = galleryMedia(view.media).length;
     const hasFewPlaces = places.length <= FEW_PLACES;
     const steps = groupTimeline(view, refs);
     // Otherwise it would only repeat them
@@ -234,7 +230,7 @@ export class GroupeComponent {
         openingThumb,
         ...moments.map(({ thumb }) => thumb),
       ]),
-      fanSize: fanSizeOf(imageCount),
+      fanSize: galleryFanSize(view.media),
       chapters,
       momentsTitle: momentsTitleOf(moments),
       moments: hasFewPlaces ? withoutPicturesOf(places, moments) : moments,

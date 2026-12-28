@@ -1,0 +1,23 @@
+<ul>
+  @for (one of tiles(); track one.fiche.id) {
+    <li [class.folded]="isFolded() && $index >= maxShown">
+      @if (one.fiche.type === "player") {
+        <app-player-head [name]="one.fiche.name" [mcUuid]="one.fiche.mcUuid" />
+      } @else if (one.fiche.thumb) {
+        <app-archive-image [path]="one.fiche.thumb" [width]="1" [height]="1" />
+      }
+      <span>
+        <!-- The sheet opens what the timeline knows; the router follows the others -->
+        <a [routerLink]="one.path">{{ typeset(one.fiche.name) }}</a>
+        @if (one.detail) {
+          <small>{{ typeset(one.detail) }}</small>
+        }
+      </span>
+    </li>
+  }
+</ul>
+@if (isFolded()) {
+  <button type="button" (click)="unfold(expanded)">
+    Voir les {{ items().length }}
+  </button>
+}

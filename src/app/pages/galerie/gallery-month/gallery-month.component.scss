@@ -1,0 +1,302 @@
+@use "src/app/archive/surfaces" as surfaces;
+@use "src/pixel/pixel" as pixel;
+
+:host {
+  // The height of a row
+  --row: 165px;
+  --gap: 0.75rem;
+  --strip: 0rem;
+  // For the keyboard: what takes the focus does not stop under the two names
+  --names: calc(var(--head) + 44px);
+  // The width that its only row would like
+  --width: max(
+    calc(var(--wall) * var(--row) + var(--gaps) * var(--gap)),
+    min(calc(var(--shelf) * 92px + 2.5rem), 26rem),
+    var(--strip),
+    15rem
+  );
+
+  display: block;
+  flex: 1 1 100%;
+  position: relative;
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+// The widest strip of the game
+:host(.with-strips) {
+  --strip: 40rem;
+}
+
+// Side by side with the next one, when there is room for both
+:host(.short) {
+  flex: max(var(--wall), 1.4) 1 min(100%, var(--width));
+}
+
+.anchor {
+  position: absolute;
+  top: calc(-1 * var(--head));
+}
+
+@media screen and (max-width: 1000px) {
+  .anchor {
+    // The page stops a little under the band of the seasons
+    top: calc(-1 * var(--head) - 26px);
+  }
+}
+
+// It holds under the name of the season, as long as its pictures pass under it
+h3 {
+  @include pixel.letters;
+
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  position: sticky;
+  top: calc(var(--bar) + 6px + var(--head));
+  z-index: 2;
+  box-sizing: border-box;
+  height: 36px;
+  margin: 0 0 var(--gap);
+  padding: 0 0.75rem 0 1.25rem;
+  overflow: hidden;
+  background: linear-gradient(var(--season-color) 0 0) left / 6px 100% no-repeat
+    color-mix(in srgb, var(--season-color) 16%, var(--litopia-card-soft));
+  box-shadow: pixel.$block;
+  white-space: nowrap;
+
+  a {
+    color: var(--litopia-text);
+    line-height: 36px;
+    text-decoration: none;
+    text-underline-offset: 0.25em;
+
+    &:hover {
+      text-decoration: underline;
+    }
+
+    &:focus-visible {
+      outline: 2px solid currentcolor;
+      outline-offset: -4px;
+    }
+  }
+}
+
+.count {
+  margin-left: auto;
+  overflow: hidden;
+  color: var(--litopia-text-soft);
+  text-overflow: ellipsis;
+}
+
+ul + app-strip-list,
+ul + app-screen-shelf,
+app-strip-list + app-screen-shelf {
+  margin-top: var(--gap);
+}
+
+// Whole pictures in rows as wide as the page: each one takes its share of the row
+ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+li {
+  // Its part of the row, that is always full. A hair less: rounded up, the last one would go to the next row
+  flex: 0 0 calc((100% - var(--mates) * var(--gap)) * var(--share) - 0.05px);
+  position: relative;
+  min-width: 0;
+  aspect-ratio: var(--ratio);
+  overflow: hidden;
+  background-color: surfaces.$no-picture;
+  box-shadow: pixel.$block;
+}
+
+app-archive-image {
+  --image-height: 100%;
+
+  height: 100%;
+  transition: transform var(--motion-base) var(--motion-ease);
+}
+
+.picture {
+  display: block;
+  height: 100%;
+  scroll-margin-top: var(--names);
+
+  &:focus-visible {
+    outline: 4px solid var(--litopia-primary);
+    outline-offset: -4px;
+  }
+}
+
+.legend {
+  @include surfaces.on-picture;
+
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  position: absolute;
+  inset: auto 0 0;
+  padding: 1.75rem 0.75rem 0.6rem;
+  background: linear-gradient(transparent, surfaces.veil(88%) 1.75rem);
+  font-size: 0.85rem;
+  line-height: 1.4;
+  // A click on it opens the picture under it
+  pointer-events: none;
+
+  p {
+    display: -webkit-box;
+    margin: 0;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+  }
+
+  a {
+    @include pixel.letters;
+
+    overflow: hidden;
+    align-self: flex-start;
+    max-width: 100%;
+    color: var(--litopia-text);
+    text-decoration: none;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    pointer-events: auto;
+
+    &:hover {
+      text-decoration: underline;
+    }
+
+    &:focus-visible {
+      outline: 2px solid currentcolor;
+    }
+  }
+}
+
+@each $type in (event, place, group, season) {
+  a[data-type="#{$type}"]::before {
+    @include pixel.icon($type);
+
+    margin-right: 0.4rem;
+    vertical-align: -3px;
+  }
+}
+
+// With a mouse, the picture comes forward and its legend rises
+@media (hover: hover) {
+  .legend {
+    transform: translateY(100%);
+    transition: transform var(--motion-fast) steps(6);
+  }
+
+  li:hover,
+  li:focus-within {
+    z-index: 1;
+    box-shadow:
+      pixel.$block,
+      0 0 0 5px var(--season-color);
+
+    .legend {
+      transform: none;
+    }
+
+    app-archive-image {
+      transform: scale(1.06);
+    }
+  }
+}
+
+// Without a mouse the legend stays: only what leads to the fiche, not to hide the picture. The viewer has the words
+@media (hover: none) {
+  :host(:not(.framed)) .legend p {
+    display: none;
+  }
+}
+
+@media screen and (max-width: 750px) {
+  :host {
+    --row: 88px;
+    --gap: 0.5rem;
+  }
+
+  h3 {
+    height: 30px;
+    margin-inline: -1rem;
+
+    a {
+      line-height: 30px;
+    }
+  }
+
+  // One, then two
+  li {
+    flex: var(--ratio) 1 calc(var(--ratio) * var(--row));
+    max-width: calc(var(--ratio) * var(--row) * 2.2);
+  }
+
+  li:nth-child(3n + 1) {
+    --row: 150px;
+  }
+
+  // Only what leads to the fiche: the viewer has the words
+  .legend {
+    padding: 1.25rem 0.5rem 0.35rem;
+
+    p {
+      display: none;
+    }
+
+    // More letters hold in it
+    a {
+      font:
+        500 0.75rem/1.75 "Poppins",
+        sans-serif;
+    }
+  }
+}
+
+// A single picture in the whole row: a frame, and its words beside it
+@media screen and (min-width: 751px) {
+  :host(.framed) {
+    li {
+      display: grid;
+      flex-basis: 100%;
+      grid-template-columns:
+        min(34rem, calc(var(--ratio) * 22rem))
+        minmax(0, 1fr);
+      aspect-ratio: auto;
+      background-color: var(--litopia-card);
+    }
+
+    .picture {
+      height: auto;
+      aspect-ratio: var(--ratio);
+    }
+
+    .legend {
+      --litopia-text: inherit;
+
+      justify-content: center;
+      gap: 0.75rem;
+      position: static;
+      padding: 1rem 1.5rem;
+      background: none;
+      font-size: 1rem;
+      transform: none;
+    }
+
+    p {
+      -webkit-line-clamp: 8;
+    }
+
+    app-archive-image {
+      transform: none;
+    }
+  }
+}

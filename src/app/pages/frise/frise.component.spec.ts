@@ -8,7 +8,13 @@ import { RouterTestingHarness } from '@angular/router/testing';
 import { AppTestingModule } from '../../../testing/app-testing.module';
 import { LISTS, SEASON_PARTS } from '../../../testing/archive/views';
 import { ARCHIVE_ROUTES } from '../../archive/archive.routes';
-import { choiceFrom, coversOf, silenceBefore } from './story-line';
+import {
+  choiceFrom,
+  coversOf,
+  isChosen,
+  KINDS,
+  silenceBefore,
+} from './story-line';
 
 const { timeline } = LISTS;
 const { seasons, events } = timeline;
@@ -80,6 +86,19 @@ describe('la frise chronologique', () => {
     );
   });
 
+  it('mène à la frise avancée, en haut et après le dernier événement', async () => {
+    const { page } = await render();
+    const links = page.querySelectorAll('a[href="/chroniques/frise/avancee"]');
+    expect(links.length).toBe(2);
+    const further = page.querySelector('.further')!;
+    expect(further.contains(links[1])).toBe(true);
+    expect(texts(further, 'h2')).toEqual(['Pour aller plus loin']);
+    const last = [...page.querySelectorAll('app-frise-season')].at(-1)!;
+    expect(
+      last.compareDocumentPosition(further) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  });
+
   it('ajoute les autres événements d’une saison quand on les demande', async () => {
     const { harness, page } = await render();
     const season = page.querySelector('#s2')!;
@@ -119,7 +138,7 @@ describe('la frise chronologique', () => {
 
   it('retire les saisons qui n’ont rien du type choisi, et le dit quand il ne reste rien', async () => {
     const { harness, page } = await render(
-      '/chroniques/frise?saison=s2&niveau=tout&type=archive',
+      '/chroniques/frise?saison=s2&niveau=tout&type=jalon',
     );
     const [request] = requests();
     // Until they are there, the season says that it may have some
@@ -127,7 +146,7 @@ describe('la frise chronologique', () => {
     const { events: all } = SEASON_PARTS.timeline;
     request.flush({
       ...SEASON_PARTS.timeline,
-      events: all.filter(({ kind }) => kind !== 'archive'),
+      events: all.filter(({ kind }) => kind !== 'jalon'),
     });
     await settle(harness);
     const season = page.querySelector<HTMLElement>('app-frise-season')!;
@@ -184,13 +203,28 @@ describe('la frise chronologique', () => {
 
   it('mène à la recherche dans tous les événements quand il n’y a rien', async () => {
     const { harness, page } = await render(
-      '/chroniques/frise?type=archive&niveau=essentiel',
+      '/chroniques/frise?type=chronique&niveau=essentiel&saison=s2',
     );
     expect(page.querySelector('app-frise-season')).toBeNull();
     button(page, 'Chercher').click();
     await settle(harness);
     expect(TestBed.inject(Router).url).toContain('niveau=tout');
-    expect(requests().length).toBe(14);
+    expect(requests().length).toBe(1);
+  });
+});
+
+describe('le type « archive »', () => {
+  const archived = { ...events[0], level: 2, kind: 'archive' } as const;
+
+  it('fait partie des chroniques', () => {
+    expect(KINDS.map(({ kind }) => kind)).toEqual(['jalon', 'chronique']);
+    expect(isChosen(archived, 'detaille', 'chronique')).toBe(true);
+    expect(isChosen(archived, 'detaille', 'jalon')).toBe(false);
+  });
+
+  it('mène aux chroniques depuis une ancienne adresse', () => {
+    const ask = (name: string) => (name === 'type' ? 'archive' : null);
+    expect(choiceFrom(ask, seasons).kind).toBe('chronique');
   });
 });
 

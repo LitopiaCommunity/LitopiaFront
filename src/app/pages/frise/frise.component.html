@@ -12,6 +12,13 @@
       [months]="story.hills"
       (chosen)="goTo($event)"
     />
+    <a ficheIntro class="advanced" [routerLink]="advancedPath">
+      <app-pixel-icon name="lens" />
+      <span>
+        <strong>Frise avancée</strong>
+        Toute la largeur, le zoom et la recherche
+      </span>
+    </a>
     <div ficheIntro class="filters">
       <app-level-switch
         [level]="choice().level"
@@ -96,6 +103,14 @@
         }
       </div>
     </div>
+    <section class="further" aria-labelledby="further">
+      <app-pixel-icon name="lens" />
+      <div>
+        <h2 id="further">{{ furtherTitle }}</h2>
+        <p>{{ further }}</p>
+      </div>
+      <a [routerLink]="advancedPath">Ouvrir la frise avancée</a>
+    </section>
     <app-keep-exploring [current]="trail[1].path" />
   </app-fiche-layout>
 } @else {

@@ -24,6 +24,12 @@ export const LIST_PATHS = {
   network: '/reseau',
 };
 
+/**
+ * The timeline with its zoom, its rows and its filters. Not one of the lists: the search engines have the
+ * simple one, that says the same.
+ */
+export const ADVANCED_TIMELINE_PATH = '/chroniques/frise/avancee';
+
 /** The address of a page. The archive computes the slug: here it is only a piece of text. */
 export function fichePath(type: FicheType, slug: string): string {
   return `/${FICHE_FOLDERS[type]}/${encodeURIComponent(slug)}`;

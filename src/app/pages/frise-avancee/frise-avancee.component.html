@@ -1,0 +1,204 @@
+@if (story(); as story) {
+  <div class="app" [class.reading]="open()">
+    <div class="tools">
+      <h1><app-pixel-icon name="clock" />{{ title }}</h1>
+      <a class="simple" [routerLink]="simplePath">
+        <span class="long">Frise simple</span>
+        <span class="short">Simple</span>
+      </a>
+      <button
+        type="button"
+        class="unfold"
+        aria-controls="frise-choices"
+        [attr.aria-expanded]="areToolsOpen()"
+        (click)="areToolsOpen.set(!areToolsOpen())"
+      >
+        Réglages
+      </button>
+
+      <div id="frise-choices" class="choices" [class.open]="areToolsOpen()">
+        <app-timeline-search
+          [events]="events()"
+          [table]="table()"
+          [isLoading]="status() === 'loading'"
+          (focusin)="hasSearched.set(true)"
+          (picked)="find($event)"
+        />
+        <div class="group" role="group" aria-label="Niveau de détail">
+          <span class="name" aria-hidden="true">Niveau</span>
+          @for (one of story.levels; track one.value) {
+            <button
+              type="button"
+              [title]="one.count + ' événements'"
+              [attr.aria-pressed]="choice().level === one.level"
+              (click)="
+                choose({ niveau: one.value === 'tout' ? null : one.value })
+              "
+            >
+              {{ one.label }}
+            </button>
+          }
+        </div>
+        <div class="walk">
+          <button
+            type="button"
+            class="tour"
+            [attr.aria-pressed]="isTouring()"
+            (click)="toggleTour()"
+          >
+            {{ isTouring() ? "Pause" : "Visite guidée" }}
+          </button>
+          <button
+            type="button"
+            class="icon"
+            title="Un souvenir au hasard"
+            aria-label="Un souvenir au hasard"
+            (click)="surprise()"
+          >
+            <app-pixel-icon name="die" />
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="time">
+      <app-time-stage
+        tabindex="0"
+        role="group"
+        aria-label="Frise avancée"
+        aria-describedby="frise-keys"
+        [whole]="story.whole"
+        [bands]="story.bands"
+        [silences]="story.silences"
+        [events]="kept()"
+        [milestones]="milestones()"
+        [level]="choice().level"
+        [chosen]="openEvent()?.event?.id ?? null"
+        [covered]="covered()"
+        (pointerdown)="takeOver()"
+        (wheel)="takeOver()"
+        (eventPicked)="pickEvent($event)"
+        (seasonPicked)="pickSeason($event)"
+        (rested)="onRest($event)"
+        #stage
+      />
+      <p class="cdk-visually-hidden" role="status">{{ spoken() }}</p>
+
+      <div class="over">
+        @if (subject(); as subject) {
+          <p class="alone">
+            Seulement <strong>{{ typeset(subject.name) }}</strong>
+            <button type="button" (click)="choose({ avec: null })">
+              Tout remontrer
+            </button>
+          </p>
+        }
+        @switch (status()) {
+          @case ("loading") {
+            <p class="status" role="status">Les événements arrivent…</p>
+          }
+          @case ("failed") {
+            <p class="status" role="status">
+              Une partie de l’archive n’a pas répondu.
+              <button type="button" (click)="retry()">Réessayer</button>
+            </p>
+          }
+        }
+        @if (isReady() && kept().length === 0 && status() === null) {
+          <p class="status" role="status">
+            Aucun événement ne lui est lié.
+            <button type="button" (click)="choose({ avec: null })">
+              Tout remontrer
+            </button>
+          </p>
+        }
+      </div>
+      <div class="zoom" role="group" aria-label="Se déplacer dans le temps">
+        <button
+          type="button"
+          class="icon back"
+          title="Moment essentiel précédent"
+          aria-label="Moment essentiel précédent"
+          (click)="stepMilestone(-1)"
+        >
+          <app-pixel-icon name="arrow" />
+        </button>
+        <button
+          type="button"
+          class="icon"
+          title="Moment essentiel suivant"
+          aria-label="Moment essentiel suivant"
+          (click)="stepMilestone(1)"
+        >
+          <app-pixel-icon name="arrow" />
+        </button>
+        <button type="button" aria-label="Éloigner" (click)="stage.zoomOut()">
+          −
+        </button>
+        <button type="button" aria-label="Approcher" (click)="stage.zoomIn()">
+          +
+        </button>
+        <button type="button" (click)="stage.showWhole()">Tout voir</button>
+      </div>
+
+      @if (!isReady()) {
+        <!-- The page of the server, or a browser without JavaScript -->
+        <p class="without">
+          La frise avancée se dessine dans le navigateur. Les mêmes événements
+          se lisent aussi dans
+          <a [routerLink]="simplePath">la frise simple</a>.
+        </p>
+      }
+      @if (stage.isReady()) {
+        <app-time-overview
+          [whole]="story.whole"
+          [shown]="stage.shown()"
+          [events]="events()"
+          [bands]="story.bands"
+          (moved)="stage.showNow($event)"
+          (called)="stage.show($event)"
+        />
+      }
+      @if (open(); as open) {
+        <app-timeline-sheet
+          [subject]="open"
+          [events]="events()"
+          [seasons]="story.seasons"
+          [table]="table()"
+          [isAlone]="choice().open === choice().subject"
+          (picked)="follow($event)"
+          (closed)="close()"
+          (aloneToggled)="toggleAlone()"
+          (stepped)="step($event)"
+        />
+      }
+    </div>
+  </div>
+
+  <section class="help" id="frise-keys" aria-label="Mode d’emploi">
+    <p class="for-touch">
+      <strong>Au doigt.</strong> Un doigt fait glisser le temps, deux doigts
+      l’approchent ou l’éloignent. Un appui sur une saison y plonge, un appui
+      sur un événement ouvre sa fiche.
+    </p>
+    <p class="for-mouse">
+      <strong>À la souris.</strong> La molette approche et éloigne, la main fait
+      glisser le temps. Un clic sur une saison y plonge, un clic sur un
+      événement ouvre sa fiche à côté. De près, les petites histoires
+      apparaissent.
+    </p>
+    <p class="for-mouse">
+      <strong>Au clavier.</strong> ← et → vont d’un moment essentiel à l’autre,
+      ↑ et ↓ d’un événement à l’autre, + et − changent le zoom, Page précédente
+      et Page suivante déplacent la fenêtre. Origine montre toute l’histoire,
+      Entrée passe à la fiche et Échap la ferme.
+    </p>
+    <p>
+      <strong>À partager.</strong> L’adresse de la page garde la période, le
+      niveau de détail et la fiche ouverte.
+    </p>
+  </section>
+  <app-footer />
+} @else {
+  <app-fiche-fallback [status]="page().status" />
+}

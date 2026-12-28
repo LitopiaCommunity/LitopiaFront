@@ -1,6 +1,6 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, Params, Router } from '@angular/router';
+import { ActivatedRoute, Params, Router, RouterLink } from '@angular/router';
 import {
   ArchivePubliqueService,
   EventCard,
@@ -21,9 +21,11 @@ import {
 } from '../../archive/components/time-map/stops';
 import { TimeMapComponent } from '../../archive/components/time-map/time-map.component';
 import { listSeo } from '../../archive/fiche-seo';
-import { capitalized, counted } from '../../archive/french-text';
+import { ADVANCED_TIMELINE_PATH } from '../../archive/fiche-path';
+import { capitalized, counted, typeset } from '../../archive/french-text';
 import { theWorld } from '../../archive/labels';
 import { CHRONICLES, TIMELINE } from '../../archive/trail';
+import { PixelIconComponent } from '../../pixel/pixel-icon.component';
 import { FriseSeasonComponent } from './frise-season/frise-season.component';
 import {
   choiceFrom,
@@ -42,6 +44,9 @@ const DESCRIPTION =
   'Toute l’histoire du serveur Minecraft Litopia sur une frise : ses saisons, ses grands moments et ses petites histoires, de Kraftopia à l’Ultime Saison.';
 const LEAD =
   'Plus de dix ans d’histoire, du premier serveur à l’Ultime Saison. En descendant, la lanterne éclaire les événements un par un.';
+const FURTHER_TITLE = 'Pour aller plus loin';
+const FURTHER =
+  'La frise avancée pose toute l’histoire sur une seule ligne du temps : elle se zoome des années jusqu’aux jours, et retrouve les événements d’un joueur, d’un groupe ou d’un lieu.';
 
 /** What the visitor chooses in the address. Null: what the page opens on. */
 interface Choice extends Params {
@@ -59,6 +64,8 @@ interface Choice extends Params {
     FriseSeasonComponent,
     KeepExploringComponent,
     LevelSwitchComponent,
+    PixelIconComponent,
+    RouterLink,
     TerrainComponent,
     TimeMapComponent,
   ],
@@ -180,7 +187,10 @@ export class FriseComponent {
 
   protected readonly title = TITLE;
   protected readonly lead = LEAD;
+  protected readonly furtherTitle = typeset(FURTHER_TITLE);
+  protected readonly further = typeset(FURTHER);
   protected readonly trail = [CHRONICLES, TIMELINE];
+  protected readonly advancedPath = ADVANCED_TIMELINE_PATH;
   protected readonly kinds = KINDS;
   protected readonly firstLevel = FIRST_LEVEL;
 

@@ -1,0 +1,35 @@
+<div class="bar"><span>À l’écran</span></div>
+<ul>
+  @for (picture of pictures(); track picture.image.id) {
+    <li
+      [style.--ratio]="ratioOf(picture)"
+      [class.folded]="$index >= maxShown()"
+      appReveal
+      [revealOrder]="$index % 12"
+    >
+      <a
+        class="picture"
+        [href]="archiveFile(picture.image.src)"
+        [title]="typeset(picture.alt)"
+        (click)="opened.emit({ event: $event, index: $index })"
+      >
+        <app-archive-image
+          [path]="picture.image.thumb ?? picture.image.src"
+          [alt]="typeset(picture.alt)"
+          [width]="ratioOf(picture)"
+          [height]="1"
+          [neverMuchCut]="true"
+          fallback="Indisponible"
+        />
+      </a>
+      @if (picture.source; as source) {
+        <a
+          class="source"
+          [routerLink]="fichePath(source.type, source.slug)"
+          [attr.data-type]="source.type"
+          >{{ typeset(source.name) }}</a
+        >
+      }
+    </li>
+  }
+</ul>

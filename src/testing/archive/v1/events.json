@@ -1,0 +1,281 @@
+[
+  {
+    "id": "c330",
+    "kind": "chronique",
+    "importance": 2,
+    "season": "ultime",
+    "date": "2026-03-12",
+    "datePrecision": "day",
+    "dateLabel": null,
+    "endDate": null,
+    "time": null,
+    "sortDate": "2026-03-12",
+    "title": "Le dernier chapitre : Litopia a dix ans",
+    "summary": "Solarius annonce l'Ultime Saison pour les dix ans du Discord et met les anciennes cartes en téléchargement ; les 196 Go de la Saison 6 font parler.",
+    "story": "Le 12 mars 2026, [Solarius](mrsolarius) ouvre [son annonce](j56) par « On y est. » Le Discord fête ses dix ans en juin, et Litopia aura son Ultime Saison, en 26.2 vanilla, sans plus jamais de reset : « Cette fois, c'est pour de bon. » Indisponible fin mars, Solarius propose un samedi d'avril ou le 22 juin, date anniversaire, et fait voter. Les cartes des saisons passées sont mises en téléchargement, et plusieurs joueurs s'y mettent dès le lendemain. [Shaevelgo](shaevelgo) se dit « coupable de la taille absurde de cette map 😂 » : la Saison 6 pèse 196 Go. Solarius ne peut pas la couper : « Si je la coupe je le dégrade c'est pas ma faute si il 5 zigzutau différent qui on chercher à atteindre les 10 millions de blocs ». [LeChatonSousCoke](lechatonsouscoke) dénonce Shaevelgo, [Miette](miette-2-pain), lui-même et la [LiKorp](likorp). [Kardi_](kardi) dément.",
+    "figures": [],
+    "players": [
+      "mrsolarius",
+      "shaevelgo",
+      "lechatonsouscoke",
+      "kardi",
+      "miette-2-pain",
+      "kirova51"
+    ],
+    "playersOther": [],
+    "groups": [
+      "litodieux",
+      "likorp"
+    ],
+    "places": [],
+    "media": [
+      "1481946949405118474_1481946948964450487",
+      "1483877954361622530_1483877953862631484"
+    ],
+    "related": [
+      "j56"
+    ],
+    "detailOf": "j56",
+    "details": [],
+    "tags": [
+      "odyssée",
+      "ultime",
+      "dix-ans",
+      "archives",
+      "annonce",
+      "odyssee"
+    ],
+    "absorbed": [],
+    "prio": 2,
+    "prioWhy": null,
+    "prioEst": false,
+    "sensitive": null
+  },
+  {
+    "id": "j03",
+    "kind": "jalon",
+    "importance": 1,
+    "season": "s2",
+    "date": "2017-08-01",
+    "datePrecision": "month",
+    "dateLabel": "Été 2017",
+    "endDate": null,
+    "time": null,
+    "sortDate": "2017-08-01",
+    "title": "Ouverture de la Saison 2",
+    "summary": "À l'été 2017, Litopia ouvre sa deuxième saison sur un monde généré par OTG, avec les plugins de Sekori ; mumix y découvre le serveur.",
+    "story": "À l'été 2017, Litopia ouvre sa deuxième saison. Le site date l'ouverture d'août, mais des captures de joueurs montrent déjà le monde début juillet. La saison repose sur deux nouveautés : un générateur de monde vanilla spécial OTG, et les plugins mis en place par [Sekori](sekori). L'un d'eux affiche un message humoristique quand un joueur refuse de passer la nuit : *« [Akraft](akraft1) ne veut pas passer la nuit car il essaie d'invoquer Satan »*.\n\nC'est la saison où [mumix](mumix) découvre le serveur, grâce à [Ginger](gingersong) : *« Là où tout à commencé pour moi. »* Avec [tanyuom](tanyuom), il installe sa base dans une falaise, [une maison elfique](s2-maison-elfique-de-mumix) avec *« une ferme à pêches AFK qui m'aura bien servie »*. Il bâtit aussi [une maison de hobbit](s2-chez-mumix) à Foncombe, le [village du spawn](s2-foncombe), et une porte à pistons démesurée devant une salle jamais remplie.\n\n**Quatre nouveaux membres rejoignent Litopia pendant la saison** : [mathemathique](mathemathique) et tanyuom en septembre, [Bidougame_](bidougame) en novembre, [Skizuno](skizuno) en février 2018.",
+    "figures": [
+      {
+        "label": "Chiffres (BDD)",
+        "text": "4 membres acceptés pendant la saison : mathemathique (9 septembre 2017), tanyuom (10 septembre 2017), Bidougame_ (10 novembre 2017) et Skizuno (12 février 2018). Alfor n'est accepté que le 26 juin 2018, après la saison."
+      }
+    ],
+    "players": [
+      "mrsolarius",
+      "sekori",
+      "mumix",
+      "tanyuom",
+      "gingersong",
+      "derneos",
+      "akraft1",
+      "mathemathique",
+      "bidougame",
+      "skizuno"
+    ],
+    "playersOther": [],
+    "groups": [],
+    "places": [
+      "s2-foncombe",
+      "s2-maison-elfique-de-mumix",
+      "s2-chez-mumix"
+    ],
+    "media": [
+      "1492857862077288508_1492857863335313519",
+      "1487826915913105549_1487826916869275789",
+      "1487826915913105549_1487826917569597540"
+    ],
+    "related": [
+      "c002",
+      "x-s2-02"
+    ],
+    "detailOf": null,
+    "details": [],
+    "tags": [],
+    "absorbed": [],
+    "prio": 1,
+    "prioWhy": null,
+    "prioEst": false,
+    "sensitive": null
+  },
+  {
+    "id": "c011",
+    "kind": "chronique",
+    "importance": 2,
+    "season": "s2",
+    "date": "2018-05-09",
+    "datePrecision": "day",
+    "dateLabel": null,
+    "endDate": null,
+    "time": null,
+    "sortDate": "2018-05-09",
+    "title": "« À qui appartient cette île ? »",
+    "summary": "Solarius fait deviner à qui sont les bases de la map : loffguerrier, F0xerR, et une maison au toit bleu que Torium revient réclamer.",
+    "story": "Le 9 mai, [Solarius](mrsolarius) lance des devinettes depuis la map. Première capture : [une île et sa maison étagée](s2-chez-torium) aux toits turquoise. [Sekori](sekori) : « la 1 ere je crois savoir », « mais je crois qu il est plus là ». La seconde, [un bâtiment de pierre bleutée](s2-base-de-loffguerrier) à flèches dans la taïga, est celle de [loffguerrier](loffguerrier). Dans la nuit suivante, un revenant se manifeste : « Cette ile est à moi ». C'est Torium, qui donne pour la vidéo le pseudo [Throrym](torium). Dix jours plus tard, devant [un enclos géant](s2-base-de-f0xerr), Sekori tranche : « en fait c est meme sur que c est [foxer](f0xerr), je reconnais sa fontaine ».",
+    "figures": [],
+    "players": [
+      "mrsolarius",
+      "loffguerrier",
+      "sekori",
+      "f0xerr",
+      "torium"
+    ],
+    "playersOther": [],
+    "groups": [],
+    "places": [
+      "s2-chez-torium",
+      "s2-base-de-loffguerrier",
+      "s2-base-de-f0xerr",
+      "s2-enclos-geant-de-f0xerr",
+      "s2-fontaine-cascade-de-f0xerr"
+    ],
+    "media": [
+      "443759791676981258_443759790947303437",
+      "447444903484719122_447444903027277824",
+      "443760009537388554_443760007985627147"
+    ],
+    "related": [
+      "c056"
+    ],
+    "detailOf": null,
+    "details": [],
+    "tags": [
+      "saison2",
+      "devinette",
+      "coordonnées",
+      "complément"
+    ],
+    "absorbed": [
+      "c055"
+    ],
+    "prio": 3,
+    "prioWhy": null,
+    "prioEst": false,
+    "sensitive": null
+  },
+  {
+    "id": "j59",
+    "kind": "jalon",
+    "importance": 1,
+    "season": "ultime",
+    "date": "2026-07-25",
+    "datePrecision": "day",
+    "dateLabel": "25 juillet 2026, 21 h",
+    "endDate": null,
+    "time": "21:00",
+    "sortDate": "2026-07-25",
+    "title": "L'Ultime Saison « L'Apothéose »",
+    "summary": "Le 25 juillet 2026, Litopia ouvre en tenue de cérémonie sa saison finale, une carte en 26.2 qui ne sera plus remise à zéro.",
+    "story": "Le samedi 25 juillet 2026 à 21 h, Litopia ouvre sa dernière saison. [Annoncée le 12 mars](j56) avec un vote entre avril et juin, l'ouverture avait été fixée au 27 juin, puis repoussée faute de temps. [Kardi_](kardi) donne le rendez-vous la veille, avec un dress code de cérémonie : costumes, robes et smokings, pour [la dernière ouverture](c333) de l'histoire du serveur. Une quinzaine de joueurs sont là. La carte, en 26.2, ne sera plus jamais remise à zéro : **ce qui s'y construit restera**. Dès le lendemain, [ialion](ialion) annonce l'installation de [la SuS Society](c328). Le 30 juillet, [Kirova](kirova51) remercie [Yorvska](yorvska) pour son achat : *« Merci pour ton achat chez [LiKorp](likorp) ! We're back in business boys. »* À [Luanyu](luanyu) qui demande si la LiKorp renaît de ses cendres, Kardi_ répond : « Quelles cendres ? » [mumix](mumix), clin d'œil aux incendies bien réels qui ont frappé la Gironde, complète : « Celles de l’incendie de Gironde ».",
+    "figures": [
+      {
+        "label": "Journaux du serveur",
+        "text": "Monde `LitopiaS9` lancé le 21 juillet 2026 à 14h32. Le jour de l'ouverture, 15 joueurs se connectent ; la vague d'arrivées commence vers 20h59."
+      }
+    ],
+    "players": [
+      "kardi",
+      "mrsolarius",
+      "kirova51",
+      "mathemathique",
+      "rehark",
+      "ialion",
+      "eggyscorp",
+      "ixil",
+      "yorvska",
+      "luanyu",
+      "mumix"
+    ],
+    "playersOther": [],
+    "groups": [
+      "litodieux",
+      "likorp",
+      "sus-society"
+    ],
+    "places": [
+      "ultime-spawn"
+    ],
+    "media": [
+      "1532493830656360498_1532493830291718274"
+    ],
+    "related": [
+      "c333",
+      "j56",
+      "x-log-ultime-preouverture",
+      "x-log-ultime-record"
+    ],
+    "detailOf": null,
+    "details": [
+      "c333"
+    ],
+    "tags": [],
+    "absorbed": [],
+    "prio": 1,
+    "prioWhy": null,
+    "prioEst": false,
+    "sensitive": null
+  },
+  {
+    "id": "c005",
+    "kind": "chronique",
+    "importance": 2,
+    "season": "s2",
+    "date": "2018-03-31",
+    "datePrecision": "day",
+    "dateLabel": null,
+    "endDate": null,
+    "time": null,
+    "sortDate": "2018-03-31",
+    "title": "Le L au drapeau pirate",
+    "summary": "Le logo du Discord, un L au drapeau pirate sur une carte au trésor, est voté sur fond jaune : la saison pirate se prépare déjà.",
+    "story": "Le 31 mars 2018, [Solarius](mrsolarius) soumet au vote le logo du Discord. Il a pris « la variente carer du logo que le graphiste à fait » : un grand L de pierre surmonté d'un drapeau noir à tête de mort, posé sur une vieille carte au trésor, en deux versions, fond jaune ou fond bleu. Chez les modérateurs, les avis se partagent : [mathemathique](mathemathique) vote « la 2 », [DrFloflo](drfloflo) trouve que « La une ressort mieux ». Le vote de tous tranche : **le fond jaune l'emporte, 10 voix contre 4**. [Akraft1](akraft1) résume : « jaune c bien c bo ».\n\nLe thème de la saison suivante est déjà là. Devant le logo, DrFloflo imagine un spawn sur une île, avec un petit port où « chacun aurais sont bateau de pirate ». mathemathique : « c'est le thème du spawn ». DrFloflo : « Tout est prémédité ».",
+    "figures": [],
+    "players": [
+      "mrsolarius",
+      "mathemathique",
+      "drfloflo",
+      "loffguerrier",
+      "akraft1"
+    ],
+    "playersOther": [],
+    "groups": [],
+    "places": [],
+    "media": [
+      "429734577008017429_429734577008017428",
+      "429737235458555905_429737235458555904",
+      "429737237924806686_429737237467365376",
+      "429738256947740673_429738256947740672",
+      "429740126378262529_429740126378262528"
+    ],
+    "related": [
+      "j07"
+    ],
+    "detailOf": null,
+    "details": [],
+    "tags": [
+      "discord",
+      "identité",
+      "pirate"
+    ],
+    "absorbed": [],
+    "prio": 2,
+    "prioWhy": null,
+    "prioEst": false,
+    "sensitive": {
+      "categories": [
+        "coulisses-staff"
+      ],
+      "decision": "publier"
+    }
+  }
+]

@@ -20,8 +20,15 @@ export const FIRST_LEVEL: Level = 'detaille';
 export const KINDS: readonly { kind: EventKind; label: string }[] = [
   { kind: 'jalon', label: 'Jalons' },
   { kind: 'chronique', label: 'Chroniques' },
-  { kind: 'archive', label: 'Archives' },
 ];
+
+/**
+ * The archive also has a few events of the kind « archive »: what was only found in a log or a file. To the
+ * visitor they are chronicles like the others, a choice of their own would be almost empty.
+ */
+export function kindOf({ kind }: TimelineEvent): EventKind {
+  return kind === 'archive' ? 'chronique' : kind;
+}
 
 /** What the address says: ?niveau=&type=&saison= */
 export interface TimelineChoice {
@@ -41,7 +48,11 @@ export function choiceFrom(
     level:
       LEVELS.find(({ level }) => level === param('niveau'))?.level ??
       FIRST_LEVEL,
-    kind: KINDS.find(({ kind }) => kind === param('type'))?.kind ?? null,
+    // An old address can still ask for the kind that has joined the chronicles
+    kind:
+      param('type') === 'archive'
+        ? 'chronique'
+        : (KINDS.find(({ kind }) => kind === param('type'))?.kind ?? null),
     season: seasons.find(({ id }) => id === param('saison'))?.id ?? null,
   };
 }
@@ -51,7 +62,7 @@ export function isChosen(
   level: Level,
   kind: EventKind | null,
 ): boolean {
-  return isShownAt(level, event) && (kind === null || event.kind === kind);
+  return isShownAt(level, event) && (kind === null || kindOf(event) === kind);
 }
 
 /** « 206 événements · 307 lieux · 95 joueurs », without what is at zero. */

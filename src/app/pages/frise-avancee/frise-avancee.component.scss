@@ -1,0 +1,432 @@
+@use "src/app/archive/surfaces" as surfaces;
+@use "src/pixel/pixel" as pixel;
+
+$sheet: 440px;
+$overview: 56px;
+
+:host {
+  display: flex;
+  flex-direction: column;
+}
+
+// Under the bars of the site, the whole window
+.app {
+  display: flex;
+  flex-direction: column;
+  height: calc(100dvh - var(--header-height) - var(--section-nav-height));
+  min-height: 36rem;
+}
+
+// ---------- the choices ----------
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 1.1rem;
+  position: relative;
+  // The names that the search finds go over the time
+  z-index: 3;
+  padding: 0.55rem 1.25rem 0.85rem;
+  background-color: var(--litopia-card);
+  box-shadow: 0 2px 0 var(--pixel-edge);
+}
+
+h1 {
+  @include pixel.letters(24px, 32px);
+
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0;
+  white-space: nowrap;
+}
+
+.choices {
+  display: contents;
+}
+
+.simple,
+.unfold,
+.walk button {
+  @include surfaces.pill-button;
+
+  min-height: 40px;
+  padding: 0.25rem 0.9rem 0.35rem;
+}
+
+.unfold {
+  // On a computer, the choices are all there
+  display: none;
+}
+
+.short {
+  display: none;
+}
+
+app-timeline-search {
+  width: 13.5rem;
+}
+
+.name {
+  color: var(--litopia-text-soft);
+  font-size: 0.8rem;
+}
+
+.group {
+  display: flex;
+  align-items: center;
+  gap: var(--pixel-dot);
+
+  .name {
+    margin-right: 0.4rem;
+  }
+}
+
+.group button {
+  @include pixel.letters;
+  @include surfaces.pushed-on-click;
+
+  min-height: 40px;
+  padding: 0 0.7rem 2px;
+  background-color: var(--litopia-card-soft);
+  color: var(--litopia-text);
+  white-space: nowrap;
+  cursor: pointer;
+
+  &:hover {
+    background-color: var(--litopia-step-10);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--litopia-text);
+    outline-offset: -4px;
+  }
+}
+
+.group button[aria-pressed="true"],
+.tour[aria-pressed="true"] {
+  @include surfaces.held-down;
+
+  // Both primary colours are light
+  color: #181e24;
+}
+
+.walk {
+  display: flex;
+  gap: 0.6rem;
+
+  .icon {
+    padding: 0 0.3rem 2px;
+  }
+
+  .icon:hover app-pixel-icon {
+    transform: rotate(-90deg);
+  }
+
+  app-pixel-icon {
+    transition: transform var(--motion-fast) steps(4);
+  }
+}
+
+// ---------- the time ----------
+.time {
+  display: grid;
+  grid-template: minmax(0, 1fr) $overview / auto minmax(0, 1fr) $sheet;
+  flex: 1;
+  position: relative;
+  min-height: 0;
+  // The sheet comes from outside of the window
+  overflow: hidden;
+}
+
+app-time-stage {
+  grid-area: 1 / 1 / 2 / -1;
+}
+
+app-time-overview {
+  grid-area: 2 / 2 / 3 / -1;
+}
+
+app-timeline-sheet {
+  grid-area: 1 / 3;
+  z-index: 2;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  app-timeline-sheet {
+    animation: slide-in var(--motion-base) var(--motion-ease);
+  }
+}
+
+@keyframes slide-in {
+  from {
+    transform: translateX(100%);
+  }
+}
+
+// Beside the overview: over the time, they would hide some events
+.zoom {
+  grid-area: 2 / 1;
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0 0.9rem 4px;
+  background-color: var(--litopia-card);
+  box-shadow:
+    0 -2px 0 var(--pixel-edge),
+    2px 0 0 var(--pixel-edge);
+  z-index: 1;
+
+  button {
+    @include surfaces.pill-button;
+
+    justify-content: center;
+    min-width: 40px;
+    min-height: 38px;
+    padding: 0 0.6rem 2px;
+  }
+
+  .icon {
+    padding: 0;
+  }
+
+  .icon app-pixel-icon {
+    --pixel-icon-dot: 1px;
+  }
+
+  .back app-pixel-icon {
+    transform: scaleX(-1);
+  }
+}
+
+.over {
+  grid-area: 1 / 1 / 2 / -1;
+  place-self: end start;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.6rem;
+  margin: 0 1.25rem 1rem;
+
+  p {
+    @include surfaces.panel;
+
+    margin: 0;
+    padding: 0.5rem 0.9rem;
+    font-size: 0.88rem;
+  }
+
+  button {
+    @include surfaces.pill-button;
+
+    min-height: 36px;
+    margin-left: 0.6rem;
+    padding: 0 0.7rem 2px;
+  }
+}
+
+.alone {
+  border-left: 6px solid var(--litopia-primary);
+}
+
+.without {
+  grid-area: 1 / 1 / 2 / -1;
+  place-self: center;
+  max-width: 30rem;
+  padding: 1rem;
+  text-align: center;
+}
+
+.help {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 2rem;
+  padding: 2rem 1.25rem;
+  color: var(--litopia-text-soft);
+  font-size: 0.92rem;
+  line-height: 1.6;
+
+  p {
+    margin: 0;
+  }
+
+  strong {
+    @include pixel.letters;
+
+    display: block;
+    color: var(--litopia-text);
+  }
+}
+
+.for-touch {
+  display: none;
+}
+
+@media (hover: none) {
+  .for-touch {
+    display: block;
+  }
+
+  .for-mouse {
+    display: none;
+  }
+}
+
+// A small computer: the choices hold on a single line, the time needs the height
+@media screen and (min-width: 1001px) and (max-width: 1300px) {
+  h1 {
+    @include pixel.letters;
+
+    app-pixel-icon {
+      display: none;
+    }
+  }
+
+  .tools {
+    flex-wrap: nowrap;
+    gap: 0.6rem;
+  }
+
+  .long,
+  .group .name {
+    display: none;
+  }
+
+  .short {
+    display: inline;
+  }
+
+  .group button {
+    padding-inline: 0.45rem;
+  }
+
+  app-timeline-search {
+    flex: 1 1 8rem;
+    width: auto;
+    min-width: 0;
+  }
+}
+
+// Here, the sheet comes from the bottom
+@media screen and (max-width: 1000px) {
+  .app {
+    height: calc(
+      100dvh - var(--header-height) - var(--section-nav-height) - var(
+          --bottom-nav-height
+        )
+    );
+    min-height: 30rem;
+  }
+
+  .tools {
+    padding-inline: 1rem;
+  }
+
+  .unfold {
+    display: inline-flex;
+    margin-left: auto;
+  }
+
+  .choices {
+    display: none;
+
+    &.open {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.75rem 1rem;
+      width: 100%;
+      max-height: 55dvh;
+    }
+  }
+
+  // The buttons under the overview: both need the whole width
+  .time {
+    grid-template: minmax(0, 1fr) $overview auto / minmax(0, 1fr);
+  }
+
+  app-time-overview {
+    grid-area: 2 / 1;
+  }
+
+  .zoom {
+    grid-area: 3 / 1;
+    justify-content: center;
+    padding-block: 5px 10px;
+
+    button {
+      min-height: 40px;
+    }
+  }
+
+  app-timeline-sheet {
+    grid-area: 1 / 1 / -1 / -1;
+    align-self: end;
+    height: 68%;
+  }
+
+  @keyframes slide-in {
+    from {
+      transform: translateY(100%);
+    }
+  }
+
+  .help {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+    padding: 1.5rem 1rem;
+  }
+}
+
+@media screen and (max-width: 750px) {
+  h1 {
+    @include pixel.letters;
+
+    // The two buttons hold beside it
+    app-pixel-icon {
+      display: none;
+    }
+  }
+
+  .tools {
+    gap: 0.6rem;
+    padding: 0.5rem 0.75rem 0.8rem;
+  }
+
+  .long {
+    display: none;
+  }
+
+  .short {
+    display: inline;
+  }
+
+  .simple,
+  .unfold {
+    padding-inline: 0.6rem;
+  }
+
+  .group {
+    flex-wrap: wrap;
+    row-gap: 0.5rem;
+  }
+
+  .group .name {
+    flex: 0 0 100%;
+  }
+
+  .group,
+  app-timeline-search {
+    width: 100%;
+  }
+
+  .group button {
+    flex: 1 0 auto;
+    padding-inline: 0.4rem;
+  }
+
+  .over {
+    margin-inline: 0.75rem;
+  }
+}

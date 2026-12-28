@@ -1,4 +1,10 @@
-import { Component, computed, input, linkedSignal } from '@angular/core';
+import {
+  Component,
+  computed,
+  input,
+  linkedSignal,
+  output,
+} from '@angular/core';
 import { FicheType, PlaceSeason } from '../../../apis/archive-api';
 import { PictureContentDeliveryComponent } from '../../../utils/picture-content-delivery/picture-content-delivery.component';
 import { ArchiveImage, injectArchivePicture } from '../../archive-picture';
@@ -41,6 +47,8 @@ export class ArchiveImageComponent {
   readonly season = input<PlaceSeason | null>(null);
   /** For a large picture: shows a portrait or a logo whole, rather than cut to fill the frame. */
   readonly neverMuchCut = input(false);
+  /** Its real size is known. */
+  readonly loaded = output<HTMLImageElement>();
 
   private readonly archivePicture = injectArchivePicture();
 
@@ -66,12 +74,16 @@ export class ArchiveImageComponent {
   });
 
   /** The archive often does not know the size of an image: it is read once loaded. */
-  protected onLoad({ naturalWidth, naturalHeight }: HTMLImageElement) {
+  protected onLoad(image: HTMLImageElement) {
+    const { naturalWidth, naturalHeight } = image;
     const width = this.width();
     const height = this.height();
     if (this.neverMuchCut() && naturalWidth && width && height) {
       const ratio = naturalWidth / naturalHeight / (width / height);
       this.whole.set(Math.min(ratio, 1 / ratio) < 1 - MAX_CUT);
+    }
+    if (naturalWidth) {
+      this.loaded.emit(image);
     }
   }
 }

@@ -13,10 +13,7 @@ import { FicheChipsComponent } from '../../archive/components/fiche-chips/fiche-
 import { FicheFallbackComponent } from '../../archive/components/fiche-fallback/fiche-fallback.component';
 import { FicheLayoutComponent } from '../../archive/components/fiche-layout/fiche-layout.component';
 import { FicheSectionComponent } from '../../archive/components/fiche-section/fiche-section.component';
-import {
-  GalleryComponent,
-  galleryMedia,
-} from '../../archive/components/gallery/gallery.component';
+import { GalleryComponent } from '../../archive/components/gallery/gallery.component';
 import {
   Fact,
   InfoboxComponent,
@@ -25,7 +22,7 @@ import { MomentListComponent } from '../../archive/components/moment-list/moment
 import { fillsWindow } from '../../archive/components/opening-banner/fills-window';
 import { OpeningBannerComponent } from '../../archive/components/opening-banner/opening-banner.component';
 import {
-  fanSizeOf,
+  galleryFanSize,
   PictureFanComponent,
 } from '../../archive/components/picture-fan/picture-fan.component';
 import { PreviousNextComponent } from '../../archive/components/previous-next/previous-next.component';
@@ -112,7 +109,6 @@ export class EvenementComponent {
     const storyImage = event.story ? storyImageOf(images) : -1;
     const records = recordsOf(event);
     const gallery = withoutShown(view.media, [opening, images[storyImage]]);
-    const imageCount = galleryMedia(gallery).length;
     const groups = refsOf(event.groups, refs);
     const onMap = this.mapEngine.isOn
       ? view.placeViews.filter(({ place }) => refs.has(place))
@@ -141,7 +137,7 @@ export class EvenementComponent {
       images,
       storyImage,
       gallery,
-      fanSize: fanSizeOf(imageCount),
+      fanSize: galleryFanSize(gallery),
       records,
       players: playersOf(view, refs),
       otherPlayers: otherPlayersOf(event),

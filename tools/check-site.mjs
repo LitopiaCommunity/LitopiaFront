@@ -91,6 +91,13 @@ const GIFTS = {
   "/membre/alexiis": false,
 };
 
+/** Une autre façon de voir une page de la liste : elle répond, mais reste hors des moteurs de recherche. */
+const UNLISTED_PAGE = "/chroniques/frise/avancee";
+/** Qui et où : la recherche et les fiches de cette page. */
+const TIMELINE_LINKS = "/frise/liens.json";
+/** Ce dont elle est faite. Un dossier qui n'a que des vues ne les a pas. */
+const RAW_FILES = ["v1/events.json"];
+
 /** Adresse demandée → adresse de la page, en une seule redirection. */
 const REDIRECTS = {
   "/archives/": "/archives",
@@ -313,6 +320,65 @@ async function checkFile(path, address, type) {
   );
 }
 
+async function checkUnlistedPage(path) {
+  const response = await ask(SITE + path);
+  const html = await response.text();
+  const size = gzipSync(html).length;
+  check(response.status === 200, `${path} répond ${response.status}`);
+  check(
+    /<meta name="robots" content="noindex"/.test(html) &&
+      !html.includes('rel="canonical"'),
+    `${path} n'est pas tenue hors des moteurs de recherche`,
+  );
+  check(
+    (html.match(/<h1[\s>]/g) ?? []).length === 1,
+    `${path} n'a pas un seul titre h1`,
+  );
+  check(transfersView(html), `${path} ne transmet pas sa vue au navigateur`);
+  check(
+    size <= MAX_PAGE_SIZE,
+    `${path} pèse ${Math.round(size / 1024)} Ko compressée`,
+  );
+}
+
+async function checkTimelineLinks() {
+  const response = await ask(SITE + TIMELINE_LINKS);
+  const links =
+    response.status === 200 ? await response.json() : { events: {} };
+  check(
+    Object.keys(links.events).length > 0,
+    `${TIMELINE_LINKS} répond ${response.status}, sans aucun événement`,
+  );
+}
+
+/** Les mois sont dans la page du serveur, avant tout JavaScript. */
+async function checkGallery() {
+  const page = await (await ask(SITE + "/chroniques/galerie")).text();
+  check(
+    /<app-gallery-month[^>]*>.*?<h3[\s>]/s.test(page),
+    "/chroniques/galerie n'a aucune coupure par mois",
+  );
+}
+
+/** Chaque frise mène à l'autre, et la simple n'a plus de choix « Archives », presque vide. */
+async function checkTimelines() {
+  const simple = await (await ask(SITE + "/chroniques/frise")).text();
+  const advanced = await (await ask(SITE + UNLISTED_PAGE)).text();
+  check(
+    simple.includes(`href="${UNLISTED_PAGE}"`),
+    "/chroniques/frise ne mène pas à la frise avancée",
+  );
+  check(
+    advanced.includes('href="/chroniques/frise"'),
+    `${UNLISTED_PAGE} ne mène pas à la frise simple`,
+  );
+  const kinds = /<div[^>]*class="kinds"[^>]*>(.*?)<\/div>/s.exec(simple)?.[1];
+  check(
+    !!kinds && kinds.includes("Chroniques") && !kinds.includes("Archives"),
+    "/chroniques/frise n'a pas les bons types d'événements",
+  );
+}
+
 async function checkCache(path) {
   const response = await ask(SITE + path + "?une=autre-visite");
   const cache = response.headers.get("x-page-cache");
@@ -517,6 +583,9 @@ async function checkSite(folder, checkEverySitemapPage) {
     await checkGift(path, isExpected);
   }
   await checkPlaceTree(WORLD_WITH_SETS);
+  await checkUnlistedPage(UNLISTED_PAGE);
+  await checkTimelines();
+  await checkGallery();
   for (const [from, to] of Object.entries(REDIRECTS)) {
     await checkRedirect(from, to);
   }
@@ -535,8 +604,19 @@ async function checkSite(folder, checkEverySitemapPage) {
     // Les données d'essai n'ont pas la page de ce monde
     await checkPlaceSets(WORLD_WITH_SETS);
   }
+  if (RAW_FILES.every((file) => existsSync(join(folder, file)))) {
+    await checkTimelineLinks();
+  } else {
+    console.log(
+      `${TIMELINE_LINKS} n'est pas contrôlé : il manque ${RAW_FILES.join(" ou ")} dans ce dossier.`,
+    );
+  }
 
   const sitemapPaths = await readSitemaps();
+  check(
+    !sitemapPaths.includes(UNLISTED_PAGE),
+    `${UNLISTED_PAGE} est dans les sitemaps`,
+  );
   for (const path of [
     "/carte/s4",
     "/carte/ultime",

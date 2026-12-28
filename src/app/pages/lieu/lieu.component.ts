@@ -23,17 +23,14 @@ import { FicheFallbackComponent } from '../../archive/components/fiche-fallback/
 import { FicheLayoutComponent } from '../../archive/components/fiche-layout/fiche-layout.component';
 import { FicheLinkComponent } from '../../archive/components/fiche-link/fiche-link.component';
 import { FicheSectionComponent } from '../../archive/components/fiche-section/fiche-section.component';
-import {
-  GalleryComponent,
-  galleryMedia,
-} from '../../archive/components/gallery/gallery.component';
+import { GalleryComponent } from '../../archive/components/gallery/gallery.component';
 import {
   Fact,
   InfoboxComponent,
 } from '../../archive/components/infobox/infobox.component';
 import { MomentListComponent } from '../../archive/components/moment-list/moment-list.component';
 import {
-  fanSizeOf,
+  galleryFanSize,
   PictureFanComponent,
 } from '../../archive/components/picture-fan/picture-fan.component';
 import { PlayerListComponent } from '../../archive/components/player-list/player-list.component';
@@ -62,6 +59,7 @@ import { placeTrail, worldName } from '../../archive/trail';
 import { RevealDirective } from '../../motion/reveal.directive';
 import { RuntimeConfigService } from '../../runtime-config.service';
 import { AtlasLink, atlasLinkTo } from '../../map/atlas-link';
+import { coordinateFacts } from './coordinate-facts';
 import { PartOfComponent } from './part-of/part-of.component';
 import { PlaceOpeningComponent } from './place-opening/place-opening.component';
 import { sightsOf } from './place-opening/place-sights';
@@ -148,7 +146,6 @@ export class LieuComponent {
       opening?.thumb,
       ...moments.map(({ thumb }) => thumb),
     ]);
-    const imageCount = galleryMedia(gallery).length;
     const isOpeningLarge = (opening?.w ?? 0) >= MIN_OPENING_WIDTH;
     const sights = this.runtimeConfig.isMap3dOn ? sightsOf(view, refs) : [];
     return {
@@ -191,7 +188,7 @@ export class LieuComponent {
         ? refs
         : undefined,
       gallery,
-      fanSize: fanSizeOf(imageCount),
+      fanSize: galleryFanSize(gallery),
       isNearby: view.neighbours.some(
         ({ place: id, distance }) => distance !== null && isAround(id),
       ),
@@ -241,27 +238,13 @@ function atlasLinkOf({ place, placeViews }: PlacePage): AtlasLink | null {
 }
 
 function placeFacts(place: Place, refs: RefTable): Fact[] {
-  const { coord } = place;
   return [
     { label: 'Monde', fiches: refsOf([place.season], refs) },
     {
       label: place.type === 'naturel' ? 'Lié à' : 'Bâti par',
       fiches: refsOf(place.owners, refs),
     },
-    {
-      label: 'Coordonnées',
-      text: coord && [coord.x, coord.y ?? '?', coord.z].join(' / '),
-      // Without a known height, ~ keeps the one of the player
-      copy: coord && `/tp ${coord.x} ${coord.y ?? '~'} ${coord.z}`,
-    },
-    // Almost all of them are in the Overworld
-    {
-      label: 'Dimension',
-      text:
-        coord && coord.dimension !== 'overworld'
-          ? DIMENSIONS[coord.dimension]
-          : null,
-    },
+    ...coordinateFacts(place.coord),
     {
       label: 'Situé dans',
       fiches: place.parent ? refsOf([place.parent], refs) : [],
