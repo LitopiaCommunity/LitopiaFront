@@ -135,6 +135,8 @@ h1.short {
 
     // Nothing to look at: the page starts sooner
     &.low {
+      --ground-height: var(--low-ground, 5rem);
+
       height: var(--low-height, 20rem);
     }
 
@@ -268,6 +270,11 @@ article {
   color: var(--litopia-text-soft);
   font-size: 0.85rem;
   text-wrap: pretty;
+}
+
+// Whatever a section raises, its grass included, stays under the table of contents
+.content {
+  isolation: isolate;
 }
 
 // Under the infobox, then always in sight
