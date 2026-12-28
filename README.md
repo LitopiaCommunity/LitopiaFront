@@ -48,7 +48,7 @@ Avec le site construit : `API_BASE_PATH=http://localhost:4341 npm run serve:ssr`
 
 Ils viennent de l'archive (`/api/archive/skins/<uuid>/…`), qui garde les skins et les dessine elle-même. Aucun autre site n'est appelé. Leurs adresses s'écrivent avec `playerHeadFile()` et `playerBodyFile()`, dans `src/app/archive/archive-file.ts` ; `<app-player-head>` montre l'initiale du pseudo si l'image ne vient pas.
 
-Tant que ces adresses ne sont pas en production (LitopiaArchive 0.9.0), il faut une archive locale pour les voir :
+Tant que ces adresses ne sont pas en production (LitopiaArchive 0.12.0 pour les capes), il faut une archive locale pour les voir :
 
 ```sh
 ARCHIVE_SERVIR_PUBLIC=1 PORT=4340 npm run dev                      # dans LitopiaArchive
@@ -115,7 +115,7 @@ npm run check-site        # contrôle le site construit, sans réseau
 npm run serve:ssr         # http://localhost:4000
 ```
 
-`check-site` vérifie les codes de réponse, que les images viennent toutes de notre site ou de l'archive, les redirections, le cache, les sitemaps, et ce que répond le site quand l'API est coupée. Il lit les données d'essai de `src/testing/archive` ; `npm run check-site -- <dossier> --sitemap` contrôle toutes les pages avec d'autres données.
+`check-site` vérifie les codes de réponse, que les images viennent toutes de notre site ou de l'archive, les redirections, le cache, les sitemaps, et ce que répond le site quand l'API est coupée. Il lit les données d'essai de `src/testing/archive` ; `npm run check-site -- <dossier> --sitemap` contrôle toutes les pages avec d'autres données, et `--archive http://127.0.0.1:4340` demande aussi à une archive locale les tailles d'images, les skins et les capes. Il prend cinq ports à partir de 4351, ou de `PORT`.
 
 ## Le serveur
 

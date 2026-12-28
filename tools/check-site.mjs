@@ -1,11 +1,17 @@
 /**
  * Contrôle le site construit : codes de réponse, redirections, cache, sitemaps, contenu des pages,
- * et ce qu'il répond quand l'API est coupée ou donne une vue illisible. Sans réseau : l'archive est lue dans un dossier.
+ * images, cadeaux, et ce qu'il répond quand l'API est coupée ou donne une vue illisible.
+ * Sans réseau : l'archive est lue dans un dossier.
  *
  *   npm run build:ssr
  *   node tools/check-site.mjs                        avec les données d'essai du dépôt
  *   node tools/check-site.mjs <dossier>              avec d'autres vues de l'archive
  *   node tools/check-site.mjs <dossier> --sitemap    et toutes les adresses des sitemaps
+ *   node tools/check-site.mjs <dossier> --archive http://127.0.0.1:4340
+ *                                                    et les fichiers que les pages demandent à une archive
+ *                                                    locale : tailles des images, skins et capes
+ *
+ * Il prend cinq ports à partir de 4351, ou de PORT.
  */
 import { spawn } from "node:child_process";
 import { existsSync } from "node:fs";
@@ -19,14 +25,12 @@ const SITE_SCRIPT = join(ROOT, "dist/LitopiaFront/server/server.mjs");
 const ARCHIVE_SCRIPT = join(ROOT, "tools/local-archive.mjs");
 const TEST_FOLDER = join(ROOT, "src/testing/archive");
 
-const ARCHIVE = "http://localhost:4351";
-const SITE = "http://localhost:4352";
-const SITE_WITHOUT_API = "http://localhost:4353";
-/** Personne n'écoute à ces adresses. */
-const NO_API = "http://localhost:4354";
-const NO_MAPS = "http://localhost:4354/bluemap-archive";
-/** Avec MAP_3D=off. */
-const SITE_WITHOUT_MAPS = "http://localhost:4355";
+const FIRST_PORT = Number(process.env.PORT || 4351);
+const [ARCHIVE, SITE, SITE_WITHOUT_API, NO_API, SITE_WITHOUT_MAPS] = [
+  0, 1, 2, 3, 4,
+].map((rank) => `http://localhost:${FIRST_PORT + rank}`);
+/** Personne n'écoute à l'adresse de NO_API. */
+const NO_MAPS = NO_API + "/bluemap-archive";
 
 /** L'adresse publique, celle des liens canoniques et des sitemaps. */
 const PUBLIC_SITE = "https://litopia.fr";
@@ -74,6 +78,19 @@ const ARCHIVE_PAGES = [
   "/reseau",
 ];
 
+/** Leur image principale est proposée en plusieurs tailles. Les autres pages montrent encore les vignettes. */
+const PAGES_WITH_SIZES = [
+  "/evenements/c011-a-qui-appartient-cette-ile",
+  "/saisons/s4",
+];
+
+/** Un joueur s'y anime, ou non. */
+const GIFTS = {
+  "/membre/dreidro": true,
+  "/membre/miette-2-pain": true,
+  "/membre/alexiis": false,
+};
+
 /** Adresse demandée → adresse de la page, en une seule redirection. */
 const REDIRECTS = {
   "/archives/": "/archives",
@@ -87,9 +104,13 @@ const REDIRECTS = {
   "/membres;a=1": "/membres",
   "/membre/miche-2-pain": "/membre/miette-2-pain",
   "/membre/bushimizo": "/membre/wehttam1024",
+  "/reseau/": "/reseau",
   "/membre/Dreidro": "/membre/dreidro",
   "/membres/profile/Dreidro": "/membre/dreidro",
   "/membres/profile/PEWI7": "/membre/PEWI7",
+  "/chroniques": "/chroniques/recit",
+  "/chroniques/frise/": "/chroniques/frise",
+  "/chroniques/galerie/": "/chroniques/galerie",
   "/chroniques?niveau=tout": "/chroniques/recit?niveau=tout",
   "/saisons": "/chroniques/recit",
   "/evenements": "/chroniques/recit",
@@ -225,6 +246,73 @@ async function checkPlaceSets(world) {
   );
 }
 
+/** Le navigateur choisit la taille sans attendre Angular : tout est dans la page du serveur. */
+async function checkSizes(path) {
+  const html = await (await ask(SITE + path)).text();
+  const sources = [
+    ...html.matchAll(
+      /<source type="image\/(avif|webp)"[^>]*? srcset="([^"]*)"/g,
+    ),
+  ];
+  check(
+    sources.length > 0,
+    `${path} ne propose aucune taille d'image : \`picture\` manque-t-il aux vues ?`,
+  );
+  const files = sources.flatMap(([, format, srcset]) =>
+    srcset.split(", ").map((candidate) => ({
+      format,
+      address: candidate.split(" ")[0],
+    })),
+  );
+  for (const { format, address } of files) {
+    check(
+      address.startsWith(`${ARCHIVE}/api/archive/images/`) &&
+        address.endsWith(`.${format}`),
+      `${path} propose une taille d'image inattendue : ${address}`,
+    );
+  }
+  if (hasRealArchive) {
+    for (const { format, address } of files) {
+      await checkFile(path, address, `image/${format}`);
+    }
+  }
+}
+
+async function checkGift(path, isExpected) {
+  const html = await (await ask(SITE + path)).text();
+  const hasGift = html.includes("<app-gift-plaque");
+  check(
+    hasGift === isExpected,
+    `${path} ${hasGift ? "annonce un cadeau de trop" : "n'annonce pas son cadeau"}`,
+  );
+  if (!hasGift || !hasRealArchive) {
+    return;
+  }
+  // Ce que le cadeau demande pour habiller le joueur
+  const skins = /<img[^>]*? src="([^"]*\/skins\/[0-9a-f]{32}\/)body/.exec(
+    html,
+  )?.[1];
+  check(skins, `${path} ne montre pas le corps du joueur`);
+  if (skins) {
+    await checkFile(path, `${skins}skin.png`, "image/png");
+    await checkFile(path, `${skins}outfit.json`, "application/json");
+    const { hasCape } = await (await ask(`${skins}outfit.json`)).json();
+    if (hasCape) {
+      await checkFile(path, `${skins}cape.png`, "image/png");
+    }
+  }
+}
+
+async function checkFile(path, address, type) {
+  const response = await ask(address);
+  const answerType = response.headers.get("content-type") ?? "";
+  await response.arrayBuffer();
+  check(
+    response.status === 200 && answerType.startsWith(type),
+    `${path} demande ${address}, qui répond ${response.status} ${answerType}`,
+  );
+}
+
 async function checkCache(path) {
   const response = await ask(SITE + path + "?une=autre-visite");
   const cache = response.headers.get("x-page-cache");
@@ -347,6 +435,27 @@ function start(script, args, env) {
   servers.push(server);
 }
 
+/** Sinon, on contrôlerait sans le savoir le site d'un autre. */
+async function checkPortsAreFree() {
+  for (const url of [
+    ARCHIVE,
+    SITE,
+    SITE_WITHOUT_API,
+    NO_API,
+    SITE_WITHOUT_MAPS,
+  ]) {
+    const isTaken = await ask(url).then(
+      () => true,
+      () => false,
+    );
+    if (isTaken) {
+      throw new Error(
+        `${url} est déjà pris : relancer avec un autre premier port, PORT=4361 par exemple.`,
+      );
+    }
+  }
+}
+
 async function waitFor(url) {
   const deadline = Date.now() + START_TIMEOUT;
   while (Date.now() < deadline) {
@@ -364,8 +473,14 @@ function portOf(url) {
   return new URL(url).port;
 }
 
-async function startServers(folder) {
-  start(ARCHIVE_SCRIPT, [folder, "--offline"], { PORT: portOf(ARCHIVE) });
+async function startServers(folder, realArchive) {
+  await checkPortsAreFree();
+  const files = realArchive
+    ? ["--skins", realArchive, "--images", realArchive]
+    : [];
+  start(ARCHIVE_SCRIPT, [folder, "--offline", ...files], {
+    PORT: portOf(ARCHIVE),
+  });
   await waitFor(ARCHIVE);
   start(SITE_SCRIPT, [], {
     PORT: portOf(SITE),
@@ -395,6 +510,12 @@ async function checkSite(folder, checkEverySitemapPage) {
     await checkPage(path);
     await checkCache(path);
   }
+  for (const path of PAGES_WITH_SIZES) {
+    await checkSizes(path);
+  }
+  for (const [path, isExpected] of Object.entries(GIFTS)) {
+    await checkGift(path, isExpected);
+  }
   await checkPlaceTree(WORLD_WITH_SETS);
   for (const [from, to] of Object.entries(REDIRECTS)) {
     await checkRedirect(from, to);
@@ -416,7 +537,15 @@ async function checkSite(folder, checkEverySitemapPage) {
   }
 
   const sitemapPaths = await readSitemaps();
-  for (const path of ["/lieux/cercles", "/carte/s4"]) {
+  for (const path of [
+    "/carte/s4",
+    "/carte/ultime",
+    "/chroniques/frise",
+    "/chroniques/galerie",
+    "/jouer",
+    "/lieux/cercles",
+    "/reseau",
+  ]) {
     check(sitemapPaths.includes(path), `${path} manque aux sitemaps`);
   }
   if (checkEverySitemapPage) {
@@ -432,8 +561,12 @@ async function checkSite(folder, checkEverySitemapPage) {
 
 const { values, positionals } = parseArgs({
   allowPositionals: true,
-  options: { sitemap: { type: "boolean", default: false } },
+  options: {
+    archive: { type: "string" },
+    sitemap: { type: "boolean", default: false },
+  },
 });
+const hasRealArchive = values.archive !== undefined;
 
 if (!existsSync(SITE_SCRIPT)) {
   console.error("Le site n'est pas construit : npm run build:ssr");
@@ -442,7 +575,7 @@ if (!existsSync(SITE_SCRIPT)) {
 
 const archiveFolder = positionals[0] ?? TEST_FOLDER;
 try {
-  await startServers(archiveFolder);
+  await startServers(archiveFolder, values.archive);
   await checkSite(archiveFolder, values.sitemap);
 } finally {
   servers.forEach((server) => server.kill());
