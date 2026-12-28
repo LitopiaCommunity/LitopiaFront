@@ -454,6 +454,8 @@ html {
   --section-nav-height: 52px;
   // On a phone only
   --bottom-nav-height: 0px;
+  // src/app/layout/full-view.service.ts
+  --lost-scrollbar: 0px;
 
   scroll-behavior: smooth;
   // Under the fixed header. The router reads it too, to scroll to an anchor (app-routing.module.ts)

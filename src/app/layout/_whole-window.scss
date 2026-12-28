@@ -1,0 +1,19 @@
+// A view that takes the whole window: whole-window.ts.
+//
+//   @use "src/app/layout/whole-window" as whole-window;
+
+/// Its box: under the header (3), over the bar of the section (2), above the navigation of the phones.
+@mixin box {
+  position: fixed;
+  inset: var(--header-height) 0 auto;
+  // Not `bottom`: the address bar of a phone comes and goes
+  height: calc(100dvh - var(--header-height) - var(--bottom-nav-height));
+}
+
+$layer: 2;
+
+/// Every gesture goes to the view: the browser neither scrolls, nor goes back, nor loads the page again.
+@mixin own-gestures {
+  overscroll-behavior: none;
+  touch-action: none;
+}
