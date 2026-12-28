@@ -37,6 +37,7 @@ import { MapSettings } from '../../../map/map-settings';
 import { Motion } from '../../../motion/motion.service';
 import { injectIsPageVisible } from '../../../utils/page-visible';
 import { MAJOR, TOWN } from '../atlas-places';
+import { moveMapFromPins } from './drags-on-pins';
 import { roomFor, widthInDots } from './labels';
 import {
   DrawnRoute,
@@ -153,6 +154,9 @@ export class AtlasStageComponent {
   readonly pursuit = input<Pursuit | null>(null);
   /** In pixels, what the panels hide on each side: no name goes under them. */
   readonly hidden = input<HiddenRoom>({ left: 0, right: 0, bottom: 0 });
+
+  /** Otherwise the page scrolls over it, as over a picture. */
+  readonly isMovable = input(true);
 
   readonly placeChosen = output<string>();
   readonly routeChosen = output<string>();
@@ -279,6 +283,7 @@ export class AtlasStageComponent {
   private tilesTimer?: ReturnType<typeof setTimeout>;
 
   constructor() {
+    moveMapFromPins(this.element);
     inject(DestroyRef).onDestroy(() => {
       this.flight++;
       clearTimeout(this.stallTimer);

@@ -18,6 +18,7 @@ import {
   typeset,
 } from '../../../archive/french-text';
 import { DIMENSIONS, placeType, ROUTE_KINDS } from '../../../archive/labels';
+import { PixelIconComponent } from '../../../pixel/pixel-icon.component';
 import { childrenOf } from '../atlas-places';
 import { wayUp } from '../atlas-tree/place-nodes';
 import { PlaceIconComponent } from '../place-icon/place-icon.component';
@@ -25,9 +26,15 @@ import { PlaceIconComponent } from '../place-icon/place-icon.component';
 /** What the visitor has chosen on the map or in the list: a place, or else a route. */
 @Component({
   selector: 'app-place-sheet',
-  imports: [ArchiveImageComponent, PlaceIconComponent, RouterLink],
+  imports: [
+    ArchiveImageComponent,
+    PixelIconComponent,
+    PlaceIconComponent,
+    RouterLink,
+  ],
   templateUrl: './place-sheet.component.html',
   styleUrl: './place-sheet.component.scss',
+  host: { '[class.compact]': 'isCompact()' },
 })
 export class PlaceSheetComponent {
   readonly place = input<AtlasPlace | null>(null);
@@ -36,6 +43,9 @@ export class PlaceSheetComponent {
   readonly places = input.required<readonly AtlasPlace[]>();
   /** The map of the world; null if it is lost. */
   readonly map = input.required<WorldMap | null>();
+
+  /** Over the enlarged map of a phone: only its name, and the way to its fiche. */
+  readonly isCompact = input(false);
 
   /** The id of another place. */
   readonly chosen = output<string>();

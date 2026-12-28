@@ -310,7 +310,8 @@ button:focus-visible {
     display: grid;
     grid-template:
       "title" auto
-      "map" minmax(20rem, 58dvh)
+      // The title, the map and the worlds fill the window
+      "map" max(16rem, 100dvh - var(--bars-height) - 9rem)
       "worlds" auto
       "fold" auto
       "panel" auto / minmax(0, 1fr);
@@ -389,5 +390,198 @@ button:focus-visible {
   .cards {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0.75rem;
+  }
+
+  // The title of the page says it; the map comes at once
+  header:not(.live) {
+    padding: 0.6rem 1rem;
+
+    > app-badge,
+    > p {
+      display: none;
+    }
+
+    h1 {
+      margin: 0;
+    }
+  }
+}
+
+// ---------- the map takes the whole window, under the main navigation ----------
+// Under the header (3), over the bar of the section
+.stage.enlarged {
+  z-index: 2;
+}
+
+@media screen and (min-width: 1001px) {
+  .stage.enlarged {
+    position: fixed;
+    inset: var(--header-height) 0 var(--bottom-nav-height);
+    height: auto;
+    min-height: 0;
+  }
+
+  // The page keeps its height: it is found again where it was
+  :host:has(> .stage.enlarged) {
+    padding-top: max(34rem, calc(100dvh - var(--bars-height) - 3.25rem));
+  }
+}
+
+@media screen and (max-width: 1000px) {
+  .enlarged {
+    // The buttons of the pixel look are deeper than their box
+    --edge: 0.75rem;
+    --dock: calc(var(--bottom-nav-height) + var(--edge) + 6px);
+    // A row of buttons, and the room above it
+    --row: 58px;
+
+    .map,
+    .backdrop {
+      position: fixed;
+      inset: var(--header-height) 0 auto;
+      height: calc(100dvh - var(--header-height) - var(--bottom-nav-height));
+    }
+
+    &:not(:has(.backdrop)) .map {
+      background-color: #181e24;
+    }
+
+    // Under a map that is still transparent. They keep their room
+    header,
+    .fold {
+      visibility: hidden;
+    }
+
+    .map {
+      // No gesture of the browser over the map, not even to go back or to reload
+      overscroll-behavior: none;
+      touch-action: none;
+    }
+  }
+
+  .compact {
+    .dock,
+    .sheet,
+    .worlds.open {
+      position: fixed;
+      right: max(var(--edge), env(safe-area-inset-right));
+      left: max(var(--edge), env(safe-area-inset-left));
+      z-index: 1;
+      margin: 0;
+    }
+
+    .dock {
+      bottom: var(--dock);
+    }
+
+    // Above the buttons of the map
+    .sheet {
+      bottom: calc(var(--dock) + 2 * var(--row));
+      max-height: none;
+    }
+
+    &:has(.worlds.open) .sheet {
+      visibility: hidden;
+    }
+
+    .worlds {
+      visibility: hidden;
+
+      &.open {
+        visibility: visible;
+        bottom: calc(var(--dock) + var(--row));
+        z-index: 2;
+        padding: 0;
+        background: none;
+        animation: rise var(--motion-base) var(--motion-ease);
+      }
+    }
+
+    .panel:not([hidden]) {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-content: start;
+      position: fixed;
+      inset: auto 0 var(--bottom-nav-height);
+      z-index: 3;
+      box-sizing: border-box;
+      // A little of the map stays in sight
+      height: calc(
+        100dvh - var(--header-height) - var(--bottom-nav-height) - 5rem
+      );
+      padding: 0 1rem 1rem;
+      overflow: hidden auto;
+      overscroll-behavior: contain;
+      border-top: 4px solid var(--season-color, var(--litopia-primary));
+      background-color: var(--litopia-card);
+      box-shadow: surfaces.$floating-shadow;
+      animation: rise var(--motion-base) var(--motion-ease);
+
+      > * {
+        grid-column: 1 / -1;
+      }
+
+      // They stay while the list goes by
+      > .tabs,
+      > .close {
+        grid-row: 1;
+        position: sticky;
+        top: 0;
+        z-index: 2;
+        margin: 0 0 1rem;
+        padding: 0.75rem 2px 0.6rem;
+        background-color: var(--litopia-card);
+      }
+
+      > .tabs {
+        grid-column: 1;
+        grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+      }
+
+      > .close {
+        grid-column: 2;
+        justify-self: end;
+      }
+    }
+  }
+}
+
+.close {
+  width: 60px;
+  border: 0;
+  cursor: pointer;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(var(--motion-distance));
+  }
+}
+
+// A phone held sideways: the map keeps its height, and what covers it goes side by side
+@media screen and (max-width: 1000px) and (orientation: landscape) and (max-height: 500px) {
+  .compact {
+    .dock,
+    .worlds.open {
+      left: auto;
+      width: 21rem;
+    }
+
+    .worlds.open {
+      width: min(34rem, 100% - 2 * var(--edge));
+    }
+
+    .sheet {
+      right: auto;
+      bottom: calc(var(--dock) + var(--row));
+      width: 20rem;
+    }
+
+    .panel:not([hidden]) {
+      right: auto;
+      width: 26rem;
+      height: calc(100dvh - var(--header-height) - var(--bottom-nav-height));
+    }
   }
 }

@@ -236,3 +236,49 @@ button:focus-visible,
     }
   }
 }
+
+// A small card over the map that takes the whole phone
+:host(.compact) {
+  .text {
+    display: grid;
+    // The first row is as high as the button that closes
+    grid-template: minmax(44px, auto) auto / minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.4rem 0.75rem;
+    padding: 0.6rem 0.75rem 0.8rem;
+  }
+
+  h2 {
+    display: -webkit-box;
+    grid-column: 1 / -1;
+    grid-row: 1;
+    overflow: hidden;
+    margin: 0;
+    // Beside the button that closes
+    padding-right: 3rem;
+    font-size: 1.05rem;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  .detail {
+    padding: 0;
+  }
+
+  .fiche {
+    margin: 0;
+  }
+
+  // The list says the rest, and its fiche says it all
+  .holders,
+  .where,
+  .fiche ~ *,
+  h2 ~ p {
+    display: none;
+  }
+
+  .where.missing {
+    display: block;
+    grid-column: 1 / -1;
+  }
+}

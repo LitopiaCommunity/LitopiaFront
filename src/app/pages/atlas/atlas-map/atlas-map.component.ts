@@ -27,6 +27,7 @@ import {
 } from '../../../apis/archive-api';
 import { canLoadMuch } from '../../../archive/components/banner-image/wants-original';
 import { LIST_PATHS } from '../../../archive/fiche-path';
+import { GestureHintComponent } from '../../../map/gesture-hint/gesture-hint.component';
 import { FreezableMap, LiveMap } from '../../../map/live-map';
 import { LIVE_WORLD, LiveWorld } from '../../../map/live-world';
 import {
@@ -117,10 +118,10 @@ const DIMENSIONS_IN_ORDER: readonly Dimension[] = [
  */
 @Component({
   selector: 'app-atlas-map',
-  imports: [PixelIconComponent, RouterLink],
+  imports: [GestureHintComponent, PixelIconComponent, RouterLink],
   templateUrl: './atlas-map.component.html',
   styleUrl: './atlas-map.component.scss',
-  host: { '[class]': 'state()' },
+  host: { '[class]': 'state()', '[class.compact]': 'isCompact()' },
 })
 export class AtlasMapComponent implements FreezableMap {
   readonly world = input.required<WorldMap>();
@@ -141,6 +142,19 @@ export class AtlasMapComponent implements FreezableMap {
   /** In pixels, what the panels hide on each side. */
   readonly hidden = input<HiddenRoom>({ left: 0, right: 0, bottom: 0 });
 
+  /** It takes the whole window under the main navigation. */
+  readonly isEnlarged = input(false);
+  /** Enlarged on a small screen: its buttons go under the thumb. */
+  readonly isCompact = input(false);
+  /** On a phone, the finger that scrolls the page would move the map: only once it is enlarged. */
+  readonly isMovable = input(true);
+  /** The visitor had it open just before, on another page or in another world. */
+  readonly opensAtOnce = input(false);
+
+  readonly enlargeAsked = output<void>();
+  readonly reduceAsked = output<void>();
+  /** The visitor has just asked for it, with its button. */
+  readonly opening = output<void>();
   readonly placeChosen = output<string>();
   readonly routeChosen = output<string>();
   readonly roofChosen = output<NetherRoof>();
@@ -157,8 +171,10 @@ export class AtlasMapComponent implements FreezableMap {
   private readonly liveMap = inject(LiveMap);
   private readonly gesture = inject(VisitorGesture);
   private readonly motion = inject(Motion);
-  private readonly element =
+  protected readonly element =
     inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  private readonly frameButton =
+    viewChild<ElementRef<HTMLElement>>('frameButton');
   private readonly container = viewChild.required('stage', {
     read: ViewContainerRef,
   });
@@ -318,6 +334,16 @@ export class AtlasMapComponent implements FreezableMap {
     }
   }
 
+  protected openHere() {
+    this.opening.emit();
+    void this.open();
+  }
+
+  /** On the button that enlarges it, or on the cross. */
+  focus() {
+    this.frameButton()?.nativeElement.focus({ preventScroll: true });
+  }
+
   /** Another map opens. The page goes away soon: no still picture is kept. */
   async freeze(): Promise<void> {
     this.remove();
@@ -349,7 +375,9 @@ export class AtlasMapComponent implements FreezableMap {
       return;
     }
     this.currentState.set('waiting');
-    if (canLoadMuch() && this.motion.isAllowed()) {
+    if (this.opensAtOnce()) {
+      void this.open();
+    } else if (canLoadMuch() && this.motion.isAllowed()) {
       this.gesture.watch();
       this.opensByItself.set(true);
     }
@@ -487,6 +515,7 @@ export class AtlasMapComponent implements FreezableMap {
         inputBinding('isLive', this.isLive),
         inputBinding('pursuit', this.pursuit),
         inputBinding('hidden', this.hidden),
+        inputBinding('isMovable', this.isMovable),
         outputBinding<string>('placeChosen', (id) => this.placeChosen.emit(id)),
         outputBinding<string>('routeChosen', (id) => this.routeChosen.emit(id)),
         outputBinding<boolean>('farFromDetails', (isFar) =>

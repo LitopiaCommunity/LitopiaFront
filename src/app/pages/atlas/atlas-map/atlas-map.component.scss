@@ -116,6 +116,65 @@
   }
 }
 
+// Over a map that does not move: the page scrolls under the finger
+.cover {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+// Enlarges the map, then becomes the cross that gives the page back
+.frame {
+  @include surfaces.pill-button;
+
+  justify-content: center;
+  gap: 0.6rem;
+  position: absolute;
+  top: 0.75rem;
+  right: calc(0.75rem + var(--hidden-right, 0px));
+  z-index: 1;
+  width: 44px;
+  padding: 0 0 2px;
+  background-color: var(--litopia-card);
+
+  &:hover {
+    background-color: var(--litopia-card-soft);
+  }
+
+  &:focus-visible {
+    outline: 3px solid var(--litopia-primary);
+    outline-offset: 2px;
+  }
+
+  // On a phone, it is the way into the map
+  &.named {
+    width: auto;
+    padding: 0 1rem 2px 0.7rem;
+    background-color: var(--litopia-primary);
+    color: #181e24;
+  }
+}
+
+.gestures {
+  display: grid;
+  justify-items: end;
+  position: absolute;
+  top: 4.5rem;
+  right: calc(0.75rem + var(--hidden-right, 0px));
+  left: calc(0.75rem + var(--hidden-left, 0px));
+  pointer-events: none;
+
+  :host(.compact) & {
+    justify-items: start;
+    top: 0.75rem;
+    right: calc(1.5rem + 44px);
+    left: 0.75rem;
+  }
+}
+
 .tools {
   display: flex;
   flex-wrap: wrap;
@@ -123,9 +182,14 @@
   gap: 0.75rem;
   position: absolute;
   top: 0.75rem;
-  right: calc(0.75rem + var(--hidden-right, 0px));
+  // Beside the button that enlarges
+  right: calc(1.5rem + 44px + var(--hidden-right, 0px));
   left: calc(0.75rem + var(--hidden-left, 0px));
   pointer-events: none;
+
+  .overview app-pixel-icon {
+    display: none;
+  }
 
   // Three choices of one setting: closer to each other than to the other buttons
   .roof {
@@ -240,6 +304,80 @@
       position: absolute;
       top: calc(100% + 0.5rem);
       right: 0;
+    }
+  }
+}
+
+// Enlarged on a phone: a row under the thumb, above the one of the places, the dimensions and the worlds
+:host(.compact) .tools {
+  flex-wrap: nowrap;
+  align-items: flex-end;
+  top: auto;
+  right: 0.75rem;
+  bottom: calc(0.75rem + 6px + 58px);
+  left: 0.75rem;
+
+  .overview {
+    justify-content: center;
+    flex: none;
+    width: 44px;
+    padding: 0 0 2px;
+
+    app-pixel-icon {
+      display: block;
+    }
+
+    span {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+  }
+
+  .settings {
+    flex: none;
+    margin-left: auto;
+  }
+
+  .roof {
+    display: none;
+  }
+
+  .roof-menu {
+    display: inline-flex;
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 0 0.5rem 2px;
+  }
+
+  .terrain {
+    line-height: 1.4;
+  }
+
+  .hint {
+    position: absolute;
+    right: auto;
+    bottom: calc(100% + 0.6rem);
+    left: 0;
+    text-align: left;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 500px) {
+  // On the left, beside the other row
+  :host(.compact) .tools {
+    right: calc(21rem + 1.5rem);
+    bottom: calc(0.75rem + 6px);
+
+    .roof-menu {
+      flex-grow: 0;
+      flex-basis: 16rem;
+    }
+
+    .settings {
+      margin-left: 0;
     }
   }
 }

@@ -17,7 +17,7 @@
         } @else {
           <p>La carte 3D ne répond pas. La liste des lieux, elle, reste là.</p>
         }
-        <button type="button" (click)="open()">Réessayer</button>
+        <button type="button" (click)="openHere()">Réessayer</button>
         @if (isLive()) {
           <a [href]="liveWorld.siteUrl">Ouvrir le site de la carte</a>
         }
@@ -30,7 +30,7 @@
         <a [routerLink]="circlesPath">Voir les cercles</a>
       }
       @case ("waiting") {
-        <button type="button" class="open" (click)="open()">
+        <button type="button" class="open" (click)="openHere()">
           {{ isLive() ? "Ouvrir la carte en direct" : "Ouvrir la carte 3D" }}
         </button>
         @if (!opensByItself()) {
@@ -43,12 +43,58 @@
   </div>
 }
 
-@if (state() === "live") {
+@if (state() === "live" && !isMovable()) {
+  <!-- As over a picture, a finger scrolls the page, and a tap opens. The button below says the same -->
+  <button
+    type="button"
+    class="cover"
+    tabindex="-1"
+    aria-hidden="true"
+    (click)="enlargeAsked.emit()"
+  ></button>
+}
+
+@if (isEnlarged() || state() === "live") {
+  <!-- The same button, in the same place: the focus stays on it -->
+  <button
+    type="button"
+    class="frame"
+    [class.named]="!isEnlarged() && !isMovable()"
+    [title]="isEnlarged() ? 'Quitter le plein écran' : 'Agrandir la carte'"
+    [attr.aria-label]="
+      isEnlarged() ? 'Quitter le plein écran' : 'Agrandir la carte'
+    "
+    (click)="isEnlarged() ? reduceAsked.emit() : enlargeAsked.emit()"
+    #frameButton
+  >
+    <app-pixel-icon [name]="isEnlarged() ? 'cross' : 'enlarge'" />
+    @if (!isEnlarged() && !isMovable()) {
+      Agrandir
+    }
+  </button>
+}
+
+<app-gesture-hint
+  class="gestures"
+  [isExploring]="isEnlarged() && state() === 'live'"
+  [frame]="element"
+  [hasEscape]="false"
+/>
+
+@if (state() === "live" && isMovable()) {
   <div class="tools" role="group" aria-label="Vue de la carte">
     @if (world().terrainOnly) {
       <p class="terrain">Le monde d’avant les constructions</p>
     }
-    <button type="button" (click)="showAll()">Vue d’ensemble</button>
+    <button
+      type="button"
+      class="overview"
+      title="Vue d’ensemble"
+      (click)="showAll()"
+    >
+      <app-pixel-icon name="map" />
+      <span>Vue d’ensemble</span>
+    </button>
     @if (roofButtons().length > 0) {
       <div class="roof" role="group" aria-label="Toit du Nether">
         @for (button of roofButtons(); track button.roof) {

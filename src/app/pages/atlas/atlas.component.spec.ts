@@ -1,3 +1,4 @@
+import { Location } from '@angular/common';
 import { HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
@@ -387,6 +388,155 @@ describe('l’Atlas', () => {
     const [below, inside, onTop] = distances;
     expect(below).toBeGreaterThan(inside);
     expect(onTop).toBe(inside);
+  });
+
+  describe('sur un téléphone', () => {
+    const root = document.documentElement;
+    const named = (name: string) =>
+      page.querySelector<HTMLElement>(`button[aria-label="${name}"]`)!;
+    const isHidden = (selector: string) =>
+      page.querySelector<HTMLElement>(selector)!.hidden;
+
+    beforeEach(() => {
+      // « Précédent » reaches the router, as on the site
+      TestBed.inject(Router).setUpLocationChangeListener();
+      vi.spyOn(window, 'scrollTo').mockReturnValue();
+      vi.spyOn(window, 'matchMedia').mockImplementation(
+        (query) =>
+          ({
+            matches: /coarse|max-width: 1000px/.test(query),
+            addEventListener: () => undefined,
+            removeEventListener: () => undefined,
+          }) as unknown as MediaQueryList,
+      );
+    });
+
+    /** « Précédent » and the cross go through the history, that answers later. */
+    const reduced = () =>
+      vi.waitFor(() => {
+        harness.detectChanges();
+        expect(address()).not.toContain('ecran');
+      });
+
+    it('ouvre la carte sur tout l’écran, retient la page, et rend tout par la croix', async () => {
+      await render('/carte/s4');
+      const embed = await openMap();
+      expect(address()).toBe('/carte/s4?ecran=plein');
+      expect(embed.isInteractive).toBe(true);
+      expect(root.classList).toContain('page-held');
+      expect(page.querySelector('.about')!.hasAttribute('inert')).toBe(true);
+      expect(isHidden('#atlas-panel')).toBe(true);
+
+      named('Quitter le plein écran').click();
+      await reduced();
+      await vi.waitFor(() => expect(embed.isInteractive).toBe(false));
+      expect(address()).toBe('/carte/s4');
+      expect(root.classList).not.toContain('page-held');
+      expect(page.querySelector('.about')!.hasAttribute('inert')).toBe(false);
+      expect(page.querySelector('app-atlas-dock')).toBeNull();
+      expect(fake.embeds).toHaveLength(1);
+
+      // A finger scrolls the page over it, until it is enlarged again
+      named('Agrandir la carte').click();
+      await settle();
+      await vi.waitFor(() => expect(embed.isInteractive).toBe(true));
+    });
+
+    it('sort du plein écran par « Précédent », même après avoir choisi un lieu', async () => {
+      await render('/carte/s4');
+      await openMap();
+      button('Lieux', 'app-atlas-dock').click();
+      harness.detectChanges();
+      expect(isHidden('#atlas-panel')).toBe(false);
+
+      line('Spawn de la Saison 4').click();
+      await settle();
+      expect(address()).toContain('lieu=');
+      expect(isHidden('#atlas-panel')).toBe(true);
+      expect(page.querySelector('app-place-sheet.compact')).not.toBeNull();
+
+      TestBed.inject(Location).back();
+      await reduced();
+      expect(address()).toBe('/carte/s4');
+      expect(root.classList).not.toContain('page-held');
+    });
+
+    it('garde par la croix le lieu choisi en plein écran', async () => {
+      await render('/carte/s4');
+      await openMap();
+      line('Spawn de la Saison 4').click();
+      await settle();
+      named('Quitter le plein écran').click();
+      await reduced();
+      expect(address()).toBe('/carte/s4?lieu=s4-spawn');
+      expect(page.querySelector('app-place-sheet h2')).not.toBeNull();
+    });
+
+    it('ferme d’abord ce qui couvre la carte avec Échap', async () => {
+      await render('/carte/s4');
+      await openMap();
+      const escape = async () => {
+        document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+        await settle();
+      };
+      button('Lieux', 'app-atlas-dock').click();
+      harness.detectChanges();
+      await escape();
+      expect(isHidden('#atlas-panel')).toBe(true);
+      expect(address()).toContain('ecran=plein');
+      await escape();
+      await reduced();
+    });
+
+    it('reste en plein écran d’un monde à l’autre', async () => {
+      await render('/carte/s4');
+      await openMap();
+      expect(
+        page
+          .querySelector('app-world-bar a[title="Saison 6"]')!
+          .getAttribute('href'),
+      ).toBe('/carte/s6?ecran=plein');
+    });
+
+    it('attend l’accord du visiteur qui arrive par une adresse en plein écran', async () => {
+      await render('/carte/s4?ecran=plein');
+      expect(root.classList).toContain('page-held');
+      expect(button('Ouvrir la carte 3D')).not.toBeUndefined();
+      expect(fake.embeds).toHaveLength(0);
+      named('Quitter le plein écran').click();
+      await reduced();
+      expect(address()).toBe('/carte/s4');
+    });
+
+    it('dit les gestes à chaque plein écran', async () => {
+      const hint = () =>
+        page.querySelector('app-gesture-hint')!.textContent?.trim();
+      await render('/carte/s4');
+      await openMap();
+      expect(hint()).toContain('Un doigt déplace la carte');
+      named('Quitter le plein écran').click();
+      await reduced();
+      expect(hint()).toBe('');
+      named('Agrandir la carte').click();
+      await settle();
+      expect(hint()).toContain('Un doigt déplace la carte');
+    });
+  });
+
+  it('ne change rien sur un ordinateur, où la carte peut prendre toute la fenêtre', async () => {
+    vi.spyOn(window, 'scrollTo').mockReturnValue();
+    await render('/carte/s4');
+    const embed = await openMap();
+    expect(address()).toBe('/carte/s4');
+    expect(embed.isInteractive).toBe(true);
+    page
+      .querySelector<HTMLElement>('button[aria-label="Agrandir la carte"]')!
+      .click();
+    await settle();
+    expect(address()).toBe('/carte/s4?ecran=plein');
+    // The list and the worlds have their room
+    expect(page.querySelector('app-atlas-dock')).toBeNull();
+    expect(page.querySelector<HTMLElement>('#atlas-panel')!.hidden).toBe(false);
   });
 
   it('ignore une adresse qui nomme un lieu ou une dimension inconnus', async () => {

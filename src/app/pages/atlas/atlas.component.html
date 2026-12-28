@@ -1,7 +1,8 @@
 @if (fiche(); as fiche) {
   <div
     class="stage"
-    [class.closed]="!isPanelOpen()"
+    [class.enlarged]="isEnlarged()"
+    [class.compact]="isCompact()"
     [style.--hidden-left.px]="hidden().left"
     [style.--hidden-right.px]="hidden().right"
     [style.--hidden-bottom.px]="hidden().bottom"
@@ -12,7 +13,10 @@
     }
 
     <div class="side">
-      <header [class.live]="fiche.isLive">
+      <header
+        [class.live]="fiche.isLive"
+        [attr.inert]="isCompact() ? '' : null"
+      >
         <app-badge tone="place">{{
           fiche.isLive ? "En direct" : "Atlas"
         }}</app-badge>
@@ -31,13 +35,32 @@
           type="button"
           class="fold"
           aria-controls="atlas-panel"
+          [attr.inert]="isCompact() ? '' : null"
           [attr.aria-expanded]="isPanelOpen()"
           [title]="foldLabel()"
           (click)="isPanelOpen.set(!isPanelOpen())"
         >
           <span>{{ foldLabel() }}</span>
         </button>
-        <div id="atlas-panel" class="panel" [hidden]="!isPanelOpen()">
+        <div
+          id="atlas-panel"
+          #panel
+          class="panel"
+          [hidden]="isCompact() ? !isDrawerOpen() : !isPanelOpen()"
+          [attr.role]="isCompact() ? 'dialog' : null"
+          [attr.aria-label]="isCompact() ? 'Lieux et paramètres' : null"
+        >
+          @if (isCompact()) {
+            <button
+              type="button"
+              class="close"
+              title="Fermer"
+              aria-label="Fermer la liste"
+              (click)="closeDrawer()"
+            >
+              <app-pixel-icon name="cross" />
+            </button>
+          }
           @if (hasSettings()) {
             <div class="tabs" role="tablist" aria-label="Panneau de l’Atlas">
               @for (tab of tabs; track tab.id) {
@@ -107,6 +130,13 @@
               [pointedPlace]="pointedPlace()"
               [pursuit]="pursuit()"
               [hidden]="hidden()"
+              [isEnlarged]="isEnlarged()"
+              [isCompact]="isCompact()"
+              [isMovable]="isEnlarged() || !isTouch()"
+              [opensAtOnce]="isEnlarged() && wasOpen()"
+              (opening)="onOpening()"
+              (enlargeAsked)="enlarge()"
+              (reduceAsked)="reduce()"
               (placeChosen)="choosePlace($event)"
               (routeChosen)="chooseRoute($event)"
               (roofChosen)="chooseRoof($event)"
@@ -140,6 +170,7 @@
         [route]="route()"
         [places]="whole()?.places ?? []"
         [map]="fiche.map"
+        [isCompact]="isCompact()"
         (chosen)="choosePlace($event)"
         (closed)="close()"
       />
@@ -147,14 +178,30 @@
 
     @if (slots().length > 0) {
       <app-world-bar
+        id="atlas-worlds"
         class="worlds"
+        [class.open]="areWorldsOpen()"
         [slots]="slots()"
         [current]="fiche.world.id"
+        [query]="isEnlarged() ? enlargedQuery : null"
+      />
+    }
+
+    @if (isCompact()) {
+      <app-atlas-dock
+        class="dock"
+        [dimensions]="dimensions()"
+        [current]="dimension()"
+        [isListOpen]="isDrawerOpen()"
+        [areWorldsOpen]="slots().length > 0 ? areWorldsOpen() : null"
+        (listAsked)="toggleDrawer()"
+        (worldsAsked)="toggleWorlds()"
+        (dimensionChosen)="chooseDimension($event)"
       />
     }
   </div>
 
-  <div class="about">
+  <div class="about" [attr.inert]="isEnlarged() ? '' : null">
     @if (fiche.landmarks.length > 0) {
       <app-fiche-section
         plain
@@ -194,7 +241,7 @@
       </ul>
     </app-fiche-section>
   </div>
-  <app-footer />
+  <app-footer [attr.inert]="isEnlarged() ? '' : null" />
 } @else {
   <app-fiche-fallback [status]="page().status" />
 }

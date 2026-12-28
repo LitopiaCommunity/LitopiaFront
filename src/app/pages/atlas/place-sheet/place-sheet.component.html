@@ -1,6 +1,6 @@
 <aside [attr.aria-label]="typeset(title())">
   <button type="button" class="close" (click)="closed.emit()">
-    <span aria-hidden="true">✕</span>
+    <app-pixel-icon name="cross" />
     <span class="hidden-text">Fermer</span>
   </button>
   @if (place(); as place) {
@@ -37,7 +37,7 @@
         <p class="where">{{ text }}</p>
       }
       @if (missing(); as text) {
-        <p class="where">{{ text }}</p>
+        <p class="where missing">{{ text }}</p>
       }
       <a class="fiche" [routerLink]="fichePath('place', place.id)">
         Ouvrir sa fiche

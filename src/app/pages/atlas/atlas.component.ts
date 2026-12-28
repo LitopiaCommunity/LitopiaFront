@@ -1,16 +1,18 @@
-import { isPlatformServer } from '@angular/common';
+import { isPlatformServer, Location } from '@angular/common';
 import {
   afterNextRender,
   afterRenderEffect,
   Component,
   computed,
   DestroyRef,
+  effect,
   ElementRef,
   inject,
   Injector,
   linkedSignal,
   PLATFORM_ID,
   signal,
+  untracked,
   viewChild,
   WritableSignal,
 } from '@angular/core';
@@ -39,6 +41,7 @@ import { ofWorld, placeType, placeTypePlural } from '../../archive/labels';
 import { RecentViews } from '../../archive/recent-views.service';
 import { SEASON_COLORS } from '../../archive/season-colors';
 import { FooterComponent } from '../../layout/footer/footer.component';
+import { FullView } from '../../layout/full-view.service';
 import { LIVE_WORLD, OnlinePlayer } from '../../map/live-world';
 import { Motion } from '../../motion/motion.service';
 import { RevealDirective } from '../../motion/reveal.directive';
@@ -47,6 +50,7 @@ import { PixelIconComponent } from '../../pixel/pixel-icon.component';
 import { freshRequest } from '../../utils/fresh-request';
 import { injectDoNotKeepPage } from '../../utils/ssr-response';
 import { injectTransferred } from '../../utils/transferred';
+import { AtlasDockComponent } from './atlas-dock/atlas-dock.component';
 import { AtlasMapComponent } from './atlas-map/atlas-map.component';
 import type { Pursuit } from './atlas-map/player-markers';
 import { AtlasPanelComponent } from './atlas-panel/atlas-panel.component';
@@ -70,12 +74,29 @@ import { WorldBarComponent } from './world-bar/world-bar.component';
 import { WorldSlot, worldSlots } from './world-bar/world-slots';
 
 const NARROW = '(max-width: 1000px)';
+/** A finger, that scrolls the page. */
+const TOUCH = '(pointer: coarse)';
 /** In pixels, with their margins: what the panels of atlas.component.scss hide of the map. */
 const PANEL_ROOM = 376;
 const SHEET_ROOM = 344;
 const BAR_ROOM = 104;
 /** On a phone, the sheet is over the bottom of the map. */
 const LOW_SHEET_ROOM = 240;
+/** A phone held sideways: what the enlarged map holds goes side by side. */
+const LOW = '(orientation: landscape) and (max-height: 500px)';
+/** Over the map that takes the whole phone: its two rows of buttons, then the small card of a place. */
+const DOCK_ROOM = 124;
+const LOW_DOCK_ROOM = 68;
+const CARD_ROOM = 122;
+const CARD_WIDTH = 344;
+
+/** In the address, for the map that takes the whole window. */
+const ENLARGED = { ecran: 'plein' };
+/** Kept with the page in the history. */
+interface EnlargedState {
+  /** The address before the map took the window: « Précédent » leads there. */
+  reduced?: string;
+}
 
 type PanelTab = 'places' | 'settings';
 const TABS: readonly { id: PanelTab; name: string; icon: PixelIconName }[] = [
@@ -88,10 +109,15 @@ const ROOFS: readonly (string | null)[] = Object.values(NetherRoof);
 /**
  * A world as the players left it: its 3D map, the pins of its places and its routes. What is chosen is in
  * the address (?dimension=&lieu=&chemin=&toit=): it can be shared, and « Précédent » goes back to it.
+ *
+ * The map can take the whole window under the main navigation (?ecran=plein). On a phone it always does, once
+ * opened: in the middle of the page, a finger cannot both scroll and move the map. Until « Précédent » or the
+ * cross, all that is chosen there replaces the address: the first « Précédent » leaves the whole window.
  */
 @Component({
   selector: 'app-atlas',
   imports: [
+    AtlasDockComponent,
     AtlasMapComponent,
     AtlasPanelComponent,
     AtlasSettingsComponent,
@@ -122,6 +148,8 @@ export class AtlasComponent {
   private readonly router = inject(Router);
   private readonly injector = inject(Injector);
   private readonly motion = inject(Motion);
+  private readonly location = inject(Location);
+  private readonly fullView = inject(FullView);
   private readonly element =
     inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly isServer = isPlatformServer(inject(PLATFORM_ID));
@@ -206,6 +234,7 @@ export class AtlasComponent {
     place: this.params()?.get('lieu') ?? null,
     route: this.params()?.get('chemin') ?? null,
     roof: this.params()?.get('toit') ?? null,
+    isEnlarged: this.params()?.get('ecran') === ENLARGED.ecran,
   }));
   /** An address can name a place that has gone, or that is in another world: nothing is chosen then. */
   readonly place = computed(
@@ -309,19 +338,45 @@ export class AtlasComponent {
 
   readonly isPanelOpen = signal(true);
   private readonly isNarrow = signal(false);
-  readonly hidden = computed(() =>
-    this.isNarrow()
-      ? {
-          left: 0,
-          right: 0,
-          bottom: this.place() || this.route() ? LOW_SHEET_ROOM : 0,
-        }
+  private readonly isLow = signal(false);
+  protected readonly isTouch = signal(false);
+  /** Not without a map: there is nothing to enlarge. */
+  readonly isEnlarged = computed(
+    () =>
+      this.asked().isEnlarged && this.fiche()?.map !== null && !this.isMapOff(),
+  );
+  /** On a phone, the enlarged map only keeps what is needed: the rest comes over it when it is asked for. */
+  readonly isCompact = computed(() => this.isEnlarged() && this.isNarrow());
+  /** The list and the settings, over the map of a phone. */
+  readonly isDrawerOpen = signal(false);
+  /** Once one is chosen, its map shows whole. */
+  readonly areWorldsOpen = linkedSignal<string | undefined, boolean>({
+    source: () => this.fiche()?.world.id,
+    computation: () => false,
+  });
+  /** Someone who comes from another site has not asked for the megabytes of the map yet. */
+  protected readonly wasOpen: WritableSignal<boolean>;
+  protected readonly enlargedQuery = ENLARGED;
+
+  readonly hidden = computed(() => {
+    const hasSheet = !!(this.place() || this.route());
+    if (this.isCompact()) {
+      return this.isLow()
+        ? { left: hasSheet ? CARD_WIDTH : 0, right: 0, bottom: LOW_DOCK_ROOM }
+        : {
+            left: 0,
+            right: 0,
+            bottom: DOCK_ROOM + (hasSheet ? CARD_ROOM : 0),
+          };
+    }
+    return this.isNarrow()
+      ? { left: 0, right: 0, bottom: hasSheet ? LOW_SHEET_ROOM : 0 }
       : {
           left: PANEL_ROOM,
-          right: this.place() || this.route() ? SHEET_ROOM : 0,
+          right: hasSheet ? SHEET_ROOM : 0,
           bottom: BAR_ROOM,
-        },
-  );
+        };
+  });
   protected readonly foldLabel = computed(() => {
     const isOnSettings = this.currentTab() === 'settings';
     if (this.isPanelOpen()) {
@@ -341,6 +396,8 @@ export class AtlasComponent {
 
   private readonly sheet = viewChild(PlaceSheetComponent);
   private readonly map = viewChild(AtlasMapComponent);
+  private readonly panel = viewChild<ElementRef<HTMLElement>>('panel');
+  private readonly dock = viewChild(AtlasDockComponent);
   private readonly mapFrame = viewChild<ElementRef<HTMLElement>>('mapFrame');
   /** Turned off, or too much for this browser: nobody can be shown on it. */
   protected readonly isMapOff = computed(
@@ -359,6 +416,8 @@ export class AtlasComponent {
   private opener: HTMLElement | null = null;
 
   constructor() {
+    // Read now: during the first navigation of the site, there is none before
+    this.wasOpen = signal(!!this.router.lastSuccessfulNavigation());
     const doNotKeepPage = injectDoNotKeepPage();
     this.slots = toSignal(
       this.transferred('atlas-worlds', () =>
@@ -377,29 +436,126 @@ export class AtlasComponent {
     );
 
     const destroyRef = inject(DestroyRef);
+    const follow = (media: string, matches: WritableSignal<boolean>) => {
+      const query = window.matchMedia(media);
+      const update = () => matches.set(query.matches);
+      update();
+      query.addEventListener('change', update);
+      destroyRef.onDestroy(() => query.removeEventListener('change', update));
+    };
     afterNextRender(() => {
-      const query = window.matchMedia(NARROW);
-      const follow = () => this.isNarrow.set(query.matches);
-      follow();
+      follow(NARROW, this.isNarrow);
+      follow(LOW, this.isLow);
+      follow(TOUCH, this.isTouch);
       // Above the list, on a phone: it would push the rest of the page far away
-      this.isPanelOpen.set(!query.matches);
-      query.addEventListener('change', follow);
-      destroyRef.onDestroy(() => query.removeEventListener('change', follow));
+      this.isPanelOpen.set(!this.isNarrow());
     });
+    if (!this.isServer) {
+      let isKnown = false;
+      effect(() => {
+        const isEnlarged = this.isEnlarged();
+        untracked(() => (isEnlarged ? this.coverPage() : this.uncoverPage()));
+        // Not when the page arrives: nobody has pressed the button
+        if (isKnown) {
+          afterNextRender(() => this.map()?.focus(), {
+            injector: this.injector,
+          });
+        }
+        isKnown = true;
+      });
+      destroyRef.onDestroy(() => this.fullView.leave());
+    }
     // Its title only exists once it is drawn
     afterRenderEffect(() => {
       const sheet = this.sheet();
       const hasChosen = this.place() ?? this.route();
       if (sheet && hasChosen && this.opener) {
         sheet.focus();
-        // On a phone, the list is far under the map
-        this.mapFrame()?.nativeElement.scrollIntoView({ block: 'nearest' });
+        this.showFrame('nearest');
       }
     });
   }
 
+  /** The map takes the whole window: a step in the history, that « Précédent » undoes. */
+  protected enlarge() {
+    if (!this.asked().isEnlarged) {
+      this.go(ENLARGED);
+    }
+  }
+
+  /** The cross. What was chosen meanwhile stays chosen. */
+  protected reduce() {
+    if (this.reducedAddress() === this.addressWith({ ecran: null })) {
+      // Nothing else has changed: the same page twice in the history would take two « Précédent » to leave
+      this.location.back();
+    } else {
+      this.go({ ecran: null });
+    }
+  }
+
+  protected onOpening() {
+    this.wasOpen.set(true);
+    if (this.isTouch() && !this.isMapOff()) {
+      this.enlarge();
+    }
+  }
+
+  protected toggleDrawer() {
+    if (this.isDrawerOpen()) {
+      this.closeDrawer();
+    } else {
+      this.openDrawer('places');
+      this.focusIn('#atlas-panel .close');
+    }
+  }
+
+  protected closeDrawer() {
+    this.isDrawerOpen.set(false);
+    this.dock()?.focus();
+  }
+
+  protected toggleWorlds() {
+    this.isDrawerOpen.set(false);
+    this.areWorldsOpen.update((areOpen) => !areOpen);
+  }
+
+  private openDrawer(tab: PanelTab) {
+    if (tab !== this.chosenTab()) {
+      // Hidden, it does not scroll
+      afterNextRender(() => this.panel()?.nativeElement.scrollTo({ top: 0 }), {
+        injector: this.injector,
+      });
+    }
+    this.areWorldsOpen.set(false);
+    this.chosenTab.set(tab);
+    this.isDrawerOpen.set(true);
+  }
+
+  private closeWhatCovers() {
+    this.isDrawerOpen.set(false);
+    this.areWorldsOpen.set(false);
+  }
+
+  private coverPage() {
+    this.closeWhatCovers();
+    this.fullView.open();
+  }
+
+  private uncoverPage() {
+    this.closeWhatCovers();
+    this.fullView.close();
+  }
+
+  /** On a phone, the list is far under the map. Enlarged, it is always in sight. */
+  private showFrame(block: ScrollLogicalPosition, behavior?: ScrollBehavior) {
+    if (!this.isEnlarged()) {
+      this.mapFrame()?.nativeElement.scrollIntoView({ block, behavior });
+    }
+  }
+
   protected choosePlace(id: string) {
     this.rememberOpener();
+    this.closeWhatCovers();
     const isSamePlace = id === this.place()?.id;
     this.go({
       lieu: id,
@@ -417,13 +573,15 @@ export class AtlasComponent {
 
   protected choosePlayer({ uuid, dimension }: OnlinePlayer) {
     this.pursuit.set({ uuid });
+    this.wasOpen.set(true);
     void this.map()?.open();
     this.go({
       dimension: dimension === this.dimensions()[0] ? null : dimension,
       lieu: null,
       chemin: null,
+      ...(this.isTouch() ? ENLARGED : {}),
     });
-    this.mapFrame()?.nativeElement.scrollIntoView({ block: 'nearest' });
+    this.showFrame('nearest');
   }
 
   protected chooseDimension(dimension: Dimension) {
@@ -439,19 +597,21 @@ export class AtlasComponent {
     this.go({ toit: roof }, true);
   }
 
-  /** From the map: its panel can be closed, or far under it on a phone. */
+  /** From the map: its panel can be closed, or far under it on a narrow window. */
   protected showSettings() {
-    this.isPanelOpen.set(true);
-    this.chosenTab.set('settings');
+    if (this.isCompact()) {
+      this.openDrawer('settings');
+    } else {
+      this.isPanelOpen.set(true);
+      this.chosenTab.set('settings');
+    }
     this.focusTab();
   }
 
   /** The way back: the focus goes where `showSettings` took it from. */
   protected showMap() {
-    this.mapFrame()?.nativeElement.scrollIntoView({
-      block: 'center',
-      behavior: this.motion.isAllowed() ? 'smooth' : 'auto',
-    });
+    this.isDrawerOpen.set(false);
+    this.showFrame('center', this.motion.isAllowed() ? 'smooth' : 'auto');
     this.element
       .querySelector<HTMLElement>('app-atlas-map .settings')
       ?.focus({ preventScroll: true });
@@ -469,19 +629,30 @@ export class AtlasComponent {
   }
 
   private focusTab() {
+    this.focusIn('[role="tab"][aria-selected="true"]');
+  }
+
+  /** Once it is drawn. */
+  private focusIn(selector: string) {
     afterNextRender(
-      () =>
-        this.element
-          .querySelector<HTMLElement>('[role="tab"][aria-selected="true"]')
-          ?.focus(),
+      () => this.element.querySelector<HTMLElement>(selector)?.focus(),
       { injector: this.injector },
     );
   }
 
   /** The search, or a menu, that closes over the page keeps the key for itself. */
   protected onEscape(event: Event) {
-    if (!event.defaultPrevented) {
+    if (event.defaultPrevented) {
+      return;
+    }
+    if (this.isDrawerOpen()) {
+      this.closeDrawer();
+    } else if (this.areWorldsOpen()) {
+      this.areWorldsOpen.set(false);
+    } else if (this.place() || this.route()) {
       this.close();
+    } else if (this.isEnlarged()) {
+      this.reduce();
     }
   }
 
@@ -496,7 +667,11 @@ export class AtlasComponent {
       chemin: null,
       dimension: dimension === this.dimensions()[0] ? null : dimension,
     });
-    this.opener?.focus({ preventScroll: true });
+    if (this.isCompact()) {
+      this.dock()?.focus();
+    } else {
+      this.opener?.focus({ preventScroll: true });
+    }
     this.opener = null;
   }
 
@@ -511,13 +686,33 @@ export class AtlasComponent {
   }
 
   private go(queryParams: Params, replaceUrl = false) {
+    const wasEnlarged = this.asked().isEnlarged;
+    const isEnlarging = !!queryParams['ecran'] && !wasEnlarged;
     void this.router.navigate([], {
       relativeTo: this.route$,
       queryParams,
       queryParamsHandling: 'merge',
-      replaceUrl,
+      replaceUrl: replaceUrl || wasEnlarged,
+      state: {
+        reduced: isEnlarging ? this.addressWith({}) : this.reducedAddress(),
+      } satisfies EnlargedState,
       scroll: 'manual',
     });
+  }
+
+  private reducedAddress(): string | undefined {
+    return (this.location.getState() as EnlargedState | null)?.reduced;
+  }
+
+  /** The address of this page, once these are changed. */
+  private addressWith(queryParams: Params): string {
+    return this.router
+      .createUrlTree([], {
+        relativeTo: this.route$,
+        queryParams,
+        queryParamsHandling: 'merge',
+      })
+      .toString();
   }
 
   private rememberOpener() {
