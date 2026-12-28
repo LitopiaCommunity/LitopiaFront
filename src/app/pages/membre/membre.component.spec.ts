@@ -106,7 +106,7 @@ describe('la fiche d’un joueur', () => {
       'Chronologie',
       'Ses relations',
       'Groupes',
-      'Constructions',
+      'Ses constructions',
       'Galerie',
       'Candidature',
       'Cité dans',

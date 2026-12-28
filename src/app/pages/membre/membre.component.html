@@ -120,11 +120,13 @@
       </app-fiche-section>
     }
     @if (fiche.hasPlaces) {
-      <app-fiche-section anchor="constructions" title="Constructions">
+      <app-fiche-section anchor="constructions" title="Ses constructions">
         <app-member-buildings
           [built]="fiche.places.built"
           [lived]="fiche.places.lived"
           [creative]="fiche.places.creative"
+          [views]="fiche.page.placeViews"
+          [refs]="fiche.table"
         />
       </app-fiche-section>
     }
