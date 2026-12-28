@@ -4,6 +4,7 @@ import {
   Component,
   ElementRef,
   input,
+  model,
   viewChild,
 } from '@angular/core';
 import { Params, RouterLink } from '@angular/router';
@@ -28,6 +29,9 @@ export class WorldBarComponent {
   readonly current = input.required<string>();
   /** What the address of the next world keeps, without a new step in the history. */
   readonly query = input<Params | null>(null);
+  /** Over the map that takes the whole window of a computer: its button leaves only itself. */
+  readonly isFoldable = input(false);
+  readonly isFolded = model(false);
 
   private readonly band = viewChild.required<ElementRef<HTMLElement>>('band');
 

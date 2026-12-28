@@ -27,6 +27,7 @@ import {
 } from '../../../apis/archive-api';
 import { canLoadMuch } from '../../../archive/components/banner-image/wants-original';
 import { LIST_PATHS } from '../../../archive/fiche-path';
+import { BrowserFullScreen } from '../../../layout/browser-full-screen.service';
 import { GestureHintComponent } from '../../../map/gesture-hint/gesture-hint.component';
 import { FreezableMap, LiveMap } from '../../../map/live-map';
 import { LIVE_WORLD, LiveWorld } from '../../../map/live-world';
@@ -159,8 +160,8 @@ export class AtlasMapComponent implements FreezableMap {
 
   readonly enlargeAsked = output<void>();
   readonly reduceAsked = output<void>();
-  /** The visitor has just asked for it, with its button. */
-  readonly opening = output<void>();
+  /** Whether the visitor has asked for it, with its button: on a computer it can open by itself. */
+  readonly opening = output<boolean>();
   readonly placeChosen = output<string>();
   readonly routeChosen = output<string>();
   readonly roofChosen = output<NetherRoof>();
@@ -177,6 +178,7 @@ export class AtlasMapComponent implements FreezableMap {
   private readonly liveMap = inject(LiveMap);
   private readonly gesture = inject(VisitorGesture);
   private readonly motion = inject(Motion);
+  protected readonly screen = inject(BrowserFullScreen);
   protected readonly element =
     inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly frameButton =
@@ -254,6 +256,22 @@ export class AtlasMapComponent implements FreezableMap {
   );
 
   protected readonly circlesPath = LIST_PATHS.circles;
+  protected readonly frameLabel = computed(() => {
+    if (!this.isEnlarged()) {
+      return 'Agrandir la carte';
+    }
+    // On a computer the word is written: its name starts with it
+    return this.isCompact() ? 'Quitter le plein écran' : 'Réduire la carte';
+  });
+  protected readonly screenLabel = computed(() =>
+    this.screen.isOn()
+      ? 'Rendre l’écran au navigateur'
+      : 'Remplir tout l’écran',
+  );
+  /** On a phone, the bars of the browser already go by themselves. */
+  protected readonly canFillScreen = computed(
+    () => this.isEnlarged() && !this.isCompact() && this.screen.isSupported(),
+  );
 
   private stage?: ComponentRef<AtlasStageComponent>;
   /** Counts the openings and closings: what an old one was waiting for no longer matters. */
@@ -268,7 +286,10 @@ export class AtlasMapComponent implements FreezableMap {
     afterNextRender(() => this.prepare());
     effect(() => {
       if (this.opensByItself() && this.gesture.hasHappened()) {
-        untracked(() => void this.open());
+        untracked(() => {
+          this.opening.emit(false);
+          void this.open();
+        });
       }
     });
     effect(() => {
@@ -341,7 +362,7 @@ export class AtlasMapComponent implements FreezableMap {
   }
 
   protected openHere() {
-    this.opening.emit();
+    this.opening.emit(true);
     void this.open();
   }
 

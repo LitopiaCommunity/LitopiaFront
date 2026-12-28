@@ -1,5 +1,5 @@
 <nav aria-label="Choisir un monde">
-  <ul #band>
+  <ul id="world-band" [hidden]="isFoldable() && isFolded()" #band>
     @for (slot of slots(); track slot.id) {
       <li
         [class]="slot.state"
@@ -41,4 +41,17 @@
       </li>
     }
   </ul>
+  @if (isFoldable()) {
+    <button
+      type="button"
+      aria-controls="world-band"
+      [title]="isFolded() ? 'Voir les mondes' : 'Replier les mondes'"
+      [attr.aria-expanded]="!isFolded()"
+      (click)="isFolded.set(!isFolded())"
+    >
+      <span [class.hidden-text]="!isFolded()">
+        {{ isFolded() ? "Mondes" : "Replier les mondes" }}
+      </span>
+    </button>
+  }
 </nav>

@@ -3,6 +3,7 @@ import {
   computed,
   ElementRef,
   input,
+  model,
   output,
   viewChild,
 } from '@angular/core';
@@ -34,7 +35,7 @@ import { PlaceIconComponent } from '../place-icon/place-icon.component';
   ],
   templateUrl: './place-sheet.component.html',
   styleUrl: './place-sheet.component.scss',
-  host: { '[class.compact]': 'isCompact()' },
+  host: { '[class.compact]': 'isSmall()', '[class.foldable]': 'isFoldable()' },
 })
 export class PlaceSheetComponent {
   readonly place = input<AtlasPlace | null>(null);
@@ -46,6 +47,12 @@ export class PlaceSheetComponent {
 
   /** Over the enlarged map of a phone: only its name, and the way to its fiche. */
   readonly isCompact = input(false);
+  /** Beside the map of a computer: its button leaves as little of it. */
+  readonly isFoldable = input(false);
+  readonly isFolded = model(false);
+  protected readonly isSmall = computed(
+    () => this.isCompact() || (this.isFoldable() && this.isFolded()),
+  );
 
   /** The id of another place. */
   readonly chosen = output<string>();

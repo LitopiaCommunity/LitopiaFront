@@ -149,7 +149,7 @@ describe('l’Atlas', () => {
 
     line('Spawn de la Saison 4').click();
     await settle();
-    expect(address()).toBe('/carte/s4?lieu=s4-spawn');
+    expect(address()).toBe('/carte/s4?ecran=plein&lieu=s4-spawn');
     const sheet = page.querySelector('app-place-sheet')!;
     expect(sheet.querySelector('h2')!.textContent).toBe('Spawn de la Saison 4');
     expect(sheet.querySelector('h3')!.textContent).toMatch(
@@ -165,7 +165,7 @@ describe('l’Atlas', () => {
 
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
     await settle();
-    expect(address()).toBe('/carte/s4');
+    expect(address()).toBe('/carte/s4?ecran=plein');
     expect(page.querySelector('app-place-sheet')).toBeNull();
   });
 
@@ -182,7 +182,7 @@ describe('l’Atlas', () => {
     });
     expect(roofIn(embed)).toBe('masque');
     expect(roofButtons()).toEqual([]);
-    expect(address()).toBe('/carte/s4');
+    expect(address()).toBe('/carte/s4?ecran=plein');
   });
 
   it('se passe des constructions du toit que l’adresse demande, sans la carte entière', async () => {
@@ -229,7 +229,9 @@ describe('l’Atlas', () => {
           harness.detectChanges();
           expect(roofIn(embed)).toBe(roof);
         });
-        expect(address()).toBe(`/carte/s4?dimension=nether&toit=${roof}`);
+        expect(address()).toBe(
+          `/carte/s4?dimension=nether&ecran=plein&toit=${roof}`,
+        );
         expect(pressed()).toEqual([label]);
       }
       expect(embed.setMap).not.toHaveBeenCalled();
@@ -250,7 +252,9 @@ describe('l’Atlas', () => {
         harness.detectChanges();
         expect(pressed()).toEqual(['Sans le toit']);
       });
-      expect(address()).toBe('/carte/s4?dimension=nether&toit=masque');
+      expect(address()).toBe(
+        '/carte/s4?dimension=nether&ecran=plein&toit=masque',
+      );
     });
 
     it('garde la caméra du visiteur quand il change le toit autour d’un lieu', async () => {
@@ -302,7 +306,9 @@ describe('l’Atlas', () => {
 
       line('Hub du Nether').click();
       await settle();
-      expect(address()).toBe('/carte/s4?lieu=s4-hub-du-nether&toit=masque');
+      expect(address()).toBe(
+        '/carte/s4?lieu=s4-hub-du-nether&ecran=plein&toit=masque',
+      );
     });
 
     it('invite à s’approcher quand la carte est trop loin pour montrer le toit', async () => {
@@ -583,20 +589,66 @@ describe('l’Atlas', () => {
     });
   });
 
-  it('ne change rien sur un ordinateur, où la carte peut prendre toute la fenêtre', async () => {
-    vi.spyOn(window, 'scrollTo').mockReturnValue();
-    await render('/carte/s4');
-    const embed = await openMap();
-    expect(address()).toBe('/carte/s4');
-    expect(embed.isInteractive).toBe(true);
-    page
-      .querySelector<HTMLElement>('button[aria-label="Agrandir la carte"]')!
-      .click();
-    await settle();
-    expect(address()).toBe('/carte/s4?ecran=plein');
-    // The list and the worlds have their room
-    expect(page.querySelector('app-atlas-dock')).toBeNull();
-    expect(page.querySelector<HTMLElement>('#atlas-panel')!.hidden).toBe(false);
+  describe('sur un ordinateur', () => {
+    const folder = (name: string) =>
+      [...page.querySelectorAll<HTMLElement>('[aria-expanded]')].find(
+        ({ title }) => title === name,
+      )!;
+
+    beforeEach(() => {
+      TestBed.inject(Router).setUpLocationChangeListener();
+      vi.spyOn(window, 'scrollTo').mockReturnValue();
+    });
+
+    it('ouvre aussi la carte sur toute la fenêtre, avec ses panneaux autour', async () => {
+      await render('/carte/s4');
+      const embed = await openMap();
+      expect(address()).toBe('/carte/s4?ecran=plein');
+      expect(embed.isInteractive).toBe(true);
+      expect(document.documentElement.classList).toContain('page-held');
+      // The list and the worlds have their room
+      expect(page.querySelector('app-atlas-dock')).toBeNull();
+      expect(page.querySelector<HTMLElement>('#atlas-panel')!.hidden).toBe(
+        false,
+      );
+
+      button('Réduire', 'app-atlas-map').click();
+      await vi.waitFor(() => {
+        harness.detectChanges();
+        expect(address()).toBe('/carte/s4');
+      });
+      // In the page, it goes on moving
+      expect(embed.isInteractive).toBe(true);
+      expect(button('Agrandir', 'app-atlas-map')).toBeDefined();
+    });
+
+    it('replie chaque panneau, et le laisse ainsi pour le lieu suivant', async () => {
+      await render('/carte/s4?ecran=plein&lieu=s4-spawn');
+      const sheet = () => page.querySelector('app-place-sheet')!;
+      const hidden = () =>
+        ['left', 'right', 'bottom'].map((side) =>
+          page
+            .querySelector<HTMLElement>('.stage')!
+            .style.getPropertyValue(`--hidden-${side}`),
+        );
+      expect(hidden()).toEqual(['376px', '344px', '104px']);
+      folder('Replier la fiche').click();
+      folder('Replier la liste').click();
+      folder('Replier les mondes').click();
+      await settle();
+      expect(hidden()).toEqual(['0px', '0px', '0px']);
+      expect(sheet().classList).toContain('compact');
+      expect(page.querySelector<HTMLElement>('#world-band')!.hidden).toBe(true);
+
+      await harness.navigateByUrl(
+        '/carte/s4?ecran=plein&lieu=s4-hub-du-nether',
+      );
+      await settle();
+      expect(sheet().classList).toContain('compact');
+      folder('Déplier la fiche').click();
+      await settle();
+      expect(sheet().classList).not.toContain('compact');
+    });
   });
 
   it('ignore une adresse qui nomme un lieu ou une dimension inconnus', async () => {
@@ -651,34 +703,6 @@ describe('l’Atlas', () => {
       'ne répond pas',
     );
     expect(button('Overworld')).toBeDefined();
-  });
-
-  it('ne montre pas une carte dont aucune tuile n’arrive', async () => {
-    vi.useFakeTimers({
-      shouldAdvanceTime: true,
-      toFake: ['setTimeout', 'clearTimeout'],
-    });
-    try {
-      await render('/carte/s4');
-      button('Ouvrir la carte 3D').click();
-      await vi.waitFor(() => {
-        vi.advanceTimersByTime(1);
-        harness.detectChanges();
-        expect(fake.embeds).toHaveLength(1);
-      });
-      await settle();
-      const map = page.querySelector('app-atlas-map')!;
-      vi.advanceTimersByTime(8_000);
-      harness.detectChanges();
-      expect(map.classList).toContain('loading');
-
-      vi.advanceTimersByTime(8_000);
-      harness.detectChanges();
-      expect(map.classList).toContain('failed');
-      expect(button('Réessayer')).toBeDefined();
-    } finally {
-      vi.useRealTimers();
-    }
   });
 
   it('dit que la carte ne répond pas, et laisse réessayer', async () => {
@@ -805,6 +829,9 @@ describe('l’Atlas', () => {
     it('ramènent à la carte', async () => {
       await render('/carte/s4');
       await openMap();
+      // In the middle of the page: enlarged, it is always in sight
+      await harness.navigateByUrl('/carte/s4');
+      harness.detectChanges();
       const gear = page.querySelector<HTMLElement>('app-atlas-map .settings')!;
       gear.click();
       await settle();
@@ -968,5 +995,34 @@ describe('l’Atlas', () => {
       });
       expect(page.querySelector('.message a')!.getAttribute('href')).toBe(SITE);
     });
+  });
+
+  // Last: after false timers, the zone no longer sees the true ones end, and nothing gets stable again
+  it('ne montre pas une carte dont aucune tuile n’arrive', async () => {
+    vi.useFakeTimers({
+      shouldAdvanceTime: true,
+      toFake: ['setTimeout', 'clearTimeout'],
+    });
+    try {
+      await render('/carte/s4');
+      button('Ouvrir la carte 3D').click();
+      await vi.waitFor(() => {
+        vi.advanceTimersByTime(1);
+        harness.detectChanges();
+        expect(fake.embeds).toHaveLength(1);
+      });
+      await settle();
+      const map = page.querySelector('app-atlas-map')!;
+      vi.advanceTimersByTime(8_000);
+      harness.detectChanges();
+      expect(map.classList).toContain('loading');
+
+      vi.advanceTimersByTime(8_000);
+      harness.detectChanges();
+      expect(map.classList).toContain('failed');
+      expect(button('Réessayer')).toBeDefined();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

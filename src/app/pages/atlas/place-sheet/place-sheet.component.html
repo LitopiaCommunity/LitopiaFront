@@ -3,6 +3,19 @@
     <app-pixel-icon name="cross" />
     <span class="hidden-text">Fermer</span>
   </button>
+  @if (isFoldable()) {
+    <button
+      type="button"
+      class="fold"
+      [title]="isFolded() ? 'Déplier la fiche' : 'Replier la fiche'"
+      [attr.aria-expanded]="!isFolded()"
+      (click)="isFolded.set(!isFolded())"
+    >
+      <span class="hidden-text">{{
+        isFolded() ? "Déplier la fiche" : "Replier la fiche"
+      }}</span>
+    </button>
+  }
   @if (place(); as place) {
     @if (place.thumb) {
       <app-archive-image [path]="place.thumb" [width]="16" [height]="9" />
@@ -12,7 +25,7 @@
         <app-place-icon [type]="place.type" />
         <span>
           {{ typeOf(place) }}
-          @if (place.eventCount > 0 && !isCompact()) {
+          @if (place.eventCount > 0 && !isSmall()) {
             · {{ counted(place.eventCount, "événement") }}
           }
         </span>
@@ -46,7 +59,7 @@
         [routerLink]="fichePath('place', place.id)"
         aria-label="Ouvrir sa fiche"
       >
-        {{ isCompact() ? "Sa fiche" : "Ouvrir sa fiche" }}
+        {{ isSmall() ? "Sa fiche" : "Ouvrir sa fiche" }}
       </a>
       @if (children().length > 0) {
         <h3>{{ insideTitle() }}</h3>

@@ -6,6 +6,8 @@
     [style.--hidden-left.px]="hidden().left"
     [style.--hidden-right.px]="hidden().right"
     [style.--hidden-bottom.px]="hidden().bottom"
+    [style.--taken-left.px]="taken().left"
+    [style.--taken-right.px]="taken().right"
     [style.--keyboard.px]="keyboard()"
   >
     @if (fiche.world.image?.thumb; as thumb) {
@@ -13,7 +15,7 @@
       <img class="backdrop" [src]="archiveFile(thumb)" alt="" />
     }
 
-    <div class="side">
+    <div class="side" [class.folded]="!isPanelOpen()">
       <header
         [class.live]="fiche.isLive"
         [attr.inert]="isCompact() ? '' : null"
@@ -145,9 +147,9 @@
               [isCovered]="isCovered()"
               [isMovable]="isEnlarged() || !isTouch()"
               [opensAtOnce]="isEnlarged() && wasOpen()"
-              (opening)="onOpening()"
-              (enlargeAsked)="enlarge()"
-              (reduceAsked)="reduce()"
+              (opening)="onOpening($event)"
+              (enlargeAsked)="wholeWindow.open()"
+              (reduceAsked)="wholeWindow.close()"
               (placeChosen)="choosePlace($event)"
               (routeChosen)="chooseRoute($event)"
               (roofChosen)="chooseRoof($event)"
@@ -182,6 +184,8 @@
         [places]="whole()?.places ?? []"
         [map]="fiche.map"
         [isCompact]="isCompact()"
+        [isFoldable]="!isNarrow()"
+        [(isFolded)]="isSheetFolded"
         (chosen)="choosePlace($event)"
         (closed)="close()"
       />
@@ -194,7 +198,9 @@
         [class.open]="areWorldsOpen()"
         [slots]="slots()"
         [current]="fiche.world.id"
-        [query]="isEnlarged() ? enlargedQuery : null"
+        [query]="wholeWindow.query()"
+        [isFoldable]="isEnlarged() && !isCompact()"
+        [(isFolded)]="isWorldBarFolded"
       />
     }
 

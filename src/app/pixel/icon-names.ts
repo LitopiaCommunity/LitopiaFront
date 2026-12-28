@@ -34,6 +34,7 @@ export const PIXEL_ICONS = [
   'leaf',
   'gem',
   'enlarge',
+  'screen',
 ] as const;
 
 export type PixelIconName = (typeof PIXEL_ICONS)[number];

@@ -197,6 +197,14 @@ input {
 
   width: calc(100% - 4px);
   margin-inline: 2px;
+
+  // The list goes by under it: another search is always there
+  @media (min-width: 1001px) {
+    position: sticky;
+    // Its outline
+    top: 2px;
+    z-index: 1;
+  }
 }
 
 .found {
