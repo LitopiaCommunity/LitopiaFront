@@ -40,6 +40,26 @@ class ServerPageComponent {
   protected readonly image = IMAGE;
 }
 
+/**
+ * To draw a page, the server of Angular puts its own `HTMLElement`, `Event`… in the place of those of the
+ * browser, and leaves them there. The other test files run in the same place: they need the first ones back.
+ */
+function rememberDomTypes(): () => void {
+  const scope = globalThis as unknown as Record<string, unknown>;
+  const typeNames = () =>
+    Object.getOwnPropertyNames(scope).filter((name) => /^[A-Z]/.test(name));
+  const types = new Map(typeNames().map((name) => [name, scope[name]]));
+  return () => {
+    for (const name of typeNames()) {
+      if (!types.has(name)) {
+        delete scope[name];
+      } else if (!Object.is(scope[name], types.get(name))) {
+        scope[name] = types.get(name);
+      }
+    }
+  };
+}
+
 describe('ArchiveImageComponent, avec les tailles de l’archive', () => {
   it('passe de la meilleure taille à la vignette, puis au bandeau', () => {
     TestBed.configureTestingModule({ providers: [CONFIGURATION] });
@@ -65,6 +85,7 @@ describe('ArchiveImageComponent, avec les tailles de l’archive', () => {
   });
 
   it('écrit tout dans la page du serveur : le navigateur choisit sans attendre Angular', async () => {
+    onTestFinished(rememberDomTypes());
     const html = await renderApplication(
       (context: BootstrapContext) =>
         bootstrapApplication(
@@ -103,5 +124,9 @@ describe('ArchiveImageComponent, avec les tailles de l’archive', () => {
       loading: 'eager',
       fetchpriority: 'high',
     });
+  });
+
+  it('rend au navigateur ses types après une page du serveur', () => {
+    expect(document.createElement('canvas')).toBeInstanceOf(HTMLCanvasElement);
   });
 });
