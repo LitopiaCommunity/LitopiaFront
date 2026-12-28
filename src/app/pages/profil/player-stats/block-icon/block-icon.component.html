@@ -1,0 +1,20 @@
+@if (!isLoaded()) {
+  <svg class="cube" viewBox="0 0 32 36" aria-hidden="true" [attr.fill]="color()">
+    <path d="M16 0 32 8 16 16 0 8Z" />
+    <path d="M0 8 16 16V36L0 28Z" />
+    <path class="cube__shade" d="M0 8 16 16V36L0 28Z" />
+    <path d="M32 8 16 16V36L32 28Z" />
+    <path class="cube__shade cube__shade--dark" d="M32 8 16 16V36L32 28Z" />
+  </svg>
+}
+@if (image(); as image) {
+  <img
+    class="image"
+    [class.image--loaded]="isLoaded()"
+    [src]="image"
+    alt=""
+    loading="lazy"
+    decoding="async"
+    (load)="isLoaded.set(true)"
+  />
+}

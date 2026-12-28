@@ -30,8 +30,10 @@ RUN apt-get update \
   && apt-get install -y --no-install-recommends wget \
   && rm -rf /var/lib/apt/lists/*
 
+# TZ : les heures de la page rendue par le serveur sont celles que lit le visiteur
 ENV NODE_ENV=production \
-    PORT=4000
+    PORT=4000 \
+    TZ=Europe/Paris
 WORKDIR /usr/src/app
 
 COPY --from=build /usr/src/app/dist ./dist

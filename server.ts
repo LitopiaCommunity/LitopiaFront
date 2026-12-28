@@ -7,6 +7,7 @@ import { dirname, join, resolve } from 'node:path';
 import AppServerModule from './src/main.server';
 import { environment } from './src/environments/environment';
 import { SSR_RESPONSE } from './src/app/utils/ssr-response';
+import { blockImages } from './src/server/blocks/block-images';
 
 const DEFAULT_SSR_ALLOWED_HOSTS = [
   'localhost',
@@ -47,10 +48,14 @@ function getRequestUrl(req: express.Request): string {
   return `${protocol}://${host}${req.originalUrl}`;
 }
 
+function getBlueMapUrl(): string {
+  return process.env['BLUE_MAP_URL'] || environment.blueMapUrl;
+}
+
 function getRuntimeConfigPayload(): string {
   return JSON.stringify({
     apiBasePath: process.env['API_BASE_PATH'] || environment.apiBasePath,
-    blueMapUrl: process.env['BLUE_MAP_URL'] || environment.blueMapUrl,
+    blueMapUrl: getBlueMapUrl(),
   }).replace(/</g, '\\u003c');
 }
 
@@ -104,8 +109,9 @@ export function app(): express.Express {
   server.set('views', browserDistFolder);
   server.use(compression());
 
-  // Example Express Rest API endpoints
-  // server.get('/api/**', (req, res) => { });
+  // The images of the blocks, drawn from the textures of the online map
+  server.get('/blocs/:file', blockImages(getBlueMapUrl()));
+
   // Serve static files from /browser
   server.get(
     '*.*',

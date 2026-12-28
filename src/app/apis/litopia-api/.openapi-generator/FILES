@@ -5,6 +5,7 @@ api/api.ts
 api/auth.service.ts
 api/candidatureProcess.service.ts
 api/default.service.ts
+api/gameServer.service.ts
 api/minecraftUsers.service.ts
 api/users.service.ts
 configuration.ts
@@ -12,8 +13,14 @@ encoder.ts
 git_push.sh
 index.ts
 model/candidaturePostDto.ts
+model/livePlayerStatsDto.ts
 model/minecraftUserEntity.ts
 model/models.ts
+model/onlinePlayerDto.ts
+model/onlinePlayersDto.ts
+model/playerStatsDto.ts
+model/playerStatsDtoSummary.ts
+model/statsSummaryDto.ts
 model/userEntity.ts
 model/userEntityMinecraftUser.ts
 variables.ts

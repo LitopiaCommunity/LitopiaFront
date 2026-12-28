@@ -7,6 +7,11 @@
   gap: 1rem;
 }
 
+.online-players {
+  flex: 1 0 100%;
+  min-width: 0;
+}
+
 .admin {
   flex: 0 0 12rem;
   min-width: 12rem;
@@ -66,4 +71,12 @@
   font-size: 24px;
   line-height: 32px;
   font-weight: 400;
+}
+
+// Side by side, the two columns are wider than a phone
+@media screen and (max-width: 750px) {
+  .admin,
+  .litopien {
+    flex: 1 1 100%;
+  }
 }

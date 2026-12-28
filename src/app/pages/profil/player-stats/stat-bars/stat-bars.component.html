@@ -1,0 +1,25 @@
+<ul class="bars">
+  @for (bar of bars(); track bar.id) {
+    <li class="bar">
+      @if (bar.icon) {
+        <mat-icon class="bar__icon">{{ bar.icon }}</mat-icon>
+      } @else if (bar.blockColor) {
+        <app-block-icon
+          class="bar__icon bar__icon--block"
+          [block]="bar.id"
+          [color]="bar.blockColor"
+        ></app-block-icon>
+      }
+      <span class="bar__label">{{ bar.label }}</span>
+      <span class="bar__value">
+        <app-live-number
+          [value]="bar.value"
+          [format]="bar.format"
+        ></app-live-number>
+      </span>
+      <span class="bar__track">
+        <span class="bar__fill" [style.width.%]="width(bar)"></span>
+      </span>
+    </li>
+  }
+</ul>

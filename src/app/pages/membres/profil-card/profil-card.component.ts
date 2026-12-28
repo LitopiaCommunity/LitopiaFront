@@ -20,6 +20,8 @@ import {
 })
 export class ProfilCardComponent {
   readonly user = input<UserEntity>();
+  /** The member is connected to the game server right now. */
+  readonly online = input(false);
   protected readonly getRole = getRole;
   protected readonly getUserName = getUserName;
   protected readonly getProfilePicture = getProfilePicture;
