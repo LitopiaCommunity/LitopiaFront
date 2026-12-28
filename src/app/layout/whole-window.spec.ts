@@ -108,6 +108,30 @@ describe('la vue d’une page qui prend toute la fenêtre', () => {
     await becomes('/view');
   });
 
+  it('retire une étape en revenant en arrière, seulement si la page l’a ajoutée', async () => {
+    const back = vi.spyOn(TestBed.inject(Location), 'back');
+    let view = await visit('/view?ecran=plein&vue=3d');
+    view.closeStep({ vue: null });
+    await becomes('/view?ecran=plein');
+    expect(back).not.toHaveBeenCalled();
+
+    view.navigate({ vue: '3d' }, { isStep: true });
+    await becomes('/view?ecran=plein&vue=3d');
+    // As after a reload: another page, that finds what the history has kept
+    await harness.navigateByUrl('/other');
+    TestBed.inject(Location).back();
+    await becomes('/view?ecran=plein&vue=3d');
+    view = (
+      harness.fixture.debugElement.query(
+        (node) => node.componentInstance instanceof ViewPage,
+      ).componentInstance as ViewPage
+    ).wholeWindow;
+    back.mockClear();
+    view.closeStep({ vue: null });
+    await becomes('/view?ecran=plein');
+    expect(back).toHaveBeenCalledTimes(1);
+  });
+
   it('laisse Échap à ce qui couvre la vue, puis à la recherche', async () => {
     const view = await visit('/view?ecran=plein');
     harness.detectChanges();
@@ -141,6 +165,23 @@ describe('la vue d’une page qui prend toute la fenêtre', () => {
     expect(address()).toBe('/view');
     // Until he asks for it again
     view.open();
+    await becomes('/view?ecran=plein');
+  });
+
+  it('se rouvre à la visite suivante après « Précédent », qui n’est pas un refus', async () => {
+    let view = await visit('/view');
+    view.openByItself();
+    await becomes('/view?ecran=plein');
+    TestBed.inject(Location).back();
+    await becomes('/view');
+    // Not in the page that he has just found again
+    view.openByItself();
+    await harness.fixture.whenStable();
+    expect(address()).toBe('/view');
+
+    await harness.navigateByUrl('/other');
+    view = await visit('/view');
+    view.openByItself();
     await becomes('/view?ecran=plein');
   });
 

@@ -23,10 +23,12 @@ const WHOLE = { ecran: 'plein' };
 interface WholeState {
   /** The address before the view took the window: « Précédent » leads there. */
   reduced?: string;
+  /** What covers the view has added this step: « Précédent » takes it away alone. */
+  isStep?: boolean;
 }
 
 export interface WholeWindowOptions {
-  /** The kind of view: whoever has reduced one is not taken into it again without asking. */
+  /** The kind of view: whoever has reduced one himself is not taken into it again without asking. */
   name: string;
   /** Not when there is nothing to enlarge. */
   isPossible?: () => boolean;
@@ -38,7 +40,7 @@ export interface WholeWindowOptions {
   closeOnEscape?: () => boolean;
 }
 
-/** The views that the visitor has reduced, until he leaves the site. */
+/** The views that the visitor has reduced with their cross or Escape, until he leaves the site. */
 @Injectable({ providedIn: 'root' })
 class ReducedViews {
   readonly names = new Set<string>();
@@ -58,8 +60,9 @@ export interface WholeWindow {
   /** The visitor asks for it. */
   open(): void;
   /**
-   * The view has started without being asked to. Not if the visitor has already reduced one, is reading further
-   * down, or comes back to this page through the history: he finds it as he left it.
+   * The view has started without being asked to. Not if the visitor has already reduced one himself, has just
+   * left this one, is reading further down, or comes back to this page through the history: he finds it as he
+   * left it. « Précédent » is no refusal: it is also the way out of the page, and the next visit opens it again.
    */
   openByItself(): void;
   /** The cross. What was chosen meanwhile stays chosen. */
@@ -73,6 +76,8 @@ export interface WholeWindow {
     queryParams: Params,
     options?: { replaceUrl?: boolean; isStep?: boolean },
   ): void;
+  /** What had its own step goes: back if this page has added it, even before a reload, or with these parameters. */
+  closeStep(queryParams: Params): void;
   /** For what opens the window with another choice: `navigate({ lieu: id, ...whole })`. */
   readonly whole: Params;
 }
@@ -98,9 +103,11 @@ export function injectWholeWindow({
   const isOpen = computed(() => isAsked() && isPossible());
   /** Nobody has pressed a button: the focus stays where it is. */
   let isQuiet = true;
+  /** This page has already given the window back. */
+  let wasGivenBack = false;
 
-  const reducedAddress = () =>
-    (location.getState() as WholeState | null)?.reduced;
+  const state = () => location.getState() as WholeState | null;
+  const reducedAddress = () => state()?.reduced;
   /** The address of this page, once these are changed. */
   const addressWith = (queryParams: Params) =>
     router
@@ -123,6 +130,7 @@ export function injectWholeWindow({
       replaceUrl: replaceUrl || (isAsked() && !isStep),
       state: {
         reduced: isOpening ? addressWith({}) : reducedAddress(),
+        isStep,
       } satisfies WholeState,
       scroll: 'manual',
     });
@@ -134,7 +142,16 @@ export function injectWholeWindow({
     }
   };
 
+  const closeStep = (queryParams: Params) => {
+    if (state()?.isStep) {
+      location.back();
+    } else {
+      navigate(queryParams);
+    }
+  };
+
   const close = () => {
+    reduced.add(name);
     if (reducedAddress() === addressWith({ ecran: null })) {
       // Nothing else has changed: the same page twice in the history would take two « Précédent » to leave
       location.back();
@@ -146,7 +163,8 @@ export function injectWholeWindow({
   // Read now: this navigation ends once its page is there
   const isBack = router.currentNavigation()?.trigger === 'popstate';
   const openByItself = () => {
-    const isWelcome = !isBack && !reduced.has(name) && window.scrollY === 0;
+    const isWelcome =
+      !isBack && !wasGivenBack && !reduced.has(name) && window.scrollY === 0;
     if (isWelcome && !isAsked()) {
       isQuiet = true;
       open();
@@ -166,7 +184,7 @@ export function injectWholeWindow({
           view.close();
         }
         if (wasOpen && !isNowOpen) {
-          reduced.add(name);
+          wasGivenBack = true;
         }
         wasOpen = isNowOpen;
         if (!isQuiet) {
@@ -201,6 +219,7 @@ export function injectWholeWindow({
     openByItself,
     close,
     navigate,
+    closeStep,
   };
 }
 
