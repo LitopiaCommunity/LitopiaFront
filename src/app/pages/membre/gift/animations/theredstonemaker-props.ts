@@ -174,6 +174,12 @@ export const MINECART: PropModel = [
   ),
 ];
 
+/** Between the rails: dark, then lit by the lever. */
+const POWERED = {
+  colors: [0x5a1210, 0xff3a24],
+  isLit: true,
+} as const;
+
 /** The straight part of the track, in front of the temple. */
 export const RAILS: PropModel = [
   ...Array.from({ length: 6 }, (_, rank): PropBox => ({
@@ -186,6 +192,7 @@ export const RAILS: PropModel = [
     size: [32, 0.8, 1],
     colors: [0xa9aeb6],
   })),
+  { at: [0, 0.3, 0], size: [32, 0.6, 1.8], ...POWERED },
 ];
 
 /** A piece of the bends. */
@@ -196,6 +203,7 @@ export const BEND_RAIL: PropModel = [
     size: [1, 0.8, x < 0 ? 5.6 : 8.6],
     colors: [0xa9aeb6],
   })),
+  { at: [0, 0.3, 0], size: [1.8, 0.6, 7], ...POWERED },
 ];
 
 const PETAL = ['........', '..33....', '.3443...', '.34443..', '..34432.'];
