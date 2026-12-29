@@ -33,21 +33,27 @@ describe('les gestes sur les cercles', () => {
     element.remove();
   });
 
-  const wheel = () => {
+  const wheel = (timeStamp = 0) => {
     const event = new WheelEvent('wheel', { deltaY: -100, cancelable: true });
+    Object.defineProperty(event, 'timeStamp', { value: timeStamp });
     element.dispatchEvent(event);
     return event;
   };
 
-  it('laisse la molette à la page tant que personne n’a cliqué', () => {
-    expect(wheel().defaultPrevented).toBe(false);
-    expect(gestures.zoom).not.toHaveBeenCalled();
-
-    element.dispatchEvent(pointer('pointerdown'));
+  it('approche avec la molette, sans un clic avant', () => {
     expect(wheel().defaultPrevented).toBe(true);
     expect(gestures.zoom.mock.calls[0][0]).toBeGreaterThan(1);
+  });
 
-    // At the end of the zoom, the page scrolls again
+  it('rend la molette à la page au bout du zoom, après une pause', () => {
+    wheel(1000);
+    gestures.zoom.mockReturnValue(false);
+    expect(wheel(1300).defaultPrevented).toBe(true);
+    // Even when the wheel has not stopped
+    expect(wheel(1500).defaultPrevented).toBe(false);
+  });
+
+  it('laisse la molette à la page quand le zoom est déjà au bout', () => {
     gestures.zoom.mockReturnValue(false);
     expect(wheel().defaultPrevented).toBe(false);
   });

@@ -1,6 +1,6 @@
 /**
  * Whose the gestures are:
- * - `shared`: the page scrolls with one finger, and with the wheel until the visitor has clicked on the circles;
+ * - `shared`: the page scrolls with one finger, and with the wheel once the circles cannot zoom any more;
  * - `circles`: all of them move the circles, that take the whole window;
  * - `page`: none does. A tap or a click is still heard.
  */
@@ -22,6 +22,8 @@ const CLICK_DISTANCE = 5;
 const WHEEL_SPEED = 0.0018;
 /** Firefox can count in lines. */
 const LINE_HEIGHT = 18;
+/** In milliseconds: at the end of a zoom, the page waits before the wheel scrolls it. */
+const WHEEL_PAUSE = 400;
 
 /**
  * Listens to the wheel, to a mouse or a finger that drags and to two fingers that pinch.
@@ -34,8 +36,8 @@ export function listenToGestures(
   owner: () => GestureOwner = () => 'shared',
 ): () => void {
   const pointers = new Map<number, { x: number; y: number }>();
-  let isEngaged = false;
   let travelled = 0;
+  let lastZoom = -Infinity;
   const stops: (() => void)[] = [];
   const listen = <Type extends keyof HTMLElementEventMap>(
     target: HTMLElement | Window,
@@ -61,23 +63,24 @@ export function listenToGestures(
     element,
     'wheel',
     (event) => {
-      // Two fingers that pinch a touchpad come with the control key
-      const isForCircles =
-        owner() === 'circles' ||
-        (owner() === 'shared' && (isEngaged || event.ctrlKey));
-      if (!isForCircles) {
+      if (owner() === 'page') {
         return;
       }
       const delta =
         event.deltaY *
         (event.deltaMode === event.DOM_DELTA_LINE ? LINE_HEIGHT : 1);
+      // Two fingers that pinch a touchpad come with the control key
       const speed = WHEEL_SPEED * (event.ctrlKey ? 4 : 1);
       const hasMoved = gestures.zoom(
         Math.exp(-delta * speed),
         event.clientX,
         event.clientY,
       );
-      if (hasMoved || event.ctrlKey || owner() === 'circles') {
+      if (hasMoved) {
+        lastZoom = event.timeStamp;
+      }
+      const isJustDone = event.timeStamp - lastZoom < WHEEL_PAUSE;
+      if (isJustDone || event.ctrlKey || owner() === 'circles') {
         event.preventDefault();
       }
     },
@@ -85,7 +88,6 @@ export function listenToGestures(
   );
 
   listen(element, 'pointerdown', (event) => {
-    isEngaged = true;
     travelled = 0;
     if (event.button === 0 && owner() !== 'page') {
       pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
@@ -119,7 +121,6 @@ export function listenToGestures(
   for (const type of ['pointerup', 'pointercancel'] as const) {
     listen(window, type, ({ pointerId }) => pointers.delete(pointerId));
   }
-  listen(element, 'pointerleave', () => (isEngaged = false));
   // A link that is dragged would take its address with it
   listen(element, 'dragstart', (event) => event.preventDefault());
   // Before the circles hear it: the end of a drag is not a click. Zero: the keyboard
