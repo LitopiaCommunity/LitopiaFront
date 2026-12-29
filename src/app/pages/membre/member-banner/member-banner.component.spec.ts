@@ -28,7 +28,7 @@ class FakeStage {
   readonly stop = vi.fn();
   readonly choose = vi.fn();
   readonly perform = vi.fn();
-  readonly playInTurn = vi.fn();
+  readonly playInGroupsThenInTurn = vi.fn();
   readonly watch = vi.fn();
   readonly dispose = vi.fn();
 
@@ -206,7 +206,7 @@ describe('MemberBannerComponent', () => {
     const stage = await awake();
     expect(stage.settings.isSparing).toBe(true);
     expect(stage.perform.mock.calls).toEqual([[0]]);
-    expect(stage.playInTurn).not.toHaveBeenCalled();
+    expect(stage.playInGroupsThenInTurn).not.toHaveBeenCalled();
   });
 
   it('montre de quoi il s’agit pendant qu’il joue', async () => {

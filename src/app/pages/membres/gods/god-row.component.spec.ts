@@ -40,7 +40,7 @@ class FakeStage {
   readonly start = vi.fn();
   readonly stop = vi.fn();
   readonly choose = vi.fn();
-  readonly playInTurn = vi.fn();
+  readonly playInGroupsThenInTurn = vi.fn();
   readonly watch = vi.fn();
   readonly dispose = vi.fn();
 
@@ -171,11 +171,11 @@ describe('GodRowComponent', () => {
       [1, 'Un dieu de Litopia vous salue', 'b2'],
     ]);
     expect(stage.settings.isSparing).toBe(false);
-    expect(stage.playInTurn).not.toHaveBeenCalled();
+    expect(stage.playInGroupsThenInTurn).not.toHaveBeenCalled();
     expect(hidden()).toEqual([true, true, false]);
   });
 
-  it('attend le bouton sur un téléphone, puis les fait jouer à tour de rôle', async () => {
+  it('attend le bouton sur un téléphone, puis les fait jouer par groupes, et enfin à tour de rôle', async () => {
     isComputer = false;
     await render();
     hasHappened.set(true);
@@ -186,7 +186,7 @@ describe('GodRowComponent', () => {
     button()?.click();
     const stage = await awake();
     expect(stage.settings.isSparing).toBe(true);
-    expect(stage.playInTurn).toHaveBeenCalled();
+    expect(stage.playInGroupsThenInTurn).toHaveBeenCalled();
   });
 
   it.each([

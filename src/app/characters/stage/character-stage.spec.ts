@@ -32,6 +32,8 @@ const WIDE_STORY: CharacterStory = {
   },
 };
 const IMAGE = 1 / 60;
+/** The two groups that open the tour, and the pauses after them. */
+const OPENING = 2 * (STORY.animation.seconds + 1.6);
 /** From one second on, someone else is there. */
 const WITH_GUEST: CharacterStory = {
   ...STORY,
@@ -249,8 +251,8 @@ describe('CharacterStage', () => {
       place(100),
       place(300, { bottom: 2900 }),
     ]);
-    stage.playInTurn();
-    wait(8);
+    stage.playInGroupsThenInTurn();
+    wait(OPENING + 8);
     expect(starts().length).toBeGreaterThan(1);
     expect(new Set(starts())).toEqual(new Set([0]));
   });
@@ -263,16 +265,57 @@ describe('CharacterStage', () => {
       place(100),
       place(300, { bottom: 500 }),
     ]);
-    stage.playInTurn();
-    wait(8);
+    stage.playInGroupsThenInTurn();
+    wait(OPENING + 8);
     expect(new Set(starts())).toEqual(new Set([1]));
   });
 
   it('commence le tour par le premier de la rangée, et suit son ordre', async () => {
     await dressBoth();
-    stage.playInTurn();
-    wait(14);
+    stage.playInGroupsThenInTurn();
+    wait(OPENING + 14);
     expect(starts().slice(0, 3)).toEqual([0, 1, 0]);
+  });
+
+  it('ouvre le tour par un sur deux, puis les autres, sans que deux voisins jouent ensemble', async () => {
+    const { seconds } = STORY.animation;
+    const long = { ...STORY.animation, seconds: seconds + 4 };
+    stage.resize(
+      { width: 600, height: 300 },
+      [100, 200, 300, 400].map((x) => place(x)),
+    );
+    // They are not dressed in the order of the row
+    for (const rank of [2, 1, 0, 3]) {
+      const animation = rank === 2 ? long : STORY.animation;
+      await stage.add(rank, { ...STORY, animation }, FILES);
+    }
+    stage.start();
+    stage.playInGroupsThenInTurn();
+    /** Those who play stand in front of their pedestals. */
+    const playing = () => {
+      const [scene] = renderer.render.mock.lastCall as unknown as [Scene];
+      return scene.children
+        .filter((child) => child instanceof Group)
+        .filter(({ position }) => position.z > 0)
+        .map(
+          ({ position }) =>
+            Math.round((position.x * place(0).height) / 34.38 / 100) - 1,
+        )
+        .sort();
+    };
+    wait(0.5);
+    expect(playing()).toEqual([]);
+    wait(0.6);
+    expect(playing()).toEqual([0, 2]);
+    // The others wait for the last one of the group
+    wait(seconds + 2.5);
+    expect(playing()).toEqual([2]);
+    wait(3.3);
+    expect(playing()).toEqual([1, 3]);
+    expect(starts()).toEqual([]);
+    wait(seconds + 1.6);
+    expect(playing()).toEqual([0]);
+    expect(starts()).toEqual([0]);
   });
 
   /** Where he stands, in pixels of a skin, before, during and after his story. */

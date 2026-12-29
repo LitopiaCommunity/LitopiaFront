@@ -44,7 +44,7 @@ export interface ShowSettings {
   arrival?: () => Promise<void>;
   /**
    * They stand next to each other. The one at the end of the row comes towards the middle while he plays and,
-   * on a screen without a mouse, they all play, one after the other.
+   * on a screen without a mouse, they play in two groups, then one after the other.
    */
   isRow?: boolean;
 }
@@ -231,7 +231,7 @@ export class CharacterShow {
     this.followPointer(stage, canvas, life);
     if (isSparing && this.settings.isRow) {
       stage.choose(this.wanted);
-      stage.playInTurn();
+      stage.playInGroupsThenInTurn();
     } else if (isSparing && this.wanted !== null) {
       stage.perform(this.wanted);
     } else {

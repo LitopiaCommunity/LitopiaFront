@@ -29,6 +29,15 @@ export interface StageSize {
   height: number;
 }
 
+/** What a row plays by itself, on the screens without a mouse. */
+interface Tour {
+  /** They open it in groups, one after the other: those who have not started yet. */
+  opening: number[][];
+  /** Then, whose turn it is. */
+  next: number;
+  at: number;
+}
+
 export interface StageSettings {
   /** On a phone: fewer images, and fewer pixels. */
   isSparing: boolean;
@@ -93,7 +102,7 @@ export class CharacterStage {
   private chosenPlaysAt = Infinity;
   private timesLeft = 0;
   private pointer: { x: number; y: number } | null = null;
-  private tour: { next: number; at: number } | null = null;
+  private tour: Tour | null = null;
 
   constructor(
     private readonly canvas: HTMLCanvasElement,
@@ -197,9 +206,16 @@ export class CharacterStage {
     }
   }
 
-  /** Each one in turn, for the screens without a mouse: in the order of the row. */
-  playInTurn() {
-    this.tour = { next: 0, at: this.seconds + 0.8 };
+  /**
+   * For the screens without a mouse: every other one of the row, then those between them, so that the stories
+   * of two neighbours do not overlap. Then each one in turn, in the order of the row.
+   */
+  playInGroupsThenInTurn() {
+    const ranks = [...this.actors.keys()].sort((a, b) => a - b);
+    const opening = [0, 1]
+      .map((first) => ranks.filter((rank) => rank % 2 === first))
+      .filter((group) => group.length > 0);
+    this.tour = { opening, next: 0, at: this.seconds + 0.8 };
   }
 
   /** In the canvas; null: it left the window. */
@@ -289,23 +305,47 @@ export class CharacterStage {
       }
     }
     if (this.tour && seconds >= this.tour.at) {
-      this.continueTour(this.tour.next);
+      if (this.tour.opening.length > 0) {
+        this.openTour(this.tour);
+      } else {
+        this.continueTour(this.tour);
+      }
+    }
+  }
+
+  /**
+   * One more of the group at each image: they seem to start together, and a phone does not stop to prepare
+   * all their stories at once. Without a caption: there is only room for one.
+   */
+  private openTour(tour: Tour) {
+    const [group] = tour.opening;
+    const rank = group.shift()!;
+    const actor = this.actors.get(rank);
+    if (actor) {
+      actor.play(this.seconds);
+      this.place(rank, actor);
+    }
+    if (group.length === 0) {
+      tour.opening.shift();
+      // What follows comes when the last one of the group has finished
+      tour.at = Infinity;
     }
   }
 
   /** The next one that the visitor can see: on a phone, the row is higher than the window. */
-  private continueTour(next: number) {
+  private continueTour(tour: Tour) {
     const count = this.places.length;
     for (let step = 0; step < count; step++) {
-      const rank = (next + step) % count;
+      const rank = (tour.next + step) % count;
       const actor = this.actors.get(rank);
       if (actor && this.isInWindow(rank)) {
-        this.tour = { next: (rank + 1) % count, at: Infinity };
+        tour.next = (rank + 1) % count;
+        tour.at = Infinity;
         this.play(rank, actor);
         return;
       }
     }
-    this.tour = { next, at: this.seconds + TOUR_RETRY };
+    tour.at = this.seconds + TOUR_RETRY;
   }
 
   private isInWindow(rank: number): boolean {
@@ -314,7 +354,7 @@ export class CharacterStage {
     return feet - height >= hiddenByBars() && feet <= window.innerHeight;
   }
 
-  /** One story at a time. */
+  /** One story at a time, once the groups have played. */
   private play(rank: number, actor: CharacterActor) {
     for (const other of this.actors.values()) {
       other.leave(this.seconds);
@@ -330,9 +370,13 @@ export class CharacterStage {
     if (rank === this.chosen && !wasCut) {
       this.chosenPlaysAt = this.seconds + AGAIN_AFTER;
     }
-    if (this.tour) {
+    if (this.tour && !this.isAnyonePlaying()) {
       this.tour.at = this.seconds + TOUR_PAUSE;
     }
+  }
+
+  private isAnyonePlaying(): boolean {
+    return [...this.actors.values()].some(({ isPlaying }) => isPlaying);
   }
 
   private performer(): number | null {
