@@ -30,19 +30,16 @@ export function kindOf({ kind }: TimelineEvent): EventKind {
   return kind === 'archive' ? 'chronique' : kind;
 }
 
-/** What the address says: ?niveau=&type=&saison= */
+/** What the address says: ?niveau=&type= */
 export interface TimelineChoice {
   level: Level;
   /** Null: all of them. */
   kind: EventKind | null;
-  /** The id of the only season to show; null for all of them. */
-  season: string | null;
 }
 
 /** Anything that the site does not know is left out. */
 export function choiceFrom(
   param: (name: string) => string | null,
-  seasons: readonly TimelineSeason[],
 ): TimelineChoice {
   return {
     level:
@@ -53,7 +50,6 @@ export function choiceFrom(
       param('type') === 'archive'
         ? 'chronique'
         : (KINDS.find(({ kind }) => kind === param('type'))?.kind ?? null),
-    season: seasons.find(({ id }) => id === param('saison'))?.id ?? null,
   };
 }
 

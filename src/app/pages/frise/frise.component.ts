@@ -52,7 +52,6 @@ const FURTHER =
 interface Choice extends Params {
   niveau?: string | null;
   type?: string | null;
-  saison?: string | null;
 }
 
 /** The whole story along one line, from the first server to today. */
@@ -111,7 +110,7 @@ export class FriseComponent {
     initialValue: this.route.snapshot.queryParamMap,
   });
   readonly choice = computed(() =>
-    choiceFrom((name) => this.params().get(name), this.story()?.seasons ?? []),
+    choiceFrom((name) => this.params().get(name)),
   );
 
   /** The seasons that have something to show. At « Tout », the page does not hold all their events yet. */
@@ -120,18 +119,17 @@ export class FriseComponent {
     if (!story) {
       return [];
     }
-    const { level, kind, season: only } = this.choice();
+    const { level, kind } = this.choice();
     return story.seasons
       .map((season, index) => ({
         season,
-        previous: only ? undefined : story.seasons[index - 1],
+        previous: story.seasons[index - 1],
         events: story.events.filter((event) => event.season === season.id),
       }))
       .filter(
-        ({ season, events }) =>
-          (!only || season.id === only) &&
-          (level === 'tout' ||
-            events.some((event) => isChosen(event, level, kind))),
+        ({ events }) =>
+          level === 'tout' ||
+          events.some((event) => isChosen(event, level, kind)),
       );
   });
 

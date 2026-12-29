@@ -50,19 +50,6 @@
           </button>
         }
       </div>
-      <label>
-        <span class="cdk-visually-hidden">Saison à montrer</span>
-        <select #season (change)="choose({ saison: season.value || null })">
-          <option value="" [selected]="choice().season === null">
-            Toutes les saisons
-          </option>
-          @for (item of story.seasons; track item.id) {
-            <option [value]="item.id" [selected]="choice().season === item.id">
-              {{ item.shortName }}
-            </option>
-          }
-        </select>
-      </label>
     </div>
     <div class="line">
       @if (stops().length > 1) {
