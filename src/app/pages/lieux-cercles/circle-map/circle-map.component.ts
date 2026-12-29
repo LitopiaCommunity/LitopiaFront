@@ -18,17 +18,24 @@ import { ArchiveImageComponent } from '../../../archive/components/archive-image
 import { counted, typeset } from '../../../archive/french-text';
 import { placeType } from '../../../archive/labels';
 import { Motion } from '../../../motion/motion.service';
-import { Family } from '../circle-family';
+import { Family, familyOf } from '../circle-family';
 import { GestureOwner, listenToGestures } from '../circle-gestures';
 import {
   circleLabels,
   Frame,
   onScreen,
   picturedCircles,
+  PIXEL_FONT_SIZE,
   sideOf,
   TextWidth,
 } from '../circle-labels';
-import { CircleNodesComponent } from '../circle-nodes/circle-nodes.component';
+import { CircleCanvasComponent } from '../circle-canvas/circle-canvas.component';
+import { ringOf } from '../circle-canvas/circle-look';
+import { discOf, DOT, inside } from '../circle-canvas/dot-disc';
+import {
+  CircleNodesComponent,
+  CirclePicture,
+} from '../circle-nodes/circle-nodes.component';
 import { Circle, CircleTree } from '../circle-tree';
 import {
   aimedAt,
@@ -69,7 +76,7 @@ const ARROWS: Record<string, Direction> = {
  */
 @Component({
   selector: 'app-circle-map',
-  imports: [ArchiveImageComponent, CircleNodesComponent],
+  imports: [ArchiveImageComponent, CircleCanvasComponent, CircleNodesComponent],
   templateUrl: './circle-map.component.html',
   styleUrl: './circle-map.component.scss',
   host: {
@@ -107,7 +114,9 @@ export class CircleMapComponent {
 
   /** The server draws the circles that hold others; the browser adds the hundreds that are left. */
   private readonly isReady = signal(false);
-  private readonly frame = signal<Frame>(FIRST_FRAME);
+  protected readonly frame = signal<Frame>(FIRST_FRAME);
+  /** The canvas shows the circles: the links only have to be there. */
+  protected readonly isPainted = signal(false);
   private readonly textWidth = signal<TextWidth>(estimatedTextWidth);
   readonly view = signal<View>({ x: 0, y: 0, width: 1 });
   /** Where the last flight ends, or where the hand has stopped: names and pictures are for there. */
@@ -156,11 +165,27 @@ export class CircleMapComponent {
       top: 50 + (100 * label.y) / side,
     }));
   });
-  protected readonly pictured = computed(() =>
-    this.isReady()
-      ? picturedCircles(this.drawn(), this.restView(), this.frame())
-      : [],
-  );
+  /** Cut dot by dot, in the ring that the canvas paints around them. */
+  protected readonly pictures = computed((): CirclePicture[] => {
+    if (!this.isReady()) {
+      return [];
+    }
+    const [view, frame] = [this.restView(), this.frame()];
+    const scale = sideOf(frame) / view.width / DOT;
+    return picturedCircles(this.drawn(), view, frame).map((circle) => {
+      const disc = discOf(circle, scale);
+      const { left, top, size } = inside(disc, ringOf(disc.size));
+      return {
+        id: circle.id,
+        thumb: circle.place!.thumb!,
+        family: familyOf(circle.type),
+        x: left / scale,
+        y: top / scale,
+        width: size / scale,
+        dots: size,
+      };
+    });
+  });
 
   /** The one that Tab reaches: the last one that had the focus, or the first one of the level. */
   private readonly lastFocused = linkedSignal<Circle, Circle | null>({
@@ -181,6 +206,7 @@ export class CircleMapComponent {
     return circle && !this.isFlying() ? this.tipOf(circle) : null;
   });
 
+  protected readonly pixelFontSize = PIXEL_FONT_SIZE;
   protected readonly typeset = typeset;
 
   constructor() {

@@ -28,13 +28,12 @@ app-fiche-layout {
     linear-gradient(90deg, #111921, #1c2b2b);
 }
 
-// Across the whole window: the circles, and beside them the chosen one
+// Across the whole window: the chosen one on the left, and the circles beside it
 .stage {
   display: grid;
-  grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr) clamp(
-      24rem,
-      36vw,
-      42rem
+  grid-template: auto minmax(0, 1fr) auto / clamp(24rem, 36vw, 42rem) minmax(
+      0,
+      1fr
     );
   box-sizing: border-box;
   width: 100%;
@@ -48,7 +47,7 @@ app-fiche-layout {
 
   // The chosen one needs the room of the title too: the page goes down to the circles
   &.chosen {
-    grid-template-columns: minmax(0, 1fr) clamp(30rem, 54vw, 70rem);
+    grid-template-columns: clamp(30rem, 54vw, 70rem) minmax(0, 1fr);
     height: clamp(
       34rem,
       100vh - var(--header-height) - var(--section-nav-height),
@@ -61,7 +60,7 @@ app-fiche-layout {
 .tools,
 .circles,
 .legend {
-  grid-column: 1;
+  grid-column: 2;
 }
 
 .tools {
@@ -95,7 +94,7 @@ app-fiche-layout {
   flex-wrap: wrap;
   align-items: center;
   gap: 0.25rem 0.75rem;
-  padding: 0.5rem 1.5rem;
+  padding: 0.5rem 1.5rem 0.5rem 1rem;
 }
 
 .tools {
@@ -181,10 +180,24 @@ $held: color-mix(
   @include surfaces.held-down($held);
 }
 
+// A hollow in the page, that the circles stand in
 .circles {
   position: relative;
+  margin: 0.25rem 1.5rem 0.25rem 1rem;
   // With the whole window, app-circle-map lets its circles go on
   overflow: clip;
+  box-shadow: var(--pixel-outline);
+
+  // Its edge stays over the circles that go on beyond it
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    box-shadow:
+      var(--pixel-sunk),
+      inset 0 6px 0 var(--pixel-cast);
+    pointer-events: none;
+  }
 }
 
 app-circle-map {
@@ -197,8 +210,8 @@ app-circle-map {
   flex-direction: column;
   gap: 0.25rem;
   position: absolute;
-  bottom: 0.5rem;
-  left: 1.5rem;
+  bottom: 1rem;
+  left: 0.75rem;
 
   button {
     @include surfaces.pill-button;
@@ -276,16 +289,38 @@ app-circle-map {
       box-shadow: pixel.$pushed;
     }
 
-    // As round as what it explains, where the corners of the site are square
+    // A token like those of the circles: seven dots, cut in steps
     &::before {
       content: "";
       width: 14px;
       height: 14px;
-      background: radial-gradient(
-        closest-side,
-        color-mix(in srgb, var(--family) 42%, transparent) 70%,
-        var(--family) 72% 96%,
-        transparent
+      background: linear-gradient(
+        135deg,
+        color-mix(in srgb, #fff 30%, var(--family)) 32%,
+        var(--family) 0 68%,
+        color-mix(in srgb, #000 30%, var(--family)) 0
+      );
+      clip-path: polygon(
+        4px 0,
+        10px 0,
+        10px 2px,
+        12px 2px,
+        12px 4px,
+        14px 4px,
+        14px 10px,
+        12px 10px,
+        12px 12px,
+        10px 12px,
+        10px 14px,
+        4px 14px,
+        4px 12px,
+        2px 12px,
+        2px 10px,
+        0 10px,
+        0 4px,
+        2px 4px,
+        2px 2px,
+        4px 2px
       );
     }
   }
@@ -295,7 +330,7 @@ app-circle-map {
 
 app-circle-panel,
 .guide {
-  grid-column: 2;
+  grid-column: 1;
   grid-row: 1 / -1;
   z-index: 1;
 }
@@ -364,16 +399,17 @@ h2 {
 }
 
 .index {
-  columns: 3 18rem;
-  column-gap: 1rem;
+  // Each one keeps its place when another opens
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+  align-items: start;
+  gap: 1rem;
 
   > li {
     @include surfaces.panel;
 
-    margin-bottom: 1rem;
     padding: 0.9rem 1.1rem;
     border-top: 3px solid var(--season-color);
-    break-inside: avoid;
   }
 }
 
@@ -392,39 +428,6 @@ h3 {
     font-size: 0.85rem;
     font-weight: 400;
     white-space: nowrap;
-  }
-}
-
-details {
-  margin-top: 0.4rem;
-  font-size: 0.9rem;
-
-  a:not(:hover) {
-    text-decoration: none;
-  }
-
-  summary {
-    min-height: 32px;
-    color: var(--litopia-text-soft);
-    line-height: 32px;
-    cursor: pointer;
-  }
-
-  li {
-    padding: 0.15rem 0 0.15rem 1rem;
-  }
-
-  // The branch of what is inside
-  li > ul {
-    margin-left: 0.3rem;
-    border-left: 2px solid
-      color-mix(in srgb, var(--season-color) 60%, transparent);
-  }
-
-  span {
-    margin-left: 0.25rem;
-    color: var(--litopia-text-soft);
-    font-size: 0.85em;
   }
 }
 
@@ -506,6 +509,7 @@ details {
 
   .circles {
     height: min(100vw, 70vh);
+    margin: 0.25rem 0.75rem;
   }
 
   // Two fingers do it, and each level opens at the right size
@@ -570,6 +574,7 @@ details {
     position: absolute;
     inset: 0;
     height: auto;
+    margin: 0;
   }
 
   app-circle-map {

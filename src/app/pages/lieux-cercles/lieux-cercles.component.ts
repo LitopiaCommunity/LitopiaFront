@@ -1,4 +1,3 @@
-import { NgTemplateOutlet } from '@angular/common';
 import {
   afterNextRender,
   Component,
@@ -21,9 +20,9 @@ import { foundView, injectListPage } from '../../archive/archive-page';
 import { canLoadMuch } from '../../archive/components/banner-image/wants-original';
 import { FicheFallbackComponent } from '../../archive/components/fiche-fallback/fiche-fallback.component';
 import { FicheLayoutComponent } from '../../archive/components/fiche-layout/fiche-layout.component';
-import { fichePath, LIST_PATHS, worldPath } from '../../archive/fiche-path';
+import { LIST_PATHS, worldPath } from '../../archive/fiche-path';
 import { listSeo } from '../../archive/fiche-seo';
-import { counted, formatNumber, typeset } from '../../archive/french-text';
+import { counted, typeset } from '../../archive/french-text';
 import { SEASON_COLORS } from '../../archive/season-colors';
 import { WORLDS } from '../../archive/trail';
 import { injectWholeWindow } from '../../layout/whole-window';
@@ -51,6 +50,8 @@ import {
   pathTo,
   seasonsOf,
 } from './circle-tree';
+import { listedPlaces } from './season-places/listed-place';
+import { SeasonPlacesComponent } from './season-places/season-places.component';
 
 const TITLE = 'Les lieux de Litopia, en cercles';
 const DESCRIPTION =
@@ -81,10 +82,10 @@ const IN_3D = { vue: '3d' };
     CirclePanelComponent,
     FicheFallbackComponent,
     FicheLayoutComponent,
-    NgTemplateOutlet,
     PixelIconComponent,
     PlaceMapComponent,
     RouterLink,
+    SeasonPlacesComponent,
   ],
   templateUrl: './lieux-cercles.component.html',
   styleUrl: './lieux-cercles.component.scss',
@@ -253,19 +254,12 @@ export class LieuxCerclesComponent {
     (this.seasons() ?? []).map((season) => {
       const { world, places } = season;
       const { root } = circleTree([season]);
-      const parents = new Set(places.map(({ parent }) => parent));
-      const setCount = places.filter(({ id }) => parents.has(id)).length;
       return {
         world,
-        // « 44 en contiennent d’autres »
-        summary:
-          setCount > 1
-            ? `${setCount} en contiennent d’autres`
-            : '1 en contient d’autres',
         color: colorOf(world),
         path: worldPath(world.id),
         count: counted(places.length, 'lieu', 'lieux'),
-        sets: root.children.flatMap(namedSets),
+        places: listedPlaces(root.children[0]),
       };
     }),
   );
@@ -487,29 +481,6 @@ export class LieuxCerclesComponent {
         error: () => this.creativeStatus.set('failed'),
       });
   }
-}
-
-/** A place that holds others, as the lists under the circles name it. */
-interface NamedSet {
-  id: string;
-  name: string;
-  path: string;
-  /** All that it holds, at every depth. */
-  count: string;
-  sets: NamedSet[];
-}
-
-/** The places of a circle that hold others, each one under the one that holds it. */
-function namedSets({ children }: Circle): NamedSet[] {
-  return children
-    .filter((circle) => circle.children.length > 0)
-    .map((circle) => ({
-      id: circle.id,
-      name: typeset(circle.name),
-      path: fichePath('place', circle.id),
-      count: formatNumber(circle.placeCount),
-      sets: namedSets(circle),
-    }));
 }
 
 function colorOf({ id }: WorldCard): string | null {

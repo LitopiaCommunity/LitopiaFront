@@ -227,23 +227,6 @@
       }
     </div>
 
-    <ng-template #sets let-inside>
-      <ul>
-        @for (set of inside; track set.id) {
-          <li>
-            <a [routerLink]="set.path">{{ set.name }}</a>
-            <span>{{ set.count }}</span>
-            @if (set.sets.length > 0) {
-              <ng-container
-                [ngTemplateOutlet]="sets"
-                [ngTemplateOutletContext]="{ $implicit: set.sets }"
-              />
-            }
-          </li>
-        }
-      </ul>
-    </ng-template>
-
     <section aria-labelledby="listes">
       <h2 id="listes">Les mêmes lieux, en listes</h2>
       <ul class="index">
@@ -253,15 +236,7 @@
               <a [routerLink]="season.path">{{ season.world.shortName }}</a>
               <span>{{ season.count }}</span>
             </h3>
-            @if (season.sets.length > 0) {
-              <details>
-                <summary>{{ season.summary }}</summary>
-                <ng-container
-                  [ngTemplateOutlet]="sets"
-                  [ngTemplateOutletContext]="{ $implicit: season.sets }"
-                />
-              </details>
-            }
+            <app-season-places [places]="season.places" />
           </li>
         }
       </ul>

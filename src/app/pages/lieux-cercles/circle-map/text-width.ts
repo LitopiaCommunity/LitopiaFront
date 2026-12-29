@@ -1,4 +1,4 @@
-import { TextWidth } from '../circle-labels';
+import { PIXEL_FONT_SIZE, TextWidth } from '../circle-labels';
 
 /** Of a letter of Poppins, compared with its height: where nothing can measure it. */
 const LETTER_WIDTH = 0.6;
@@ -18,7 +18,10 @@ export function textWidthIn(document: Document): TextWidth {
     const key = `${fontSize}/${text}`;
     let width = known.get(key);
     if (width === undefined) {
-      context.font = `600 ${fontSize}px ${family}`;
+      context.font =
+        fontSize === PIXEL_FONT_SIZE
+          ? `${fontSize}px Litopixel, ${family}`
+          : `600 ${fontSize}px ${family}`;
       ({ width } = context.measureText(text));
       known.set(key, width);
     }

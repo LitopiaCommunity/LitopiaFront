@@ -1,7 +1,20 @@
+<app-circle-canvas
+  [circles]="drawn()"
+  [decor]="decor()"
+  [view]="view()"
+  [frame]="frame()"
+  [chosen]="chosen()"
+  [hovered]="hovered()"
+  [focused]="focused()"
+  [family]="family()"
+  (painted)="isPainted.set(true)"
+/>
+
 <app-circle-nodes
   [circles]="drawn()"
   [decor]="decor()"
-  [pictured]="pictured()"
+  [pictures]="pictures()"
+  [isPainted]="isPainted()"
   [view]="view()"
   [chosen]="chosen()"
   [active]="active()"
@@ -13,6 +26,7 @@
   @for (label of labels(); track label.id) {
     <span
       [class]="label.kind"
+      [class.pixels]="label.fontSize === pixelFontSize"
       [attr.data-label]="label.id"
       [style.left.%]="label.left"
       [style.top.%]="label.top"

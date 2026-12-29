@@ -1,5 +1,6 @@
 @use "src/app/archive/surfaces" as surfaces;
 @use "src/app/layout/whole-window" as whole-window;
+@use "src/pixel/pixel" as pixel;
 
 :host {
   display: block;
@@ -76,11 +77,13 @@ app-circle-nodes,
 .edge {
   padding: 4px 9px;
   background-color: var(--litopia-card);
-  box-shadow: 0 0 0 1px var(--litopia-outline);
+  box-shadow: pixel.$block;
 }
 
-.world {
-  font-weight: 600;
+// Its size is PIXEL_FONT_SIZE, in circle-labels.ts
+.labels .pixels {
+  font-family: "Litopixel", "Poppins", sans-serif;
+  font-weight: 400;
 }
 
 .picture {

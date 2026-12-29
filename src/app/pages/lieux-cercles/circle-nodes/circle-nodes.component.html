@@ -1,8 +1,13 @@
 <svg [attr.viewBox]="'0 0 ' + side + ' ' + side">
   <defs>
-    <clipPath id="circle-picture" clipPathUnits="objectBoundingBox">
-      <circle cx="0.5" cy="0.5" r="0.5" />
-    </clipPath>
+    @for (cut of cuts(); track cut.dots) {
+      <clipPath
+        [attr.id]="'circle-of-' + cut.dots"
+        clipPathUnits="objectBoundingBox"
+      >
+        <path [attr.d]="cut.outline" />
+      </clipPath>
+    }
   </defs>
   <g #group>
     @for (node of nodes(); track node.circle.id) {
@@ -32,15 +37,16 @@
         [attr.r]="circle.r.toFixed(2)"
       />
     }
-    @for (circle of pictured(); track circle.id) {
+    @for (picture of pictures(); track picture.id) {
       <image
-        [attr.href]="archiveFile(circle.place!.thumb!)"
-        [attr.x]="circle.x - circle.r * 0.94"
-        [attr.y]="circle.y - circle.r * 0.94"
-        [attr.width]="circle.r * 1.88"
-        [attr.height]="circle.r * 1.88"
+        [attr.href]="archiveFile(picture.thumb)"
+        [attr.data-family]="picture.family"
+        [attr.x]="picture.x"
+        [attr.y]="picture.y"
+        [attr.width]="picture.width"
+        [attr.height]="picture.width"
         preserveAspectRatio="xMidYMid slice"
-        clip-path="url(#circle-picture)"
+        [attr.clip-path]="'url(#circle-of-' + picture.dots + ')'"
       />
     }
   </g>

@@ -15,9 +15,9 @@ $tint: var(--season-color, var(--litopia-primary));
   background-color: var(--litopia-card);
   // The edge of a block, on the side of the circles
   box-shadow:
-    calc(-1 * var(--pixel-dot)) 0 0 var(--pixel-edge),
-    calc(-1 * var(--pixel-dot) - 4px) 0 0 $tint,
-    calc(-2 * var(--pixel-dot) - 4px) 0 0 var(--pixel-edge);
+    var(--pixel-dot) 0 0 var(--pixel-edge),
+    calc(var(--pixel-dot) + 4px) 0 0 $tint,
+    calc(2 * var(--pixel-dot) + 4px) 0 0 var(--pixel-edge);
 
   @include motion.allowed {
     animation: come-in var(--motion-base) var(--motion-ease);
@@ -455,7 +455,7 @@ h3 {
 @keyframes come-in {
   from {
     opacity: 0;
-    transform: translateX(48px);
+    transform: translateX(-48px);
   }
 }
 
@@ -468,7 +468,7 @@ h3 {
 
 @keyframes open-wide {
   from {
-    clip-path: inset(0 0 0 46%);
+    clip-path: inset(0 46% 0 0);
   }
 
   to {

@@ -1,8 +1,11 @@
 import { Circle } from './circle-tree';
 import { View } from './circle-view';
 
-/** The width of a text on one line, in pixels. */
+/** The width of a text on one line, in pixels. The letters of 16 px are those of the titles, Litopixel. */
 export type TextWidth = (text: string, fontSize: number) => number;
+
+/** The only size where Litopixel is sharp and still small. */
+export const PIXEL_FONT_SIZE = 16;
 
 /** The part of the page that shows the circles, in pixels: a square, and what spills over on each side. */
 export interface Frame {
@@ -22,7 +25,14 @@ export interface CircleLabel {
   kind: 'world' | 'edge' | 'inside' | 'picture';
 }
 
-const FONT_SIZES = { world: 13, edge: 13, inside: 12, picture: 12 };
+const FONT_SIZES = {
+  world: 13,
+  edge: 13,
+  inside: 12,
+  picture: 12,
+};
+/** In pixels: in a smaller square, the wide letters of Litopixel would leave no room for some seasons. */
+const MIN_SIDE_FOR_PIXELS = 500;
 const LINE_HEIGHT = 1.25;
 /** What the frame of a name adds to it, on both sides together. */
 const FRAME_WIDTH = 18;
@@ -81,10 +91,12 @@ export function circleLabels(
   const worlds = candidates
     .filter(({ kind }) => kind === 'world')
     .map((world) => ({ id: world.id, ...onScreen(world, view, frame) }));
+  const worldFontSize =
+    sideOf(frame) < MIN_SIDE_FOR_PIXELS ? FONT_SIZES.world : PIXEL_FONT_SIZE;
   for (const circle of candidates) {
     const at = onScreen(circle, view, frame);
     const isNamed = circle.kind === 'world' || at.r >= MIN_RADIUS;
-    const label = isNamed && labelOf(circle, at, textWidth);
+    const label = isNamed && labelOf(circle, at, worldFontSize, textWidth);
     if (!label) {
       continue;
     }
@@ -142,10 +154,11 @@ function rank({ kind, children }: Circle): number {
 function labelOf(
   { id, kind, name, place, children }: Circle,
   { x, y, r }: { x: number; y: number; r: number },
+  worldFontSize: number,
   textWidth: TextWidth,
 ): CircleLabel | null {
   if (kind === 'world' || children.length > 0) {
-    const fontSize = FONT_SIZES[kind === 'world' ? 'world' : 'edge'];
+    const fontSize = kind === 'world' ? worldFontSize : FONT_SIZES.edge;
     // A world is always named, however small it is
     const lines =
       kind === 'world'

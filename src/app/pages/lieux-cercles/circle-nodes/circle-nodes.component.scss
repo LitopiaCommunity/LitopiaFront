@@ -39,7 +39,7 @@ circle {
 @each $family in map.keys(families.$colors) {
   // Only one family is asked for
   :host([data-only="#{$family}"])
-    :is(.leaf, .decor):not([data-family="#{$family}"]) {
+    :is(.leaf, .decor, image):not([data-family="#{$family}"]) {
     opacity: 0.12;
   }
 }
@@ -93,16 +93,19 @@ a:focus-visible {
   --ring-dash: none;
 }
 
+// Still there for the mouse and the finger, but app-circle-canvas shows them
+:host(.painted) circle {
+  stroke: none;
+  fill: transparent;
+  transition: none;
+}
+
 image {
   pointer-events: none;
 
   @include motion.allowed {
     animation: appear var(--motion-base) backwards;
   }
-}
-
-:host([data-only]) image {
-  opacity: 0.35;
 }
 
 @keyframes appear {

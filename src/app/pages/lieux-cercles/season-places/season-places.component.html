@@ -1,0 +1,49 @@
+<ng-template #branch let-places let-isFilled="isFilled">
+  <ul>
+    @for (place of places; track place.id) {
+      @if (holdsOthers(place)) {
+        <li>
+          <details
+            [attr.data-branch]="place.id"
+            (toggle)="onToggle($event, place.id)"
+          >
+            <summary class="line">
+              @if (isFilled) {
+                <app-place-icon [type]="place.type" />
+              }
+              <a [routerLink]="place.path">{{ place.name }}</a>
+              <span class="count" [title]="place.count + ' à l’intérieur'">{{
+                place.count
+              }}</span>
+            </summary>
+            <ng-container
+              [ngTemplateOutlet]="branch"
+              [ngTemplateOutletContext]="{
+                $implicit: place.places,
+                isFilled: filled().has(place.id),
+              }"
+            />
+          </details>
+        </li>
+      } @else if (isFilled) {
+        <li class="line alone">
+          <app-place-icon [type]="place.type" />
+          <a [routerLink]="place.path">{{ place.name }}</a>
+        </li>
+      }
+    }
+  </ul>
+</ng-template>
+
+@if (canOpen()) {
+  <details class="season" (toggle)="onToggle($event, season)">
+    <summary>Ses lieux</summary>
+    <ng-container
+      [ngTemplateOutlet]="branch"
+      [ngTemplateOutletContext]="{
+        $implicit: places(),
+        isFilled: filled().has(season),
+      }"
+    />
+  </details>
+}

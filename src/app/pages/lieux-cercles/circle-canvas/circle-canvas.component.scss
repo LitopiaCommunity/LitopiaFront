@@ -1,0 +1,27 @@
+@use "../families" as families;
+
+:host {
+  @each $family, $color in families.$colors {
+    --family-#{$family}: #{$color};
+  }
+
+  position: absolute;
+  // Also under what covers the edges of the circles
+  inset: calc(-1 * var(--covered-top, 0px)) 0
+    calc(-1 * var(--covered-bottom, 0px)) calc(-1 * var(--covered-left, 0px));
+  // The bottom of the hollow, darker than the page in both themes
+  background-color: color-mix(in srgb, #000 24%, var(--pixel-slot));
+  pointer-events: none;
+
+  :host-context(.light-theme) {
+    background-color: color-mix(in srgb, #000 9%, var(--pixel-slot));
+  }
+}
+
+canvas {
+  display: block;
+  position: absolute;
+  top: 0;
+  left: 0;
+  image-rendering: pixelated;
+}
