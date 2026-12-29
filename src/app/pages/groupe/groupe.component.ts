@@ -1,4 +1,11 @@
-import { Component, computed, inject, linkedSignal } from '@angular/core';
+import { isPlatformServer } from '@angular/common';
+import {
+  Component,
+  computed,
+  inject,
+  linkedSignal,
+  PLATFORM_ID,
+} from '@angular/core';
 import { Router } from '@angular/router';
 import { map } from 'rxjs';
 import {
@@ -71,7 +78,11 @@ import { otherNames } from './group-names';
 import { printed } from './group-text';
 import { groupTimeline } from './group-timeline/group-timeline';
 import { GroupTimelineComponent } from './group-timeline/group-timeline.component';
-import { completed, lightened } from '../../archive/light-view';
+import {
+  completed,
+  lightened,
+  withoutCardSizes,
+} from '../../archive/light-view';
 import { OtherGroupsComponent } from './other-groups/other-groups.component';
 
 /** In characters: a longer text is folded after its first paragraph. */
@@ -132,6 +143,7 @@ export class GroupeComponent {
   private readonly recent = inject(RecentViews);
   private readonly router = inject(Router);
   private readonly mapEngine = inject(MapEngine);
+  private readonly isServer = isPlatformServer(inject(PLATFORM_ID));
   private readonly transferred = injectTransferred();
   private readonly factions = inject(FactionsLoader);
   private readonly seasonCards = inject(SeasonCards);
@@ -140,9 +152,10 @@ export class GroupeComponent {
     load: (slug) =>
       this.recent.get(`group/${slug}`, () =>
         this.transferred(`group/${slug}`, () =>
-          this.archive
-            .getGroupPage(slug, 'body', false, freshRequest())
-            .pipe(map(lightened)),
+          this.archive.getGroupPage(slug, 'body', false, freshRequest()).pipe(
+            map(lightened),
+            map((view) => (this.isServer ? withoutCardSizes(view) : view)),
+          ),
         ).pipe(map(completed)),
       ),
     seo: groupSeo,
