@@ -11,6 +11,8 @@ export interface HiddenRoom {
   left: number;
   right: number;
   bottom: number;
+  /** The title of a panel that is put away: only what opens over the map stays under it. */
+  top?: number;
 }
 
 export interface MapRoom extends HiddenRoom {

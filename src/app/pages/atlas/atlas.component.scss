@@ -99,6 +99,19 @@ header {
   header:not(.live) h1 {
     margin-top: 0;
   }
+
+  // An address that names a place goes down to it: the title and its button stay. With the players, the title
+  // is too high for that
+  .side:not(:has(> .live)) {
+    overflow: hidden;
+
+    .panel {
+      min-height: 0;
+      overflow: hidden auto;
+      overscroll-behavior: contain;
+      scrollbar-width: thin;
+    }
+  }
 }
 
 app-online-players {

@@ -17,6 +17,7 @@ import { ArchiveMap, MapCatalogue } from '../../map/map-catalogue';
 import { MapEngine } from '../../map/map-engine';
 import { RuntimeConfigService } from '../../runtime-config.service';
 import { Motion } from '../../motion/motion.service';
+import { AtlasComponent } from './atlas.component';
 import { AtlasMapComponent } from './atlas-map/atlas-map.component';
 
 const MAPS: ArchiveMap[] = [
@@ -653,6 +654,12 @@ describe('l’Atlas', () => {
       folder('Replier les mondes').click();
       await settle();
       expect(hidden()).toEqual(['0px', '0px', '68px']);
+      // Their titles are still there: the card of a group opens under them
+      expect(
+        (
+          harness.routeDebugElement!.componentInstance as AtlasComponent
+        ).hidden().top,
+      ).toBe(136);
       expect(sheet().classList).toContain('compact');
       expect(page.querySelector<HTMLElement>('#world-band')!.hidden).toBe(true);
 

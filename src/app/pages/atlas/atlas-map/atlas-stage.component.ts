@@ -544,7 +544,7 @@ export class AtlasStageComponent {
       {
         left: hidden.left,
         right: map.width - hidden.right,
-        top: BUTTONS,
+        top: Math.max(BUTTONS, hidden.top ?? 0),
         bottom: map.height - hidden.bottom,
       },
       map.height,

@@ -54,6 +54,7 @@ import { injectDoNotKeepPage } from '../../utils/ssr-response';
 import { injectTransferred } from '../../utils/transferred';
 import { AtlasDockComponent } from './atlas-dock/atlas-dock.component';
 import { AtlasMapComponent } from './atlas-map/atlas-map.component';
+import type { HiddenRoom } from './atlas-map/overview';
 import type { Pursuit } from './atlas-map/player-markers';
 import { AtlasPanelComponent } from './atlas-panel/atlas-panel.component';
 import { AtlasSettingsComponent } from './atlas-settings/atlas-settings.component';
@@ -86,6 +87,8 @@ const SHEET_ROOM = { usual: 344, wide: 408 };
 const BAR_ROOM = 104;
 /** Put away, its button is still there. */
 const FOLDED_BAR_ROOM = 68;
+/** As are the title of the list, or the name on the sheet. */
+const FOLDED_TITLE_ROOM = 136;
 /** On a phone, the sheet is over the bottom of the map. */
 const LOW_SHEET_ROOM = 240;
 /** A phone held sideways: what the enlarged map holds goes side by side. */
@@ -381,7 +384,7 @@ export class AtlasComponent {
         };
   });
   /** In pixels, what nobody sees of the map. */
-  readonly hidden = computed(() => {
+  readonly hidden = computed((): HiddenRoom => {
     const hasSheet = !!(this.place() || this.route());
     if (this.isCompact()) {
       return this.isLow()
@@ -401,6 +404,10 @@ export class AtlasComponent {
             this.isEnlarged() && this.isWorldBarFolded()
               ? FOLDED_BAR_ROOM
               : BAR_ROOM,
+          top:
+            this.isPanelOpen() && !(hasSheet && this.isSheetFolded())
+              ? 0
+              : FOLDED_TITLE_ROOM,
         };
   });
   protected readonly foldLabel = computed(() => {

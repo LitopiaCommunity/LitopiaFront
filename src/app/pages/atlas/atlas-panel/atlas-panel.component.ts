@@ -191,8 +191,11 @@ export class AtlasPanelComponent {
   /** Only the list moves, when it has its own scroll: scrollIntoView() would move the page too. */
   private bringToSight(id: string) {
     const line = this.element.querySelector(`[data-place="${CSS.escape(id)}"]`);
-    const frame = this.element.closest('.side');
-    if (!line || !frame || frame.scrollHeight <= frame.clientHeight) {
+    // In a low window, the title stays above the list
+    const frame = ['.panel', '.side']
+      .map((selector) => this.element.closest(selector))
+      .find((box) => box && hasOwnScroll(box));
+    if (!line || !frame) {
       return;
     }
     const { top, bottom } = line.getBoundingClientRect();
@@ -202,4 +205,11 @@ export class AtlasPanelComponent {
       frame.scrollTop += top - room.top - room.height / 3;
     }
   }
+}
+
+function hasOwnScroll(box: Element): boolean {
+  return (
+    getComputedStyle(box).overflowY === 'auto' &&
+    box.scrollHeight > box.clientHeight
+  );
 }
