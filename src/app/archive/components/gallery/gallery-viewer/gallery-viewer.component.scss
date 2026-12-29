@@ -90,7 +90,7 @@
   }
 }
 
-li {
+.track li {
   position: absolute;
   inset: 0;
   left: calc(var(--place) * (100% + var(--gap)));
@@ -220,6 +220,10 @@ button {
   opacity: 0.4;
 }
 
+.draw:hover app-pixel-icon {
+  transform: rotate(18deg);
+}
+
 .side {
   position: absolute;
   top: calc(50% - 5rem);
@@ -330,6 +334,68 @@ button {
 .date {
   color: #ffd34a;
   white-space: nowrap;
+}
+
+// One row, that slides when a picture has many of them
+.fiches {
+  // All the pictures have the same room
+  height: 44px;
+}
+
+.fiches ul {
+  $edge: 1.5rem;
+
+  display: flex;
+  gap: 0.75rem;
+  justify-content: safe center;
+  box-sizing: border-box;
+  height: 100%;
+  margin: 0;
+  padding: 0 $edge;
+  // What goes on after the edge fades there
+  mask-image: linear-gradient(
+    90deg,
+    transparent,
+    #000 $edge calc(100% - #{$edge}),
+    transparent
+  );
+  overflow: auto hidden;
+  overscroll-behavior-x: contain;
+  list-style: none;
+  scrollbar-width: none;
+
+  li {
+    display: flex;
+    flex: none;
+  }
+
+  a {
+    @include pixel.letters;
+
+    display: flex;
+    align-items: center;
+    padding: 0 0.5rem;
+    color: var(--litopia-text);
+    text-decoration: none;
+    white-space: nowrap;
+
+    &:hover {
+      text-decoration: underline;
+    }
+
+    &:focus-visible {
+      outline: 2px solid currentcolor;
+      outline-offset: -4px;
+    }
+  }
+}
+
+@each $type in (event, place, group, season) {
+  .fiches a[data-type="#{$type}"]::before {
+    @include pixel.icon($type);
+
+    margin-right: 0.4rem;
+  }
 }
 
 .band {
@@ -446,6 +512,19 @@ button {
     font-size: 0.88rem;
   }
 
+  // More letters hold in it, and the next one always shows its beginning
+  .fiches ul a {
+    font:
+      500 0.85rem/1.75 "Poppins",
+      sans-serif;
+  }
+
+  .fiches .name {
+    max-width: 62vw;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
   .band {
     padding-block: 10px 14px;
 
@@ -468,6 +547,10 @@ button {
   .caption {
     height: 1.6rem;
     padding-block: 0.3rem 0;
+  }
+
+  .fiches {
+    height: 32px;
   }
 
   .band {

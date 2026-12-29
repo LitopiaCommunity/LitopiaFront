@@ -27,5 +27,7 @@ describe('la bande des images', () => {
       index: 29,
     });
     expect(jump(turn, 2).position).toBe(0);
+    // Among other pictures, the same rank is still another one
+    expect(jump(turn, 30, 1).position).toBe(2);
   });
 });

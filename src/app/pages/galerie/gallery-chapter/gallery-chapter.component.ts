@@ -21,7 +21,12 @@ import {
   SeasonGallery,
 } from '../../../apis/archive-api';
 import { BadgeComponent } from '../../../archive/components/badge/badge.component';
-import { injectGalleryOpener } from '../../../archive/components/gallery/open-gallery';
+import type { ViewedMedia } from '../../../archive/components/gallery/gallery-viewer/gallery-viewer.component';
+import {
+  GalleryOptions,
+  injectGalleryOpener,
+  injectGalleryViewer,
+} from '../../../archive/components/gallery/open-gallery';
 import { fichePath } from '../../../archive/fiche-path';
 import { formatNumber, typeset } from '../../../archive/french-text';
 import { ofWorld } from '../../../archive/labels';
@@ -33,6 +38,7 @@ import { Motion } from '../../../motion/motion.service';
 import { onceNear } from '../../../utils/once-near';
 import { GalleryMonthComponent } from '../gallery-month/gallery-month.component';
 import { firstOf, UNDATED, WallMonth, wallMonths } from '../months';
+import { PictureAddress } from '../picture-address';
 import { WallPicture, wallPictures } from '../pictures';
 
 /** How many pictures come each time the visitor gets near the end of the wall. */
@@ -55,6 +61,8 @@ export class GalleryChapterComponent {
   readonly season = input.required<GallerySeason>();
   /** Those of the page: they name the fiches that show its pictures. */
   readonly refs = input.required<RefTable>();
+  /** What the die of the viewer draws from: the best ones of all the seasons. */
+  readonly lucky = input<readonly ViewedMedia[]>([]);
 
   /** For the map of the time, that follows the visitor. */
   readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
@@ -65,8 +73,8 @@ export class GalleryChapterComponent {
   private readonly motion = inject(Motion);
   private readonly seasonCards = inject(SeasonCards);
 
-  private readonly isUnfolded = signal(false);
-  private readonly portions = signal(1);
+  readonly isUnfolded = signal(false);
+  readonly portions = signal(1);
   private readonly wantsStart = signal(false);
   /** Pictures have just come on the wall, on the way to the month of the address. */
   private hasGrown = false;
@@ -79,6 +87,9 @@ export class GalleryChapterComponent {
     return season === this.season().id && MONTH.test(id) ? id : null;
   });
 
+  /** The picture of the address, until the viewer shows it. */
+  private readonly wantedPicture = signal<string | null>(null);
+
   private readonly whole = rxResource({
     params: () => (this.isUnfolded() ? this.season().id : undefined),
     stream: ({ params: id }) => this.loadWhole(id),
@@ -88,6 +99,11 @@ export class GalleryChapterComponent {
     () =>
       (this.isUnfolded() && this.whole.hasValue()) ||
       this.season().imageCount <= this.season().images.length,
+  );
+
+  /** Nothing is on its way: the wall has its height. */
+  readonly isSettled = computed(
+    () => !this.isUnfolded() || this.whole.hasValue() || !!this.whole.error(),
   );
 
   private readonly end = computed(
@@ -132,7 +148,9 @@ export class GalleryChapterComponent {
   protected readonly ofWorld = ofWorld;
   protected readonly typeset = typeset;
 
+  private readonly address = inject(PictureAddress);
   private readonly openViewer = injectGalleryOpener();
+  private readonly showViewer = injectGalleryViewer();
   private readonly section =
     viewChild.required<ElementRef<HTMLElement>>('section');
   private readonly endOfWall = viewChild<ElementRef<HTMLElement>>('end');
@@ -186,6 +204,32 @@ export class GalleryChapterComponent {
       });
     });
 
+    // To a picture that is not on the wall yet: in the same way
+    afterRenderEffect(() => {
+      const wanted = this.wantedPicture();
+      if (!wanted) {
+        return;
+      }
+      const rank = this.pictures().findIndex(
+        ({ image }) => image.id === wanted,
+      );
+      if (rank >= this.limit()) {
+        this.portions.set(Math.ceil((rank + 1) / PORTION));
+        return;
+      }
+      const isOnItsWay = !this.whole.hasValue() && !this.whole.error();
+      if (rank < 0 && isOnItsWay) {
+        this.isUnfolded.set(true);
+        return;
+      }
+      this.wantedPicture.set(null);
+      if (rank < 0) {
+        this.address.forget();
+      } else {
+        untracked(() => this.showRank(rank));
+      }
+    });
+
     // Each portion pushes the end of the wall further down: it is watched again
     afterRenderEffect((onCleanup) => {
       const end = this.endOfWall()?.nativeElement;
@@ -198,8 +242,39 @@ export class GalleryChapterComponent {
     });
   }
 
-  /** The viewer goes through the whole season, even before the wall has unfolded. */
+  /** As the visitor left it. Without any portion, it was folded. */
+  rebuild(portions: number) {
+    // He was already there, and may have gone further
+    this.wantedMonth.set(null);
+    if (portions > 0) {
+      this.portions.set(portions);
+      this.isUnfolded.set(true);
+    }
+  }
+
+  /** Opens the viewer on it, once it is there. */
+  showPicture(id: string) {
+    this.wantedPicture.set(id);
+  }
+
   protected open(event: MouseEvent, index: number) {
+    const { images, options } = this.viewed();
+    void this.openViewer(event, images, index, options);
+  }
+
+  private showRank(rank: number) {
+    const { images, options } = this.viewed();
+    const findOrigin = () => {
+      const picture = this.element.querySelectorAll('.picture').item(rank);
+      // What the visitor finds behind the viewer
+      picture?.scrollIntoView({ block: 'center', behavior: 'instant' });
+      return picture;
+    };
+    void this.showViewer(findOrigin, images, rank, options);
+  }
+
+  /** The viewer goes through the whole season, even before the wall has unfolded. */
+  private viewed() {
     const { id, imageCount } = this.season();
     const images = this.pictures().map(({ image }) => image);
     const shown = new Set(images.map((image) => image.id));
@@ -212,12 +287,12 @@ export class GalleryChapterComponent {
           .filter((image) => !shown.has(image.id));
       },
     };
-    void this.openViewer(
-      event,
-      images,
-      index,
-      images.length < imageCount ? later : undefined,
-    );
+    const options: GalleryOptions = {
+      later: images.length < imageCount ? later : undefined,
+      lucky: this.lucky(),
+      follower: this.address.followerOf(id),
+    };
+    return { images, options };
   }
 
   private picturesOf({ images, refs, world }: SeasonGallery): WallPicture[] {

@@ -19,7 +19,11 @@
       <app-time-map [stops]="stops()" [position]="position()" />
       <div class="seasons">
         @for (season of gallery.seasons; track season.id) {
-          <app-gallery-chapter [season]="season" [refs]="gallery.refs" />
+          <app-gallery-chapter
+            [season]="season"
+            [refs]="gallery.refs"
+            [lucky]="gallery.best"
+          />
         }
       </div>
     </div>

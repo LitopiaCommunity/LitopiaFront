@@ -26,10 +26,14 @@ export function step(
   };
 }
 
-/** Straight to a picture, that comes from the side where it is. */
-export function jump({ position, index }: Turn, target: number): Turn {
+/** Straight to a picture, that comes from the side where it is, or from the one that is asked for. */
+export function jump(
+  { position, index }: Turn,
+  target: number,
+  by = Math.sign(target - index),
+): Turn {
   return {
-    position: position + Math.sign(target - index),
+    position: position + by,
     index: target,
     from: { position, index },
   };

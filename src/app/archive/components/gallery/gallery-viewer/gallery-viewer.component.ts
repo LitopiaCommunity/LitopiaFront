@@ -4,6 +4,7 @@ import {
   Component,
   computed,
   DestroyRef,
+  effect,
   ElementRef,
   inject,
   NgZone,
@@ -13,11 +14,15 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
-import { Media } from '../../../../apis/archive-api';
+import { RouterLink } from '@angular/router';
+import { FicheRef, Media } from '../../../../apis/archive-api';
 import { Motion } from '../../../../motion/motion.service';
+import { PixelIconComponent } from '../../../../pixel/pixel-icon.component';
 import { injectArchiveFile } from '../../../archive-file';
 import { formatDate } from '../../../dates';
+import { fichePath } from '../../../fiche-path';
 import { typeset } from '../../../french-text';
+import { FICHE_TYPES } from '../../../labels';
 import { ImageErrorDirective } from '../../archive-image/image-error.directive';
 import { canLoadMuch } from '../../banner-image/wants-original';
 import { jump, Slide, slidesOf, step, Turn } from './slides';
@@ -25,25 +30,32 @@ import { GestureTarget, ViewerGestures } from './viewer-gestures';
 import { ViewerIconComponent } from './viewer-icon.component';
 import { fitted, Size, Zoom } from './zoom';
 
+/** A picture, and the fiches that show it when the page knows them: its events first. */
+export type ViewedMedia = Media & { fiches?: readonly FicheRef[] };
+
 /** The pictures that the page does not hold yet: they follow the others once they are there. */
 export interface LaterMedia {
   /** With those that are there already. */
   total: number;
-  load: () => Promise<readonly Media[]>;
+  load: () => Promise<readonly ViewedMedia[]>;
 }
 
 export interface GalleryViewerData {
-  media: readonly Media[];
+  media: readonly ViewedMedia[];
   /** The first one to show. */
   index: number;
   later?: LaterMedia;
+  /** What the die draws from, in the place of the pictures above. Without them, there is no die. */
+  lucky?: readonly ViewedMedia[];
+  /** Called for each picture, the first one too. `isLucky`: among those of the die. */
+  onShown?: (picture: ViewedMedia, isLucky: boolean) => void;
   /** What was clicked: the picture grows from there, and goes back to it. */
   origin?: Element | null;
 }
 
 /** A picture on the band, and what it needs. */
 interface ShownSlide extends Slide {
-  item: Media;
+  item: ViewedMedia;
   isCurrent: boolean;
   /** The picture seen at once, blurred, until the original is there. */
   thumb: string | null;
@@ -66,7 +78,12 @@ const USUAL_SIZE: Size = { width: 16, height: 9 };
  */
 @Component({
   selector: 'app-gallery-viewer',
-  imports: [ImageErrorDirective, ViewerIconComponent],
+  imports: [
+    ImageErrorDirective,
+    PixelIconComponent,
+    RouterLink,
+    ViewerIconComponent,
+  ],
   templateUrl: './gallery-viewer.component.html',
   styleUrl: './gallery-viewer.component.scss',
   host: {
@@ -88,8 +105,11 @@ export class GalleryViewerComponent implements GestureTarget {
     inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly stage = viewChild.required<ElementRef<HTMLElement>>('stage');
   private readonly band = viewChild<ElementRef<HTMLElement>>('band');
+  private readonly die = viewChild('die', { read: ElementRef<HTMLElement> });
 
   private readonly media = signal(this.data.media);
+  /** The die has just changed all the pictures: the one that is leaving is not among them. */
+  private readonly leaving = signal<ViewedMedia | null>(null);
   /** The others are on their way. */
   private readonly isWaiting = signal(!!this.data.later);
   readonly count = computed(() => this.media().length);
@@ -113,13 +133,13 @@ export class GalleryViewerComponent implements GestureTarget {
   });
 
   /** The originals that are there: only then do the neighbours load theirs. */
-  private readonly loaded = signal<ReadonlySet<number>>(new Set());
+  private readonly loaded = signal<ReadonlySet<string>>(new Set());
   /** The files that never came. */
   private readonly broken = signal<ReadonlySet<string>>(new Set());
   readonly isLoading = computed(
     () =>
       this.item().kind === 'image' &&
-      !this.loaded().has(this.index()) &&
+      !this.loaded().has(this.item().id) &&
       !this.broken().has(this.item().src),
   );
   readonly slides = computed(() =>
@@ -127,12 +147,10 @@ export class GalleryViewerComponent implements GestureTarget {
   );
   /** Far behind the picture: its own colours. The one before stays under it while it comes. */
   readonly glows = computed(() => {
-    const { from, index } = this.turn();
-    return [...new Set(from ? [from.index, index] : [index])].flatMap(
-      (rank) => {
-        const { id, thumb } = this.media()[rank];
-        return thumb ? [{ id, src: this.archiveFile(thumb) }] : [];
-      },
+    const { from } = this.turn();
+    const items = from ? [this.itemOf(from), this.item()] : [this.item()];
+    return [...new Set(items)].flatMap(({ id, thumb }) =>
+      thumb ? [{ id, src: this.archiveFile(thumb) }] : [],
     );
   });
   protected readonly thumbs = computed(() =>
@@ -145,6 +163,21 @@ export class GalleryViewerComponent implements GestureTarget {
   protected readonly hasCaptions = computed(() =>
     this.media().some(({ caption, date }) => caption || date),
   );
+  /** Where to read more about the picture: its events, its places, its groups. */
+  protected readonly fiches = computed(() =>
+    (this.item().fiches ?? []).map(({ type, slug, name }) => ({
+      type,
+      typeLabel: FICHE_TYPES[type],
+      name: typeset(name),
+      path: fichePath(type, slug),
+    })),
+  );
+  protected readonly hasFiches = computed(() =>
+    this.media().some(({ fiches }) => fiches?.length),
+  );
+  /** What the die has already shown: it goes through all of them before it starts again. */
+  private readonly drawn = new Set<string>();
+  protected readonly hasDie = (this.data.lucky?.length ?? 0) > 1;
 
   protected readonly isZoomed = signal(false);
   protected readonly canFullscreen = document.fullscreenEnabled;
@@ -163,6 +196,11 @@ export class GalleryViewerComponent implements GestureTarget {
   constructor() {
     const destroyRef = inject(DestroyRef);
     void this.receiveOthers();
+    effect(() => {
+      const item = this.item();
+      const isLucky = this.media() === this.data.lucky;
+      untracked(() => this.data.onShown?.(item, isLucky));
+    });
     // Not those that a dialog above this one receives
     this.dialog
       .keydownEvents()
@@ -185,6 +223,8 @@ export class GalleryViewerComponent implements GestureTarget {
     });
     afterRenderEffect(() => {
       const index = this.index();
+      // The die can draw the same rank among other pictures
+      this.position();
       untracked(() => this.showThumb(index));
     });
   }
@@ -203,6 +243,34 @@ export class GalleryViewerComponent implements GestureTarget {
     }
   }
 
+  /** Another picture at random, from all the seasons; the arrows then go through those of the die. */
+  protected draw() {
+    const { lucky } = this.data;
+    if (!lucky || !this.hasDie) {
+      return;
+    }
+    const current = this.item();
+    this.drawn.add(current.id);
+    if (lucky.every(({ id }) => this.drawn.has(id))) {
+      this.drawn.clear();
+      this.drawn.add(current.id);
+    }
+    const others = lucky.filter(({ id }) => !this.drawn.has(id));
+    const target = lucky.indexOf(
+      others[Math.floor(Math.random() * others.length)],
+    );
+    this.roll();
+    if (this.media() === lucky) {
+      this.goTo(target);
+      return;
+    }
+    // Those that were on their way are not waited for any more
+    this.isWaiting.set(false);
+    this.show(jump(this.turn(), target, 1));
+    this.leaving.set(current);
+    this.media.set(lucky);
+  }
+
   canMove(): boolean {
     return this.count() > 1;
   }
@@ -211,15 +279,16 @@ export class GalleryViewerComponent implements GestureTarget {
   protected settle(event: TransitionEvent) {
     if (event.target === event.currentTarget) {
       this.turn.update((turn) => ({ ...turn, from: null }));
+      this.leaving.set(null);
     }
   }
 
-  protected isReady(index: number): boolean {
-    return this.loaded().has(index);
+  protected isReady({ id }: ViewedMedia): boolean {
+    return this.loaded().has(id);
   }
 
-  protected onLoaded(index: number) {
-    this.loaded.update((loaded) => new Set(loaded).add(index));
+  protected onLoaded({ id }: ViewedMedia) {
+    this.loaded.update((loaded) => new Set(loaded).add(id));
   }
 
   protected onBroken(path: string) {
@@ -301,6 +370,10 @@ export class GalleryViewerComponent implements GestureTarget {
 
   private async receiveOthers() {
     const others = await this.data.later?.load().catch(() => []);
+    // The die has been thrown in the meantime
+    if (!this.isWaiting()) {
+      return;
+    }
     this.media.update((media) => [...media, ...(others ?? [])]);
     this.isWaiting.set(false);
   }
@@ -308,11 +381,32 @@ export class GalleryViewerComponent implements GestureTarget {
   private show(turn: Turn) {
     this.gestures?.reset();
     this.element.querySelectorAll('video').forEach((video) => video.pause());
+    this.leaving.set(null);
     this.turn.set(turn);
   }
 
+  private itemOf(slide: Slide): ViewedMedia {
+    const isLeaving = slide.position === this.turn().from?.position;
+    return (isLeaving && this.leaving()) || this.media()[slide.index];
+  }
+
+  private roll() {
+    if (this.motion.isAllowed()) {
+      this.die()?.nativeElement.animate(
+        {
+          transform: [
+            'translateY(0) rotate(0)',
+            'translateY(-5px) rotate(180deg)',
+            'translateY(0) rotate(360deg)',
+          ],
+        },
+        { duration: this.motion.value('--motion-base'), easing: 'steps(8)' },
+      );
+    }
+  }
+
   private shownSlide(slide: Slide): ShownSlide {
-    const item = this.media()[slide.index];
+    const item = this.itemOf(slide);
     const distance = Math.abs(slide.position - this.position());
     const isWanted =
       distance === 0 ||
@@ -326,7 +420,7 @@ export class GalleryViewerComponent implements GestureTarget {
       isCurrent: distance === 0,
       thumb: fileOf(item.thumb),
       original:
-        isWanted || this.loaded().has(slide.index) ? fileOf(item.src) : null,
+        isWanted || this.loaded().has(item.id) ? fileOf(item.src) : null,
     };
   }
 
@@ -386,6 +480,10 @@ export class GalleryViewerComponent implements GestureTarget {
         if (this.canFullscreen) {
           void this.toggleFullscreen();
         }
+        return true;
+      case 'h':
+      case 'H':
+        this.draw();
         return true;
       default:
         return false;
@@ -461,7 +559,7 @@ export class GalleryViewerComponent implements GestureTarget {
   }
 
   private placeOfOrigin(): string | null {
-    const { origin, index } = this.data;
+    const { origin, media, index } = this.data;
     const image = origin?.querySelector('img') ?? origin;
     const rect = image?.getBoundingClientRect();
     const isThere =
@@ -469,7 +567,7 @@ export class GalleryViewerComponent implements GestureTarget {
       rect.width > 0 &&
       rect.bottom > 0 &&
       rect.top < window.innerHeight;
-    if (!isThere || this.index() !== index) {
+    if (!isThere || this.item() !== media[index]) {
       return null;
     }
     const stage = this.stage().nativeElement.getBoundingClientRect();

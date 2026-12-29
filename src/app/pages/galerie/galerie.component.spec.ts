@@ -1,12 +1,17 @@
 import { HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { MatDialog } from '@angular/material/dialog';
-import { provideRouter } from '@angular/router';
+import { ViewportRuler } from '@angular/cdk/scrolling';
+import { Location } from '@angular/common';
+import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { AppTestingModule } from '../../../testing/app-testing.module';
 import { LISTS, SEASON_PARTS } from '../../../testing/archive/views';
 import { sizeOf } from '../../archive/screen-pictures';
-import type { GalleryViewerData } from '../../archive/components/gallery/gallery-viewer/gallery-viewer.component';
+import type {
+  GalleryViewerComponent,
+  GalleryViewerData,
+} from '../../archive/components/gallery/gallery-viewer/gallery-viewer.component';
 import { ARCHIVE_ROUTES } from '../../archive/archive.routes';
 import { Motion } from '../../motion/motion.service';
 import { wallPictures } from './pictures';
@@ -211,6 +216,35 @@ describe('la galerie', () => {
     expect(season.querySelectorAll('li').length).toBe(3);
   });
 
+  it('donne à la visionneuse les fiches des images, et le dé de toutes les saisons', async () => {
+    const { page } = await render();
+    const open = vi.spyOn(TestBed.inject(MatDialog), 'open');
+    page.querySelector<HTMLAnchorElement>('#noel .picture')!.click();
+    await vi.waitFor(() => expect(open).toHaveBeenCalled());
+    const { media, later, lucky } = open.mock.calls[0][1]!
+      .data as GalleryViewerData;
+    expect(lucky).toHaveLength(42);
+    const load = later!.load();
+    seasonGallery()[0].flush(noel);
+    const sources = new Map(noel.images.map((image) => [image.id, image]));
+    for (const { id, fiches } of [...media, ...(await load)]) {
+      expect(fiches!.map((fiche) => fiche.id)).toEqual(
+        sources.get(id)!.sources,
+      );
+    }
+  });
+
+  it('ouvre une image au hasard, parmi celles que le dé peut encore tirer', async () => {
+    const { page } = await render();
+    const open = vi.spyOn(TestBed.inject(MatDialog), 'open');
+    page.querySelector<HTMLButtonElement>('.dice')!.click();
+    await vi.waitFor(() => expect(open).toHaveBeenCalled());
+    const { media, lucky } = open.mock.calls[0][1]!.data as GalleryViewerData;
+    expect(media).toHaveLength(42);
+    // The very same: the die then only moves among them
+    expect(lucky).toBe(media);
+  });
+
   it('n’ouvre qu’une visionneuse pour un double clic', async () => {
     const { page } = await render();
     const dialog = TestBed.inject(MatDialog);
@@ -222,6 +256,151 @@ describe('la galerie', () => {
     await new Promise((resolve) => setTimeout(resolve, 50));
     expect(dialog.openDialogs).toHaveLength(1);
     dialog.closeAll();
+  });
+});
+
+describe('l’image de la visionneuse, dans l’adresse', () => {
+  const lastOfNoel = noel.images.at(-1)!;
+  const address = () => TestBed.inject(Router).url;
+  const viewers = () => TestBed.inject(MatDialog).openDialogs;
+  const shown = () =>
+    (
+      viewers()[0]?.componentInstance as GalleryViewerComponent | undefined
+    )?.item().id;
+
+  beforeEach(() => {
+    // What the browser of the tests does not have
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        observe = () => undefined;
+        disconnect = () => undefined;
+      },
+    );
+    Element.prototype.scrollTo ??= () => undefined;
+    vi.spyOn(window, 'scrollTo').mockReturnValue();
+    // The application does it when it starts
+    TestBed.inject(Router).setUpLocationChangeListener();
+  });
+
+  afterEach(() => {
+    TestBed.inject(MatDialog).closeAll();
+    vi.unstubAllGlobals();
+  });
+
+  it('est une étape de l’historique, que la croix retire', async () => {
+    const { page } = await render('#noel');
+    const [best] = gallery.seasons.find(({ id }) => id === 'noel')!.images;
+    page
+      .querySelector<HTMLElement>(`#noel .picture[href$="${best.src}"]`)!
+      .click();
+    await vi.waitFor(() => expect(shown()).toBe(best.id));
+    expect(address()).toBe(
+      `/chroniques/galerie?saison=noel&image=${best.id}#noel`,
+    );
+    viewers()[0].componentInstance.close();
+    await vi.waitFor(() => expect(address()).toBe('/chroniques/galerie#noel'));
+    expect(viewers()).toHaveLength(0);
+  });
+
+  it('suit la visionneuse, et « Précédent » y ramène depuis une fiche', async () => {
+    const { harness, page } = await render();
+    page.querySelector<HTMLElement>('.dice')!.click();
+    await vi.waitFor(() => expect(viewers()).toHaveLength(1));
+    viewers()[0].componentInstance.move(1);
+    const id = shown()!;
+    await vi.waitFor(() =>
+      expect(address()).toBe(`/chroniques/galerie?image=${id}`),
+    );
+    // Still there: the address has only followed it
+    expect(viewers()).toHaveLength(1);
+
+    await TestBed.inject(Router).navigateByUrl('/evenements/c107');
+    await vi.waitFor(() => expect(viewers()).toHaveLength(0));
+    expect(address()).toBe('/evenements/c107');
+
+    TestBed.inject(Location).back();
+    await vi.waitFor(() => {
+      harness.detectChanges();
+      TestBed.inject(HttpTestingController)
+        .match((request) => request.url.endsWith('/v1/pages/gallery.json'))
+        .forEach((request) => request.flush(gallery));
+      expect(shown()).toBe(id);
+    });
+  });
+
+  it('se ferme avec « Précédent »', async () => {
+    const { page } = await render();
+    page.querySelector<HTMLElement>('.dice')!.click();
+    await vi.waitFor(() => expect(viewers()).toHaveLength(1));
+    TestBed.inject(Location).back();
+    await vi.waitFor(() => expect(viewers()).toHaveLength(0));
+    await vi.waitFor(() => expect(address()).toBe('/chroniques/galerie'));
+  });
+
+  it('déplie la saison pour une image qui n’est pas encore au mur', async () => {
+    const { harness, page } = await render(
+      `?saison=noel&image=${lastOfNoel.id}`,
+    );
+    seasonGallery()[0].flush(noel);
+    await settle(harness);
+    await vi.waitFor(() => expect(shown()).toBe(lastOfNoel.id));
+    expect(page.querySelectorAll('#noel li').length).toBe(28);
+    // Nothing before it on the site: the cross stays on the page
+    viewers()[0].componentInstance.close();
+    await vi.waitFor(() => expect(address()).toBe('/chroniques/galerie'));
+  });
+
+  it('s’en va quand l’archive ne la connaît pas', async () => {
+    const { harness } = await render('?saison=noel&image=perdue');
+    seasonGallery()[0].flush(noel);
+    await settle(harness);
+    await vi.waitFor(() => expect(address()).toBe('/chroniques/galerie'));
+    expect(viewers()).toHaveLength(0);
+  });
+});
+
+describe('le mur, au retour d’une fiche', () => {
+  beforeEach(() => TestBed.inject(Router).setUpLocationChangeListener());
+
+  it('a encore ses saisons dépliées, à la même hauteur', async () => {
+    const scroll = vi.spyOn(window, 'scrollTo').mockReturnValue();
+    vi.spyOn(
+      TestBed.inject(ViewportRuler),
+      'getViewportScrollPosition',
+    ).mockReturnValue({ top: 4200, left: 0 });
+    const { harness, page } = await render();
+    page.querySelector<HTMLElement>('#noel .end a')!.click();
+    harness.detectChanges();
+    seasonGallery()[0].flush(noel);
+    await settle(harness);
+    expect(page.querySelectorAll('#noel li').length).toBe(28);
+
+    page.querySelector<HTMLElement>('#noel .legend a')!.click();
+    await vi.waitFor(() =>
+      expect(TestBed.inject(Router).url).not.toContain('galerie'),
+    );
+    scroll.mockClear();
+
+    TestBed.inject(Location).back();
+    await vi.waitFor(() => {
+      harness.detectChanges();
+      TestBed.inject(HttpTestingController)
+        .match((request) => request.url.endsWith('/v1/pages/gallery.json'))
+        .forEach((request) => request.flush(gallery));
+      expect(scroll).toHaveBeenCalledWith({ top: 4200, behavior: 'instant' });
+    });
+    const wall = harness.routeNativeElement!;
+    expect(wall.querySelectorAll('#noel li').length).toBe(28);
+    // The others are still folded
+    expect(wall.querySelectorAll('#s2 li').length).toBe(3);
+  });
+
+  it('commence en haut pour une nouvelle visite', async () => {
+    const scroll = vi.spyOn(window, 'scrollTo').mockReturnValue();
+    const { page } = await render();
+    expect(page.querySelectorAll('#noel li').length).toBe(3);
+    expect(scroll).not.toHaveBeenCalled();
   });
 });
 

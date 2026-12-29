@@ -1,12 +1,13 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
+import { provideRouter } from '@angular/router';
 import { Subject } from 'rxjs';
 import { AppTestingModule } from '../../../../../testing/app-testing.module';
-import { Media } from '../../../../apis/archive-api';
+import { FicheRef, Media } from '../../../../apis/archive-api';
 import {
   GalleryViewerComponent,
   GalleryViewerData,
-  LaterMedia,
+  ViewedMedia,
 } from './gallery-viewer.component';
 
 function mediaOf(id: string, kind: Media['kind'] = 'image'): Media {
@@ -25,6 +26,25 @@ function mediaOf(id: string, kind: Media['kind'] = 'image'): Media {
     tags: [],
     belle: false,
     tagged: true,
+  };
+}
+
+function ficheOf(type: FicheRef['type'], slug: string, name: string): FicheRef {
+  return {
+    type,
+    id: slug,
+    slug,
+    name,
+    kind: null,
+    season: null,
+    seasonName: null,
+    date: null,
+    datePrecision: null,
+    dateLabel: null,
+    thumb: null,
+    picture: null,
+    mcUuid: null,
+    summary: null,
   };
 }
 
@@ -67,13 +87,18 @@ describe('GalleryViewerComponent', () => {
     vi.unstubAllGlobals();
   });
 
-  async function render(media = GALLERY, index = 0, later?: LaterMedia) {
+  async function render(
+    media: ViewedMedia[] = GALLERY,
+    index = 0,
+    options: Pick<GalleryViewerData, 'later' | 'lucky'> = {},
+  ) {
     TestBed.configureTestingModule({
       imports: [AppTestingModule],
       providers: [
+        provideRouter([]),
         {
           provide: MAT_DIALOG_DATA,
-          useValue: { media, index, later } satisfies GalleryViewerData,
+          useValue: { ...options, media, index } satisfies GalleryViewerData,
         },
         {
           provide: MatDialogRef,
@@ -89,7 +114,7 @@ describe('GalleryViewerComponent', () => {
   it('annonce toutes les images, et attend celles qui arrivent', async () => {
     let arrive!: (media: Media[]) => void;
     const load = () => new Promise<Media[]>((resolve) => (arrive = resolve));
-    await render(GALLERY, 3, { total: 6, load });
+    await render(GALLERY, 3, { later: { total: 6, load } });
     expect(text('.count')).toBe('4 / 6');
     press('ArrowRight');
     expect(text('.count')).toBe('4 / 6');
@@ -102,8 +127,7 @@ describe('GalleryViewerComponent', () => {
 
   it('garde les images qu’elle a quand les autres n’arrivent pas', async () => {
     await render(GALLERY, 0, {
-      total: 6,
-      load: () => Promise.reject(new Error('502')),
+      later: { total: 6, load: () => Promise.reject(new Error('502')) },
     });
     await fixture.whenStable();
     fixture.detectChanges();
@@ -247,6 +271,64 @@ describe('GalleryViewerComponent', () => {
     expect(page().querySelector('.side, .band, .count')).toBeNull();
     press('ArrowRight');
     expect(text('.caption')).toContain('Le seule');
+  });
+
+  it('mène aux événements et aux lieux de l’image, et garde leur place sans eux', async () => {
+    const fiches = [
+      ficheOf('event', 'c107-le-premier-jour', 'Le premier jour'),
+      ficheOf('place', 'l0412-spawn', 'Le spawn'),
+    ];
+    await render([{ ...mediaOf('spawn'), fiches }, mediaOf('port')]);
+    const links = () => [...page().querySelectorAll('.fiches a')];
+    expect(links().map((link) => link.getAttribute('href'))).toEqual([
+      '/evenements/c107-le-premier-jour',
+      '/lieux/l0412-spawn',
+    ]);
+    expect(links()[0].textContent!.replace(/\s+/g, ' ').trim()).toBe(
+      'Événement : Le premier jour',
+    );
+    press('ArrowRight');
+    expect(links()).toEqual([]);
+    expect(page().querySelector('.fiches')).not.toBeNull();
+  });
+
+  it('n’a ni dé ni fiches quand la page n’en donne pas', async () => {
+    await render();
+    expect(page().querySelector('.draw, .fiches')).toBeNull();
+    press('h');
+    expect(text('.count')).toBe('1 / 4');
+  });
+
+  it('tire au hasard parmi les images du dé, sans répéter', async () => {
+    let arrive!: (media: Media[]) => void;
+    const load = () => new Promise<Media[]>((resolve) => (arrive = resolve));
+    const lucky = [mediaOf('phare'), mediaOf('spawn'), mediaOf('gare')];
+    const random = vi.spyOn(Math, 'random').mockReturnValue(0.99);
+    await render(GALLERY, 2, { later: { total: 90, load }, lucky });
+    page().querySelector('video')!.dispatchEvent(new Event('loadedmetadata'));
+
+    // The same rank as the film, among other pictures
+    page().querySelector<HTMLButtonElement>('.draw')!.click();
+    fixture.detectChanges();
+    expect(text('.count')).toBe('3 / 3');
+    expect(text('.caption')).toContain('Le gare');
+    // The film is still there while it leaves
+    expect(page().querySelector('.track video')).not.toBeNull();
+
+    press('h');
+    expect(text('.caption')).toContain('Le spawn');
+    press('h');
+    expect(text('.caption')).toContain('Le phare');
+    // All of them have been seen: it starts again, but not with this one
+    random.mockReturnValue(0);
+    press('h');
+    expect(text('.caption')).toContain('Le spawn');
+
+    // Those of the season come too late
+    arrive([mediaOf('tard')]);
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(text('.count')).toBe('2 / 3');
   });
 
   it('se ferme avec Échap', async () => {

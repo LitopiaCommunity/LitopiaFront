@@ -6,7 +6,7 @@
 
 <div class="stage" #stage>
   <ul class="track" [style.--at]="position()" (transitionend)="settle($event)">
-    @for (slide of slides(); track slide.position + ":" + slide.index) {
+    @for (slide of slides(); track slide.position + ":" + slide.item.id) {
       <li
         [class.current]="slide.isCurrent"
         [style.--place]="slide.position"
@@ -22,7 +22,7 @@
                 controls
                 playsinline
                 preload="metadata"
-                (loadedmetadata)="onLoaded(slide.index)"
+                (loadedmetadata)="onLoaded(slide.item)"
               ></video>
             }
           } @else {
@@ -39,7 +39,7 @@
             @if (slide.original; as original) {
               <img
                 class="original"
-                [class.ready]="isReady(slide.index)"
+                [class.ready]="isReady(slide.item)"
                 [src]="original"
                 [alt]="
                   slide.thumb
@@ -49,7 +49,7 @@
                 draggable="false"
                 decoding="async"
                 referrerpolicy="no-referrer"
-                (load)="onLoaded(slide.index)"
+                (load)="onLoaded(slide.item)"
                 (appImageError)="onBroken(slide.item.src)"
               />
             }
@@ -73,6 +73,17 @@
     <span class="loading" aria-hidden="true"><i></i><i></i><i></i></span>
   }
   <div class="tools">
+    @if (hasDie) {
+      <button
+        type="button"
+        class="draw"
+        aria-label="Une image au hasard"
+        title="Une image au hasard (H)"
+        (click)="draw()"
+      >
+        <app-pixel-icon #die name="die" />
+      </button>
+    }
     @if (item().kind === "image") {
       <button
         type="button"
@@ -147,6 +158,29 @@
             <span class="date">{{ text }}</span>
           }
         </p>
+      }
+    </div>
+  }
+  @if (hasFiches()) {
+    <!-- Its height stays for a picture without a fiche; for another one, it starts again from the left -->
+    <div class="fiches">
+      @for (shown of [item()]; track shown.id) {
+        <ul aria-label="Les fiches qui montrent cette image">
+          @for (fiche of fiches(); track fiche.path) {
+            <li>
+              <a
+                [routerLink]="fiche.path"
+                [attr.data-type]="fiche.type"
+                [title]="fiche.typeLabel"
+              >
+                <span class="cdk-visually-hidden"
+                  >{{ fiche.typeLabel }} :
+                </span>
+                <span class="name">{{ fiche.name }}</span>
+              </a>
+            </li>
+          }
+        </ul>
       }
     </div>
   }
