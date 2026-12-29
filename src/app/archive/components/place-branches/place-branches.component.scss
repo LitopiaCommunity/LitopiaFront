@@ -1,10 +1,12 @@
 @use "src/app/archive/surfaces" as surfaces;
 @use "src/pixel/pixel" as pixel;
-@use "src/app/motion/motion" as motion;
+@use "src/app/motion/unfold" as unfold;
 @use "src/app/pages/lieux-cercles/families" as families;
-@use "unfold-arrow" as unfold;
+@use "unfold-arrow" as arrow;
 
 @include families.colors;
+
+$box: color-mix(in srgb, var(--family) 9%, var(--litopia-card-soft));
 
 // It looks at its own width: beside a card, or over the whole page
 :host {
@@ -89,25 +91,41 @@ ul {
 
 // ---------- a place that holds others: a box, and boxes in it, as the circles ----------
 .sets {
-  // Two by two; the one that opens takes the whole row
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
-  grid-auto-flow: dense;
-  align-items: start;
+  @include unfold.list(1rem);
 
-  > li {
+  grid-template-columns: minmax(0, 1fr);
+
+  > li > details {
+    @include unfold.card;
     @include surfaces.soft-card;
 
-    min-width: 0;
-    background-color: color-mix(
-      in srgb,
-      var(--family) 9%,
-      var(--litopia-card-soft)
-    );
+    background-color: $box;
+  }
 
-    &:has(> [open]) {
-      grid-column: 1 / -1;
+  &:not(.unfolded) > li > [open]::after {
+    @include unfold.notch($box);
+  }
+
+  // Already open: one by row, each one with its branch under it
+  &.unfolded {
+    --unfold-gap: 0.75rem;
+
+    > li > .panel > .branch {
+      margin-left: 1.25rem;
+      padding-block: 0;
+      border-left: 4px solid var(--family);
+      background: none;
+      box-shadow: none;
     }
   }
+}
+
+.panel {
+  @include unfold.panel;
+}
+
+details:not([open]) + div {
+  display: none;
 }
 
 summary {
@@ -115,7 +133,7 @@ summary {
   list-style: none;
 
   &::after {
-    @include unfold.arrow;
+    @include arrow.arrow;
   }
 
   // The small triangle of Safari
@@ -129,11 +147,14 @@ summary {
   }
 }
 
-.sets summary {
+.sets > li > details > summary {
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  min-height: 56px;
+  box-sizing: border-box;
+  // As high as the others of its row
+  height: 100%;
+  min-height: var(--box-height);
   padding-right: 0.9rem;
   transition: background-color var(--motion-fast);
 
@@ -142,12 +163,164 @@ summary {
   }
 
   .picture {
-    width: 5rem;
+    position: relative;
+    width: var(--box-picture);
     align-self: stretch;
   }
 
-  &::after {
-    margin-left: auto;
+  // It fills the box, whose height is not its own
+  .picture app-archive-image {
+    position: absolute;
+    inset: 0;
+  }
+
+  strong {
+    font-size: var(--box-name);
+  }
+}
+
+// The pictures of what is inside, between the name and the arrow
+.words {
+  margin-right: auto;
+}
+
+.glimpses {
+  display: none;
+  flex: none;
+  gap: 0.4rem;
+
+  app-archive-image {
+    --image-height: 100%;
+
+    width: 8rem;
+    height: 5.5rem;
+  }
+}
+
+// ---------- the more places inside, the larger the box ----------
+$middle: '[data-size="half"], [data-size="two-thirds"], [data-size="beside"]';
+
+.sets > li {
+  --box-height: 56px;
+  --box-picture: 5rem;
+  --box-name: 1em;
+
+  &:is(#{$middle}) {
+    --box-height: 104px;
+    --box-picture: 5.5rem;
+    --box-name: 1.1rem;
+  }
+
+  &[data-size="whole"] {
+    --box-height: 14rem;
+    --box-picture: 100%;
+    --box-name: 1.4rem;
+  }
+}
+
+// On a phone, its picture is over its name
+@container (max-width: 41.99rem) {
+  .sets > [data-size="whole"] > details > summary {
+    flex-wrap: wrap;
+    row-gap: 0;
+    padding: 0;
+
+    .picture {
+      height: 11rem;
+    }
+
+    .words {
+      flex: 1;
+      padding: 0.6rem 0.75rem;
+    }
+
+    &::after {
+      margin-right: 0.9rem;
+    }
+  }
+}
+
+// Two by two, in six columns as for the thirds
+@container (min-width: 42rem) {
+  .sets:not(.unfolded) {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    column-gap: 0.6rem;
+
+    > li > details {
+      grid-column: span 3;
+    }
+
+    > [data-size="whole"] > details {
+      grid-column: 1 / -1;
+    }
+  }
+
+  .sets > li {
+    &:is(#{$middle}) {
+      --box-height: 9rem;
+      --box-picture: 7.5rem;
+    }
+
+    &[data-size="whole"] {
+      --box-picture: 18rem;
+
+      // The only picture takes the room of the others
+      &:not(:has(> details .glimpses)) {
+        --box-picture: 50%;
+      }
+    }
+  }
+
+  // Two by two
+  [data-size="whole"] > details .glimpses {
+    display: grid;
+    grid-template-columns: repeat(2, auto);
+
+    :nth-child(n + 5) {
+      display: none;
+    }
+  }
+}
+
+// Three by three, and all the pictures of the largest
+@container (min-width: 64rem) {
+  .sets:not(.unfolded) > li {
+    &:is([data-size="third"], [data-size="beside"]) > details {
+      grid-column: span 2;
+    }
+
+    &[data-size="two-thirds"] > details {
+      grid-column: span 4;
+    }
+  }
+
+  .sets > li {
+    &:is(#{$middle}) {
+      --box-picture: 11rem;
+    }
+
+    &[data-size="whole"]:has(> details .glimpses) {
+      --box-picture: 22rem;
+    }
+  }
+
+  [data-size="whole"] > details .glimpses {
+    // Four of them stay two by two
+    &:not(:has(> :nth-child(4):last-child)) {
+      grid-template-columns: repeat(3, auto);
+    }
+
+    > :nth-child(n + 5) {
+      display: block;
+    }
+  }
+
+  [data-size="two-thirds"] > details .glimpses {
+    display: flex;
+
+    :nth-child(n + 3) {
+      display: none;
+    }
   }
 }
 
@@ -174,8 +347,10 @@ details[open] > summary::after {
 }
 
 .branch {
-  margin: 0 0.75rem 0.75rem;
-  padding-top: 0.25rem;
+  @include surfaces.soft-card;
+
+  padding: 0.25rem 0.75rem 0.75rem;
+  background-color: $box;
 }
 
 .fiche {
@@ -207,23 +382,12 @@ details[open] > summary::after {
 
   &[open] > summary {
     @include surfaces.held-down(surfaces.$button-color);
-
-    margin-bottom: 0.75rem;
   }
 }
 
-// What a click unfolds is put down
-@include motion.allowed {
-  details[open] > :not(summary) {
-    animation: put-down var(--motion-base) var(--motion-settle);
-  }
-}
-
-@keyframes put-down {
-  from {
-    opacity: 0;
-    transform: translateY(-10px);
-  }
+// Not a margin of the list: it moves with it
+.more {
+  padding-top: 0.75rem;
 }
 
 // Two by two on a phone, without their picture: the names need the room
@@ -243,6 +407,6 @@ details[open] > summary::after {
   }
 
   .branch {
-    margin-inline: 0.5rem;
+    padding-inline: 0.5rem;
   }
 }

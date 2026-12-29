@@ -29,39 +29,61 @@
 </ng-template>
 
 <ng-template #inside let-branch>
-  @if (branch.sets.length > 0) {
-    <ul class="sets">
-      @for (set of branch.sets; track set.place.id) {
-        <li [attr.data-family]="family(set.place)">
-          <details [open]="unfolded()">
+  @if (branch.boxes.length > 0) {
+    <ul class="sets" [class.unfolded]="unfolded()" appUnfoldList>
+      @for (box of branch.boxes; track box.place.id) {
+        <li [attr.data-family]="family(box.place)" [attr.data-size]="box.size">
+          <details [appUnfold]="panel" [open]="unfolded()">
             <summary>
-              <ng-container
-                [ngTemplateOutlet]="picture"
-                [ngTemplateOutletContext]="{ $implicit: set.place }"
-              />
+              <span class="picture" aria-hidden="true">
+                @if (isReady()) {
+                  @if (box.cover; as cover) {
+                    <app-archive-image
+                      [image]="cover"
+                      [sizes]="coverSizes(box)"
+                    />
+                  } @else {
+                    <app-place-icon [type]="typeOf(box.place.kind)" />
+                  }
+                }
+              </span>
               <span class="words">
-                <strong>{{ typeset(set.place.name) }}</strong>
+                <strong>{{ typeset(box.place.name) }}</strong>
                 <span
-                  >{{ placeType(set.place.kind).label }} ·
-                  {{ counted(set.count, "lieu", "lieux") }}</span
+                  >{{ placeType(box.place.kind).label }} ·
+                  {{ counted(box.count, "lieu", "lieux") }}</span
                 >
               </span>
+              @if (
+                isReady() && box.size !== "third" && box.glimpses.length > 0
+              ) {
+                <span class="glimpses" aria-hidden="true">
+                  @for (glimpse of box.glimpses; track glimpse.id) {
+                    <app-archive-image
+                      [image]="glimpse"
+                      [sizes]="glimpseSizes"
+                    />
+                  }
+                </span>
+              }
             </summary>
+          </details>
+          <div class="panel" #panel>
             <div class="branch">
               <a
                 class="fiche"
-                [routerLink]="fichePath('place', set.place.slug)"
+                [routerLink]="fichePath('place', box.place.slug)"
                 [attr.aria-label]="
-                  'Ouvrir la fiche : ' + typeset(set.place.name)
+                  'Ouvrir la fiche : ' + typeset(box.place.name)
                 "
                 >Ouvrir sa fiche</a
               >
               <ng-container
                 [ngTemplateOutlet]="inside"
-                [ngTemplateOutletContext]="{ $implicit: set }"
+                [ngTemplateOutletContext]="{ $implicit: box.inside }"
               />
             </div>
-          </details>
+          </div>
         </li>
       }
     </ul>
@@ -73,15 +95,17 @@
     />
     @if (rest(branch); as others) {
       @if (others.length > 0) {
-        <details class="rest">
+        <details class="rest" [appUnfold]="more">
           <summary>
             Et {{ counted(others.length, "autre lieu", "autres lieux") }}
           </summary>
+        </details>
+        <div class="more" #more>
           <ng-container
             [ngTemplateOutlet]="names"
             [ngTemplateOutletContext]="{ $implicit: others }"
           />
-        </details>
+        </div>
       }
     }
   }
@@ -89,5 +113,5 @@
 
 <ng-container
   [ngTemplateOutlet]="inside"
-  [ngTemplateOutletContext]="{ $implicit: branch() }"
+  [ngTemplateOutletContext]="{ $implicit: content() }"
 />

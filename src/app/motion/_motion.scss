@@ -6,7 +6,8 @@
 // Each thing moves once, or when the visitor acts on it. Only transform and opacity move, so that a
 // modest phone can follow. One exception: the pictures of the fan (picture-fan) change their width. They
 // are seven at most, and only on a large screen. Another one: on a phone, the eight heads of a star of
-// relations slide to their new places when the visitor filters them (relation-star). A last one never
+// relations slide to their new places when the visitor filters them (relation-star). A third one: the
+// height of a panel that unfolds, never more than a window at once (unfold.directive). A last one never
 // stops: at night, the few stars of the logo twinkle (litopia-logo).
 
 @mixin tokens {
@@ -23,6 +24,8 @@
   --motion-ease: cubic-bezier(0.2, 0.7, 0.3, 1);
   // A block that is put down: it goes a little too far, then settles
   --motion-settle: cubic-bezier(0.3, 1.45, 0.5, 1);
+  // What slides from a place to another: it starts slowly, so that the eye can follow it
+  --motion-slide: cubic-bezier(0.45, 0, 0.2, 1);
 }
 
 /// For animations tied to the scroll: the global rule on reduced motion only shortens durations.

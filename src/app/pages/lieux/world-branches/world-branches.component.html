@@ -1,7 +1,17 @@
-@if (isReady()) {
-  <!-- The events of the boxes inside do not come up to here -->
-  <details (toggle)="onToggle($event)">
-    <summary appUnfoldInPlace>Déplier ses lieux</summary>
+<div class="cell">
+  <ng-content />
+  @if (canUnfold()) {
+    <div class="toggle">
+      @if (isReady()) {
+        <details [appUnfold]="panel" (toggle)="onToggle($event)">
+          <summary>Déplier ses lieux</summary>
+        </details>
+      }
+    </div>
+  }
+</div>
+<div class="panel" #panel>
+  <div>
     <div role="status">
       @switch (status()) {
         @case ("loading") {
@@ -18,5 +28,5 @@
     @if (branches(); as branches) {
       <app-place-branches [branch]="branches" />
     }
-  </details>
-}
+  </div>
+</div>

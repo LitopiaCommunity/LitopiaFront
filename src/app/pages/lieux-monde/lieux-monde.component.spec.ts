@@ -204,13 +204,15 @@ describe('les lieux d’un monde', () => {
       ),
     ).toEqual([false, false]);
     // The district, open too, and what it holds
-    const district = main.querySelector<HTMLDetailsElement>('details')!;
+    const panel = page.querySelector('#villes .panel')!;
+    const district = panel.querySelector<HTMLDetailsElement>('details')!;
+    const inDistrict = district.nextElementSibling!;
     expect(district.open).toBe(true);
     expect(district.querySelector('strong')!.textContent).toBe('Lieu 10');
-    expect(district.querySelector('.fiche')!.getAttribute('href')).toBe(
+    expect(inDistrict.querySelector('.fiche')!.getAttribute('href')).toBe(
       '/lieux/lieu-10',
     );
-    expect(district.querySelector('.alone a')!.getAttribute('href')).toBe(
+    expect(inDistrict.querySelector('.alone a')!.getAttribute('href')).toBe(
       '/lieux/lieu-13',
     );
   });

@@ -1,9 +1,40 @@
 @use "src/app/archive/surfaces" as surfaces;
-@use "src/app/archive/components/place-branches/unfold-arrow" as unfold;
+@use "src/app/archive/components/place-branches/unfold-arrow" as arrow;
+@use "src/app/motion/unfold" as unfold;
 
 :host {
-  display: block;
-  // The button is not there yet on the server: its room is
+  display: contents;
+}
+
+.cell {
+  @include unfold.card;
+
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+
+  &:has([open])::after {
+    @include unfold.notch(var(--season-color));
+  }
+
+  &:not(:has([open])) + .panel {
+    display: none;
+  }
+}
+
+.panel {
+  @include unfold.panel;
+
+  > div {
+    @include surfaces.panel;
+
+    padding: 1.25rem;
+    border-top: 3px solid var(--season-color);
+  }
+}
+
+// The button is not there yet on the server: its room is
+.toggle {
   min-height: 44px;
 }
 
@@ -13,7 +44,7 @@ summary {
   gap: 0.75rem;
 
   &::after {
-    @include unfold.arrow;
+    @include arrow.arrow;
   }
 
   &::-webkit-details-marker {
@@ -27,8 +58,6 @@ summary {
 
 [open] > summary {
   @include surfaces.held-down(surfaces.$button-color);
-
-  margin-bottom: 1rem;
 }
 
 p {
@@ -36,6 +65,10 @@ p {
 }
 
 @media screen and (max-width: 750px) {
+  .panel > div {
+    padding: 0.75rem;
+  }
+
   summary {
     justify-content: center;
     width: 100%;

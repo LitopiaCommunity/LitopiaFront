@@ -1,0 +1,70 @@
+// The cards that unfold a panel, with the directives appUnfoldList and appUnfold:
+//
+//   <ul appUnfoldList>
+//     <li>
+//       <div class="cell">… <details [appUnfold]="panel"><summary>…</summary></details></div>
+//       <div class="panel" #panel><div>…</div></div>
+//     </li>
+//   </ul>
+//
+// Each card keeps its cell. The panel takes a whole row under it, and the cards that follow fill the cells
+// beside it: only the rows below move.
+
+$notch-height: 12px;
+
+/// On the grid. `$gap`, between two rows, belongs to the cards and the panels: a closed panel leaves nothing.
+@mixin list($gap) {
+  --unfold-gap: #{$gap};
+
+  grid-auto-flow: dense;
+  row-gap: 0;
+  margin-bottom: calc(-1 * var(--unfold-gap));
+
+  > li {
+    display: contents;
+  }
+}
+
+/// On the card, or on the <details> when it is the whole card.
+@mixin card {
+  position: relative;
+  min-width: 0;
+  margin-bottom: var(--unfold-gap);
+}
+
+/// On the panel, that follows its card. A child holds its look: the height of the panel moves.
+@mixin panel {
+  grid-column: 1 / -1;
+  min-width: 0;
+
+  > * {
+    margin-bottom: var(--unfold-gap);
+  }
+}
+
+/// On the ::after of an open card: a small arrow made of dots, from the panel to its card.
+@mixin notch($color) {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: calc(100% + var(--unfold-gap) - #{$notch-height});
+  left: 1.5rem;
+  width: 28px;
+  height: $notch-height;
+  background-color: $color;
+  clip-path: polygon(
+    0 100%,
+    0 67%,
+    14% 67%,
+    14% 33%,
+    29% 33%,
+    29% 0,
+    71% 0,
+    71% 33%,
+    86% 33%,
+    86% 67%,
+    100% 67%,
+    100% 100%
+  );
+  pointer-events: none;
+}

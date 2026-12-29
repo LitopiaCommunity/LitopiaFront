@@ -62,28 +62,13 @@
           [title]="fiche.townsTitle"
           [badge]="formatNumber(fiche.towns.length)"
         >
-          <ul class="sets">
-            @for (set of fiche.towns; track set.place.id) {
-              <li
-                appReveal
-                [revealOrder]="$index % 3"
-                [class.main]="$first && fiche.hasMainTown"
-              >
-                <app-place-set-card
-                  [set]="set"
-                  [large]="$first && fiche.hasMainTown"
-                  [seen]="fiche.banner[0]?.thumb"
-                />
-                <ng-container
-                  [ngTemplateOutlet]="branches"
-                  [ngTemplateOutletContext]="{
-                    $implicit: set,
-                    isMain: $first && fiche.hasMainTown,
-                  }"
-                />
-              </li>
-            }
-          </ul>
+          <ng-container
+            [ngTemplateOutlet]="sets"
+            [ngTemplateOutletContext]="{
+              $implicit: fiche.towns,
+              hasMain: fiche.hasMainTown,
+            }"
+          />
         </app-fiche-section>
       }
       @if (fiche.otherSets.length > 0) {
@@ -93,23 +78,13 @@
           [title]="fiche.otherSetsTitle"
           [badge]="formatNumber(fiche.otherSets.length)"
         >
-          <ul class="sets">
-            @for (set of shownSets(); track set.place.id) {
-              <li appReveal [revealOrder]="$index % 3">
-                <app-place-set-card
-                  [set]="set"
-                  [seen]="fiche.banner[0]?.thumb"
-                />
-                <ng-container
-                  [ngTemplateOutlet]="branches"
-                  [ngTemplateOutletContext]="{
-                    $implicit: set,
-                    isMain: false,
-                  }"
-                />
-              </li>
-            }
-          </ul>
+          <ng-container
+            [ngTemplateOutlet]="sets"
+            [ngTemplateOutletContext]="{
+              $implicit: shownSets(),
+              hasMain: false,
+            }"
+          />
           @if (shownSets().length < fiche.otherSets.length) {
             <button type="button" class="next" (click)="showAllSets()">
               Voir les {{ fiche.otherSets.length }} ensembles
@@ -153,16 +128,44 @@
       }
     }
 
-    <ng-template #branches let-set let-isMain="isMain">
-      @if (fiche.branches.get(set.place.id); as branch) {
-        <details class="inside" [open]="isMain">
-          <summary appUnfoldInPlace>
-            Ses lieux
-            <span>{{ formatNumber(set.count) }}</span>
-          </summary>
-          <app-place-branches [branch]="branch" unfolded />
-        </details>
-      }
+    <ng-template #sets let-sets let-hasMain="hasMain">
+      <ul class="sets" appUnfoldList>
+        @for (set of sets; track set.place.id) {
+          <li>
+            <div
+              class="cell"
+              appReveal
+              [revealOrder]="$index % 3"
+              [class.main]="$first && hasMain"
+            >
+              <app-place-set-card
+                [set]="set"
+                [large]="$first && hasMain"
+                [seen]="fiche.banner[0]?.thumb"
+              />
+              @if (fiche.branches.has(set.place.id)) {
+                <details
+                  class="inside"
+                  [appUnfold]="panel"
+                  [open]="$first && hasMain"
+                >
+                  <summary>
+                    Ses lieux
+                    <span>{{ formatNumber(set.count) }}</span>
+                  </summary>
+                </details>
+              }
+            </div>
+            <div class="panel" #panel>
+              @if (fiche.branches.get(set.place.id); as branch) {
+                <div>
+                  <app-place-branches [branch]="branch" unfolded />
+                </div>
+              }
+            </div>
+          </li>
+        }
+      </ul>
     </ng-template>
 
     <ng-template #cards>

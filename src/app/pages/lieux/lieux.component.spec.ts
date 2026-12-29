@@ -63,8 +63,8 @@ describe('les mondes et leurs lieux', () => {
   it('déplie les lieux d’un monde, demandés seulement alors', async () => {
     const page = await render(LISTS.worlds);
     const http = TestBed.inject(HttpTestingController);
-    const branches = page.querySelector('app-world-branches')!;
     await settle();
+    const branches = page.querySelector('app-world-branches:has(details)')!;
     const details = branches.querySelector('details')!;
     const isAsked = ({ url }: { url: string }) =>
       url.includes('/v1/pages/worlds/');
@@ -87,7 +87,8 @@ describe('les mondes et leurs lieux', () => {
   it('le dit quand les lieux d’un monde ne viennent pas', async () => {
     const page = await render(LISTS.worlds);
     await settle();
-    const details = page.querySelector('app-world-branches details')!;
+    const branches = page.querySelector('app-world-branches:has(details)')!;
+    const details = branches.querySelector('details')!;
     (details as HTMLDetailsElement).open = true;
     details.dispatchEvent(new Event('toggle'));
     TestBed.inject(HttpTestingController)
@@ -95,7 +96,7 @@ describe('les mondes et leurs lieux', () => {
       .flush(null, { status: 503, statusText: 'Down' });
     await settle();
 
-    expect(details.querySelector('[role=status] a')).not.toBeNull();
+    expect(branches.querySelector('[role=status] a')).not.toBeNull();
   });
 
   it('n’a pas de partie vide', async () => {

@@ -33,7 +33,7 @@ export class Motion {
     return (parseFloat(text) || 0) * (isInSeconds ? 1000 : 1);
   }
 
-  easing(token: '--motion-ease' | '--motion-settle'): string {
+  easing(token: '--motion-ease' | '--motion-settle' | '--motion-slide'): string {
     return this.text(token) || 'ease-out';
   }
 

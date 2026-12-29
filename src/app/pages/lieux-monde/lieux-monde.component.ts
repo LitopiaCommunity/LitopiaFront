@@ -32,7 +32,6 @@ import {
 } from '../../archive/components/infobox/infobox.component';
 import { PictureCardComponent } from '../../archive/components/picture-card/picture-card.component';
 import { PlaceBranchesComponent } from '../../archive/components/place-branches/place-branches.component';
-import { UnfoldInPlaceDirective } from '../../archive/components/place-branches/unfold-in-place.directive';
 import { PlaceSetCardComponent } from '../../archive/components/place-set-card/place-set-card.component';
 import { worldSentence } from '../../archive/fact-sentence';
 import { atlasPath, fichePath, LIST_PATHS } from '../../archive/fiche-path';
@@ -44,6 +43,8 @@ import { refsOf, refTable } from '../../archive/refs';
 import { worldTrail } from '../../archive/trail';
 import { FlyOverLinkComponent } from '../../elytra/fly-over-link/fly-over-link.component';
 import { RevealDirective } from '../../motion/reveal.directive';
+import { UnfoldListDirective } from '../../motion/unfold-list.directive';
+import { UnfoldDirective } from '../../motion/unfold.directive';
 import { ListChoices, ListChoicesService } from './list-choices.service';
 import {
   filterPlaces,
@@ -107,7 +108,8 @@ const FIRST_CHOICES: ListChoices = {
     PlaceSetCardComponent,
     RevealDirective,
     RouterLink,
-    UnfoldInPlaceDirective,
+    UnfoldDirective,
+    UnfoldListDirective,
   ],
   templateUrl: './lieux-monde.component.html',
   styleUrl: './lieux-monde.component.scss',

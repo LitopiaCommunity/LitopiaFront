@@ -16,6 +16,7 @@ import { listSeo } from '../../archive/fiche-seo';
 import { capitalized, counted } from '../../archive/french-text';
 import { SEASON_COLORS } from '../../archive/season-colors';
 import { WORLDS } from '../../archive/trail';
+import { UnfoldListDirective } from '../../motion/unfold-list.directive';
 import { WorldBranchesComponent } from './world-branches/world-branches.component';
 
 const TITLE = 'Les lieux de Litopia';
@@ -30,6 +31,7 @@ const DESCRIPTION =
     FicheFallbackComponent,
     FicheLayoutComponent,
     RouterLink,
+    UnfoldListDirective,
     WorldBranchesComponent,
   ],
   templateUrl: './lieux.component.html',

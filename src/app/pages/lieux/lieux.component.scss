@@ -1,4 +1,5 @@
 @use "src/app/archive/surfaces" as surfaces;
+@use "src/app/motion/unfold" as unfold;
 @use "src/pixel/pixel" as pixel;
 
 // The other ways to look at the same places
@@ -36,23 +37,12 @@ h2 {
 ul {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  // The world that is unfolded takes the whole row: the others fill the room before it
-  grid-auto-flow: dense;
-  gap: 1.5rem 1.25rem;
+  column-gap: 1.25rem;
   margin: 0;
   padding: 0;
   list-style: none;
-}
 
-li {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-  min-width: 0;
-
-  &:has(app-world-branches > [open]) {
-    grid-column: 1 / -1;
-  }
+  @include unfold.list(1.5rem);
 }
 
 // The picture of the world, its name written over it
@@ -123,16 +113,6 @@ app-archive-image {
   font-weight: 600;
 }
 
-// Unfolded: the card stays as large as it was, its places beside it
-@media screen and (min-width: 1001px) {
-  li:has(app-world-branches > [open]) {
-    display: grid;
-    grid-template-columns: calc((100% - 2.5rem) / 3) minmax(0, 1fr);
-    align-items: start;
-    gap: 1.25rem;
-  }
-}
-
 @media screen and (max-width: 1000px) {
   ul {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -145,8 +125,9 @@ app-archive-image {
   }
 
   ul {
+    --unfold-gap: 0.75rem;
+
     grid-template-columns: minmax(0, 1fr);
-    gap: 0.75rem;
   }
 
   .world {
