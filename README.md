@@ -23,7 +23,7 @@ npm run serve:ssr         # http://localhost:4000
 
 ## Carte qui suit un joueur
 
-Le profil d'un joueur en jeu affiche la carte en ligne (`BLUE_MAP_URL`) dans un cadre, avec `?suivre=<uuid>` dans l'adresse. BlueMap ne sait pas lire ce paramètre seul : il faut lui ajouter le script `tools/bluemap/suivre-joueur.js`, dont l'en-tête dit comment l'installer sur le serveur de jeu. Sans ce script, le cadre montre la carte à son point de départ, sans suivre personne.
+Le profil d'un joueur en jeu affiche la carte en ligne (`BLUE_MAP_URL`) dans un cadre, avec `?suivre=<uuid>` dans l'adresse. BlueMap ne sait pas lire ce paramètre seul : il faut lui ajouter le script `tools/bluemap/suivre-joueur.js`, dont l'en-tête dit comment l'installer sur le serveur de jeu. Le script retire aussi l'interface de BlueMap, et le site bloque la souris et le tactile sur le cadre : la carte se regarde, elle ne se manipule pas. Sans ce script, le cadre montre la carte à son point de départ, sans suivre personne.
 
 ## Images des blocs
 

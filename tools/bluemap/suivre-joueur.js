@@ -12,7 +12,7 @@
  *   3. lancer « /bluemap reload light » : BlueMap réécrit web/settings.json, sans redémarrer le serveur.
  *
  * Il retire aussi l'interface de BlueMap (barre du haut, menu, boutons de zoom) : dans le cadre d'un profil,
- * il ne reste que la carte, qu'on déplace et qu'on zoome à la souris ou au doigt.
+ * il ne reste que la carte. Le site y bloque la souris et le doigt : on la regarde, on ne la déplace pas.
  *
  * Sans paramètre « suivre », il ne fait rien : la carte ouverte directement ne change pas.
  */

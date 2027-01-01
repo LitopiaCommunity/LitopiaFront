@@ -49,6 +49,8 @@
     border-radius: 0.5rem;
     // The colour of the map while it loads
     background: #181818;
+    // Only to watch: a drag would stop BlueMap from following, and the page scrolls over the map
+    pointer-events: none;
   }
 
   &__note {
