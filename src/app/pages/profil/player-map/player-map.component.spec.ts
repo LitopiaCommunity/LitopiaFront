@@ -57,6 +57,38 @@ describe('PlayerMapComponent', () => {
     expect(element.querySelector('a')?.href).toBe('https://carte.example/');
   });
 
+  const VIEW = 'litopias9:1355:68:1098:16:0.25:0.9:0:0:perspective';
+  const link = () => element.querySelector('a')?.href;
+
+  function receive(vue: unknown, origin = 'https://carte.example') {
+    const data = { type: 'litopia-carte-vue', vue };
+    window.dispatchEvent(new MessageEvent('message', { data, origin }));
+    fixture.detectChanges();
+  }
+
+  it('ouvre la carte entière là où regarde la carte du profil', () => {
+    show(true);
+    expect(link()).toBe('https://carte.example/');
+
+    receive(VIEW);
+    expect(link()).toBe(`https://carte.example/#${VIEW}`);
+  });
+
+  it('ignore une vue venue d’ailleurs ou mal formée', () => {
+    show(true);
+    receive(VIEW, 'https://ailleurs.example');
+    receive('javascript:alert(1)');
+    receive(42);
+    expect(link()).toBe('https://carte.example/');
+  });
+
+  it('oublie la vue quand le joueur part', () => {
+    show(true);
+    receive(VIEW);
+    show(false);
+    expect(link()).toBe('https://carte.example/');
+  });
+
   it('retire la carte quand le joueur part', () => {
     show(true);
     show(false);

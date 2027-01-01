@@ -15,6 +15,9 @@
  * il ne reste que la carte. On peut zoomer, tourner autour du joueur et incliner la vue, mais pas déplacer la
  * carte : BlueMap cesserait de le suivre, sans bouton pour y revenir.
  *
+ * Chaque seconde, il envoie aussi la vue en cours (carte, position, zoom, angles) à la page qui contient le
+ * cadre : le site s'en sert pour que « Ouvrir la carte » ouvre la BlueMap complète au même endroit.
+ *
  * Sans paramètre « suivre », il ne fait rien : la carte ouverte directement ne change pas.
  */
 (() => {
@@ -38,6 +41,38 @@
 	const ANGLE = 0.9;
 
 	const ATTEMPT_EVERY_MS = 500;
+	const VIEW_SENT_EVERY_MS = 1000;
+
+	/** La vue, écrite comme BlueMap l'écrit dans son adresse après le « # ». */
+	function describeView() {
+		const app = window.bluemap;
+		const map = app?.mapViewer?.map;
+		const manager = app?.mapViewer?.controlsManager;
+
+		if (!map || !manager) {
+			return null;
+		}
+
+		const { x, y, z } = manager.position;
+		const whole = [x, y, z, manager.distance].map((value) => value.toFixed(0));
+		const angles = [manager.rotation, manager.angle, manager.tilt].map((value) => Number(value.toFixed(2)));
+		return [map.data.id, ...whole, ...angles, manager.ortho.toFixed(0), "perspective"].join(":");
+	}
+
+	// Rien de secret dans une position sur une carte publique : n'importe quelle page qui affiche ce cadre
+	// peut la recevoir.
+	if (window.parent !== window) {
+		let sentView = null;
+
+		setInterval(() => {
+			const view = describeView();
+
+			if (view && view !== sentView) {
+				sentView = view;
+				window.parent.postMessage({ type: "litopia-carte-vue", vue: view }, "*");
+			}
+		}, VIEW_SENT_EVERY_MS);
+	}
 
 	/** Le joueur n'apparaît qu'une fois la carte et la liste des joueurs chargées. */
 	const attempts = setInterval(() => {
