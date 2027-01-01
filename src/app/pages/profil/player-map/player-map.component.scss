@@ -1,6 +1,15 @@
+// Beside the statistics, the card takes their height and the map fills it
+:host {
+  display: flex;
+  flex-direction: column;
+}
+
 .map {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
   max-width: none;
-  margin: 40px 0;
+  margin: var(--live-card-margin, 40px) 0;
 
   &__header {
     display: flex;
@@ -31,6 +40,7 @@
 
   &__frame {
     display: block;
+    flex: 1;
     width: 100%;
     height: auto;
     min-height: 20rem;

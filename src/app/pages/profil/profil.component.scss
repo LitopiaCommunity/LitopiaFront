@@ -14,6 +14,24 @@
 .candidature {
   flex: 20 1 20rem;
   min-width: 0;
+  container: profile / inline-size;
+}
+
+// The grid spaces the two cards itself: their own margins would add up instead of merging
+.live {
+  --live-card-margin: 0;
+
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 40px 1rem;
+  margin: 40px 0;
+}
+
+// Side by side only with room for both, and only for a map: a sentence alone would leave a tall empty card
+@container profile (min-width: 75rem) {
+  .live--with-map {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  }
 }
 
 .guest-left {
