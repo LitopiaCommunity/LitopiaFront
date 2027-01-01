@@ -43,6 +43,7 @@ export function playerStats(
     world: 'LitopiaS9',
     worlds: ['LitopiaS9'],
     online: false,
+    vitals: null,
     lastSeenAt: '2026-12-27T20:00:00Z',
     updatedAt: '2026-12-27T20:00:00Z',
     summary: {

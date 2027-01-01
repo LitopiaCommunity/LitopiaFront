@@ -43,7 +43,7 @@
         </section>
       </article>
       <article class="candidature">
-        <app-player-stats [state]="stats()"></app-player-stats>
+        <ng-container [ngTemplateOutlet]="live"></ng-container>
         <section class="card card-manager">
           <h2>Candidature</h2>
           @if (member.candidature) {
@@ -87,7 +87,7 @@
       </article>
       <article class="candidature">
         @if (state.isPlaying) {
-          <app-player-stats [state]="stats()"></app-player-stats>
+          <ng-container [ngTemplateOutlet]="live"></ng-container>
         } @else {
           <section class="card guest-left" role="status">
             <h2 class="guest-left__title">Cet invité n’est plus en jeu</h2>
@@ -122,3 +122,18 @@
     }
   }
 }
+
+<!-- The statistics, with the map on their right while the player is in the game -->
+<ng-template #live>
+  @let player = playerOnMap();
+  <div class="live" [class.live--with-map]="player?.online">
+    <app-player-stats [state]="stats()"></app-player-stats>
+    @if (player) {
+      <app-player-map
+        [uuid]="player.minecraftUUID"
+        [name]="player.minecraftNickname"
+        [online]="player.online"
+      ></app-player-map>
+    }
+  </div>
+</ng-template>

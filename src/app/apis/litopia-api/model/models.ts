@@ -5,6 +5,7 @@ export * from './onlinePlayerDto';
 export * from './onlinePlayersDto';
 export * from './playerStatsDto';
 export * from './playerStatsDtoSummary';
+export * from './playerVitalsDto';
 export * from './statsSummaryDto';
 export * from './userEntity';
 export * from './userEntityMinecraftUser';

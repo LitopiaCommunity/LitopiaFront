@@ -1,0 +1,32 @@
+<dl class="vitals">
+  @for (gauge of gauges(); track gauge.id) {
+    <div class="vital" [class]="'vital--' + gauge.id">
+      <dt class="vital__label">{{ gauge.label }}</dt>
+      <dd class="vital__value">
+        <span class="vital__icons" aria-hidden="true">
+          <span class="vital__row">
+            @for (icon of icons; track icon) {
+              <svg class="vital__icon" viewBox="0 0 24 24">
+                <path [attr.d]="gauge.shape" />
+              </svg>
+            }
+          </span>
+          <span
+            class="vital__row vital__row--filled"
+            [style.width.%]="gauge.share * 100"
+          >
+            @for (icon of icons; track icon) {
+              <svg class="vital__icon" viewBox="0 0 24 24">
+                <path [attr.d]="gauge.shape" />
+              </svg>
+            }
+          </span>
+        </span>
+        <span class="vital__count">
+          {{ format(gauge.filled) }}
+          <span class="vital__max">/ {{ format(gauge.outOf) }}</span>
+        </span>
+      </dd>
+    </div>
+  }
+</dl>

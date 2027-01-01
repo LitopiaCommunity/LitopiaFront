@@ -1,0 +1,58 @@
+// Beside the statistics, the card takes their height and the map fills it
+:host {
+  display: flex;
+  flex-direction: column;
+}
+
+.map {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  // A card centres what it holds: here the title starts on the left and the map takes the whole width
+  align-items: stretch;
+  max-width: none;
+  margin: var(--live-card-margin, 40px) 0;
+
+  &__header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    margin-bottom: 1rem;
+  }
+
+  &__title {
+    margin: 0;
+    font-size: 1.75rem;
+    line-height: 1.3;
+  }
+
+  // The text of the button lines up with the title and with the edge of the map
+  &__link {
+    margin: 0 -0.75rem;
+  }
+
+  &__frame {
+    display: block;
+    flex: 1;
+    width: 100%;
+    height: auto;
+    min-height: 20rem;
+    aspect-ratio: 16 / 9;
+    border: 0;
+    border-radius: 0.5rem;
+    // The colour of the map while it loads
+    background: #181818;
+  }
+
+  &__note {
+    margin: 0.75rem 0 0;
+    color: var(--litopia-text-soft);
+  }
+
+  &__message {
+    margin: 0;
+    color: var(--litopia-text-soft);
+  }
+}
