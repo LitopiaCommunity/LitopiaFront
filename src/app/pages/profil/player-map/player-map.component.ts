@@ -6,6 +6,7 @@ import {
   input,
   signal,
 } from '@angular/core';
+import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { RuntimeConfigService } from '../../../runtime-config.service';
@@ -19,7 +20,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 @Component({
   selector: 'app-player-map',
   standalone: true,
-  imports: [MatIconModule],
+  imports: [MatButtonModule, MatIconModule],
   templateUrl: './player-map.component.html',
   styleUrls: ['./player-map.component.scss'],
 })
