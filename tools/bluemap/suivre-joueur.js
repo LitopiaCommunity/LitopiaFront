@@ -11,6 +11,9 @@
  *   2. dans plugins/BlueMap/webapp.conf (ou config/bluemap/webapp.conf) : scripts: ["js/suivre-joueur.js"] ;
  *   3. lancer « /bluemap reload light » : BlueMap réécrit web/settings.json, sans redémarrer le serveur.
  *
+ * Il retire aussi l'interface de BlueMap (barre du haut, menu, boutons de zoom) : dans le cadre d'un profil,
+ * il ne reste que la carte, qu'on déplace et qu'on zoome à la souris ou au doigt.
+ *
  * Sans paramètre « suivre », il ne fait rien : la carte ouverte directement ne change pas.
  */
 (() => {
@@ -20,6 +23,12 @@
 	if (!UUID.test(uuid)) {
 		return;
 	}
+
+	// Toute l'interface est dans #app ; la carte et les noms des joueurs sont à côté, dans #map-container.
+	// Le message d'état reste : c'est lui qui dit que la carte charge.
+	const style = document.createElement("style");
+	style.textContent = "#app > :not(.map-state-message) { display: none !important; }";
+	document.head.appendChild(style);
 
 	/** Assez près pour voir ce que fait le joueur, assez loin pour voir où il est. En blocs. */
 	const DISTANCE = 120;
