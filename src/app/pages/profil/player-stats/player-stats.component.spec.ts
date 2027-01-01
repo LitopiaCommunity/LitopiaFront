@@ -59,6 +59,29 @@ describe('PlayerStatsComponent', () => {
     expect(texts('.bar__value')).toEqual(['100,00 km', '23,46 km', '4 000', '321']);
   });
 
+  it('montre la vie et l’armure d’un joueur en jeu, jamais celles d’un joueur parti', () => {
+    const vitals = { health: 13, maxHealth: 20, armor: 8 };
+    showStats(playerStats({ online: true, vitals }), true);
+    expect(texts('.vital__label')).toEqual(['Vie', 'Armure']);
+    expect(texts('.vital__count')).toEqual(['6,5 / 10', '4 / 10']);
+
+    showStats(playerStats({ online: false, vitals }), true);
+    expect(texts('.vital__count')).toEqual([]);
+
+    showStats(playerStats({ online: true, vitals: null }), true);
+    expect(texts('.vital__count')).toEqual([]);
+  });
+
+  it('place chaque icône dans le libellé de son petit chiffre', () => {
+    showStats(playerStats());
+    expect(texts('.number__label .number__icon')).toEqual([
+      'heart_broken',
+      'pest_control',
+      'sports_kabaddi',
+      'keyboard_double_arrow_up',
+    ]);
+  });
+
   it('fait monter les chiffres d’un joueur en jeu', () => {
     const stats = playerStats({ online: true });
     showStats(stats, true);

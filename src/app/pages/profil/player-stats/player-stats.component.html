@@ -26,6 +26,12 @@
   @switch (state().status) {
     @case ("known") {
       @let summary = stats()!.summary;
+      @if (vitals(); as vitals) {
+        <app-player-vitals
+          class="stats__vitals"
+          [vitals]="vitals"
+        ></app-player-vitals>
+      }
       <dl class="stats__heroes">
         <div class="hero">
           <dt class="hero__label">Distance parcourue</dt>
@@ -61,7 +67,9 @@
         @for (number of smallNumbers(); track number.label) {
           <div class="number">
             <dt class="number__label">
-              <mat-icon class="number__icon">{{ number.icon }}</mat-icon>
+              <mat-icon class="number__icon" aria-hidden="true">{{
+                number.icon
+              }}</mat-icon>
               {{ number.label }}
             </dt>
             <dd class="number__value">

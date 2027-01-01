@@ -61,6 +61,13 @@
     color: var(--litopia-text-soft);
   }
 
+  &__vitals {
+    display: block;
+    margin-bottom: 1.5rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--litopia-divider);
+  }
+
   &__heroes {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -125,23 +132,28 @@
 }
 
 .number {
+  --icon-size: 1.75rem;
+
+  // The icon stands beside the number and its label, in the middle of their two lines
+  position: relative;
   display: flex;
   flex-direction: column-reverse;
   justify-content: flex-end;
+  padding-left: calc(var(--icon-size) + 0.75rem);
 
   &__label {
-    display: flex;
-    align-items: center;
-    gap: 0.375rem;
     color: var(--litopia-text-soft);
   }
 
   &__icon {
-    flex: none;
-    width: 1.25rem;
-    height: 1.25rem;
-    font-size: 1.25rem;
+    position: absolute;
+    top: 50%;
+    left: 0;
+    width: var(--icon-size);
+    height: var(--icon-size);
+    font-size: var(--icon-size);
     color: var(--stat-bar);
+    translate: 0 -50%;
   }
 
   &__value {

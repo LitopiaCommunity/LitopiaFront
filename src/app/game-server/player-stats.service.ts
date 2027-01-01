@@ -33,7 +33,7 @@ export type PlayerStatsState =
   | { status: 'loading' | 'none' | 'error' }
   | { status: 'known'; stats: PlayerStatsDto; live: boolean };
 
-/** The API before its version 1.4 only sends the first three totals. */
+/** The API before its version 1.4 only sends the first three totals, and no health before 1.5. */
 type LivePlayerStats = Pick<
   LivePlayerStatsDto,
   'online' | 'at' | 'distanceCm' | 'blocksMined' | 'playTimeTicks'
@@ -165,11 +165,14 @@ export class PlayerStatsService {
     }
     if (!live.value || isElsewhere(live.value, record.stats)) {
       const online = record.stats.online && !live.outdated;
-      return { ...record, stats: { ...record.stats, online } };
+      const vitals = online ? (record.stats.vitals ?? null) : null;
+      return { ...record, stats: { ...record.stats, online, vitals } };
     }
     const { at, distanceCm, blocksMined, playTimeTicks } = live.value;
     const { deaths, mobKills, playerKills, jumps } = live.value;
     const online = live.value.online && !live.outdated;
+    // Never from the record, which may be older than the stream
+    const vitals = online ? (live.value.vitals ?? null) : null;
     const summary = highest(record.stats.summary, {
       distanceCm,
       blocksMined,
@@ -183,7 +186,7 @@ export class PlayerStatsService {
     const updatedAt = live.value.online ? at : record.stats.updatedAt;
     return {
       status: 'known',
-      stats: { ...record.stats, online, updatedAt, summary, stats },
+      stats: { ...record.stats, online, vitals, updatedAt, summary, stats },
       live: live.status === 'live',
     };
   }

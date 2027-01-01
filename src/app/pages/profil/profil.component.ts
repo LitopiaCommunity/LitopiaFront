@@ -1,6 +1,12 @@
 import { CommonModule } from '@angular/common';
 import { HttpContext } from '@angular/common/http';
-import { Component, inject, SecurityContext, signal } from '@angular/core';
+import {
+  Component,
+  computed,
+  inject,
+  SecurityContext,
+  signal,
+} from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { DomSanitizer } from '@angular/platform-browser';
 import { ActivatedRoute, RouterLink } from '@angular/router';
@@ -37,6 +43,7 @@ import {
   GUEST_ROLE,
 } from '../../utils/user-default';
 import { FRESH_REQUEST } from './fresh-request';
+import { PlayerMapComponent } from './player-map/player-map.component';
 import {
   MemberStatsState,
   PlayerStatsComponent,
@@ -56,6 +63,7 @@ export type ProfileState =
     MatTooltipModule,
     NotFoundComponent,
     PageHeaderComponent,
+    PlayerMapComponent,
     PlayerStatsComponent,
     RouterLink,
   ],
@@ -100,6 +108,12 @@ export class ProfilComponent {
     ),
     { initialValue: { status: 'loading' } satisfies MemberStatsState },
   );
+
+  /** The player to show on the map: only one the Minecraft server has already seen. */
+  readonly playerOnMap = computed(() => {
+    const stats = this.stats();
+    return stats.status === 'known' ? stats.stats : null;
+  });
 
   protected readonly getUserName = getUserName;
   protected readonly getProfilePicture = getProfilePicture;

@@ -10,6 +10,7 @@
  * Do not edit the class manually.
  */
 import { PlayerStatsDtoSummary } from './playerStatsDtoSummary';
+import { PlayerVitalsDto } from './playerVitalsDto';
 
 
 export interface PlayerStatsDto { 
@@ -27,6 +28,10 @@ export interface PlayerStatsDto {
      * Is the player connected right now?
      */
     online: boolean;
+    /**
+     * Health and armor right now, null when the player is not connected
+     */
+    vitals: PlayerVitalsDto | null;
     /**
      * Last time the player was seen in this world
      */

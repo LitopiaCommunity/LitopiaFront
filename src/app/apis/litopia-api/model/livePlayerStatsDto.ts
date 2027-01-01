@@ -9,6 +9,7 @@
  * https://openapi-generator.tech
  * Do not edit the class manually.
  */
+import { PlayerVitalsDto } from './playerVitalsDto';
 
 
 export interface LivePlayerStatsDto { 
@@ -31,6 +32,10 @@ export interface LivePlayerStatsDto {
      */
     world: string;
     online: boolean;
+    /**
+     * Health and armor right now, null when the player is not connected
+     */
+    vitals: PlayerVitalsDto | null;
     /**
      * Date of these values
      */

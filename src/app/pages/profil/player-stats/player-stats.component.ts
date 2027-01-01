@@ -10,10 +10,15 @@ import {
   untracked,
 } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
-import { PlayerStatsDto, StatsSummaryDto } from '../../../apis/litopia-api';
+import {
+  PlayerStatsDto,
+  PlayerVitalsDto,
+  StatsSummaryDto,
+} from '../../../apis/litopia-api';
 import { PlayerStatsState } from '../../../game-server/player-stats.service';
 import { LiveNumberComponent } from './live-number/live-number.component';
 import { describeBlock, describeTravel, describeWorld } from './minecraft-names';
+import { PlayerVitalsComponent } from './player-vitals/player-vitals.component';
 import { StatBar, StatBarsComponent } from './stat-bars/stat-bars.component';
 import {
   formatCount,
@@ -41,7 +46,13 @@ const TICKS_PER_MS = 20 / 1000;
 @Component({
   selector: 'app-player-stats',
   standalone: true,
-  imports: [DatePipe, LiveNumberComponent, MatIconModule, StatBarsComponent],
+  imports: [
+    DatePipe,
+    LiveNumberComponent,
+    MatIconModule,
+    PlayerVitalsComponent,
+    StatBarsComponent,
+  ],
   templateUrl: './player-stats.component.html',
   styleUrls: ['./player-stats.component.scss'],
 })
@@ -58,6 +69,12 @@ export class PlayerStatsComponent {
   readonly isRunning = computed(() => {
     const state = this.state();
     return state.status === 'known' && state.live && state.stats.online;
+  });
+
+  /** Health and armor only mean something while the player is in the game. */
+  readonly vitals = computed<PlayerVitalsDto | null>(() => {
+    const stats = this.stats();
+    return stats?.online ? (stats.vitals ?? null) : null;
   });
 
   /** The totals only compare for the same player in the same world. */

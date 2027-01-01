@@ -1,0 +1,49 @@
+/*
+ * Complément de la BlueMap en ligne : suit le joueur nommé dans l'adresse, par exemple
+ * https://bluemap.litopia.fr/?suivre=3f94e55a-a73a-4efc-ad66-a5d17c6e5789
+ *
+ * BlueMap (5.x) sait suivre un joueur, mais seulement après un clic dans sa liste des joueurs : rien dans
+ * l'adresse ne le demande. Le site, qui affiche la carte dans un cadre d'un autre domaine, ne peut pas cliquer
+ * à la place du visiteur. Ce script le fait donc de l'intérieur.
+ *
+ * Installation, sur le serveur de jeu :
+ *   1. copier ce fichier dans le dossier web de BlueMap : bluemap/web/js/suivre-joueur.js ;
+ *   2. dans plugins/BlueMap/webapp.conf (ou config/bluemap/webapp.conf) : scripts: ["js/suivre-joueur.js"] ;
+ *   3. lancer « /bluemap reload light » : BlueMap réécrit web/settings.json, sans redémarrer le serveur.
+ *
+ * Sans paramètre « suivre », il ne fait rien : la carte ouverte directement ne change pas.
+ */
+(() => {
+	const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+	const uuid = new URLSearchParams(window.location.search).get("suivre")?.toLowerCase() ?? "";
+
+	if (!UUID.test(uuid)) {
+		return;
+	}
+
+	/** Assez près pour voir ce que fait le joueur, assez loin pour voir où il est. En blocs. */
+	const DISTANCE = 120;
+
+	/** Inclinaison de la caméra, en radians : 0 regarde la carte du dessus. */
+	const ANGLE = 0.9;
+
+	const ATTEMPT_EVERY_MS = 500;
+
+	/** Le joueur n'apparaît qu'une fois la carte et la liste des joueurs chargées. */
+	const attempts = setInterval(() => {
+		const app = window.bluemap;
+		const manager = app?.mapViewer?.controlsManager;
+		const marker = app?.playerMarkerManager?.getPlayerMarker(uuid);
+
+		if (!marker || typeof manager?.controls?.followPlayerMarker !== "function") {
+			return;
+		}
+
+		manager.distance = DISTANCE;
+		manager.angle = ANGLE;
+
+		// S'il est dans un autre monde, BlueMap change de carte de lui-même dans la seconde.
+		manager.controls.followPlayerMarker(marker);
+		clearInterval(attempts);
+	}, ATTEMPT_EVERY_MS);
+})();

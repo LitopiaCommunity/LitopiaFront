@@ -21,6 +21,10 @@ npm run build:ssr
 npm run serve:ssr         # http://localhost:4000
 ```
 
+## Carte qui suit un joueur
+
+Le profil d'un joueur en jeu affiche la carte en ligne (`BLUE_MAP_URL`) dans un cadre, avec `?suivre=<uuid>` dans l'adresse. BlueMap ne sait pas lire ce paramètre seul : il faut lui ajouter le script `tools/bluemap/suivre-joueur.js`, dont l'en-tête dit comment l'installer sur le serveur de jeu. Sans ce script, le cadre montre la carte à son point de départ, sans suivre personne.
+
 ## Images des blocs
 
 `/blocs/<identifiant>.svg` (par exemple `/blocs/oak_log.svg`) dessine un bloc comme dans l'inventaire du jeu. Le serveur du site prend les textures dans la carte en ligne (`BLUE_MAP_URL`), au premier besoin puis au plus une fois par jour : aucune texture n'est dans ce dépôt, et une nouvelle version de Minecraft est suivie dès que la carte l'est. Sans la carte, la page garde un cube de couleur ; c'est aussi le cas avec `npm start`, qui n'a pas cette route.

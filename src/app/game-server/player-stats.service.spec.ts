@@ -240,6 +240,48 @@ describe('PlayerStatsService', () => {
     expect(shown().summary.blocksMined).toBe(4_322);
   });
 
+  it('suit la vie et l’armure du direct, et les oublie quand le joueur part', () => {
+    const full = { health: 20, maxHealth: 20, armor: 0 };
+    const hurt = { health: 7.5, maxHealth: 20, armor: 8 };
+    watch();
+    request().flush(playerStats({ online: true, vitals: full }));
+    expect(shown().vitals).toEqual(full);
+
+    live({ vitals: hurt });
+    expect(shown().vitals).toEqual(hurt);
+
+    live({ vitals: full });
+    expect(shown().vitals).toEqual(full);
+
+    live({ online: false, vitals: null });
+    expect(shown().vitals).toBeNull();
+    vi.advanceTimersByTime(2_000);
+    request().flush(playerStats());
+  });
+
+  it('oublie la vie et l’armure après une longue coupure', () => {
+    const vitals = { health: 20, maxHealth: 20, armor: 0 };
+    watch();
+    request().flush(playerStats({ online: true, vitals }));
+    live({ vitals });
+    FakeEventSource.last.fail();
+    expect(shown().vitals).toEqual(vitals);
+
+    vi.advanceTimersByTime(60_000);
+    expect(shown().vitals).toBeNull();
+  });
+
+  it('n’affiche ni vie ni armure avec une API qui ne les envoie pas encore', () => {
+    watch();
+    const old = playerStats({ online: true }) as Partial<PlayerStatsDto>;
+    delete old.vitals;
+    request().flush(old);
+    expect(shown().vitals).toBeNull();
+
+    live();
+    expect(shown().vitals).toBeNull();
+  });
+
   it('côté serveur, n’attend pas une API lente', () => {
     watch('server');
     const slow = request();
