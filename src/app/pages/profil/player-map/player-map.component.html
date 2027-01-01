@@ -14,9 +14,11 @@
       loading="lazy"
       allow="fullscreen"
       referrerpolicy="no-referrer"
-      tabindex="-1"
     ></iframe>
-    <p class="map__note">La carte suit {{ name() }} en direct.</p>
+    <p class="map__note">
+      La carte suit {{ name() }} en direct. Molette pour zoomer, clic droit
+      pour tourner autour ; au doigt, avec deux doigts.
+    </p>
   } @else if (online()) {
     <p class="map__message">Ouverture de la carte…</p>
   } @else {

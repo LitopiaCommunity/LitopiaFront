@@ -12,7 +12,8 @@
  *   3. lancer « /bluemap reload light » : BlueMap réécrit web/settings.json, sans redémarrer le serveur.
  *
  * Il retire aussi l'interface de BlueMap (barre du haut, menu, boutons de zoom) : dans le cadre d'un profil,
- * il ne reste que la carte. Le site y bloque la souris et le doigt : on la regarde, on ne la déplace pas.
+ * il ne reste que la carte. On peut zoomer, tourner autour du joueur et incliner la vue, mais pas déplacer la
+ * carte : BlueMap cesserait de le suivre, sans bouton pour y revenir.
  *
  * Sans paramètre « suivre », il ne fait rien : la carte ouverte directement ne change pas.
  */
@@ -53,6 +54,10 @@
 
 		// S'il est dans un autre monde, BlueMap change de carte de lui-même dans la seconde.
 		manager.controls.followPlayerMarker(marker);
+
+		// BlueMap arrête de suivre dès qu'on déplace la carte. Sans cet arrêt, il ramène la vue sur le joueur
+		// à chaque image : le déplacement n'a plus d'effet, la rotation, l'inclinaison et le zoom restent.
+		manager.controls.stopFollowingPlayerMarker = () => {};
 		clearInterval(attempts);
 	}, ATTEMPT_EVERY_MS);
 })();

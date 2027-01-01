@@ -41,8 +41,6 @@ describe('PlayerMapComponent', () => {
       `https://carte.example/?suivre=${ALEX_UUID}`,
     );
     expect(frame()?.title).toBe('Carte du serveur, qui suit AlexMC');
-    // The map is only watched: the keyboard does not enter it
-    expect(frame()?.tabIndex).toBe(-1);
   });
 
   it('ne recharge pas la carte quand le joueur reste le même', () => {
